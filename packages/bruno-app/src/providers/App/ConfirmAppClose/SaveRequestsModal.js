@@ -9,6 +9,7 @@ import { pluralizeWord } from 'utils/common';
 import { getInvalidVariableNames } from 'utils/common/variables';
 import { isEnvironmentValidationError } from 'utils/environments';
 import { completeQuitFlow } from 'providers/ReduxStore/slices/app';
+import { discardUnsavedDrafts } from 'providers/ReduxStore/middlewares/unsaved-drafts/middleware';
 import { saveRequest, saveMultipleRequests, saveMultipleCollections, saveMultipleFolders, saveEnvironment, closeTabs } from 'providers/ReduxStore/slices/collections/actions';
 import { saveGlobalEnvironment, clearGlobalEnvironmentDraft } from 'providers/ReduxStore/slices/global-environments';
 import { deleteRequestDraft, deleteCollectionDraft, deleteFolderDraft, clearEnvironmentsDraft } from 'providers/ReduxStore/slices/collections';
@@ -181,6 +182,8 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
       });
       dispatch(closeTabs({ tabUids: tabUidsToClose }));
     } else {
+      // Not saving is a decision about everything open, so none of it is offered again on the next start.
+      dispatch(discardUnsavedDrafts());
       dispatch(completeQuitFlow());
     }
     onClose();

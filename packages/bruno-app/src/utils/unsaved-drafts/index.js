@@ -17,11 +17,44 @@ const withoutUids = (value) => {
 
 const isLoadedRequest = (item) => isItemARequest(item) && !item.partial && !item.loading && !item.isTransient && item.pathname && item.request;
 
-/** Every request with unsaved changes in the open collections. */
-export const collectUnsavedDrafts = (collections) => {
+const isTransientRequest = (item) => isItemARequest(item) && item.isTransient && !item.partial && !item.loading && item.pathname && item.request;
+
+// A request that was never saved lives in a temporary folder that does not outlive the app, so the whole
+// request is kept, with the place it belongs to: a collection, or the scratch space of a workspace.
+const transientEntry = (item, collection, scratchWorkspaces) => {
+  const request = item.draft?.request || item.request;
+  // An untouched blank request is not worth bringing back.
+  if (!item.draft && !request.url) return null;
+  const scratchOf = scratchWorkspaces[collection.uid];
+  if (!scratchOf && !collection.pathname) return null;
+  return {
+    transient: {
+      ...(scratchOf ? { scratchOf } : { collectionPathname: collection.pathname }),
+      item: {
+        type: item.type,
+        name: item.name,
+        filename: item.filename || item.name,
+        request: withoutUids(request),
+        ...(item.draft?.settings || item.settings ? { settings: item.draft?.settings || item.settings } : {})
+      }
+    }
+  };
+};
+
+const scratchWorkspacesOf = (workspaces) =>
+  Object.fromEntries((workspaces || []).filter((w) => w.scratchCollectionUid && w.pathname).map((w) => [w.scratchCollectionUid, w.pathname]));
+
+/** Every request with unsaved changes in the open collections, and every request that was never saved. */
+export const collectUnsavedDrafts = (collections, { workspaces } = {}) => {
   const drafts = {};
+  const scratchWorkspaces = scratchWorkspacesOf(workspaces);
   for (const collection of collections || []) {
     for (const item of flattenItems(collection.items)) {
+      if (isTransientRequest(item)) {
+        const entry = transientEntry(item, collection, scratchWorkspaces);
+        if (entry) drafts[item.pathname] = entry;
+        continue;
+      }
       if (!isLoadedRequest(item) || !item.draft?.request) continue;
       drafts[item.pathname] = {
         base: withoutUids(item.request),
@@ -46,7 +79,7 @@ export const planDraftRestore = (pending, collections) => {
   for (const collection of collections || []) {
     for (const item of flattenItems(collection.items)) {
       const kept = item.pathname ? pending[item.pathname] : null;
-      if (!kept || !isLoadedRequest(item)) continue;
+      if (!kept || kept.transient || !isLoadedRequest(item)) continue;
 
       settled.push(item.pathname);
       if (!item.draft && isEqual(withoutUids(item.request), kept.base)) {
@@ -55,4 +88,24 @@ export const planDraftRestore = (pending, collections) => {
     }
   }
   return { restores, settled };
+};
+
+/**
+ * The never-saved requests kept from a previous run whose home is open by now, each with the temporary
+ * folder to create it in again. The rest stay pending until their collection or workspace is opened.
+ */
+export const planTransientRestore = (pending, { collections, tempDirectories, workspaces } = {}) => {
+  const plans = [];
+  for (const [key, kept] of Object.entries(pending)) {
+    if (!kept.transient) continue;
+    const { collectionPathname, scratchOf, item } = kept.transient;
+
+    const scratchUid = scratchOf ? (workspaces || []).find((w) => w.pathname === scratchOf)?.scratchCollectionUid : null;
+    const collection = (collections || []).find((c) => (scratchOf ? c.uid === scratchUid : c.pathname === collectionPathname));
+    const directory = collection ? tempDirectories?.[collection.uid] : null;
+    if (!collection || !directory || collection.mountStatus !== 'mounted') continue;
+
+    plans.push({ key, collectionUid: collection.uid, directory, item });
+  }
+  return plans;
 };

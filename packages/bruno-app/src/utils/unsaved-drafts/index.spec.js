@@ -1,4 +1,4 @@
-import { collectUnsavedDrafts, planDraftRestore } from './index';
+import { collectUnsavedDrafts, planDraftRestore, planTransientRestore } from './index';
 
 const request = (url, uid = 'h1') => ({ method: 'GET', url, headers: [{ uid, name: 'Accept', value: '*/*', enabled: true }] });
 
@@ -78,5 +78,55 @@ describe('planDraftRestore', () => {
 
   it('does nothing without kept drafts', () => {
     expect(planDraftRestore({}, collectionOf(item('users')))).toEqual({ restores: [], settled: [] });
+  });
+});
+
+describe('requests that were never saved', () => {
+  const TEMP = '/data/tmp/transient/1/bruno-abc';
+  const transient = (overrides = {}) =>
+    item('Untitled 1', { pathname: `${TEMP}/Untitled 1.yml`, filename: 'Untitled 1.yml', isTransient: true, ...overrides });
+  const home = (items) => [{ uid: 'col-1', pathname: '/work/api', mountStatus: 'mounted', items }];
+
+  it('keeps the whole request with the collection it belongs to', () => {
+    const drafts = collectUnsavedDrafts(home([transient({ draft: { request: request('https://a.test/typed') } })]));
+
+    expect(drafts[`${TEMP}/Untitled 1.yml`]).toEqual({
+      transient: {
+        collectionPathname: '/work/api',
+        item: { type: 'http-request', name: 'Untitled 1', filename: 'Untitled 1.yml', request: { method: 'GET', url: 'https://a.test/typed', headers: [{ name: 'Accept', value: '*/*', enabled: true }] } }
+      }
+    });
+  });
+
+  it('skips a blank request nobody typed in', () => {
+    expect(collectUnsavedDrafts(home([transient({ request: request('') })]))).toEqual({});
+  });
+
+  it('files a scratch request under its workspace, since the scratch folder changes on every start', () => {
+    const collections = [{ uid: 'scratch-1', pathname: TEMP, items: [transient()] }];
+    const workspaces = [{ pathname: '/work/space', scratchCollectionUid: 'scratch-1' }];
+
+    const [entry] = Object.values(collectUnsavedDrafts(collections, { workspaces }));
+
+    expect(entry.transient.scratchOf).toBe('/work/space');
+    expect(entry.transient.collectionPathname).toBeUndefined();
+  });
+
+  it('is created again only once its collection is mounted and has a temporary folder', () => {
+    const pending = collectUnsavedDrafts(home([transient()]));
+    const collections = home([]);
+    const next = '/data/tmp/transient/2/bruno-xyz';
+
+    expect(planTransientRestore(pending, { collections, tempDirectories: {} })).toEqual([]);
+    expect(planTransientRestore(pending, { collections: [{ ...collections[0], mountStatus: 'mounting' }], tempDirectories: { 'col-1': next } })).toEqual([]);
+
+    const [plan] = planTransientRestore(pending, { collections, tempDirectories: { 'col-1': next } });
+    expect(plan).toMatchObject({ key: `${TEMP}/Untitled 1.yml`, collectionUid: 'col-1', directory: next });
+    expect(plan.item.filename).toBe('Untitled 1.yml');
+  });
+
+  it('is never put back as a draft of some other request', () => {
+    const pending = collectUnsavedDrafts(home([transient()]));
+    expect(planDraftRestore(pending, home([transient()]))).toEqual({ restores: [], settled: [] });
   });
 });

@@ -1,8 +1,10 @@
 import { configureStore } from '@reduxjs/toolkit';
 
+// The Jest stub of nanoid has no customAlphabet, which the app's uuid() needs.
+jest.mock('nanoid', () => ({ nanoid: () => 'n'.repeat(21), customAlphabet: () => () => 'u'.repeat(21) }));
 jest.mock('react-hot-toast', () => ({ success: jest.fn(), error: jest.fn() }));
 
-const { createUnsavedDraftsMiddleware } = require('./middleware');
+const { createUnsavedDraftsMiddleware, discardUnsavedDrafts } = require('./middleware');
 const collectionsReducer = require('../../slices/collections').default;
 const { requestUrlChanged, deleteRequestDraft } = require('../../slices/collections');
 
@@ -70,6 +72,43 @@ describe('unsaved drafts middleware', () => {
     await settle();
 
     expect(draftUrl()).toBeUndefined();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('forgets everything open when the user quits without saving', async () => {
+    const { store, saves } = buildStore();
+    await settle();
+    store.dispatch(edit('https://a.test/1'));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(Object.keys(saves()[0])).toEqual([REQUEST_PATH]);
+
+    store.dispatch(discardUnsavedDrafts());
+
+    expect(saves()[saves().length - 1]).toEqual({});
+  });
+
+  it('creates a never-saved request again in the temporary folder of its collection', async () => {
+    const OLD = '/data/tmp/transient/1/bruno-abc/Untitled 1.yml';
+    const kept = {
+      [OLD]: { transient: { collectionPathname: '/work/api', item: { type: 'http-request', name: 'Untitled 1', filename: 'Untitled 1.yml', request: savedRequest('https://a.test/never-saved') } } }
+    };
+    const { store, ipc, notify, saves } = buildStore({ kept });
+    await settle();
+    expect(ipc.invoke.mock.calls.some(([channel]) => channel === 'renderer:new-request')).toBe(false);
+
+    const { updateCollectionMountStatus, addTransientDirectory } = require('../../slices/collections');
+    store.dispatch(updateCollectionMountStatus({ collectionUid: 'col-1', mountStatus: 'mounted' }));
+    store.dispatch(addTransientDirectory({ collectionUid: 'col-1', pathname: '/data/tmp/transient/2/bruno-xyz' }));
+    await settle();
+
+    const created = ipc.invoke.mock.calls.filter(([channel]) => channel === 'renderer:new-request');
+    expect(created).toHaveLength(1);
+    expect(created[0][1]).toBe('/data/tmp/transient/2/bruno-xyz/Untitled 1.yml');
+    expect(created[0][2]).toMatchObject({ isTransient: true, name: 'Untitled 1', request: { url: 'https://a.test/never-saved' } });
+
+    // Until the new file shows up the copy stays on disk.
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(saves().every((drafts) => drafts[OLD])).toBe(true);
     expect(notify).not.toHaveBeenCalled();
   });
 });

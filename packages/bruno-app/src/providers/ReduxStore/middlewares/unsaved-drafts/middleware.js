@@ -6,8 +6,16 @@
  */
 
 import toast from 'react-hot-toast';
-import { collectUnsavedDrafts, planDraftRestore } from 'utils/unsaved-drafts';
+import { createAction } from '@reduxjs/toolkit';
+import path from 'utils/common/path';
+import { uuid } from 'utils/common';
+import { findItemInCollectionByPathname } from 'utils/collections';
+import { collectUnsavedDrafts, planDraftRestore, planTransientRestore } from 'utils/unsaved-drafts';
 import { restoreRequestDraft } from '../../slices/collections';
+import { insertTaskIntoQueue } from '../../slices/app';
+
+/** The user chose not to save while quitting: nothing that is open now comes back next time. */
+export const discardUnsavedDrafts = createAction('unsavedDrafts/discard');
 
 const { ipcRenderer } = window;
 
@@ -22,28 +30,70 @@ export const createUnsavedDraftsMiddleware = ({ ipc = ipcRenderer, notify = (mes
   let lastWritten = null;
   let timer = null;
   let restoredCount = 0;
+  let discarded = false;
+  // Never-saved requests being created again: the old key of each, until its new file shows up.
+  const recreating = new Map();
 
   const write = (getState) => {
     timer = null;
-    const drafts = { ...pending, ...collectUnsavedDrafts(getState().collections.collections) };
+    const state = getState();
+    const open = discarded ? {} : collectUnsavedDrafts(state.collections.collections, { workspaces: state.workspaces?.workspaces });
+    const drafts = { ...pending, ...open };
     const serialized = JSON.stringify(drafts);
     if (serialized === lastWritten) return;
     lastWritten = serialized;
     ipc.invoke('renderer:unsaved-drafts:save', drafts).catch(() => {});
   };
 
-  const restore = ({ dispatch, getState }) => {
-    const { restores, settled } = planDraftRestore(pending, getState().collections.collections);
-    if (!settled.length) return;
+  const announce = () => {
+    if (Object.keys(pending).length || restoredCount === 0) return;
+    notify(restoredCount === 1 ? 'Recovered the unsaved changes of 1 request' : `Recovered the unsaved changes of ${restoredCount} requests`);
+    restoredCount = 0;
+  };
 
+  // A never-saved request is written again into the temporary folder of its collection and opened in a
+  // tab. Its kept copy is only let go once the new file is there, so a crash in between loses nothing.
+  const recreateTransient = ({ dispatch, getState }) => {
+    const state = getState();
+    const { collections, tempDirectories } = state.collections;
+
+    for (const [key, pathname] of recreating) {
+      if (pathname && collections.some((collection) => findItemInCollectionByPathname(collection, pathname))) {
+        recreating.delete(key);
+        delete pending[key];
+        restoredCount += 1;
+      }
+    }
+
+    const plans = planTransientRestore(pending, { collections, tempDirectories, workspaces: state.workspaces?.workspaces });
+    for (const { key, collectionUid, directory, item } of plans) {
+      if (recreating.has(key)) continue;
+      recreating.set(key, '');
+      ipc
+        .invoke('renderer:new-request', path.join(directory, item.filename), { ...item, uid: uuid(), isTransient: true, seq: 1 })
+        .then((result) => {
+          const pathname = result?.pathname || path.join(directory, item.filename);
+          recreating.set(key, pathname);
+          dispatch(insertTaskIntoQueue({ uid: uuid(), type: 'OPEN_REQUEST', collectionUid, itemPathname: pathname, preview: false }));
+        })
+        .catch(() => {
+          // It cannot be created again (for instance its name is no longer valid): let it go.
+          recreating.delete(key);
+          delete pending[key];
+        });
+    }
+  };
+
+  const restore = (store) => {
+    const { dispatch, getState } = store;
+    recreateTransient(store);
+
+    const { restores, settled } = planDraftRestore(pending, getState().collections.collections);
     settled.forEach((pathname) => delete pending[pathname]);
     restores.forEach((payload) => dispatch(restoreRequestDraft(payload)));
     restoredCount += restores.length;
 
-    if (!Object.keys(pending).length && restoredCount > 0) {
-      notify(restoredCount === 1 ? 'Recovered the unsaved changes of 1 request' : `Recovered the unsaved changes of ${restoredCount} requests`);
-      restoredCount = 0;
-    }
+    announce();
   };
 
   return (store) => {
@@ -60,7 +110,13 @@ export const createUnsavedDraftsMiddleware = ({ ipc = ipcRenderer, notify = (mes
 
     return (next) => (action) => {
       const result = next(action);
-      if (pending === null || typeof action?.type !== 'string' || !action.type.startsWith('collections/')) {
+      if (discardUnsavedDrafts.match(action) && pending !== null) {
+        discarded = true;
+        clearTimeout(timer);
+        write(store.getState);
+        return result;
+      }
+      if (pending === null || typeof action?.type !== 'string' || !/^(collections|workspaces)\//.test(action.type)) {
         return result;
       }
 
