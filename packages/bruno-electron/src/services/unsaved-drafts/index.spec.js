@@ -46,6 +46,18 @@ describe('unsaved drafts store', () => {
     expect(Object.keys(store.read())).toEqual([requestPath]);
   });
 
+  it('keeps a request that was never saved, with the place it belongs to', () => {
+    const { sanitizeDrafts } = require('./index');
+    const item = { type: 'http-request', name: 'Untitled 1', filename: 'Untitled 1.yml', request: { url: 'https://a.test' } };
+    const good = { transient: { collectionPathname: path.resolve('/work/api'), item } };
+
+    expect(sanitizeDrafts({
+      [path.resolve('/tmp/a.yml')]: good,
+      [path.resolve('/tmp/b.yml')]: { transient: { item } },
+      [path.resolve('/tmp/c.yml')]: { transient: { collectionPathname: 'relative', item } }
+    })).toEqual({ [path.resolve('/tmp/a.yml')]: good });
+  });
+
   it('reads a damaged file as empty', () => {
     fs.writeFileSync(path.join(directory, 'unsaved-drafts.json'), '{"drafts": {');
 

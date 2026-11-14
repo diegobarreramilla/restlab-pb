@@ -12,13 +12,26 @@ const MAX_BYTES = 20 * 1024 * 1024;
 
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
-/** Keeps only entries of the expected shape: an absolute request path mapped to its saved and edited versions. */
+// A request that was never saved: the whole request and where it belongs.
+const isTransientEntry = (entry) => {
+  const kept = entry.transient;
+  if (!isPlainObject(kept) || !isPlainObject(kept.item) || !isPlainObject(kept.item.request)) return false;
+  if (typeof kept.item.filename !== 'string' || typeof kept.item.type !== 'string') return false;
+  const home = kept.scratchOf || kept.collectionPathname;
+  return typeof home === 'string' && path.isAbsolute(home);
+};
+
+/** Keeps only entries of the expected shape: an absolute request path mapped to its saved and edited versions, or to a never-saved request. */
 const sanitizeDrafts = (drafts) => {
   if (!isPlainObject(drafts)) return {};
   const clean = {};
   for (const [pathname, entry] of Object.entries(drafts)) {
-    if (!path.isAbsolute(pathname) || !isPlainObject(entry) || !isPlainObject(entry.draft) || !isPlainObject(entry.base)) continue;
-    clean[pathname] = { base: entry.base, draft: entry.draft };
+    if (!path.isAbsolute(pathname) || !isPlainObject(entry)) continue;
+    if (isTransientEntry(entry)) {
+      clean[pathname] = { transient: entry.transient };
+    } else if (isPlainObject(entry.draft) && isPlainObject(entry.base)) {
+      clean[pathname] = { base: entry.base, draft: entry.draft };
+    }
   }
   return clean;
 };
