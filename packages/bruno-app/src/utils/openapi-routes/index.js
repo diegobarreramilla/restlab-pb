@@ -2,47 +2,129 @@ import { openApiToBruno } from '@usebruno/converters';
 
 /**
  * Turns an OpenAPI or Swagger description into the routes the URL bar can suggest, and works out which of
- * them fit what the user has typed. Each route carries the request the importer would create for it, so
- * choosing one can fill in the method, the path parameters and the body, not only the path.
+ * them fit what the user has typed. Each route can give the request the importer would create for it, so
+ * choosing one can fill in the method, the path parameters, the headers and the body, not only the path.
  */
 
 const MAX_SUGGESTIONS = 30;
-const BASE_URL_VARIABLE = '{{baseUrl}}';
+const METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
+
+const segmentsOf = (path) => path.split('/').filter(Boolean);
+const isParameter = (segment) => segment.startsWith(':');
+
+// Everything a keystroke needs to compare, worked out once per route instead of once per keystroke.
+const indexed = (route) => ({
+  ...route,
+  match: {
+    path: route.path.toLowerCase(),
+    segments: segmentsOf(route.path).map((segment) => (isParameter(segment) ? null : segment.toLowerCase())),
+    prefix: basePathOf(route.baseUrl).map((segment) => segment.toLowerCase())
+  }
+});
 
 const flattenRequests = (items, out = []) => {
   for (const item of items || []) {
     if (item.type === 'folder') flattenRequests(item.items, out);
-    else if (item.type === 'http-request' && item.request?.url) out.push(item);
+    else if (item.type === 'http-request' && (item.draft?.request || item.request)?.url) out.push(item);
   }
   return out;
 };
 
-/** The routes of one description. Returns an empty list for anything the importer cannot read. */
+// `https://api.test/v1` for OpenAPI 3; for Swagger 2 it is put together from its scheme, host and base path.
+const serverOf = (spec) => {
+  if (spec.swagger) {
+    const basePath = typeof spec.basePath === 'string' ? spec.basePath : '';
+    const server = typeof spec.host === 'string' && spec.host ? `${spec.schemes?.[0] || 'https'}://${spec.host}${basePath}` : basePath;
+    return server.replace(/\/$/, '');
+  }
+  const url = spec.servers?.[0]?.url;
+  return typeof url === 'string' ? url.replace(/\{([^}]+)\}/g, '{{$1}}').replace(/\/$/, '') : '';
+};
+
+// The request the importer would create for one operation. Only that operation is handed to the importer,
+// so choosing a route costs the same in a description of ten routes as in one of ten thousand.
+const importOperation = (spec, rawPath, method) => {
+  const pathItem = spec.paths[rawPath];
+  const shared = Object.fromEntries(Object.entries(pathItem).filter(([key]) => !METHODS.includes(key.toLowerCase())));
+  try {
+    const collection = openApiToBruno({ ...spec, paths: { [rawPath]: { ...shared, [method]: pathItem[method] } } });
+    const request = flattenRequests(collection.items)[0]?.request;
+    if (!request) return null;
+    // An operation that uses the security of the whole API is imported as "inherit", with the scheme on the collection.
+    const inherited = collection.root?.request?.auth;
+    const usesInherited = (!request.auth?.mode || request.auth.mode === 'inherit') && inherited?.mode && inherited.mode !== 'none';
+    return usesInherited ? { ...request, auth: inherited } : request;
+  } catch (error) {
+    return null;
+  }
+};
+
+const routesBySpec = new WeakMap();
+
+/**
+ * The routes of one description. Returns an empty list for anything that is not one. Listing them only
+ * reads the paths; the request of a route is built when it is first asked for (`route.request`).
+ */
 export const buildRoutes = (spec, source = '') => {
   const isDescription = spec && typeof spec === 'object' && (spec.openapi || spec.swagger) && spec.paths && typeof spec.paths === 'object';
   if (!isDescription) return [];
 
-  let collection;
-  try {
-    collection = openApiToBruno(spec);
-  } catch (error) {
-    return [];
+  const known = routesBySpec.get(spec);
+  if (known && known.source === source) return known.routes;
+
+  const baseUrl = serverOf(spec);
+  const routes = [];
+  for (const [rawPath, pathItem] of Object.entries(spec.paths)) {
+    if (!pathItem || typeof pathItem !== 'object') continue;
+    const path = (rawPath.startsWith('/') ? rawPath : `/${rawPath}`).replace(/\{([^}/]+)\}/g, ':$1');
+
+    for (const method of METHODS) {
+      const operation = pathItem[method];
+      if (!operation || typeof operation !== 'object') continue;
+
+      let request;
+      const route = indexed({
+        method: method.toUpperCase(),
+        path,
+        name: String(operation.summary || operation.operationId || ''),
+        baseUrl,
+        source
+      });
+      Object.defineProperty(route, 'request', {
+        enumerable: false,
+        get() {
+          if (request === undefined) request = importOperation(spec, rawPath, method);
+          return request;
+        }
+      });
+      routes.push(route);
+    }
   }
 
-  const baseUrl = collection.environments?.[0]?.variables?.find((variable) => variable.name === 'baseUrl')?.value || '';
+  routesBySpec.set(spec, { source, routes });
+  return routes;
+};
 
-  return flattenRequests(collection.items).map((item) => {
-    const { request } = item;
-    const path = request.url.startsWith(BASE_URL_VARIABLE) ? request.url.slice(BASE_URL_VARIABLE.length) : request.url;
-    return {
-      method: String(request.method || 'GET').toUpperCase(),
-      path: path.startsWith('/') ? path : `/${path}`,
-      name: item.name || '',
-      baseUrl,
-      source,
-      request
-    };
-  });
+/**
+ * The routes the requests of a collection already use, so a path typed once is offered again even when
+ * there is no description at all. `skipUid` leaves out the request being edited.
+ */
+export const buildCollectionRoutes = (items, { skipUid, source = '' } = {}) => {
+  const seen = new Set();
+  const routes = [];
+  for (const item of flattenRequests(items)) {
+    if (item.uid === skipUid || item.isTransient) continue;
+    const request = item.draft?.request || item.request;
+    const { path } = splitTypedUrl(request.url);
+    if (!path || path === '/') continue;
+
+    const method = String(request.method || 'GET').toUpperCase();
+    const key = `${method} ${path}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    routes.push(indexed({ method, path, name: item.name || '', baseUrl: '', source, fromCollection: true }));
+  }
+  return routes;
 };
 
 /**
@@ -60,52 +142,64 @@ export const splitTypedUrl = (text) => {
   return { base: match[1], path: match[2] };
 };
 
-const segmentsOf = (path) => path.split('/').filter(Boolean);
-const isParameter = (segment) => segment.startsWith(':');
-
 // A route fits when every typed segment equals the route's segment, a parameter segment standing for any
-// value, and the last typed segment only needs to be the start of the route's.
-const matchFromStart = (routeSegments, typedSegments, endsWithSlash) => {
-  if (typedSegments.length > routeSegments.length) return false;
+// value, and the last typed segment only needs to be the start of the route's. `offset` is how many
+// segments of the route come before what was typed: `/users` also finds `/api/v1/users/:id`.
+const fitsAt = (routeSegments, typedSegments, endsWithSlash, offset) => {
+  const remaining = routeSegments.length - offset;
+  if (typedSegments.length > remaining) return false;
   // A trailing slash asks for something deeper than what is typed.
-  if (endsWithSlash && typedSegments.length === routeSegments.length) return false;
-  return typedSegments.every((typed, index) => {
-    const segment = routeSegments[index];
-    if (isParameter(segment)) return true;
+  if (endsWithSlash && typedSegments.length === remaining) return false;
+  for (let index = 0; index < typedSegments.length; index++) {
+    const segment = routeSegments[offset + index];
+    if (segment === null) {
+      // In the middle of a route a typed value would fit any parameter, which says nothing.
+      if (offset > 0 && index === 0) return false;
+      continue;
+    }
+    const typed = typedSegments[index];
     const isLastTyped = index === typedSegments.length - 1 && !endsWithSlash;
-    return isLastTyped ? segment.toLowerCase().startsWith(typed.toLowerCase()) : segment.toLowerCase() === typed.toLowerCase();
-  });
+    if (isLastTyped ? !segment.startsWith(typed) : segment !== typed) return false;
+  }
+  return true;
+};
+
+// 0: fits from the start of the route. 1: fits from a later segment. null: does not fit.
+const fit = (routeSegments, typedSegments, endsWithSlash) => {
+  if (fitsAt(routeSegments, typedSegments, endsWithSlash, 0)) return 0;
+  if (!typedSegments.length) return null;
+  for (let offset = 1; offset <= routeSegments.length - typedSegments.length; offset++) {
+    if (fitsAt(routeSegments, typedSegments, endsWithSlash, offset)) return 1;
+  }
+  return null;
 };
 
 // The base path of a server (`/v1` in `https://api.test/v1`) may be typed before the route or left out.
-const basePathOf = (baseUrl) => {
-  const match = String(baseUrl).match(/^(?:[a-z][a-z0-9+.-]*:\/\/[^/]*)?(\/.*)?$/i);
+function basePathOf(baseUrl) {
+  const match = String(baseUrl).match(/^(?:[a-z][a-z0-9+.-]*:\/\/[^/]*|\{\{[^}]*\}\})?(\/.*)?$/i);
   return match?.[1] ? segmentsOf(match[1]) : [];
-};
+}
+
+const startsWithPrefix = (typedSegments, prefix) => prefix.length > 0 && prefix.every((segment, index) => typedSegments[index] === segment);
 
 /** The routes that fit the typed URL, best first. Nothing is suggested until a path has been started. */
 export const matchRoutes = (routes, typedUrl, { method } = {}) => {
   const { path } = splitTypedUrl(typedUrl);
   if (path === null) return [];
 
-  const typedSegments = segmentsOf(path);
+  const typedSegments = segmentsOf(path.toLowerCase());
   const endsWithSlash = path.endsWith('/');
-  const lastTyped = endsWithSlash ? '' : (typedSegments[typedSegments.length - 1] || '').toLowerCase();
+  const onlyWord = typedSegments.length === 1 && !endsWithSlash ? typedSegments[0] : '';
 
   const scored = [];
   for (const route of routes) {
-    const routeSegments = segmentsOf(route.path);
-    const prefix = basePathOf(route.baseUrl);
-    const typedAfterPrefix = prefix.length && prefix.every((segment, index) => typedSegments[index]?.toLowerCase() === segment.toLowerCase())
-      ? typedSegments.slice(prefix.length)
-      : null;
-
-    let score = null;
-    if (matchFromStart(routeSegments, typedSegments, endsWithSlash) || (typedAfterPrefix && matchFromStart(routeSegments, typedAfterPrefix, endsWithSlash))) {
-      score = 0;
-    } else if (typedSegments.length === 1 && lastTyped && route.path.toLowerCase().includes(lastTyped)) {
-      score = 1;
+    const { match } = route;
+    let score = fit(match.segments, typedSegments, endsWithSlash);
+    if (score !== 0 && startsWithPrefix(typedSegments, match.prefix)) {
+      const afterPrefix = fit(match.segments, typedSegments.slice(match.prefix.length), endsWithSlash);
+      if (afterPrefix !== null && (score === null || afterPrefix < score)) score = afterPrefix;
     }
+    if (score === null && onlyWord && match.path.includes(onlyWord)) score = 2;
     if (score === null) continue;
     // A route already written out in full has nothing left to complete.
     if (route.path === path && route.method === method) continue;
@@ -119,32 +213,48 @@ export const matchRoutes = (routes, typedUrl, { method } = {}) => {
 };
 
 const requiredQuery = (request) =>
-  (request.params || []).filter((param) => param.type === 'query' && param.enabled).map((param) => `${param.name}=${param.value ?? ''}`);
+  (request?.params || []).filter((param) => param.type === 'query' && param.enabled).map((param) => `${param.name}=${param.value ?? ''}`);
 
 const hasBody = (request) => Boolean(request?.body?.mode) && request.body.mode !== 'none';
+const hasAuth = (request) => Boolean(request?.auth?.mode) && !['none', 'inherit'].includes(request.auth.mode);
+
+// The headers the description asks for that the request does not send yet, by name.
+const missingHeaders = (routeRequest, currentRequest) => {
+  const present = new Set((currentRequest?.headers || []).map((header) => String(header.name || '').toLowerCase()));
+  return (routeRequest?.headers || []).filter((header) => header.enabled && header.name && !present.has(header.name.toLowerCase()));
+};
 
 /**
  * What choosing a route changes in the request being edited. The server part the user typed is kept; when
- * none was typed the one in the description is used. The body is only offered to a request that has none,
- * so nothing the user wrote is replaced.
+ * none was typed the one in the description is used. Everything else only fills what is empty, so nothing
+ * the user wrote is replaced: the body goes to a request that has none, headers are added when missing, and
+ * the authentication is set only when `canSetAuth` says the request has none of its own or inherited.
  */
-export const requestChangesFor = (route, { typedUrl, currentRequest }) => {
-  const { base } = splitTypedUrl(typedUrl);
+export const requestChangesFor = (route, { typedUrl, currentRequest, canSetAuth = false }) => {
+  const { base, path: typedPath } = splitTypedUrl(typedUrl);
   const prefix = basePathOf(route.baseUrl);
-  const typedSegments = segmentsOf(splitTypedUrl(typedUrl).path || '');
+  const typedSegments = segmentsOf(typedPath || '');
   const typedHasPrefix = prefix.length > 0 && prefix.every((segment, index) => typedSegments[index]?.toLowerCase() === segment.toLowerCase());
 
   let server = base;
   if (!server) server = route.baseUrl.replace(/\/$/, '');
   else if (typedHasPrefix) server = `${base}/${prefix.join('/')}`;
 
-  const query = requiredQuery(route.request);
+  const routeRequest = route.request;
+  const query = requiredQuery(routeRequest);
   const changes = {
     url: `${server}${route.path}${query.length ? `?${query.join('&')}` : ''}`,
     method: route.method
   };
-  if (hasBody(route.request) && !hasBody(currentRequest)) {
-    changes.body = route.request.body;
+  if (hasBody(routeRequest) && !hasBody(currentRequest)) {
+    changes.body = routeRequest.body;
+  }
+  const headers = missingHeaders(routeRequest, currentRequest);
+  if (headers.length) {
+    changes.headers = [...(currentRequest?.headers || []), ...headers];
+  }
+  if (canSetAuth && hasAuth(routeRequest)) {
+    changes.auth = routeRequest.auth;
   }
   return changes;
 };

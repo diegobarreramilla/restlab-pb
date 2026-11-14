@@ -5,7 +5,7 @@ jest.mock('nanoid', () => {
   return { nanoid: next, customAlphabet: () => next };
 });
 
-import { buildRoutes, matchRoutes, requestChangesFor, splitTypedUrl } from './index';
+import { buildRoutes, buildCollectionRoutes, matchRoutes, requestChangesFor, splitTypedUrl } from './index';
 
 const spec = {
   openapi: '3.0.0',
@@ -146,5 +146,120 @@ describe('requestChangesFor', () => {
 
     const keepsMine = requestChangesFor(route('POST /pets'), { typedUrl: '{{host}}/', currentRequest: { body: { mode: 'json', json: '{"mine":1}' } } });
     expect(keepsMine.body).toBeUndefined();
+  });
+});
+
+describe('speed', () => {
+  const bigSpec = { openapi: '3.0.0', info: { title: 'Big', version: '1' }, paths: {} };
+  for (let index = 0; index < 5000; index++) {
+    bigSpec.paths[`/group${index % 50}/resource${index}/{id}`] = {
+      get: { summary: `Get ${index}`, parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }] },
+      post: { summary: `Create ${index}`, requestBody: { content: { 'application/json': { schema: { type: 'object', properties: { name: { type: 'string' } } } } } } }
+    };
+  }
+
+  it('lists ten thousand routes and answers a keystroke without the user noticing', () => {
+    const startedListing = performance.now();
+    const bigRoutes = buildRoutes(bigSpec, 'big');
+    const listing = performance.now() - startedListing;
+
+    const startedMatching = performance.now();
+    const matches = matchRoutes(bigRoutes, 'http://localhost:3000/group7/resource1', { method: 'GET' });
+    const matching = performance.now() - startedMatching;
+
+    expect(bigRoutes).toHaveLength(10000);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(listing).toBeLessThan(500);
+    expect(matching).toBeLessThan(50);
+  });
+
+  it('lists a description only once, however many times it is asked for', () => {
+    expect(buildRoutes(bigSpec, 'big')).toBe(buildRoutes(bigSpec, 'big'));
+  });
+
+  it('builds the request of a route only when it is chosen', () => {
+    const [route] = matchRoutes(buildRoutes(bigSpec, 'big'), '/group7/resource4957', { method: 'POST' });
+
+    expect(route.request.body.mode).toBe('json');
+  });
+});
+
+describe('routes in the middle of a path', () => {
+  const nested = buildRoutes({ openapi: '3.0.0', info: { title: 'N', version: '1' }, paths: { '/api/v1/users/{id}': { get: {} }, '/api/v1/users/{id}/posts': { get: {} }, '/api/v1/teams': { get: {} } } });
+
+  it('finds a route by a later segment, so the leading ones need not be typed', () => {
+    expect(labels(matchRoutes(nested, 'http://localhost/users/'))).toEqual(['GET /api/v1/users/:id', 'GET /api/v1/users/:id/posts']);
+  });
+
+  it('prefers the routes that fit from the start', () => {
+    const mixed = [...nested, ...buildRoutes({ openapi: '3.0.0', info: { title: 'M', version: '1' }, paths: { '/users': { get: {} } } })];
+
+    expect(labels(matchRoutes(mixed, '/users'))[0]).toBe('GET /users');
+  });
+
+  it('does not take a typed value for a parameter in the middle of a route', () => {
+    expect(matchRoutes(nested, '/42/posts')).toEqual([]);
+  });
+});
+
+describe('buildCollectionRoutes', () => {
+  const request = (uid, method, url, extra = {}) => ({ uid, type: 'http-request', name: uid, request: { method, url }, ...extra });
+  const items = [
+    request('list', 'GET', '{{host}}/orders?page=1'),
+    { type: 'folder', items: [request('one', 'GET', 'https://shop.test/orders/:id'), request('again', 'GET', 'http://other.test/orders/:id')] },
+    request('editing', 'POST', '{{host}}/orders'),
+    request('home', 'GET', 'https://shop.test/'),
+    request('draft', 'GET', '', { draft: { request: { method: 'PUT', url: '{{host}}/carts/:id' } } }),
+    request('scratch', 'GET', '{{host}}/never-saved', { isTransient: true })
+  ];
+
+  it('offers the paths the collection already uses, once each, without the request being edited', () => {
+    expect(labels(buildCollectionRoutes(items, { skipUid: 'editing' }))).toEqual(['GET /orders', 'GET /orders/:id', 'PUT /carts/:id']);
+  });
+
+  it('completes only the path and the method, keeping the typed server', () => {
+    const [route] = matchRoutes(buildCollectionRoutes(items), '{{host}}/car');
+
+    expect(requestChangesFor(route, { typedUrl: '{{host}}/car', currentRequest: {} })).toEqual({ url: '{{host}}/carts/:id', method: 'PUT' });
+  });
+});
+
+describe('headers and authentication', () => {
+  const secured = buildRoutes({
+    openapi: '3.0.0',
+    info: { title: 'S', version: '1' },
+    components: { securitySchemes: { token: { type: 'http', scheme: 'bearer' } } },
+    security: [{ token: [] }],
+    paths: {
+      '/reports': {
+        get: {
+          parameters: [
+            { name: 'X-Tenant', in: 'header', required: true, schema: { type: 'string' } },
+            { name: 'X-Trace', in: 'header', schema: { type: 'string' } }
+          ]
+        }
+      }
+    }
+  });
+  const [route] = secured;
+
+  it('adds the required headers the request does not send yet and keeps the ones it has', () => {
+    const mine = { name: 'Accept', value: 'text/csv', enabled: true };
+
+    const { headers } = requestChangesFor(route, { typedUrl: '/rep', currentRequest: { headers: [mine] } });
+
+    expect(headers.map((header) => header.name)).toEqual(['Accept', 'X-Tenant']);
+    expect(headers[0]).toBe(mine);
+  });
+
+  it('leaves a header alone when the request already has it, whatever its case', () => {
+    const changes = requestChangesFor(route, { typedUrl: '/rep', currentRequest: { headers: [{ name: 'x-tenant', value: 'acme', enabled: true }] } });
+
+    expect(changes.headers).toBeUndefined();
+  });
+
+  it('sets the authentication of the description only where the request has none', () => {
+    expect(requestChangesFor(route, { typedUrl: '/rep', currentRequest: {}, canSetAuth: true }).auth.mode).toBe('bearer');
+    expect(requestChangesFor(route, { typedUrl: '/rep', currentRequest: {}, canSetAuth: false }).auth).toBeUndefined();
   });
 });

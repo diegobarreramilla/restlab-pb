@@ -392,6 +392,16 @@ const GlobalStyle = createGlobalStyle`
     color: ${(props) => props.theme.dropdown.mutedText};
   }
 
+  .CodeMirror-hint-route-lookup {
+    color: ${(props) => props.theme.dropdown.mutedText};
+  }
+
+  .CodeMirror-hint-route + .CodeMirror-hint-route-lookup {
+    margin-top: 2px;
+    padding-top: 5px;
+    border-top: 1px solid ${(props) => props.theme.dropdown.separator};
+  }
+
   .CodeMirror-hint-variable {
     display: flex;
     align-items: center;

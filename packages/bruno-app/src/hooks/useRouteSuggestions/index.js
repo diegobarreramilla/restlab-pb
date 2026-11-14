@@ -1,7 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { matchRoutes } from 'utils/openapi-routes';
+import toast from 'react-hot-toast';
+import { buildCollectionRoutes, matchRoutes } from 'utils/openapi-routes';
+import { canLookFor, discoveredRoutes, hostOf, lookForRoutes, serverOriginOf } from 'utils/openapi-routes/discovery';
+import { getAllVariables } from 'utils/collections';
+import { interpolateUrl } from 'utils/url';
 
 const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'];
+
+const LOOKUP_FAILURES = {
+  'not-found': (host) => `No OpenAPI description found on ${host}`,
+  'unreachable': (host) => `${host} did not answer`,
+  'strict-network': () => 'Strict network mode only allows looking for routes on this machine'
+};
 
 const renderRouteHint = (li, _data, completion) => {
   const { route, showSource } = completion;
@@ -25,32 +35,57 @@ const renderRouteHint = (li, _data, completion) => {
   li.append(method, path, name);
 };
 
-// While the cursor is inside `{{ }}` the variable suggestions own the list.
-const isTypingVariable = (textBeforeCursor) => textBeforeCursor.lastIndexOf('{{') > textBeforeCursor.lastIndexOf('}}');
+const renderLookupHint = (li, _data, completion) => {
+  li.innerHTML = '';
+  li.classList.add('CodeMirror-hint-route', 'CodeMirror-hint-route-lookup');
+  li.setAttribute('data-testid', 'route-lookup');
+  li.textContent = `Look for routes on ${hostOf(completion.origin)}`;
+};
+
+// While a `{` is open the variable suggestions own the list, whether it was opened with one brace or two.
+const isTypingVariable = (textBeforeCursor) => textBeforeCursor.lastIndexOf('{') > textBeforeCursor.lastIndexOf('}');
 
 /**
- * Suggests routes from the OpenAPI descriptions at hand while a path is typed in the URL bar. Choosing one
- * hands the route to `onPick`, which decides what to fill in. Without routes this does nothing at all.
+ * Suggests routes while a path is typed in the URL bar. They come from the OpenAPI descriptions at hand
+ * (`specRoutes`), from the requests the collection already has, and from the server itself once the user
+ * asks it with the "Look for routes on ..." row. Choosing a route hands it to `onPick`.
  */
-const useRouteSuggestions = ({ editorRef, routes, method, onPick }) => {
-  const latest = useRef({ routes, method, onPick });
-  latest.current = { routes, method, onPick };
-  const hasRoutes = routes.length > 0;
+const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item, method, onPick }) => {
+  const latest = useRef({});
+  latest.current = { specRoutes, collection, item, method, onPick };
+  // The routes of the collection, worked out again only when its requests change.
+  const ownRoutes = useRef({ items: null, skipUid: null, routes: [] });
 
   useEffect(() => {
     const editor = editorRef.current?.editor;
-    if (!editor || !hasRoutes) return;
+    if (!editor || !enabled) return;
 
-    const suggest = (cm, event) => {
-      if (NAVIGATION_KEYS.includes(event.key)) return;
+    const collectionRoutes = () => {
+      const { collection: current, item: currentItem } = latest.current;
+      const cached = ownRoutes.current;
+      if (cached.items !== current.items || cached.skipUid !== currentItem.uid) {
+        ownRoutes.current = {
+          items: current.items,
+          skipUid: currentItem.uid,
+          routes: buildCollectionRoutes(current.items, { skipUid: currentItem.uid, source: current.name })
+        };
+      }
+      return ownRoutes.current.routes;
+    };
 
+    const originOf = (typedUrl) => {
+      const { collection: current, item: currentItem } = latest.current;
+      return serverOriginOf(typedUrl, (text) => interpolateUrl({ url: text, variables: getAllVariables(current, currentItem) }));
+    };
+
+    const show = (cm) => {
       const cursor = cm.getCursor();
       const typedUrl = cm.getValue();
       if (cursor.ch !== typedUrl.length || isTypingVariable(typedUrl)) return;
 
-      const { routes: currentRoutes, method: currentMethod } = latest.current;
-      const matches = matchRoutes(currentRoutes, typedUrl, { method: currentMethod });
-      if (!matches.length) return;
+      const origin = originOf(typedUrl);
+      const described = [...latest.current.specRoutes, ...discoveredRoutes(origin)];
+      const matches = matchRoutes([...described, ...collectionRoutes()], typedUrl, { method: latest.current.method });
 
       const showSource = new Set(matches.map((route) => route.source)).size > 1;
       const list = matches.map((route) => ({
@@ -61,15 +96,39 @@ const useRouteSuggestions = ({ editorRef, routes, method, onPick }) => {
         hint: () => latest.current.onPick(route, typedUrl)
       }));
 
+      // Asking the server is offered while no description covers what is typed, and only once per server.
+      const isDescribed = matches.some((route) => !route.fromCollection);
+      if (!isDescribed && canLookFor(origin) && /[/]/.test(typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''))) {
+        list.push({ text: '', origin, render: renderLookupHint, hint: () => lookUp(cm, origin) });
+      }
+      if (!list.length) return;
+
       cm.showHint({
         hint: () => ({ list, from: { line: 0, ch: 0 }, to: cursor }),
         completeSingle: false
       });
     };
 
+    const lookUp = async (cm, origin) => {
+      const host = hostOf(origin);
+      const { routes, error } = await lookForRoutes(origin, { collection: latest.current.collection });
+      if (error) {
+        toast((LOOKUP_FAILURES[error] || LOOKUP_FAILURES['not-found'])(host));
+        return;
+      }
+      toast.success(routes.length === 1 ? `Found 1 route on ${host}` : `Found ${routes.length} routes on ${host}`);
+      if (cm.hasFocus()) show(cm);
+    };
+
+    const suggest = (cm, event) => {
+      // A key combination is a shortcut (such as the one that opens the variable list), not typing.
+      if (NAVIGATION_KEYS.includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+      show(cm);
+    };
+
     editor.on('keyup', suggest);
     return () => editor.off('keyup', suggest);
-  }, [editorRef, hasRoutes]);
+  }, [editorRef, enabled]);
 };
 
 export default useRouteSuggestions;

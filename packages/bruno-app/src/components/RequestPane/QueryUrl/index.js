@@ -25,13 +25,22 @@ import { IconDeviceFloppy, IconCode } from '@tabler/icons';
 import SingleLineEditor from 'components/SingleLineEditor';
 import SendButton from 'components/RequestPane/SendButton';
 import { isMacOS } from 'utils/common/platform';
-import { hasRequestChanges } from 'utils/collections';
+import { hasRequestChanges, getTreePathFromCollectionToItem } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
 import GenerateCodeItem from 'components/Sidebar/Collections/Collection/CollectionItem/GenerateCodeItem/index';
 import ToolHint from 'components/ToolHint';
 import toast from 'react-hot-toast';
 
-const NO_ROUTES = [];
+const hasOwnAuth = (mode) => Boolean(mode) && !['none', 'inherit'].includes(mode);
+
+// True when neither the request nor anything it inherits from (its folders, the collection) sets an
+// authentication, which is the only case where a suggested route may set one.
+const hasNoAuthAtAll = (collection, item, request) => {
+  if (hasOwnAuth(request?.auth?.mode)) return false;
+  const rootOf = (node) => (node.type === 'folder' ? node.draft || node.root : node.draft?.root || node.root);
+  const folders = getTreePathFromCollectionToItem(collection, item).filter((node) => node.type === 'folder');
+  return ![collection, ...folders].some((node) => hasOwnAuth(get(rootOf(node), 'request.auth.mode')));
+};
 
 const QueryUrl = ({ item, collection, handleRun }) => {
   const { theme, storedTheme } = useTheme();
@@ -82,14 +91,24 @@ const QueryUrl = ({ item, collection, handleRun }) => {
   };
 
   // Choosing a suggested route completes the request from the OpenAPI description: path, method, required
-  // query parameters and, for a request that has no body yet, the body.
+  // query parameters, missing headers and, for a request that has none yet, the body and the authentication.
   const applyRoute = (route, typedUrl) => {
     const target = { itemUid: item.uid, collectionUid: collection.uid };
     const currentRequest = item.draft ? item.draft.request : item.request;
-    const changes = requestChangesFor(route, { typedUrl, currentRequest });
+    const changes = requestChangesFor(route, { typedUrl, currentRequest, canSetAuth: hasNoAuthAtAll(collection, item, currentRequest) });
 
     dispatch(requestUrlChanged({ ...target, url: changes.url }));
     dispatch(updateRequestMethod({ ...target, method: changes.method }));
+
+    if (changes.headers) {
+      dispatch(setRequestHeaders({ ...target, headers: changes.headers }));
+    }
+
+    if (changes.auth) {
+      const { mode } = changes.auth;
+      dispatch(updateRequestAuthMode({ ...target, mode }));
+      dispatch(updateAuth({ ...target, mode, content: changes.auth[mode] }));
+    }
 
     if (changes.body) {
       const { mode } = changes.body;
@@ -109,7 +128,10 @@ const QueryUrl = ({ item, collection, handleRun }) => {
   const openApiRoutes = useOpenApiRoutes(collection);
   useRouteSuggestions({
     editorRef,
-    routes: item.type === 'http-request' ? openApiRoutes : NO_ROUTES,
+    enabled: item.type === 'http-request',
+    specRoutes: openApiRoutes,
+    collection,
+    item,
     method,
     onPick: applyRoute
   });
