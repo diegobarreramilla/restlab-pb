@@ -13,6 +13,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 | Enviar peticiones HTTP, GraphQL, gRPC y WebSocket | `bruno-electron/src/ipc/network/` | El servidor que el usuario escribe |
 | Pedir tokens OAuth2 | `bruno-electron/src/utils/oauth2.js` | Los endpoints que el usuario configura |
 | Operaciones git (clone, fetch, push) | `bruno-electron/src/utils/git.js` | Los remotos del propio repositorio |
+| Buscar las rutas de un servidor: fila «Look for routes on …» en la barra de URL (2026-11-14). Solo al elegirla; hasta 12 GET a direcciones conocidas de OpenAPI, parando en la primera válida; con modo estricto solo servidores de esta máquina | `bruno-electron/src/ipc/openapi-discovery.js`, `services/openapi-discovery/` | El servidor escrito en la URL de la petición |
 | Vista previa de una especificación en Swagger | `bruno-app/src/components/ApiSpecPanel/Renderers/Swagger/` | La especificación que el usuario abre |
 
 ## 2. Configuradas por el usuario y repetidas en segundo plano
