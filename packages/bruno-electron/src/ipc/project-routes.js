@@ -1,0 +1,97 @@
+const fs = require('fs');
+const chokidar = require('chokidar');
+const jsyaml = require('js-yaml');
+const { app, ipcMain, dialog, BrowserWindow } = require('electron');
+const { readProjectRoutes } = require('../services/project-routes');
+const { createProjectLinksStore } = require('../services/project-routes/links');
+const { isRelevantPath, SKIPPED_DIRECTORIES } = require('../services/project-routes/scan');
+
+const REREAD_DELAY_MS = 400;
+
+/**
+ * Gives each collection the routes of the backend project the user linked it to. The project is read when
+ * it is first asked for and again when one of its relevant files changes, so a route written in the code
+ * shows up without doing anything in the app.
+ */
+const registerProjectRoutesIpc = () => {
+  const links = createProjectLinksStore(app.getPath('userData'));
+  // collection path -> { projectPath, result: Promise, watcher }
+  const open = new Map();
+
+  const announce = (collectionPath) => {
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.webContents.send('main:project-routes-changed', { collectionPath });
+    }
+  };
+
+  const close = (collectionPath) => {
+    open.get(collectionPath)?.watcher.close();
+    open.delete(collectionPath);
+  };
+
+  const watch = (collectionPath, projectPath) => {
+    let timer = null;
+    const watcher = chokidar.watch(projectPath, {
+      ignoreInitial: true,
+      ignored: (candidate) => candidate.split(/[\\/]/).some((part) => SKIPPED_DIRECTORIES.has(part)),
+      depth: 12
+    });
+    watcher.on('all', (event, changedPath) => {
+      if (!isRelevantPath(changedPath)) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const entry = open.get(collectionPath);
+        if (!entry) return;
+        entry.result = readProjectRoutes(projectPath);
+        announce(collectionPath);
+      }, REREAD_DELAY_MS);
+    });
+    watcher.on('error', () => {});
+    return watcher;
+  };
+
+  const routesOf = (collectionPath) => {
+    const projectPath = links.get(collectionPath);
+    if (!projectPath) {
+      close(collectionPath);
+      return null;
+    }
+    const entry = open.get(collectionPath);
+    if (entry?.projectPath === projectPath) return entry.result;
+
+    close(collectionPath);
+    const result = readProjectRoutes(projectPath);
+    open.set(collectionPath, { projectPath, result, watcher: watch(collectionPath, projectPath) });
+    return result;
+  };
+
+  ipcMain.handle('renderer:project-routes:get', async (event, { collectionPath }) => {
+    return (await routesOf(collectionPath)) || { projectPath: null };
+  });
+
+  ipcMain.handle('renderer:project-routes:link', async (event, { collectionPath, projectPath }) => {
+    links.set(collectionPath, projectPath || null);
+    close(collectionPath);
+    announce(collectionPath);
+  });
+
+  ipcMain.handle('renderer:project-routes:export', async (event, { collectionPath }) => {
+    const result = await routesOf(collectionPath);
+    if (!result?.spec) return { canceled: true };
+
+    const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+      title: 'Save OpenAPI file',
+      defaultPath: 'openapi.yaml',
+      filters: [{ name: 'OpenAPI', extensions: ['yaml', 'yml', 'json'] }]
+    });
+    if (canceled || !filePath) return { canceled: true };
+
+    const content = /\.json$/i.test(filePath) ? JSON.stringify(result.spec, null, 2) : jsyaml.dump(result.spec, { lineWidth: -1 });
+    fs.writeFileSync(filePath, content);
+    return { filePath };
+  });
+
+  app.on('before-quit', () => [...open.keys()].forEach(close));
+};
+
+module.exports = registerProjectRoutesIpc;

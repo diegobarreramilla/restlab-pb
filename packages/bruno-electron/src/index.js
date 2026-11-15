@@ -52,6 +52,7 @@ const registerImportReportIpc = require('./ipc/import-report');
 const registerSnapshotIpc = require('./ipc/snapshot');
 const registerUnsavedDraftsIpc = require('./ipc/unsaved-drafts');
 const registerOpenApiDiscoveryIpc = require('./ipc/openapi-discovery');
+const registerProjectRoutesIpc = require('./ipc/project-routes');
 const registerSystemMonitorIpc = require('./ipc/system-monitor');
 const registerWorkspaceIpc = require('./ipc/workspace');
 const registerApiSpecIpc = require('./ipc/apiSpec');
@@ -561,6 +562,7 @@ app.on('ready', async () => {
   registerSnapshotIpc();
   registerUnsavedDraftsIpc();
   registerOpenApiDiscoveryIpc();
+  registerProjectRoutesIpc();
   registerWorkspaceIpc(mainWindow, workspaceWatcher);
   registerApiSpecIpc(mainWindow, apiSpecWatcher);
   registerNotificationsIpc(mainWindow, collectionWatcher);

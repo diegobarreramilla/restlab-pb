@@ -9,7 +9,8 @@ const jsyaml = require('js-yaml');
 const CANDIDATE_PATHS = [
   '/openapi.json', // FastAPI and many others
   '/v3/api-docs', // Spring (springdoc)
-  '/swagger/v1/swagger.json', // ASP.NET
+  '/swagger/v1/swagger.json', // ASP.NET (Swashbuckle)
+  '/openapi/v1.json', // ASP.NET (Microsoft.AspNetCore.OpenApi)
   '/swagger.json',
   '/api-json', // NestJS, docs mounted at /api
   '/docs-json', // NestJS, docs mounted at /docs
