@@ -5,6 +5,7 @@ import { IconBox } from '@tabler/icons';
 import RequestsNotLoaded from './RequestsNotLoaded';
 import SecretsCheck from './SecretsCheck';
 import CollectionCheck from './CollectionCheck';
+import ProjectRoutes from './ProjectRoutes';
 
 const Overview = ({ collection }) => {
   return (
@@ -20,6 +21,7 @@ const Overview = ({ collection }) => {
           <Info collection={collection} />
           <SecretsCheck collection={collection} />
           <CollectionCheck collection={collection} />
+          <ProjectRoutes collection={collection} />
           <RequestsNotLoaded collection={collection} />
         </div>
         <div className="col-span-3 overflow-hidden">

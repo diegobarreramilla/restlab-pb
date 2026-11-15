@@ -73,6 +73,8 @@ export const buildRoutes = (spec, source = '') => {
   if (known && known.source === source) return known.routes;
 
   const baseUrl = serverOf(spec);
+  // A description RestLab wrote from source code knows the routes but not their bodies or parameters.
+  const isPartial = spec['x-restlab-generated'] === true;
   const routes = [];
   for (const [rawPath, pathItem] of Object.entries(spec.paths)) {
     if (!pathItem || typeof pathItem !== 'object') continue;
@@ -86,9 +88,10 @@ export const buildRoutes = (spec, source = '') => {
       const route = indexed({
         method: method.toUpperCase(),
         path,
-        name: String(operation.summary || operation.operationId || ''),
+        name: String(operation.summary || operation.operationId || operation['x-restlab-source'] || ''),
         baseUrl,
-        source
+        source,
+        ...(isPartial ? { isPartial } : {})
       });
       Object.defineProperty(route, 'request', {
         enumerable: false,
@@ -206,10 +209,19 @@ export const matchRoutes = (routes, typedUrl, { method } = {}) => {
     scored.push({ route, score: score * 10 + (route.method === method ? 0 : 1) });
   }
 
+  // Sources overlap (the code of a project and the description its server publishes); the stable sort
+  // keeps the order the routes were given in, so of two equal routes the one from the earlier source stays.
+  const seen = new Set();
   return scored
     .sort((a, b) => a.score - b.score || a.route.path.length - b.route.path.length || a.route.path.localeCompare(b.route.path))
-    .slice(0, MAX_SUGGESTIONS)
-    .map(({ route }) => route);
+    .map(({ route }) => route)
+    .filter((route) => {
+      const key = `${route.method} ${route.path}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_SUGGESTIONS);
 };
 
 const requiredQuery = (request) =>

@@ -14,11 +14,12 @@ import {
   setFormUrlEncodedParams,
   setMultipartFormParams
 } from 'providers/ReduxStore/slices/collections';
-import { saveRequest, cancelRequest } from 'providers/ReduxStore/slices/collections/actions';
+import { saveRequest, cancelRequest, browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import { getRequestFromCurlCommand } from 'utils/curl';
 import { requestChangesFor } from 'utils/openapi-routes';
 import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
 import useRouteSuggestions from 'hooks/useRouteSuggestions';
+import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 import HttpMethodSelector from './HttpMethodSelector';
 import { useTheme } from 'providers/Theme';
 import { IconDeviceFloppy, IconCode } from '@tabler/icons';
@@ -126,6 +127,12 @@ const QueryUrl = ({ item, collection, handleRun }) => {
   };
 
   const openApiRoutes = useOpenApiRoutes(collection);
+  const project = useProjectRoutes(collection);
+  const linkProjectFolder = async () => {
+    const projectPath = await dispatch(browseDirectory());
+    if (!projectPath) return;
+    toast(describeProjectRead(await linkProject(collection.pathname, projectPath)));
+  };
   useRouteSuggestions({
     editorRef,
     enabled: item.type === 'http-request',
@@ -133,7 +140,8 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     collection,
     item,
     method,
-    onPick: applyRoute
+    onPick: applyRoute,
+    onLinkProject: project && !project.projectPath && collection.pathname ? linkProjectFolder : undefined
   });
 
   const onMethodSelect = (verb) => {

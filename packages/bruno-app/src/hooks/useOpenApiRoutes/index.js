@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import jsyaml from 'js-yaml';
 import { buildRoutes } from 'utils/openapi-routes';
+import useProjectRoutes from 'hooks/useProjectRoutes';
 
 const parseDescription = (content) => {
   try {
@@ -44,25 +45,30 @@ const useLinkedDescription = (collection) => {
 };
 
 /**
- * The routes the URL bar can suggest for a collection, read from descriptions already on this machine: the
- * one the collection is synced with and the ones open under API Specs. Nothing is fetched.
+ * The routes the URL bar can suggest for a collection, read from descriptions already on this machine.
+ * A collection with a source of its own (the description it is synced with, or the project folder it is
+ * linked to) only sees those routes; the descriptions open under API Specs belong to the whole workspace
+ * and serve the collections that have nothing of their own.
  */
 const useOpenApiRoutes = (collection) => {
   const apiSpecs = useSelector((state) => state.apiSpec.apiSpecs);
   const linkedDescription = useLinkedDescription(collection);
+  const project = useProjectRoutes(collection);
+  const projectDescription = project?.spec;
+  const projectName = project?.projectPath?.split(/[\\/]/).filter(Boolean).pop();
 
   return useMemo(() => {
-    const fromLinked = buildRoutes(linkedDescription, collection.name);
-    const fromApiSpecs = apiSpecs.flatMap((apiSpec) => buildRoutes(apiSpec.resolvedJson || apiSpec.json, apiSpec.name));
+    const own = [...buildRoutes(linkedDescription, collection.name), ...buildRoutes(projectDescription, projectName)];
+    const routes = own.length ? own : apiSpecs.flatMap((apiSpec) => buildRoutes(apiSpec.resolvedJson || apiSpec.json, apiSpec.name));
 
     const seen = new Set();
-    return [...fromLinked, ...fromApiSpecs].filter((route) => {
+    return routes.filter((route) => {
       const key = `${route.method} ${route.baseUrl}${route.path}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
-  }, [linkedDescription, apiSpecs, collection.name]);
+  }, [linkedDescription, projectDescription, projectName, apiSpecs, collection.name]);
 };
 
 export default useOpenApiRoutes;

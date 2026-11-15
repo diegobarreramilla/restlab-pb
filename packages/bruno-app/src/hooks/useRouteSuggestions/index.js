@@ -38,8 +38,8 @@ const renderRouteHint = (li, _data, completion) => {
 const renderLookupHint = (li, _data, completion) => {
   li.innerHTML = '';
   li.classList.add('CodeMirror-hint-route', 'CodeMirror-hint-route-lookup');
-  li.setAttribute('data-testid', 'route-lookup');
-  li.textContent = `Look for routes on ${hostOf(completion.origin)}`;
+  li.setAttribute('data-testid', completion.testId);
+  li.textContent = completion.label;
 };
 
 // While a `{` is open the variable suggestions own the list, whether it was opened with one brace or two.
@@ -48,11 +48,12 @@ const isTypingVariable = (textBeforeCursor) => textBeforeCursor.lastIndexOf('{')
 /**
  * Suggests routes while a path is typed in the URL bar. They come from the OpenAPI descriptions at hand
  * (`specRoutes`), from the requests the collection already has, and from the server itself once the user
- * asks it with the "Look for routes on ..." row. Choosing a route hands it to `onPick`.
+ * asks it with the "Look for routes on ..." row. Choosing a route hands it to `onPick`. `onLinkProject`,
+ * when given, is offered as a row that lets the user point at the folder of the project's code.
  */
-const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item, method, onPick }) => {
+const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item, method, onPick, onLinkProject }) => {
   const latest = useRef({});
-  latest.current = { specRoutes, collection, item, method, onPick };
+  latest.current = { specRoutes, collection, item, method, onPick, onLinkProject };
   // The routes of the collection, worked out again only when its requests change.
   const ownRoutes = useRef({ items: null, skipUid: null, routes: [] });
 
@@ -84,7 +85,8 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
       if (cursor.ch !== typedUrl.length || isTypingVariable(typedUrl)) return;
 
       const origin = originOf(typedUrl);
-      const described = [...latest.current.specRoutes, ...discoveredRoutes(origin)];
+      // What the server says about itself comes first: it is more complete than what was read from code.
+      const described = [...discoveredRoutes(origin), ...latest.current.specRoutes];
       const matches = matchRoutes([...described, ...collectionRoutes()], typedUrl, { method: latest.current.method });
 
       const showSource = new Set(matches.map((route) => route.source)).size > 1;
@@ -96,10 +98,15 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
         hint: () => latest.current.onPick(route, typedUrl)
       }));
 
-      // Asking the server is offered while no description covers what is typed, and only once per server.
-      const isDescribed = matches.some((route) => !route.fromCollection);
-      if (!isDescribed && canLookFor(origin) && /[/]/.test(typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''))) {
-        list.push({ text: '', origin, render: renderLookupHint, hint: () => lookUp(cm, origin) });
+      // Reading the project's code and asking the server are offered while no complete description covers
+      // what is typed; the server only once.
+      const isDescribed = matches.some((route) => !route.fromCollection && !route.isPartial);
+      const hasStartedPath = /[/]/.test(typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''));
+      if (!isDescribed && hasStartedPath && latest.current.onLinkProject) {
+        list.push({ text: '', label: 'Read routes from your project\'s code…', testId: 'route-link-project', render: renderLookupHint, hint: () => latest.current.onLinkProject() });
+      }
+      if (!isDescribed && hasStartedPath && canLookFor(origin)) {
+        list.push({ text: '', label: `Look for routes on ${hostOf(origin)}`, testId: 'route-lookup', render: renderLookupHint, hint: () => lookUp(cm, origin) });
       }
       if (!list.length) return;
 
