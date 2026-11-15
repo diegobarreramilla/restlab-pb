@@ -10,7 +10,7 @@ Design: `docs/superpowers/specs/2026-11-07-restlab-v1-design.md` · Plan: `docs/
 - **AI is optional and on demand.** Off by default, no UI visible when off, bring-your-own-key, secrets redacted before sending, never runs in the background.
 - **The app must be worth using without AI.** Do not add features that nag, interrupt, or advertise paid tiers.
 - **Backward compatibility:** collections on disk must keep loading (see `.claude/rules/dsl-changes.md`).
-- **v1 scope** (M0 base, M1 local-first, M-P performance, M2 AI opt-in, M3 route autocomplete, M4 file attach, M5 UI, M6 polish). Out of scope for v1: public extension API, full AI agent, source-code route discovery, cloud collaboration.
+- **v1 scope** (M0 base, M1 local-first, M-P performance, M2 AI opt-in, M3 route autocomplete, M4 file attach, M5 UI, M6 polish). Out of scope for v1: public extension API, full AI agent, cloud collaboration. (Reading routes from a project's source code was out of scope and was brought in by the owner on 2026-11-14; see ROADMAP 6.1.)
 - **Upstream sync:** pull selected fixes from Bruno only, case by case. Do not merge upstream wholesale.
 
 Bruno is an API client — keep the rest of this guide's rules.
