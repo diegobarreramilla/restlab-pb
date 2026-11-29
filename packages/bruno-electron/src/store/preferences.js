@@ -66,7 +66,8 @@ const defaultPreferences = {
     defaultLocation: '',
     defaultWorkspacePath: '',
     fetchNotifications: false,
-    strictNetwork: false
+    strictNetwork: false,
+    migrationBackupRetentionDays: 30
   },
   autoSave: {
     enabled: false,
@@ -191,7 +192,8 @@ const preferencesSchema = Yup.object().shape({
     defaultLocation: Yup.string().max(1024).nullable(),
     defaultWorkspacePath: Yup.string().max(1024).nullable(),
     fetchNotifications: Yup.boolean(),
-    strictNetwork: Yup.boolean()
+    strictNetwork: Yup.boolean(),
+    migrationBackupRetentionDays: Yup.number().integer().min(1).max(365)
   }),
   autoSave: Yup.object({
     enabled: Yup.boolean(),
@@ -410,6 +412,11 @@ const savePreferences = async (newPreferences) => {
 };
 
 const preferencesUtil = {
+  /** How many days the .bru copies kept after a BRU -> YML migration are kept before they are deleted. */
+  getMigrationBackupRetentionDays: () => {
+    const days = Number(get(getPreferences(), 'general.migrationBackupRetentionDays', defaultPreferences.general.migrationBackupRetentionDays));
+    return Number.isInteger(days) && days >= 1 && days <= 365 ? days : defaultPreferences.general.migrationBackupRetentionDays;
+  },
   shouldVerifyTls: () => {
     return get(getPreferences(), 'request.sslVerification', true);
   },

@@ -229,4 +229,20 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
     await waitFor(() => expect(savePreferences).toHaveBeenCalledTimes(2));
     expect(savePreferences.mock.calls[1][0].general.strictNetwork).toBe(false);
   });
+
+  it('saves how many days migration backups are kept, and refuses a value out of range', async () => {
+    const { savePreferences } = require('providers/ReduxStore/slices/app');
+    renderGeneralPreferences();
+    const input = screen.getByTestId('general-migration-backup-retention');
+    expect(input).toHaveValue('30');
+
+    fireEvent.change(input, { target: { value: '7' } });
+    await waitFor(() => expect(savePreferences).toHaveBeenCalledTimes(1));
+    expect(savePreferences.mock.calls[0][0].general.migrationBackupRetentionDays).toBe(7);
+
+    fireEvent.change(input, { target: { value: '0' } });
+    fireEvent.blur(input);
+    expect(await screen.findByText('Must be at least 1 day')).toBeInTheDocument();
+    expect(savePreferences).toHaveBeenCalledTimes(1);
+  });
 });

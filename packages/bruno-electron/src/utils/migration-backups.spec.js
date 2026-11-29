@@ -111,6 +111,20 @@ describe('migration-backups', () => {
     expect(fs.existsSync(path.join(rootDir, 'unrelated.txt'))).toBe(true);
   });
 
+  it('uses the retention the user chose, for the expiry date and for purging', async () => {
+    const recent = makeBackup('backup-recent');
+    const old = makeBackup('backup-old');
+    const now = 100 * DAY_MS;
+    recordBackup(rootDir, { collectionPathname: '/c/recent', backupPath: recent, now: now - 5 * DAY_MS });
+    recordBackup(rootDir, { collectionPathname: '/c/old', backupPath: old, now: now - 8 * DAY_MS });
+
+    expect(findBackup(rootDir, '/c/recent', { retentionDays: 7 })).toMatchObject({ retentionDays: 7, expiresAt: now + 2 * DAY_MS });
+
+    const removed = await purgeExpiredBackups(rootDir, { now, retentionDays: 7 });
+    expect(removed).toEqual([old]);
+    expect(fs.existsSync(recent)).toBe(true);
+  });
+
   it('does nothing when the root does not exist yet', async () => {
     await expect(purgeExpiredBackups(path.join(rootDir, 'missing'))).resolves.toEqual([]);
   });

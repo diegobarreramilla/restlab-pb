@@ -39,11 +39,11 @@ const isBackupDirOf = (rootDir, candidate) => {
   return path.dirname(resolved) === path.resolve(rootDir) && path.basename(resolved).startsWith(BACKUP_DIR_PREFIX);
 };
 
-const describeEntry = (entry) => ({
+const describeEntry = (entry, retentionDays) => ({
   backupPath: entry.backupPath,
   createdAt: entry.createdAt,
-  expiresAt: entry.createdAt + BACKUP_RETENTION_DAYS * DAY_MS,
-  retentionDays: BACKUP_RETENTION_DAYS
+  expiresAt: entry.createdAt + retentionDays * DAY_MS,
+  retentionDays
 });
 
 const recordBackup = (rootDir, { collectionPathname, backupPath, now = Date.now() }) => {
@@ -54,11 +54,11 @@ const recordBackup = (rootDir, { collectionPathname, backupPath, now = Date.now(
 };
 
 // Newest existing backup for this collection, or null.
-const findBackup = (rootDir, collectionPathname) => {
+const findBackup = (rootDir, collectionPathname, { retentionDays = BACKUP_RETENTION_DAYS } = {}) => {
   const matches = readIndex(rootDir)
     .filter((entry) => entry.collectionPathname === collectionPathname && fs.existsSync(entry.backupPath))
     .sort((a, b) => b.createdAt - a.createdAt);
-  return matches.length ? describeEntry(matches[0]) : null;
+  return matches.length ? describeEntry(matches[0], retentionDays) : null;
 };
 
 const deleteBackup = async (rootDir, backupPath) => {
@@ -69,11 +69,11 @@ const deleteBackup = async (rootDir, backupPath) => {
   writeIndex(rootDir, readIndex(rootDir).filter((entry) => entry.backupPath !== backupPath));
 };
 
-// Deletes backups older than the retention window. Folders with no index entry (for example
+// Deletes backups older than the retention window (the user's preference, 30 days by default). Folders with no index entry (for example
 // made by an earlier build) are aged by their modification time instead.
-const purgeExpiredBackups = async (rootDir, { now = Date.now() } = {}) => {
+const purgeExpiredBackups = async (rootDir, { now = Date.now(), retentionDays = BACKUP_RETENTION_DAYS } = {}) => {
   if (!fs.existsSync(rootDir)) return [];
-  const maxAgeMs = BACKUP_RETENTION_DAYS * DAY_MS;
+  const maxAgeMs = retentionDays * DAY_MS;
   const entries = readIndex(rootDir);
   const known = new Set(entries.map((entry) => entry.backupPath));
   const removed = [];

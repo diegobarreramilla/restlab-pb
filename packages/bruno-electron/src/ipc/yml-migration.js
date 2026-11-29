@@ -18,9 +18,9 @@ const { openCollection } = require('../app/collections');
 const snapshotManager = require('../services/snapshot');
 const { unmount, clearCollectionIndex } = require('./mount');
 const { clearBrunoConfig } = require('../store/bruno-config');
+const { preferencesUtil } = require('../store/preferences');
 const { clearRequestUidsForCollection } = require('../cache/requestUids');
 const {
-  BACKUP_RETENTION_DAYS,
   recordBackup,
   findBackup,
   deleteBackup,
@@ -678,14 +678,14 @@ const migrateCollectionToYml = async ({ mainWindow, watcher, collectionPathname,
 
 // Where backups are kept and for how long, so the UI can announce it before a migration.
 const getYmlMigrationBackupInfo = async () => {
-  return { rootPath: getYmlMigrationBackupRoot(), retentionDays: BACKUP_RETENTION_DAYS };
+  return { rootPath: getYmlMigrationBackupRoot(), retentionDays: preferencesUtil.getMigrationBackupRetentionDays() };
 };
 
 const getYmlMigrationBackup = async (collectionPathname) => {
   if (typeof collectionPathname !== 'string' || !collectionPathname) {
     throw new Error('A collection path is required');
   }
-  return findBackup(getYmlMigrationBackupRoot(), collectionPathname);
+  return findBackup(getYmlMigrationBackupRoot(), collectionPathname, { retentionDays: preferencesUtil.getMigrationBackupRetentionDays() });
 };
 
 const deleteYmlMigrationBackup = async (backupPath) => {
@@ -703,7 +703,7 @@ const registerYmlMigrationIpc = (mainWindow, watcher) => {
   ipcMain.handle('renderer:delete-yml-migration-backup', (event, backupPath) => deleteYmlMigrationBackup(backupPath));
 
   // Backups older than the retention window are removed on every launch.
-  purgeExpiredBackups(getYmlMigrationBackupRoot()).catch((error) => {
+  purgeExpiredBackups(getYmlMigrationBackupRoot(), { retentionDays: preferencesUtil.getMigrationBackupRetentionDays() }).catch((error) => {
     console.error('Failed to purge expired migration backups:', error);
   });
 

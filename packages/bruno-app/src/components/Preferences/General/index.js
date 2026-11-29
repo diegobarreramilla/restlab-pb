@@ -82,7 +82,13 @@ const General = () => {
     }),
     defaultLocation: Yup.string().max(1024),
     fetchNotifications: Yup.boolean(),
-    strictNetwork: Yup.boolean()
+    strictNetwork: Yup.boolean(),
+    migrationBackupRetentionDays: Yup.number()
+      .typeError('Must be a number of days')
+      .integer('Must be a whole number of days')
+      .min(1, 'Must be at least 1 day')
+      .max(365, 'Must be 365 days or less')
+      .required('Must be a number of days')
   });
 
   const formik = useFormik({
@@ -107,7 +113,8 @@ const General = () => {
       },
       defaultLocation: get(preferences, 'general.defaultLocation', ''),
       fetchNotifications: get(preferences, 'general.fetchNotifications', false),
-      strictNetwork: get(preferences, 'general.strictNetwork', false)
+      strictNetwork: get(preferences, 'general.strictNetwork', false),
+      migrationBackupRetentionDays: get(preferences, 'general.migrationBackupRetentionDays', 30)
     },
     validationSchema: preferencesSchema,
     onSubmit: async (values) => {
@@ -149,7 +156,8 @@ const General = () => {
           ...preferences.general,
           defaultLocation: newPreferences.defaultLocation,
           fetchNotifications: newPreferences.fetchNotifications,
-          strictNetwork: newPreferences.strictNetwork
+          strictNetwork: newPreferences.strictNetwork,
+          migrationBackupRetentionDays: Number(newPreferences.migrationBackupRetentionDays)
         }
       }))
       .catch((err) => console.log(err) && toast.error('Failed to update preferences'));
@@ -241,6 +249,7 @@ const General = () => {
   const autoSaveIntervalTouched = get(formik.touched, 'autoSave.interval', false);
   const autoSaveError = autoSaveIntervalTouched ? formik.errors.autoSave?.interval : undefined;
   const timeoutError = formik.touched.timeout ? formik.errors.timeout : undefined;
+  const retentionError = formik.touched.migrationBackupRetentionDays ? formik.errors.migrationBackupRetentionDays : undefined;
 
   return (
     <StyledWrapper className="w-full">
@@ -502,6 +511,29 @@ const General = () => {
               onChange={formik.handleChange}
               onBlur={formik.handleBlur}
               value={formik.values.timeout}
+            />
+          </SettingsField>
+        </SettingsGroup>
+
+        <SettingsGroup
+          title="Migration backups"
+          description="When a collection is migrated from BRU to YML, a copy of its .bru files is kept so nothing is lost. Older copies are deleted when RestLab starts."
+        >
+          <SettingsField label="Keep copies for (days)" htmlFor="migrationBackupRetentionDays" error={retentionError}>
+            <input
+              id="migrationBackupRetentionDays"
+              type="text"
+              inputMode="numeric"
+              name="migrationBackupRetentionDays"
+              className="textbox numeric-input"
+              data-testid="general-migration-backup-retention"
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              spellCheck="false"
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              value={formik.values.migrationBackupRetentionDays}
             />
           </SettingsField>
         </SettingsGroup>
