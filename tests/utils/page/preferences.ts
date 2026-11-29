@@ -19,6 +19,11 @@ export const buildPreferencesLocators = (page: Page) => ({
     /** The "Request Timeout (in ms)" field on the General tab */
     requestTimeoutInput: () => page.locator('input[name="timeout"]')
   },
+  /** Locators on the Display panel */
+  display: {
+    /** The "Show the tab bar" checkbox */
+    showTabBar: () => page.getByTestId('display-show-tab-bar')
+  },
   /** Locators on the Keybindings tab, each takes the action id (e.g. `triggerAutocomplete`) */
   keybindings: {
     row: (action: string) => page.getByTestId(`keybinding-row-${action}`),

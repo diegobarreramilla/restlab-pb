@@ -47,7 +47,8 @@ const defaultPreferences = {
     }
   },
   layout: {
-    responsePaneOrientation: 'horizontal'
+    responsePaneOrientation: 'horizontal',
+    showTabBar: true
   },
   mockServer: {
     mode: 'isolated',
@@ -163,7 +164,8 @@ const preferencesSchema = Yup.object().shape({
     }).required()
   }),
   layout: Yup.object({
-    responsePaneOrientation: Yup.string().oneOf(['horizontal', 'vertical'])
+    responsePaneOrientation: Yup.string().oneOf(['horizontal', 'vertical']),
+    showTabBar: Yup.boolean()
   }),
   mockServer: Yup.object({
     instances: Yup.array().of(Yup.object({

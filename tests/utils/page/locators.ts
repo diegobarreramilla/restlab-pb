@@ -106,6 +106,10 @@ export const buildCommonLocators = (page: Page) => ({
     collectionSettingsTab: () =>
       page.locator('.request-tab').filter({ has: page.locator('.tab-label', { hasText: 'Collection' }) }),
     activeRequestTab: () => page.locator('.request-tab.active'),
+    /** The strip of request tabs, which the Display preference "Show the tab bar" can hide */
+    tabBar: () => page.getByTestId('request-tab-bar'),
+    /** The collection bar above the tabs (name, environment and actions), shown either way */
+    collectionHeader: () => page.getByTestId('collection-header'),
     activeRequestTabLabel: () => page.locator('.request-tab.active').getByTestId('request-tab-label'),
     // The request tab's right-click menu; `key` is the menu item id (e.g. 'clone-request').
     requestTabMenuItem: (key: string) => page.getByTestId(`menu-dropdown-${key}`),
