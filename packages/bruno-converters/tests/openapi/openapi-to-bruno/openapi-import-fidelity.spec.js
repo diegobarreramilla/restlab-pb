@@ -98,6 +98,24 @@ describe('cookies', () => {
   });
 });
 
+describe('cookies and a cookie API key together', () => {
+  const both = spec({
+    components: { securitySchemes: { session: { type: 'apiKey', in: 'cookie', name: 'SESSIONID' } } },
+    paths: { '/items': { get: { ...ok, security: [{ session: [] }], parameters: [{ name: 'theme', in: 'cookie', required: true, schema: { type: 'string', example: 'dark' } }] } } }
+  });
+
+  it('put the key in the same Cookie header as the parameters, so neither replaces the other', () => {
+    const [request] = requestsOf(openApiToBruno(both));
+    expect(request.request.headers).toEqual([expect.objectContaining({ name: 'Cookie', value: 'theme=dark; SESSIONID={{apiKey}}', enabled: true })]);
+    expect(request.request.auth.mode).toBe('none');
+  });
+
+  it('warn when the key sits on the collection, where it would replace the request\'s Cookie header', () => {
+    const { issues } = openApiToBrunoWithReport({ ...both, security: [{ session: [] }] }, { authPlacement: 'collection' });
+    expect(issues).toEqual([expect.objectContaining({ path: 'Authentication', message: expect.stringContaining('replaces their Cookie header') })]);
+  });
+});
+
 describe('import report', () => {
   const reportSpec = spec({
     components: {
@@ -157,6 +175,14 @@ describe('import report', () => {
   it('returns the same collection as openApiToBruno', () => {
     const plain = openApiToBruno(reportSpec);
     expect(requestsOf(plain).map((request) => `${request.request.method} ${request.request.url}`)).toEqual(requestsOf(collection).map((request) => `${request.request.method} ${request.request.url}`));
+  });
+
+  it('does not ask to set auth by hand when the unsupported scheme is only an alternative', () => {
+    const { issues: alternativeIssues } = openApiToBrunoWithReport(spec({
+      components: { securitySchemes: { token: { type: 'http', scheme: 'bearer' }, mtls: { type: 'mutualTLS' } } },
+      paths: { '/items': { get: { ...ok, security: [{ token: [] }, { mtls: [] }] } } }
+    }));
+    expect(alternativeIssues.map((issue) => issue.message)).toEqual(['1 operation accepts token or mtls; imported with token']);
   });
 
   it('reports nothing for a description it imports in full', () => {

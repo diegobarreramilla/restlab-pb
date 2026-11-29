@@ -5,7 +5,7 @@ import omit from 'lodash/omit';
 import uniq from 'lodash/uniq';
 import jsyaml from 'js-yaml';
 import { buildImportedItemsBreakdown, validateSchema, transformItemsInCollection, hydrateSeqInCollection, uuid, sanitizeTag, sanitizeTags } from '../common';
-import { findOpenApiImportIssues } from './openapi-import-report';
+import { countOperations, findOpenApiImportIssues, isAbsoluteServerUrl } from './openapi-import-report';
 import { swagger2ToBruno } from './swagger2-to-bruno';
 import { allowedDefault, resolveSchemaComposition, registerComponentNames, registerReferencePlaceholder } from './schema-composition';
 import {
@@ -475,6 +475,16 @@ const transformOpenapiRequestItem = (request, usedNames = new Set(), options = {
     } else if (auth.type === 'apiKey') {
       brunoRequestItem.request.auth.mode = 'apikey';
       brunoRequestItem.request.auth.apikey = apiKeyAuthOf(auth);
+
+      // The request already sends its cookie parameters in a Cookie header, which an API key auth on the
+      // same header would replace when sent: the key joins that header instead, and the request needs no auth.
+      const cookieHeader = auth.in === 'cookie' && brunoRequestItem.request.headers.find((header) => header.name === 'Cookie');
+      if (cookieHeader) {
+        cookieHeader.value = [cookieHeader.value, `${auth.name}={{apiKey}}`].filter(Boolean).join('; ');
+        cookieHeader.enabled = true;
+        brunoRequestItem.request.auth.mode = 'none';
+        brunoRequestItem.request.auth.apikey = null;
+      }
 
       if (auth.in === 'header') {
         brunoRequestItem.request.headers.push({
@@ -988,9 +998,6 @@ const valuesSharedByEveryEnvironment = (environments) => {
   return shared;
 };
 
-/** Whether a server URL names its own host (`https://x`, `{scheme}://x`, `//x`) instead of a path on the spec's host. */
-const isAbsoluteServerUrl = (url) => /^([a-z][a-z\d+.-]*:|\{[^}]+\}:)?\/\//i.test(url) || /^\{[^}]+\}/.test(url);
-
 /**
  * A relative server URL (`/api/v3`) is relative to where the description was read from. When that is
  * known, resolve it so the environment holds an address that can be called; braces of server variables
@@ -1316,7 +1323,7 @@ const parseOpenApiCollectionWithIssues = (data, options = {}) => {
       docs: toSpecString(collectionData.info?.description)
     };
 
-    return { collection: brunoCollection, issues: findOpenApiImportIssues(collectionData, { servers }) };
+    return { collection: brunoCollection, issues: findOpenApiImportIssues(collectionData, { servers, authPlacement: options.authPlacement }) };
   } catch (err) {
     if (!(err instanceof Error)) {
       throw new Error('Unknown error');
@@ -1340,9 +1347,6 @@ const convertOpenApi = (openApiSpecification, options) => {
   const hydratedCollection = hydrateSeqInCollection(transformedCollection);
   return { collection: validateSchema(hydratedCollection), issues, totalItems: countOperations(openApiSpecification) };
 };
-
-const countOperations = (spec) => Object.values(spec?.paths || {})
-  .reduce((total, pathItem) => total + ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].filter((method) => pathItem?.[method]).length, 0);
 
 /**
  * Like `openApiToBruno`, plus what the import could not carry over (`issues`) and the counts the import
