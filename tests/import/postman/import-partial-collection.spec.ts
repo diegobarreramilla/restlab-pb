@@ -27,7 +27,8 @@ test.describe('Import Postman Collection with partial import issues', () => {
 
     await test.step('Verify toast action buttons are visible', async () => {
       await expect(locators.import.issuesToastCopyBtn()).toBeVisible();
-      await expect(locators.import.issuesToastReportBtn()).toBeVisible();
+      // RestLab hides "Report on GitHub" until it has a public issue tracker (ISSUES_URL in utils/branding, ROADMAP 3.2).
+      await expect(locators.import.issuesToastReportBtn()).toBeHidden();
     });
 
     await test.step('Verify include items checkbox is visible', async () => {
@@ -84,7 +85,8 @@ test.describe('Import Postman Collection with partial import issues', () => {
     });
   });
 
-  test('should open GitHub issue with prefilled details when clicking Report on GitHub', async ({ page, createTmpDir }) => {
+  // RestLab hides "Report on GitHub" until it has a public issue tracker (ISSUES_URL in utils/branding, ROADMAP 3.2).
+  test.skip('should open GitHub issue with prefilled details when clicking Report on GitHub', async ({ page, createTmpDir }) => {
     const postmanFile = path.resolve(__dirname, 'fixtures', 'postman-with-import-issues.json');
     const tmpDir = await createTmpDir('postman-partial-import-report');
     const locators = buildCommonLocators(page);
