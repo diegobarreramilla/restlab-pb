@@ -1000,8 +1000,14 @@ const resolveServerAgainstSource = (server, sourceUrl) => {
   if (!server || typeof server.url !== 'string' || isAbsoluteServerUrl(server.url)) return server;
   if (typeof sourceUrl !== 'string' || !/^https?:\/\//i.test(sourceUrl)) return server;
   try {
-    const resolved = new URL(server.url, sourceUrl).href.replace(/%7B/gi, '{').replace(/%7D/gi, '}');
-    return { ...server, url: resolved };
+    const resolved = new URL(server.url, sourceUrl);
+    // Only the host and path come from where the description was read: its credentials, query and fragment
+    // (`https://user:token@host/openapi.json?key=...`) must not end up in the environment in plain text.
+    resolved.username = '';
+    resolved.password = '';
+    if (!server.url.includes('?')) resolved.search = '';
+    if (!server.url.includes('#')) resolved.hash = '';
+    return { ...server, url: resolved.href.replace(/%7B/gi, '{').replace(/%7D/gi, '}') };
   } catch (error) {
     return server;
   }

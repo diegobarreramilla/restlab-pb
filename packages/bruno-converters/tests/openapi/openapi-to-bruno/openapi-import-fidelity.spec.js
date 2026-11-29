@@ -26,6 +26,11 @@ describe('relative servers', () => {
     expect(environmentValues(collection)).toEqual([{ baseUrl: 'https://shop.example.com/docs/v2' }]);
   });
 
+  it('never copy the credentials, query or fragment of the source URL into the environment', () => {
+    const collection = openApiToBruno(spec({ servers: [{ url: '/api/v3' }, { url: '' }] }), { sourceUrl: 'https://user:token@shop.example.com/docs/openapi.json?api_key=secret#top' });
+    expect(environmentValues(collection).map((values) => values.baseUrl)).toEqual(['https://shop.example.com/api/v3', 'https://shop.example.com/docs/openapi.json']);
+  });
+
   it('stay as written, with a warning, when the description came from a file', () => {
     const { collection, issues } = openApiToBrunoWithReport(spec({ servers: [{ url: '/api/v3' }] }));
     expect(environmentValues(collection)).toEqual([{ baseUrl: '/api/v3' }]);
