@@ -1,6 +1,7 @@
 const SOURCE_LABELS = {
   postman: 'Postman',
-  insomnia: 'Insomnia'
+  insomnia: 'Insomnia',
+  openapi: 'OpenAPI'
 };
 
 const formatBreakdown = ({ requests = 0, folders = 0, environments = 0 } = {}) => {

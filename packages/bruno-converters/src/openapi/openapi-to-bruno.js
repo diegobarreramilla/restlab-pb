@@ -4,7 +4,8 @@ import isPlainObject from 'lodash/isPlainObject';
 import omit from 'lodash/omit';
 import uniq from 'lodash/uniq';
 import jsyaml from 'js-yaml';
-import { validateSchema, transformItemsInCollection, hydrateSeqInCollection, uuid, sanitizeTag, sanitizeTags } from '../common';
+import { buildImportedItemsBreakdown, validateSchema, transformItemsInCollection, hydrateSeqInCollection, uuid, sanitizeTag, sanitizeTags } from '../common';
+import { findOpenApiImportIssues } from './openapi-import-report';
 import { swagger2ToBruno } from './swagger2-to-bruno';
 import { allowedDefault, resolveSchemaComposition, registerComponentNames, registerReferencePlaceholder } from './schema-composition';
 import {
@@ -320,11 +321,14 @@ const transformOpenapiRequestItem = (request, usedNames = new Set(), options = {
   };
 
   // If the operation has its own servers, override baseUrl via request vars
-  // Only the first server is used; Bruno supports a single baseUrl per request
+  // Only the first server is used; Bruno supports a single baseUrl per request.
+  // A server variable every environment already holds with the same value is left to the environment:
+  // a request var would take precedence and keep the default after the user sets their own host there.
   if (request.servers && request.servers.length > 0) {
     const serverVarPairs = extractServerVars(request.servers[0]);
+    const sharedEnvironmentValues = options.sharedEnvironmentValues || new Map();
     brunoRequestItem.request.vars = {
-      req: serverVarPairs.filter((sv) => !sv.secret).map((sv) => ({
+      req: serverVarPairs.filter((sv) => !sv.secret && (sv.name === 'baseUrl' || sharedEnvironmentValues.get(sv.name) !== sv.value)).map((sv) => ({
         uid: uuid(),
         name: sv.name,
         value: sv.value,
@@ -335,6 +339,7 @@ const transformOpenapiRequestItem = (request, usedNames = new Set(), options = {
     };
   }
 
+  const cookies = [];
   each(_operationObject.parameters || [], (param) => {
     const paramSchema = getExpandableObjectSchema(param);
     const expandsIntoOwnParams = paramSchema && (param.in === 'query' || param.in === 'querystring');
@@ -419,10 +424,26 @@ const transformOpenapiRequestItem = (request, usedNames = new Set(), options = {
             description: param.description || '',
             enabled: entry.enabled
           });
+        } else if (param.in === 'cookie') {
+          cookies.push({ name: entry.name || param.name, value: entry.value, enabled: entry.enabled });
         }
       });
     }
   });
+
+  // Cookie parameters travel together in one `Cookie` header; two headers of the same name would
+  // overwrite each other. It is on when any cookie is (required ones are), with only those in it.
+  if (cookies.length) {
+    const anyEnabled = cookies.some((cookie) => cookie.enabled);
+    const sent = anyEnabled ? cookies.filter((cookie) => cookie.enabled) : cookies;
+    brunoRequestItem.request.headers.push({
+      uid: uuid(),
+      name: 'Cookie',
+      value: sent.map((cookie) => `${cookie.name}=${cookie.value}`).join('; '),
+      description: `Cookie parameters: ${cookies.map((cookie) => cookie.name).join(', ')}`,
+      enabled: anyEnabled
+    });
+  }
 
   const { collectionAuthScheme } = options;
   const schemeName = operationSchemeName(_operationObject.security);
@@ -452,15 +473,10 @@ const transformOpenapiRequestItem = (request, usedNames = new Set(), options = {
         password: '{{password}}'
       };
     } else if (auth.type === 'apiKey') {
-      const apikeyConfig = {
-        key: auth.name,
-        value: '{{apiKey}}',
-        placement: auth.in === 'query' ? 'queryparams' : 'header'
-      };
       brunoRequestItem.request.auth.mode = 'apikey';
-      brunoRequestItem.request.auth.apikey = apikeyConfig;
+      brunoRequestItem.request.auth.apikey = apiKeyAuthOf(auth);
 
-      if (auth.in === 'header' || auth.in === 'cookie') {
+      if (auth.in === 'header') {
         brunoRequestItem.request.headers.push({
           uid: uuid(),
           name: auth.name,
@@ -953,6 +969,44 @@ const extractServerVars = (server) => {
   return vars;
 };
 
+/**
+ * Bruno's API key auth goes in a header or the query. A key the spec sends as a cookie goes in the
+ * `Cookie` header as `name=value`, so the server still finds it as the cookie it expects.
+ */
+const apiKeyAuthOf = (scheme) => (scheme.in === 'cookie'
+  ? { key: 'Cookie', value: `${scheme.name}={{apiKey}}`, placement: 'header' }
+  : { key: scheme.name, value: '{{apiKey}}', placement: scheme.in === 'query' ? 'queryparams' : 'header' });
+
+/** Variable name -> value, for the variables every environment holds with that same value. */
+const valuesSharedByEveryEnvironment = (environments) => {
+  const shared = new Map();
+  if (!environments.length) return shared;
+  environments[0].variables.forEach((variable) => {
+    const sameEverywhere = environments.every((environment) => environment.variables.some((other) => other.name === variable.name && other.value === variable.value));
+    if (sameEverywhere) shared.set(variable.name, variable.value);
+  });
+  return shared;
+};
+
+/** Whether a server URL names its own host (`https://x`, `{scheme}://x`, `//x`) instead of a path on the spec's host. */
+const isAbsoluteServerUrl = (url) => /^([a-z][a-z\d+.-]*:|\{[^}]+\}:)?\/\//i.test(url) || /^\{[^}]+\}/.test(url);
+
+/**
+ * A relative server URL (`/api/v3`) is relative to where the description was read from. When that is
+ * known, resolve it so the environment holds an address that can be called; braces of server variables
+ * survive the resolution.
+ */
+const resolveServerAgainstSource = (server, sourceUrl) => {
+  if (!server || typeof server.url !== 'string' || isAbsoluteServerUrl(server.url)) return server;
+  if (typeof sourceUrl !== 'string' || !/^https?:\/\//i.test(sourceUrl)) return server;
+  try {
+    const resolved = new URL(server.url, sourceUrl).href.replace(/%7B/gi, '{').replace(/%7D/gi, '}');
+    return { ...server, url: resolved };
+  } catch (error) {
+    return server;
+  }
+};
+
 const getSecurity = (apiSpec) => {
   let defaultSchemes = apiSpec.security || [];
   let securitySchemes = get(apiSpec, 'components.securitySchemes', {});
@@ -1012,11 +1066,7 @@ const buildCollectionAuth = (scheme) => {
     return {
       ...authTemplate,
       mode: 'apikey',
-      apikey: {
-        key: scheme.name,
-        value: '{{apiKey}}',
-        placement: scheme.in === 'query' ? 'queryparams' : 'header'
-      }
+      apikey: apiKeyAuthOf(scheme)
     };
   } else if (scheme.type === 'oauth2') {
     let flows = scheme.flows || {};
@@ -1066,7 +1116,7 @@ const openAPIRuntimeExpressionToScript = (expression) => {
   return expression;
 };
 
-export const parseOpenApiCollection = (data, options = {}) => {
+const parseOpenApiCollectionWithIssues = (data, options = {}) => {
   const usedNames = new Set();
   const brunoCollection = {
     name: '',
@@ -1089,7 +1139,7 @@ export const parseOpenApiCollection = (data, options = {}) => {
 
     brunoCollection.name = collectionData.info?.title?.trim() || 'Untitled Collection';
 
-    let servers = collectionData.servers || [];
+    const servers = (collectionData.servers || []).map((server) => resolveServerAgainstSource(server, options.sourceUrl));
 
     // Create environments based on the servers. A server's name or description is free text
     // that becomes the environment's filename, so it needs the same normalization as an
@@ -1168,7 +1218,7 @@ export const parseOpenApiCollection = (data, options = {}) => {
                   server: '{{baseUrl}}',
                   security: securityConfig
                 },
-                servers: operationObjectCleaned.servers || pathItemObject.servers || null
+                servers: (operationObjectCleaned.servers || pathItemObject.servers || null)?.map((server) => resolveServerAgainstSource(server, options.sourceUrl)) || null
               });
             });
 
@@ -1205,7 +1255,7 @@ export const parseOpenApiCollection = (data, options = {}) => {
           collectionAuth: options.collectionAuth
         })
       : null;
-    const requestOptions = { ...options, collectionAuthScheme };
+    const requestOptions = { ...options, collectionAuthScheme, sharedEnvironmentValues: valuesSharedByEveryEnvironment(brunoCollection.environments) };
 
     if (groupingType === 'path') {
       brunoCollection.items = groupRequestsByPath(allRequests, transformOpenapiRequestItem, requestOptions);
@@ -1260,8 +1310,52 @@ export const parseOpenApiCollection = (data, options = {}) => {
       docs: toSpecString(collectionData.info?.description)
     };
 
-    return brunoCollection;
+    return { collection: brunoCollection, issues: findOpenApiImportIssues(collectionData, { servers }) };
   } catch (err) {
+    if (!(err instanceof Error)) {
+      throw new Error('Unknown error');
+    }
+    throw err;
+  }
+};
+
+export const parseOpenApiCollection = (data, options = {}) => parseOpenApiCollectionWithIssues(data, options).collection;
+
+const convertOpenApi = (openApiSpecification, options) => {
+  if (typeof openApiSpecification !== 'object') {
+    openApiSpecification = jsyaml.load(openApiSpecification);
+  }
+  if (openApiSpecification.swagger && String(openApiSpecification.swagger).startsWith('2')) {
+    return { collection: swagger2ToBruno(openApiSpecification, options), issues: [], totalItems: countOperations(openApiSpecification) };
+  }
+
+  const { collection, issues } = parseOpenApiCollectionWithIssues(openApiSpecification, options);
+  const transformedCollection = transformItemsInCollection(collection);
+  const hydratedCollection = hydrateSeqInCollection(transformedCollection);
+  return { collection: validateSchema(hydratedCollection), issues, totalItems: countOperations(openApiSpecification) };
+};
+
+const countOperations = (spec) => Object.values(spec?.paths || {})
+  .reduce((total, pathItem) => total + ['get', 'put', 'post', 'delete', 'options', 'head', 'patch', 'trace'].filter((method) => pathItem?.[method]).length, 0);
+
+/**
+ * Like `openApiToBruno`, plus what the import could not carry over (`issues`) and the counts the import
+ * report shows. `totalItems` counts the operations of the description and `importedItems` the requests
+ * made from them, so the two compare; folders and environments are in `importedBreakdown`.
+ */
+export const openApiToBrunoWithReport = (openApiSpecification, options = {}) => {
+  try {
+    const { collection, issues, totalItems } = convertOpenApi(openApiSpecification, options);
+    const importedBreakdown = buildImportedItemsBreakdown(collection);
+    return {
+      collection,
+      issues,
+      totalItems,
+      importedItems: importedBreakdown.requests,
+      importedBreakdown
+    };
+  } catch (err) {
+    console.error('Error converting OpenAPI to Bruno:', err);
     if (!(err instanceof Error)) {
       throw new Error('Unknown error');
     }
@@ -1271,21 +1365,7 @@ export const parseOpenApiCollection = (data, options = {}) => {
 
 export const openApiToBruno = (openApiSpecification, options = {}) => {
   try {
-    if (typeof openApiSpecification !== 'object') {
-      openApiSpecification = jsyaml.load(openApiSpecification);
-    }
-    if (openApiSpecification.swagger && String(openApiSpecification.swagger).startsWith('2')) {
-      return swagger2ToBruno(openApiSpecification, options);
-    }
-
-    const collection = parseOpenApiCollection(openApiSpecification, options);
-
-    const transformedCollection = transformItemsInCollection(collection);
-
-    const hydratedCollection = hydrateSeqInCollection(transformedCollection);
-    const validatedCollection = validateSchema(hydratedCollection);
-
-    return validatedCollection;
+    return convertOpenApi(openApiSpecification, options).collection;
   } catch (err) {
     console.error('Error converting OpenAPI to Bruno:', err);
     if (!(err instanceof Error)) {

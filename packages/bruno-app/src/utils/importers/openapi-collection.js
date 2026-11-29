@@ -1,9 +1,19 @@
 import { BrunoError } from 'utils/common/error';
-import { openApiToBruno } from '@usebruno/converters';
+import { openApiToBruno, openApiToBrunoWithReport } from '@usebruno/converters';
 
 export const convertOpenapiToBruno = (data, options = {}) => {
   try {
     return openApiToBruno(data, options);
+  } catch (err) {
+    console.error('Error converting OpenAPI to Bruno:', err);
+    throw new BrunoError('Import collection failed: ' + err.message);
+  }
+};
+
+/** The collection plus `issues` and the counts of the import report (see `openApiToBrunoWithReport`). */
+export const convertOpenapiToBrunoWithReport = (data, options = {}) => {
+  try {
+    return openApiToBrunoWithReport(data, options);
   } catch (err) {
     console.error('Error converting OpenAPI to Bruno:', err);
     throw new BrunoError('Import collection failed: ' + err.message);

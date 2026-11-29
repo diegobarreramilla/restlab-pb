@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Import Report API
+  version: '1.0'
+servers:
+  - url: /api/v3
+paths:
+  /pets:
+    post:
+      summary: Add a pet
+      parameters:
+        - name: session
+          in: cookie
+          required: true
+          schema:
+            type: string
+            example: abc123
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+          application/xml:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: OK

@@ -3,20 +3,21 @@ import toast from 'react-hot-toast';
 import { IconAlertCircle, IconBrandGithub, IconCopy, IconDeviceFloppy, IconX } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
 import { ISSUES_URL } from 'utils/branding';
-import { buildImportReportFileName, buildImportReportText, formatImportedCount } from 'utils/importers/import-report';
+import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel } from 'utils/importers/import-report';
 
 const MAX_URL_LENGTH = 8000;
 
 const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
   const [includeItems, setIncludeItems] = useState(false);
   const hasSourceItems = issues.some((i) => i.sourceItem);
+  const sourceLabel = report?.format ? getImportReportSourceLabel(report.format) : 'Collection';
 
   const issuesSummary = issues.map((i) => `[${i.severity.toUpperCase()}] ${i.path} — ${i.message}`).join('\n');
 
   const buildIssueBody = () => {
     const sections = [
       '### Description',
-      'Postman collection import completed with issues. Some items could not be converted.',
+      `${sourceLabel} import completed with issues. Some items could not be converted.`,
       '',
       '### Import Issues',
       '```',
@@ -55,7 +56,7 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
   };
 
   const isUrlTooLong = useMemo(() => {
-    const title = `Postman import: ${summary}`;
+    const title = `${sourceLabel} import: ${summary}`;
     const body = buildIssueBody();
     const params = new URLSearchParams({ title, body, labels: 'bug' });
     return Boolean(ISSUES_URL) && `${ISSUES_URL}/new?${params.toString()}`.length > MAX_URL_LENGTH;
@@ -90,7 +91,7 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
   };
 
   const handleReport = async () => {
-    const title = `Postman import: ${summary}`;
+    const title = `${sourceLabel} import: ${summary}`;
     const body = buildIssueBody();
 
     if (!isUrlTooLong) {

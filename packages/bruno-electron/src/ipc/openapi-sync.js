@@ -1035,6 +1035,8 @@ const specConversionOptions = (brunoConfig, collectionPath) => {
     groupBy: syncConfig?.groupBy || 'tags',
     authPlacement: syncConfig?.authPlacement,
     requestNameSource: syncConfig?.requestNameSource,
+    // Relative servers resolve against the URL the description is read from, as on import
+    ...(isValidHttpUrl(syncConfig?.sourceUrl) && { sourceUrl: syncConfig.sourceUrl }),
     ...(syncConfig?.authPlacement === 'collection' && collectionPath && { collectionAuth: collectionRootAuth(collectionPath) })
   };
 };

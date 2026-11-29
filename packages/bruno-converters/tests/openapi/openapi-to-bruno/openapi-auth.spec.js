@@ -63,7 +63,7 @@ servers:
     expect(hasQueryParam).toBe(true);
   });
 
-  it('maps apiKey in cookie and treats it as a header', () => {
+  it('maps apiKey in cookie to the Cookie header, so the server receives it as that cookie', () => {
     const spec = `
 openapi: 3.0.3
 info:
@@ -87,10 +87,8 @@ servers:
 `;
     const { items: [req] } = openApiToBruno(spec);
     expect(req.request.auth.mode).toBe('apikey');
-    expect(req.request.auth.apikey.placement).toBe('header');
-    const apiKeyHeader = req.request.headers.find((h) => h.name === 'DEMO_API_KEY');
-    expect(apiKeyHeader).toBeDefined();
-    expect(apiKeyHeader.value).toBe('{{apiKey}}');
+    expect(req.request.auth.apikey).toEqual({ key: 'Cookie', value: 'DEMO_API_KEY={{apiKey}}', placement: 'header' });
+    expect(req.request.headers.find((h) => h.name === 'DEMO_API_KEY')).toBeUndefined();
   });
 
   it('maps OAuth2 authorizationCode flow to oauth2 grantType authorization_code', () => {

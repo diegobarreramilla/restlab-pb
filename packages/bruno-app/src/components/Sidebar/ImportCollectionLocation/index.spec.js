@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'providers/Theme';
-import { convertOpenapiToBruno } from 'utils/importers/openapi-collection';
+import { convertOpenapiToBrunoWithReport } from 'utils/importers/openapi-collection';
 import { postmanToBruno } from 'utils/importers/postman-collection';
 import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
 import ImportCollectionLocation from './index';
@@ -25,7 +25,7 @@ jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
 
 jest.mock('utils/importers/openapi-collection', () => ({
   ...jest.requireActual('utils/importers/openapi-collection'),
-  convertOpenapiToBruno: jest.fn((spec) => ({ uid: 'converted', name: spec.info.title, version: '1', items: [], environments: [] }))
+  convertOpenapiToBrunoWithReport: jest.fn((spec) => ({ collection: { uid: 'converted', name: spec.info.title, version: '1', items: [], environments: [] }, issues: [], totalItems: 0, importedItems: 0, importedBreakdown: { requests: 0, folders: 0, environments: 0 } }))
 }));
 
 jest.mock('utils/importers/postman-collection', () => ({
@@ -120,7 +120,7 @@ describe('ImportCollectionLocation collection auth placement', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ groupBy: 'tags', authPlacement: 'collection' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ groupBy: 'tags', authPlacement: 'collection' }));
     expect(collection.brunoConfig.openapi).toEqual([
       { sourceUrl: 'https://example.com/openapi.json', groupBy: 'tags', authPlacement: 'collection', requestNameSource: 'summary', autoCheck: true, autoCheckInterval: 5 }
     ]);
@@ -132,7 +132,7 @@ describe('ImportCollectionLocation collection auth placement', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ authPlacement: 'request' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ authPlacement: 'request' }));
     expect(collection.brunoConfig.openapi[0].authPlacement).toBe('request');
   });
 
@@ -143,7 +143,7 @@ describe('ImportCollectionLocation collection auth placement', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(swagger2Spec, expect.objectContaining({ authPlacement: 'collection' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(swagger2Spec, expect.objectContaining({ authPlacement: 'collection' }));
     expect(collection.brunoConfig).toBeUndefined();
   });
 });
@@ -196,7 +196,7 @@ describe('ImportCollectionLocation naming requests', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ requestNameSource: 'operationId' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ requestNameSource: 'operationId' }));
     expect(collection.brunoConfig.openapi).toEqual([
       { sourceUrl: 'https://example.com/openapi.json', groupBy: 'tags', authPlacement: 'request', requestNameSource: 'operationId', autoCheck: true, autoCheckInterval: 5 }
     ]);
@@ -208,7 +208,7 @@ describe('ImportCollectionLocation naming requests', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ requestNameSource: 'summary' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ requestNameSource: 'summary' }));
     expect(collection.brunoConfig.openapi[0].requestNameSource).toBe('summary');
   });
 
@@ -230,7 +230,7 @@ describe('ImportCollectionLocation naming requests', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(swagger2Spec, expect.objectContaining({ requestNameSource: 'description' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(swagger2Spec, expect.objectContaining({ requestNameSource: 'description' }));
     expect(collection.brunoConfig).toBeUndefined();
   });
 });
@@ -285,7 +285,7 @@ describe('ImportCollectionLocation settings layout', () => {
 
     const [collection] = await submitImport(handleSubmit);
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ groupBy: 'path' }));
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(openApiSpec, expect.objectContaining({ groupBy: 'path' }));
     expect(collection.brunoConfig.openapi[0].groupBy).toBe('path');
   });
 

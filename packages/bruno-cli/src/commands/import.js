@@ -4,7 +4,7 @@ const { pathToFileURL, fileURLToPath } = require('url');
 const chalk = require('chalk');
 const jsyaml = require('js-yaml');
 const axios = require('axios');
-const { openApiToBruno, wsdlToBruno, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
+const { openApiToBrunoWithReport, wsdlToBruno, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
 const { AUTH_PLACEMENTS, REQUEST_NAME_SOURCES, DEFAULT_AUTH_PLACEMENT, DEFAULT_REQUEST_NAME_SOURCE } = require('@usebruno/common');
 const { coerceEnvName, dedupeImportedSecrets, generateUniqueName, sanitizeName, validateName, validateNameError } = require('@usebruno/common').utils;
 const { exists, isDirectory, canonicalPath } = require('../utils/filesystem');
@@ -434,8 +434,18 @@ const handler = async (argv) => {
 
       console.log(chalk.yellow('Converting OpenAPI specification to Bruno format...'));
 
-      // Convert OpenAPI to Bruno format
-      brunoCollection = openApiToBruno(openApiSpec, { groupBy, authPlacement, requestNameSource });
+      const { collection, issues, totalItems, importedItems } = openApiToBrunoWithReport(openApiSpec, {
+        groupBy,
+        authPlacement,
+        requestNameSource,
+        ...(isUrl(source) && { sourceUrl: source })
+      });
+      if (collectionName) {
+        collection.name = collectionName;
+      }
+      await writeBrunoCollection(collection, { output, outputFile, collectionFormat });
+      reportImport(collection, issues, { totalItems, importedItems });
+      return;
     } else if (type === 'wsdl') {
       console.log(chalk.yellow(`Reading WSDL from ${source}...`));
 

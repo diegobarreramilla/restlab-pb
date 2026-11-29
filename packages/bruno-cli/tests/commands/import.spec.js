@@ -126,6 +126,22 @@ describe('import openapi', () => {
     return JSON.parse(fs.readFileSync(outputFile, 'utf8'));
   };
 
+  describe('import report', () => {
+    it('prints what could not be carried over, like the Postman import', async () => {
+      console.log.mockClear();
+      await importOpenApi({
+        ...petsSpec,
+        servers: [{ url: '/api/v3' }],
+        paths: { '/pets': { post: { requestBody: { content: { 'application/json': { schema: { type: 'object' } }, 'application/xml': { schema: { type: 'object' } } } }, responses: { 200: { description: 'OK' } } } } }
+      });
+      const printed = console.log.mock.calls.map((call) => String(call[0])).join('\n');
+
+      expect(printed).toContain('(1 of 1 items imported)');
+      expect(printed).toContain('"/api/v3" is relative');
+      expect(printed).toContain('Body accepted as application/json, application/xml; imported as application/json');
+    });
+  });
+
   describe('--auth-placement', () => {
     it('registers the flag with request and collection, request by default', () => {
       expect(registeredOptions()['auth-placement']).toMatchObject({ type: 'string', choices: ['request', 'collection'], default: 'request' });

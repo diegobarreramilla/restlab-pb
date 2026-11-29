@@ -8,7 +8,7 @@ import path from 'utils/common/path';
 import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import { postmanToBruno } from 'utils/importers/postman-collection';
 import { convertInsomniaToBrunoWithReport } from 'utils/importers/insomnia-collection';
-import { convertOpenapiToBruno, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
+import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
 import { processOpenCollection } from 'utils/importers/opencollection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
@@ -65,17 +65,21 @@ const pickImportReport = ({ totalItems, importedItems, importedBreakdown }) => (
 
 // Convert raw data to Bruno collection format
 // Returns { collection, issues, report } where issues tracks items that were skipped or degraded
-// and report ({ totalItems, importedItems, importedBreakdown }) is set for Postman and Insomnia
-const convertCollection = async (format, rawData, { groupingType, collectionFormat, authPlacement, requestNameSource, preserveScripts, filePath } = {}) => {
+// and report ({ totalItems, importedItems, importedBreakdown }) is set for Postman, Insomnia and OpenAPI
+const convertCollection = async (format, rawData, { groupingType, collectionFormat, authPlacement, requestNameSource, preserveScripts, filePath, sourceUrl } = {}) => {
   try {
     let collection;
     let issues = [];
     let report = null;
 
     switch (format) {
-      case 'openapi':
-        collection = convertOpenapiToBruno(rawData, { groupBy: groupingType, collectionFormat, authPlacement, requestNameSource });
+      case 'openapi': {
+        const result = convertOpenapiToBrunoWithReport(rawData, { groupBy: groupingType, collectionFormat, authPlacement, requestNameSource, sourceUrl });
+        collection = result.collection;
+        issues = result.issues || [];
+        report = pickImportReport(result);
         break;
+      }
       case 'wsdl':
         collection = await convertWsdlToBruno(rawData, filePath);
         break;
@@ -156,7 +160,7 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
         .required('Location is required')
     }),
     onSubmit: async (values) => {
-      const { collection: convertedCollection, issues, report } = await convertCollection(format, rawData, { groupingType, collectionFormat, authPlacement, requestNameSource, preserveScripts, filePath });
+      const { collection: convertedCollection, issues, report } = await convertCollection(format, rawData, { groupingType, collectionFormat, authPlacement, requestNameSource, preserveScripts, filePath, sourceUrl });
       const options = { format: collectionFormat };
 
       if (showCheckForSpecUpdatesOption && enableCheckForSpecUpdates) {

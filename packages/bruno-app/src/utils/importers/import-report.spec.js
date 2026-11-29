@@ -32,6 +32,11 @@ describe('import report', () => {
     expect(text).toContain('Warnings (1):\n- Two: Invalid maxRedirects');
   });
 
+  it('names OpenAPI as the source of an OpenAPI import', () => {
+    const text = buildImportReportText({ collectionName: 'Shop', format: 'openapi', report, issues: [] });
+    expect(text).toContain('Source: OpenAPI');
+  });
+
   it('says so when nothing was skipped', () => {
     const text = buildImportReportText({ collectionName: 'Demo', format: 'insomnia', report, issues: [] });
     expect(text).toContain('Nothing was skipped.');
