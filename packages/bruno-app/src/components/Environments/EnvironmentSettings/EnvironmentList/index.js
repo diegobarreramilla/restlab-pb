@@ -218,9 +218,6 @@ const EnvironmentList = ({
     e.stopPropagation();
     recentOrder.touch(env.name);
     dispatch(selectEnvironment(env.uid, collection.uid))
-      .then(() => {
-        toast.success(`Environment "${env.name}" activated`);
-      })
       .catch(() => {
         toast.error('Failed to activate environment');
       });

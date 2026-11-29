@@ -256,7 +256,6 @@ export default class QueryEditor extends React.Component {
       prettyQuery = prettyQuery.replace(/\{\s*__empty:\s*true\s*\}/g, '{}');
 
       this.editor.setValue(prettyQuery);
-      toast.success('Query prettified');
     } catch (e) {
       toast.error('Error occurred while prettifying GraphQL query');
     }

@@ -68,7 +68,6 @@ const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initi
           values.collectionLocation,
           { format: values.format }));
 
-        toast.success('Collection created!');
         onClose();
       } catch (e) {
         toast.error(multiLineMsg('An error occurred while creating the collection', formatIpcError(e)));

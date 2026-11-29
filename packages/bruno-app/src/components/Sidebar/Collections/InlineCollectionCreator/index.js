@@ -89,7 +89,6 @@ const InlineCollectionCreator = ({ onComplete, onCancel, onOpenAdvanced }) => {
     try {
       const folderName = sanitizeName(name);
       await dispatch(createCollection(name, folderName, defaultLocation, { format: DEFAULT_COLLECTION_FORMAT }));
-      toast.success('Collection created!');
       onComplete();
     } catch (e) {
       toast.error(multiLineMsg('An error occurred while creating the collection', formatIpcError(e)));

@@ -23,8 +23,8 @@ test.describe('Add folder under collection', () => {
       await createFolder(page, folderName, collectionName);
     });
 
-    await test.step('New folder created toast is shown', async () => {
-      await expect(toast.byMessage('New folder created!').first()).toBeVisible();
+    await test.step('No notice is shown: the folder appears in the sidebar', async () => {
+      await expect(toast.byMessage('New folder created!')).toHaveCount(0);
     });
 
     await test.step('Folder is listed under the collection', async () => {

@@ -55,7 +55,6 @@ const NewFolder = ({ collectionUid, item, onClose }) => {
     onSubmit: (values) => {
       dispatch(newFolder(values.folderName, values.directoryName, collectionUid, item ? item.uid : null))
         .then(() => {
-          toast.success('New folder created!');
           onClose();
         })
         .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the folder'));

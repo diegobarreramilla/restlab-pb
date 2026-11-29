@@ -331,7 +331,6 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
 
     try {
       await dispatch(newFolder(trimmedFolderName, directoryName, targetCollectionUid, parentFolder?.uid));
-      toast.success('New folder created!');
 
       setPendingFolderNavigation(directoryName);
       handleCancelNewFolder();
@@ -377,7 +376,6 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
     try {
       setPathsBeforeNewCollection(availableCollections.map((c) => c.path || c.pathname));
       await dispatch(createCollection(trimmedName, sanitizeName(trimmedName), newCollection.location, { format: newCollection.format, source: 'save-transient-request', entryPoint: 'save-transient-request' }));
-      toast.success('Collection created!');
       handleCancelNewCollection();
     } catch (err) {
       setPathsBeforeNewCollection(null);

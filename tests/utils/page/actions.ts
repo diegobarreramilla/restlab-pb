@@ -321,10 +321,10 @@ const createUntitledRequest = async (
       await page.waitForTimeout(200);
     }
 
-    // Wait for toast message to ensure request creation is complete
-    // This helps prevent race conditions when creating multiple requests
-    await expect(page.getByText('New request created!')).toBeVisible({ timeout: 2000 }).catch(() => {
-      // Toast might have already disappeared, that's okay
+    // The new request opens as the active tab once it is created; waiting for it keeps several
+    // requests created in a row from racing each other
+    await expect(buildCommonLocators(page).tabs.activeRequestTab()).toContainText(requestName, { timeout: 2000 }).catch(() => {
+      // Some request types open differently; the caller's own assertions still wait for the request
     });
   });
 };

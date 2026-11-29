@@ -26,7 +26,6 @@ const CopyEnvironment = ({ collection, environment, onClose }) => {
     onSubmit: (values) => {
       dispatch(copyEnvironment(values.name, environment.uid, collection.uid, { inherit: values.inherit }))
         .then(() => {
-          toast.success('Environment created in collection');
           onClose();
         })
         .catch(() => toast.error('An error occurred while created the environment'));

@@ -29,7 +29,6 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       })
     )
       .then(() => {
-        toast.success('New request created!');
         onRequestCreated?.();
       })
       .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
@@ -58,7 +57,6 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       })
     )
       .then(() => {
-        toast.success('New request created!');
         onRequestCreated?.();
       })
       .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
@@ -79,7 +77,6 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       })
     )
       .then(() => {
-        toast.success('New request created!');
         onRequestCreated?.();
       })
       .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
@@ -99,7 +96,6 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       })
     )
       .then(() => {
-        toast.success('New request created!');
         onRequestCreated?.();
       })
       .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));

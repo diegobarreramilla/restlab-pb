@@ -34,8 +34,8 @@ test.describe('Create HTTP Requests', () => {
       await createRequest(page, requestName, collectionName, { url: requestUrl });
     });
 
-    await test.step('New request created toast is shown', async () => {
-      await expect(toast.byMessage('New request created!').first()).toBeVisible();
+    await test.step('No notice is shown: the new request opens on screen', async () => {
+      await expect(toast.byMessage('New request created!')).toHaveCount(0);
     });
 
     await test.step('Request is listed at the collection root and opened as the active tab', async () => {
@@ -74,8 +74,8 @@ test.describe('Create HTTP Requests', () => {
       await createRequest(page, requestName, folderName, { url: requestUrl, inFolder: true });
     });
 
-    await test.step('New request created toast is shown', async () => {
-      await expect(toast.byMessage('New request created!').first()).toBeVisible();
+    await test.step('No notice is shown: the new request opens on screen', async () => {
+      await expect(toast.byMessage('New request created!')).toHaveCount(0);
     });
 
     await test.step('Request is listed inside the folder and opened as the active tab', async () => {

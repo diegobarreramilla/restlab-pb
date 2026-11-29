@@ -60,7 +60,7 @@ test.describe('Naming collisions - clone collection', () => {
   });
 
   test('cloning a collection to a location creates "<name> copy" on disk', async ({ page, electronApp, createTmpDir }) => {
-    const { toast, modal } = buildCommonLocators(page);
+    const { modal } = buildCommonLocators(page);
     const sourceDir = await createTmpDir('collection-clone-src');
     const cloneLocation = await createTmpDir('collection-clone-dest');
 
@@ -73,7 +73,6 @@ test.describe('Naming collisions - clone collection', () => {
       await chooseCloneLocation(page, electronApp, cloneLocation);
       await cloneModal.getByRole('button', { name: 'Create', exact: true }).click();
       await expect(cloneModal).toHaveCount(0, { timeout: 5000 });
-      await expect(toast.byMessage('Collection created!').first()).toBeVisible({ timeout: 5000 });
     });
 
     await test.step('On disk: a "MyColl copy" collection directory exists at the location', async () => {
@@ -84,7 +83,7 @@ test.describe('Naming collisions - clone collection', () => {
   });
 
   test('cloning into a location that already has the folder name suffixes the directory', async ({ page, electronApp, createTmpDir }) => {
-    const { toast, modal } = buildCommonLocators(page);
+    const { modal } = buildCommonLocators(page);
     const sourceDir = await createTmpDir('collection-clone-col-src');
     const cloneLocation = await createTmpDir('collection-clone-col-dest');
 
@@ -99,7 +98,6 @@ test.describe('Naming collisions - clone collection', () => {
       await chooseCloneLocation(page, electronApp, cloneLocation);
       await cloneModal.getByRole('button', { name: 'Create', exact: true }).click();
       await expect(cloneModal).toHaveCount(0, { timeout: 5000 });
-      await expect(toast.byMessage('Collection created!').first()).toBeVisible({ timeout: 5000 });
     });
 
     await test.step('On disk: directory silently suffixed to "MyColl copy 1"', async () => {

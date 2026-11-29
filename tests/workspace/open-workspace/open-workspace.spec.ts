@@ -19,15 +19,11 @@ test.describe('Open Workspace', () => {
 
       app = await launchElectronApp({ userDataPath });
       const page = await waitForReadyPage(app);
-      const { titleBar, toast } = buildCommonLocators(page);
+      const { titleBar } = buildCommonLocators(page);
 
       await test.step('Pick a valid workspace directory from the file explorer', async () => {
         await stubOpenDirectoryDialog(app as ElectronApplication, [workspacePath]);
         await clickOpenWorkspace(page);
-      });
-
-      await test.step('Verify success toast is shown', async () => {
-        await expect(toast.byMessage('Workspace opened successfully')).toBeVisible();
       });
 
       await test.step('Verify the opened workspace becomes the active workspace', async () => {

@@ -220,9 +220,6 @@ const EnvironmentList = ({
   const handleActivateEnvironment = useCallback((e, env) => {
     e.stopPropagation();
     dispatch(selectGlobalEnvironment({ environmentUid: env.uid }))
-      .then(() => {
-        toast.success(`Environment "${env.name}" activated`);
-      })
       .catch(() => {
         toast.error('Failed to activate environment');
       });

@@ -110,7 +110,6 @@ test.describe('Create Collection through sidebar', () => {
 
       await test.step(`The check icon creates "${defaultName}" and shows it in the sidebar`, async () => {
         await inlineCollectionCreator.createButton().click();
-        await expect(toast.byMessage('Collection created!').first()).toBeVisible();
         await expect(sidebar.collectionExact(defaultName)).toBeVisible();
         await expect(inlineCollectionCreator.root()).toBeHidden();
       });
