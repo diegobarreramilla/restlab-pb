@@ -1,152 +1,84 @@
 <br />
 <img src="../../assets/images/logo-transparent.png" width="80"/>
 
-### Bruno - IDE de código abierto para explorar y probar APIs.
+### RestLab: un cliente de API local primero
 
-[![Versión en Github](https://badge.fury.io/gh/usebruno%2Fbruno.svg)](https://badge.fury.io/gh/usebruno%2Fbruno)
-[![CI](https://github.com/usebruno/bruno/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/usebruno/bruno/actions/workflows/tests.yml)
-[![Actividad de Commits](https://img.shields.io/github/commit-activity/m/usebruno/bruno)](https://github.com/usebruno/bruno/pulse)
-[![X](https://img.shields.io/twitter/follow/use_bruno?style=social&logo=x)](https://twitter.com/use_bruno)
-[![Sitio Web](https://img.shields.io/badge/Website-Visit-blue)](https://www.usebruno.com)
-[![Descargas](https://img.shields.io/badge/Download-Latest-brightgreen)](https://www.usebruno.com/downloads)
+[English](../../readme.md) | **Español**
 
-[English](../../readme.md)
-| [Українська](./readme_ua.md)
-| [Русский](./readme_ru.md)
-| [Türkçe](./readme_tr.md)
-| [Deutsch](./readme_de.md)
-| [Français](./readme_fr.md)
-| [Português (BR)](./readme_pt_br.md)
-| [한국어](./readme_kr.md)
-| [বাংলা](./readme_bn.md)
-| **Español**
-| [Italiano](./readme_it.md)
-| [Română](./readme_ro.md)
-| [Polski](./readme_pl.md)
-| [简体中文](./readme_cn.md)
-| [正體中文](./readme_zhtw.md)
-| [العربية](./readme_ar.md)
-| [日本語](./readme_ja.md)
-| [ქართული](./readme_ka.md)
-| [हिन्दी](./readme_hi.md)
+RestLab es un cliente de escritorio de código abierto para explorar y probar APIs. Es un fork de [Bruno](https://github.com/usebruno/bruno) (MIT) construido alrededor de una promesa: **local primero**.
 
-Bruno es un cliente de APIs nuevo e innovador, creado con el objetivo de revolucionar el panorama actual representado por Postman y otras herramientas similares.
+- **Sin cuenta y sin telemetría.** No se mide nada sobre ti.
+- **Ninguna conexión que no hayas iniciado tú.** Las peticiones que envías van a los servidores que escribes. Todo lo demás que podría salir a la red (las novedades, la IA, buscar la descripción OpenAPI de un servidor) está apagado hasta que lo enciendes. [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md) enumera cada conexión de salida y de dónde viene.
+- **Tus colecciones son archivos de texto** en una carpeta que eliges, listas para Git. Las colecciones hechas con Bruno se abren y se guardan sin cambios.
+- **Útil sin IA.** La IA es opcional, viene apagada, usa tu propia clave o un modelo local y enseña exactamente lo que enviaría antes de enviarlo.
 
-Bruno almacena tus colecciones directamente en una carpeta de tu sistema de archivos. Usamos un lenguaje de marcado de texto plano, llamado Bru, para guardar información sobre las peticiones a tus APIs.
+> RestLab todavía no tiene una versión publicada. Para probarlo hay que compilarlo desde el código (ver [Desarrollo](#desarrollo)).
 
-Puedes usar git o cualquier otro sistema de control de versiones que prefieras para colaborar en tus colecciones.
+## Qué añade RestLab a Bruno
 
-Bruno funciona sin conexión a internet. No tenemos intenciones de añadir sincronización en la nube a Bruno, en ningún momento. Valoramos tu privacidad y creemos que tus datos deben permanecer en tu dispositivo. Puedes leer nuestra visión a largo plazo [aquí](https://github.com/usebruno/bruno/discussions/269).
+**Privacidad comprobable**
+- *Privacy*, en Preferencias, muestra dónde vive cada dato en disco y qué puede conectarse, con un **modo estricto de red** que impide a las ventanas de la app cargar nada de otra máquina y cuenta lo que bloqueó.
+- Los tokens de OAuth2 se reciben en una dirección local de tu máquina; sin conexión aparece un aviso y las peticiones se reintentan al volver.
 
-[Descarga Bruno](https://www.usebruno.com/downloads).
+**Ayuda cuando una petición falla, sin IA**
+- Una explicación clara de los fallos comunes (certificados, DNS, conexiones rechazadas, proxies, tiempos de espera) con el ajuste que los arregla.
+- **Comparar** dos respuestas de la misma petición una junto a otra.
+- Una **revisión de la colección** que encuentra variables sin definir, variables que faltan en algunos entornos, peticiones sin URL y nombres repetidos, y una **revisión de secretos** que encuentra claves guardadas en texto plano.
 
-📢 Mira nuestra charla en la conferencia India FOSS 3.0 [aquí](https://www.youtube.com/watch?v=7bSMFpbcPiY).
+**Escribir menos**
+- **Rutas sugeridas** al escribir una URL, sacadas de la descripción OpenAPI sincronizada con la colección, de las peticiones de la propia colección, del servidor (cuando lo pides) o del **código de tu proyecto backend** (Express, FastAPI, Flask, Spring Boot y ASP.NET Core).
+- **Importación OpenAPI fiel**, con un informe de lo que no se pudo trasladar, como en las importaciones de Postman e Insomnia.
 
-![bruno](/assets/images/landing-2.png) <br /><br />
+**Git sin terminal**
+- Una pestaña *Git* por colección: cambios con diff visual, commit, ramas, grafo del historial, autoría por campo, stashes, remotos y conflictos resueltos petición por petición o parte por parte.
 
-### Instalación
+**Nada se pierde**
+- Los cambios sin guardar vuelven tras un cierre inesperado, también los de peticiones que nunca se guardaron.
+- Al migrar una colección a YAML se guarda una copia de los archivos `.bru` durante los días que elijas.
 
-Bruno está disponible para su descarga [en nuestro sitio web](https://www.usebruno.com/downloads) para Mac, Windows y Linux.
+**Una interfaz más tranquila**
+- Menos avisos: solo los errores y las acciones sin resultado visible muestran uno.
+- La barra de pestañas se puede ocultar.
 
-También puedes instalar Bruno mediante package managers como Homebrew, Chocolatey, Scoop, Flatpak y Apt.
+El plan, lo hecho y lo siguiente están en [`docs/ROADMAP.md`](../ROADMAP.md).
 
-```sh
-# En Mac con Homebrew
-brew install bruno
+## Desarrollo
 
-# En Windows con Chocolatey
-choco install bruno
+RestLab es una app de Electron y React en un monorepo de espacios de trabajo de npm. Hace falta la versión de Node fijada en [`.nvmrc`](../../.nvmrc).
 
-# En Windows con Scoop
-scoop bucket add extras
-scoop install bruno
-
-# En Linux con Snap
-snap install bruno
-
-# En Linux con Flatpak
-flatpak install com.usebruno.Bruno
-
-# En Linux con Apt
-sudo mkdir -p /etc/apt/keyrings
-sudo apt update && sudo apt install gpg curl
-curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" \
-  | gpg --dearmor \
-  | sudo tee /etc/apt/keyrings/bruno.gpg > /dev/null
-sudo chmod 644 /etc/apt/keyrings/bruno.gpg
-echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" \
-  | sudo tee /etc/apt/sources.list.d/bruno.list
-sudo apt update && sudo apt install bruno
+```bash
+nvm use
+npm i --legacy-peer-deps
+npm run setup      # compila los paquetes compartidos
+npm run dev        # arranca Electron y la app de React a la vez
 ```
 
-### Ejecútalo en múltiples plataformas 🖥️
+La guía completa (estructura, pruebas, lint, pull requests) está en [contributing_es.md](../contributing/contributing_es.md).
 
-![bruno](/assets/images/run-anywhere.png) <br /><br />
+### Línea de comandos
 
-### Colabora vía Git 👩‍💻🧑‍💻
+La CLI de `packages/bruno-cli` ejecuta colecciones desde una terminal o un CI con el mismo motor que la app:
 
-O cualquier otro sistema de control de versiones que prefieras
+```bash
+bru run                      # todas las peticiones de la colección
+bru run request.bru          # una sola petición
+bru run folder --env Local   # una carpeta con un entorno
+bru import openapi --source spec.yaml --output ./collection
+```
 
-![bruno](/assets/images/version-control.png) <br /><br />
+Los nombres de los paquetes (`@usebruno/*`), las carpetas y los formatos `.bru` y `.yml` conservan los nombres de Bruno para que las colecciones sigan siendo compatibles.
 
-### Enlaces importantes 📌
+## Relación con Bruno
 
-- [Nuestra Visión a Largo Plazo](https://github.com/usebruno/bruno/discussions/269)
-- [Hoja de Ruta](https://github.com/usebruno/bruno/discussions/384)
-- [Documentación](https://docs.usebruno.com)
-- [Sitio Web](https://www.usebruno.com)
-- [Precios](https://www.usebruno.com/pricing)
-- [Descargas](https://www.usebruno.com/downloads)
+RestLab conserva los formatos de archivo de Bruno y trae de él arreglos elegidos uno por uno; no fusiona Bruno entero. Cómo se hace y qué se ha traído queda registrado en [`docs/upstream-sync.md`](../upstream-sync.md).
 
-### Casos de uso 🎥
+`Bruno` y su logo son marcas de sus dueños y RestLab no los usa. El aviso de copyright MIT de Bruno se conserva en [license.md](../../license.md), y la ventana *About* dice que RestLab está basado en Bruno.
 
-- [Testimonios](https://github.com/usebruno/bruno/discussions/343)
-- [Centro de Conocimiento](https://github.com/usebruno/bruno/discussions/386)
-- [Scripts de la Comunidad](https://github.com/usebruno/bruno/discussions/385)
+## Contribuir y seguridad
 
-### Apoya el proyecto ❤️
+- Cómo trabajar en RestLab: [contributing_es.md](../contributing/contributing_es.md) · cómo se decide: [governance.md](../../governance.md)
+- Reportar una vulnerabilidad: [security.md](../../security.md)
 
-¡Guau! Si te gusta el proyecto, ¡dale al botón de ⭐!
+## Licencia
 
-### Comparte tus testimonios 📣
-
-Si Bruno te ha ayudado en tu trabajo y con tus equipos, por favor, no olvides compartir tus testimonios en [nuestras discusiones de GitHub](https://github.com/usebruno/bruno/discussions/343)
-
-### Publicar en nuevos gestores de paquetes
-
-Por favor, consulta [aquí](../../publishing.md) para más información.
-
-### Contribuye 👩‍💻🧑‍💻
-
-Estamos encantados de que quieras ayudar a mejorar Bruno. Por favor, consulta la [guía de contribución](../contributing/contributing_es.md) para más información.
-
-Incluso si no puedes contribuir con código, no dudes en reportar errores y solicitar nuevas funcionalidades que necesites para resolver tu caso de uso.
-
-### Colaboradores
-
-<div align="center">
-    <a href="https://github.com/usebruno/bruno/graphs/contributors">
-        <img src="https://contrib.rocks/image?repo=usebruno/bruno" />
-    </a>
-</div>
-
-### Mantente en contacto 🌐
-
-[X](https://twitter.com/use_bruno) <br />
-[Sitio Web](https://www.usebruno.com) <br />
-[Discord](https://discord.com/invite/KgcZUncpjq) <br />
-[LinkedIn](https://www.linkedin.com/company/usebruno)
-
-### Marca
-
-**Nombre**
-
-`Bruno` es una marca propiedad de [Anoop M D](https://www.helloanoop.com/).
-
-**Logo**
-
-El logo fue obtenido de [OpenMoji](https://openmoji.org/library/emoji-1F436/). Licencia: CC [BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-
-### Licencia 📄
-
-[MIT](../../license.md)
+[MIT](../../license.md), como Bruno.

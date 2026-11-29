@@ -1,23 +1,29 @@
-## Security  
+## Security
 
-At Bruno, we take security seriously and are committed to providing a safe experience for all users.  
-We appreciate responsible disclosure and value contributions that help improve Bruno's security.  
+**English** | [Español](docs/security/security_es.md)
 
+RestLab handles API keys, tokens and private URLs, so security problems are treated as the most urgent kind of bug.
 
-## Reporting a Vulnerability  
+## Reporting a vulnerability
 
-To report a security issue, please email us at [security@usebruno.com](mailto:security@usebruno.com)
+RestLab does not have a public repository yet. Until it does, report a vulnerability privately to the maintainer rather than in any public place. Once the repository is public, use GitHub's **private vulnerability reporting** on it (*Security → Report a vulnerability*); this file will be updated with the link.
 
-When reporting a vulnerability, please include as many details as possible to help us investigate:  
+**Please do not report security vulnerabilities in public issues or discussions.**
 
-- **Type of issue** (e.g., cross-site scripting, malicious npm package, etc.).  
-- **Full paths of source file(s)** related to the issue.  
-- **Location of affected code** (tag, branch, commit, or direct URL).  
-- **Any special configuration** required to reproduce the issue.  
-- **Step-by-step instructions** to reproduce the issue.  
-- **Proof-of-concept or exploit code** (if available).  
-- **Potential impact**, including how an attacker might exploit the issue.  
+Include as much as you can:
 
+- **Type of issue** (for example a secret sent in clear, a file read outside the collection, a malicious npm package).
+- **Affected files** and where in the code (commit, branch or path).
+- **Any special configuration** needed to reproduce it.
+- **Steps to reproduce** and, if you have one, a proof of concept.
+- **Impact:** what an attacker could do with it.
 
-**Please do not report security vulnerabilities through public GitHub issues.**  
+## What is in scope
 
+Everything in this repository, and in particular the places where RestLab's promise could break:
+
+- a network connection the user did not start (see [`docs/privacy/network-inventory.md`](docs/privacy/network-inventory.md));
+- secrets reaching an AI provider, a log or an export without the redaction and the preview;
+- the OAuth2 loopback receiver, the `restlab://` scheme and the viewers that open local files.
+
+Vulnerabilities in Bruno itself should also be reported to the Bruno project, following its own security policy.

@@ -1,172 +1,184 @@
-[Inglés](../../contributing.md)
+## Contribuir a RestLab
 
-## ¡Juntos, hagamos a Bruno mejor!
+[English](../../contributing.md) | **Español**
 
-Estamos encantados de que quieras ayudar a mejorar Bruno. A continuación encontrarás las instrucciones para empezar a trabajar con Bruno en tu computadora.
+Gracias por querer mejorar RestLab. Antes de cambiar un comportamiento, lee las reglas del proyecto en [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) y el plan en [`docs/ROADMAP.md`](../ROADMAP.md). RestLab es local primero, la IA sigue siendo opcional y viene apagada, y las colecciones en disco deben seguir abriéndose.
 
-### Tecnologías utilizadas
+### Tecnologías
 
-Bruno está construido con React y Electron
+RestLab está hecho con React y Electron, sobre el código de Bruno.
 
-Librerías que utilizamos:
+Bibliotecas que usa:
 
-- CSS - Tailwind CSS
-- Editores de código - CodeMirror
-- Manejo del estado - Redux
-- Íconos - Tabler Icons
-- Formularios - formik
-- Validación de esquemas - Yup
-- Cliente de peticiones - axios
-- Monitor del sistema de archivos - chokidar
-- i18n (internacionalización) - i18next
-
-### Dependencias
+- CSS: Tailwind
+- Editores de código: CodeMirror
+- Estado: Redux
+- Iconos: Tabler Icons
+- Formularios: formik
+- Validación: Yup
+- Cliente de peticiones: axios
+- Vigilancia de archivos: chokidar
+- Idiomas: i18next
 
 > [!IMPORTANT]
-> Necesitarás [Node v22.x o la última versión LTS](https://nodejs.org/es/). Ten en cuenta que Bruno usa los espacios de trabajo de npm
+> Hace falta la versión de Node fijada en `.nvmrc` (v24). El proyecto usa espacios de trabajo de npm.
+
+### Estructura
+
+Todos los paquetes están en `packages/`. Conservan los nombres de Bruno (`bruno-*`, `@usebruno/*`) para que las colecciones y la CLI sigan siendo compatibles:
+
+| Paquete | Qué contiene |
+| --- | --- |
+| `bruno-app` | La interfaz en React (proceso de renderizado) |
+| `bruno-electron` | La app de escritorio en Electron (proceso principal) |
+| `bruno-cli` | La línea de comandos para ejecutar colecciones |
+| `bruno-common` | Utilidades compartidas |
+| `bruno-requests` | Envío de peticiones (autenticación, red, etc.) |
+| `bruno-converters` | Importar y exportar (Postman, Insomnia, OpenAPI, etc.) |
+| `bruno-filestore` | Lectura y escritura de los archivos de colección |
+| `bruno-io` | Escribe en disco una colección convertida |
+| `bruno-sqlite` | Almacenamiento en SQLite |
+| `bruno-lang` | Intérprete del lenguaje `.bru` |
+| `bruno-toml` | Intérprete de TOML |
+| `bruno-schema` / `bruno-schema-types` | Validación del esquema y tipos compartidos |
+| `bruno-js` | Entornos de ejecución de scripts, pruebas, variables y aserciones |
+| `bruno-query` | Consultas con navegación profunda, filtros y mapeo |
+| `bruno-graphql-docs` | Explorador de documentación de GraphQL |
+| `bruno-tests` | Colección y servidor de prueba que usan las pruebas de la CLI |
+
+Las pruebas de extremo a extremo (Playwright) están en la carpeta `tests/` de la raíz.
 
 ## Desarrollo
 
-Bruno es una aplicación de escritorio. A continuación se detallan las instrucciones paso a paso para ejecutar Bruno.
-
-> Nota: Utilizamos React para el frontend y rsbuild para el servidor de desarrollo.
-
-### Instalar dependencias
+### 1. Preparar
 
 ```bash
-# Use la versión 22.x o LTS (Soporte a Largo Plazo) de Node.js
-nvm use 22.11.0
+# usa la versión de Node de .nvmrc
+nvm use
 
-# instalar las dependencias
-npm i --legacy-peer-deps
-```
-
-> ¿Por qué `--legacy-peer-deps`?: Fuerza la instalación ignorando conflictos en dependencias “peer”, evitando errores de árbol de dependencias.
-
-### Desarrollo local
-
-#### Construir paquetes
-
-##### Opción 1
-
-```bash
-# construir paquetes
-npm run build:graphql-docs
-npm run build:bruno-query
-npm run build:bruno-common
-npm run build:bruno-converters
-npm run build:bruno-requests
-
-# empaquetar bibliotecas JavaScript del entorno de pruebas aislado
-npm run sandbox:bundle-libraries --workspace=packages/bruno-js
-```
-
-##### Opción 2
-
-```bash
-# instalar dependencias y configurar el entorno
+# instala dependencias y compila todos los paquetes
 npm run setup
 ```
 
-#### Ejecutar la aplicación
+`npm run setup` hace lo siguiente:
+
+- borra las carpetas `node_modules` existentes;
+- instala las dependencias (`npm i --legacy-peer-deps`) y los módulos nativos de la plataforma;
+- compila los paquetes compartidos: `graphql-docs`, `bruno-query`, `bruno-common`, `bruno-converters`, `bruno-requests`, `schema-types`, `bruno-filestore`, `bruno-io` y `bruno-sqlite`;
+- empaqueta las bibliotecas del sandbox de JavaScript de `bruno-js`.
+
+### 2. Arrancar la app
 
 ```bash
-# ejecutar aplicación react (terminal 1)
-npm run dev:web
-
-# ejecutar aplicación electron (terminal 2)
-npm run dev:electron
-```
-
-##### Opción 1
-
-```bash
-# ejecutar aplicación react (terminal 1)
-npm run dev:web
-
-# ejecutar aplicación electron (terminal 2)
-npm run dev:electron
-```
-
-##### Opción 2
-
-```bash
-# ejecutar aplicación electron y react de forma concurrente
+# Electron y la app de React a la vez
 npm run dev
+
+# o con recarga en caliente del proceso principal
+npm run dev:watch
 ```
 
-#### Personalizar la ruta `userData` de Electron
+También se pueden arrancar por separado:
 
-Si la variable de entorno `ELECTRON_USER_DATA_PATH` está presente y se encuentra en modo de desarrollo, entonces la ruta `userData` se modifica en consecuencia.
-ejemplo:
+```bash
+# la app de React (terminal 1)
+npm run dev:web
 
-```sh
-ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/bruno-test) npm run dev:electron
+# Electron (terminal 2)
+npm run dev:electron
 ```
 
-Esto creará una carpeta llamada `bruno-test` en tu escritorio y la usará como la ruta userData.
+### Recompilar los paquetes compartidos
 
-### Solución de problemas
+`npm run dev` **no** recompila los paquetes compartidos. Si cambias uno (por ejemplo `bruno-common`, `bruno-requests`, `bruno-filestore` o `bruno-sqlite`), recompílalo para que la app vea el cambio:
 
-Es posible que te encuentres con un error `Unsupported platform` cuando ejecutes `npm install`. Para solucionarlo, tendrás que eliminar las carpetas `node_modules` y el archivo `package-lock.json`, y luego volver a ejecutar `npm install`. Esto debería instalar todos los paquetes necesarios para que la aplicación funcione.
+```bash
+npm run build:bruno-common
+npm run build:bruno-requests
+npm run build:bruno-filestore
+npm run build:bruno-io
+npm run build:bruno-sqlite
+
+# o deja un vigilante mientras trabajas
+npm run watch:common
+npm run watch:requests
+npm run watch:converters
+```
+
+### Cambiar la carpeta `userData` de Electron
+
+En modo de desarrollo, si existe la variable `ELECTRON_USER_DATA_PATH`, se usa como carpeta `userData`:
 
 ```sh
-# Elimina la carpeta node_modules en los subdirectorios
+ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/restlab-test) npm run dev:electron
+```
+
+Así se crea una carpeta `restlab-test` en el escritorio y la app la usa en lugar de tu perfil.
+
+### Problemas comunes
+
+Si `npm install` da un error `Unsupported platform`, borra `node_modules` y `package-lock.json` y vuelve a ejecutar `npm install`:
+
+```shell
+# borra node_modules de las subcarpetas
 find ./ -type d -name "node_modules" -print0 | while read -d $'\0' dir; do
   rm -rf "$dir"
 done
 
-# Elimina el archivo package-lock en los subdirectorios
+# borra los package-lock de las subcarpetas
 find . -type f -name "package-lock.json" -delete
 ```
 
-### Pruebas
+## Pruebas
 
-#### Pruebas individuales
+Añade pruebas junto a tus cambios:
+
+- **Unitarias** (Jest) para cambios de lógica, en el paquete que cambias.
+- **De extremo a extremo** (Playwright) para cambios que ve el usuario. Consulta la [guía de pruebas con Playwright](../playwright-testing-guide.md).
+
+### Unitarias
 
 ```bash
-# ejecutar pruebas de bruno-app
+# las de un paquete
 npm run test --workspace=packages/bruno-app
-
-# ejecutar pruebas de bruno-electron
 npm run test --workspace=packages/bruno-electron
-
-# ejecutar pruebas de bruno-cli
 npm run test --workspace=packages/bruno-cli
-
-# ejecutar pruebas de bruno-common
-npm run test --workspace=packages/bruno-common
-
-# ejecutar pruebas de bruno-converters
 npm run test --workspace=packages/bruno-converters
 
-# ejecutar pruebas de bruno-schema
-npm run test --workspace=packages/bruno-schema
+# un solo archivo
+npm run test --workspace=packages/bruno-app -- path/to/file.spec.js
 
-# ejecutar pruebas de bruno-query
-npm run test --workspace=packages/bruno-query
-
-# ejecutar pruebas de bruno-js
-npm run test --workspace=packages/bruno-js
-
-# ejecutar pruebas de bruno-lang
-npm run test --workspace=packages/bruno-lang
-
-# ejecutar pruebas de bruno-toml
-npm run test --workspace=packages/bruno-toml
-```
-#### Pruebas en conjunto
-
-```bash
-# ejecutar pruebas en todos los espacios de trabajo
+# todas
 npm test --workspaces --if-present
 ```
 
-### Crea un Pull Request
+### De extremo a extremo
 
-- Por favor, mantén los Pull Request pequeños y enfocados en una sola cosa.
-- Por favor, sigue el siguiente formato para la creación de ramas:
-  - feature/[nombre de la funcionalidad]: Esta rama debe contener los cambios para una funcionalidad específica.
-    - Ejemplo: feature/dark-mode
-  - bugfix/[nombre del error]: Esta rama debe contener solo correcciones de errores para un error específico.
-    - Ejemplo: bugfix/bug-1
+```bash
+# toda la batería
+npm run test:e2e
+
+# un solo archivo (el proyecto es obligatorio)
+npx playwright test tests/collection/create/create-collection.spec.ts --project=default
+```
+
+En un escritorio con Wayland añade `PLAYWRIGHT_ELECTRON_ARGS="--ozone-platform=x11"`. Sin eso, la ventana de Electron puede quedar oculta y cada clic agota el tiempo de espera.
+
+## Lint
+
+```bash
+npm run lint:fix
+```
+
+Sigue también las [normas de código](../../CODING_STANDARDS.md).
+
+## Traer arreglos de Bruno
+
+Los arreglos de Bruno se traen uno por uno, nunca con una fusión entera. El procedimiento y el registro de lo traído están en [`docs/upstream-sync.md`](../upstream-sync.md).
+
+## Pull requests
+
+- Mantén cada pull request pequeño y centrado en una sola cosa.
+- Añade pruebas unitarias o de extremo a extremo que cubran el cambio cuando proceda.
+- Usa estos nombres de rama:
+  - `feature/<nombre>`: cambios de una función concreta, por ejemplo `feature/dark-mode`.
+  - `bugfix/<nombre>`: solo el arreglo de un fallo concreto, por ejemplo `bugfix/bug-1`.

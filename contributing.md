@@ -1,31 +1,12 @@
-**English**
-| [Українська](docs/contributing/contributing_ua.md)
-| [Русский](docs/contributing/contributing_ru.md)
-| [Türkçe](docs/contributing/contributing_tr.md)
-| [Deutsch](docs/contributing/contributing_de.md)
-| [Français](docs/contributing/contributing_fr.md)
-| [Português (BR)](docs/contributing/contributing_pt_br.md)
-| [한국어](docs/contributing/contributing_kr.md)
-| [বাংলা](docs/contributing/contributing_bn.md)
-| [Español](docs/contributing/contributing_es.md)
-| [Italiano](docs/contributing/contributing_it.md)
-| [Română](docs/contributing/contributing_ro.md)
-| [Polski](docs/contributing/contributing_pl.md)
-| [简体中文](docs/contributing/contributing_cn.md)
-| [正體中文](docs/contributing/contributing_zhtw.md)
-| [日本語](docs/contributing/contributing_ja.md)
-| [हिंदी](docs/contributing/contributing_hi.md)
-| [Nederlands](docs/contributing/contributing_nl.md)
-| [Slovenčina](docs/contributing/contributing_sk.md)
-| [فارسی](docs/contributing/contributing_fa.md)
+## Contributing to RestLab
 
-## Let's make Bruno better, together!!
+**English** | [Español](docs/contributing/contributing_es.md)
 
-We are happy that you are looking to improve Bruno. Below are the guidelines to run Bruno on your computer.
+Thank you for looking to improve RestLab. Before changing behaviour, read the project rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md) and the plan in [`docs/ROADMAP.md`](docs/ROADMAP.md): RestLab is local-first, AI stays optional and off by default, and collections on disk must keep loading.
 
 ### Technology Stack
 
-Bruno is built using React and Electron.
+RestLab is built using React and Electron, on Bruno's code base.
 
 Libraries we use
 
@@ -40,11 +21,11 @@ Libraries we use
 - i18n - i18next
 
 > [!IMPORTANT]
-> You would need [Node v22.x or the latest LTS version](https://nodejs.org/en/) (the exact version is pinned in `.nvmrc`). We use npm workspaces in the project
+> You need the Node version pinned in `.nvmrc` (v24). The project uses npm workspaces.
 
 ### Project Structure
 
-All packages live under `packages/`:
+All packages live under `packages/`. They keep Bruno's names (`bruno-*`, `@usebruno/*`) so that collections and the CLI stay compatible:
 
 | Package | Description |
 | --- | --- |
@@ -69,7 +50,7 @@ End-to-end (Playwright) tests live in the top-level `tests/` directory.
 
 ## Development
 
-Bruno is a desktop app. Below are the instructions to run Bruno.
+RestLab is a desktop app. Below are the instructions to run it.
 
 > Note: We use React for the frontend and rsbuild for build and dev server.
 
@@ -136,10 +117,10 @@ If `ELECTRON_USER_DATA_PATH` env-variable is present and its development mode, t
 e.g.
 
 ```sh
-ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/bruno-test) npm run dev:electron
+ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/restlab-test) npm run dev:electron
 ```
 
-This will create a `bruno-test` folder on your Desktop and use it as the `userData` path.
+This will create a `restlab-test` folder on your Desktop and use it as the `userData` path.
 
 ### Troubleshooting
 
@@ -195,8 +176,10 @@ npm test --workspaces --if-present
 npm run test:e2e
 
 # run a single e2e test file
-npx playwright test tests/collection/create-collection.spec.ts --project=default
+npx playwright test tests/collection/create/create-collection.spec.ts --project=default
 ```
+
+On a Wayland desktop add `PLAYWRIGHT_ELECTRON_ARGS="--ozone-platform=x11"`, or the Electron window can stay hidden and every click times out.
 
 ### Linting
 
@@ -204,7 +187,11 @@ npx playwright test tests/collection/create-collection.spec.ts --project=default
 npm run lint:fix
 ```
 
-Please also follow our [coding standards](CODING_STANDARDS.md).
+Please also follow the [coding standards](CODING_STANDARDS.md).
+
+### Bringing fixes from Bruno
+
+Fixes from Bruno are picked one by one, never merged wholesale. The procedure and the record of what was picked are in [`docs/upstream-sync.md`](docs/upstream-sync.md).
 
 ### Raising Pull Requests
 
