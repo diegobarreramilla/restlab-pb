@@ -21,6 +21,9 @@ jest.mock('../services/snapshot', () => ({
 jest.mock('../store/bruno-config', () => ({
   clearBrunoConfig: jest.fn()
 }));
+jest.mock('../store/preferences', () => ({
+  preferencesUtil: { getMigrationBackupRetentionDays: () => 30 }
+}));
 jest.mock('../cache/requestUids', () => ({
   clearRequestUidsForCollection: jest.fn()
 }));
