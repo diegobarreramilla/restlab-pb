@@ -61,6 +61,22 @@ can't mechanically repair still warrant attention.
 - **No scaffolding or narration.** No `// ... existing code ...`, no placeholder or TODO-for-me
   notes, no changelog or step-by-step narration in comments, no commented-out code left behind.
 
+## Interface text and languages
+
+RestLab ships in English and Spanish (`packages/bruno-app/src/i18n`). Any user-facing text added to
+`bruno-app` — labels, hints, notices, placeholders, `title`/`aria-label`, Yup messages shown in a form —
+goes through react-i18next (`useTranslation` in components, `i18n.t` from `src/i18n` in utilities and
+middleware), with the key added to **both** `translation/en.json` and `translation/es.json`.
+
+- Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's `_one`/`_other` suffixes
+  with `count`, never `count === 1 ? … : …` in code. Inline markup uses `<Trans>` with named components.
+- Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface
+  translates them. A utility that builds a sentence translates through `i18n.t` so its English output,
+  and the tests that assert it, stay the same.
+- `src/i18n/index.spec.js` fails when a key is missing in one language or the two disagree on
+  `{{variables}}` or tags. The e2e suite pins English (`display.language: 'en'` in `playwright/index.ts`).
+- Bruno's own screens are still English-only; translating one is welcome but is a change of its own.
+
 ## Beyond comments
 
 - **Anything added needs a live consumer in the same change.** No options, parameters, or

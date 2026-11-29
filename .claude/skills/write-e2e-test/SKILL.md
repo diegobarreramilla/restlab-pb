@@ -81,4 +81,8 @@ and projects are `default`, `system-pac`, `auth`, and `ssl`
 - [ ] Any mutated committed fixture is restored in `afterAll`
 - [ ] Any codegen-generated draft refactored to fixtures/helpers + stable selectors
 - [ ] Steps wrapped in `test.step`; no `test.only`, no `page.pause()`
+- [ ] Text assertions use the English texts (the fixture pins `display.language: 'en'`); a test of
+      another language sets it in Preferences > Display and switches back before it ends
+- [ ] Run on a Wayland desktop with `PLAYWRIGHT_ELECTRON_ARGS="--ozone-platform=x11"`, or every click
+      times out on a hidden window
 - [ ] If a test case id was given, that test's title starts with that single id (`TC-2606:` followed by a space). Add `@sanity` or `@regression` only when that type was mentioned
