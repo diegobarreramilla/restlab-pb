@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 const SOURCE_LABELS = {
   postman: 'Postman',
   insomnia: 'Insomnia',
@@ -14,7 +15,7 @@ export const getImportReportSourceLabel = (format) => SOURCE_LABELS[format] || f
  * One line for the import summary, e.g. "42 of 45 items imported".
  */
 export const formatImportedCount = ({ importedItems, totalItems }) => {
-  return `${importedItems} of ${totalItems} items imported`;
+  return i18n.t('IMPORT_REPORT.IMPORTED_COUNT', { imported: importedItems, total: totalItems });
 };
 
 /**

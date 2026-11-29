@@ -4,16 +4,17 @@ import Button from 'ui/Button';
 import useGitQuery from 'hooks/useGitQuery';
 import { describeConflictPart, suggestConflictChoices } from 'utils/git-collection';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const REASONS = {
-  ours: 'only you changed it',
-  theirs: 'only they changed it',
-  both: 'both changed it'
+  ours: 'GIT.MIX_REASON_OURS',
+  theirs: 'GIT.MIX_REASON_THEIRS',
+  both: 'GIT.MIX_REASON_BOTH'
 };
 
 const SIDES = [
-  { id: 'ours', label: 'Mine' },
-  { id: 'theirs', label: 'Theirs' }
+  { id: 'ours', label: 'GIT.MIX_MINE' },
+  { id: 'theirs', label: 'GIT.MIX_THEIRS' }
 ];
 
 /**
@@ -22,6 +23,7 @@ const SIDES = [
  * part has one.
  */
 const ConflictMixer = ({ git, filePath }) => {
+  const { t } = useTranslation();
   const { data } = useGitQuery({ invoke: git.invoke, action: 'conflict-parts', payload: { filePath }, version: git.version });
   // What the user picked, on top of the suggestions; kept per file so switching files starts clean.
   const [picked, setPicked] = useState({ filePath, choices: {} });
@@ -36,7 +38,7 @@ const ConflictMixer = ({ git, filePath }) => {
 
   return (
     <StyledWrapper data-testid="git-conflict-mixer">
-      <div className="mixer-title">Or mix both, part by part</div>
+      <div className="mixer-title">{t('GIT.MIX_TITLE')}</div>
       {data.parts.map((part) => (
         <div key={part.key} className="mixer-part" data-testid="git-mixer-part">
           <span className="mixer-name">{describeConflictPart(part.key)}</span>
@@ -51,12 +53,12 @@ const ConflictMixer = ({ git, filePath }) => {
                 onClick={() => choose(part.key, side.id)}
                 data-testid={`git-mixer-${side.id}`}
               >
-                {side.label}
+                {t(side.label)}
               </button>
             ))}
           </span>
           <span className={classnames('mixer-why', { undecided: !choices[part.key] })}>
-            {choices[part.key] ? REASONS[part.changedBy] : `${REASONS[part.changedBy]}: choose one`}
+            {choices[part.key] ? t(REASONS[part.changedBy]) : t('GIT.MIX_CHOOSE_ONE', { reason: t(REASONS[part.changedBy]) })}
           </span>
         </div>
       ))}
@@ -68,9 +70,9 @@ const ConflictMixer = ({ git, filePath }) => {
           disabled={undecided > 0}
           data-testid="git-mixer-save"
         >
-          Keep this mix
+          {t('GIT.MIX_SAVE')}
         </Button>
-        {undecided > 0 && <span className="mixer-why">{undecided === 1 ? '1 part still needs a choice' : `${undecided} parts still need a choice`}</span>}
+        {undecided > 0 && <span className="mixer-why">{t('GIT.MIX_UNDECIDED', { count: undecided })}</span>}
       </div>
     </StyledWrapper>
   );

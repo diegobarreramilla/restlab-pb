@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import i18n from 'src/i18n';
 
 /**
  * The routes of the backend project a collection is linked to, as the main process reads them from the
@@ -51,8 +52,8 @@ export const linkProject = async (collectionPath, projectPath) => {
 /** What to tell the user after a folder was read. */
 export const describeProjectRead = ({ projectPath, routeCount }) => {
   const folder = projectPath.split(/[\\/]/).filter(Boolean).pop();
-  if (!routeCount) return `No routes found in ${folder}`;
-  return routeCount === 1 ? `Found 1 route in ${folder}` : `Found ${routeCount} routes in ${folder}`;
+  if (!routeCount) return i18n.t('PROJECT_ROUTES.READ_NONE', { folder });
+  return i18n.t('PROJECT_ROUTES.READ_FOUND', { count: routeCount, folder });
 };
 
 /** `undefined` until the first answer arrives; then `{ projectPath: null }` or what was read from the project. */

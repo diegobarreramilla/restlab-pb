@@ -7,16 +7,17 @@ import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { markEnvironmentVariablesAsSecret, moveRequestValueToSecretVariable } from 'providers/ReduxStore/slices/collections/actions';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const MAX_ROWS = 50;
 
 const KIND_LABELS = {
-  'private-key': 'private key',
-  'jwt': 'token',
-  'provider-token': 'access token',
-  'password-in-url': 'password in the URL',
-  'unmarked-environment-secret': 'not marked as secret',
-  'plain-credential': 'typed in directly'
+  'private-key': 'SECRETS_CHECK.KIND_PRIVATE_KEY',
+  'jwt': 'SECRETS_CHECK.KIND_JWT',
+  'provider-token': 'SECRETS_CHECK.KIND_PROVIDER_TOKEN',
+  'password-in-url': 'SECRETS_CHECK.KIND_PASSWORD_IN_URL',
+  'unmarked-environment-secret': 'SECRETS_CHECK.KIND_UNMARKED',
+  'plain-credential': 'SECRETS_CHECK.KIND_PLAIN_CREDENTIAL'
 };
 
 const isEnvironmentFinding = (finding) => finding.location.type === 'environment' && finding.location.uid;
@@ -35,6 +36,7 @@ const groupByEnvironment = (findings) => {
 // Appears only when something in the collection looks like a credential written in plain text, and says where.
 // The values themselves are never shown.
 const SecretsCheck = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const findings = useSecretFindings(collection);
   const [isOpen, setIsOpen] = useState(false);
@@ -43,9 +45,7 @@ const SecretsCheck = ({ collection }) => {
     return null;
   }
 
-  const summary = findings.length === 1
-    ? '1 value looks like a secret stored in plain text'
-    : `${findings.length} values look like secrets stored in plain text`;
+  const summary = t('SECRETS_CHECK.SUMMARY', { count: findings.length });
 
   const environmentFindings = findings.filter(isEnvironmentFinding);
 
@@ -67,13 +67,13 @@ const SecretsCheck = ({ collection }) => {
 
   const hasEnvironments = (collection.environments || []).length > 0;
   const canMoveToVariable = Boolean(collection.activeEnvironmentUid);
-  const moveHint = hasEnvironments ? 'Select an environment first: the secret is stored in it' : 'Create an environment first: the secret is stored in it';
+  const moveHint = hasEnvironments ? t('SECRETS_CHECK.SELECT_ENVIRONMENT_FIRST') : t('SECRETS_CHECK.CREATE_ENVIRONMENT_FIRST');
 
   const moveToSecretVariable = async (finding) => {
     try {
       await dispatch(moveRequestValueToSecretVariable({ collectionUid: collection.uid, itemUid: finding.location.uid, source: finding.source }));
     } catch (error) {
-      toast.error(error.message || 'Could not move the value to a variable');
+      toast.error(error.message || t('SECRETS_CHECK.MOVE_FAILED'));
     }
   };
 
@@ -83,7 +83,7 @@ const SecretsCheck = ({ collection }) => {
         await dispatch(markEnvironmentVariablesAsSecret({ collectionUid: collection.uid, environmentUid, names }));
       }
     } catch (error) {
-      toast.error(error.message || 'Could not mark the variable as secret');
+      toast.error(error.message || t('SECRETS_CHECK.MARK_FAILED'));
     }
   };
 
@@ -109,7 +109,7 @@ const SecretsCheck = ({ collection }) => {
                 {finding.path.join(' / ')}
               </button>
               {' · '}
-              <span className="secrets-field">{finding.field}</span> · {KIND_LABELS[finding.kind]}
+              <span className="secrets-field">{finding.field}</span> · {t(KIND_LABELS[finding.kind])}
               {finding.source && finding.location.uid && (
                 <button
                   type="button"
@@ -119,7 +119,7 @@ const SecretsCheck = ({ collection }) => {
                   title={canMoveToVariable ? undefined : moveHint}
                   data-testid="secrets-check-move"
                 >
-                  Move to secret variable
+                  {t('SECRETS_CHECK.MOVE')}
                 </button>
               )}
               {isEnvironmentFinding(finding) && (
@@ -129,12 +129,12 @@ const SecretsCheck = ({ collection }) => {
                   onClick={() => markAsSecret(groupByEnvironment([finding]))}
                   data-testid="secrets-check-mark"
                 >
-                  Mark as secret
+                  {t('SECRETS_CHECK.MARK')}
                 </button>
               )}
             </div>
           ))}
-          {findings.length > MAX_ROWS && <div className="secrets-row">and {findings.length - MAX_ROWS} more</div>}
+          {findings.length > MAX_ROWS && <div className="secrets-row">{t('COLLECTION_CHECK.MORE', { count: findings.length - MAX_ROWS })}</div>}
           {environmentFindings.length > 1 && (
             <button
               type="button"
@@ -142,11 +142,11 @@ const SecretsCheck = ({ collection }) => {
               onClick={() => markAsSecret(groupByEnvironment(findings))}
               data-testid="secrets-check-mark-all"
             >
-              Mark all {environmentFindings.length} environment variables as secret
+              {t('SECRETS_CHECK.MARK_ALL', { count: environmentFindings.length })}
             </button>
           )}
           <div className="secrets-advice">
-            A secret variable keeps its value in the secret store instead of the collection files, so it is not shared or committed with them.
+            {t('SECRETS_CHECK.ADVICE')}
           </div>
         </div>
       )}

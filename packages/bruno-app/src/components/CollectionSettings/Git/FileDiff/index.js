@@ -3,12 +3,13 @@ import { diffLines } from 'diff';
 import EndpointVisualDiff from 'components/OpenAPISyncTab/EndpointChangeSection/EndpointVisualDiff';
 import useGitQuery from 'hooks/useGitQuery';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const LABELS = {
-  unstaged: ['Last commit', 'Your changes'],
-  staged: ['Last commit', 'Staged'],
-  commit: ['Before', 'After'],
-  conflict: ['Yours', 'Theirs']
+  unstaged: ['GIT.DIFF_LAST_COMMIT', 'GIT.DIFF_YOUR_CHANGES'],
+  staged: ['GIT.DIFF_LAST_COMMIT', 'GIT.DIFF_STAGED'],
+  commit: ['GIT.DIFF_BEFORE', 'GIT.DIFF_AFTER'],
+  conflict: ['GIT.DIFF_YOURS', 'GIT.DIFF_THEIRS']
 };
 
 const toLines = (text) => text.replace(/\n$/, '').split('\n');
@@ -37,6 +38,7 @@ const TextDiff = ({ oldContent, newContent }) => {
  * seen as text, which is the only view for files that are not requests.
  */
 const FileDiff = ({ git, filePath, title, source, commitHash }) => {
+  const { t } = useTranslation();
   const { data, loading } = useGitQuery({
     invoke: git.invoke,
     action: 'diff',
@@ -46,7 +48,7 @@ const FileDiff = ({ git, filePath, title, source, commitHash }) => {
   const [showText, setShowText] = useState(false);
 
   const isRequest = Boolean(data?.oldParsed || data?.newParsed);
-  const [oldLabel, newLabel] = LABELS[source];
+  const [oldLabel, newLabel] = LABELS[source].map((key) => t(key));
   const asText = showText || !isRequest;
 
   return (
@@ -55,14 +57,14 @@ const FileDiff = ({ git, filePath, title, source, commitHash }) => {
         <span>{title}</span>
         {isRequest && (
           <button type="button" className="diff-toggle" onClick={() => setShowText(!showText)} data-testid="git-diff-toggle">
-            {showText ? 'Show as request' : 'Show as text'}
+            {showText ? t('GIT.DIFF_SHOW_AS_REQUEST') : t('GIT.DIFF_SHOW_AS_TEXT')}
           </button>
         )}
       </div>
       {loading && !data ? (
-        <div className="diff-empty">Loading…</div>
+        <div className="diff-empty">{t('GIT.LOADING')}</div>
       ) : !data ? (
-        <div className="diff-empty">This change could not be loaded.</div>
+        <div className="diff-empty">{t('GIT.DIFF_NOT_LOADED')}</div>
       ) : asText ? (
         <TextDiff oldContent={data.oldContent} newContent={data.newContent} />
       ) : (

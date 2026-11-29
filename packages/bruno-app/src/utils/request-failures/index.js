@@ -1,4 +1,5 @@
 import { getCertificateErrorKind } from 'utils/certificate-errors';
+import i18n from 'src/i18n';
 
 /**
  * Says in plain words why a request failed and what to try, using only what the request already returned:
@@ -26,24 +27,24 @@ const lastAddress = (message, code) => {
 };
 
 const CERTIFICATE_EXPLANATIONS = {
-  untrusted: 'This server\'s certificate is not signed by an authority RestLab trusts. If you trust the server, add its CA certificate under "Use Custom CA Certificate" in Preferences. Turning off "SSL/TLS Certificate Verification" there also works, but skips the check for every request.',
-  validity: 'This server\'s certificate is expired or not valid yet. Check the date on this computer and the server\'s certificate. Turning off "SSL/TLS Certificate Verification" in Preferences skips the check for every request.',
-  hostname: 'This server\'s certificate was issued for a different host name than the one in the URL. Use the host name on the certificate, or turn off "SSL/TLS Certificate Verification" in Preferences, which skips the check for every request.'
+  untrusted: 'FAILURE.CERTIFICATE_UNTRUSTED',
+  validity: 'FAILURE.CERTIFICATE_VALIDITY',
+  hostname: 'FAILURE.CERTIFICATE_HOSTNAME'
 };
 
 const explainError = (message, { hasUnresolvedVariables }) => {
   const certificateKind = getCertificateErrorKind(message);
   if (certificateKind) {
-    return { kind: `certificate-${certificateKind}`, text: CERTIFICATE_EXPLANATIONS[certificateKind], action: 'preferences' };
+    return { kind: `certificate-${certificateKind}`, text: i18n.t(CERTIFICATE_EXPLANATIONS[certificateKind]), action: 'preferences' };
   }
 
   if (/\bECONNREFUSED\b/.test(message)) {
     const address = lastAddress(message, 'ECONNREFUSED');
-    const where = address ? `port ${address.port} of ${address.host}` : 'that address';
+    const where = address ? i18n.t('FAILURE.PORT_OF_HOST', { port: address.port, host: address.host }) : i18n.t('FAILURE.THAT_ADDRESS');
     const local = address && isLocalHost(address.host);
     return {
       kind: 'connection-refused',
-      text: `Nothing is listening on ${where}. ${local ? 'Check that your server is running and that the port in the URL is the one it uses.' : 'Check the host and port in the URL, and that the server is up.'}`
+      text: i18n.t(local ? 'FAILURE.CONNECTION_REFUSED_LOCAL' : 'FAILURE.CONNECTION_REFUSED', { where })
     };
   }
 
@@ -51,14 +52,14 @@ const explainError = (message, { hasUnresolvedVariables }) => {
   if (notFound) {
     return {
       kind: 'host-not-found',
-      text: `The name "${quote(notFound[1])}" does not lead to any server. Check the URL for typos${hasUnresolvedVariables ? ' and the variables it uses' : ''}; a name from a private network also needs that network or its VPN.`
+      text: i18n.t(hasUnresolvedVariables ? 'FAILURE.HOST_NOT_FOUND_VARIABLES' : 'FAILURE.HOST_NOT_FOUND', { host: quote(notFound[1]) })
     };
   }
 
   if (/\bEAI_AGAIN\b/.test(message)) {
     return {
       kind: 'dns-unavailable',
-      text: 'The name in the URL could not be looked up because the name server did not answer. Check this computer\'s network connection and send again.'
+      text: i18n.t('FAILURE.DNS_UNAVAILABLE')
     };
   }
 
@@ -67,7 +68,7 @@ const explainError = (message, { hasUnresolvedVariables }) => {
     const seconds = Number(timedOut[1]) / 1000;
     return {
       kind: 'timeout',
-      text: `The server did not answer within ${seconds} ${seconds === 1 ? 'second' : 'seconds'}, the timeout of this request. If the server is just slow, raise the timeout in the request's Settings; if it never answers, check the host and port.`,
+      text: i18n.t('FAILURE.TIMEOUT', { count: seconds }),
       action: 'settings'
     };
   }
@@ -75,7 +76,7 @@ const explainError = (message, { hasUnresolvedVariables }) => {
   if (/\b(ETIMEDOUT|EHOSTUNREACH|ENETUNREACH)\b/.test(message)) {
     return {
       kind: 'unreachable',
-      text: 'This computer could not reach the server. Check the network connection, and whether the server needs a VPN or is behind a firewall.'
+      text: i18n.t('FAILURE.UNREACHABLE')
     };
   }
 
@@ -83,28 +84,28 @@ const explainError = (message, { hasUnresolvedVariables }) => {
   if (/\bEPROTO\b/.test(message) && /wrong[ _]version[ _]number/i.test(message)) {
     return {
       kind: 'https-to-plain-http',
-      text: 'The URL uses https:// but that port does not speak HTTPS. Try http://, or the port where the server serves HTTPS.'
+      text: i18n.t('FAILURE.HTTPS_TO_PLAIN_HTTP')
     };
   }
 
   if (/^Parse Error:/.test(message)) {
     return {
       kind: 'not-http',
-      text: 'The server answered with something that is not HTTP. The port in the URL probably belongs to another kind of service.'
+      text: i18n.t('FAILURE.NOT_HTTP')
     };
   }
 
   if (/\bECONNRESET\b|^socket hang up$/.test(message)) {
     return {
       kind: 'connection-closed',
-      text: 'The server closed the connection without answering. It may have crashed while handling the request, or the port expects another protocol (for example https:// instead of http://).'
+      text: i18n.t('FAILURE.CONNECTION_CLOSED')
     };
   }
 
   if (/^Maximum number of redirects exceeded/.test(message)) {
     return {
       kind: 'too-many-redirects',
-      text: 'The server kept redirecting until the limit of this request was reached, usually because two addresses redirect to each other. The Timeline shows each hop; the limit is in the request\'s Settings.',
+      text: i18n.t('FAILURE.TOO_MANY_REDIRECTS'),
       action: 'settings'
     };
   }
@@ -113,16 +114,14 @@ const explainError = (message, { hasUnresolvedVariables }) => {
   if (badProtocol) {
     return {
       kind: 'unsupported-protocol',
-      text: `The URL starts with "${quote(badProtocol[1])}", which an HTTP request cannot use. Start it with http:// or https://.`
+      text: i18n.t('FAILURE.UNSUPPORTED_PROTOCOL', { protocol: quote(badProtocol[1]) })
     };
   }
 
   if (/^Invalid URL/.test(message)) {
     return {
       kind: 'invalid-url',
-      text: hasUnresolvedVariables
-        ? 'The URL is not valid once its variables are filled in, and at least one of them has no value. Select the environment that defines them, or define them.'
-        : 'The URL is not valid. Check for a missing host, spaces, or a port that is not a number up to 65535.'
+      text: hasUnresolvedVariables ? i18n.t('FAILURE.INVALID_URL_VARIABLES') : i18n.t('FAILURE.INVALID_URL')
     };
   }
 
@@ -142,10 +141,9 @@ const headerValue = (headers, name) => {
 const describeRetryAfter = (value) => {
   if (!value) return null;
   if (/^\d+$/.test(value)) {
-    const seconds = Number(value);
-    return `in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
+    return i18n.t('FAILURE.RETRY_IN_SECONDS', { count: Number(value) });
   }
-  return Number.isNaN(Date.parse(value)) ? null : `after ${quote(value)}`;
+  return Number.isNaN(Date.parse(value)) ? null : i18n.t('FAILURE.RETRY_AFTER_DATE', { date: quote(value) });
 };
 
 const explainUnauthorized = (headers) => {
@@ -156,7 +154,7 @@ const explainUnauthorized = (headers) => {
     const description = challenge.match(/error_description="([^"]*)"/i)?.[1];
     return {
       kind: 'token-rejected',
-      text: `The server rejected the token${description ? `: "${quote(description)}"` : ''}. It may have expired; get a new one and send again.`,
+      text: description ? i18n.t('FAILURE.TOKEN_REJECTED_DESCRIPTION', { description: quote(description) }) : i18n.t('FAILURE.TOKEN_REJECTED'),
       action: 'auth'
     };
   }
@@ -165,14 +163,14 @@ const explainUnauthorized = (headers) => {
     const realm = challenge.match(/realm="([^"]*)"/i)?.[1];
     return {
       kind: 'authentication-required',
-      text: `The server asks for ${scheme} authentication${realm ? ` for "${quote(realm)}"` : ''} and did not accept what this request sent. Check the Auth tab.`,
+      text: realm ? i18n.t('FAILURE.AUTH_SCHEME_REALM', { scheme, realm: quote(realm) }) : i18n.t('FAILURE.AUTH_SCHEME', { scheme }),
       action: 'auth'
     };
   }
 
   return {
     kind: 'authentication-required',
-    text: 'The server did not accept the credentials of this request, or the request sent none. Check the Auth tab.',
+    text: i18n.t('FAILURE.AUTH_REQUIRED'),
     action: 'auth'
   };
 };
@@ -183,7 +181,7 @@ const explainStatus = (status, headers, { method }) => {
     if (!location) return null;
     return {
       kind: 'redirect-not-followed',
-      text: `The server redirects to ${quote(location)}, and this request does not follow redirects. Turn on "Follow Redirects" in the request's Settings, or send to that address.`,
+      text: i18n.t('FAILURE.REDIRECT_NOT_FOLLOWED', { location: quote(location) }),
       action: 'settings'
     };
   }
@@ -194,53 +192,53 @@ const explainStatus = (status, headers, { method }) => {
     case 403:
       return {
         kind: 'forbidden',
-        text: 'The server understood the request but refuses it. Unlike a 401, new credentials alone may not help: the account or token needs permission for this action.'
+        text: i18n.t('FAILURE.FORBIDDEN')
       };
     case 405: {
       const allow = headerValue(headers, 'allow');
       return {
         kind: 'method-not-allowed',
-        text: `This address does not accept ${method ? quote(method) : 'this method'}.${allow ? ` It accepts: ${quote(allow)}.` : ''}`
+        text: `${i18n.t('FAILURE.METHOD_NOT_ALLOWED', { method: method ? quote(method) : i18n.t('FAILURE.THIS_METHOD') })}${allow ? ` ${i18n.t('FAILURE.IT_ACCEPTS', { value: quote(allow) })}` : ''}`
       };
     }
     case 407:
       return {
         kind: 'proxy-authentication-required',
-        text: 'The proxy between RestLab and the server asks for credentials. Set them in the proxy settings in Preferences.',
+        text: i18n.t('FAILURE.PROXY_AUTH_REQUIRED'),
         action: 'preferences'
       };
     case 413:
-      return { kind: 'body-too-large', text: 'The server refuses the body of this request because it is larger than it allows.' };
+      return { kind: 'body-too-large', text: i18n.t('FAILURE.BODY_TOO_LARGE') };
     case 415: {
       const accepted = headerValue(headers, 'accept-post') || headerValue(headers, 'accept-patch') || headerValue(headers, 'accept');
       return {
         kind: 'unsupported-media-type',
-        text: `The server does not accept the format of the body. Check the body type and the Content-Type header.${accepted ? ` It accepts: ${quote(accepted)}.` : ''}`
+        text: `${i18n.t('FAILURE.UNSUPPORTED_MEDIA_TYPE')}${accepted ? ` ${i18n.t('FAILURE.IT_ACCEPTS', { value: quote(accepted) })}` : ''}`
       };
     }
     case 429: {
       const retry = describeRetryAfter(headerValue(headers, 'retry-after'));
       return {
         kind: 'rate-limited',
-        text: `The server is limiting how many requests it accepts from you.${retry ? ` It asks you to try again ${retry}.` : ' Wait before sending again.'}`
+        text: `${i18n.t('FAILURE.RATE_LIMITED')} ${retry ? i18n.t('FAILURE.TRY_AGAIN', { when: retry }) : i18n.t('FAILURE.WAIT_BEFORE_SENDING')}`
       };
     }
     case 502:
       return {
         kind: 'bad-gateway',
-        text: 'A gateway or proxy in front of the server got no valid answer from it. The application behind it is probably down or restarting; the request itself may be fine.'
+        text: i18n.t('FAILURE.BAD_GATEWAY')
       };
     case 503: {
       const retry = describeRetryAfter(headerValue(headers, 'retry-after'));
       return {
         kind: 'service-unavailable',
-        text: `The server says it cannot handle requests right now (overloaded or in maintenance).${retry ? ` It asks you to try again ${retry}.` : ''} The request itself may be fine.`
+        text: `${i18n.t('FAILURE.SERVICE_UNAVAILABLE')}${retry ? ` ${i18n.t('FAILURE.TRY_AGAIN', { when: retry })}` : ''} ${i18n.t('FAILURE.REQUEST_MAY_BE_FINE')}`
       };
     }
     case 504:
       return {
         kind: 'gateway-timeout',
-        text: 'A gateway or proxy in front of the server waited for it and gave up. The application behind it is slow or not answering; the request itself may be fine.'
+        text: i18n.t('FAILURE.GATEWAY_TIMEOUT')
       };
     default:
       return null;
@@ -257,8 +255,9 @@ export const explainRequestFailure = ({ error, status, headers, method, hasUnres
   return null;
 };
 
+/** Translation keys of the button that opens where the fix lives. */
 export const FAILURE_ACTION_LABELS = {
-  preferences: 'Open Preferences',
-  auth: 'Open Auth',
-  settings: 'Open Settings'
+  preferences: 'FAILURE.OPEN_PREFERENCES',
+  auth: 'FAILURE.OPEN_AUTH',
+  settings: 'FAILURE.OPEN_SETTINGS'
 };

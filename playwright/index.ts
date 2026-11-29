@@ -25,6 +25,10 @@ const defaultPreferences = {
     },
     ai: {
       enabled: false
+    },
+    // Specs read English texts; without this the interface would follow the language of the machine.
+    display: {
+      language: 'en'
     }
   }
 };

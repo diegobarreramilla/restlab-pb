@@ -5,13 +5,12 @@ import { IconFolder, IconChevronDown, IconChevronRight } from '@tabler/icons';
 import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 import StyledWrapper from './StyledWrapper';
+import { Trans, useTranslation } from 'react-i18next';
 
-const plural = (count, word) => (count === 1 ? `1 ${word}` : `${count} ${word}s`);
-
-const describeSource = ({ source, routeCount, specFile, frameworks }) => {
-  if (source === 'file') return `${plural(routeCount, 'route')} from ${specFile}`;
-  if (source === 'code') return `${plural(routeCount, 'route')} read from the code (${frameworks.map((framework) => framework.name).join(', ')})`;
-  return 'no routes found';
+const describeSource = ({ source, routeCount, specFile, frameworks }, t) => {
+  if (source === 'file') return t('PROJECT_ROUTES.FROM_FILE', { count: routeCount, file: specFile });
+  if (source === 'code') return t('PROJECT_ROUTES.FROM_CODE', { count: routeCount, frameworks: frameworks.map((framework) => framework.name).join(', ') });
+  return t('PROJECT_ROUTES.NONE');
 };
 
 // How the framework itself can give a description that knows bodies and parameters, which the code alone does not show.
@@ -20,15 +19,14 @@ const CompleteDescriptionHint = ({ framework }) => {
   if (completeDescription?.servedAt) {
     return (
       <div className="project-row" data-testid="project-routes-hint">
-        {name} publishes a complete description at <span className="project-code">{completeDescription.servedAt}</span> while it runs.
-        Type the server's address in a request and choose "Look for routes on …" to use it.
+        <Trans i18nKey="PROJECT_ROUTES.HINT_SERVED" values={{ name, url: completeDescription.servedAt }} components={{ code: <span className="project-code" /> }} />
       </div>
     );
   }
   if (completeDescription?.addPackage) {
     return (
       <div className="project-row" data-testid="project-routes-hint">
-        Adding <span className="project-code">{completeDescription.addPackage}</span> to the project makes {name} publish a complete description, with bodies and parameters.
+        <Trans i18nKey="PROJECT_ROUTES.HINT_ADD_PACKAGE" values={{ name, pkg: completeDescription.addPackage }} components={{ code: <span className="project-code" /> }} />
       </div>
     );
   }
@@ -37,6 +35,7 @@ const CompleteDescriptionHint = ({ framework }) => {
 
 // Where a collection gets the routes of its backend from: the folder of the project's code.
 const ProjectRoutes = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const project = useProjectRoutes(collection);
   const [isOpen, setIsOpen] = useState(false);
@@ -53,7 +52,7 @@ const ProjectRoutes = ({ collection }) => {
 
   const saveDescription = async () => {
     const { filePath } = await window.ipcRenderer.invoke('renderer:project-routes:export', { collectionPath: collection.pathname });
-    if (filePath) toast.success(`Saved ${filePath}`);
+    if (filePath) toast.success(t('PROJECT_ROUTES.SAVED', { file: filePath }));
   };
 
   if (!project.projectPath) {
@@ -61,7 +60,7 @@ const ProjectRoutes = ({ collection }) => {
       <StyledWrapper data-testid="project-routes">
         <button type="button" className="project-summary" onClick={chooseFolder} data-testid="project-routes-link">
           <IconFolder size={16} strokeWidth={1.5} className="flex-shrink-0" />
-          <span className="flex-1">Suggest routes from your project's code</span>
+          <span className="flex-1">{t('PROJECT_ROUTES.LINK')}</span>
         </button>
       </StyledWrapper>
     );
@@ -74,7 +73,7 @@ const ProjectRoutes = ({ collection }) => {
       <button type="button" className="project-summary" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} data-testid="project-routes-toggle">
         <IconFolder size={16} strokeWidth={1.5} className="flex-shrink-0" />
         <span className="flex-1" data-testid="project-routes-summary">
-          <span className="project-name">{folder}</span> · {describeSource(project)}
+          <span className="project-name">{folder}</span> · {describeSource(project, t)}
         </span>
         {isOpen ? <IconChevronDown size={14} strokeWidth={1.5} /> : <IconChevronRight size={14} strokeWidth={1.5} />}
       </button>
@@ -83,19 +82,19 @@ const ProjectRoutes = ({ collection }) => {
         <div className="project-details" data-testid="project-routes-details">
           <div className="project-row">{project.projectPath}</div>
           {project.source === 'code' && (
-            <div className="project-row">Read from the code: methods, paths and path parameters. Bodies, query parameters and headers are not known.</div>
+            <div className="project-row">{t('PROJECT_ROUTES.READ_FROM_CODE')}</div>
           )}
           {project.incompleteCount > 0 && (
             <div className="project-row" data-testid="project-routes-incomplete">
-              {plural(project.incompleteCount, 'route')} may be missing the start of {project.incompleteCount === 1 ? 'its' : 'their'} path, because where the router is mounted could not be found.
+              {t('PROJECT_ROUTES.INCOMPLETE', { count: project.incompleteCount })}
             </div>
           )}
-          {project.truncated && <div className="project-row">The folder is too large to read whole, so some routes may be missing. A folder closer to the backend code works better.</div>}
+          {project.truncated && <div className="project-row">{t('PROJECT_ROUTES.TRUNCATED')}</div>}
           {project.source !== 'file' && project.frameworks.map((framework) => <CompleteDescriptionHint key={framework.id} framework={framework} />)}
           <div className="project-actions">
-            <button type="button" onClick={chooseFolder} data-testid="project-routes-change">Change folder</button>
-            {project.source === 'code' && <button type="button" onClick={saveDescription} data-testid="project-routes-save">Save as OpenAPI file</button>}
-            <button type="button" onClick={() => linkProject(collection.pathname, null)} data-testid="project-routes-unlink">Unlink</button>
+            <button type="button" onClick={chooseFolder} data-testid="project-routes-change">{t('PROJECT_ROUTES.CHANGE_FOLDER')}</button>
+            {project.source === 'code' && <button type="button" onClick={saveDescription} data-testid="project-routes-save">{t('PROJECT_ROUTES.SAVE')}</button>}
+            <button type="button" onClick={() => linkProject(collection.pathname, null)} data-testid="project-routes-unlink">{t('PROJECT_ROUTES.UNLINK')}</button>
           </div>
         </div>
       )}

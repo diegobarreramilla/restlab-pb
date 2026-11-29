@@ -1,0 +1,68 @@
+import i18n, { resolveLanguage, SUPPORTED_LANGUAGES } from './index';
+import en from './translation/en.json';
+import es from './translation/es.json';
+import { explainRequestFailure } from 'utils/request-failures';
+
+const flatten = (tree, prefix = '') =>
+  Object.entries(tree).flatMap(([key, value]) => (typeof value === 'object' ? flatten(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value]]));
+
+const placeholders = (text) => [...String(text).matchAll(/\{\{(\w+)\}\}|<(\w+)\s*\/?>/g)].map((match) => match[1] || match[2]).sort();
+
+describe('resolveLanguage', () => {
+  it('uses a language the user chose', () => {
+    expect(resolveLanguage('es', 'en-US')).toBe('es');
+    expect(resolveLanguage('en', 'es-MX')).toBe('en');
+  });
+
+  it('follows the system for "system", when RestLab is translated into its language', () => {
+    expect(resolveLanguage('system', 'es-MX')).toBe('es');
+    expect(resolveLanguage('system', 'en-GB')).toBe('en');
+  });
+
+  it('falls back to English for a system language RestLab does not have, or an unknown preference', () => {
+    expect(resolveLanguage('system', 'ja-JP')).toBe('en');
+    expect(resolveLanguage('klingon', 'fr-FR')).toBe('en');
+    expect(resolveLanguage(undefined, undefined)).toBe('en');
+  });
+
+  it('offers every language it can resolve to', () => {
+    expect(SUPPORTED_LANGUAGES.map((language) => language.code)).toEqual(['en', 'es']);
+  });
+});
+
+describe('translations', () => {
+  const english = new Map(flatten(en));
+  const spanish = new Map(flatten(es));
+
+  it('has every text in both languages', () => {
+    expect([...spanish.keys()].sort()).toEqual([...english.keys()].sort());
+  });
+
+  it('keeps the same variables and markup in both languages', () => {
+    const mismatched = [...english.entries()]
+      .filter(([key, text]) => !/_one$/.test(key))
+      .filter(([key, text]) => JSON.stringify(placeholders(text)) !== JSON.stringify(placeholders(spanish.get(key))))
+      .map(([key]) => key);
+    expect(mismatched).toEqual([]);
+  });
+
+  it('leaves no Spanish text empty', () => {
+    expect([...spanish.entries()].filter(([, text]) => !String(text).trim()).map(([key]) => key)).toEqual([]);
+  });
+});
+
+describe('switching language', () => {
+  afterEach(() => i18n.changeLanguage('en'));
+
+  it('explains a failure in Spanish once the language is Spanish', async () => {
+    await i18n.changeLanguage('es');
+    const explanation = explainRequestFailure({ error: 'connect ECONNREFUSED 127.0.0.1:3000' });
+    expect(explanation.text).toBe('No hay nada escuchando en el puerto 3000 de 127.0.0.1. Comprueba que tu servidor está en marcha y que el puerto de la URL es el que usa.');
+  });
+
+  it('uses the plural form of each language', async () => {
+    await i18n.changeLanguage('es');
+    expect(i18n.t('GIT.COMMIT_FILES', { count: 1 })).toBe('Hacer commit de 1 archivo');
+    expect(i18n.t('GIT.COMMIT_FILES', { count: 3 })).toBe('Hacer commit de 3 archivos');
+  });
+});

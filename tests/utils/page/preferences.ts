@@ -22,8 +22,12 @@ export const buildPreferencesLocators = (page: Page) => ({
   /** Locators on the Display panel */
   display: {
     /** The "Show the tab bar" checkbox */
-    showTabBar: () => page.getByTestId('display-show-tab-bar')
+    showTabBar: () => page.getByTestId('display-show-tab-bar'),
+    /** The interface language selector ('system', 'en', 'es') */
+    language: () => page.getByTestId('display-language')
   },
+  /** The title of a settings group (e.g. "Privacy"), matched exactly */
+  groupTitle: (text: string) => page.locator('.settings-group-title').getByText(text, { exact: true }),
   /** Locators on the Keybindings tab, each takes the action id (e.g. `triggerAutocomplete`) */
   keybindings: {
     row: (action: string) => page.getByTestId(`keybinding-row-${action}`),

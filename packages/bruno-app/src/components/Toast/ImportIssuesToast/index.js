@@ -4,6 +4,7 @@ import { IconAlertCircle, IconBrandGithub, IconCopy, IconDeviceFloppy, IconX } f
 import StyledWrapper from './StyledWrapper';
 import { ISSUES_URL } from 'utils/branding';
 import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel } from 'utils/importers/import-report';
+import i18n from 'src/i18n';
 
 const MAX_URL_LENGTH = 8000;
 
@@ -83,10 +84,10 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
         })
       });
       if (result?.saved) {
-        toast.success('Report saved', { duration: 2000 });
+        toast.success(i18n.t('IMPORT_REPORT.SAVED'), { duration: 2000 });
       }
     } catch (err) {
-      toast.error('Failed to save the report', { duration: 3000 });
+      toast.error(i18n.t('IMPORT_REPORT.SAVE_FAILED'), { duration: 3000 });
     }
   };
 
@@ -167,7 +168,7 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
           {report && (
             <button className="toast-btn" onClick={handleSaveReport} data-testid="import-issues-save-report-btn">
               <IconDeviceFloppy size={13} />
-              Save report
+              {i18n.t('IMPORT_REPORT.SAVE')}
             </button>
           )}
         </div>

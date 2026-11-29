@@ -8,8 +8,10 @@ import { getRevealInFolderLabel } from 'utils/common/platform';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
+import { Trans, useTranslation } from 'react-i18next';
 
 const Migration = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const revealInFolderLabel = getRevealInFolderLabel();
   const { rootPath, retentionDays, backup, deleteBackup } = useYmlMigrationBackup(collection.pathname);
@@ -42,18 +44,18 @@ const Migration = ({ collection }) => {
               </div>
               <div className="card-title-block">
                 <div className="card-title">
-                  Migrate to YML file format
+                  {t('MIGRATION.MIGRATE_TITLE')}
                   <span className="format-badge">BRU</span>
                 </div>
                 <div className="card-description">
-                  This collection is stored in BRU format. Switch to YML to use the current file format.
+                  {t('MIGRATION.MIGRATE_DESCRIPTION')}
                 </div>
               </div>
             </div>
 
             <div className="backup-details" data-testid="migration-backup-notice">
               <div>
-                <div className="field-label">Backup location</div>
+                <div className="field-label">{t('MIGRATION.BACKUP_LOCATION')}</div>
                 <code className="path-box" title={rootPath}>
                   {rootPath || '…'}
                 </code>
@@ -61,8 +63,11 @@ const Migration = ({ collection }) => {
               <div className="meta-row">
                 <IconClock size={14} stroke={1.5} aria-hidden="true" />
                 <span>
-                  A copy of every <code>.bru</code> file is kept here before switching
-                  {retentionDays ? `, and deleted automatically after ${retentionDays} days.` : '.'}
+                  {retentionDays ? (
+                    <Trans i18nKey="MIGRATION.BACKUP_KEPT_DAYS" values={{ count: retentionDays }} components={{ code: <code /> }} />
+                  ) : (
+                    <Trans i18nKey="MIGRATION.BACKUP_KEPT" components={{ code: <code /> }} />
+                  )}
                 </span>
               </div>
             </div>
@@ -74,7 +79,7 @@ const Migration = ({ collection }) => {
                 color="primary"
                 onClick={handleMigrateClick}
               >
-                Convert to YML
+                {t('MIGRATION.CONVERT')}
               </Button>
             </div>
           </div>
@@ -86,19 +91,19 @@ const Migration = ({ collection }) => {
   const copyBackupPath = () => {
     navigator.clipboard
       .writeText(backup.backupPath)
-      .then(() => toast.success('Copied'))
-      .catch(() => toast.error('Failed to copy path'));
+      .then(() => toast.success(t('PRIVACY.COPIED')))
+      .catch(() => toast.error(t('PRIVACY.COPY_FAILED')));
   };
 
   const revealBackupPath = () => {
     dispatch(showInFolder(backup.backupPath)).catch(() => {
-      toast.error('Error opening the folder');
+      toast.error(t('PRIVACY.OPEN_FOLDER_FAILED'));
     });
   };
 
   const handleDeleteBackup = () => {
     deleteBackup()
-      .catch(() => toast.error('Failed to delete the backup'))
+      .catch(() => toast.error(t('MIGRATION.DELETE_FAILED')))
       .finally(() => setConfirmingDelete(false));
   };
 
@@ -112,18 +117,18 @@ const Migration = ({ collection }) => {
             </div>
             <div className="card-title-block">
               <div className="card-title">
-                Migrated to YML file format
+                {t('MIGRATION.MIGRATED_TITLE')}
                 <span className="format-badge done">YML</span>
               </div>
               <div className="card-description" data-testid="migration-completed-notice">
-                This collection is stored in YML format. The original <code>.bru</code> files were kept as a backup.
+                <Trans i18nKey="MIGRATION.MIGRATED_DESCRIPTION" components={{ code: <code /> }} />
               </div>
             </div>
           </div>
 
           <div className="backup-details">
             <div>
-              <div className="field-label">Backup location</div>
+              <div className="field-label">{t('MIGRATION.BACKUP_LOCATION')}</div>
               <code className="path-box" title={backup.backupPath} data-testid="migration-backup-path">
                 {backup.backupPath}
               </code>
@@ -131,8 +136,7 @@ const Migration = ({ collection }) => {
             <div className="meta-row" data-testid="migration-backup-expiry">
               <IconClock size={14} stroke={1.5} aria-hidden="true" />
               <span>
-                Deleted automatically on {new Date(backup.expiresAt).toLocaleDateString()} ({backup.retentionDays} days
-                after the migration).
+                {t('MIGRATION.DELETED_ON', { date: new Date(backup.expiresAt).toLocaleDateString(), count: backup.retentionDays })}
               </span>
             </div>
           </div>
@@ -145,7 +149,7 @@ const Migration = ({ collection }) => {
               onClick={copyBackupPath}
             >
               <IconCopy strokeWidth={1.5} size={14} aria-hidden="true" />
-              Copy path
+              {t('MIGRATION.COPY_PATH')}
             </button>
             <button
               type="button"
@@ -159,14 +163,14 @@ const Migration = ({ collection }) => {
             <span className="spacer" />
             {confirmingDelete ? (
               <>
-                <span className="confirm-text">Delete the copy for good?</span>
+                <span className="confirm-text">{t('MIGRATION.DELETE_CONFIRM')}</span>
                 <button
                   type="button"
                   className="ghost-action danger"
                   data-testid="migration-confirm-delete-backup"
                   onClick={handleDeleteBackup}
                 >
-                  Delete
+                  {t('MIGRATION.DELETE')}
                 </button>
                 <button
                   type="button"
@@ -174,7 +178,7 @@ const Migration = ({ collection }) => {
                   data-testid="migration-cancel-delete-backup"
                   onClick={() => setConfirmingDelete(false)}
                 >
-                  Cancel
+                  {t('GIT.CANCEL')}
                 </button>
               </>
             ) : (
@@ -185,7 +189,7 @@ const Migration = ({ collection }) => {
                 onClick={() => setConfirmingDelete(true)}
               >
                 <IconTrash strokeWidth={1.5} size={14} aria-hidden="true" />
-                Delete backup
+                {t('MIGRATION.DELETE_BACKUP')}
               </button>
             )}
           </div>

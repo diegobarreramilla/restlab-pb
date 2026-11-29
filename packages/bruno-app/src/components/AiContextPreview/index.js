@@ -2,6 +2,8 @@ import React from 'react';
 import { IconX } from '@tabler/icons';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const HIDDEN_VALUE_PATTERN = /(<redacted(?::\d+)?>)/;
 
@@ -13,11 +15,9 @@ export const formatTokens = (tokens) => {
 // Each place where something was held back counts once, even when it is the same value shown twice
 // (an API key in the URL and again in the parameter list), so the wording says "places", not "values".
 export const describeHidden = (count) => {
-  if (count === 0) return 'nothing hidden';
-  return count === 1 ? 'hidden in 1 place' : `hidden in ${count} places`;
+  if (count === 0) return i18n.t('AI_PREVIEW.NOTHING_HIDDEN');
+  return i18n.t('AI_PREVIEW.HIDDEN_IN_PLACES', { count });
 };
-
-const HIDDEN_COUNT_HINT = 'Each place where a value was held back counts once, even if it is the same value shown twice.';
 
 // Hidden values are drawn as marks so the user can see where something was held back.
 const MarkedText = ({ text }) => text.split(HIDDEN_VALUE_PATTERN).map((part, index) => (
@@ -38,23 +38,25 @@ const AiContextPreview = ({
   preview,
   error,
   isLoading = false,
-  title = 'What will be sent',
-  confirmLabel = 'Send',
+  title,
+  confirmLabel,
   showClose = true,
   onConfirm,
   onClose
 }) => {
+  const { t } = useTranslation();
+  const heading = title || t('AI_PREVIEW.TITLE');
   const isReview = typeof onConfirm === 'function';
   const canConfirm = isReview && !isLoading && !error && Boolean(preview);
 
   return (
-    <StyledWrapper role="region" aria-label={title} data-testid="ai-context-preview">
+    <StyledWrapper role="region" aria-label={heading} data-testid="ai-context-preview">
       <div className="ctx-header">
         <div className="ctx-heading">
-          <span className="ctx-title">{title}</span>
+          <span className="ctx-title">{heading}</span>
           {preview && (
-            <span className="ctx-summary" data-testid="ai-context-preview-summary" title={HIDDEN_COUNT_HINT}>
-              {`about ${formatTokens(preview.totals.approximateTokens)} tokens · ${describeHidden(preview.totals.hidden)}`}
+            <span className="ctx-summary" data-testid="ai-context-preview-summary" title={t('AI_PREVIEW.HIDDEN_COUNT_HINT')}>
+              {`${t('AI_PREVIEW.ABOUT_TOKENS', { tokens: formatTokens(preview.totals.approximateTokens) })} · ${describeHidden(preview.totals.hidden)}`}
             </span>
           )}
         </div>
@@ -63,7 +65,7 @@ const AiContextPreview = ({
             type="button"
             className="ctx-close"
             onClick={onClose}
-            aria-label="Close preview"
+            aria-label={t('AI_PREVIEW.CLOSE')}
             data-testid="ai-context-preview-close"
           >
             <IconX size={14} />
@@ -72,7 +74,7 @@ const AiContextPreview = ({
       </div>
 
       <div className="ctx-body">
-        {isLoading && <div className="ctx-state">Preparing the preview…</div>}
+        {isLoading && <div className="ctx-state">{t('AI_PREVIEW.PREPARING')}</div>}
         {!isLoading && error && <div className="ctx-state is-error" role="alert">{error}</div>}
 
         {!isLoading && !error && preview && preview.sections.map((section) => (
@@ -85,8 +87,8 @@ const AiContextPreview = ({
             <summary>
               <span className="ctx-section-title">{section.title}</span>
               <span className="ctx-section-meta">
-                {`${section.characters.toLocaleString('en-US')} characters`}
-                {section.hidden > 0 && <span className="ctx-section-hidden">{` · ${section.hidden} hidden`}</span>}
+                {t('AI_PREVIEW.CHARACTERS', { count: section.characters, formatted: section.characters.toLocaleString('en-US') })}
+                {section.hidden > 0 && <span className="ctx-section-hidden">{` · ${t('AI_PREVIEW.SECTION_HIDDEN', { count: section.hidden })}`}</span>}
               </span>
             </summary>
             <pre className="ctx-section-text">{section.hidden > 0 ? <MarkedText text={section.text} /> : section.text}</pre>
@@ -95,7 +97,7 @@ const AiContextPreview = ({
 
         {!isLoading && !error && preview && preview.onDemand.length > 0 && (
           <details className="ctx-on-demand" data-testid="ai-context-on-demand">
-            <summary className="ctx-on-demand-title">The assistant may also ask for</summary>
+            <summary className="ctx-on-demand-title">{t('AI_PREVIEW.ON_DEMAND')}</summary>
             <ul>
               {preview.onDemand.map((tool) => (
                 <li key={tool.name}>
@@ -111,10 +113,10 @@ const AiContextPreview = ({
       {isReview && (
         <div className="ctx-footer">
           <Button variant="ghost" color="secondary" size="sm" rounded="sm" onClick={onClose} data-testid="ai-context-preview-cancel">
-            Cancel
+            {t('AI_PREVIEW.CANCEL')}
           </Button>
           <Button size="sm" rounded="sm" disabled={!canConfirm} onClick={onConfirm} data-testid="ai-context-preview-confirm">
-            {confirmLabel}
+            {confirmLabel || t('AI_PREVIEW.SEND')}
           </Button>
         </div>
       )}

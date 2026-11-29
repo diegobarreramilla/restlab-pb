@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import i18n from 'src/i18n';
 
 /**
  * State of an AI request preview panel.
@@ -33,7 +34,7 @@ const useAiPreview = (fetchPreview) => {
         ...current,
         status: 'error',
         preview: null,
-        error: err?.message || 'Could not prepare the preview'
+        error: err?.message || i18n.t('AI_PREVIEW.PREPARE_FAILED')
       });
     }
   }, [fetchPreview]);

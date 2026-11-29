@@ -34,6 +34,7 @@ import Modal from 'components/Modal';
 import Button from 'ui/Button';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import StyledWrapper from './StyledWrapper';
+import { Trans } from 'react-i18next';
 
 const PHASE_LABELS = {
   parsing: 'Converting files',
@@ -459,9 +460,11 @@ const MigrateCollectionToYmlModal = () => {
                   Export this collection as a ZIP archive before migrating, in case you want to restore it later.
                 </p>
                 <p className="backup-section-help" data-testid="migration-backup-notice">
-                  A committed migration also keeps a copy of the <code>.bru</code> files at{' '}
-                  <code data-testid="migration-backup-root">{backupRootPath || '…'}</code>
-                  {retentionDays ? `, and deletes it automatically after ${retentionDays} days.` : '.'}
+                  <Trans
+                    i18nKey={retentionDays ? 'MIGRATION.MODAL_BACKUP_DAYS' : 'MIGRATION.MODAL_BACKUP'}
+                    values={{ count: retentionDays || 0, path: backupRootPath || '…' }}
+                    components={{ code: <code />, path: <code data-testid="migration-backup-root" /> }}
+                  />
                 </p>
                 <div className="backup-section-action">
                   <Button

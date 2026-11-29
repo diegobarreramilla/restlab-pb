@@ -1,10 +1,12 @@
 import React from 'react';
 import get from 'lodash/get';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import { CheckboxSetting } from '../../SettingsLayout';
 
 const TabBar = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
   const showTabBar = get(preferences, 'layout.showTabBar', true) !== false;
@@ -23,8 +25,8 @@ const TabBar = () => {
     <CheckboxSetting
       id="showTabBar"
       name="showTabBar"
-      label="Show the tab bar"
-      description="When it is hidden, requests still open as tabs: switch between them from the sidebar or with Switch to Next Tab, and close them with Close Tab (see Keybindings)."
+      label={t('PREFERENCES.SHOW_TAB_BAR')}
+      description={t('PREFERENCES.SHOW_TAB_BAR_DESCRIPTION')}
       data-testid="display-show-tab-bar"
       checked={showTabBar}
       onChange={handleChange}

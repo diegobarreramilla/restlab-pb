@@ -1,5 +1,8 @@
 global.__BRUNO_BENCHMARK__ = false;
 
+// Components read their texts through react-i18next; load the real English texts so specs see them.
+require('./src/i18n');
+
 global.ResizeObserver = class ResizeObserver {
   observe() {}
   unobserve() {}

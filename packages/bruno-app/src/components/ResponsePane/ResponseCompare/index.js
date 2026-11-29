@@ -1,39 +1,44 @@
 import { useMemo, useState } from 'react';
 import { compareResponses, listComparableSends } from 'utils/response-compare';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const SIGNS = { added: '+', removed: '-', same: ' ' };
-const HEADER_CHANGE_LABELS = { added: 'added', removed: 'removed', changed: 'changed' };
+const HEADER_CHANGE_LABELS = { added: 'COMPARE.HEADER_ADDED', removed: 'COMPARE.HEADER_REMOVED', changed: 'COMPARE.HEADER_CHANGED' };
 
-const describeSend = (send, isLatest) => {
+const describeSend = (send, isLatest, t) => {
   const time = new Date(send.timestamp).toLocaleTimeString();
-  return `${time} · ${send.response.status}${isLatest ? ' · latest' : ''}`;
+  return `${time} · ${send.response.status}${isLatest ? ` · ${t('COMPARE.LATEST')}` : ''}`;
 };
 
-const SendPicker = ({ label, sends, value, onChange, testId }) => (
-  <label className="flex items-center gap-2">
-    {label}
-    <select value={value} onChange={(event) => onChange(Number(event.target.value))} data-testid={testId}>
-      {sends.map((send, index) => (
-        <option key={send.timestamp} value={send.timestamp}>{describeSend(send, index === 0)}</option>
-      ))}
-    </select>
-  </label>
-);
+const SendPicker = ({ label, sends, value, onChange, testId }) => {
+  const { t } = useTranslation();
+  return (
+    <label className="flex items-center gap-2">
+      {label}
+      <select value={value} onChange={(event) => onChange(Number(event.target.value))} data-testid={testId}>
+        {sends.map((send, index) => (
+          <option key={send.timestamp} value={send.timestamp}>{describeSend(send, index === 0, t)}</option>
+        ))}
+      </select>
+    </label>
+  );
+};
 
 const BodyComparison = ({ body }) => {
+  const { t } = useTranslation();
   if (!body.comparable) {
-    const what = body.reason === 'binary' ? 'The body is not text' : 'The bodies are too long to compare line by line';
-    return <div className="compare-note" data-testid="response-compare-body-note">{what}; {body.identical ? 'it is the same in both.' : 'it differs.'}</div>;
+    const what = body.reason === 'binary' ? t('COMPARE.BODY_NOT_TEXT') : t('COMPARE.BODY_TOO_LONG');
+    return <div className="compare-note" data-testid="response-compare-body-note">{what}; {body.identical ? t('COMPARE.BODY_SAME_SUFFIX') : t('COMPARE.BODY_DIFFERS_SUFFIX')}</div>;
   }
   if (body.identical) {
-    return <div className="compare-note" data-testid="response-compare-body-note">The body is the same in both.</div>;
+    return <div className="compare-note" data-testid="response-compare-body-note">{t('COMPARE.BODY_SAME')}</div>;
   }
   return (
     <pre className="compare-body" data-testid="response-compare-body">
       {body.rows.map((row, index) =>
         row.kind === 'gap' ? (
-          <div key={index} className="body-line gap">{row.count} unchanged {row.count === 1 ? 'line' : 'lines'}</div>
+          <div key={index} className="body-line gap">{t('COMPARE.UNCHANGED_LINES', { count: row.count })}</div>
         ) : (
           <div key={index} className={`body-line ${row.kind}`}>{SIGNS[row.kind]} {row.text}</div>
         )
@@ -44,6 +49,7 @@ const BodyComparison = ({ body }) => {
 
 // Shows what changed between two answers of this request, taken from the sends the Timeline keeps.
 const ResponseCompare = ({ collection, item }) => {
+  const { t } = useTranslation();
   const sends = useMemo(() => listComparableSends(collection.timeline, item.uid), [collection.timeline, item.uid]);
   const [picked, setPicked] = useState({});
 
@@ -58,7 +64,7 @@ const ResponseCompare = ({ collection, item }) => {
   if (!comparison) {
     return (
       <StyledWrapper data-testid="response-compare">
-        <div className="compare-empty">Send this request at least twice to compare its answers.</div>
+        <div className="compare-empty">{t('COMPARE.EMPTY')}</div>
       </StyledWrapper>
     );
   }
@@ -68,31 +74,31 @@ const ResponseCompare = ({ collection, item }) => {
   return (
     <StyledWrapper data-testid="response-compare">
       <div className="compare-pickers">
-        <SendPicker label="Compare" sends={sends} value={after.timestamp} onChange={(timestamp) => setPicked({ ...picked, after: timestamp })} testId="response-compare-after" />
-        <SendPicker label="with" sends={sends} value={before.timestamp} onChange={(timestamp) => setPicked({ ...picked, before: timestamp })} testId="response-compare-before" />
+        <SendPicker label={t('COMPARE.COMPARE')} sends={sends} value={after.timestamp} onChange={(timestamp) => setPicked({ ...picked, after: timestamp })} testId="response-compare-after" />
+        <SendPicker label={t('COMPARE.WITH')} sends={sends} value={before.timestamp} onChange={(timestamp) => setPicked({ ...picked, before: timestamp })} testId="response-compare-before" />
       </div>
 
       {comparison.identical ? (
-        <div className="compare-note" data-testid="response-compare-identical">Both answers are the same: status, headers and body.</div>
+        <div className="compare-note" data-testid="response-compare-identical">{t('COMPARE.IDENTICAL')}</div>
       ) : (
         <>
           <div data-testid="response-compare-status">
-            <div className="compare-section-title">Status</div>
+            <div className="compare-section-title">{t('COMPARE.STATUS')}</div>
             {status.changed ? (
               <><span className="status-before">{status.before}</span>{status.after}</>
             ) : (
-              <span className="compare-note">{status.after}, the same in both.</span>
+              <span className="compare-note">{t('COMPARE.STATUS_SAME', { status: status.after })}</span>
             )}
           </div>
 
           <div data-testid="response-compare-headers">
-            <div className="compare-section-title">Headers</div>
+            <div className="compare-section-title">{t('COMPARE.HEADERS')}</div>
             {headers.length === 0 ? (
-              <span className="compare-note">The same in both.</span>
+              <span className="compare-note">{t('COMPARE.SAME')}</span>
             ) : (
               headers.map((header) => (
                 <div key={header.name} className="header-row" data-testid="response-compare-header">
-                  <span className="header-change">{HEADER_CHANGE_LABELS[header.change]}</span>
+                  <span className="header-change">{t(HEADER_CHANGE_LABELS[header.change])}</span>
                   <span>
                     <span className="header-name">{header.name}</span>{': '}
                     {header.before !== undefined ? <span className="header-before">{header.before}</span> : null}
@@ -106,7 +112,7 @@ const ResponseCompare = ({ collection, item }) => {
 
           <div>
             <div className="compare-section-title">
-              Body{body.comparable && !body.identical ? ` · ${body.added} added, ${body.removed} removed` : ''}
+              {t('COMPARE.BODY')}{body.comparable && !body.identical ? ` · ${t('COMPARE.BODY_COUNTS', { added: body.added, removed: body.removed })}` : ''}
             </div>
             <BodyComparison body={body} />
           </div>

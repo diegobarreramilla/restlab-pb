@@ -4,6 +4,7 @@ import debounce from 'lodash/debounce';
 import isEqual from 'lodash/isEqual';
 import { useFormik } from 'formik';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import { browseDirectory, showInFolder } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
@@ -17,6 +18,7 @@ import { SettingsGroup, CheckboxSetting, SettingsField } from '../SettingsLayout
 import StrictNetworkStatus from './StrictNetworkStatus';
 
 const General = () => {
+  const { t } = useTranslation();
   const preferences = useSelector((state) => state.app.preferences);
   const collections = useSelector((state) => state.collections.collections);
   const dispatch = useDispatch();
@@ -84,11 +86,11 @@ const General = () => {
     fetchNotifications: Yup.boolean(),
     strictNetwork: Yup.boolean(),
     migrationBackupRetentionDays: Yup.number()
-      .typeError('Must be a number of days')
-      .integer('Must be a whole number of days')
-      .min(1, 'Must be at least 1 day')
-      .max(365, 'Must be 365 days or less')
-      .required('Must be a number of days')
+      .typeError(t('MIGRATION_BACKUPS.ERROR_NUMBER'))
+      .integer(t('MIGRATION_BACKUPS.ERROR_WHOLE'))
+      .min(1, t('MIGRATION_BACKUPS.ERROR_MIN'))
+      .max(365, t('MIGRATION_BACKUPS.ERROR_MAX'))
+      .required(t('MIGRATION_BACKUPS.ERROR_NUMBER'))
   });
 
   const formik = useFormik({
@@ -220,13 +222,13 @@ const General = () => {
   const copyPathToClipboard = (value) => {
     navigator.clipboard
       .writeText(value)
-      .then(() => toast.success('Copied'))
-      .catch(() => toast.error('Failed to copy path'));
+      .then(() => toast.success(t('PRIVACY.COPIED')))
+      .catch(() => toast.error(t('PRIVACY.COPY_FAILED')));
   };
 
   const revealPathInFolder = (pathname) => {
     dispatch(showInFolder(pathname)).catch(() => {
-      toast.error('Error opening the folder');
+      toast.error(t('PRIVACY.OPEN_FOLDER_FAILED'));
     });
   };
 
@@ -321,14 +323,14 @@ const General = () => {
         </SettingsGroup>
 
         <SettingsGroup
-          title="Privacy"
-          description="RestLab keeps everything on your machine and sends nothing you did not start."
+          title={t('PRIVACY.TITLE')}
+          description={t('PRIVACY.DESCRIPTION')}
         >
           <CheckboxSetting
             id="fetchNotifications"
             name="fetchNotifications"
-            label="Check for announcements"
-            description="Contacts the Bruno announcements server on startup. Off by default: RestLab sends nothing unless you ask."
+            label={t('PRIVACY.ANNOUNCEMENTS_LABEL')}
+            description={t('PRIVACY.ANNOUNCEMENTS_DESCRIPTION')}
             data-testid="general-fetch-notifications"
             checked={formik.values.fetchNotifications}
             onChange={formik.handleChange}
@@ -337,8 +339,8 @@ const General = () => {
           <CheckboxSetting
             id="strictNetwork"
             name="strictNetwork"
-            label="Strict network mode"
-            description="RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync, announcements) are paused. The requests you send, token requests and git keep working."
+            label={t('PRIVACY.STRICT_NETWORK_LABEL')}
+            description={t('PRIVACY.STRICT_NETWORK_DESCRIPTION')}
             data-testid="general-strict-network"
             checked={formik.values.strictNetwork}
             onChange={formik.handleChange}
@@ -346,11 +348,11 @@ const General = () => {
           <StrictNetworkStatus enabled={get(preferences, 'general.strictNetwork', false)} />
 
           <div className="privacy-data-lives" data-testid="privacy-data-lives">
-            <div className="privacy-block-title">Where your data lives</div>
+            <div className="privacy-block-title">{t('PRIVACY.DATA_LIVES_TITLE')}</div>
             <div className="privacy-path-row" data-testid="privacy-user-data-path">
               <div className="privacy-path-info">
-                <span className="privacy-path-label">App data folder</span>
-                <span className="privacy-path-hint">Preferences, global environments, sessions and other app data</span>
+                <span className="privacy-path-label">{t('PRIVACY.APP_DATA_FOLDER')}</span>
+                <span className="privacy-path-hint">{t('PRIVACY.APP_DATA_FOLDER_HINT')}</span>
                 <span className="privacy-path" title={userDataPath}>
                   {userDataPath || '…'}
                 </span>
@@ -364,7 +366,7 @@ const General = () => {
                   onClick={() => copyPathToClipboard(userDataPath)}
                 >
                   <IconCopy strokeWidth={1.5} size={14} aria-hidden="true" />
-                  Copy
+                  {t('PRIVACY.COPY')}
                 </button>
                 <button
                   type="button"
@@ -382,7 +384,7 @@ const General = () => {
                 <div className="privacy-path-row" data-testid="privacy-collection-path" key={collection.pathname}>
                   <div className="privacy-path-info">
                     <span className="privacy-path-label">{collection.name}</span>
-                    <span className="privacy-path-hint">Collection</span>
+                    <span className="privacy-path-hint">{t('PRIVACY.COLLECTION')}</span>
                     <span className="privacy-path" title={collection.pathname}>
                       {collection.pathname}
                     </span>
@@ -395,7 +397,7 @@ const General = () => {
                       onClick={() => copyPathToClipboard(collection.pathname)}
                     >
                       <IconCopy strokeWidth={1.5} size={14} aria-hidden="true" />
-                      Copy
+                      {t('PRIVACY.COPY')}
                     </button>
                     <button
                       type="button"
@@ -409,33 +411,29 @@ const General = () => {
               ))
             ) : (
               <span className="privacy-path-hint" data-testid="privacy-no-collections">
-                No collections open
+                {t('PRIVACY.NO_COLLECTIONS')}
               </span>
             )}
           </div>
 
           <div className="privacy-connects" data-testid="privacy-connects">
-            <div className="privacy-block-title">What can connect</div>
+            <div className="privacy-block-title">{t('PRIVACY.CONNECTS_TITLE')}</div>
             <ul className="privacy-connect-list">
-              <li>The requests you send, to the servers you enter.</li>
-              <li>
-                OAuth2 token requests, when you ask for a token: the reply is received by default on a
-                loopback address of this machine, as documented in the inventory below.
-              </li>
+              <li>{t('PRIVACY.CONNECTS_REQUESTS')}</li>
+              <li>{t('PRIVACY.CONNECTS_OAUTH2')}</li>
               <li data-testid="privacy-ai-state">
-                AI providers, only while AI is turned on with your own key. Currently: {aiEnabled ? 'on' : 'off'}.
+                {t('PRIVACY.CONNECTS_AI', { state: aiEnabled ? t('PRIVACY.STATE_ON') : t('PRIVACY.STATE_OFF') })}
               </li>
             </ul>
             <p className="privacy-inventory-note" data-testid="privacy-inventory-note">
               {REPOSITORY_URL ? (
                 <>
-                  Complete list of every outbound connection:{' '}
-                  <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`}>network inventory</a>.
+                  {t('PRIVACY.INVENTORY_LEAD')}{' '}
+                  <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`}>{t('PRIVACY.INVENTORY_LINK')}</a>.
                 </>
               ) : (
                 <>
-                  Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the
-                  RestLab repository.
+                  {t('PRIVACY.INVENTORY_LEAD')} <code>docs/privacy/network-inventory.md</code> {t('PRIVACY.INVENTORY_IN_REPOSITORY')}
                 </>
               )}
             </p>
@@ -516,10 +514,10 @@ const General = () => {
         </SettingsGroup>
 
         <SettingsGroup
-          title="Migration backups"
-          description="When a collection is migrated from BRU to YML, a copy of its .bru files is kept so nothing is lost. Older copies are deleted when RestLab starts."
+          title={t('MIGRATION_BACKUPS.TITLE')}
+          description={t('MIGRATION_BACKUPS.DESCRIPTION')}
         >
-          <SettingsField label="Keep copies for (days)" htmlFor="migrationBackupRetentionDays" error={retentionError}>
+          <SettingsField label={t('MIGRATION_BACKUPS.KEEP_DAYS')} htmlFor="migrationBackupRetentionDays" error={retentionError}>
             <input
               id="migrationBackupRetentionDays"
               type="text"

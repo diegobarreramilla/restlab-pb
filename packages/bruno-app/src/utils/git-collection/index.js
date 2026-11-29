@@ -1,5 +1,6 @@
 import { flattenItems } from 'utils/collections/index';
 import { normalizePath } from 'utils/common/path';
+import i18n from 'src/i18n';
 
 const joinPath = (root, relativePath) => normalizePath(`${root.replace(/[\\/]+$/, '')}/${relativePath}`);
 
@@ -22,19 +23,19 @@ export const repositoryPathOfItem = (overview, item) => {
   return pathname.startsWith(`${root}/`) ? pathname.slice(root.length + 1) : null;
 };
 
-const ENTRY_KINDS = { headers: 'Header', params: 'Parameter', vars: 'Variable', assertions: 'Assertion' };
+const ENTRY_KINDS = { headers: 'GIT.KIND_HEADER', params: 'GIT.KIND_PARAMETER', vars: 'GIT.KIND_VARIABLE', assertions: 'GIT.KIND_ASSERTION' };
 const FIELD_NAMES = {
-  url: 'URL',
-  method: 'Method',
-  body: 'Body',
-  auth: 'Auth',
-  name: 'Name',
-  seq: 'Position',
-  tags: 'Tags',
-  docs: 'Docs',
-  tests: 'Tests',
-  script: 'Script',
-  settings: 'Settings'
+  url: 'GIT.FIELD_URL',
+  method: 'GIT.FIELD_METHOD',
+  body: 'GIT.FIELD_BODY',
+  auth: 'GIT.FIELD_AUTH',
+  name: 'GIT.FIELD_NAME',
+  seq: 'GIT.FIELD_POSITION',
+  tags: 'GIT.FIELD_TAGS',
+  docs: 'GIT.FIELD_DOCS',
+  tests: 'GIT.FIELD_TESTS',
+  script: 'GIT.FIELD_SCRIPT',
+  settings: 'GIT.FIELD_SETTINGS'
 };
 const METHOD_BLOCKS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace', 'connect', 'http', 'graphql', 'grpc', 'ws'];
 
@@ -48,17 +49,20 @@ export const describeBlameField = (field) => {
   const listEntry = /(?:^|\.)([A-Za-z:]+)\[(.+)\]$/.exec(field);
   if (listEntry) {
     const kind = ENTRY_KINDS[listEntry[1].split(':')[0]];
-    return kind ? `${kind} ${listEntry[2]}` : `${capitalize(listEntry[1])} ${listEntry[2]}`;
+    return kind ? `${i18n.t(kind)} ${listEntry[2]}` : `${capitalize(listEntry[1])} ${listEntry[2]}`;
   }
 
   const segments = field.split('.');
   const [block] = segments[0].split(':');
   if (segments.length > 1 && ENTRY_KINDS[block]) {
-    return `${ENTRY_KINDS[block]} ${segments.slice(1).join('.')}`;
+    return `${i18n.t(ENTRY_KINDS[block])} ${segments.slice(1).join('.')}`;
   }
 
   const meaningful = segments.filter((segment, index) => !(index === 0 && [...METHOD_BLOCKS, 'info', 'meta'].includes(segment)));
-  const words = meaningful.map((segment) => FIELD_NAMES[segment.split(':')[0]] || capitalize(segment.replace(/[:_-]/g, ' ')));
+  const words = meaningful.map((segment) => {
+    const known = FIELD_NAMES[segment.split(':')[0]];
+    return known ? i18n.t(known) : capitalize(segment.replace(/[:_-]/g, ' '));
+  });
   return words.join(' ') || capitalize(field);
 };
 
@@ -136,26 +140,26 @@ export const describeRemote = (remoteUrl) => {
 };
 
 const CONFLICT_PART_NAMES = {
-  'name': 'Name',
-  'seq': 'Position in the list',
-  'tags': 'Tags',
-  'request.method': 'Method',
-  'request.url': 'URL',
-  'request.params': 'Parameters',
-  'request.headers': 'Headers',
-  'request.auth': 'Auth',
-  'request.body': 'Body',
-  'request.vars': 'Variables',
-  'request.script': 'Scripts',
-  'request.assertions': 'Assertions',
-  'request.tests': 'Tests',
-  'request.docs': 'Docs',
-  'settings': 'Settings',
-  'examples': 'Examples'
+  'name': 'GIT.PART_NAME',
+  'seq': 'GIT.PART_POSITION',
+  'tags': 'GIT.PART_TAGS',
+  'request.method': 'GIT.PART_METHOD',
+  'request.url': 'GIT.PART_URL',
+  'request.params': 'GIT.PART_PARAMETERS',
+  'request.headers': 'GIT.PART_HEADERS',
+  'request.auth': 'GIT.PART_AUTH',
+  'request.body': 'GIT.PART_BODY',
+  'request.vars': 'GIT.PART_VARIABLES',
+  'request.script': 'GIT.PART_SCRIPTS',
+  'request.assertions': 'GIT.PART_ASSERTIONS',
+  'request.tests': 'GIT.PART_TESTS',
+  'request.docs': 'GIT.PART_DOCS',
+  'settings': 'GIT.PART_SETTINGS',
+  'examples': 'GIT.PART_EXAMPLES'
 };
 
 /** The name of a request part as the app calls it elsewhere. */
-export const describeConflictPart = (key) => CONFLICT_PART_NAMES[key] || key;
+export const describeConflictPart = (key) => (CONFLICT_PART_NAMES[key] ? i18n.t(CONFLICT_PART_NAMES[key]) : key);
 
 /**
  * The side to start each part on: a part only one side changed takes that side, a part both changed is left

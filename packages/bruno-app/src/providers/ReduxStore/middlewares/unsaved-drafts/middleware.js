@@ -13,6 +13,7 @@ import { findItemInCollectionByPathname } from 'utils/collections';
 import { collectUnsavedDrafts, planDraftRestore, planTransientRestore } from 'utils/unsaved-drafts';
 import { restoreRequestDraft } from '../../slices/collections';
 import { insertTaskIntoQueue } from '../../slices/app';
+import i18n from 'src/i18n';
 
 /** The user chose not to save while quitting: nothing that is open now comes back next time. */
 export const discardUnsavedDrafts = createAction('unsavedDrafts/discard');
@@ -47,7 +48,7 @@ export const createUnsavedDraftsMiddleware = ({ ipc = ipcRenderer, notify = (mes
 
   const announce = () => {
     if (Object.keys(pending).length || restoredCount === 0) return;
-    notify(restoredCount === 1 ? 'Recovered the unsaved changes of 1 request' : `Recovered the unsaved changes of ${restoredCount} requests`);
+    notify(i18n.t('DRAFTS.RECOVERED', { count: restoredCount }));
     restoredCount = 0;
   };
 

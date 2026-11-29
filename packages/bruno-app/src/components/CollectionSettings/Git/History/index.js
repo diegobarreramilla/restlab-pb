@@ -8,6 +8,7 @@ import FileDiff from '../FileDiff';
 import CommitGraphCell, { graphWidth } from './CommitGraphCell';
 import CommitTooltip from './CommitTooltip';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const CommitFiles = ({ collection, git, commitHash }) => {
   const { data: files } = useGitQuery({ invoke: git.invoke, action: 'commit-files', payload: { commitHash }, version: git.version });
@@ -48,8 +49,8 @@ const CommitFiles = ({ collection, git, commitHash }) => {
 };
 
 const MODES = [
-  { id: 'list', label: 'List' },
-  { id: 'graph', label: 'Graph' }
+  { id: 'list', label: 'GIT.HISTORY_LIST' },
+  { id: 'graph', label: 'GIT.HISTORY_GRAPH' }
 ];
 
 /**
@@ -57,6 +58,7 @@ const MODES = [
  * it shows every branch with the lines that connect them. Opening a commit lists what it changed here.
  */
 const History = ({ collection, git }) => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState('list');
   const isGraph = mode === 'graph';
   const { data: commits, loading } = useGitQuery({
@@ -69,13 +71,13 @@ const History = ({ collection, git }) => {
   const [hoveredHash, setHoveredHash] = useState(null);
 
   if (!commits) {
-    return <StyledWrapper>{!loading && <div className="empty">The history could not be loaded.</div>}</StyledWrapper>;
+    return <StyledWrapper>{!loading && <div className="empty">{t('GIT.HISTORY_NOT_LOADED')}</div>}</StyledWrapper>;
   }
 
   if (!commits.length) {
     return (
       <StyledWrapper>
-        <div className="empty" data-testid="git-no-history">No commits yet. Your first commit will appear here.</div>
+        <div className="empty" data-testid="git-no-history">{t('GIT.HISTORY_EMPTY')}</div>
       </StyledWrapper>
     );
   }
@@ -95,7 +97,7 @@ const History = ({ collection, git }) => {
             onClick={() => setMode(id)}
             data-testid={`git-history-mode-${id}`}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>

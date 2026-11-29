@@ -5,6 +5,7 @@ import useCollectionCheck from 'hooks/useCollectionCheck';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
 import StyledWrapper from './StyledWrapper';
+import { Trans, useTranslation } from 'react-i18next';
 
 const MAX_ROWS = 50;
 
@@ -13,20 +14,30 @@ const Variable = ({ name }) => <span className="check-name">{`{{${name}}}`}</spa
 const describeFinding = (finding) => {
   switch (finding.kind) {
     case 'undefined-variable':
-      return <>uses <Variable name={finding.name} />, which nothing defines</>;
+      return <Trans i18nKey="COLLECTION_CHECK.UNDEFINED_VARIABLE" components={{ variable: <Variable name={finding.name} /> }} />;
     case 'variable-missing-in-environments':
-      return <><Variable name={finding.name} /> is used by requests but missing in {finding.environments.join(', ')}</>;
+      return (
+        <Trans
+          i18nKey="COLLECTION_CHECK.MISSING_IN_ENVIRONMENTS"
+          values={{ environments: finding.environments.join(', ') }}
+          components={{ variable: <Variable name={finding.name} /> }}
+        />
+      );
     case 'empty-url':
-      return 'has no URL';
+      return <Trans i18nKey="COLLECTION_CHECK.EMPTY_URL" />;
     case 'duplicate-name':
-      return <>{finding.count} requests are named <span className="check-name">{finding.name}</span></>;
+      return <Trans i18nKey="COLLECTION_CHECK.DUPLICATE_NAME" values={{ count: finding.count, name: finding.name }} components={{ name: <span className="check-name" /> }} />;
     default:
       return null;
   }
 };
 
+// The engine names the collection's own settings in English; show that place in the interface language.
+const pathLabel = (path, t) => path.map((part, index) => (index === 0 && part === 'Collection settings' ? t('COLLECTION_CHECK.COLLECTION_SETTINGS') : part)).join(' / ');
+
 // Appears only when something in the collection will go wrong on send, and says where.
 const CollectionCheck = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const findings = useCollectionCheck(collection);
   const [isOpen, setIsOpen] = useState(false);
@@ -63,7 +74,7 @@ const CollectionCheck = ({ collection }) => {
         data-testid="collection-check-toggle"
       >
         <IconStethoscope size={16} strokeWidth={1.5} className="flex-shrink-0" />
-        <span className="flex-1">{findings.length === 1 ? '1 thing to review in this collection' : `${findings.length} things to review in this collection`}</span>
+        <span className="flex-1">{t('COLLECTION_CHECK.SUMMARY', { count: findings.length })}</span>
         {isOpen ? <IconChevronDown size={14} strokeWidth={1.5} /> : <IconChevronRight size={14} strokeWidth={1.5} />}
       </button>
 
@@ -73,16 +84,16 @@ const CollectionCheck = ({ collection }) => {
             <div key={`${finding.kind}|${finding.path.join('/')}|${finding.name}`} className="check-row" data-testid="collection-check-row">
               {canOpen(finding) ? (
                 <button type="button" className="check-location" onClick={() => openLocation(finding)} data-testid="collection-check-open">
-                  {finding.path.join(' / ') || collection.name}
+                  {pathLabel(finding.path, t) || collection.name}
                 </button>
               ) : (
-                finding.path.join(' / ')
+                pathLabel(finding.path, t)
               )}
               {' · '}
               {describeFinding(finding)}
             </div>
           ))}
-          {findings.length > MAX_ROWS && <div className="check-row">and {findings.length - MAX_ROWS} more</div>}
+          {findings.length > MAX_ROWS && <div className="check-row">{t('COLLECTION_CHECK.MORE', { count: findings.length - MAX_ROWS })}</div>}
         </div>
       )}
     </StyledWrapper>

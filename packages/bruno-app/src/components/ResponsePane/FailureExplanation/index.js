@@ -5,10 +5,12 @@ import { addTab, updateRequestPaneTab } from 'providers/ReduxStore/slices/tabs';
 import { FAILURE_ACTION_LABELS } from 'utils/request-failures';
 import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 // Says why the last send of a request failed, and takes the user to where the fix lives. `explanation` comes
 // from `explainRequestFailure`; with `onDismiss` it is a card of its own that can be closed.
 const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { kind, text } = explanation;
   // A request shown outside its own tab (a runner result, a saved example) has no Auth or Settings to open.
@@ -35,7 +37,7 @@ const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
         {text}
         {action ? (
           <button type="button" className="explanation-action" onClick={runAction} data-testid="failure-explanation-action">
-            {FAILURE_ACTION_LABELS[action]}
+            {t(FAILURE_ACTION_LABELS[action])}
           </button>
         ) : null}
       </div>
@@ -45,7 +47,7 @@ const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
           className="close-button"
           data-testid="failure-explanation-close"
           onClick={onDismiss}
-          aria-label="Dismiss explanation"
+          aria-label={t('FAILURE.DISMISS')}
         >
           <IconX size={16} strokeWidth={1.5} />
         </ActionIcon>

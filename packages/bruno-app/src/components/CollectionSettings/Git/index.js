@@ -10,6 +10,7 @@ import History from './History';
 import Blame from './Blame';
 import Stashes from './Stashes';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const NEW_BRANCH_ID = 'git-new-branch';
 
@@ -18,24 +19,25 @@ const SERVICE_ICONS = { GitHub: IconBrandGithub, GitLab: IconBrandGitlab };
 // Where the collection is connected: the project on the hosting service, or nothing but this computer.
 // Clicking it opens the row where the remote is connected, changed or removed.
 const Connection = ({ remoteUrl, onEdit }) => {
+  const { t } = useTranslation();
   const remote = describeRemote(remoteUrl);
   if (!remote) {
     return (
-      <span className="connection" title="This repository has no remote: its history is only on this computer" data-testid="git-connection">
+      <span className="connection" title={t('GIT.NO_REMOTE_TITLE')} data-testid="git-connection">
         <IconDeviceDesktop size={14} strokeWidth={1.5} />
-        <span>Only on this computer</span>
+        <span>{t('GIT.ONLY_THIS_COMPUTER')}</span>
         <button type="button" className="connection-link" onClick={onEdit} data-testid="git-connect">
-          Connect to a remote
+          {t('GIT.CONNECT_REMOTE')}
         </button>
       </span>
     );
   }
   const Icon = SERVICE_ICONS[remote.service] || IconWorld;
   return (
-    <button type="button" className="connection connection-button" title={`${remoteUrl} — click to change`} onClick={onEdit} data-testid="git-connection">
+    <button type="button" className="connection connection-button" title={t('GIT.REMOTE_CLICK_TO_CHANGE', { url: remoteUrl })} onClick={onEdit} data-testid="git-connection">
       <Icon size={14} strokeWidth={1.5} />
       <span className="connection-project">{remote.project}</span>
-      {remote.service && <span>on {remote.service}</span>}
+      {remote.service && <span>{t('GIT.ON_SERVICE', { service: remote.service })}</span>}
     </button>
   );
 };
@@ -45,6 +47,7 @@ const Connection = ({ remoteUrl, onEdit }) => {
  * the repository around it holds more.
  */
 const Git = ({ collection }) => {
+  const { t } = useTranslation();
   const git = useGitRepository(collection.pathname);
   const { overview, run, refresh } = git;
   const [view, setView] = useState('changes');
@@ -61,7 +64,7 @@ const Git = ({ collection }) => {
     return (
       <StyledWrapper>
         <div className="placeholder" data-testid="git-not-installed">
-          <p>Git is not installed on this computer, or it is not on the PATH. Install it to keep the history of this collection.</p>
+          <p>{t('GIT.NOT_INSTALLED')}</p>
         </div>
       </StyledWrapper>
     );
@@ -71,12 +74,9 @@ const Git = ({ collection }) => {
     return (
       <StyledWrapper>
         <div className="placeholder" data-testid="git-not-a-repository">
-          <p>
-            This collection is not under version control yet. A repository keeps every version of your requests on this
-            computer, so you can see what changed, who changed it and go back.
-          </p>
+          <p>{t('GIT.NOT_A_REPOSITORY')}</p>
           <Button size="sm" onClick={() => run('init')} data-testid="git-init">
-            Start tracking changes
+            {t('GIT.INIT')}
           </Button>
         </div>
       </StyledWrapper>
@@ -121,22 +121,22 @@ const Git = ({ collection }) => {
 
   const branchItems = [
     {
-      name: 'Switch branch',
+      name: t('GIT.SWITCH_BRANCH'),
       options: overview.branches.map((branch) => ({
         id: branch,
         label: branch,
         onClick: () => branch !== overview.currentBranch && run('checkout-branch', { branchName: branch })
       }))
     },
-    { name: '', options: [{ id: NEW_BRANCH_ID, label: 'New branch…', onClick: () => setIsNamingBranch(true) }] }
+    { name: '', options: [{ id: NEW_BRANCH_ID, label: t('GIT.NEW_BRANCH_MENU'), onClick: () => setIsNamingBranch(true) }] }
   ];
 
   const pendingCount = overview.staged.length + overview.unstaged.length + overview.conflicted.length;
   const views = [
-    { id: 'changes', label: pendingCount ? `Changes · ${pendingCount}` : 'Changes' },
-    { id: 'history', label: 'History' },
-    { id: 'requests', label: 'By request' },
-    { id: 'stashes', label: 'Put aside' }
+    { id: 'changes', label: pendingCount ? `${t('GIT.VIEW_CHANGES')} · ${pendingCount}` : t('GIT.VIEW_CHANGES') },
+    { id: 'history', label: t('GIT.VIEW_HISTORY') },
+    { id: 'requests', label: t('GIT.VIEW_BY_REQUEST') },
+    { id: 'stashes', label: t('GIT.VIEW_PUT_ASIDE') }
   ];
 
   return (
@@ -145,7 +145,7 @@ const Git = ({ collection }) => {
         <MenuDropdown items={branchItems} selectedItemId={overview.currentBranch} data-testid="git-branch-menu">
           <button type="button" className="branch-button" data-testid="git-branch">
             <IconGitBranch size={14} strokeWidth={1.5} />
-            <span className="branch-name">{overview.currentBranch || 'No branch'}</span>
+            <span className="branch-name">{overview.currentBranch || t('GIT.NO_BRANCH')}</span>
             <IconCaretDown size={12} strokeWidth={2} />
           </button>
         </MenuDropdown>
@@ -154,23 +154,23 @@ const Git = ({ collection }) => {
 
         {overview.hasRemote && (
           <>
-            <button type="button" className="bar-action" onClick={() => sync('pull')} disabled={Boolean(syncing)} title="Get the commits of the remote" data-testid="git-pull">
+            <button type="button" className="bar-action" onClick={() => sync('pull')} disabled={Boolean(syncing)} title={t('GIT.PULL_TITLE')} data-testid="git-pull">
               <IconArrowDown size={14} strokeWidth={1.5} />
-              Pull{overview.behind ? ` ${overview.behind}` : ''}
+              {t('GIT.PULL')}{overview.behind ? ` ${overview.behind}` : ''}
             </button>
-            <button type="button" className="bar-action" onClick={() => sync('push')} disabled={Boolean(syncing)} title="Send your commits to the remote" data-testid="git-push">
+            <button type="button" className="bar-action" onClick={() => sync('push')} disabled={Boolean(syncing)} title={t('GIT.PUSH_TITLE')} data-testid="git-push">
               <IconArrowUp size={14} strokeWidth={1.5} />
-              Push{overview.ahead ? ` ${overview.ahead}` : ''}
+              {t('GIT.PUSH')}{overview.ahead ? ` ${overview.ahead}` : ''}
             </button>
-            <button type="button" className="bar-action" onClick={() => sync('fetch')} disabled={Boolean(syncing)} title="Check the remote for new commits" data-testid="git-fetch">
+            <button type="button" className="bar-action" onClick={() => sync('fetch')} disabled={Boolean(syncing)} title={t('GIT.FETCH_TITLE')} data-testid="git-fetch">
               <IconCloudDownload size={14} strokeWidth={1.5} />
-              Fetch
+              {t('GIT.FETCH')}
             </button>
           </>
         )}
 
         <span className="bar-spacer" />
-        <button type="button" className="bar-action" onClick={refresh} title="Reload" data-testid="git-refresh">
+        <button type="button" className="bar-action" onClick={refresh} title={t('GIT.RELOAD')} data-testid="git-refresh">
           <IconRefresh size={14} strokeWidth={1.5} />
         </button>
       </div>
@@ -179,7 +179,7 @@ const Git = ({ collection }) => {
         <div className="new-branch" data-testid="git-remote-form">
           <input
             className="new-branch-name remote-address"
-            placeholder="https://github.com/you/project.git or git@host:you/project.git"
+            placeholder={t('GIT.REMOTE_PLACEHOLDER')}
             value={remoteDraft}
             autoFocus
             onChange={(event) => setRemoteDraft(event.target.value)}
@@ -190,15 +190,15 @@ const Git = ({ collection }) => {
             data-testid="git-remote-address"
           />
           <Button size="sm" onClick={saveRemote} disabled={!remoteDraft.trim()} data-testid="git-remote-save">
-            {overview.hasRemote ? 'Save' : 'Connect'}
+            {overview.hasRemote ? t('GIT.SAVE') : t('GIT.CONNECT')}
           </Button>
           {overview.hasRemote && (
             <Button size="sm" variant="ghost" color="danger" onClick={disconnectRemote} data-testid="git-remote-disconnect">
-              Disconnect
+              {t('GIT.DISCONNECT')}
             </Button>
           )}
           <Button size="sm" variant="ghost" onClick={() => setRemoteDraft(null)}>
-            Cancel
+            {t('GIT.CANCEL')}
           </Button>
         </div>
       )}
@@ -207,7 +207,7 @@ const Git = ({ collection }) => {
         <div className="new-branch">
           <input
             className="new-branch-name"
-            placeholder="New branch name"
+            placeholder={t('GIT.NEW_BRANCH_PLACEHOLDER')}
             value={branchName}
             autoFocus
             onChange={(event) => setBranchName(event.target.value)}
@@ -218,10 +218,10 @@ const Git = ({ collection }) => {
             data-testid="git-new-branch-name"
           />
           <Button size="sm" onClick={createBranch} disabled={!branchName.trim()} data-testid="git-new-branch-create">
-            Create branch
+            {t('GIT.CREATE_BRANCH')}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setIsNamingBranch(false)}>
-            Cancel
+            {t('GIT.CANCEL')}
           </Button>
         </div>
       )}

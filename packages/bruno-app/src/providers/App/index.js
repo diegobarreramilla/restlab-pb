@@ -9,6 +9,7 @@ import StyledWrapper from './StyledWrapper';
 import useOpenAPISyncPolling from './useOpenAPISyncPolling';
 import useRetryNotificationsOnReconnect from './useRetryNotificationsOnReconnect';
 import useChangelogOnUpdate from './useChangelogOnUpdate';
+import useAppLanguage from 'hooks/useAppLanguage';
 import { version } from '../../../package.json';
 import { checkpoint, startBenchmarkFlush, stopBenchmarkFlush, flushEvents } from 'utils/benchmark';
 
@@ -19,6 +20,7 @@ export const AppProvider = (props) => {
   useOpenAPISyncPolling();
   useRetryNotificationsOnReconnect();
   useChangelogOnUpdate();
+  useAppLanguage();
   const dispatch = useDispatch();
 
   useEffect(() => {

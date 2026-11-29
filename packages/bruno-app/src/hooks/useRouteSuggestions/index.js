@@ -4,13 +4,14 @@ import { buildCollectionRoutes, matchRoutes } from 'utils/openapi-routes';
 import { canLookFor, discoveredRoutes, hostOf, lookForRoutes, serverOriginOf } from 'utils/openapi-routes/discovery';
 import { getAllVariables } from 'utils/collections';
 import { interpolateUrl } from 'utils/url';
+import i18n from 'src/i18n';
 
 const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'];
 
 const LOOKUP_FAILURES = {
-  'not-found': (host) => `No OpenAPI description found on ${host}`,
-  'unreachable': (host) => `${host} did not answer`,
-  'strict-network': () => 'Strict network mode only allows looking for routes on this machine'
+  'not-found': (host) => i18n.t('ROUTES.LOOKUP_NOT_FOUND', { host }),
+  'unreachable': (host) => i18n.t('ROUTES.LOOKUP_UNREACHABLE', { host }),
+  'strict-network': () => i18n.t('ROUTES.LOOKUP_STRICT_NETWORK')
 };
 
 const renderRouteHint = (li, _data, completion) => {
@@ -103,10 +104,10 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
       const isDescribed = matches.some((route) => !route.fromCollection && !route.isPartial);
       const hasStartedPath = /[/]/.test(typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''));
       if (!isDescribed && hasStartedPath && latest.current.onLinkProject) {
-        list.push({ text: '', label: 'Read routes from your project\'s code…', testId: 'route-link-project', render: renderLookupHint, hint: () => latest.current.onLinkProject() });
+        list.push({ text: '', label: i18n.t('ROUTES.LINK_PROJECT'), testId: 'route-link-project', render: renderLookupHint, hint: () => latest.current.onLinkProject() });
       }
       if (!isDescribed && hasStartedPath && canLookFor(origin)) {
-        list.push({ text: '', label: `Look for routes on ${hostOf(origin)}`, testId: 'route-lookup', render: renderLookupHint, hint: () => lookUp(cm, origin) });
+        list.push({ text: '', label: i18n.t('ROUTES.LOOK_ON', { host: hostOf(origin) }), testId: 'route-lookup', render: renderLookupHint, hint: () => lookUp(cm, origin) });
       }
       if (!list.length) return;
 

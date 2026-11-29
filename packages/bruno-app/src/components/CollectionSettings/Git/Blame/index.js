@@ -6,8 +6,10 @@ import { describeBlameField, leafBlameFields, repositoryPathOfItem } from 'utils
 import useGitQuery from 'hooks/useGitQuery';
 import FileDiff from '../FileDiff';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const RequestHistory = ({ git, filePath, title }) => {
+  const { t } = useTranslation();
   const { data: commits } = useGitQuery({ invoke: git.invoke, action: 'history', payload: { filePath }, version: git.version });
   const [openHash, setOpenHash] = useState(null);
 
@@ -17,7 +19,7 @@ const RequestHistory = ({ git, filePath, title }) => {
 
   return (
     <>
-      <div className="heading">History of this request</div>
+      <div className="heading">{t('GIT.REQUEST_HISTORY')}</div>
       <div data-testid="git-request-history">
         {commits.map((commit) => (
           <div key={commit.hash}>
@@ -39,13 +41,14 @@ const RequestHistory = ({ git, filePath, title }) => {
 };
 
 const FieldAuthors = ({ git, filePath }) => {
+  const { t } = useTranslation();
   const { data, loading } = useGitQuery({ invoke: git.invoke, action: 'blame', payload: { filePath }, version: git.version });
 
   if (!data) {
-    return <div className="empty">{loading ? 'Loading…' : 'This request could not be read.'}</div>;
+    return <div className="empty">{loading ? t('GIT.LOADING') : t('GIT.BLAME_NOT_READ')}</div>;
   }
   if (!data.tracked) {
-    return <div className="empty" data-testid="git-blame-untracked">This request has not been committed yet, so it has no history.</div>;
+    return <div className="empty" data-testid="git-blame-untracked">{t('GIT.BLAME_UNTRACKED')}</div>;
   }
 
   return (
@@ -54,8 +57,8 @@ const FieldAuthors = ({ git, filePath }) => {
         {leafBlameFields(data.fields).map((field) => (
           <tr key={field.field} data-testid="git-blame-row">
             <td>{describeBlameField(field.field)}</td>
-            <td className="muted">{field.uncommitted ? 'You' : field.author}</td>
-            <td className="muted">{field.uncommitted ? 'not committed yet' : relativeDate(new Date(field.time * 1000).toISOString())}</td>
+            <td className="muted">{field.uncommitted ? t('GIT.BLAME_YOU') : field.author}</td>
+            <td className="muted">{field.uncommitted ? t('GIT.BLAME_NOT_COMMITTED') : relativeDate(new Date(field.time * 1000).toISOString())}</td>
             <td className="summary">{field.uncommitted ? '' : field.summary}</td>
           </tr>
         ))}
@@ -66,6 +69,7 @@ const FieldAuthors = ({ git, filePath }) => {
 
 /** Pick a request and see who last changed each part of it, and every commit that touched it. */
 const Blame = ({ collection, git }) => {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState('');
   const [selectedUid, setSelectedUid] = useState(null);
 
@@ -80,7 +84,7 @@ const Blame = ({ collection, git }) => {
       <div>
         <input
           className="request-filter"
-          placeholder="Find a request"
+          placeholder={t('GIT.FIND_REQUEST')}
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           data-testid="git-request-filter"
@@ -98,18 +102,18 @@ const Blame = ({ collection, git }) => {
               {item.name}
             </div>
           ))}
-          {!requests.length && <div className="empty">No requests.</div>}
+          {!requests.length && <div className="empty">{t('GIT.NO_REQUESTS')}</div>}
         </div>
       </div>
       <div>
         {selected ? (
           <>
-            <div className="heading">Last change to each part</div>
+            <div className="heading">{t('GIT.LAST_CHANGE_EACH_PART')}</div>
             <FieldAuthors git={git} filePath={filePath} />
             <RequestHistory git={git} filePath={filePath} title={selected.name} />
           </>
         ) : (
-          <div className="empty">Choose a request to see who last changed each part of it.</div>
+          <div className="empty">{t('GIT.CHOOSE_REQUEST')}</div>
         )}
       </div>
     </StyledWrapper>
