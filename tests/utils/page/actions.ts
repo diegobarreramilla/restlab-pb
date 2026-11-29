@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import AdmZip from 'adm-zip';
 import { buildCommonLocators, buildResponseErrorsLocators, buildGrpcCommonLocators, PresetRequestType } from './locators';
 import { waitForCollectionMount } from './mounting';
+import { buildUnsavedChangesModalLocators } from './unsaved-changes-modal';
 import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from './preferences';
 import { EmptyStateRequestType, revealFolderRow } from './sidebar';
 
@@ -2464,6 +2465,13 @@ const closeAllTabs = async (page: Page) => {
     if (await saveTransientModal.isVisible({ timeout: 1000 }).catch(() => false)) {
       await saveTransientModal.getByRole('button', { name: 'Cancel' }).click();
       await expect(saveTransientModal).toBeHidden();
+    }
+
+    // Bulk close asks what to do with unsaved work; cleanup throws it away.
+    const unsavedChangesModal = buildUnsavedChangesModalLocators(page);
+    if (await unsavedChangesModal.root().isVisible({ timeout: 2000 }).catch(() => false)) {
+      await unsavedChangesModal.button('Don\'t Save').click();
+      await expect(unsavedChangesModal.root()).toBeHidden();
     }
   });
 };
