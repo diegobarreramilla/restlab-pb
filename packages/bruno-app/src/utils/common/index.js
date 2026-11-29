@@ -167,9 +167,6 @@ export const relativeDate = (dateString) => {
 };
 
 export const humanizeDate = (dateString) => {
-  // See this discussion for why .split is necessary
-  // https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
-
   if (!dateString || typeof dateString !== 'string') {
     return 'Invalid Date';
   }
@@ -178,10 +175,15 @@ export const humanizeDate = (dateString) => {
     return 'Invalid Date';
   }
 
+  // A date without a time (`2024-03-17`) is parsed as midnight UTC, which west of UTC is the day
+  // before; it names a calendar day, so it is shown in UTC. A timestamp is shown in the local zone.
+  // https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
+  const isCalendarDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString.trim());
   return date.toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
-    day: 'numeric'
+    day: 'numeric',
+    ...(isCalendarDate && { timeZone: 'UTC' })
   });
 };
 

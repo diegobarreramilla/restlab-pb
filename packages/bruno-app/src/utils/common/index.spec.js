@@ -73,7 +73,20 @@ describe('common utils', () => {
     });
 
     it('should return a humanized date for a valid date in ISO format', () => {
-      expect(humanizeDate('2024-11-28T00:00:00Z')).toBe('November 28, 2024');
+      // Midday UTC is the same calendar day in every time zone from UTC-11 to UTC+11.
+      expect(humanizeDate('2024-11-28T12:00:00Z')).toBe('November 28, 2024');
+    });
+
+    it('should show a date without a time as that day in any time zone', () => {
+      const { TZ } = process.env;
+      try {
+        ['America/Los_Angeles', 'UTC', 'Asia/Tokyo'].forEach((zone) => {
+          process.env.TZ = zone;
+          expect(humanizeDate('2024-03-17')).toBe('March 17, 2024');
+        });
+      } finally {
+        process.env.TZ = TZ;
+      }
     });
 
     it('should return "Invalid Date" for a non-date string', () => {
