@@ -36,13 +36,19 @@ const argumentsAt = (content, open) => {
 };
 
 const moduleFile = (moduleName, fromFile, byModule) => {
-  const last = moduleName.replace(/^\.+/, '').split('.').filter(Boolean).pop();
+  const segments = moduleName.replace(/^\.+/, '').split('.').filter(Boolean);
+  const last = segments[segments.length - 1];
   if (!last) return null;
   const candidates = byModule.get(last) || [];
   if (candidates.length <= 1) return candidates[0] || null;
-  // Several files share the name: the one closest to the importing file wins.
+  // Several files share the name (`user/views.py`, `articles/views.py`): the dotted path tells them apart,
+  // and among those that still match, the one closest to the importing file wins.
+  const dotted = segments.join('/');
+  const asModulePath = (candidate) => candidate.replace(/(\/__init__)?\.py$/, '');
+  const matching = candidates.filter((candidate) => asModulePath(candidate) === dotted || asModulePath(candidate).endsWith(`/${dotted}`));
+  const pool = matching.length ? matching : candidates;
   const dir = fromFile.split('/').slice(0, -1).join('/');
-  return candidates.find((candidate) => candidate.startsWith(dir)) || candidates[0];
+  return pool.find((candidate) => candidate.startsWith(dir)) || pool[0];
 };
 
 const readDecoratorRoutes = (files, framework) => {
@@ -111,7 +117,10 @@ const readDecoratorRoutes = (files, framework) => {
       const args = argumentsAt(content, match.index + match[0].length - 1);
       const child = resolve(args.split(',')[0].trim());
       const parent = resolve(match[1]) || (declaredIn(file.path).length === 1 ? declaredIn(file.path)[0] : null);
-      if (child && child !== parent) parents.set(child, { parent, prefix: keywordString(args, includePrefix) || '' });
+      const prefix = keywordString(args, includePrefix);
+      // A prefix taken from a setting or a variable (`prefix=settings.api_prefix`) is unknown here.
+      const unknownPrefix = prefix === undefined && new RegExp(`\\b${includePrefix}\\s*=`).test(args);
+      if (child && child !== parent) parents.set(child, { parent, prefix: prefix || '', unknownPrefix });
     }
   }
 
@@ -120,6 +129,12 @@ const readDecoratorRoutes = (files, framework) => {
     const link = parents.get(node);
     if (!link || depth > 8) return own;
     return joinPaths(link.parent ? prefixOf(link.parent, depth + 1) : '', link.prefix, own);
+  };
+
+  const hasUnknownPrefix = (node, depth = 0) => {
+    const link = parents.get(node);
+    if (!link || depth > 8) return false;
+    return link.unknownPrefix || (link.parent ? hasUnknownPrefix(link.parent, depth + 1) : false);
   };
 
   const routes = [];
@@ -150,7 +165,7 @@ const readDecoratorRoutes = (files, framework) => {
           file: file.path,
           line: lineAt(content, match.index),
           ...(name ? { name } : {}),
-          ...(!isRoot && !parents.has(node) ? { incomplete: true } : {})
+          ...((!isRoot && !parents.has(node)) || hasUnknownPrefix(node) ? { incomplete: true } : {})
         });
       }
     }

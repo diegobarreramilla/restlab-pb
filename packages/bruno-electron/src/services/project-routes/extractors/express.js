@@ -50,6 +50,37 @@ const resolveModule = (fromFile, specifier, known) => {
   return candidates.find((candidate) => known.has(candidate)) || null;
 };
 
+// The text inside the parentheses that open at `open`, or null when they never close.
+const argumentsAt = (content, open) => {
+  let depth = 0;
+  for (let i = open; i < content.length && i < open + 4000; i++) {
+    if (content[i] === '(') depth++;
+    else if (content[i] === ')' && --depth === 0) return { args: content.slice(open + 1, i), end: i + 1 };
+  }
+  return null;
+};
+
+// `.use(...)` calls chained onto a router as it is made: `const api = Router().use(a).use('/b', b)` and
+// `export default Router().use('/api', api)`, whose router has no name and is taken as the file's own.
+const chainedMountsOf = (content) => {
+  const mounts = [];
+  const creation = /(?:(?:const|let|var)\s+(\w+)\s*=|export\s+default)\s*(?:new\s+)?(?:express\.)?(?:Router|express)\s*\(/g;
+  for (const match of content.matchAll(creation)) {
+    const created = argumentsAt(content, match.index + match[0].length - 1);
+    if (!created) continue;
+    let rest = created.end;
+    for (;;) {
+      const next = content.slice(rest).match(/^\s*\.use\s*\(/);
+      if (!next) break;
+      const call = argumentsAt(content, rest + next[0].length - 1);
+      if (!call) break;
+      mounts.push({ receiver: match[1] || 'default', args: call.args });
+      rest = call.end;
+    }
+  }
+  return mounts;
+};
+
 const readExpressRoutes = (files) => {
   const sources = files.filter((file) => EXTENSIONS.some((ext) => file.path.endsWith(ext)) && !/\.d\.ts$/.test(file.path));
   const known = new Set(sources.map((file) => file.path));
@@ -66,22 +97,28 @@ const readExpressRoutes = (files) => {
     const imports = importsOf(content);
     const names = [...receivers.keys()].map(escapeRegExp).join('|');
 
-    const mountPattern = new RegExp(`\\b(${names})\\.use\\(\\s*(?:${string(2)}\\s*,)?([^;]*?)\\)\\s*;?\\s*(?:\\n|$)`, 'g');
-    for (const match of content.matchAll(mountPattern)) {
-      const prefix = match[3] || '';
-      const inlineRequire = match[4].match(/require\(\s*['"]([^'"]+)['"]\s*\)/);
-      const lastName = match[4].replace(/\([^)]*\)/g, '').split(',').pop().trim().match(/^(\w+)/)?.[1];
-      const parent = `${file.path}#${match[1]}`;
+    const mount = (receiver, prefix, mounted) => {
+      const inlineRequire = mounted.match(/require\(\s*['"]([^'"]+)['"]\s*\)/);
+      const lastName = mounted.replace(/\([^)]*\)/g, '').split(',').pop().trim().match(/^(\w+)/)?.[1];
+      const parent = `${file.path}#${receiver}`;
 
       if (inlineRequire) {
         const target = resolveModule(file.path, inlineRequire[1], known);
         if (target) mounts.set(`${target}#*`, { parent, prefix });
-      } else if (lastName && receivers.has(lastName) && lastName !== match[1]) {
+      } else if (lastName && receivers.has(lastName) && lastName !== receiver) {
         mounts.set(`${file.path}#${lastName}`, { parent, prefix });
       } else if (lastName && imports.has(lastName)) {
         const target = resolveModule(file.path, imports.get(lastName), known);
         if (target) mounts.set(`${target}#*`, { parent, prefix });
       }
+    };
+
+    const mountPattern = new RegExp(`\\b(${names})\\.use\\(\\s*(?:${string(2)}\\s*,)?([^;]*?)\\)\\s*;?\\s*(?:\\n|$)`, 'g');
+    for (const match of content.matchAll(mountPattern)) mount(match[1], match[3] || '', match[4]);
+
+    for (const chained of chainedMountsOf(content)) {
+      const prefixed = chained.args.match(new RegExp(`^\\s*${string(1)}\\s*,([\\s\\S]*)$`));
+      mount(chained.receiver, prefixed ? prefixed[2] : '', prefixed ? prefixed[3] : chained.args);
     }
 
     const add = (receiver, verb, path, index) => {

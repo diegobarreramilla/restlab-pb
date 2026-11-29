@@ -26,6 +26,12 @@ const pathsIn = (args) => {
   return paths.length ? paths : [''];
 };
 
+// `method = RequestMethod.POST`, `method = POST` (static import) or `method = {GET, POST}`.
+const requestMethodsIn = (args) => {
+  const named = args.match(/\bmethod\s*=\s*(\{[^}]*\}|\[[^\]]*\]|[\w.]+)/)?.[1] || '';
+  return [...named.matchAll(/\b(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g)].map((match) => match[1].toLowerCase());
+};
+
 const toOpenApiPath = (path) => path.replace(/\{(\w+):[^{}]*(?:\{[^{}]*\}[^{}]*)*\}/g, '{$1}');
 
 const contextPathOf = (files) => {
@@ -73,7 +79,7 @@ const readSpringRoutes = (files) => {
       if (owner === undefined) continue;
 
       const methods = annotation.kind === 'RequestMapping'
-        ? [...annotation.args.matchAll(/RequestMethod\.(\w+)/g)].map((match) => match[1].toLowerCase())
+        ? requestMethodsIn(annotation.args)
         : [MAPPINGS[annotation.kind]];
       const name = content.slice(annotation.end, annotation.end + 600).match(/(?:\bfun\s+|\s)(\w+)\s*\(/)?.[1];
 

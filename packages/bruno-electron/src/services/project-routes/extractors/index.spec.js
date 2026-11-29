@@ -77,6 +77,40 @@ describe('Express', () => {
     expect(routes.find((route) => route.path === '/api/users').incomplete).toBeUndefined();
   });
 
+  it('follows routers mounted with .use() chained onto Router(), including an exported unnamed one', () => {
+    const chained = readExpressRoutes([
+      file('src/main.ts', `
+        import express from 'express';
+        import routes from './routes/routes';
+        const app = express();
+        app.use(routes);
+      `),
+      file('src/routes/routes.ts', `
+        import { Router } from 'express';
+        import tags from './tags';
+        import users from './users';
+        const api = Router()
+          .use(tags)
+          .use('/accounts', users);
+        export default Router().use('/api', api);
+      `),
+      file('src/routes/tags.ts', `
+        import { Router } from 'express';
+        const router = Router();
+        router.get('/tags', list);
+        export default router;
+      `),
+      file('src/routes/users.ts', `
+        import { Router } from 'express';
+        const router = Router();
+        router.post('/login', login);
+        export default router;
+      `)
+    ]);
+    expect(labels(chained)).toEqual(['GET /api/tags', 'POST /api/accounts/login']);
+    expect(chained.some((route) => route.incomplete)).toBe(false);
+  });
+
   it('reads nothing from code that only looks like it', () => {
     expect(readExpressRoutes([file('client.js', `const api = axios.create(); api.get('/users', {}); router.push('/home');`)])).toEqual([]);
   });
@@ -140,6 +174,32 @@ def read_file(file_path: str): ...
     expect(routes.find((route) => route.method === 'post')).toMatchObject({ name: 'add_role', file: 'app/routers/users.py' });
   });
 
+  it('marks the routes under a prefix read from a setting, since its value is unknown', () => {
+    const routes = readFastApiRoutes([
+      file('app/main.py', `
+from fastapi import FastAPI
+from app.api.routes.api import router as api_router
+
+application = FastAPI()
+application.include_router(api_router, prefix=settings.api_prefix)
+`),
+      file('app/api/routes/api.py', `
+from fastapi import APIRouter
+from app.api.routes import tags
+router = APIRouter()
+router.include_router(tags.router, prefix="/tags")
+`),
+      file('app/api/routes/tags.py', `
+from fastapi import APIRouter
+router = APIRouter()
+
+@router.get("")
+def list_tags(): ...
+`)
+    ]);
+    expect(routes).toEqual([expect.objectContaining({ method: 'get', path: '/tags', incomplete: true })]);
+  });
+
   it('leaves a Flask project alone', () => {
     expect(readFastApiRoutes([file('app.py', `app = Flask(__name__)\n@app.route("/x")\ndef x(): ...`)])).toEqual([]);
   });
@@ -192,6 +252,32 @@ def ping(): ...
       'POST /orders/{order_id}/pay',
       'PUT /users/{user_id}'
     ]);
+  });
+
+  it('tells apart blueprints in modules that share a name, registered by their dotted path', () => {
+    const views = (name, path) => file(`conduit/${name}/views.py`, `
+from flask import Blueprint
+blueprint = Blueprint('${name}', __name__)
+
+@blueprint.route('${path}', methods=('GET',))
+def show(): ...
+`);
+    const routes = readFlaskRoutes([
+      file('conduit/app.py', `
+from flask import Flask
+from conduit import user, articles
+
+def create_app():
+    app = Flask(__name__)
+    app.register_blueprint(user.views.blueprint)
+    app.register_blueprint(articles.views.blueprint, url_prefix='/api')
+    return app
+`),
+      views('user', '/user'),
+      views('articles', '/articles')
+    ]);
+    expect(labels(routes)).toEqual(['GET /api/articles', 'GET /user']);
+    expect(routes.some((route) => route.incomplete)).toBe(false);
   });
 });
 
@@ -246,6 +332,22 @@ class OrderController {
   it('names each route after its method', () => {
     expect(routes.find((route) => route.path === '/shop/api/users/{id}/roles').name).toBe('addRole');
     expect(routes.find((route) => route.method === 'delete').name).toBe('cancel');
+  });
+
+  it('reads the method of a request mapping written with a static import', () => {
+    const imported = readSpringRoutes([file('UsersApi.java', `
+import static org.springframework.web.bind.annotation.RequestMethod.POST;
+
+@RestController
+public class UsersApi {
+  @RequestMapping(path = "/users/login", method = POST)
+  public ResponseEntity login() { return null; }
+
+  @RequestMapping(value = "/users", method = {GET, PUT})
+  public ResponseEntity users() { return null; }
+}
+`)]);
+    expect(labels(imported)).toEqual(['GET /users', 'POST /users/login', 'PUT /users']);
   });
 });
 
