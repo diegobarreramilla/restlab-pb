@@ -56,9 +56,20 @@ const useRecentOrder = (storageKey) => {
     });
   }, [storageKey]);
 
+  // A renamed item keeps its place: renaming is not using it.
+  const rename = useCallback((previousKey, nextKey) => {
+    setStamps((current) => {
+      if (!(previousKey in current) || previousKey === nextKey) return current;
+      const { [previousKey]: stamp, ...rest } = current;
+      const next = { ...rest, [nextKey]: stamp };
+      writeStamps(storageKey, next);
+      return next;
+    });
+  }, [storageKey]);
+
   const sort = useCallback((items, getKey) => sortByRecency(items, getKey, stamps), [stamps]);
 
-  return { sort, touch, forget };
+  return { sort, touch, forget, rename };
 };
 
 export default useRecentOrder;

@@ -44,6 +44,15 @@ describe('useRecentOrder', () => {
     expect(result.current.sort(items, key).map(key)).toEqual(['Dev', 'Staging', 'Prod']);
   });
 
+  it('keeps a renamed item in its place under the new name', () => {
+    const { result } = renderHook(() => useRecentOrder('c-rename'));
+    act(() => result.current.touch('Staging'));
+    act(() => result.current.touch('Prod'));
+    act(() => result.current.rename('Staging', 'Stage'));
+    const renamed = [{ name: 'Dev' }, { name: 'Stage' }, { name: 'Prod' }];
+    expect(result.current.sort(renamed, key).map(key)).toEqual(['Prod', 'Stage', 'Dev']);
+  });
+
   it('works when storage is blocked', () => {
     const spy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
     const { result } = renderHook(() => useRecentOrder('c1'));

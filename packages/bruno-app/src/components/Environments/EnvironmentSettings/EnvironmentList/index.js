@@ -181,7 +181,6 @@ const EnvironmentList = ({
       return;
     }
     if (!isModified) {
-      recentOrder.touch(env.name);
       setSelectedEnvironment(env);
       setActiveView('environment');
       setEnvironmentsExpanded(true);
@@ -342,8 +341,7 @@ const EnvironmentList = ({
     const previousName = renamingEnv?.name;
     dispatch(renameEnvironment(newEnvName, renamingEnvUid, collection.uid))
       .then(() => {
-        if (previousName) recentOrder.forget(previousName);
-        recentOrder.touch(newEnvName.trim());
+        if (previousName) recentOrder.rename(previousName, newEnvName.trim());
         setRenamingEnvUid(null);
         setNewEnvName('');
         setEnvNameError('');
