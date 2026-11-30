@@ -57,6 +57,7 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
   latest.current = { specRoutes, collection, item, method, onPick, onLinkProject };
   // The routes of the collection, worked out again only when its requests change.
   const ownRoutes = useRef({ items: null, skipUid: null, routes: [] });
+  const routeHint = useRef(null);
 
   useEffect(() => {
     const editor = editorRef.current?.editor;
@@ -112,8 +113,12 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
         list.push({ text: '', label: i18n.t('ROUTES.LOOK_ON', { host: hostOf(origin) }), testId: 'route-lookup', render: renderLookupHint, hint: () => lookUp(cm, origin) });
       }
       if (!list.length) {
-        // A list left from the previous key would offer what no longer applies, and sit over the pane.
-        cm.state.completionActive?.close();
+        // A route list left from the previous key would offer what no longer applies, and sit over the pane.
+        // Only this list is closed: the editor's other completions (variables) are not ours to close.
+        if (routeHint.current && cm.state.completionActive === routeHint.current) {
+          routeHint.current.close();
+        }
+        routeHint.current = null;
         return;
       }
 
@@ -121,6 +126,7 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
         hint: () => ({ list, from: { line: 0, ch: 0 }, to: cursor }),
         completeSingle: false
       });
+      routeHint.current = cm.state.completionActive || null;
     };
 
     const lookUp = async (cm, origin) => {
