@@ -49,7 +49,7 @@ test.describe('Changelog ("What\'s New") Tab', () => {
       await expect(page.getByTestId('welcome-modal')).not.toBeVisible();
 
       // Content sanity: header + a piece of the bundled markdown.
-      await expect(page.getByText('What\'s New in Bruno')).toBeVisible();
+      await expect(page.getByText('What\'s New in RestLab')).toBeVisible();
     } finally {
       if (app) {
         await closeElectronApp(app);

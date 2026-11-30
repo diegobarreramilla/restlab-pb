@@ -134,7 +134,7 @@ test.describe('Open Multiple Collections', () => {
     await expect(page.locator('#sidebar-collection-name')).toHaveCount(collectionCountBefore);
 
     // Verify invalid collection error
-    const invalidCollectionError = page.getByText('No Bruno collections found').first();
+    const invalidCollectionError = page.getByText('No collections found').first();
     await expect(invalidCollectionError).toBeVisible();
   });
 });

@@ -123,7 +123,8 @@ test.describe('Collection apps', () => {
       await expect(appEmptyState(page)).toBeVisible();
       await expect(activeAppPreviewSlot(page).getByTestId('collection-app-preview').locator('webview')).toHaveCount(0);
       await expect(appEmptyState(page).getByTestId('empty-app-add-code')).toBeVisible();
-      await expect(appEmptyState(page).getByTestId('empty-app-learn-more')).toBeVisible();
+      // RestLab has no documentation site yet, so the empty state links nowhere (docs/branding.md).
+      await expect(appEmptyState(page).getByTestId('empty-app-learn-more')).toHaveCount(0);
     });
   });
 

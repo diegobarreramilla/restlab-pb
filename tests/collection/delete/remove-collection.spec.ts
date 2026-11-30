@@ -31,7 +31,7 @@ test.describe('Remove collection', () => {
       await dropdown.item('Remove').click();
 
       await expect(removeModal).toBeVisible();
-      await expect(removeModal).toContainText('Are you sure you want to close the following collection in Bruno?');
+      await expect(removeModal).toContainText('Are you sure you want to close the following collection in RestLab?');
       await expect(removeModal).toContainText(collectionName);
       await expect(removeModal).toContainText(
         'It will still be available in the filesystem at the above location and can be re-opened later.'
