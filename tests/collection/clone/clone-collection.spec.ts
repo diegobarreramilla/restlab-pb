@@ -43,13 +43,13 @@ test.describe('Clone collection', () => {
       await expect(cloneModal).toHaveCount(0);
     });
 
-    await test.step('No notice is shown: the cloned collection appears in the sidebar', async () => {
-      await expect(toast.byMessage('Collection created!')).toHaveCount(0);
-    });
-
     await test.step('Cloned collection is listed in the sidebar', async () => {
       await expect(sidebar.collection(cloneName)).toBeVisible();
       await expect(sidebar.collectionsContainer().getByTitle(collectionName, { exact: true })).toBeVisible();
+    });
+
+    await test.step('No notice is shown: the cloned collection in the sidebar is enough', async () => {
+      await expect(toast.byMessage('Collection created!')).toHaveCount(0);
     });
 
     await test.step('Clone is written to disk and includes the source folder', async () => {

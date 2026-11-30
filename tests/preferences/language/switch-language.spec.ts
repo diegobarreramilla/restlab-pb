@@ -2,6 +2,13 @@ import { test, expect } from '../../../playwright';
 import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from '../../utils/page/preferences';
 
 test.describe('Interface language', () => {
+  test.afterEach(async ({ page }) => {
+    // The preference lives in the app the worker shares; put English back even if a step failed.
+    await openPreferences(page);
+    await selectPreferencesTab(page, 'Display');
+    await buildPreferencesLocators(page).display.language().selectOption('en');
+  });
+
   test('shows RestLab in Spanish when Spanish is chosen, and in English again after', async ({ page }) => {
     const preferences = buildPreferencesLocators(page);
 
@@ -14,7 +21,7 @@ test.describe('Interface language', () => {
     await test.step('The Privacy settings read in Spanish', async () => {
       await selectPreferencesTab(page, 'General');
       await expect(preferences.groupTitle('Privacidad')).toBeVisible();
-      await expect(page.getByText('Dónde están tus datos')).toBeVisible();
+      await expect(preferences.privacyDataLivesTitle()).toHaveText('Dónde están tus datos');
     });
 
     await test.step('Back to English', async () => {

@@ -2469,7 +2469,8 @@ const closeAllTabs = async (page: Page) => {
 
     // Bulk close asks what to do with unsaved work; cleanup throws it away.
     const unsavedChangesModal = buildUnsavedChangesModalLocators(page);
-    if (await unsavedChangesModal.root().isVisible({ timeout: 2000 }).catch(() => false)) {
+    // isVisible() does not wait; the prompt can render a moment after "Close All".
+    if (await unsavedChangesModal.root().waitFor({ state: 'visible', timeout: 2000 }).then(() => true).catch(() => false)) {
       await unsavedChangesModal.button('Don\'t Save').click();
       await expect(unsavedChangesModal.root()).toBeHidden();
     }

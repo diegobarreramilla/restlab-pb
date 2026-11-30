@@ -26,6 +26,8 @@ export const buildPreferencesLocators = (page: Page) => ({
     /** The interface language selector ('system', 'en', 'es') */
     language: () => page.getByTestId('display-language')
   },
+  /** The heading of the "Where your data lives" block in Privacy */
+  privacyDataLivesTitle: () => page.getByTestId('privacy-data-lives').locator('.privacy-block-title'),
   /** The title of a settings group (e.g. "Privacy"), matched exactly */
   groupTitle: (text: string) => page.locator('.settings-group-title').getByText(text, { exact: true }),
   /** Locators on the Keybindings tab, each takes the action id (e.g. `triggerAutocomplete`) */
