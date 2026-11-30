@@ -19,8 +19,12 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
     let link: Locator;
 
     await test.step('Create a link', async () => {
+      // The editor has just been switched to edit mode: keys sent before it takes focus are lost, and the
+      // selection below would then cover the wrong characters.
       await prosemirror.click();
+      await expect(prosemirror).toBeFocused();
       await page.keyboard.type('here');
+      await expect(prosemirror).toHaveText('here');
 
       // Select the word "here" (by pressing Shift+Left 4 times)
       await page.keyboard.down('Shift');
@@ -225,21 +229,34 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
       // Wait for it to be visible again before pressing Escape
       await expect(editPopover).toBeVisible();
 
-      // Close the edit popover
+      // Close the edit popover. Hiding it with visibility: hidden took focus away from its URL input, and
+      // Escape only reaches the popover from there; left open, it would swallow the next click as a
+      // click outside and the cursor would not land where the next step puts it.
+      await locators.docs.linkEditUrlInput().focus();
       await page.keyboard.press('Escape');
+      await expect(editPopover).toBeHidden();
     });
 
     await test.step('Flipping (bottom of viewport)', async () => {
-      // Create a link at the very bottom
-      await prosemirror.click();
-
-      // Go to the end of the document
-      await page.keyboard.down(modifier);
-      await page.keyboard.press('ArrowDown');
-      await page.keyboard.up(modifier);
+      // Create a link at the very bottom. Clicking the editor itself lands mid-document (it is thousands of
+      // pixels tall), and the go-to-end-of-document shortcut differs per platform, so put the cursor at the
+      // end of the last line instead. On macOS a bare End only scrolls; Cmd+ArrowRight ends the line.
+      const lastLine = prosemirror.getByText('Line 149', { exact: true });
+      await lastLine.click();
+      await page.keyboard.press(process.platform === 'darwin' ? `${modifier}+ArrowRight` : 'End');
 
       await page.keyboard.press('Enter');
       await page.keyboard.type('Bottom Link');
+      await expect(prosemirror.locator('p').last()).toHaveText('Bottom Link');
+
+      // The editor scrolls the new line into view after the keys; the popover only flips if it opens once
+      // the line has settled at the bottom of the scrolled editor.
+      await expect
+        .poll(() => prosemirror.evaluate((editor) => {
+          const scroller = editor.closest('.rich-text-editor-content');
+          return scroller ? scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop : null;
+        }))
+        .toBeLessThanOrEqual(1);
 
       // Select 'Bottom Link'
       await page.keyboard.down('Shift');
