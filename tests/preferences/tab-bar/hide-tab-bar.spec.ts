@@ -5,6 +5,11 @@ import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from 
 
 test.describe('Hide the tab bar', () => {
   test.afterEach(async ({ page }) => {
+    // The preference lives in the app the worker shares; put it back even if a step failed.
+    const preferences = buildPreferencesLocators(page);
+    await openPreferences(page);
+    await selectPreferencesTab(page, 'Display');
+    await preferences.display.showTabBar().check();
     await closeAllCollections(page);
   });
 
@@ -27,6 +32,11 @@ test.describe('Hide the tab bar', () => {
       await openRequest(page, 'tab-bar', 'ping');
       await expect(locators.tabs.tabBar()).toBeHidden();
       await expect(locators.tabs.collectionHeader()).toBeVisible();
+    });
+
+    await test.step('Close Tab still works from the keyboard with the tab bar hidden', async () => {
+      await page.keyboard.press(process.platform === 'darwin' ? 'Meta+w' : 'Control+w');
+      await expect(locators.tabs.requestTab('ping')).toHaveCount(0);
     });
 
     await test.step('Turning it back on brings the tabs back', async () => {
