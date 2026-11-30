@@ -13,6 +13,7 @@ describe('explainRequestFailure: requests that got no answer', () => {
     ['connect EHOSTUNREACH 10.0.0.1:443', 'unreachable'],
     ['write EPROTO 409AFD3E687F0000:error:0A00010B:SSL routines:tls_validate_record_header:wrong version number:ssl/record/methods/tlsany_meth.c:70:\n', 'https-to-plain-http'],
     ['write EPROTO 46093589890272:error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER:../../third_party/boringssl/src/ssl/tls_record.cc:127:', 'https-to-plain-http'],
+    ['63239099253984:error:100000f7:SSL routines:OPENSSL_internal:WRONG_VERSION_NUMBER:../../third_party/boringssl/src/ssl/tls_record.cc:127:', 'https-to-plain-http'],
     ['Parse Error: Expected HTTP/, RTSP/ or ICE/', 'not-http'],
     ['socket hang up', 'connection-closed'],
     ['read ECONNRESET', 'connection-closed'],

@@ -80,8 +80,9 @@ const explainError = (message, { hasUnresolvedVariables }) => {
     };
   }
 
-  // OpenSSL (Node) writes "wrong version number"; BoringSSL (Electron) writes "WRONG_VERSION_NUMBER".
-  if (/\bEPROTO\b/.test(message) && /wrong[ _]version[ _]number/i.test(message)) {
+  // OpenSSL (Node) writes "wrong version number"; BoringSSL (Electron) writes "WRONG_VERSION_NUMBER". With the
+  // hybrid key exchange agent the error comes as the bare OpenSSL line ("SSL routines:...") without EPROTO.
+  if ((/\bEPROTO\b/.test(message) || /SSL routines/i.test(message)) && /wrong[ _]version[ _]number/i.test(message)) {
     return {
       kind: 'https-to-plain-http',
       text: i18n.t('FAILURE.HTTPS_TO_PLAIN_HTTP')
