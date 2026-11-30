@@ -22,7 +22,7 @@ import RequestNameSourceOption from 'components/Sidebar/ImportSettings/RequestNa
 import ImportOptionsMenu from 'components/Sidebar/ImportSettings/ImportOptionsMenu';
 import { postmanToBruno } from 'utils/importers/postman-collection';
 import { convertInsomniaToBruno } from 'utils/importers/insomnia-collection';
-import { convertOpenapiToBruno, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
+import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
 import StyledWrapper from './StyledWrapper';
@@ -77,9 +77,12 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
   let issues = [];
 
   switch (format) {
-    case 'openapi':
-      collection = convertOpenapiToBruno(rawData, { groupBy: groupingType, authPlacement, requestNameSource });
+    case 'openapi': {
+      const result = convertOpenapiToBrunoWithReport(rawData, { groupBy: groupingType, authPlacement, requestNameSource });
+      collection = result.collection;
+      issues = result.issues || [];
       break;
+    }
     case 'wsdl':
       collection = await convertWsdlToBruno(rawData, filePath);
       break;

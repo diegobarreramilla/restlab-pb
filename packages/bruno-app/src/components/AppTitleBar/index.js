@@ -156,9 +156,7 @@ const AppTitleBar = () => {
 
   const handleOpenWorkspace = async () => {
     try {
-      const result = await dispatch(openWorkspaceDialog());
-      if (result) {
-      }
+      await dispatch(openWorkspaceDialog());
     } catch (error) {
       toast.error(error.message || 'Failed to open workspace');
     }

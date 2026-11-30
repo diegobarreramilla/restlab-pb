@@ -5,7 +5,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import { importCollection } from 'providers/ReduxStore/slices/collections/actions';
-import { convertOpenapiToBruno } from 'utils/importers/openapi-collection';
+import { convertOpenapiToBrunoWithReport } from 'utils/importers/openapi-collection';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import BulkImportCollectionLocation, { normalizeName, generateUniqueName } from './index';
 
@@ -27,7 +27,7 @@ jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
 
 jest.mock('utils/importers/openapi-collection', () => ({
   ...jest.requireActual('utils/importers/openapi-collection'),
-  convertOpenapiToBruno: jest.fn((spec) => ({ uid: 'converted', name: spec.info.title, version: '1', items: [], environments: [] }))
+  convertOpenapiToBrunoWithReport: jest.fn((spec) => ({ collection: { uid: 'converted', name: spec.info.title, version: '1', items: [], environments: [] }, issues: [] }))
 }));
 
 jest.mock('utils/importers/postman-collection', () => ({
@@ -371,7 +371,7 @@ describe('BulkImportCollectionLocation collection auth placement', () => {
 
     await submitImport();
 
-    expect(convertOpenapiToBruno.mock.calls).toEqual([
+    expect(convertOpenapiToBrunoWithReport.mock.calls).toEqual([
       [ordersSpec.data, { groupBy: 'tags', authPlacement: 'collection', requestNameSource: 'summary' }],
       [swagger2Spec.data, { groupBy: 'tags', authPlacement: 'collection', requestNameSource: 'summary' }]
     ]);
@@ -382,7 +382,7 @@ describe('BulkImportCollectionLocation collection auth placement', () => {
 
     await submitImport();
 
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(ordersSpec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'summary' });
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(ordersSpec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'summary' });
   });
 
   it('saves the choice in the sync config of each synced spec', async () => {
@@ -421,7 +421,7 @@ describe('BulkImportCollectionLocation naming requests', () => {
 
     await submitImport();
 
-    expect(convertOpenapiToBruno.mock.calls).toEqual([
+    expect(convertOpenapiToBrunoWithReport.mock.calls).toEqual([
       [ordersSpec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'description' }],
       [swagger2Spec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'description' }]
     ]);
@@ -533,7 +533,7 @@ describe('BulkImportCollectionLocation OpenAPI Import configuration', () => {
     expectSettingsAtDefaults({ disabled: false });
 
     const [collections] = await submitImport();
-    expect(convertOpenapiToBruno).toHaveBeenCalledWith(ordersSpec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'summary' });
+    expect(convertOpenapiToBrunoWithReport).toHaveBeenCalledWith(ordersSpec.data, { groupBy: 'tags', authPlacement: 'request', requestNameSource: 'summary' });
     expect(collections.every((collection) => collection.brunoConfig === undefined)).toBe(true);
   });
 
@@ -544,7 +544,7 @@ describe('BulkImportCollectionLocation OpenAPI Import configuration', () => {
 
     const [collections] = await submitImport();
 
-    expect(convertOpenapiToBruno.mock.calls).toEqual([
+    expect(convertOpenapiToBrunoWithReport.mock.calls).toEqual([
       [ordersSpec.data, { groupBy: 'path', authPlacement: 'collection', requestNameSource: 'description' }]
     ]);
     expect(collections.map((collection) => [collection.name, collection.brunoConfig?.openapi])).toEqual([

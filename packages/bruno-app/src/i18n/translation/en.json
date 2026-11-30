@@ -63,9 +63,8 @@
         "CONNECTS_AI": "AI providers, only while AI is turned on with your own key. Currently: {{state}}.",
         "STATE_ON": "on",
         "STATE_OFF": "off",
-        "INVENTORY_LEAD": "Complete list of every outbound connection:",
-        "INVENTORY_LINK": "network inventory",
-        "INVENTORY_IN_REPOSITORY": "in the RestLab repository."
+        "INVENTORY_IN_REPOSITORY": "Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the RestLab repository.",
+        "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <link>network inventory</link>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Migration backups",

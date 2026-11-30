@@ -5,7 +5,8 @@ import translationEs from './translation/es.json';
 
 /**
  * The languages RestLab is translated into. A text missing from one of them falls back to English, so
- * an untranslated string shows in English instead of as its key.
+ * an untranslated string shows in English instead of as its key. The main process validates
+ * `display.language` against these same codes (bruno-electron store/preferences.js).
  */
 export const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English' },

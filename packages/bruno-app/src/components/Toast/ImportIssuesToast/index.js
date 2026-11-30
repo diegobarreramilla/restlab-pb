@@ -4,11 +4,12 @@ import { IconAlertCircle, IconBrandGithub, IconCopy, IconDeviceFloppy, IconX } f
 import StyledWrapper from './StyledWrapper';
 import { ISSUES_URL } from 'utils/branding';
 import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel } from 'utils/importers/import-report';
-import i18n from 'src/i18n';
+import { useTranslation } from 'react-i18next';
 
 const MAX_URL_LENGTH = 8000;
 
-const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
+const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) => {
+  const { t } = useTranslation();
   const [includeItems, setIncludeItems] = useState(false);
   const hasSourceItems = issues.some((i) => i.sourceItem);
   const sourceLabel = report?.format ? getImportReportSourceLabel(report.format) : 'Collection';
@@ -84,10 +85,10 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
         })
       });
       if (result?.saved) {
-        toast.success(i18n.t('IMPORT_REPORT.SAVED'), { duration: 2000 });
+        toast.success(t('IMPORT_REPORT.SAVED'), { duration: 2000 });
       }
     } catch (err) {
-      toast.error(i18n.t('IMPORT_REPORT.SAVE_FAILED'), { duration: 3000 });
+      toast.error(t('IMPORT_REPORT.SAVE_FAILED'), { duration: 3000 });
     }
   };
 
@@ -115,8 +116,8 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
     <StyledWrapper
       data-testid="import-issues-toast"
       style={{
-        opacity: t.visible ? 1 : 0,
-        transform: t.visible ? 'translateX(0)' : 'translateX(100%)'
+        opacity: toastInstance.visible ? 1 : 0,
+        transform: toastInstance.visible ? 'translateX(0)' : 'translateX(100%)'
       }}
     >
       <div className="toast-accent" />
@@ -126,7 +127,7 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
           className="toast-close"
           aria-label="Close toast"
           data-testid="import-issues-toast-close"
-          onClick={() => toast.dismiss(t.id)}
+          onClick={() => toast.dismiss(toastInstance.id)}
         >
           <IconX size={14} />
         </button>
@@ -168,7 +169,7 @@ const ImportIssuesToastContent = ({ t, issues, summary, report }) => {
           {report && (
             <button className="toast-btn" onClick={handleSaveReport} data-testid="import-issues-save-report-btn">
               <IconDeviceFloppy size={13} />
-              {i18n.t('IMPORT_REPORT.SAVE')}
+              {t('IMPORT_REPORT.SAVE')}
             </button>
           )}
         </div>
@@ -196,8 +197,8 @@ export const showImportIssuesToast = (issues, report = null) => {
   const summary = parts.join(', ');
 
   activeImportToastId = toast.custom(
-    (t) => (
-      <ImportIssuesToastContent t={t} issues={issues} summary={summary} report={report} />
+    (toastInstance) => (
+      <ImportIssuesToastContent toastInstance={toastInstance} issues={issues} summary={summary} report={report} />
     ),
     { duration: Infinity, position: 'bottom-right' }
   );

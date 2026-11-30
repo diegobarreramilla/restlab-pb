@@ -196,6 +196,7 @@ const preferencesSchema = Yup.object().shape({
     defaultWorkspacePath: Yup.string().max(1024).nullable(),
     fetchNotifications: Yup.boolean(),
     strictNetwork: Yup.boolean(),
+    // 1 to 365 days, as the field in bruno-app Preferences/General accepts.
     migrationBackupRetentionDays: Yup.number().integer().min(1).max(365)
   }),
   autoSave: Yup.object({
@@ -204,6 +205,7 @@ const preferencesSchema = Yup.object().shape({
   }),
   display: Yup.object({
     zoomPercentage: Yup.number().min(50).max(150),
+    // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
     language: Yup.string().oneOf(['system', 'en', 'es'])
   }),
   cache: Yup.object({

@@ -4,7 +4,7 @@ import debounce from 'lodash/debounce';
 import isEqual from 'lodash/isEqual';
 import { useFormik } from 'formik';
 import { useSelector, useDispatch } from 'react-redux';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import { browseDirectory, showInFolder } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
@@ -427,14 +427,9 @@ const General = () => {
             </ul>
             <p className="privacy-inventory-note" data-testid="privacy-inventory-note">
               {REPOSITORY_URL ? (
-                <>
-                  {t('PRIVACY.INVENTORY_LEAD')}{' '}
-                  <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`}>{t('PRIVACY.INVENTORY_LINK')}</a>.
-                </>
+                <Trans i18nKey="PRIVACY.INVENTORY_WITH_LINK" components={{ link: <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`} /> }} />
               ) : (
-                <>
-                  {t('PRIVACY.INVENTORY_LEAD')} <code>docs/privacy/network-inventory.md</code> {t('PRIVACY.INVENTORY_IN_REPOSITORY')}
-                </>
+                <Trans i18nKey="PRIVACY.INVENTORY_IN_REPOSITORY" components={{ code: <code /> }} />
               )}
             </p>
           </div>

@@ -33,7 +33,7 @@ const report = {
 const renderToast = (props) =>
   render(
     <ThemeProvider theme={theme}>
-      <ImportIssuesToastContent t={{ id: 'x', visible: true }} issues={issues} summary="1 item(s) skipped, 1 warning(s)" {...props} />
+      <ImportIssuesToastContent toastInstance={{ id: 'x', visible: true }} issues={issues} summary="1 item(s) skipped, 1 warning(s)" {...props} />
     </ThemeProvider>
   );
 

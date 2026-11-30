@@ -63,9 +63,8 @@
         "CONNECTS_AI": "Los proveedores de IA, solo mientras la IA está encendida con tu propia clave. Ahora: {{state}}.",
         "STATE_ON": "encendida",
         "STATE_OFF": "apagada",
-        "INVENTORY_LEAD": "Lista completa de cada conexión de salida:",
-        "INVENTORY_LINK": "inventario de red",
-        "INVENTORY_IN_REPOSITORY": "en el repositorio de RestLab."
+        "INVENTORY_IN_REPOSITORY": "Lista completa de cada conexión de salida: <code>docs/privacy/network-inventory.md</code> en el repositorio de RestLab.",
+        "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <link>inventario de red</link>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Copias de migración",
