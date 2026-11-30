@@ -3,19 +3,32 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { closeAllCollections, expandFolder, openCollection, selectCollectionPaneTab } from '../../utils/page';
 import { buildCommonLocators } from '../../utils/page/locators';
+import { serveFile } from '../../utils/local-server';
+
+// The collection is served from this repository's own fixture, so the test does not depend on a file
+// published somewhere else staying at the same address.
+const FIXTURE = path.join(__dirname, '../postman/fixtures/postman-url-import-collection.json');
 
 test.describe('Postman URL import', () => {
+  let collectionServer: Awaited<ReturnType<typeof serveFile>>;
+
+  test.beforeAll(async () => {
+    collectionServer = await serveFile('/postman-url-import-collection.json', FIXTURE, 'application/json');
+  });
+
+  test.afterAll(() => {
+    collectionServer?.close();
+  });
+
   test.afterEach(async ({ page }) => {
     await closeAllCollections(page);
   });
 
   test('TC-811: Imports a valid Postman collection from a URL via sidebar plus menu', { tag: '@sanity' }, async ({ page, createTmpDir }) => {
-    // Fetches the collection over the network; the main-process axios timeout is 30s,
-    // so a slow fetch is killed before it can fail or succeed. The collection is large,
-    // so give the import more room than that fetch.
+    // The collection is large: give the import more room than the default timeout.
     test.setTimeout(60_000);
 
-    const postmanUrl = 'https://raw.githubusercontent.com/usebruno/bruno/refs/heads/main/tests/import/postman/fixtures/postman-url-import-collection.json';
+    const postmanUrl = collectionServer.url;
     const { plusMenu, import: importLocators, request, sidebar, table, auth } = buildCommonLocators(page);
     const collectionName = 'Sunshine Conversations API';
     const locationModal = importLocators.locationModal();

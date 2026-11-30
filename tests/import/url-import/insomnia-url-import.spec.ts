@@ -3,19 +3,32 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { closeAllCollections, expandFolder, openCollection } from '../../utils/page';
 import { buildCommonLocators } from '../../utils/page/locators';
+import { serveFile } from '../../utils/local-server';
+
+// The collection is served from this repository's own fixture, so the test does not depend on a file
+// published somewhere else staying at the same address.
+const FIXTURE = path.join(__dirname, '../insomnia/fixtures/insomnia-v5.yaml');
 
 test.describe('Insomnia URL import', () => {
+  let collectionServer: Awaited<ReturnType<typeof serveFile>>;
+
+  test.beforeAll(async () => {
+    collectionServer = await serveFile('/insomnia-v5.yaml', FIXTURE, 'application/yaml');
+  });
+
+  test.afterAll(() => {
+    collectionServer?.close();
+  });
+
   test.afterEach(async ({ page }) => {
     await closeAllCollections(page);
   });
 
   test('TC-813: imports a valid Insomnia collection from a direct URL', { tag: '@sanity' }, async ({ page, createTmpDir }) => {
-    // Fetches the collection over the network; the main-process axios timeout is 30s,
-    // so a slow fetch is killed before it can fail or succeed. The collection is large,
-    // so give the import more room than that fetch.
+    // The collection is large: give the import more room than the default timeout.
     test.setTimeout(60_000);
 
-    const insomniaUrl = 'https://raw.githubusercontent.com/usebruno/bruno/refs/heads/main/tests/import/insomnia/fixtures/insomnia-v5.yaml';
+    const insomniaUrl = collectionServer.url;
     const { plusMenu, import: importLocators, request, sidebar, environment } = buildCommonLocators(page);
     const collectionName = 'Test API Collection v5';
     const locationModal = importLocators.locationModal();
