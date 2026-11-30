@@ -407,7 +407,9 @@
         "LOOKUP_UNREACHABLE": "{{host}} no respondió",
         "LOOKUP_STRICT_NETWORK": "El modo estricto de red solo permite buscar rutas en esta máquina",
         "LINK_PROJECT": "Leer rutas del código de tu proyecto…",
-        "LOOK_ON": "Buscar rutas en {{host}}"
+        "LOOK_ON": "Buscar rutas en {{host}}",
+        "LOOKUP_FOUND_one": "Se encontró {{count}} ruta en {{host}}",
+        "LOOKUP_FOUND_other": "Se encontraron {{count}} rutas en {{host}}"
     },
     "DRAFTS": {
         "RECOVERED_one": "Se recuperaron los cambios sin guardar de {{count}} petición",

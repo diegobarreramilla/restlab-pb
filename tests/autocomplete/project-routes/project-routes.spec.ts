@@ -82,7 +82,7 @@ test.describe('Route suggestions read from the code of a project', () => {
 
       await test.step('Another collection does not see them', async () => {
         await openRequest(page, 'other', 'unrelated', { persist: true });
-        await typeAtEnd('/api');
+        await typeAtEnd('/');
         await expect(page.getByTestId('route-link-project')).toBeVisible();
         await expect(suggestions).toHaveCount(0);
         await page.keyboard.press('Escape');

@@ -100,16 +100,22 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
       }));
 
       // Reading the project's code and asking the server are offered while no complete description covers
-      // what is typed; the server only once.
+      // what is typed; the server only once. With no route to show they are offered only as the path starts
+      // (the "/" right after the host): a list that opened on every key would cover the request pane.
       const isDescribed = matches.some((route) => !route.fromCollection && !route.isPartial);
-      const hasStartedPath = /[/]/.test(typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, ''));
+      const path = typedUrl.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^[^/]*/, '');
+      const hasStartedPath = matches.length > 0 ? path.length > 0 : path === '/';
       if (!isDescribed && hasStartedPath && latest.current.onLinkProject) {
         list.push({ text: '', label: i18n.t('ROUTES.LINK_PROJECT'), testId: 'route-link-project', render: renderLookupHint, hint: () => latest.current.onLinkProject() });
       }
       if (!isDescribed && hasStartedPath && canLookFor(origin)) {
         list.push({ text: '', label: i18n.t('ROUTES.LOOK_ON', { host: hostOf(origin) }), testId: 'route-lookup', render: renderLookupHint, hint: () => lookUp(cm, origin) });
       }
-      if (!list.length) return;
+      if (!list.length) {
+        // A list left from the previous key would offer what no longer applies, and sit over the pane.
+        cm.state.completionActive?.close();
+        return;
+      }
 
       cm.showHint({
         hint: () => ({ list, from: { line: 0, ch: 0 }, to: cursor }),
@@ -124,7 +130,7 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
         toast((LOOKUP_FAILURES[error] || LOOKUP_FAILURES['not-found'])(host));
         return;
       }
-      toast.success(routes.length === 1 ? `Found 1 route on ${host}` : `Found ${routes.length} routes on ${host}`);
+      toast.success(i18n.t('ROUTES.LOOKUP_FOUND', { count: routes.length, host }));
       if (cm.hasFocus()) show(cm);
     };
 

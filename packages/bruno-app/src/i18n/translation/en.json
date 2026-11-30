@@ -407,7 +407,9 @@
         "LOOKUP_UNREACHABLE": "{{host}} did not answer",
         "LOOKUP_STRICT_NETWORK": "Strict network mode only allows looking for routes on this machine",
         "LINK_PROJECT": "Read routes from your project's code…",
-        "LOOK_ON": "Look for routes on {{host}}"
+        "LOOK_ON": "Look for routes on {{host}}",
+        "LOOKUP_FOUND_one": "Found {{count}} route on {{host}}",
+        "LOOKUP_FOUND_other": "Found {{count}} routes on {{host}}"
     },
     "DRAFTS": {
         "RECOVERED_one": "Recovered the unsaved changes of {{count}} request",
