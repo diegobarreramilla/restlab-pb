@@ -11,6 +11,7 @@ import {
 import { clearSelectedError } from 'providers/ReduxStore/slices/logs';
 import { useApp } from 'providers/App';
 import { APP_NAME, ISSUES_URL } from 'utils/branding';
+import { openIssueReport } from 'utils/issue-report';
 import platformLib from 'platform';
 import StyledWrapper from './StyledWrapper';
 
@@ -22,7 +23,7 @@ const ErrorInfoTab = ({ error }) => {
     return date.toLocaleString();
   };
 
-  const generateGitHubIssueUrl = () => {
+  const handleReportIssue = () => {
     const title = `Bug: ${error.message.substring(0, 50)}${error.message.length > 50 ? '...' : ''}`;
 
     const body = `## Bug Report
@@ -34,7 +35,7 @@ const ErrorInfoTab = ({ error }) => {
 - **Timestamp**: ${formatTimestamp(error.timestamp)}
 
 ### Environment
-- **Bruno Version**: ${version}
+- **${APP_NAME} Version**: ${version}
 - **OS**: ${platformLib.os.family} ${platformLib.os.version || ''}
 - **Browser**: ${platformLib.name} ${platformLib.version || ''}
 
@@ -65,15 +66,7 @@ ${error.args ? error.args.map((arg, index) => {
 
 `;
 
-    const encodedTitle = encodeURIComponent(title);
-    const encodedBody = encodeURIComponent(body);
-
-    return `${ISSUES_URL}/new?title=${encodedTitle}&body=${encodedBody}`;
-  };
-
-  const handleReportIssue = () => {
-    const url = generateGitHubIssueUrl();
-    window.open(url, '_blank');
+    openIssueReport({ title, body });
   };
 
   return (

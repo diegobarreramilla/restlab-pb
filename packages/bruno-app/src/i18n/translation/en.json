@@ -394,6 +394,10 @@
         "MODAL_BACKUP_DAYS_other": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>, and deletes it automatically after {{count}} days.",
         "MODAL_BACKUP": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>."
     },
+    "ISSUE_REPORT": {
+        "DETAILS_COPIED": "Issue details copied — paste them into the issue body",
+        "COPY_FAILED": "Failed to copy to clipboard"
+    },
     "IMPORT_REPORT": {
         "SAVED": "Report saved",
         "SAVE_FAILED": "Failed to save the report",

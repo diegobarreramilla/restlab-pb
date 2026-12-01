@@ -394,6 +394,10 @@
         "MODAL_BACKUP_DAYS_other": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasados {{count}} días.",
         "MODAL_BACKUP": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>."
     },
+    "ISSUE_REPORT": {
+        "DETAILS_COPIED": "Datos del issue copiados: pégalos en el cuerpo del issue",
+        "COPY_FAILED": "No se pudo copiar al portapapeles"
+    },
     "IMPORT_REPORT": {
         "SAVED": "Informe guardado",
         "SAVE_FAILED": "No se pudo guardar el informe",

@@ -3,10 +3,9 @@ import toast from 'react-hot-toast';
 import { IconAlertCircle, IconBrandGithub, IconCopy, IconDeviceFloppy, IconX } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
 import { ISSUES_URL } from 'utils/branding';
+import { isIssueUrlTooLong, openIssueReport } from 'utils/issue-report';
 import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel } from 'utils/importers/import-report';
 import { useTranslation } from 'react-i18next';
-
-const MAX_URL_LENGTH = 8000;
 
 const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) => {
   const { t } = useTranslation();
@@ -58,10 +57,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
   };
 
   const isUrlTooLong = useMemo(() => {
-    const title = `${sourceLabel} import: ${summary}`;
-    const body = buildIssueBody();
-    const params = new URLSearchParams({ title, body, labels: 'bug' });
-    return Boolean(ISSUES_URL) && `${ISSUES_URL}/new?${params.toString()}`.length > MAX_URL_LENGTH;
+    return Boolean(ISSUES_URL) && isIssueUrlTooLong({ title: `${sourceLabel} import: ${summary}`, body: buildIssueBody(), labels: 'bug' });
   }, [issues, summary, includeItems]);
 
   const handleCopy = async () => {
@@ -92,25 +88,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
     }
   };
 
-  const handleReport = async () => {
-    const title = `${sourceLabel} import: ${summary}`;
-    const body = buildIssueBody();
-
-    if (!isUrlTooLong) {
-      const params = new URLSearchParams({ title, body, labels: 'bug' });
-      window.open(`${ISSUES_URL}/new?${params.toString()}`, '_blank');
-      return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(body);
-      toast.success('Issue details copied — paste them into the issue body', { duration: 5000 });
-    } catch (err) {
-      toast.error('Failed to copy to clipboard', { duration: 3000 });
-    }
-    const params = new URLSearchParams({ title, labels: 'bug' });
-    window.open(`${ISSUES_URL}/new?${params.toString()}`, '_blank');
-  };
+  const handleReport = () => openIssueReport({ title: `${sourceLabel} import: ${summary}`, body: buildIssueBody(), labels: 'bug' });
 
   return (
     <StyledWrapper
