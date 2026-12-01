@@ -414,7 +414,7 @@ const General = () => {
             </ul>
             <p className="privacy-inventory-note" data-testid="privacy-inventory-note">
               {REPOSITORY_URL ? (
-                <Trans i18nKey="PRIVACY.INVENTORY_WITH_LINK" components={{ link: <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`} /> }} />
+                <Trans i18nKey="PRIVACY.INVENTORY_WITH_LINK" components={{ inventory: <a href={`${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`} /> }} />
               ) : (
                 <Trans i18nKey="PRIVACY.INVENTORY_IN_REPOSITORY" components={{ code: <code /> }} />
               )}

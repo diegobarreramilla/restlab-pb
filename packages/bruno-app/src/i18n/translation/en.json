@@ -62,7 +62,7 @@
         "STATE_ON": "on",
         "STATE_OFF": "off",
         "INVENTORY_IN_REPOSITORY": "Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the RestLab repository.",
-        "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <link>network inventory</link>."
+        "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <inventory>network inventory</inventory>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Migration backups",

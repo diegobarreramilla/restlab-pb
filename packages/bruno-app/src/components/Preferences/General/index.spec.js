@@ -1,9 +1,10 @@
 import '@testing-library/jest-dom';
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
+import { REPOSITORY_URL } from 'utils/branding';
 
 global.React = React;
 
@@ -210,10 +211,11 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
     expect(getByTestId('privacy-ai-state')).toHaveTextContent('Currently: on');
   });
 
-  it('names the network inventory document as the complete reference', () => {
+  it('links to the network inventory in RestLab\'s repository as the complete reference', () => {
     renderGeneralPreferences();
 
-    expect(screen.getByTestId('privacy-inventory-note')).toHaveTextContent('docs/privacy/network-inventory.md');
+    const link = within(screen.getByTestId('privacy-inventory-note')).getByRole('link', { name: 'network inventory' });
+    expect(link).toHaveAttribute('href', `${REPOSITORY_URL}/blob/main/docs/privacy/network-inventory.md`);
   });
 
   it('saves a setting that is switched on and back off without leaving the page', async () => {

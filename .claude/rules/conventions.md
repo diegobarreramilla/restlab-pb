@@ -70,6 +70,8 @@ middleware), with the key added to **both** `translation/en.json` and `translati
 
 - Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's `_one`/`_other` suffixes
   with `count`, never `count === 1 ? … : …` in code. Inline markup uses `<Trans>` with named components.
+  Never name one after an HTML void element (`link`, `img`, `br`, `input`, `meta`, `source`…): the
+  parser closes it at once, so `<link>text</link>` renders an empty `<a>` followed by the bare text.
 - Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface
   translates them. A utility that builds a sentence translates through `i18n.t` so its English output,
   and the tests that assert it, stay the same.

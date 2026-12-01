@@ -62,7 +62,7 @@
         "STATE_ON": "encendida",
         "STATE_OFF": "apagada",
         "INVENTORY_IN_REPOSITORY": "Lista completa de cada conexión de salida: <code>docs/privacy/network-inventory.md</code> en el repositorio de RestLab.",
-        "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <link>inventario de red</link>."
+        "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <inventory>inventario de red</inventory>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Copias de migración",
