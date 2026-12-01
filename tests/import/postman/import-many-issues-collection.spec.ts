@@ -9,8 +9,7 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
     await closeAllCollections(page);
   });
 
-  // RestLab hides "Report on GitHub" until it has a public issue tracker (ISSUES_URL in utils/branding, ROADMAP 3.2).
-  test.skip('should show URL-too-long warning when include failed request data is checked', async ({ page, createTmpDir }) => {
+  test('should show URL-too-long warning when include failed request data is checked', async ({ page, createTmpDir }) => {
     const postmanFile = path.resolve(__dirname, 'fixtures', 'postman-with-many-import-issues.json');
     const tmpDir = await createTmpDir('postman-many-issues');
     const locators = buildCommonLocators(page);
@@ -62,7 +61,7 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
 
       // URL should have title but NOT body (since it was too long)
       const openedUrl = await page.evaluate(() => (window as any).__capturedOpenUrl as string);
-      expect(openedUrl).toContain('https://github.com/usebruno/bruno/issues/new');
+      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab/issues/new');
       expect(openedUrl).toContain('title=');
       expect(openedUrl).toContain('labels=bug');
       expect(openedUrl).not.toContain('Missing+or+invalid+request+method');
