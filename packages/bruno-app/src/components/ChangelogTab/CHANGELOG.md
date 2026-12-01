@@ -5,7 +5,7 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 ### Nothing leaves your machine unless you start it
 
 * **No telemetry.** The analytics code was removed, not just switched off.
-* **Product notices are opt-in.** The app does not check for announcements unless you turn that on in Preferences, General, Privacy.
+* **No announcements.** The notifications bell, which only showed announcements from another project's server, is gone.
 * **OAuth2 works on your machine.** The sign-in redirect returns to a short-lived local address, so no web page has to hand the code back to the app.
 * **Generated API docs are self-contained.** The file embeds its viewer and opens with no internet connection.
 
@@ -25,4 +25,5 @@ A short label at the top of the window says when the computer has no route to th
 ### Housekeeping
 
 * The app is now called RestLab. Collection files keep the same formats and still open in other tools that read them.
-* Links that pointed to another project's documentation and issue tracker were removed. RestLab's own will appear when they exist.
+* Help, Support and the error screens link to RestLab's own guide, issue tracker and source code, and to no other project.
+* RestLab has its own application icon.
