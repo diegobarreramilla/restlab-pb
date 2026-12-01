@@ -1,0 +1,96 @@
+# Guía de RestLab
+
+[English](README.md) | **Español**
+
+RestLab es un cliente de escritorio para explorar y probar APIs. Esta guía cuenta en qué se diferencia y lo poco que puede hacer falta configurar. *Help › Documentation*, en la app, abre esta página.
+
+Los menús y las opciones se citan como aparecen con la app en inglés. Con la app en español, las pantallas propias de RestLab salen traducidas (por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*); las que vienen de Bruno siguen en inglés.
+
+- [La promesa local-first](#la-promesa-local-first)
+- [Activar la IA y ver lo que envía](#activar-la-ia-y-ver-lo-que-envía)
+- [OAuth2: la dirección de retorno](#oauth2-la-dirección-de-retorno)
+- [Dónde está cada cosa en el disco](#dónde-está-cada-cosa-en-el-disco)
+- [Reportar un problema](#reportar-un-problema)
+
+## La promesa local-first
+
+- **Sin cuenta y sin telemetría.** RestLab no mide nada de ti.
+- **Ninguna llamada de red que no hayas iniciado.** Las peticiones que envías van a los servidores que escribes. Lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
+- **Tus colecciones son archivos normales** (`.bru` o `.yml`) en una carpeta que eliges tú, listos para Git. Las colecciones hechas con Bruno se abren y se guardan sin cambios.
+
+Para comprobarlo, abre *Preferences › General › Privacy*:
+
+- **Where your data lives** muestra la carpeta de datos de la app y la de cada colección abierta, con botones para copiar la ruta o abrirla.
+- **What can connect** muestra todo lo que puede salir a la red y si la IA está encendida.
+- **Strict network mode** impide que las ventanas de RestLab carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
+
+Todas las conexiones salientes, con el código del que salen, están en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).
+
+## Activar la IA y ver lo que envía
+
+La IA está apagada por defecto y no se ve nada de ella hasta que la enciendes. RestLab no tiene un servicio de IA propio: pones la clave de un proveedor o un modelo que corre en tu máquina.
+
+1. Abre *Preferences › AI* y enciende **AI Features**.
+2. Elige de dónde salen las respuestas:
+   - **OpenAI o Anthropic:** pega tu clave en la tarjeta del proveedor. *Test connection* la comprueba. Las claves se cifran con el llavero del sistema antes de guardarse.
+   - **Un modelo en tu máquina:** en *OpenAI-Compatible Endpoints*, añade el preajuste **Ollama (local)** (`http://localhost:11434/v1`). No necesita clave y nada sale de tu máquina.
+   - **Cualquier otro servicio compatible con OpenAI:** añade un endpoint con su dirección y, si la pide, una clave.
+3. Úsala donde la necesites: el panel *AI Assistant* para preguntar sobre una petición, o los botones *Generate* de los editores de scripts y tests.
+
+El **autocompletado en línea** de los editores de scripts envía tu código mientras escribes, así que tiene su propio interruptor en *Preferences › AI*, también apagado por defecto.
+
+### Qué se envía
+
+Antes de que nada llegue a un proveedor, RestLab oculta lo que parece secreto: cabeceras y parámetros sensibles, contraseñas en URLs, valores con forma de credencial (tokens, claves de API, claves privadas) y los valores de las variables secretas. De una respuesta solo se envía su estructura (claves y tipos), no sus valores. En *Preferences › AI* puedes añadir nombres propios de cabeceras y variables que ocultar.
+
+Para verlo tú mismo:
+
+- **See exactly what will be sent**, en el AI Assistant, abre el texto que saldría, con cada valor oculto marcado y contado.
+- **Review before sending** (*Preferences › AI*) muestra esa misma vista previa cada vez y espera a que pulses *Send*.
+
+Los valores ocultos se sustituyen por marcadores como `<redacted:1>`, y RestLab vuelve a poner los valores reales en lo que escribe el asistente, así que aplicar una sugerencia nunca borra un valor real. Un secreto sin forma reconocible dentro de texto libre puede no detectarse; para eso está la vista previa.
+
+## OAuth2: la dirección de retorno
+
+Con los tipos *Authorization Code* e *Implicit*, RestLab recibe la respuesta del proveedor en tu propia máquina. La dirección de retorno por defecto es:
+
+```
+http://127.0.0.1:47831/oauth2/callback
+```
+
+1. En la configuración de tu proveedor (la aplicación OAuth que creaste en GitHub, Google, Auth0…), añade esa dirección a las URLs de retorno o redirección permitidas.
+2. En la pestaña *Auth* de la petición, elige OAuth 2.0 y deja *Callback URL* con su valor por defecto.
+3. Pulsa **Get Access Token** e inicia sesión.
+
+Por defecto el inicio de sesión ocurre en una ventana de RestLab. Para usar tu navegador habitual (útil si ya tienes la sesión abierta ahí, o para passkeys), activa *Use System Browser for OAuth2 Authorization* en *Preferences › General*. RestLab escucha entonces solo en `127.0.0.1`, hasta que llega la respuesta, cancelas o pasan cinco minutos.
+
+- **El puerto 47831 ya está en uso:** cambia el puerto en *Callback URL* y registra la nueva dirección en tu proveedor.
+- **Escribe `127.0.0.1`, no `localhost`:** solo la dirección numérica se trata como local.
+- Los tokens se guardan cifrados y se reutilizan tras reiniciar, así que no tienes que iniciar sesión cada vez.
+
+## Dónde está cada cosa en el disco
+
+| Qué | Dónde |
+|---|---|
+| Colecciones, peticiones, ajustes de colección y carpeta, entornos | La carpeta de la colección, que eliges tú. Archivos `.bru` o `.yml` normales |
+| Valores de entorno marcados como secretos | Fuera de la colección: cifrados en la carpeta de datos de la app, para que no acaben en Git |
+| Preferencias, entornos globales, tokens OAuth2 guardados y claves de IA (los dos cifrados) | La carpeta de datos de la app |
+| Cambios sin guardar, que se conservan para recuperarlos tras un cierre inesperado | La carpeta de datos de la app |
+| La copia de los archivos `.bru` que se hace al migrar una colección a YAML | La carpeta de datos de la app, durante los días fijados en *Preferences › General* (30 por defecto) |
+
+La carpeta de datos de la app depende del sistema. *Preferences › General › Privacy › Where your data lives* muestra la ruta exacta. Con RestLab instalado suele ser:
+
+- Linux: `~/.config/RestLab`
+- macOS: `~/Library/Application Support/RestLab`
+- Windows: `%APPDATA%\RestLab`
+
+## Reportar un problema
+
+Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
+
+- **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
+- **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.
+
+Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Indica la versión de RestLab (*Help › About RestLab*) y tu sistema operativo.
+
+Para reportar una vulnerabilidad de seguridad no abras un issue público: sigue [security.md](../security/security_es.md).

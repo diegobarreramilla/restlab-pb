@@ -1,0 +1,94 @@
+# RestLab guide
+
+**English** | [Español](README_es.md)
+
+RestLab is a desktop client for exploring and testing APIs. This guide covers what makes it different and the few things you may need to set up. *Help › Documentation* in the app opens this page.
+
+- [The local-first promise](#the-local-first-promise)
+- [Turning on AI and seeing what it sends](#turning-on-ai-and-seeing-what-it-sends)
+- [OAuth2: the callback address](#oauth2-the-callback-address)
+- [Where everything lives on disk](#where-everything-lives-on-disk)
+- [Reporting a problem](#reporting-a-problem)
+
+## The local-first promise
+
+- **No account and no telemetry.** RestLab measures nothing about you.
+- **No network call you did not start.** The requests you send go to the servers you enter. The only thing that repeats in the background is the OpenAPI sync of a collection, and only when you gave it a URL. AI and looking up a server's routes stay off until you use them.
+- **Your collections are plain files** (`.bru` or `.yml`) in a folder you choose, ready for Git. Collections made with Bruno open and save without changes.
+
+To check it yourself, open *Preferences › General › Privacy*:
+
+- **Where your data lives** lists the app data folder and the folder of every open collection, with buttons to copy the path or open it.
+- **What can connect** lists everything that can reach the network and whether AI is on.
+- **Strict network mode** stops RestLab's windows from loading anything from another machine (a remote image in the docs, a page shown as HTML) and pauses the OpenAPI sync. The requests you send, token requests and Git keep working. Privacy counts what was blocked since the app started; normally it is zero.
+
+Every outbound connection and the code it comes from is listed in [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md) (in Spanish).
+
+## Turning on AI and seeing what it sends
+
+AI is off by default and nothing about it shows until you turn it on. RestLab has no AI service of its own: you bring a key from a provider, or a model running on your machine.
+
+1. Open *Preferences › AI* and switch on **AI Features**.
+2. Choose where the answers come from:
+   - **OpenAI or Anthropic:** paste your API key in that provider's card. *Test connection* checks it. Keys are encrypted with your system's keychain before they are saved.
+   - **A model on your machine:** under *OpenAI-Compatible Endpoints*, add the **Ollama (local)** preset (`http://localhost:11434/v1`). It needs no key, and nothing leaves your machine.
+   - **Any other OpenAI-compatible service:** add an endpoint with its address and, if it asks for one, a key.
+3. Use it where you need it: the *AI Assistant* panel to ask about a request, or the *Generate* buttons of the script and test editors.
+
+**Inline autocomplete** in the script editors sends your code while you type, so it has its own switch in *Preferences › AI*, also off by default.
+
+### What is sent
+
+Before anything goes to a provider, RestLab hides what looks secret: sensitive headers and parameters, passwords in URLs, values shaped like credentials (tokens, API keys, private keys), and the values of secret variables. Of a response, only its shape is sent (keys and types), not its values. You can add your own header and variable names to hide in *Preferences › AI*.
+
+To see it for yourself:
+
+- **See exactly what will be sent** in the AI Assistant opens the text that would go out, with every hidden value marked and counted.
+- **Review before sending** (*Preferences › AI*) shows that same preview every time and waits for you to press *Send*.
+
+Hidden values are replaced by markers such as `<redacted:1>`, and RestLab puts the real values back in what the assistant writes, so applying a suggestion never wipes a real value. A secret with no recognizable shape inside free text may not be detected; that is what the preview is for.
+
+## OAuth2: the callback address
+
+For the *Authorization Code* and *Implicit* grants, RestLab receives the provider's reply on your own machine. The default callback address is:
+
+```
+http://127.0.0.1:47831/oauth2/callback
+```
+
+1. In your provider's settings (the OAuth application you created at GitHub, Google, Auth0…), add that address to the allowed redirect or callback URLs.
+2. In the request's *Auth* tab, choose OAuth 2.0 and leave *Callback URL* at its default.
+3. Press **Get Access Token** and sign in.
+
+By default the sign-in happens in a RestLab window. To use your usual browser instead (handy when you are already signed in there, or for passkeys), turn on *Use System Browser for OAuth2 Authorization* in *Preferences › General*. RestLab then listens on `127.0.0.1` only until the reply arrives, you cancel, or five minutes pass.
+
+- **Port 47831 already in use:** change the port in *Callback URL* and register the new address with your provider.
+- **Write `127.0.0.1`, not `localhost`:** only the numeric address is treated as local.
+- Tokens are saved encrypted and reused after a restart, so you do not have to sign in again each time.
+
+## Where everything lives on disk
+
+| What | Where |
+|---|---|
+| Collections, requests, collection and folder settings, environments | The collection's folder, which you chose. Plain `.bru` or `.yml` files |
+| Environment values marked as secret | Not in the collection: encrypted in the app data folder, so they stay out of Git |
+| Preferences, global environments, saved OAuth2 tokens and AI keys (both encrypted) | The app data folder |
+| Unsaved changes, kept so they come back after a crash | The app data folder |
+| The copy of the `.bru` files made when a collection is migrated to YAML | The app data folder, kept for the days set in *Preferences › General* (30 by default) |
+
+The app data folder depends on your system. *Preferences › General › Privacy › Where your data lives* shows the exact path. For an installed RestLab it is usually:
+
+- Linux: `~/.config/RestLab`
+- macOS: `~/Library/Application Support/RestLab`
+- Windows: `%APPDATA%\RestLab`
+
+## Reporting a problem
+
+Open an issue at **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* goes to the same place, and some screens open it with the details already filled in:
+
+- **The developer console** (the *Dev Tools* button in the status bar): an error's details have a *Report Issue* button, with the message and stack trace filled in.
+- **The import report** for Postman and Insomnia: *Report on GitHub* lists what could not be imported. Checking *Include failed request data* adds those requests too.
+
+Before you send it, read what was filled in and remove anything private: an error message or a request can contain a URL, a header or a token. Say which RestLab version you use (*Help › About RestLab*) and your operating system.
+
+To report a security vulnerability, do not open a public issue: follow [security.md](../../security.md).
