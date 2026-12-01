@@ -1,5 +1,5 @@
 <br />
-<img src="../../assets/images/logo-transparent.png" width="80"/>
+<img src="../../assets/brand/app-icon.svg" width="80" alt="RestLab"/>
 
 ### RestLab: un cliente de API local primero
 
