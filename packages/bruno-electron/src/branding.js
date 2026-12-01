@@ -2,7 +2,7 @@
 // bruno-app/src/utils/branding; keep APP_NAME in sync.
 const APP_NAME = 'RestLab';
 
-// Keep in sync with bruno-app/src/utils/branding.
+// Keep in sync with bruno-app/src/utils/branding and, for DOCS_URL, the CLI help in bruno-cli/src/constants.js.
 const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
 const DOCS_URL = `${REPOSITORY_URL}/tree/main/docs/guide`;
 
