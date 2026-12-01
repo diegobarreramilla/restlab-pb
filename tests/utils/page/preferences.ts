@@ -26,6 +26,15 @@ export const buildPreferencesLocators = (page: Page) => ({
     /** The interface language selector ('system', 'en', 'es') */
     language: () => page.getByTestId('display-language')
   },
+  /** Locators on the Support panel */
+  support: {
+    /** The whole Support panel, to look at every link it holds */
+    panel: () => page.getByTestId('preferences-support'),
+    /** One of the Support links by key ('documentation', 'report-issues', 'github') */
+    link: (key: string) => page.getByTestId(`support-${key}`),
+    /** The note shown when there is nothing to link to */
+    emptyNote: () => page.getByTestId('support-empty')
+  },
   /** The heading of the "Where your data lives" block in Privacy */
   privacyDataLivesTitle: () => page.getByTestId('privacy-data-lives').locator('.privacy-block-title'),
   /** The title of a settings group (e.g. "Privacy"), matched exactly */

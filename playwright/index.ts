@@ -174,6 +174,11 @@ export type FakeClipboard = {
   copiedText: () => Promise<string>;
 };
 
+export type OpenedUrls = {
+  /** The URL the app last passed to window.open. Throws if nothing was opened, which is never a passing state. */
+  lastOpenedUrl: () => Promise<string>;
+};
+
 export const test = baseTest.extend<
   {
     context: BrowserContext;
@@ -183,6 +188,7 @@ export const test = baseTest.extend<
     collectionFixturePath: string | null;
     workspaceFixturePath: string | null;
     installFakeClipboard: (page: Page) => Promise<FakeClipboard>;
+    captureOpenedUrls: (page: Page) => Promise<OpenedUrls>;
     restartApp: (options?: { initUserDataPath?: string }) => Promise<ElectronApplication>;
   },
   {
@@ -381,6 +387,50 @@ export const test = baseTest.extend<
     // every page independently and one failure can't leave the rest patched.
     await Promise.allSettled(
       patchedPages.map((page) => page.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard')))
+    );
+  },
+
+  // Records what the app passes to window.open instead of opening a browser, so a spec can assert a
+  // link (a pre-filled issue, a docs page) without leaving the app. Same lifecycle as
+  // installFakeClipboard: the window outlives the test, so the real window.open is put back at teardown.
+  captureOpenedUrls: async ({ }, use) => {
+    const patchedPages: Page[] = [];
+
+    await use(async (page: Page) => {
+      await page.evaluate(() => {
+        const opened: string[] = [];
+        Object.defineProperty(window, '__openedUrls', { value: opened, configurable: true });
+        Object.defineProperty(window, '__realOpen', { value: window.open, configurable: true });
+        Object.defineProperty(window, 'open', {
+          value: (url?: string | URL) => {
+            opened.push(url != null ? String(url) : '');
+            return null;
+          },
+          configurable: true,
+          writable: true
+        });
+      });
+      patchedPages.push(page);
+
+      return {
+        lastOpenedUrl: async () => {
+          const opened = await page.evaluate(() => (window as unknown as { __openedUrls?: string[] }).__openedUrls ?? []);
+          if (opened.length === 0) {
+            throw new Error('expected the app to open a URL, but nothing was opened');
+          }
+          return opened[opened.length - 1];
+        }
+      };
+    });
+
+    // window.open is an own property of the global object, so it is put back rather than deleted.
+    await Promise.allSettled(
+      patchedPages.map((page) => page.evaluate(() => {
+        const patched = window as unknown as { __realOpen: typeof window.open };
+        Object.defineProperty(window, 'open', { value: patched.__realOpen, configurable: true, writable: true });
+        Reflect.deleteProperty(window, '__realOpen');
+        Reflect.deleteProperty(window, '__openedUrls');
+      }))
     );
   },
 

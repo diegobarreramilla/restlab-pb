@@ -84,7 +84,7 @@ test.describe('Import Postman Collection with partial import issues', () => {
     });
   });
 
-  test('should open GitHub issue with prefilled details when clicking Report on GitHub', async ({ page, createTmpDir }) => {
+  test('should open GitHub issue with prefilled details when clicking Report on GitHub', async ({ page, createTmpDir, captureOpenedUrls }) => {
     const postmanFile = path.resolve(__dirname, 'fixtures', 'postman-with-import-issues.json');
     const tmpDir = await createTmpDir('postman-partial-import-report');
     const locators = buildCommonLocators(page);
@@ -94,19 +94,12 @@ test.describe('Import Postman Collection with partial import issues', () => {
       expectIssues: true
     });
 
-    await test.step('Mock window.open and click Report on GitHub', async () => {
-      // Mock window.open to capture the URL instead of opening a browser
-      await page.evaluate(() => {
-        (window as any).__capturedOpenUrl = null;
-        window.open = (url?: string | URL) => {
-          (window as any).__capturedOpenUrl = url != null ? String(url) : '';
-          return null;
-        };
-      });
+    await test.step('Click Report on GitHub and capture the issue it opens', async () => {
+      const openedUrls = await captureOpenedUrls(page);
 
       await locators.import.issuesToastReportBtn().click();
 
-      const openedUrl = await page.evaluate(() => (window as any).__capturedOpenUrl as string);
+      const openedUrl = await openedUrls.lastOpenedUrl();
 
       expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab/issues/new');
       expect(openedUrl).toContain('title=');
