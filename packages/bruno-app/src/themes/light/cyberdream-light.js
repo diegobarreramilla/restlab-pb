@@ -274,19 +274,6 @@ const cyberdreamLightTheme = {
     }
   },
 
-  notifications: {
-    bg: colors.BG,
-    list: {
-      bg: colors.BG,
-      borderBottom: colors.BORDER0,
-      hoverBg: colors.SURFACE0,
-      active: {
-        bg: colors.SURFACE1,
-        hoverBg: colors.SURFACE2
-      }
-    }
-  },
-
   modal: {
     title: {
       color: colors.TEXT,

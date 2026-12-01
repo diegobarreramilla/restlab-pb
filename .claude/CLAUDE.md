@@ -1,6 +1,6 @@
 # Project Guide
 
-**RestLab** — a fork of Bruno (MIT): open-source API client (Electron + React + Redux). Package names, folders and `.bru`/`.yml` formats still use the `bruno` name; do not rename them unless a task says so.
+**RestLab** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/restlab`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `bruno` name; do not rename them unless a task says so.
 
 ## RestLab direction (read before changing behavior)
 
@@ -11,7 +11,8 @@ Design: `docs/superpowers/specs/2026-11-07-restlab-v1-design.md` · Plan: `docs/
 - **The app must be worth using without AI.** Do not add features that nag, interrupt, or advertise paid tiers.
 - **Backward compatibility:** collections on disk must keep loading (see `.claude/rules/dsl-changes.md`).
 - **v1 scope** (M0 base, M1 local-first, M-P performance, M2 AI opt-in, M3 route autocomplete, M4 file attach, M5 UI, M6 polish). Out of scope for v1: public extension API, full AI agent, cloud collaboration. (Reading routes from a project's source code was out of scope and was brought in by the owner on 2026-11-14; see ROADMAP 6.1.)
-- **Upstream sync:** pull selected fixes from Bruno only, case by case. Do not merge upstream wholesale.
+- **Upstream sync:** pull selected fixes from Bruno only, case by case, through the `upstream` remote (`docs/upstream-sync.md`). Do not merge upstream wholesale.
+- **Own places:** repository, issues and docs (`docs/guide/`) are set in `utils/branding` and `bruno-electron/src/branding.js`; never link to Bruno's site, docs, issues or community.
 
 Bruno is an API client — keep the rest of this guide's rules.
 

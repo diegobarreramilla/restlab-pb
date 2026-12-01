@@ -2,9 +2,11 @@
 // bruno-electron/src/branding.js; keep both in sync.
 export const APP_NAME = 'RestLab';
 
-// Where RestLab's own public places will live. They are null until those places exist; every screen that
-// would link to them hides the link instead of sending people to another project's pages.
-// Pending: see docs/branding.md ("Pending decisions").
-export const ISSUES_URL = null;
-export const REPOSITORY_URL = null;
-export const DOCS_URL = null;
+// RestLab's own public places. Every screen that links to one of them hides the link when its value is null,
+// so a place that goes away is removed by setting it back to null instead of sending people elsewhere.
+// The main process keeps its own copy of REPOSITORY_URL and DOCS_URL in bruno-electron/src/branding.js, and the
+// CLI repeats DOCS_URL in its help (bruno-cli/src/constants.js); change all three together.
+// See docs/branding.md.
+export const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
+export const ISSUES_URL = `${REPOSITORY_URL}/issues`;
+export const DOCS_URL = `${REPOSITORY_URL}/tree/main/docs/guide`;

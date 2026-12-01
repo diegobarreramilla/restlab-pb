@@ -283,19 +283,6 @@ const draculaTheme = {
     }
   },
 
-  notifications: {
-    bg: colors.BG_ELEVATED,
-    list: {
-      bg: colors.BG_DARKER,
-      borderBottom: colors.BG_ELEVATED,
-      hoverBg: colors.BG_ELEVATED,
-      active: {
-        bg: colors.BG_ELEVATED,
-        hoverBg: colors.BG_ELEVATED
-      }
-    }
-  },
-
   modal: {
     title: {
       color: colors.FOREGROUND,

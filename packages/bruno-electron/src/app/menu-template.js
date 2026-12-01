@@ -1,9 +1,9 @@
-const { ipcMain } = require('electron');
+const { ipcMain, shell } = require('electron');
 const os = require('os');
 const { BrowserWindow } = require('electron');
 const { version } = require('../../package.json');
 const aboutBruno = require('./about-bruno');
-const { APP_NAME } = require('../branding');
+const { APP_NAME, DOCS_URL } = require('../branding');
 
 const template = [
   {
@@ -109,6 +109,10 @@ const template = [
           aboutWindow.removeMenu();
           aboutWindow.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(aboutBruno({ version }))}`);
         }
+      },
+      {
+        label: 'Documentation',
+        click: () => shell.openExternal(DOCS_URL)
       }
     ]
   }

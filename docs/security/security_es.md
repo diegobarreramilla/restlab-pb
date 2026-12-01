@@ -6,7 +6,7 @@ RestLab maneja claves de API, tokens y URLs privadas, así que los problemas de 
 
 ## Reportar una vulnerabilidad
 
-RestLab todavía no tiene un repositorio público. Hasta que lo tenga, reporta una vulnerabilidad en privado a quien mantiene el proyecto, nunca en un lugar público. Cuando el repositorio sea público, usa en él el **reporte privado de vulnerabilidades** de GitHub (*Security → Report a vulnerability*); este archivo se actualizará con el enlace.
+Usa el **reporte privado de vulnerabilidades** de GitHub en el repositorio: [Report a vulnerability](https://github.com/diegobarreramilla/restlab/security/advisories/new) (*Security → Report a vulnerability*). Solo quien mantiene el proyecto ve el reporte.
 
 **No reportes vulnerabilidades en issues ni discusiones públicas.**
 

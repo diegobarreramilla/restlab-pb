@@ -1,5 +1,5 @@
 <br />
-<img src="assets/images/logo-transparent.png" width="80"/>
+<img src="assets/brand/app-icon.svg" width="80" alt="RestLab"/>
 
 ### RestLab: a local-first API client
 
@@ -8,7 +8,7 @@
 RestLab is an open-source desktop client for exploring and testing APIs. It is a fork of [Bruno](https://github.com/usebruno/bruno) (MIT) built around one promise: **local-first**.
 
 - **No account and no telemetry.** Nothing is measured about you.
-- **No network call you did not start.** The requests you send go to the servers you enter. Everything else that could reach the network (the announcements feed, AI, looking up a server's OpenAPI description) is off until you turn it on. [`docs/privacy/network-inventory.md`](docs/privacy/network-inventory.md) lists every outbound connection and where it comes from.
+- **No network call you did not start.** The requests you send go to the servers you enter. Everything else that could reach the network (AI, looking up a server's OpenAPI description) is off until you turn it on. [`docs/privacy/network-inventory.md`](docs/privacy/network-inventory.md) lists every outbound connection and where it comes from.
 - **Your collections are plain files** in a folder you choose, ready for Git. Collections made with Bruno open and save without changes.
 - **Worth using without AI.** AI is optional, off by default, uses your own key or a local model, and shows exactly what it would send before it sends it.
 
@@ -39,6 +39,8 @@ RestLab is an open-source desktop client for exploring and testing APIs. It is a
 **A quieter interface**
 - Fewer notices: only errors and actions without a visible result show one.
 - The tab bar can be hidden.
+
+How to use it (AI, OAuth2, where your data lives, reporting a problem): [the RestLab guide](docs/guide/README.md).
 
 The plan, what is done and what is next live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

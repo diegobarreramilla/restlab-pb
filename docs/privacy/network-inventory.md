@@ -28,7 +28,6 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 
 | Qué | Dónde | Cómo se activa |
 |---|---|---|
-| Anuncios de Bruno (`appinfo.usebruno.com`) | `bruno-electron/src/ipc/notifications.js` | Preferencias > General > Privacy. Con la opción apagada no sale ninguna petición (cubierto por `notifications.spec.js`) |
 | Proveedores de IA (OpenAI, Anthropic, endpoints compatibles) | `bruno-electron/src/ipc/ai/providers.js` | Requiere `ai.enabled` y una clave propia. Las pruebas de claves y los chats ocurren solo por acción del usuario. El autocompletado de scripts, que envía el código mientras se escribe, es una activación aparte (`ai.autocomplete.enabled`) y también está apagado por defecto |
 
 ## 4. Eliminadas
@@ -39,6 +38,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 | Componente `GoldenEdition` (anuncio de pago que enviaba eventos a PostHog) | mismo commit |
 | Visor de la documentación generada cargado desde `cdn.usebruno.com`: ahora va incrustado en el archivo | `Embed the API docs viewer...` |
 | Retorno OAuth2 por la página de Bruno (`https://oauth.usebruno.com/callback`) | `feat(oauth2): use a local callback server...` |
+| Anuncios de Bruno (`appinfo.usebruno.com`): la campana de la barra inferior, su opción en Privacy y la descarga en el proceso principal. Estaban apagados por defecto desde el 2026-11-07; se quitaron el 2026-12-01 | `feat(privacy): remove Bruno's announcements feed` |
 
 ## 5. Comportamiento actual de OAuth2
 
@@ -54,7 +54,7 @@ La dirección de retorno por defecto es `http://127.0.0.1:47831/oauth2/callback`
 Interruptor en Preferencias > General > Privacy (`general.strictNetwork`, apagado por defecto). Con él activo:
 
 - **Las ventanas de la app no pueden cargar nada de otra máquina.** Un filtro en el proceso principal (`bruno-electron/src/app/strict-network.js`, `webRequest.onBeforeRequest`) cancela toda petición `http`, `https`, `ws`, `wss` o `ftp` de la sesión principal y de la sesión de las apps incrustadas cuyo destino no sea esta máquina (`localhost`, `*.localhost`, `127.x.x.x`, `::1`). Cubre, por ejemplo, una imagen remota en la documentación, los recursos de una respuesta HTML vista como página o una llamada desde una app incrustada.
-- **Se pausan las comprobaciones en segundo plano:** el sondeo de OpenAPI sync (categoría 2) y los anuncios (categoría 3), aunque sus propios interruptores estén activos. «Check now» sigue funcionando porque lo pulsa el usuario.
+- **Se pausan las comprobaciones en segundo plano:** el sondeo de OpenAPI sync (categoría 2), aunque su propio interruptor esté activo. «Check now» sigue funcionando porque lo pulsa el usuario.
 - **Cada intento bloqueado se cuenta** y Privacy muestra cuántos y a qué direcciones desde que arrancó la app. Lo normal es cero.
 
 **Lo que no bloquea, a propósito:** las peticiones que el usuario envía, las peticiones de token OAuth2 (la ventana integrada usa su propia sesión), git y los proveedores de IA si el usuario los activó. Todas salen del proceso principal por acción del usuario. Límite conocido: el modo no es un cortafuegos; no cubre lo que haga un script del usuario ni un proceso externo como `git`.

@@ -44,10 +44,8 @@
     "PRIVACY": {
         "TITLE": "Privacidad",
         "DESCRIPTION": "RestLab guarda todo en tu máquina y no envía nada que no hayas iniciado tú.",
-        "ANNOUNCEMENTS_LABEL": "Buscar novedades",
-        "ANNOUNCEMENTS_DESCRIPTION": "Consulta el servidor de novedades de Bruno al arrancar. Apagado por defecto: RestLab no envía nada si no lo pides.",
         "STRICT_NETWORK_LABEL": "Modo estricto de red",
-        "STRICT_NETWORK_DESCRIPTION": "Las ventanas de RestLab no pueden cargar nada de otra máquina y las comprobaciones en segundo plano (sincronización OpenAPI, novedades) se pausan. Las peticiones que envías, las de tokens y git siguen funcionando.",
+        "STRICT_NETWORK_DESCRIPTION": "Las ventanas de RestLab no pueden cargar nada de otra máquina y las comprobaciones en segundo plano (sincronización OpenAPI) se pausan. Las peticiones que envías, las de tokens y git siguen funcionando.",
         "DATA_LIVES_TITLE": "Dónde están tus datos",
         "APP_DATA_FOLDER": "Carpeta de datos de la app",
         "APP_DATA_FOLDER_HINT": "Preferencias, entornos globales, sesiones y otros datos de la app",
@@ -64,7 +62,7 @@
         "STATE_ON": "encendida",
         "STATE_OFF": "apagada",
         "INVENTORY_IN_REPOSITORY": "Lista completa de cada conexión de salida: <code>docs/privacy/network-inventory.md</code> en el repositorio de RestLab.",
-        "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <link>inventario de red</link>."
+        "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <inventory>inventario de red</inventory>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Copias de migración",
@@ -395,6 +393,10 @@
         "MODAL_BACKUP_DAYS_one": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasado {{count}} día.",
         "MODAL_BACKUP_DAYS_other": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasados {{count}} días.",
         "MODAL_BACKUP": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>."
+    },
+    "ISSUE_REPORT": {
+        "DETAILS_COPIED": "Datos del issue copiados: pégalos en el cuerpo del issue",
+        "COPY_FAILED": "No se pudo copiar al portapapeles"
     },
     "IMPORT_REPORT": {
         "SAVED": "Informe guardado",

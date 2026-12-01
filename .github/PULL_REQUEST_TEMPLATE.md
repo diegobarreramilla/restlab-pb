@@ -25,7 +25,7 @@
 - [ ] **The pull request does not introduce any breaking changes**
 - [ ] **I have tested these changes locally and confirmed they work as expected.**
 - [ ] **I have added screenshots or gifs to help explain the change if applicable.**
-- [ ] **I have read the [contribution guidelines](https://github.com/usebruno/bruno/blob/main/contributing.md).**
+- [ ] **I have read the [contribution guidelines](../contributing.md).**
 - [ ] **Create an issue and link to the pull request.**
 - [ ] **I've run the claude code review skill locally.**
 

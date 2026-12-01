@@ -44,10 +44,8 @@
     "PRIVACY": {
         "TITLE": "Privacy",
         "DESCRIPTION": "RestLab keeps everything on your machine and sends nothing you did not start.",
-        "ANNOUNCEMENTS_LABEL": "Check for announcements",
-        "ANNOUNCEMENTS_DESCRIPTION": "Contacts the Bruno announcements server on startup. Off by default: RestLab sends nothing unless you ask.",
         "STRICT_NETWORK_LABEL": "Strict network mode",
-        "STRICT_NETWORK_DESCRIPTION": "RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync, announcements) are paused. The requests you send, token requests and git keep working.",
+        "STRICT_NETWORK_DESCRIPTION": "RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync) are paused. The requests you send, token requests and git keep working.",
         "DATA_LIVES_TITLE": "Where your data lives",
         "APP_DATA_FOLDER": "App data folder",
         "APP_DATA_FOLDER_HINT": "Preferences, global environments, sessions and other app data",
@@ -64,7 +62,7 @@
         "STATE_ON": "on",
         "STATE_OFF": "off",
         "INVENTORY_IN_REPOSITORY": "Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the RestLab repository.",
-        "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <link>network inventory</link>."
+        "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <inventory>network inventory</inventory>."
     },
     "MIGRATION_BACKUPS": {
         "TITLE": "Migration backups",
@@ -395,6 +393,10 @@
         "MODAL_BACKUP_DAYS_one": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>, and deletes it automatically after {{count}} day.",
         "MODAL_BACKUP_DAYS_other": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>, and deletes it automatically after {{count}} days.",
         "MODAL_BACKUP": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>."
+    },
+    "ISSUE_REPORT": {
+        "DETAILS_COPIED": "Issue details copied — paste them into the issue body",
+        "COPY_FAILED": "Failed to copy to clipboard"
     },
     "IMPORT_REPORT": {
         "SAVED": "Report saved",

@@ -1,6 +1,7 @@
 const { version } = require('../package.json');
 
-const CLI_EPILOGUE = `Documentation: https://docs.usebruno.com (v${version})`;
+// Same address as DOCS_URL in bruno-app/src/utils/branding and bruno-electron/src/branding.js.
+const CLI_EPILOGUE = `Documentation: https://github.com/diegobarreramilla/restlab/tree/main/docs/guide (v${version})`;
 const CLI_VERSION = version;
 const COLORS = {
   ORANGE: '#FFA500'

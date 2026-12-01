@@ -9,8 +9,7 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
     await closeAllCollections(page);
   });
 
-  // RestLab hides "Report on GitHub" until it has a public issue tracker (ISSUES_URL in utils/branding, ROADMAP 3.2).
-  test.skip('should show URL-too-long warning when include failed request data is checked', async ({ page, createTmpDir }) => {
+  test('should show URL-too-long warning when include failed request data is checked', async ({ page, createTmpDir, captureOpenedUrls, installFakeClipboard }) => {
     const postmanFile = path.resolve(__dirname, 'fixtures', 'postman-with-many-import-issues.json');
     const tmpDir = await createTmpDir('postman-many-issues');
     const locators = buildCommonLocators(page);
@@ -47,22 +46,18 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
     });
 
     await test.step('Report on GitHub copies to clipboard and opens URL without body', async () => {
-      await page.evaluate(() => {
-        (window as any).__capturedOpenUrl = null;
-        window.open = (url?: string | URL) => {
-          (window as any).__capturedOpenUrl = url != null ? String(url) : '';
-          return null;
-        };
-      });
+      const openedUrls = await captureOpenedUrls(page);
+      const clipboard = await installFakeClipboard(page);
 
       await locators.import.issuesToastReportBtn().click();
 
-      // Should show clipboard success toast
+      // The report did not fit in the URL, so its body went to the clipboard
       await expect(page.getByText('Issue details copied')).toBeVisible({ timeout: 3000 });
+      expect(await clipboard.copiedText()).toContain('Missing or invalid request method');
 
       // URL should have title but NOT body (since it was too long)
-      const openedUrl = await page.evaluate(() => (window as any).__capturedOpenUrl as string);
-      expect(openedUrl).toContain('https://github.com/usebruno/bruno/issues/new');
+      const openedUrl = await openedUrls.lastOpenedUrl();
+      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab/issues/new');
       expect(openedUrl).toContain('title=');
       expect(openedUrl).toContain('labels=bug');
       expect(openedUrl).not.toContain('Missing+or+invalid+request+method');

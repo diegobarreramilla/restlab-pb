@@ -53,7 +53,7 @@ const Support = () => {
   const { t } = useTranslation();
 
   return (
-    <StyledWrapper className="w-full">
+    <StyledWrapper className="w-full" data-testid="preferences-support">
       <div className="section-header">Support</div>
 
       {visibleGroups.length === 0 && (

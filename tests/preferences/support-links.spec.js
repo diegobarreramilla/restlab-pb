@@ -1,11 +1,24 @@
 import { test, expect } from '../../playwright';
+import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from '../utils/page/preferences';
 
-// RestLab has no documentation, issue tracker or social accounts of its own yet (docs/branding.md), so the
-// Support tab links nowhere instead of sending people to another project.
-test('Support tab says there is nothing to link to yet, and links to no other project', async ({ page }) => {
-  await page.getByLabel('Open Preferences').click();
-  await page.getByRole('tab', { name: 'Support' }).click();
+const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
 
-  await expect(page.getByTestId('support-empty')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Twitter|GitHub|Discord|Report Issues|Documentation|LinkedIn/ })).toHaveCount(0);
+// The Support tab links only to RestLab's own places (docs/branding.md), never to another project.
+test('Support tab links to RestLab documentation, issues and source code only', async ({ page }) => {
+  const preferences = buildPreferencesLocators(page);
+
+  await openPreferences(page);
+  await selectPreferencesTab(page, 'Support');
+
+  await test.step('Each Support link leads to RestLab', async () => {
+    await expect(preferences.support.emptyNote()).toHaveCount(0);
+    await expect(preferences.support.link('documentation')).toHaveAttribute('href', `${REPOSITORY_URL}/tree/main/docs/guide`);
+    await expect(preferences.support.link('report-issues')).toHaveAttribute('href', `${REPOSITORY_URL}/issues`);
+    await expect(preferences.support.link('github')).toHaveAttribute('href', REPOSITORY_URL);
+  });
+
+  await test.step('The panel holds no other link', async () => {
+    const hrefs = await preferences.support.panel().getByRole('link').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(hrefs.sort()).toEqual([REPOSITORY_URL, `${REPOSITORY_URL}/issues`, `${REPOSITORY_URL}/tree/main/docs/guide`].sort());
+  });
 });

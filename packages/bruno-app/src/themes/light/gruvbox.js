@@ -348,19 +348,6 @@ const createGruvboxLightTheme = (variant) => {
       }
     },
 
-    notifications: {
-      bg: palette.background.SURFACE1,
-      list: {
-        bg: palette.background.SURFACE0,
-        borderBottom: palette.border.BORDER2,
-        hoverBg: palette.background.SURFACE1,
-        active: {
-          bg: palette.background.SURFACE2,
-          hoverBg: palette.background.SURFACE2
-        }
-      }
-    },
-
     modal: {
       title: {
         color: palette.text.BASE,

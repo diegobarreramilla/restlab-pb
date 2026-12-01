@@ -54,15 +54,3 @@ export const getRevealInFolderLabel = () => {
   if (isWindowsOS()) return i18n.t('COMMON.REVEAL_IN_FILE_EXPLORER');
   return i18n.t('COMMON.REVEAL_IN_FILE_MANAGER');
 };
-
-export const getAppInstallDate = () => {
-  let dateString = localStorage.getItem('bruno.installedOn');
-
-  if (!dateString) {
-    dateString = new Date().toISOString();
-    localStorage.setItem('bruno.installedOn', dateString);
-  }
-
-  const date = new Date(dateString);
-  return date;
-};
