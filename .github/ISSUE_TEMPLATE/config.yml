@@ -1,8 +1,10 @@
-blank_issues_enabled: false
+# Blank issues stay enabled: RestLab's "Report Issue" and "Report on GitHub" buttons open
+# /issues/new with the title and body filled in, and GitHub drops those when it forces a template.
+blank_issues_enabled: true
 contact_links:
-  - name: Discussions
-    url: https://github.com/usebruno/bruno/discussions
-    about: You can ask general questions or give feedback here.
-  - name: Discord Server
-    url: https://discord.com/invite/KgcZUncpjq
-    about: Join our Discord community to chat about Bruno.
+  - name: RestLab guide
+    url: https://github.com/diegobarreramilla/restlab/tree/main/docs/guide
+    about: Setting up AI, OAuth2, where your data lives and how to report a problem.
+  - name: Security vulnerability
+    url: https://github.com/diegobarreramilla/restlab/security/advisories/new
+    about: Report it privately, never in a public issue.
