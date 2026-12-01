@@ -36,7 +36,7 @@ const buildPreferences = (aiEnabled = false) => ({
     oauth2: { useSystemBrowser: false }
   },
   autoSave: { enabled: false, interval: 1000 },
-  general: { defaultLocation: '/home/diego/demo-restlab', fetchNotifications: false },
+  general: { defaultLocation: '/home/diego/demo-restlab' },
   ai: { enabled: aiEnabled }
 });
 

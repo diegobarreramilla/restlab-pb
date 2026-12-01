@@ -74,7 +74,6 @@ const ApiSpecWatcher = require('./app/apiSpecsWatcher');
 const { loadWindowState, saveBounds, saveMaximized } = require('./utils/window');
 const { preferencesUtil, getPreferences, savePreferences } = require('./store/preferences');
 const { globalEnvironmentsManager } = require('./store/workspace-environments');
-const registerNotificationsIpc = require('./ipc/notifications');
 const { registerStrictNetwork } = require('./app/strict-network');
 const registerNetworkStatusIpc = require('./ipc/network-status');
 const registerApiDocsAssetsIpc = require('./ipc/api-docs-assets');
@@ -565,7 +564,6 @@ app.on('ready', async () => {
   registerProjectRoutesIpc();
   registerWorkspaceIpc(mainWindow, workspaceWatcher);
   registerApiSpecIpc(mainWindow, apiSpecWatcher);
-  registerNotificationsIpc(mainWindow, collectionWatcher);
   registerStrictNetwork();
   registerNetworkStatusIpc();
   registerApiDocsAssetsIpc();

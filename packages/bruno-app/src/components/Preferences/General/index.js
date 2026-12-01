@@ -83,7 +83,6 @@ const General = () => {
       useSystemBrowser: Yup.boolean()
     }),
     defaultLocation: Yup.string().max(1024),
-    fetchNotifications: Yup.boolean(),
     strictNetwork: Yup.boolean(),
     migrationBackupRetentionDays: Yup.number()
       .typeError(t('MIGRATION_BACKUPS.ERROR_NUMBER'))
@@ -114,7 +113,6 @@ const General = () => {
         useSystemBrowser: get(preferences, 'request.oauth2.useSystemBrowser', false)
       },
       defaultLocation: get(preferences, 'general.defaultLocation', ''),
-      fetchNotifications: get(preferences, 'general.fetchNotifications', false),
       strictNetwork: get(preferences, 'general.strictNetwork', false),
       migrationBackupRetentionDays: get(preferences, 'general.migrationBackupRetentionDays', 30)
     },
@@ -157,7 +155,6 @@ const General = () => {
         general: {
           ...preferences.general,
           defaultLocation: newPreferences.defaultLocation,
-          fetchNotifications: newPreferences.fetchNotifications,
           strictNetwork: newPreferences.strictNetwork,
           migrationBackupRetentionDays: Number(newPreferences.migrationBackupRetentionDays)
         }
@@ -326,16 +323,6 @@ const General = () => {
           title={t('PRIVACY.TITLE')}
           description={t('PRIVACY.DESCRIPTION')}
         >
-          <CheckboxSetting
-            id="fetchNotifications"
-            name="fetchNotifications"
-            label={t('PRIVACY.ANNOUNCEMENTS_LABEL')}
-            description={t('PRIVACY.ANNOUNCEMENTS_DESCRIPTION')}
-            data-testid="general-fetch-notifications"
-            checked={formik.values.fetchNotifications}
-            onChange={formik.handleChange}
-          />
-
           <CheckboxSetting
             id="strictNetwork"
             name="strictNetwork"
