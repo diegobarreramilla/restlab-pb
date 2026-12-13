@@ -9,7 +9,6 @@ const StyledWrapper = styled.nav`
   .module {
     display: flex;
     align-items: center;
-    gap: 6px;
     padding: 0 10px;
     font-size: 12px;
     color: var(--t-colors-text-muted);
@@ -29,12 +28,6 @@ const StyledWrapper = styled.nav`
       color: var(--t-text);
       border-bottom-color: var(--t-brand);
     }
-  }
-
-  .module-number {
-    font-family: var(--t-font-codeFont, monospace);
-    font-size: 11px;
-    color: var(--t-colors-text-muted);
   }
 `;
 

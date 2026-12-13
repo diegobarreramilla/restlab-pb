@@ -14,7 +14,7 @@ const ModuleNav = () => {
 
   return (
     <StyledWrapper aria-label={t('MODULES.NAV')} data-testid="module-nav">
-      {MODULE_COMMANDS.map((command, index) => {
+      {MODULE_COMMANDS.map((command) => {
         const isActive = command.module === activeModule;
         const shortcut = shortcutText(command.keyBindings[0]);
         return (
@@ -27,7 +27,6 @@ const ModuleNav = () => {
             onClick={() => runCommand(command.id)}
             data-testid={`module-nav-${command.module}`}
           >
-            <span className="module-number">{index + 1}</span>
             {t(MODULES[command.module])}
           </button>
         );

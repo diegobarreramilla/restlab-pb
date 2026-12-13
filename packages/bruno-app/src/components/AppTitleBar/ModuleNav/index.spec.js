@@ -26,10 +26,10 @@ const renderNav = (activeTab) => {
 };
 
 describe('ModuleNav', () => {
-  it('numbers the modules in order', () => {
+  it('names the modules in order', () => {
     renderNav({ uid: 'r1', collectionUid: 'c1', type: 'http-request' });
     const labels = screen.getAllByRole('button').map((button) => button.textContent);
-    expect(labels).toEqual(['1Requests', '2Environments', '3Specification', '4Runs', '5Git']);
+    expect(labels).toEqual(['Requests', 'Environments', 'Specification', 'Runs', 'Git']);
   });
 
   it('marks the module of the active tab', () => {

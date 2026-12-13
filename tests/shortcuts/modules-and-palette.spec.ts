@@ -12,7 +12,7 @@ test.describe('Modules and command palette', () => {
     await closeAllCollections(page);
   });
 
-  test('the numbered modules switch with Alt+number, a click or the palette', async ({ pageWithUserData: page }) => {
+  test('the modules switch with Alt+number, a click or the palette', async ({ pageWithUserData: page }) => {
     const locators = buildCommonLocators(page);
     const { titleBar } = locators;
     const requestName = 'kb-module-request';
