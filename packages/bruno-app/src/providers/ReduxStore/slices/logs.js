@@ -17,6 +17,7 @@ const initialState = {
   debugErrors: [],
   isConsoleOpen: false,
   activeTab: 'console',
+  terminalCwdRequest: null,
   filters: {
     info: true,
     warn: true,
@@ -91,6 +92,12 @@ export const logsSlice = createSlice({
     setActiveTab: (state, action) => {
       state.activeTab = action.payload;
     },
+    requestTerminalAtCwd: (state, action) => {
+      state.terminalCwdRequest = { cwd: action.payload };
+    },
+    clearTerminalCwdRequest: (state) => {
+      state.terminalCwdRequest = null;
+    },
     updateFilter: (state, action) => {
       const { filterType, enabled } = action.payload;
       state.filters[filterType] = enabled;
@@ -134,6 +141,8 @@ export const {
   openConsole,
   closeConsole,
   setActiveTab,
+  requestTerminalAtCwd,
+  clearTerminalCwdRequest,
   updateFilter,
   toggleAllFilters,
   updateNetworkFilter,

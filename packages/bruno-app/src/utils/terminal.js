@@ -1,4 +1,4 @@
-import { openConsole, setActiveTab } from 'providers/ReduxStore/slices/logs';
+import { openConsole, setActiveTab, requestTerminalAtCwd } from 'providers/ReduxStore/slices/logs';
 import { getSessionId } from 'components/Devtools/Console/TerminalTab';
 
 /**
@@ -14,12 +14,9 @@ export const openDevtoolsAndSwitchToTerminal = async (dispatch, cwd = null) => {
   // Switch to terminal tab
   dispatch(setActiveTab('terminal'));
 
-  // If CWD is provided, dispatch event to TerminalTab to handle session selection/creation
+  // The request waits in the store until TerminalTab mounts, which can be after its code loads.
   if (cwd) {
-    // Small delay to ensure terminal tab is mounted
-    setTimeout(() => {
-      window.dispatchEvent(new CustomEvent('terminal:open-at-cwd', { detail: { cwd } }));
-    }, 100);
+    dispatch(requestTerminalAtCwd(cwd));
   }
 };
 
