@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import find from 'lodash/find';
 import classnames from 'classnames';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,7 +14,6 @@ import Timeline from './Timeline';
 import TestResults from './TestResults';
 import TestResultsLabel from './TestResultsLabel';
 import ResponseAlertsSection from './ResponseAlertsSection';
-import ResponseCompare from './ResponseCompare';
 import { listComparableSends } from 'utils/response-compare';
 import ResponseErrorsIcon from './ResponseErrorsIcon';
 import StyledWrapper from './StyledWrapper';
@@ -29,6 +28,8 @@ import WSMessagesList from './WsResponsePane/WSMessagesList';
 import ResponsiveTabs from 'ui/ResponsiveTabs';
 import { useSetAsVariable } from 'providers/SetAsVariable/context';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
+
+const ResponseCompare = lazy(() => import('./ResponseCompare'));
 
 // Width threshold for expanded right-side action buttons
 const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
@@ -189,7 +190,11 @@ const ResponsePane = ({ item, collection }) => {
         return <Timeline collection={collection} item={item} activeTabUid={activeTabUid} />;
       }
       case 'compare': {
-        return <ResponseCompare collection={collection} item={item} />;
+        return (
+          <Suspense fallback={null}>
+            <ResponseCompare collection={collection} item={item} />
+          </Suspense>
+        );
       }
       case 'tests': {
         return (

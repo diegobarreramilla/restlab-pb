@@ -1,8 +1,9 @@
-import React, { useCallback, useEffect, useState, useMemo } from 'react';
+import React, { useCallback, useEffect, useState, useMemo, lazy, Suspense } from 'react';
 import { useSelector } from 'react-redux';
 import { darken } from 'polished';
-import Console from './Console';
 import { useTheme } from 'providers/Theme';
+
+const Console = lazy(() => import('./Console'));
 
 const MIN_DEVTOOLS_HEIGHT = 150;
 const MAX_DEVTOOLS_HEIGHT = window.innerHeight * 0.7;
@@ -83,7 +84,9 @@ const Devtools = ({ mainSectionRef }) => {
         onMouseLeave={(e) => e.target.style.backgroundColor = isResizingDevtools ? dragHandleColor : 'transparent'}
       />
       <div style={{ height: `${devtoolsHeight}px`, overflow: 'hidden', position: 'relative', isolation: 'isolate' }}>
-        <Console />
+        <Suspense fallback={null}>
+          <Console />
+        </Suspense>
       </div>
     </>
   );
