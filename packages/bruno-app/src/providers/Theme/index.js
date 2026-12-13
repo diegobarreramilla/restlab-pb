@@ -5,8 +5,9 @@ import { parseToRgb } from 'polished';
 import themes from 'themes/index';
 import themeSchema from 'themes/schema';
 import useLocalStorage from 'hooks/useLocalStorage/index';
+import { applyThemeVariables } from 'themes/css-variables';
 
-import { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import { ThemeProvider as SCThemeProvider } from 'styled-components';
 
 const validator = new Validator();
@@ -100,6 +101,11 @@ export const ThemeProvider = (props) => {
 
     return selectedTheme;
   }, [storedTheme, themeVariantLight, themeVariantDark]);
+
+  // Before paint, so styles that read `var(--t-…)` never show the previous theme for a frame.
+  useLayoutEffect(() => {
+    applyThemeVariables(theme);
+  }, [theme]);
 
   const value = {
     theme,
