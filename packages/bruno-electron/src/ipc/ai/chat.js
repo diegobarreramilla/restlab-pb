@@ -345,7 +345,7 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
       const primary = writeResults[writeResults.length - 1];
       send('main:ai-chat-complete', {
         requestId,
-        message: redactor.restore(fullText) || 'Here are the proposed changes:',
+        message: fullText || 'Here are the proposed changes:',
         code: primary.content,
         contentType: primary.type,
         writes: writeResults.map((w) => ({
@@ -375,7 +375,7 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
         switch (part.type) {
           case 'text-delta': {
             fullText += part.text;
-            send('main:ai-chat-chunk', { requestId, chunk: part.text, fullText: redactor.restore(fullText) });
+            send('main:ai-chat-chunk', { requestId, chunk: part.text, fullText });
             break;
           }
           case 'tool-call': {
@@ -410,7 +410,7 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
       activeStreams.delete(requestId);
 
       if (controller.signal.aborted) {
-        send('main:ai-chat-stopped', { requestId, message: redactor.restore(fullText) });
+        send('main:ai-chat-stopped', { requestId, message: fullText });
         return;
       }
 
@@ -420,12 +420,13 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
       }
 
       if (fullText.trim()) {
-        const restoredText = redactor.restore(fullText);
-        const fallback = extractFencedCode(restoredText);
+        // Only the code the user can Apply gets the real values back. The text is shown as the
+        // model wrote it: restoring it would put secrets into markdown that injected content in
+        // the context could have shaped, such as an image URL that loads by itself.
         send('main:ai-chat-complete', {
           requestId,
-          message: restoredText,
-          code: fallback,
+          message: fullText,
+          code: redactor.restore(extractFencedCode(fullText)),
           contentType: effectiveType
         });
         return;
@@ -441,7 +442,7 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
       activeStreams.delete(requestId);
 
       if (error?.name === 'AbortError' || controller.signal.aborted) {
-        send('main:ai-chat-stopped', { requestId, message: redactor.restore(fullText) });
+        send('main:ai-chat-stopped', { requestId, message: fullText });
         return;
       }
 

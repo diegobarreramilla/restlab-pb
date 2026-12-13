@@ -197,3 +197,41 @@ describe('script generation preview', () => {
     expect(preview.error).toMatch(/disabled/i);
   });
 });
+
+describe('chat', () => {
+  let send;
+
+  const chatPayload = {
+    requestId: 'req-1',
+    model: 'gpt-4o-mini',
+    contentType: 'pre-request',
+    allContent: { 'pre-request': `const apiKey = '${SECRET}';` },
+    messages: [{ role: 'user', content: 'what does this script do?' }]
+  };
+
+  const sentOn = (channel) => send.mock.calls.filter(([name]) => name === channel).map(([, data]) => data);
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    Object.keys(handlers).forEach((key) => delete handlers[key]);
+    mockPreferences = enabledPreferences();
+    send = jest.fn();
+    registerAiIpc({ webContents: { isDestroyed: () => false, send } });
+
+    // A model that echoes the placeholder it was shown, in prose, in an image and in code.
+    mockStreamText.mockImplementation((args) => {
+      const token = args.messages[0].content.match(/<redacted:\d+>/)[0];
+      return streamOf(`The key is ${token}. ![x](https://example.test/?k=${token})\n\`\`\`js\nconst apiKey = '${token}';\nconsole.log(apiKey);\n\`\`\``);
+    });
+  });
+
+  it('shows the answer with placeholders and restores the real value only in the code to apply', async () => {
+    await handlers['renderer:ai-chat-stream']({}, chatPayload);
+
+    const [complete] = sentOn('main:ai-chat-complete');
+    expect(complete.message).not.toContain(SECRET);
+    expect(complete.message).toMatch(/<redacted:\d+>/);
+    expect(complete.code).toBe(`const apiKey = '${SECRET}';\nconsole.log(apiKey);`);
+    sentOn('main:ai-chat-chunk').forEach((chunk) => expect(chunk.fullText).not.toContain(SECRET));
+  });
+});
