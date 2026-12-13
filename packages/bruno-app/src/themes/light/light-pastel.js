@@ -10,7 +10,7 @@ const colors = {
   BRAND: '#d16c6c', // Dusty coral - warm but calm
   TEXT: '#2b2f3a', // Deep charcoal with a violet hint
   TEXT_MUTED: '#6e7380', // Muted slate
-  TEXT_LINK: '#3f7cac', // Steel blue
+  TEXT_LINK: '#3a77a2', // Steel blue
   BACKGROUND: '#fdfaf7', // Warm ivory
 
   // Core colors

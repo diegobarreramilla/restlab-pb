@@ -71,7 +71,7 @@ const catppuccinLatteTheme = {
   mode: 'light',
   brand: colors.MAUVE,
   text: colors.TEXT,
-  textLink: colors.BLUE,
+  textLink: '#1860f5',
   draftColor: '#cc7b1b',
   bg: colors.BASE,
 
@@ -168,7 +168,7 @@ const catppuccinLatteTheme = {
       green: colors.GREEN,
       danger: colors.RED,
       warning: colors.PEACH,
-      muted: colors.SUBTEXT0,
+      muted: colors.SUBTEXT1,
       purple: colors.MAUVE,
       yellow: colors.YELLOW,
       subtext2: colors.TEXT,
