@@ -36,7 +36,11 @@ const makeStore = ({ tabs, activeTabUid, collections, globalEnvironments = [], a
   const collectionsSlice = createSlice({
     name: 'collections',
     initialState: { collections },
-    reducers: {}
+    reducers: {
+      renameCollection: (state, action) => {
+        state.collections.find((c) => c.uid === action.payload.uid).name = action.payload.name;
+      }
+    }
   });
   const globalEnvironmentsSlice = createSlice({
     name: 'globalEnvironments',
@@ -51,7 +55,7 @@ const makeStore = ({ tabs, activeTabUid, collections, globalEnvironments = [], a
         globalEnvironments: globalEnvironmentsSlice.reducer
       }
     }),
-    actions: tabsSlice.actions
+    actions: { ...tabsSlice.actions, ...collectionsSlice.actions }
   };
 };
 
@@ -208,6 +212,26 @@ describe('AppPreviewKeepAlive', () => {
     expect(collectionSnapshots.collectionApp.globalEnvironmentVariables).toEqual({
       base_url: 'https://httpbin.org'
     });
+  });
+
+  it('keeps handing an app the same collection when another collection changes', () => {
+    const other = { uid: 'coll-2', name: 'Other', items: [] };
+    const { store, actions } = makeStore({
+      tabs: [tabFor(requestAppItem)],
+      activeTabUid: requestAppItem.uid,
+      collections: [collection, other]
+    });
+    render(<Provider store={store}><AppPreviewKeepAlive /></Provider>);
+    const before = collectionSnapshots.appView;
+
+    act(() => store.dispatch(actions.renameCollection({ uid: 'coll-2', name: 'Renamed' })));
+
+    expect(collectionSnapshots.appView).toBe(before);
+
+    act(() => store.dispatch(actions.renameCollection({ uid: 'coll-1', name: 'Mine' })));
+
+    expect(collectionSnapshots.appView).not.toBe(before);
+    expect(collectionSnapshots.appView.name).toBe('Mine');
   });
 
   it('ignores special tab types that resolve to app items via pathname', () => {

@@ -1,6 +1,5 @@
 import React, { useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
-import { produce } from 'immer';
 import find from 'lodash/find';
 import get from 'lodash/get';
 import {
@@ -27,30 +26,31 @@ const APP_CAPABLE_TAB_TYPES = new Set([
 const AppPreviewKeepAlive = () => {
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
-  const _collections = useSelector((state) => state.collections.collections);
+  const collections = useSelector((state) => state.collections.collections);
   const globalEnvironments = useSelector((state) => state.globalEnvironments?.globalEnvironments);
   const activeGlobalEnvironmentUid = useSelector(
     (state) => state.globalEnvironments?.activeGlobalEnvironmentUid
   );
 
-  const collections = useMemo(() => {
-    const globalEnvironmentVariables = getGlobalEnvironmentVariables({
-      globalEnvironments,
-      activeGlobalEnvironmentUid
-    });
-    const globalEnvSecrets = getGlobalEnvironmentVariablesMasked({
-      globalEnvironments,
-      activeGlobalEnvironmentUid
-    });
-    return produce(_collections, (draft) => {
-      for (const collection of draft) {
-        collection.globalEnvironmentVariables = globalEnvironmentVariables;
-        collection.globalEnvSecrets = globalEnvSecrets;
-        collection.globalEnvironments = globalEnvironments;
-        collection.activeGlobalEnvironmentUid = activeGlobalEnvironmentUid;
-      }
-    });
-  }, [_collections, globalEnvironments, activeGlobalEnvironmentUid]);
+  const globals = useMemo(() => ({
+    globalEnvironmentVariables: getGlobalEnvironmentVariables({ globalEnvironments, activeGlobalEnvironmentUid }),
+    globalEnvSecrets: getGlobalEnvironmentVariablesMasked({ globalEnvironments, activeGlobalEnvironmentUid }),
+    globalEnvironments,
+    activeGlobalEnvironmentUid
+  }), [globalEnvironments, activeGlobalEnvironmentUid]);
+
+  // The apps read the global environments from their collection. Each keystroke in a draft replaces only the
+  // edited collection, so the copy with the globals is made per collection, for the ones an app shows, and
+  // reused until that collection or the globals change. The other apps keep the same object and do not redo
+  // their work.
+  const withGlobalsCache = useRef(new WeakMap());
+  const withGlobals = (collection) => {
+    const cached = withGlobalsCache.current.get(collection);
+    if (cached && cached.globals === globals) return cached.value;
+    const value = { ...collection, ...globals };
+    withGlobalsCache.current.set(collection, { globals, value });
+    return value;
+  };
 
   const everActiveRef = useRef(new Set());
 
@@ -106,9 +106,9 @@ const AppPreviewKeepAlive = () => {
             <TabPanelErrorBoundary tabUid={tabUid}>
               <ScopedPersistenceProvider scope={tabUid}>
                 {kind === 'standalone' ? (
-                  <CollectionApp item={item} collection={collection} />
+                  <CollectionApp item={item} collection={withGlobals(collection)} />
                 ) : (
-                  <AppView item={item} collection={collection} code={code} />
+                  <AppView item={item} collection={withGlobals(collection)} code={code} />
                 )}
               </ScopedPersistenceProvider>
             </TabPanelErrorBoundary>
