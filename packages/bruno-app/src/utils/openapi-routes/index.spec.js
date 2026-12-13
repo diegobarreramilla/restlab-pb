@@ -5,7 +5,7 @@ jest.mock('nanoid', () => {
   return { nanoid: next, customAlphabet: () => next };
 });
 
-import { buildRoutes, buildCollectionRoutes, matchRoutes, requestChangesFor, splitTypedUrl } from './index';
+import { buildRoutes, buildCollectionRoutes, findRoute, matchRoutes, requestChangesFor, splitTypedUrl } from './index';
 
 const spec = {
   openapi: '3.0.0',
@@ -261,5 +261,21 @@ describe('headers and authentication', () => {
   it('sets the authentication of the description only where the request has none', () => {
     expect(requestChangesFor(route, { typedUrl: '/rep', currentRequest: {}, canSetAuth: true }).auth.mode).toBe('bearer');
     expect(requestChangesFor(route, { typedUrl: '/rep', currentRequest: {}, canSetAuth: false }).auth).toBeUndefined();
+  });
+});
+
+describe('findRoute', () => {
+  const label = (route) => (route ? `${route.method} ${route.path}` : null);
+
+  it('finds the route a request written out in full calls, a value standing for a parameter', () => {
+    expect(label(findRoute(routes, '{{host}}/pets/42', 'get'))).toBe('GET /pets/:petId');
+    expect(label(findRoute(routes, 'https://api.pets.test/v1/pets/42/toys?x=1', 'GET'))).toBe('GET /pets/:petId/toys');
+  });
+
+  it('asks for the same method and the whole path, not the start of one', () => {
+    expect(findRoute(routes, '{{host}}/pets/42', 'PATCH')).toBeNull();
+    expect(findRoute(routes, '{{host}}/pe', 'GET')).toBeNull();
+    expect(findRoute(routes, '{{host}}', 'GET')).toBeNull();
+    expect(findRoute(routes, undefined, 'GET')).toBeNull();
   });
 });

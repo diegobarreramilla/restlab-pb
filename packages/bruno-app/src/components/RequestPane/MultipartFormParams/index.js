@@ -22,6 +22,9 @@ import { getMultipartAutoContentType } from 'utils/common/multipartContentType';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
+import { findRoute } from 'utils/openapi-routes';
+import { suggestFileFieldName } from 'utils/multipart-field-name';
 
 const fileBasename = (filePath) =>
   filePath ? path.basename(normalizePath(String(filePath))) : '';
@@ -35,6 +38,7 @@ const MultipartFormParams = ({ item, collection }) => {
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
   const params = item.draft ? get(item, 'draft.request.body.multipartForm') : get(item, 'request.body.multipartForm');
+  const specRoutes = useOpenApiRoutes(collection);
 
   // Get column widths from Redux
   const focusedTab = tabs?.find((t) => t.uid === activeTabUid);
@@ -62,6 +66,18 @@ const MultipartFormParams = ({ item, collection }) => {
       updateReorderedItem
     }));
   }, [dispatch, collection.uid, item.uid]);
+
+  const suggestKey = useCallback((formFields, filePath) => {
+    const request = (item.draft ? item.draft.request : item.request) || {};
+    const route = findRoute(specRoutes, request.url, request.method);
+    return suggestFileFieldName({
+      routeRequest: route ? route.request : null,
+      formFields,
+      collectionItems: collection.items,
+      itemUid: item.uid,
+      filePath
+    });
+  }, [item, specRoutes, collection.items]);
 
   const handleBrowseFiles = useCallback((row, onChange) => {
     dispatch(browseFiles([], ['multiSelections']))
@@ -98,19 +114,21 @@ const MultipartFormParams = ({ item, collection }) => {
         }
 
         const autoContentType = getMultipartAutoContentType(merged);
+        // A row whose key is still empty gets one, so the common case needs nothing but choosing the file.
+        const name = existingParam?.name || row.name || suggestKey(currentParams, merged[0]);
 
         let updatedParams;
         if (existingParam) {
           updatedParams = currentParams.map((p) => {
             if (p.uid === row.uid) {
-              return { ...p, type: 'file', value: merged, contentType: autoContentType };
+              return { ...p, name, type: 'file', value: merged, contentType: autoContentType };
             }
             return p;
           });
         } else {
           updatedParams = [
             ...(currentParams || []),
-            { uid: row.uid, name: row.name || '', enabled: true, type: 'file', value: merged, contentType: autoContentType }
+            { uid: row.uid, name, enabled: true, type: 'file', value: merged, contentType: autoContentType }
           ];
         }
         handleParamsChange(updatedParams);
@@ -118,7 +136,7 @@ const MultipartFormParams = ({ item, collection }) => {
       .catch((error) => {
         console.error(error);
       });
-  }, [dispatch, collection.pathname, item, handleParamsChange]);
+  }, [dispatch, collection.pathname, item, suggestKey, handleParamsChange]);
 
   const handleRemoveFile = useCallback((row, filePathToRemove) => {
     const currentParams = params || [];
