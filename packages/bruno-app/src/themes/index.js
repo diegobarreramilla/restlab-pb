@@ -16,10 +16,15 @@ import nord from './dark/nord';
 import dracula from './dark/dracula';
 import vscodeDark from './dark/vscode';
 import cyberdreamDark from './dark/cyberdream-dark';
+import { deriveThemeFile } from './derive';
+import grafito from './restlab/grafito.json';
+import papel from './restlab/papel.json';
 
 const themes = {
   light,
   dark,
+  'grafito': deriveThemeFile(grafito),
+  'papel': deriveThemeFile(papel),
   'light-monochrome': lightMonochrome,
   'light-pastel': lightPastel,
   'dark-monochrome': darkMonochrome,
@@ -44,6 +49,16 @@ const themes = {
 
 // Theme metadata for UI display
 export const themeRegistry = {
+  'grafito': {
+    id: 'grafito',
+    name: grafito.name,
+    mode: grafito.mode
+  },
+  'papel': {
+    id: 'papel',
+    name: papel.name,
+    mode: papel.mode
+  },
   'light': {
     id: 'light',
     name: 'Light',

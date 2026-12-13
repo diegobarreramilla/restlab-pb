@@ -1,0 +1,24 @@
+{
+  "name": "Grafito",
+  "author": "RestLab",
+  "license": "MIT",
+  "mode": "dark",
+  "palette": {
+    "bg": "#131417",
+    "bgAlt": "#0f1013",
+    "surface": "#1b1c21",
+    "overlay": "#25272d",
+    "fg": "#e4e4e7",
+    "fgMuted": "#8d9099",
+    "accent": "#d4a95b",
+    "accentAlt": "#e2bf7f",
+    "red": "#d9706c",
+    "orange": "#d9925b",
+    "yellow": "#d8c37a",
+    "green": "#7fbf8e",
+    "cyan": "#7fb3bf",
+    "blue": "#86a3d6",
+    "purple": "#a99bd6",
+    "pink": "#cf8fb5"
+  }
+}

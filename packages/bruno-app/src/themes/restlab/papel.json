@@ -1,0 +1,24 @@
+{
+  "name": "Papel",
+  "author": "RestLab",
+  "license": "MIT",
+  "mode": "light",
+  "palette": {
+    "bg": "#f6f5f2",
+    "bgAlt": "#efeee9",
+    "surface": "#e8e6e0",
+    "overlay": "#dedcd5",
+    "fg": "#24231f",
+    "fgMuted": "#62605a",
+    "accent": "#8a5a12",
+    "accentAlt": "#6e4609",
+    "red": "#a63a32",
+    "orange": "#a2521b",
+    "yellow": "#7f6410",
+    "green": "#2f6e3c",
+    "cyan": "#2d6470",
+    "blue": "#2f5a9e",
+    "purple": "#5b4a96",
+    "pink": "#9a3f72"
+  }
+}
