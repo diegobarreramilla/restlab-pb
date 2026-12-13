@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { MODULES, MODULE_COMMANDS, getActiveModule } from 'src/commands';
+import { MODULES, MODULE_COMMANDS, getActiveModule, isCommandAvailable } from 'src/commands';
 import { HotkeysContext } from 'providers/Hotkeys';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
@@ -11,10 +11,14 @@ const ModuleNav = () => {
   const { runCommand } = useContext(HotkeysContext);
   const shortcutText = useKeybindingDisplayText();
   const activeModule = useSelector(getActiveModule);
+  const commands = useSelector(
+    (state) => MODULE_COMMANDS.filter((command) => isCommandAvailable(command, state)),
+    shallowEqual
+  );
 
   return (
     <StyledWrapper aria-label={t('MODULES.NAV')} data-testid="module-nav">
-      {MODULE_COMMANDS.map((command) => {
+      {commands.map((command) => {
         const isActive = command.module === activeModule;
         const shortcut = shortcutText(command.keyBindings[0]);
         return (

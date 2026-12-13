@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import Mousetrap from 'mousetrap';
 import { useSelector, useDispatch, useStore } from 'react-redux';
 import GlobalSearchModal from 'components/GlobalSearchModal';
 import SaveRequestsModal from 'providers/App/ConfirmAppClose/SaveRequestsModal';
-import { COMMANDS, findCommand } from 'src/commands';
+import { COMMANDS, findCommand, runCommand as runCommandWith } from 'src/commands';
 import { getKeyBindingsForActionAllOS } from './keyMappings';
+
+const CreateMockServerModal = lazy(() => import('components/MockServer/CreateMockServerModal'));
 
 export const HotkeysContext = React.createContext();
 
@@ -15,17 +17,19 @@ export const HotkeysProvider = (props) => {
   const keybindingsEnabled = useSelector((state) => state.app.preferences?.keybindingsEnabled !== false);
   const [showGlobalSearchModal, setShowGlobalSearchModal] = useState(false);
   const [tabUidsToClose, setTabUidsToClose] = useState([]);
+  const [mockServerCollectionUid, setMockServerCollectionUid] = useState(null);
 
   const context = useMemo(() => ({
     getState: store.getState,
     dispatch,
     ui: {
       openSearch: () => setShowGlobalSearchModal(true),
-      closeTabs: setTabUidsToClose
+      closeTabs: setTabUidsToClose,
+      createMockServer: setMockServerCollectionUid
     }
   }), [store, dispatch]);
 
-  const runCommand = useCallback((id) => findCommand(id).run(context), [context]);
+  const runCommand = useCallback((id) => runCommandWith(findCommand(id), context), [context]);
 
   useEffect(() => {
     if (!keybindingsEnabled) return;
@@ -35,7 +39,7 @@ export const HotkeysProvider = (props) => {
         const combos = getKeyBindingsForActionAllOS(action, userKeyBindings);
         if (!combos) continue;
         // Mousetrap stops the event when the handler returns false.
-        Mousetrap.bind(combos, () => (command.run(context) === false ? undefined : false));
+        Mousetrap.bind(combos, () => (runCommandWith(command, context) === false ? undefined : false));
         boundCombos.push(combos);
       }
     }
@@ -51,6 +55,11 @@ export const HotkeysProvider = (props) => {
       )}
       {tabUidsToClose.length > 0 && (
         <SaveRequestsModal forceCloseTabs={true} tabUidsToClose={tabUidsToClose} onClose={() => setTabUidsToClose([])} />
+      )}
+      {mockServerCollectionUid && (
+        <Suspense fallback={null}>
+          <CreateMockServerModal defaultCollectionUid={mockServerCollectionUid} onClose={() => setMockServerCollectionUid(null)} />
+        </Suspense>
       )}
       <div>{props.children}</div>
     </HotkeysContext.Provider>

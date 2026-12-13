@@ -22,18 +22,23 @@ import { toggleSidebarCollapse, savePreferences } from 'providers/ReduxStore/sli
 import { setLocalStorageValue, SIDEBAR_COLLAPSED_KEY } from 'utils/common/localStorage';
 import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
 import { isEnvironmentValidationError } from 'utils/environments';
+import { BETA_FEATURES } from 'utils/beta-features';
+import { resolveMockServerInstance, openMockServerDashboard } from 'utils/mock-server/mock-server-instances';
 
 // Every action the app offers from the keyboard, the command palette or the module bar is a command here, so a
 // shortcut, a palette entry and a button always do the same thing. A command reads the store when it runs, not
 // when it is bound. `keyBindings` name its entries in providers/Hotkeys/keyMappings, the first one shown beside it;
-// `run` returning false lets the key event through to the focused element.
+// `run` returning false lets the key event through to the focused element. A command with `isAvailable` is hidden
+// from the module bar and the palette, and its keys pass through, while that returns false.
 
 export const MODULES = {
   requests: 'MODULES.REQUESTS',
   environments: 'MODULES.ENVIRONMENTS',
   specification: 'MODULES.SPECIFICATION',
+  simulator: 'MODULES.SIMULATOR',
   runner: 'MODULES.RUNNER',
   git: 'MODULES.GIT',
+  apps: 'MODULES.APPS',
   general: 'MODULES.GENERAL'
 };
 
@@ -45,7 +50,10 @@ const MODULE_BY_TAB_TYPE = {
   'openapi-sync': 'specification',
   'openapi-spec': 'specification',
   'api-spec': 'specification',
-  'collection-runner': 'runner'
+  'mock-server': 'simulator',
+  'mock-response': 'simulator',
+  'collection-runner': 'runner',
+  'app': 'apps'
 };
 
 const getActiveTab = (state) => find(state.tabs.tabs, (tab) => tab.uid === state.tabs.activeTabUid);
@@ -75,6 +83,8 @@ export const getActiveModule = (state) => {
   }
   return MODULE_BY_TAB_TYPE[activeTab.type] || null;
 };
+
+const hasAppItem = (items = []) => items.some((item) => item.type === 'app' || hasAppItem(item.items));
 
 const focusCollectionTab = (getState, dispatch, pick) => {
   const tab = pick(getCollectionTabs(getState()));
@@ -202,22 +212,59 @@ export const MODULE_COMMANDS = [
     run: openCollectionTab('openapi-sync')
   },
   {
+    id: 'modules.simulator',
+    module: 'simulator',
+    label: 'COMMANDS.SHOW_SIMULATOR',
+    keyBindings: ['showModule4'],
+    isAvailable: (state) => Boolean(state.app.preferences?.beta?.[BETA_FEATURES.MOCK_SERVER]),
+    run: ({ getState, dispatch, ui }) => {
+      const state = getState();
+      const collection = getActiveCollection(state);
+      if (!collection) return;
+      const instance = resolveMockServerInstance(state, { collectionUid: collection.uid });
+      if (instance) {
+        dispatch(openMockServerDashboard(instance, collection.uid));
+      } else {
+        ui.createMockServer(collection.uid);
+      }
+    }
+  },
+  {
     id: 'modules.runner',
     module: 'runner',
     label: 'COMMANDS.SHOW_RUNNER',
-    keyBindings: ['showModule4'],
+    keyBindings: ['showModule5'],
     run: openCollectionTab('collection-runner')
   },
   {
     id: 'modules.git',
     module: 'git',
     label: 'COMMANDS.SHOW_GIT',
-    keyBindings: ['showModule5'],
+    keyBindings: ['showModule6'],
     run: ({ getState, dispatch }) => {
       const collection = getActiveCollection(getState());
       if (!collection) return;
       dispatch(updateSettingsSelectedTab({ collectionUid: collection.uid, tab: 'git' }));
       dispatch(addTab({ uid: collection.uid, collectionUid: collection.uid, type: 'collection-settings' }));
+    }
+  },
+  {
+    id: 'modules.apps',
+    module: 'apps',
+    label: 'COMMANDS.SHOW_APPS',
+    keyBindings: ['showModule7'],
+    isAvailable: (state) => hasAppItem(getActiveCollection(state)?.items),
+    run: ({ getState, dispatch }) => {
+      const state = getState();
+      const collection = getActiveCollection(state);
+      if (!collection) return;
+      const appTab = getCollectionTabs(state).filter((tab) => tab.type === 'app').pop();
+      if (appTab) {
+        dispatch(focusTab({ uid: appTab.uid }));
+        return;
+      }
+      const app = flattenItems(collection.items).find((item) => item.type === 'app');
+      dispatch(addTab({ uid: app.uid, collectionUid: collection.uid, type: 'app', pathname: app.pathname }));
     }
   }
 ];
@@ -381,3 +428,7 @@ export const COMMANDS = [
 export const PALETTE_COMMANDS = COMMANDS.filter((command) => command.inPalette !== false);
 
 export const findCommand = (id) => find(COMMANDS, (command) => command.id === id);
+
+export const isCommandAvailable = (command, state) => !command.isAvailable || command.isAvailable(state);
+
+export const runCommand = (command, context) => (isCommandAvailable(command, context.getState()) ? command.run(context) : false);

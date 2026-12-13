@@ -1,5 +1,6 @@
 import { expect, test } from '../../playwright';
 import { buildCommonLocators, closeAllCollections, createRequest, runPaletteCommand } from '../utils/page';
+import { buildMockServerLocators } from '../utils/page/mock-server';
 import { collectionName, modifier, openRequest, pressShortcut, setupBoundActionsData } from './helpers';
 
 test.describe('Modules and command palette', () => {
@@ -33,6 +34,14 @@ test.describe('Modules and command palette', () => {
       await titleBar.moduleNavItem('git').click();
       await expect(titleBar.moduleNavItem('git')).toHaveAttribute('aria-current', 'page');
       await expect(page.getByTestId('collection-settings-tab-git')).toHaveClass(/active/);
+    });
+
+    await test.step('Alt+4 offers to create a mock server when the collection has none', async () => {
+      const mockServer = buildMockServerLocators(page);
+      await pressShortcut(page, 'Alt', 'Digit4');
+      await expect(mockServer.createModal()).toBeVisible();
+      await pressShortcut(page, 'Escape');
+      await expect(mockServer.createModal()).toBeHidden();
     });
 
     await test.step('Alt+1 returns to the last request', async () => {

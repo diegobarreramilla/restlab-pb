@@ -18,7 +18,7 @@ import { normalizePath } from 'utils/common/path';
 import { normalizeQuery, isValidQuery, highlightText, sortResults, getTypeLabel, getItemPath } from './utils/searchUtils';
 import { SEARCH_TYPES, MATCH_TYPES, SEARCH_CONFIG } from './constants';
 import { useTranslation } from 'react-i18next';
-import { MODULES, PALETTE_COMMANDS } from 'src/commands';
+import { MODULES, PALETTE_COMMANDS, isCommandAvailable } from 'src/commands';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
 
@@ -141,7 +141,9 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
 
   const searchCommands = (searchQuery) => {
     const terms = searchQuery.trimStart().slice(COMMAND_PREFIX.length).toLowerCase().split(/\s+/).filter(Boolean);
+    const state = store.getState();
     return PALETTE_COMMANDS
+      .filter((command) => isCommandAvailable(command, state))
       .map((command) => ({
         type: SEARCH_TYPES.COMMAND,
         item: command,

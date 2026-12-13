@@ -65,8 +65,10 @@ export const KEY_BINDING_SECTIONS = [
       showModule1: { mac: 'alt+bind+1', windows: 'alt+bind+1', name: 'Show Requests' },
       showModule2: { mac: 'alt+bind+2', windows: 'alt+bind+2', name: 'Show Environments' },
       showModule3: { mac: 'alt+bind+3', windows: 'alt+bind+3', name: 'Show Specification' },
-      showModule4: { mac: 'alt+bind+4', windows: 'alt+bind+4', name: 'Show Runner' },
-      showModule5: { mac: 'alt+bind+5', windows: 'alt+bind+5', name: 'Show Git' }
+      showModule4: { mac: 'alt+bind+4', windows: 'alt+bind+4', name: 'Show Simulator' },
+      showModule5: { mac: 'alt+bind+5', windows: 'alt+bind+5', name: 'Show Runner' },
+      showModule6: { mac: 'alt+bind+6', windows: 'alt+bind+6', name: 'Show Git' },
+      showModule7: { mac: 'alt+bind+7', windows: 'alt+bind+7', name: 'Show Apps' }
     }
   },
   {

@@ -1,4 +1,4 @@
-import { COMMANDS, PALETTE_COMMANDS, findCommand, getActiveModule } from './index';
+import { COMMANDS, PALETTE_COMMANDS, findCommand, getActiveModule, runCommand } from './index';
 import { KEY_BINDING_SECTIONS } from 'providers/Hotkeys/keyMappings';
 import en from 'i18n/translation/en.json';
 import get from 'lodash/get';
@@ -9,9 +9,10 @@ const { openDevtoolsAndSwitchToTerminal } = require('utils/terminal');
 
 const collection = { uid: 'c1', pathname: '/work/api', items: [], settingsSelectedTab: 'overview' };
 
-const makeState = ({ tabs, activeTabUid, app = {} }) => ({
+const makeState = ({ tabs, activeTabUid, app = {}, items = [], mockServer = {} }) => ({
   tabs: { tabs, activeTabUid },
-  collections: { collections: [collection] },
+  collections: { collections: [{ ...collection, items }] },
+  mockServer,
   workspaces: { workspaces: [{ uid: 'w1', pathname: '/work', scratchCollectionUid: 'scratch' }], activeWorkspaceUid: 'w1' },
   app: { focusedSidebarPath: null, sidebarCollapsed: false, preferences: {}, ...app }
 });
@@ -76,6 +77,55 @@ describe('module commands', () => {
     expect(getActiveModule(makeState({ tabs, activeTabUid: 'r1' }))).toBe('requests');
     expect(getActiveModule(makeState({ tabs, activeTabUid: 'env' }))).toBe('environments');
     expect(getActiveModule(makeState({ tabs: [], activeTabUid: null }))).toBe(null);
+  });
+});
+
+describe('the simulator module', () => {
+  const withMockServer = { app: { preferences: { beta: { 'mock-server': true } } } };
+  const instance = { uid: 'm1', name: 'Users mock', sourceType: 'collection', collectionUid: 'c1' };
+
+  it('opens the mock server of the active collection', () => {
+    const state = makeState({ tabs, activeTabUid: 'r1', ...withMockServer, mockServer: { instancesByWorkspace: { w1: [instance] } } });
+    const { actions } = run('modules.simulator', state);
+    const opened = jest.fn();
+    actions[0](opened);
+    expect(opened.mock.calls[0][0].payload).toEqual({ uid: 'm1', collectionUid: 'c1', mockServerUid: 'm1', tabName: 'Users mock', type: 'mock-server' });
+  });
+
+  it('offers to create one when the collection has none', () => {
+    const createMockServer = jest.fn();
+    const { dispatch } = run('modules.simulator', makeState({ tabs, activeTabUid: 'r1', ...withMockServer }), { createMockServer });
+    expect(createMockServer).toHaveBeenCalledWith('c1');
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+
+  it('is not offered, and lets its keys through, while the mock server feature is off', () => {
+    const dispatch = jest.fn();
+    const result = runCommand(findCommand('modules.simulator'), { getState: () => makeState({ tabs, activeTabUid: 'r1' }), dispatch, ui: {} });
+    expect(result).toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('the apps module', () => {
+  const items = [{ uid: 'f1', type: 'folder', items: [{ uid: 'a1', type: 'app', pathname: '/work/api/f1/board.yml' }] }];
+
+  it('is offered only when the collection has an app', () => {
+    const command = findCommand('modules.apps');
+    expect(command.isAvailable(makeState({ tabs, activeTabUid: 'r1', items }))).toBe(true);
+    expect(command.isAvailable(makeState({ tabs, activeTabUid: 'r1' }))).toBe(false);
+  });
+
+  it('opens the first app of the collection', () => {
+    const { actions } = run('modules.apps', makeState({ tabs, activeTabUid: 'r1', items }));
+    expect(actions[0].payload).toEqual({ uid: 'a1', collectionUid: 'c1', type: 'app', pathname: '/work/api/f1/board.yml' });
+  });
+
+  it('returns to the app tab already open', () => {
+    const withAppTab = [...tabs, { uid: 'a1', collectionUid: 'c1', type: 'app' }];
+    const { actions } = run('modules.apps', makeState({ tabs: withAppTab, activeTabUid: 'r1', items }));
+    expect(actions).toEqual([{ type: 'tabs/focusTab', payload: { uid: 'a1' } }]);
+    expect(getActiveModule(makeState({ tabs: withAppTab, activeTabUid: 'a1', items }))).toBe('apps');
   });
 });
 

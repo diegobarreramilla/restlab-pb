@@ -11,7 +11,7 @@ const renderNav = (activeTab) => {
     reducer: {
       tabs: (state = { tabs: [activeTab], activeTabUid: activeTab.uid }) => state,
       collections: (state = { collections: [{ uid: 'c1', items: [], settingsSelectedTab: 'overview' }] }) => state,
-      app: (state = { preferences: {} }) => state
+      app: (state = { preferences: { beta: { 'mock-server': true } } }) => state
     }
   });
   const runCommand = jest.fn();
@@ -29,7 +29,7 @@ describe('ModuleNav', () => {
   it('names the modules in order', () => {
     renderNav({ uid: 'r1', collectionUid: 'c1', type: 'http-request' });
     const labels = screen.getAllByRole('button').map((button) => button.textContent);
-    expect(labels).toEqual(['Requests', 'Environments', 'Specification', 'Runs', 'Git']);
+    expect(labels).toEqual(['Requests', 'Environments', 'Specification', 'Simulator', 'Runs', 'Git']);
   });
 
   it('marks the module of the active tab', () => {
@@ -41,7 +41,7 @@ describe('ModuleNav', () => {
   it('runs the module command and names its shortcut', () => {
     const runCommand = renderNav({ uid: 'r1', collectionUid: 'c1', type: 'http-request' });
     const git = screen.getByTestId('module-nav-git');
-    expect(git).toHaveAttribute('title', 'Show Git (Alt+5)');
+    expect(git).toHaveAttribute('title', 'Show Git (Alt+6)');
     fireEvent.click(git);
     expect(runCommand).toHaveBeenCalledWith('modules.git');
   });
