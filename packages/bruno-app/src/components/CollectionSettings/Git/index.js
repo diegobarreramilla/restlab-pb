@@ -83,6 +83,24 @@ const Git = ({ collection }) => {
     );
   }
 
+  if (overview.untrustedCommands) {
+    return (
+      <StyledWrapper>
+        <div className="placeholder" data-testid="git-untrusted">
+          <p>{t('GIT.UNTRUSTED')}</p>
+          <ul className="untrusted-commands">
+            {overview.untrustedCommands.map((entry) => (
+              <li key={entry}><code>{entry}</code></li>
+            ))}
+          </ul>
+          <Button size="sm" onClick={() => run('trust')} data-testid="git-trust">
+            {t('GIT.TRUST')}
+          </Button>
+        </div>
+      </StyledWrapper>
+    );
+  }
+
   const sync = async (action) => {
     setSyncing(action);
     await run('sync', { action });
