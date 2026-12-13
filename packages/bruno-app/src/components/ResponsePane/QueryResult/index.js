@@ -9,6 +9,7 @@ import { explainRequestFailure } from 'utils/request-failures';
 import QueryResultFilter from './QueryResultFilter';
 import QueryResultPreview from './QueryResultPreview';
 import StyledWrapper from './StyledWrapper';
+import useJavaScriptFormatter from 'hooks/useJavaScriptFormatter';
 
 // Raw format options (for byte format types)
 const RAW_FORMAT_OPTIONS = [
@@ -130,6 +131,7 @@ const QueryResult = ({
     return detectContentTypeFromBase64(dataBuffer);
   }, [dataBuffer, isLargeResponse]);
 
+  const javaScriptFormatterReady = useJavaScriptFormatter();
   const formattedData = useMemo(
     () => {
       if (isLargeResponse && !showLargeResponse) {
@@ -137,7 +139,8 @@ const QueryResult = ({
       }
       return formatResponse(data, dataBuffer, selectedFormat, filter);
     },
-    [data, dataBuffer, selectedFormat, filter, isLargeResponse, showLargeResponse]
+    // javaScriptFormatterReady: a JavaScript body is shown unformatted until prettier loads, then formatted.
+    [data, dataBuffer, selectedFormat, filter, isLargeResponse, showLargeResponse, javaScriptFormatterReady]
   );
 
   const handleFilterChange = (value) => {

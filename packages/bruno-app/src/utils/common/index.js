@@ -5,8 +5,7 @@ import fastJsonFormat from 'fast-json-format';
 import { format, applyEdits } from 'jsonc-parser';
 import { patternHasher } from '@usebruno/common/utils';
 import { hasLongLine } from './long-lines';
-import prettierFormat from 'prettier/standalone';
-import parserBabel from 'prettier/parser-babel';
+import { prettifyJavaScriptString } from 'utils/prettify-javascript';
 
 export const isPlaywright = () => {
   return typeof window !== 'undefined' && window.isPlaywright === true;
@@ -489,26 +488,6 @@ export function prettifyHtmlString(htmlString) {
     console.error(error);
     // Fallback: return original string if formatting fails
     return htmlString;
-  }
-};
-
-// Simple JavaScript formatter that uses prettier
-export function prettifyJavaScriptString(jsString) {
-  if (typeof jsString !== 'string') return jsString;
-
-  try {
-    return prettierFormat.format(jsString, {
-      parser: 'babel',
-      plugins: [parserBabel],
-      semi: true,
-      singleQuote: true,
-      tabWidth: 2,
-      trailingComma: 'none',
-      printWidth: 120
-    });
-  } catch (error) {
-    // If prettier fails, return the original string
-    return jsString;
   }
 };
 
