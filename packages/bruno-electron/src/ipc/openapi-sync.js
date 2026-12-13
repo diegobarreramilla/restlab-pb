@@ -99,15 +99,11 @@ const resolveSourceUrl = (collectionPath, sourceUrl) => {
  */
 const getSpecsDir = () => path.join(app.getPath('userData'), 'specs');
 
-/**
- * Load the spec metadata file from AppData.
- * Returns an object mapping collectionPath → array of { filename, sourceUrl } entries.
- */
-const loadSpecMetadata = () => {
-  const metadataPath = path.join(getSpecsDir(), 'metadata.json');
+const readSpecsJson = (filename) => {
+  const filePath = path.join(getSpecsDir(), filename);
   try {
-    if (fs.existsSync(metadataPath)) {
-      return JSON.parse(fs.readFileSync(metadataPath, 'utf8'));
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf8'));
     }
   } catch {
     // ignore parse errors, return empty
@@ -115,16 +111,46 @@ const loadSpecMetadata = () => {
   return {};
 };
 
+const writeSpecsJson = (filename, data) => {
+  const specsDir = getSpecsDir();
+  fsExtra.ensureDirSync(specsDir);
+  const filePath = path.join(specsDir, filename);
+  const tmpPath = filePath + '.tmp';
+  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  fs.renameSync(tmpPath, filePath);
+};
+
+/**
+ * Load the spec metadata file from AppData.
+ * Returns an object mapping collectionPath → array of { filename, sourceUrl } entries.
+ */
+const loadSpecMetadata = () => readSpecsJson('metadata.json');
+
 /**
  * Save the spec metadata file to AppData.
  */
-const saveSpecMetadata = (metadata) => {
-  const specsDir = getSpecsDir();
-  fsExtra.ensureDirSync(specsDir);
-  const metadataPath = path.join(specsDir, 'metadata.json');
-  const tmpPath = metadataPath + '.tmp';
-  fs.writeFileSync(tmpPath, JSON.stringify(metadata, null, 2), 'utf8');
-  fs.renameSync(tmpPath, metadataPath);
+const saveSpecMetadata = (metadata) => writeSpecsJson('metadata.json', metadata);
+
+// The source each collection's user compared by hand on this machine (collectionPath → sourceUrl).
+const AUTO_CHECK_FILE = 'auto-check.json';
+
+const allowAutoCheck = (collectionPath, sourceUrl) => {
+  const sources = readSpecsJson(AUTO_CHECK_FILE);
+  if (sources[collectionPath] !== sourceUrl) {
+    writeSpecsJson(AUTO_CHECK_FILE, { ...sources, [collectionPath]: sourceUrl });
+  }
+};
+
+/**
+ * The collection file names its sync source and whether to check it on a timer, so a collection someone
+ * else wrote (cloned, unzipped, copied) could make the app call any URL in the background. The timer only
+ * calls a remote source this machine has already used: connected or synced (its entry in metadata.json),
+ * or compared by hand in the OpenAPI Sync tab. A local file needs no network and is always allowed.
+ */
+const isAutoCheckAllowed = (collectionPath, sourceUrl) => {
+  if (!isValidHttpUrl(sourceUrl)) return true;
+  return getSpecEntryForUrl(collectionPath)?.sourceUrl === sourceUrl
+    || readSpecsJson(AUTO_CHECK_FILE)[collectionPath] === sourceUrl;
 };
 
 /**
@@ -441,6 +467,11 @@ const cleanupSpecFilesForCollection = (collectionPath) => {
   if (entries.length > 0) {
     delete meta[collectionPath];
     saveSpecMetadata(meta);
+  }
+  const autoCheckSources = readSpecsJson(AUTO_CHECK_FILE);
+  if (collectionPath in autoCheckSources) {
+    delete autoCheckSources[collectionPath];
+    writeSpecsJson(AUTO_CHECK_FILE, autoCheckSources);
   }
 };
 
@@ -1102,22 +1133,29 @@ const mergeOptionsFor = (collectionPath, brunoConfig, newSpec, { preserveValues,
   });
 };
 
-const registerOpenAPISyncIpc = (mainWindow) => {
-  ipcMain.handle('renderer:check-openapi-updates', async (event, {
-    collectionUid, collectionPath, sourceUrl, storedSpecHash, environmentContext
-  }) => {
-    try {
-      const result = await fetchSpecFromSource({ collectionUid, collectionPath, sourceUrl, environmentContext });
-      if (result.error) {
-        return { hasUpdates: false, error: result.error, errorCode: result.errorCode };
-      }
-      const remoteSpecHash = generateSpecHash(result.spec);
-      return { hasUpdates: storedSpecHash !== remoteSpecHash, remoteSpecHash };
-    } catch (error) {
-      console.error('[OpenAPI Sync] Lightweight check error:', error.message);
-      return { hasUpdates: false, error: error.message };
+/**
+ * The timer's lightweight check: is the source's spec different from the one last synced? Only the timer
+ * calls this, so a source this machine has not used yet is skipped (see `isAutoCheckAllowed`).
+ */
+const checkOpenApiUpdates = async ({ collectionUid, collectionPath, sourceUrl, storedSpecHash, environmentContext } = {}) => {
+  if (!isAutoCheckAllowed(collectionPath, sourceUrl)) {
+    return { hasUpdates: false, notUsedHere: true };
+  }
+  try {
+    const result = await fetchSpecFromSource({ collectionUid, collectionPath, sourceUrl, environmentContext });
+    if (result.error) {
+      return { hasUpdates: false, error: result.error, errorCode: result.errorCode };
     }
-  });
+    const remoteSpecHash = generateSpecHash(result.spec);
+    return { hasUpdates: storedSpecHash !== remoteSpecHash, remoteSpecHash };
+  } catch (error) {
+    console.error('[OpenAPI Sync] Lightweight check error:', error.message);
+    return { hasUpdates: false, error: error.message };
+  }
+};
+
+const registerOpenAPISyncIpc = (mainWindow) => {
+  ipcMain.handle('renderer:check-openapi-updates', (event, params) => checkOpenApiUpdates(params));
 
   ipcMain.handle('renderer:compare-openapi-specs', async (event, {
     collectionUid, collectionPath, sourceUrl, environmentContext
@@ -1226,6 +1264,9 @@ const registerOpenAPISyncIpc = (mainWindow) => {
 
       const newSpecContent = fetchResult.content;
       const newSpec = fetchResult.spec;
+      if (isValidHttpUrl(sourceUrl)) {
+        allowAutoCheck(collectionPath, sourceUrl);
+      }
 
       if (!isValidOpenApiSpec(newSpec)) {
         const error = newSpec?.swagger
@@ -2133,6 +2174,7 @@ const registerOpenAPISyncIpc = (mainWindow) => {
 module.exports = registerOpenAPISyncIpc;
 module.exports.saveSpecAndUpdateMetadata = saveSpecAndUpdateMetadata;
 module.exports.cleanupSpecFilesForCollection = cleanupSpecFilesForCollection;
+module.exports.checkOpenApiUpdates = checkOpenApiUpdates;
 
 /* istanbul ignore next */
 if (process.env.NODE_ENV === 'test') {
