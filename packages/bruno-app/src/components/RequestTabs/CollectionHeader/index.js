@@ -25,7 +25,6 @@ import OpenAPISyncIcon from 'components/Icons/OpenAPISync';
 import { switchWorkspace, renameWorkspaceAction, exportWorkspaceAction, confirmWorkspaceCreation, cancelWorkspaceCreation } from 'providers/ReduxStore/slices/workspaces/actions';
 import { updateWorkspace } from 'providers/ReduxStore/slices/workspaces';
 import { showInFolder } from 'providers/ReduxStore/slices/collections/actions';
-import { toggleCollectionFileMode } from 'providers/ReduxStore/slices/collections';
 import { toggleAiSidebar } from 'providers/ReduxStore/slices/chat';
 import { showMigrateToYmlModal } from 'providers/ReduxStore/slices/collection-migration';
 import { findItemInCollection, findItemInCollectionByPathname, getWorkspaceCollections } from 'utils/collections';
@@ -34,7 +33,6 @@ import isEqual from 'lodash/isEqual';
 import { selectCollections, selectActiveWorkspace } from 'src/selectors/collections';
 import { selectActiveTab, selectActiveTabUid, selectTabCountsByCollection, selectFirstTabUidByCollection } from 'src/selectors/tab';
 import { addTab, focusTab, setTabAppPreview } from 'providers/ReduxStore/slices/tabs';
-import { uuid } from 'utils/common';
 import toast from 'react-hot-toast';
 import Dropdown from 'components/Dropdown';
 import MenuDropdown from 'ui/MenuDropdown';
@@ -49,8 +47,7 @@ import classNames from 'classnames';
 import StyledWrapper from './StyledWrapper';
 import { useTheme } from 'providers/Theme';
 import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
-import CreateMockServerModal from 'components/MockServer/CreateMockServerModal';
-import { getMockServerInstances, openMockServerDashboard } from 'utils/mock-server/mock-server-instances';
+import { useHotkeys } from 'providers/Hotkeys';
 
 const readDismissedCollections = () => {
   try {
@@ -65,7 +62,6 @@ const readDismissedCollections = () => {
 
 const CollectionHeader = ({ collection, isScratchCollection }) => {
   const dispatch = useDispatch();
-  const activeWorkspaceUid = useSelector((state) => state.workspaces.activeWorkspaceUid);
   const activeTabUid = useSelector(selectActiveTabUid);
   const focusedTab = useSelector(selectActiveTab);
   const preferences = useSelector((state) => state.app.preferences);
@@ -91,7 +87,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
 
   const gitRootPath = collection?.git?.gitRootPath;
   const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
-  const mockServerInstances = useSelector((state) => getMockServerInstances(state, activeWorkspaceUid));
+  const { runCommand } = useHotkeys();
 
   // Active request (used by the Request / App / File view-mode toggle)
   const activeItem = focusedTab && collection
@@ -117,7 +113,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   const [workspaceNameError, setWorkspaceNameError] = useState('');
   const [closeWorkspaceModalOpen, setCloseWorkspaceModalOpen] = useState(false);
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
-  const [showCreateMockServerModal, setShowCreateMockServerModal] = useState(false);
 
   const [migratePillDismissed, setMigratePillDismissed] = useState(true);
   useEffect(() => {
@@ -264,80 +259,21 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   };
 
   // Collection action handlers
-  const handleRun = () => {
-    dispatch(
-      addTab({
-        uid: uuid(),
-        collectionUid: collection.uid,
-        type: 'collection-runner'
-      })
-    );
-  };
-
-  const viewVariables = () => {
-    dispatch(
-      addTab({
-        uid: uuid(),
-        collectionUid: collection.uid,
-        type: 'variables'
-      })
-    );
-  };
-
-  const viewCollectionSettings = () => {
-    dispatch(
-      addTab({
-        uid: collection.uid,
-        collectionUid: collection.uid,
-        type: 'collection-settings'
-      })
-    );
-  };
-
-  const viewOpenApiSync = () => {
-    dispatch(addTab({
-      uid: uuid(),
-      collectionUid: collection.uid,
-      type: 'openapi-sync'
-    }));
-  };
-
-  const viewMockServer = () => {
-    const existingInstance = mockServerInstances.find((instance) => (
-      instance.sourceType === 'collection' && instance.collectionUid === collection.uid
-    ));
-
-    if (existingInstance) {
-      dispatch(openMockServerDashboard(existingInstance, collection.uid));
-      return;
-    }
-
-    setShowCreateMockServerModal(true);
-  };
-
-  const handleFileModeClick = () => {
-    dispatch(
-      toggleCollectionFileMode({
-        collectionUid: collection.uid
-      })
-    );
-  };
-
   // Build overflow menu items for the "..." dropdown
   const overflowMenuItems = [
-    { id: 'variables', label: 'Variables', leftSection: IconEye, onClick: viewVariables },
+    { id: 'variables', label: 'Variables', leftSection: IconEye, onClick: () => runCommand('collection.variables') },
     // File mode is exposed via the Request/App/File view-mode toggle when the active
     // request has apps enabled; keep it in the overflow as a fallback everywhere else.
     ...(!appAvailable
-      ? [{ id: 'file-mode', label: collection.fileMode ? 'Switch to Code Mode' : 'Switch to File Mode', leftSection: collection.fileMode ? IconFileOff : IconFileCode, onClick: handleFileModeClick }]
+      ? [{ id: 'file-mode', label: collection.fileMode ? 'Switch to Code Mode' : 'Switch to File Mode', leftSection: collection.fileMode ? IconFileOff : IconFileCode, onClick: () => runCommand('collection.toggleFileMode') }]
       : []),
     ...(!hasOpenApiSyncConfigured
-      ? [{ id: 'openapi-sync', label: 'OpenAPI', leftSection: OpenAPISyncIcon, onClick: viewOpenApiSync }]
+      ? [{ id: 'openapi-sync', label: 'OpenAPI', leftSection: OpenAPISyncIcon, onClick: () => runCommand('modules.specification') }]
       : []),
     ...(isMockServerEnabled
-      ? [{ id: 'mock-server', label: 'Mock Server', leftSection: IconServer2, onClick: viewMockServer }]
+      ? [{ id: 'mock-server', label: 'Mock Server', leftSection: IconServer2, onClick: () => runCommand('modules.simulator') }]
       : []),
-    { id: 'collection-settings', label: 'Collection Settings', leftSection: IconSettings, onClick: viewCollectionSettings }
+    { id: 'collection-settings', label: 'Collection Settings', leftSection: IconSettings, onClick: () => runCommand('collection.settings') }
   ];
 
   // Workspace action handlers (only used when isScratchCollection is true)
@@ -527,13 +463,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
         <CreateWorkspace onClose={handleAdvancedCreateClose} />
       )}
 
-      {showCreateMockServerModal && (
-        <CreateMockServerModal
-          defaultCollectionUid={collection.uid}
-          onClose={() => setShowCreateMockServerModal(false)}
-        />
-      )}
-
       <div className="flex items-center justify-between gap-2 py-2 px-4">
         {/* Left side: Switcher dropdown or rename input */}
         <div className="collection-switcher">
@@ -702,7 +631,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                       aria-label="Request view"
                       className={`mode-btn ${!appEnabled && !collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
-                        if (collection.fileMode) handleFileModeClick();
+                        if (collection.fileMode) runCommand('collection.toggleFileMode');
                         if (appEnabled) handleToggleAppMode(false);
                       }}
                     >
@@ -716,7 +645,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                       aria-label="App view"
                       className={`mode-btn ${appEnabled && !collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
-                        if (collection.fileMode) handleFileModeClick();
+                        if (collection.fileMode) runCommand('collection.toggleFileMode');
                         if (!appEnabled) handleToggleAppMode(true);
                       }}
                     >
@@ -731,7 +660,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                       className={`mode-btn ${collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
                         if (appEnabled) handleToggleAppMode(false);
-                        if (!collection.fileMode) handleFileModeClick();
+                        if (!collection.fileMode) runCommand('collection.toggleFileMode');
                       }}
                     >
                       <IconFileCode size={16} strokeWidth={1.5} />
@@ -784,7 +713,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                   toolhintId="OpenApiSyncToolhintId"
                   place="bottom"
                 >
-                  <ActionIcon onClick={viewOpenApiSync} aria-label="OpenAPI" size="sm" className="relative">
+                  <ActionIcon onClick={() => runCommand('modules.specification')} aria-label="OpenAPI" size="sm" className="relative">
                     <OpenAPISyncIcon size={15} />
                     {(hasOpenApiUpdates || hasOpenApiError) && (
                       <span className="absolute top-0 right-0 w-1.5 h-1.5 rounded-full" style={{ backgroundColor: hasOpenApiError ? theme.status.danger.text : theme.status.warning.text }} />
@@ -794,7 +723,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
               )}
               {/* Runner - always visible */}
               <ToolHint text="Runner" toolhintId="RunnerToolhintId" place="bottom">
-                <ActionIcon onClick={handleRun} aria-label="Runner" size="sm" data-testid="runner">
+                <ActionIcon onClick={() => runCommand('modules.runner')} aria-label="Runner" size="sm" data-testid="runner">
                   <IconRun size={16} strokeWidth={1.5} />
                 </ActionIcon>
               </ToolHint>

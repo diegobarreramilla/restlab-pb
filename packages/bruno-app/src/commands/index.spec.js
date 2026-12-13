@@ -129,6 +129,15 @@ describe('the apps module', () => {
   });
 });
 
+describe('collection commands', () => {
+  it('open the collection variables and settings, and switch file mode', () => {
+    const state = makeState({ tabs, activeTabUid: 'r1' });
+    expect(run('collection.variables', state).actions[0].payload).toEqual({ uid: expect.any(String), collectionUid: 'c1', type: 'variables' });
+    expect(run('collection.settings', state).actions[0].payload).toEqual({ uid: 'c1', collectionUid: 'c1', type: 'collection-settings' });
+    expect(run('collection.toggleFileMode', state).actions[0]).toEqual({ type: 'collections/toggleCollectionFileMode', payload: { collectionUid: 'c1' } });
+  });
+});
+
 describe('tab commands', () => {
   it('cycles through the tabs of the active collection only', () => {
     expect(run('tabs.next', makeState({ tabs, activeTabUid: 'env' })).actions[0].payload).toEqual({ uid: 'r1' });

@@ -10,7 +10,7 @@ import {
   findEnvironmentInCollection
 } from 'utils/collections';
 import { addTab, focusTab, reorderTabs } from 'providers/ReduxStore/slices/tabs';
-import { updateSettingsSelectedTab } from 'providers/ReduxStore/slices/collections';
+import { updateSettingsSelectedTab, toggleCollectionFileMode } from 'providers/ReduxStore/slices/collections';
 import {
   saveMultipleRequests,
   saveMultipleCollections,
@@ -271,6 +271,27 @@ export const MODULE_COMMANDS = [
 
 export const COMMANDS = [
   ...MODULE_COMMANDS,
+  {
+    id: 'collection.variables',
+    module: 'requests',
+    label: 'COMMANDS.SHOW_VARIABLES',
+    run: openCollectionTab('variables')
+  },
+  {
+    id: 'collection.toggleFileMode',
+    module: 'requests',
+    label: 'COMMANDS.TOGGLE_FILE_MODE',
+    run: ({ getState, dispatch }) => {
+      const collection = getActiveCollection(getState());
+      if (collection) dispatch(toggleCollectionFileMode({ collectionUid: collection.uid }));
+    }
+  },
+  {
+    id: 'collection.settings',
+    module: 'general',
+    label: 'COMMANDS.COLLECTION_SETTINGS',
+    run: openCollectionTab('collection-settings', (collection) => collection.uid)
+  },
   {
     id: 'search.open',
     module: 'general',
