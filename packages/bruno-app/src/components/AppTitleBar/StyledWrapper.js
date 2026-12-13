@@ -1,6 +1,7 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
+  position: relative;
   height: 36px;
   display: flex;
   align-items: center;
@@ -87,6 +88,12 @@ const Wrapper = styled.div`
     align-items: center;
     gap: 6px;
     pointer-events: none;
+
+    &.modules {
+      top: 0;
+      height: 100%;
+      pointer-events: auto;
+    }
 
     .bruno-text {
       font-size: 13px;

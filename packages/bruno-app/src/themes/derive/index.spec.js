@@ -1,4 +1,5 @@
 import { Validator } from 'jsonschema';
+import omit from 'lodash/omit';
 import themeSchema from 'themes/schema';
 import dracula from 'themes/dark/dracula';
 import grafito from 'themes/restlab/grafito.json';
@@ -25,7 +26,7 @@ describe.each([['grafito', grafito], ['papel', papel]])('the %s theme file', (na
 
 describe('deriveTheme', () => {
   it('names the palette colours that are missing', () => {
-    const { bg, accent, ...palette } = grafito.palette;
+    const palette = omit(grafito.palette, ['bg', 'accent']);
     expect(() => deriveTheme({ mode: 'dark', palette })).toThrow('The theme palette is missing bg, accent');
   });
 

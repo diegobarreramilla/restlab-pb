@@ -31,6 +31,7 @@ import { buildWorkspaceOverviewLocators } from './workspace/workspace-overview';
 import { buildManageWorkspaceLocators } from './workspace/manage-workspace';
 import { buildCreateWorkspaceModalLocators } from './workspace/create-workspace-modal';
 import { buildTitleBarLocators } from './title-bar';
+import { buildCommandPaletteLocators } from './command-palette';
 import { buildCloneGitRepositoryLocators } from './git/clone-git-repository';
 import { buildResponseExampleLocators } from './response-example';
 import { buildGraphqlQueryBuilderLocators } from './graphql/query-builder';
@@ -46,6 +47,7 @@ const addToNoEnvNoteLocator = (popup: Locator, scopeType: 'environment' | 'globa
 
 export const buildCommonLocators = (page: Page) => ({
   titleBar: buildTitleBarLocators(page),
+  commandPalette: buildCommandPaletteLocators(page),
   collectionHeader: buildCollectionHeaderLocators(page),
   collectionApp: buildCollectionAppLocators(page),
   collectionProxy: buildCollectionProxyLocators(page),

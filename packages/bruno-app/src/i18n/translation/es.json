@@ -416,5 +416,41 @@
     "DRAFTS": {
         "RECOVERED_one": "Se recuperaron los cambios sin guardar de {{count}} petición",
         "RECOVERED_other": "Se recuperaron los cambios sin guardar de {{count}} peticiones"
+    },
+    "MODULES": {
+        "NAV": "Módulos",
+        "REQUESTS": "Peticiones",
+        "ENVIRONMENTS": "Entornos",
+        "SPECIFICATION": "Especificación",
+        "RUNNER": "Ejecuciones",
+        "GIT": "Git",
+        "GENERAL": "General"
+    },
+    "COMMANDS": {
+        "SHOW_REQUESTS": "Ver peticiones",
+        "SHOW_ENVIRONMENTS": "Ver entornos",
+        "SHOW_SPECIFICATION": "Ver la especificación OpenAPI",
+        "SHOW_RUNNER": "Ejecutar la colección",
+        "SHOW_GIT": "Ver Git",
+        "PREVIOUS_TAB": "Pestaña anterior",
+        "NEXT_TAB": "Pestaña siguiente",
+        "LAST_TAB": "Última pestaña",
+        "MOVE_TAB_LEFT": "Mover la pestaña a la izquierda",
+        "MOVE_TAB_RIGHT": "Mover la pestaña a la derecha",
+        "CLOSE_ALL_TABS": "Cerrar todas las pestañas de la colección",
+        "REOPEN_CLOSED_TAB": "Reabrir la última pestaña cerrada",
+        "SAVE_ALL_TABS": "Guardar todas las pestañas de la colección",
+        "TOGGLE_SIDEBAR": "Mostrar u ocultar la barra lateral",
+        "CHANGE_LAYOUT": "Cambiar la orientación de la respuesta",
+        "OPEN_TERMINAL": "Abrir en la terminal",
+        "OPEN_PREFERENCES": "Abrir preferencias",
+        "ZOOM_IN": "Acercar",
+        "ZOOM_OUT": "Alejar",
+        "RESET_ZOOM": "Restablecer el zoom",
+        "QUIT": "Salir"
+    },
+    "PALETTE": {
+        "COMMANDS_HINT": "para comandos",
+        "NO_COMMANDS": "Ningún comando coincide con «{{query}}»."
     }
 }

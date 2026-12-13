@@ -60,6 +60,16 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
+    heading: 'Modules',
+    bindings: {
+      showModule1: { mac: 'alt+bind+1', windows: 'alt+bind+1', name: 'Show Requests' },
+      showModule2: { mac: 'alt+bind+2', windows: 'alt+bind+2', name: 'Show Environments' },
+      showModule3: { mac: 'alt+bind+3', windows: 'alt+bind+3', name: 'Show Specification' },
+      showModule4: { mac: 'alt+bind+4', windows: 'alt+bind+4', name: 'Show Runner' },
+      showModule5: { mac: 'alt+bind+5', windows: 'alt+bind+5', name: 'Show Git' }
+    }
+  },
+  {
     heading: 'Search',
     bindings: {
       globalSearch: { mac: 'command+bind+k', windows: 'ctrl+bind+k', name: 'Global Search' } // D

@@ -21,6 +21,7 @@ import ImportWorkspace from 'components/WorkspaceSidebar/ImportWorkspace';
 
 import IconBottombarToggle from 'components/Icons/IconBottombarToggle/index';
 import AppMenu from './AppMenu';
+import ModuleNav from './ModuleNav';
 import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
@@ -122,6 +123,7 @@ const AppTitleBar = () => {
   const preferences = useSelector((state) => state.app.preferences);
   const sidebarCollapsed = useSelector((state) => state.app.sidebarCollapsed);
   const isConsoleOpen = useSelector((state) => state.logs.isConsoleOpen);
+  const hasActiveCollection = useSelector((state) => Boolean(state.tabs.tabs.find((tab) => tab.uid === state.tabs.activeTabUid)?.collectionUid));
   const activeWorkspace = workspaces.find((w) => w.uid === activeWorkspaceUid);
 
   // Sort workspaces according to preferences
@@ -293,11 +295,16 @@ const AppTitleBar = () => {
           </MenuDropdown>
         </div>
 
-        {/* Center section: brand logo + name */}
-        <div className="titlebar-center">
-          <BrandLogo width={18} />
-          <span className="bruno-text">{APP_NAME}</span>
-        </div>
+        {hasActiveCollection ? (
+          <div className="titlebar-center modules">
+            <ModuleNav />
+          </div>
+        ) : (
+          <div className="titlebar-center">
+            <BrandLogo width={18} />
+            <span className="bruno-text">{APP_NAME}</span>
+          </div>
+        )}
 
         {/* Right section: Action buttons */}
         <div className="titlebar-right">

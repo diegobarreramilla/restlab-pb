@@ -416,5 +416,41 @@
     "DRAFTS": {
         "RECOVERED_one": "Recovered the unsaved changes of {{count}} request",
         "RECOVERED_other": "Recovered the unsaved changes of {{count}} requests"
+    },
+    "MODULES": {
+        "NAV": "Modules",
+        "REQUESTS": "Requests",
+        "ENVIRONMENTS": "Environments",
+        "SPECIFICATION": "Specification",
+        "RUNNER": "Runs",
+        "GIT": "Git",
+        "GENERAL": "General"
+    },
+    "COMMANDS": {
+        "SHOW_REQUESTS": "Show requests",
+        "SHOW_ENVIRONMENTS": "Show environments",
+        "SHOW_SPECIFICATION": "Show the OpenAPI specification",
+        "SHOW_RUNNER": "Run the collection",
+        "SHOW_GIT": "Show Git",
+        "PREVIOUS_TAB": "Previous tab",
+        "NEXT_TAB": "Next tab",
+        "LAST_TAB": "Last tab",
+        "MOVE_TAB_LEFT": "Move tab left",
+        "MOVE_TAB_RIGHT": "Move tab right",
+        "CLOSE_ALL_TABS": "Close all tabs of the collection",
+        "REOPEN_CLOSED_TAB": "Reopen the last closed tab",
+        "SAVE_ALL_TABS": "Save all tabs of the collection",
+        "TOGGLE_SIDEBAR": "Show or hide the sidebar",
+        "CHANGE_LAYOUT": "Switch response pane orientation",
+        "OPEN_TERMINAL": "Open in terminal",
+        "OPEN_PREFERENCES": "Open preferences",
+        "ZOOM_IN": "Zoom in",
+        "ZOOM_OUT": "Zoom out",
+        "RESET_ZOOM": "Reset zoom",
+        "QUIT": "Quit"
+    },
+    "PALETTE": {
+        "COMMANDS_HINT": "for commands",
+        "NO_COMMANDS": "No command matches “{{query}}”."
     }
 }
