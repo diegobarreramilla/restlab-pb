@@ -217,15 +217,17 @@ const preferencesSchema = Yup.object().shape({
     // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
     language: Yup.string().oneOf(['system', 'en', 'es'])
   }),
+  // Types only: a font, density or range a newer version adds must not make every save fail here. The
+  // renderer's normalizeAppearance (bruno-app/src/themes/appearance) falls back to defaults for what it does not know.
   appearance: Yup.object({
-    interfaceFont: Yup.string().oneOf(['inter', 'plex', 'system']),
-    interfaceFontSize: Yup.number().min(11).max(16),
-    density: Yup.string().oneOf(['comfortable', 'compact']),
-    radius: Yup.number().min(0).max(12),
-    paneGap: Yup.number().min(0).max(12),
+    interfaceFont: Yup.string(),
+    interfaceFontSize: Yup.number(),
+    density: Yup.string(),
+    radius: Yup.number(),
+    paneGap: Yup.number(),
     mosaico: Yup.boolean(),
     transparentWindow: Yup.boolean(),
-    windowOpacity: Yup.number().min(70).max(100)
+    windowOpacity: Yup.number()
   }).optional(),
   cache: Yup.object({
     sslSession: Yup.object({
