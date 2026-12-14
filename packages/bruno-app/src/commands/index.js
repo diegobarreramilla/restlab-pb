@@ -92,7 +92,15 @@ const focusPaneTowards = (orientation, otherFirst) => ({ getState, dispatch }) =
   dispatch(focusOtherPane());
 };
 
-const hasAppItem = (items = []) => items.some((item) => item.type === 'app' || hasAppItem(item.items));
+const containsApp = (items = []) => items.some((item) => item.type === 'app' || containsApp(item.items));
+
+// The module bar asks on every store update; the items array keeps its identity until the collection changes.
+const appItemByItems = new WeakMap();
+const hasAppItem = (items) => {
+  if (!items) return false;
+  if (!appItemByItems.has(items)) appItemByItems.set(items, containsApp(items));
+  return appItemByItems.get(items);
+};
 
 const focusCollectionTab = (getState, dispatch, pick) => {
   const tab = pick(getCollectionTabs(getState()));

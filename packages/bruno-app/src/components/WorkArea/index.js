@@ -23,7 +23,7 @@ const Pane = ({ tabUid, focused, position }) => {
     <PaneTabContext.Provider value={pane}>
       <div
         className={classnames('pane', { focused })}
-        data-testid={`work-area-pane-${position}`}
+        data-testid={position ? `work-area-pane-${position}` : undefined}
         onMouseDownCapture={focused ? undefined : () => dispatch(focusOtherPane())}
       >
         <TabPanel tabUid={tabUid} />
@@ -33,7 +33,8 @@ const Pane = ({ tabUid, focused, position }) => {
 };
 
 // The request area. Split, it shows two panes side by side or stacked; the tab bar and the shortcuts act
-// on the focused one.
+// on the focused one. The single pane is the first pane under the same key, so splitting keeps the open
+// request mounted, with its editors and scroll.
 const WorkArea = () => {
   const activeTabUid = useSelector(selectActiveTabUid);
   const split = useSelector(selectSplit);
@@ -41,9 +42,7 @@ const WorkArea = () => {
   if (!split) {
     return (
       <StyledWrapper data-testid="work-area">
-        <div className="pane focused">
-          <TabPanel tabUid={activeTabUid} />
-        </div>
+        <Pane key="first" tabUid={activeTabUid} focused />
         <div className="app-preview-area">
           <AppPreviewKeepAlive />
         </div>

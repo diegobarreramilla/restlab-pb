@@ -6,7 +6,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { HotkeysContext } from 'providers/Hotkeys';
 import ModuleNav from './index';
 
-jest.mock('components/RequestTabPanel/moduleScreens', () => ({ preloadModuleScreens: jest.fn() }));
+jest.mock('components/ModuleScreens', () => ({ preloadModuleScreens: jest.fn() }));
 
 beforeAll(() => {
   global.requestIdleCallback = (callback) => setTimeout(callback, 0);

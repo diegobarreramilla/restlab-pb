@@ -3,7 +3,7 @@ import { useSelector, shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { MODULES, MODULE_COMMANDS, getActiveModule, isCommandAvailable } from 'src/commands';
 import { HotkeysContext } from 'providers/Hotkeys';
-import { preloadModuleScreens } from 'components/RequestTabPanel/moduleScreens';
+import { preloadModuleScreens } from 'components/ModuleScreens';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
 

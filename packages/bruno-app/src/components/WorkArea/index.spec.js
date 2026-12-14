@@ -1,14 +1,17 @@
 import '@testing-library/jest-dom';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import WorkArea from './index';
 
+let mockPanelsMounted = 0;
 jest.mock('components/RequestTabPanel', () => {
+  const { useState } = jest.requireActual('react');
   const PanelProbe = () => {
     const { usePaneTabUid: useTabUid, useIsFocusedPane: useFocused } = jest.requireActual('hooks/usePaneTab');
-    return <p>{`${useTabUid()}${useFocused() ? ' (focused)' : ''}`}</p>;
+    const [mount] = useState(() => ++mockPanelsMounted);
+    return <p data-mount={mount}>{`${useTabUid()}${useFocused() ? ' (focused)' : ''}`}</p>;
   };
   return PanelProbe;
 });
@@ -47,5 +50,19 @@ describe('WorkArea', () => {
     const dispatched = renderWorkArea({ orientation: 'vertical', otherTabUid: 'b', otherFirst: true });
     fireEvent.mouseDown(screen.getByText('b'));
     expect(dispatched).toContain('tabs/focusOtherPane');
+  });
+
+  it('keeps the open request mounted when the area is split', () => {
+    const store = configureStore({
+      reducer: { tabs: (state = { tabs: [{ uid: 'a' }], activeTabUid: 'a', split: null }, action) => (action.type === 'split' ? { ...state, split: action.split } : state) }
+    });
+    render(<Provider store={store}><WorkArea /></Provider>);
+    const mountedBefore = screen.getByText('a (focused)').dataset.mount;
+
+    act(() => {
+      store.dispatch({ type: 'split', split: { orientation: 'vertical', otherTabUid: 'a', otherFirst: true } });
+    });
+
+    expect(screen.getByTestId('work-area-pane-first').querySelector('p').dataset.mount).toBe(mountedBefore);
   });
 });

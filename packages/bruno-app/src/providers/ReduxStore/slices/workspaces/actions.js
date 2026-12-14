@@ -468,8 +468,9 @@ const maybeCompleteSnapshotHydrationSession = (dispatch, getState) => {
 };
 
 // Splits the work area again when the tab its other pane showed came back with the collection's tabs.
+// Returns whether it did; a collection that is still opening gets another try when its tabs are restored.
 const restoreWorkspaceSplit = (dispatch, getState, split) => {
-  if (!split) return;
+  if (!split) return false;
 
   const state = getState();
   const collection = state.collections.collections.find(
@@ -478,9 +479,9 @@ const restoreWorkspaceSplit = (dispatch, getState, split) => {
   const otherTab = collection && state.tabs.tabs.find(
     (t) => t.collectionUid === collection.uid && isActiveTab(t, split.tab, collection)
   );
-  if (otherTab) {
-    dispatch(restoreSplit({ orientation: split.orientation, otherFirst: split.otherFirst, otherTabUid: otherTab.uid }));
-  }
+  if (!otherTab) return false;
+  dispatch(restoreSplit({ orientation: split.orientation, otherFirst: split.otherFirst, otherTabUid: otherTab.uid }));
+  return true;
 };
 
 const scheduleSnapshotHydrationTimeout = (dispatch, getState, workspaceUid) => {
@@ -575,6 +576,11 @@ export const hydrateSnapshotForOpenedCollection = (collectionPathname) => {
       if (activeTab && !isDisabledMockServerTab(getState(), activeTab)) {
         dispatch(addTab(activeTab));
       }
+    }
+
+    const { pendingSplit } = getState().app.snapshotHydration;
+    if (pendingSplit && normalizePath(pendingSplit.collectionPathname) === normalizedCollectionPath) {
+      restoreWorkspaceSplit(dispatch, getState, pendingSplit);
     }
 
     dispatch(markSnapshotCollectionHydrated({ pathname: collection.pathname }));
@@ -811,7 +817,7 @@ export const switchWorkspace = (workspaceUid) => {
         dispatch(focusTab({ uid: requestedApiSpecTabUid }));
       }
 
-      restoreWorkspaceSplit(dispatch, getState, workspaceSnapshot?.split);
+      const splitRestored = restoreWorkspaceSplit(dispatch, getState, workspaceSnapshot?.split);
 
       const openWorkspaceCollectionPaths = new Set(
         getState().collections.collections
@@ -829,7 +835,8 @@ export const switchWorkspace = (workspaceUid) => {
       dispatch(startSnapshotHydrationSession({
         workspaceUid,
         pendingCollectionPathnames,
-        activeCollectionPathname: lastActiveCollectionPathname || null
+        activeCollectionPathname: lastActiveCollectionPathname || null,
+        pendingSplit: splitRestored ? null : workspaceSnapshot?.split || null
       }));
 
       const completed = maybeCompleteSnapshotHydrationSession(dispatch, getState);

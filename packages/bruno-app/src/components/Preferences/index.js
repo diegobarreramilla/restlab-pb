@@ -52,7 +52,7 @@ const Preferences = () => {
     const index = PREFERENCE_TABS.findIndex(({ key }) => key === tab);
     const next = PREFERENCE_TABS[(index + step + PREFERENCE_TABS.length) % PREFERENCE_TABS.length].key;
     setTab(next);
-    document.getElementById(`${next}-tab`)?.focus();
+    event.currentTarget.querySelector(`#${next}-tab`)?.focus();
   };
 
   const getTabPanel = (tab) => {
