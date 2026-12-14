@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Mousetrap from 'mousetrap';
 import { useSelector, useDispatch, useStore } from 'react-redux';
 import GlobalSearchModal from 'components/GlobalSearchModal';
 import SaveRequestsModal from 'providers/App/ConfirmAppClose/SaveRequestsModal';
 import { COMMANDS, findCommand, runCommand as runCommandWith } from 'src/commands';
 import { getKeyBindingsForActionAllOS } from './keyMappings';
+import { lazyScreen } from 'utils/lazy-screen';
 
-const CreateMockServerModal = lazy(() => import('components/MockServer/CreateMockServerModal'));
+const CreateMockServerModal = lazyScreen(() => import('components/MockServer/CreateMockServerModal'));
 
 export const HotkeysContext = React.createContext();
 
@@ -57,9 +58,7 @@ export const HotkeysProvider = (props) => {
         <SaveRequestsModal forceCloseTabs={true} tabUidsToClose={tabUidsToClose} onClose={() => setTabUidsToClose([])} />
       )}
       {mockServerCollectionUid && (
-        <Suspense fallback={null}>
-          <CreateMockServerModal defaultCollectionUid={mockServerCollectionUid} onClose={() => setMockServerCollectionUid(null)} />
-        </Suspense>
+        <CreateMockServerModal defaultCollectionUid={mockServerCollectionUid} onClose={() => setMockServerCollectionUid(null)} />
       )}
       <div>{props.children}</div>
     </HotkeysContext.Provider>

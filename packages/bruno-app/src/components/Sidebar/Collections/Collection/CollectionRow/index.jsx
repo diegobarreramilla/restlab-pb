@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import classnames from 'classnames';
 import { uuid } from 'utils/common';
 import { useDrop, useDrag } from 'react-dnd';
@@ -58,8 +58,9 @@ import StatusBadge from 'ui/StatusBadge';
 import CreateMockServerModal from 'components/MockServer/CreateMockServerModal';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
+import { lazyScreen } from 'utils/lazy-screen';
 
-const GenerateDocumentation = lazy(() => import('../GenerateDocumentation'));
+const GenerateDocumentation = lazyScreen(() => import('../GenerateDocumentation'));
 
 const CollectionRow = ({ collection, searchText, openBulkMenu, children, isCollectionMultiDragDisabled, multiDragCollections }) => {
   const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
@@ -562,9 +563,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
         <ShareCollection collectionUid={collection.uid} onClose={() => setShowShareCollectionModal(false)} />
       )}
       {showGenerateDocumentationModal && (
-        <Suspense fallback={null}>
-          <GenerateDocumentation collectionUid={collection.uid} onClose={() => setShowGenerateDocumentationModal(false)} />
-        </Suspense>
+        <GenerateDocumentation collectionUid={collection.uid} onClose={() => setShowGenerateDocumentationModal(false)} />
       )}
       {showCloneCollectionModalOpen && (
         <CloneCollection collectionUid={collection.uid} onClose={() => setShowCloneCollectionModalOpen(false)} />

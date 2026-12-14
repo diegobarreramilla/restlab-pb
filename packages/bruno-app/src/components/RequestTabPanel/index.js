@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo, lazy } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import get from 'lodash/get';
 import toast from 'react-hot-toast';
 import { useSelector, useDispatch } from 'react-redux';
@@ -46,12 +46,7 @@ import { resolveMockServerInstance } from 'utils/mock-server/mock-server-instanc
 import CollapsedPanelIndicator from './CollapsedPanelIndicator';
 import { clampRequestHeightForResponse } from './paneSize';
 import { IconLoader2 } from '@tabler/icons';
-
-const RunnerResults = lazy(() => import('components/RunnerResults'));
-const CollectionSettings = lazy(() => import('components/CollectionSettings'));
-const Preferences = lazy(() => import('components/Preferences'));
-const OpenAPISyncTab = lazy(() => import('components/OpenAPISyncTab'));
-const MockServerDashboard = lazy(() => import('components/MockServer/MockServerDashboard'));
+import { RunnerResults, CollectionSettings, Preferences, OpenAPISyncTab, MockServerDashboard } from './moduleScreens';
 
 const MIN_LEFT_PANE_WIDTH = 350;
 const MIN_RIGHT_PANE_WIDTH = 490;

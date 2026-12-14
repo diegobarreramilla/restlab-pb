@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
+import React, { useEffect, useMemo, useRef, useCallback } from 'react';
 import find from 'lodash/find';
 import classnames from 'classnames';
 import { useDispatch, useSelector } from 'react-redux';
@@ -28,8 +28,9 @@ import WSMessagesList from './WsResponsePane/WSMessagesList';
 import ResponsiveTabs from 'ui/ResponsiveTabs';
 import { useSetAsVariable } from 'providers/SetAsVariable/context';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
+import { lazyScreen } from 'utils/lazy-screen';
 
-const ResponseCompare = lazy(() => import('./ResponseCompare'));
+const ResponseCompare = lazyScreen(() => import('./ResponseCompare'));
 
 // Width threshold for expanded right-side action buttons
 const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
@@ -191,9 +192,7 @@ const ResponsePane = ({ item, collection }) => {
       }
       case 'compare': {
         return (
-          <Suspense fallback={null}>
-            <ResponseCompare collection={collection} item={item} />
-          </Suspense>
+          <ResponseCompare collection={collection} item={item} />
         );
       }
       case 'tests': {

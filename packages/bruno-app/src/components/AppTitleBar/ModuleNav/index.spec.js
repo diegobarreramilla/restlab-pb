@@ -6,6 +6,13 @@ import { configureStore } from '@reduxjs/toolkit';
 import { HotkeysContext } from 'providers/Hotkeys';
 import ModuleNav from './index';
 
+jest.mock('components/RequestTabPanel/moduleScreens', () => ({ preloadModuleScreens: jest.fn() }));
+
+beforeAll(() => {
+  global.requestIdleCallback = (callback) => setTimeout(callback, 0);
+  global.cancelIdleCallback = (handle) => clearTimeout(handle);
+});
+
 const renderNav = (activeTab) => {
   const store = configureStore({
     reducer: {

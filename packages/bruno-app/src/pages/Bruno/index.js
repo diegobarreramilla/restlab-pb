@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import classnames from 'classnames';
 import ManageWorkspace from 'components/ManageWorkspace';
 import RequestTabs from 'components/RequestTabs';
@@ -21,9 +21,10 @@ import Portal from 'components/Portal';
 import SaveTransientRequestContainer from 'components/SaveTransientRequest/Container';
 import SaveTransientRequest from 'components/SaveTransientRequest';
 import { APP_NAME } from 'utils/branding';
+import { lazyScreen } from 'utils/lazy-screen';
 
-const AiChatSidebar = lazy(() => import('components/AiChatSidebar'));
-const AiChatPopout = lazy(() => import('components/AiChatSidebar/Popout'));
+const AiChatSidebar = lazyScreen(() => import('components/AiChatSidebar'));
+const AiChatPopout = lazyScreen(() => import('components/AiChatSidebar/Popout'));
 
 const TransientRequestModalsRenderer = ({ modals }) => {
   if (modals.length === 0) {
@@ -129,23 +130,19 @@ export default function Main() {
                 <RequestTabs />
                 <div className="relative flex flex-col flex-grow overflow-hidden">
                   <TabPanelErrorBoundary key={activeTabUid} tabUid={activeTabUid}>
-                    <Suspense fallback={null}>
-                      <RequestTabPanel key={activeTabUid} />
-                    </Suspense>
+                    <RequestTabPanel key={activeTabUid} />
                   </TabPanelErrorBoundary>
                   <AppPreviewKeepAlive />
                 </div>
               </>
             )}
           </section>
-          <Suspense fallback={null}>
-            {isAiSidebarOpen && activeCollection && isAiPoppedOut && (
-              <AiChatPopout collection={activeCollection} />
-            )}
-            {isAiSidebarOpen && activeCollection && !isAiPoppedOut && !showManageWorkspacePage && (
-              <AiChatSidebar collection={activeCollection} />
-            )}
-          </Suspense>
+          {isAiSidebarOpen && activeCollection && isAiPoppedOut && (
+            <AiChatPopout collection={activeCollection} />
+          )}
+          {isAiSidebarOpen && activeCollection && !isAiPoppedOut && !showManageWorkspacePage && (
+            <AiChatSidebar collection={activeCollection} />
+          )}
         </StyledWrapper>
       </div>
 

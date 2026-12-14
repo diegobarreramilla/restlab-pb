@@ -1,8 +1,9 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect } from 'react';
 import { useSelector, shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { MODULES, MODULE_COMMANDS, getActiveModule, isCommandAvailable } from 'src/commands';
 import { HotkeysContext } from 'providers/Hotkeys';
+import { preloadModuleScreens } from 'components/RequestTabPanel/moduleScreens';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
 
@@ -15,6 +16,11 @@ const ModuleNav = () => {
     (state) => MODULE_COMMANDS.filter((command) => isCommandAvailable(command, state)),
     shallowEqual
   );
+
+  useEffect(() => {
+    const idleCallback = requestIdleCallback(preloadModuleScreens);
+    return () => cancelIdleCallback(idleCallback);
+  }, []);
 
   return (
     <StyledWrapper aria-label={t('MODULES.NAV')} data-testid="module-nav">
