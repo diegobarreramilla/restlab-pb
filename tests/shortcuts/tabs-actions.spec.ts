@@ -615,8 +615,8 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await expect(tabs.nth(totalTabs - 3)).toHaveText(/req-9/, { timeout: 3000 });
       });
 
-      test('Move Tab Left customized (Alt+L)', async ({ pageWithUserData: page }) => {
-        // Remap moveTabLeft to Alt+L
+      test('Move Tab Left customized (Alt+Y)', async ({ pageWithUserData: page }) => {
+        // Remap moveTabLeft to Alt+Y
         await openKeybindingsTab(page);
         const row = page.getByTestId('keybinding-row-moveTabLeft');
         await row.hover();
@@ -625,7 +625,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await page.keyboard.press('Backspace');
 
-        await pressShortcut(page, 'Alt', 'KeyL');
+        await pressShortcut(page, 'Alt', 'KeyY');
 
         await closePreferencesTab(page);
 
@@ -636,12 +636,12 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         // req-9 is active
         const tabs = page.locator('.request-tab');
 
-        // Press Alt+L → req-9 moves left, req-8 becomes last
-        await pressShortcut(page, 'Alt', 'KeyL');
+        // Press Alt+Y → req-9 moves left, req-8 becomes last
+        await pressShortcut(page, 'Alt', 'KeyY');
 
-        await pressShortcut(page, 'Alt', 'KeyL');
+        await pressShortcut(page, 'Alt', 'KeyY');
 
-        await pressShortcut(page, 'Alt', 'KeyL');
+        await pressShortcut(page, 'Alt', 'KeyY');
         await expect(tabs.nth(0)).toHaveText(/req-9/);
       });
     });
@@ -700,7 +700,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const startIndex = await getTabIndex(page, 'req-7');
         expect(startIndex).toBeGreaterThanOrEqual(0);
 
-        // Press Alt+L → req-9 moves right, req-8 becomes last
+        // Press Alt+R → req-7 moves right
         await pressShortcut(page, 'Alt', 'KeyR');
 
         const indexAfterOneMove = await getTabIndex(page, 'req-7');

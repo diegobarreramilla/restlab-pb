@@ -18,6 +18,7 @@ import TabBarAiAssist from '../TabBarAiAssist';
 import { hasEffectiveAuth } from 'utils/auth';
 import { AUTH_MODES_GRPC } from 'utils/common/constants';
 import StatusBadge from 'ui/StatusBadge';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const hasGrpcScriptError = (item) =>
   Boolean(
@@ -30,7 +31,7 @@ const hasGrpcScriptError = (item) =>
 const GrpcRequestPane = ({ item, collection, handleRun }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const rightContentRef = useRef(null);
   const focusedTab = find(tabs, (t) => t.uid === activeTabUid);
   const requestPaneTab = focusedTab?.requestPaneTab;

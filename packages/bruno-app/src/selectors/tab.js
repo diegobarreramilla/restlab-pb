@@ -11,6 +11,12 @@ export const selectTabByUid = (state, tabUid) =>
 export const selectActiveTab = (state) =>
   selectTabByUid(state, state.tabs.activeTabUid);
 
+// The split of the work area, while the tab its other pane shows is still open.
+export const selectSplit = (state) => {
+  const { split } = state.tabs;
+  return split && selectTabByUid(state, split.otherTabUid) ? split : null;
+};
+
 // Number of open tabs per collection uid. Memoized on the tabs array, so it
 // keeps the same reference until a tab is opened, closed or moved.
 export const selectTabCountsByCollection = createSelector([selectTabs], (tabs) => {

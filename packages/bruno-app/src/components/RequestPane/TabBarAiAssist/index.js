@@ -12,13 +12,14 @@ import {
   updateAppCode
 } from 'providers/ReduxStore/slices/collections';
 import { getActiveScriptTab } from 'utils/tabs';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const getFromItem = (item, path) => (item.draft ? get(item, `draft.${path}`) : get(item, path));
 
 const TabBarAiAssist = ({ item, collection, activeTab }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const focusedTab = find(tabs, (t) => t.uid === activeTabUid);
   const scriptPaneTab = focusedTab?.scriptPaneTab;
   const docsEditing = focusedTab?.docsEditing || false;

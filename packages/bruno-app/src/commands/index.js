@@ -9,7 +9,8 @@ import {
   hasRequestChanges,
   findEnvironmentInCollection
 } from 'utils/collections';
-import { addTab, focusTab, reorderTabs } from 'providers/ReduxStore/slices/tabs';
+import { addTab, focusTab, reorderTabs, splitWorkArea, focusOtherPane, closeSplit } from 'providers/ReduxStore/slices/tabs';
+import { selectSplit } from 'src/selectors/tab';
 import { updateSettingsSelectedTab, toggleCollectionFileMode } from 'providers/ReduxStore/slices/collections';
 import {
   saveMultipleRequests,
@@ -82,6 +83,13 @@ export const getActiveModule = (state) => {
     return collection?.settingsSelectedTab === 'git' ? 'git' : null;
   }
   return MODULE_BY_TAB_TYPE[activeTab.type] || null;
+};
+
+// Moves the focus to the other pane when it lies in that direction; otherwise the key goes through.
+const focusPaneTowards = (orientation, otherFirst) => ({ getState, dispatch }) => {
+  const split = selectSplit(getState());
+  if (!split || split.orientation !== orientation || split.otherFirst !== otherFirst) return false;
+  dispatch(focusOtherPane());
 };
 
 const hasAppItem = (items = []) => items.some((item) => item.type === 'app' || hasAppItem(item.items));
@@ -386,6 +394,59 @@ export const COMMANDS = [
         layout: { ...preferences?.layout, responsePaneOrientation: orientation === 'horizontal' ? 'vertical' : 'horizontal' }
       }));
     }
+  },
+  {
+    id: 'view.splitRight',
+    module: 'general',
+    label: 'COMMANDS.SPLIT_RIGHT',
+    keyBindings: ['splitPaneRight'],
+    run: ({ dispatch }) => dispatch(splitWorkArea({ orientation: 'vertical' }))
+  },
+  {
+    id: 'view.splitDown',
+    module: 'general',
+    label: 'COMMANDS.SPLIT_DOWN',
+    keyBindings: ['splitPaneDown'],
+    run: ({ dispatch }) => dispatch(splitWorkArea({ orientation: 'horizontal' }))
+  },
+  {
+    id: 'view.closeSplit',
+    module: 'general',
+    label: 'COMMANDS.CLOSE_SPLIT',
+    isAvailable: (state) => Boolean(selectSplit(state)),
+    run: ({ dispatch }) => dispatch(closeSplit())
+  },
+  {
+    id: 'view.focusPaneLeft',
+    module: 'general',
+    label: 'COMMANDS.FOCUS_PANE_LEFT',
+    keyBindings: ['focusPaneLeft'],
+    inPalette: false,
+    run: focusPaneTowards('vertical', true)
+  },
+  {
+    id: 'view.focusPaneRight',
+    module: 'general',
+    label: 'COMMANDS.FOCUS_PANE_RIGHT',
+    keyBindings: ['focusPaneRight'],
+    inPalette: false,
+    run: focusPaneTowards('vertical', false)
+  },
+  {
+    id: 'view.focusPaneUp',
+    module: 'general',
+    label: 'COMMANDS.FOCUS_PANE_UP',
+    keyBindings: ['focusPaneUp'],
+    inPalette: false,
+    run: focusPaneTowards('horizontal', true)
+  },
+  {
+    id: 'view.focusPaneDown',
+    module: 'general',
+    label: 'COMMANDS.FOCUS_PANE_DOWN',
+    keyBindings: ['focusPaneDown'],
+    inPalette: false,
+    run: focusPaneTowards('horizontal', false)
   },
   {
     id: 'terminal.open',

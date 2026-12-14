@@ -25,6 +25,7 @@ import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
 import { findRoute } from 'utils/openapi-routes';
 import { suggestFileFieldName } from 'utils/multipart-field-name';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const fileBasename = (filePath) =>
   filePath ? path.basename(normalizePath(String(filePath))) : '';
@@ -36,7 +37,7 @@ const MultipartFormParams = ({ item, collection }) => {
   const [scroll, setScroll] = usePersistedState({ key: `request-body-multipartForm-scroll-${item.uid}`, default: 0 });
   useTrackScroll({ ref: wrapperRef, selector: '.flex-boundary', onChange: setScroll, initialValue: scroll });
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const params = item.draft ? get(item, 'draft.request.body.multipartForm') : get(item, 'request.body.multipartForm');
   const specRoutes = useOpenApiRoutes(collection);
 

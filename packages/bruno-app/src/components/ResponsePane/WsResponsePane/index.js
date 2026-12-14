@@ -15,6 +15,7 @@ import ResponseLayoutToggle from '../ResponseLayoutToggle';
 import ResponsiveTabs from 'ui/ResponsiveTabs';
 import WSMessagesList from './WSMessagesList';
 import WSResponseHeaders from './WSResponseHeaders';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const WSResult = ({ response, item, collection }) => {
   return <WSMessagesList messages={response.responses || []} item={item} collection={collection} />;
@@ -23,7 +24,7 @@ const WSResult = ({ response, item, collection }) => {
 const WSResponsePane = ({ item, collection }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const isLoading = ['queued', 'sending'].includes(item.requestState);
   const rightContentRef = useRef(null);
 

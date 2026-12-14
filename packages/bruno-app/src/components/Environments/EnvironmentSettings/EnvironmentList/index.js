@@ -41,6 +41,7 @@ import toast from 'react-hot-toast';
 import classnames from 'classnames';
 import useRecentOrder from 'hooks/useRecentOrder';
 import InlineNameActions from './InlineNameActions';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const EMPTY_ARRAY = [];
 
@@ -57,7 +58,7 @@ const EnvironmentList = ({
   const dispatch = useDispatch();
   const recentOrder = useRecentOrder(`environments.${collection?.pathname || collection?.uid}`);
   const [justAddedName, setJustAddedName] = useState(null);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const activeEnvTab = useSelector((state) => state.tabs.tabs.find((t) => t.uid === activeTabUid)?.tabState?.environment?.tab) || 'variables';
   const envSearchQuery = useSelector((state) => state.app.envVarSearch?.collection?.[activeEnvTab]?.query ?? '');
   const isEnvSearchExpanded = useSelector((state) => state.app.envVarSearch?.collection?.[activeEnvTab]?.expanded ?? false);

@@ -96,6 +96,12 @@ const workspaceSchema = yup.object({
   sorting: yup.mixed().oneOf(['alphabetical', 'reverseAlphabetical', 'default']),
   apiSpecTabs: yup.array().of(yup.string()).optional(),
   activeApiSpecTabPathname: yup.string().nullable(),
+  split: yup.object({
+    orientation: yup.string().oneOf(['vertical', 'horizontal']).required(),
+    otherFirst: yup.boolean().required(),
+    collectionPathname: yup.string().required(),
+    tab: activeTabSchema.required()
+  }).nullable().optional(),
   collections: yup.array().of(yup.string()).optional()
 });
 
@@ -231,6 +237,7 @@ class SnapshotManager {
       d.activeWorkspaceTabType = undefined;
       d.apiSpecTabs = undefined;
       d.activeApiSpecTabPathname = undefined;
+      d.split = undefined;
       return d;
     }));
     this.store.set('collections', (this.store.store?.collections ?? []).map((d) => {
@@ -528,7 +535,27 @@ class SnapshotManager {
       activeApiSpecTabPathname: typeof workspace.activeApiSpecTabPathname === 'string'
         ? workspace.activeApiSpecTabPathname
         : null,
+      split: this._normalizeSplit(workspace.split),
       collections
+    };
+  }
+
+  // The tab the other pane of a split work area shows, named like a collection's active tab.
+  _normalizeSplit(split) {
+    if (!isObject(split)) {
+      return null;
+    }
+
+    const tab = this._normalizeActiveTab(split.tab);
+    if (!['vertical', 'horizontal'].includes(split.orientation) || typeof split.collectionPathname !== 'string' || !tab) {
+      return null;
+    }
+
+    return {
+      orientation: split.orientation,
+      otherFirst: split.otherFirst === true,
+      collectionPathname: split.collectionPathname,
+      tab
     };
   }
 

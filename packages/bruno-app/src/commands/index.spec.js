@@ -138,6 +138,28 @@ describe('collection commands', () => {
   });
 });
 
+describe('pane commands', () => {
+  const splitState = (split) => ({ ...makeState({ tabs, activeTabUid: 'r1' }), tabs: { tabs, activeTabUid: 'r1', split } });
+
+  it('moves the focus to the pane in the direction of the key', () => {
+    const state = splitState({ orientation: 'vertical', otherTabUid: 'r2', otherFirst: true });
+    expect(run('view.focusPaneLeft', state).actions).toEqual([{ type: 'tabs/focusOtherPane', payload: undefined }]);
+  });
+
+  it('lets the key through when no pane lies that way', () => {
+    const state = splitState({ orientation: 'vertical', otherTabUid: 'r2', otherFirst: true });
+    expect(run('view.focusPaneRight', state).result).toBe(false);
+    expect(run('view.focusPaneDown', state).result).toBe(false);
+    expect(run('view.focusPaneLeft', splitState(null)).result).toBe(false);
+  });
+
+  it('offers to close the split only while there is one', () => {
+    const command = findCommand('view.closeSplit');
+    expect(command.isAvailable(splitState({ orientation: 'vertical', otherTabUid: 'r2', otherFirst: true }))).toBe(true);
+    expect(command.isAvailable(splitState(null))).toBe(false);
+  });
+});
+
 describe('tab commands', () => {
   it('cycles through the tabs of the active collection only', () => {
     expect(run('tabs.next', makeState({ tabs, activeTabUid: 'env' })).actions[0].payload).toEqual({ uid: 'r1' });

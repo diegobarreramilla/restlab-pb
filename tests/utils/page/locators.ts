@@ -38,6 +38,7 @@ import { buildGraphqlQueryBuilderLocators } from './graphql/query-builder';
 import { buildGraphqlVariablesLocators } from './graphql/variables';
 import { buildAuthLocators } from './auth';
 import { buildUnsavedChangesModalLocators } from './unsaved-changes-modal';
+import { buildWorkAreaLocators } from './work-area';
 
 export type PresetRequestType = 'http' | 'graphql' | 'grpc' | 'ws';
 
@@ -48,6 +49,7 @@ const addToNoEnvNoteLocator = (popup: Locator, scopeType: 'environment' | 'globa
 export const buildCommonLocators = (page: Page) => ({
   titleBar: buildTitleBarLocators(page),
   commandPalette: buildCommandPaletteLocators(page),
+  workArea: buildWorkAreaLocators(page),
   collectionHeader: buildCollectionHeaderLocators(page),
   collectionApp: buildCollectionAppLocators(page),
   collectionProxy: buildCollectionProxyLocators(page),

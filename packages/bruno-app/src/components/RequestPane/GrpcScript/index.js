@@ -9,6 +9,7 @@ import { updateScriptPaneTab } from 'providers/ReduxStore/slices/tabs';
 import { Tabs, TabsList, TabsTrigger } from 'components/Tabs';
 import StatusDot from 'components/StatusDot';
 import ScriptEditorPane from './ScriptEditorPane';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 // Keyed by the in-memory hook name; the set and the order come from GRPC_SCRIPT_KEYS.
 const HOOKS = {
@@ -41,7 +42,7 @@ const HOOKS = {
 const GrpcScript = ({ item, collection, handleRun }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const focusedTab = find(tabs, (t) => t.uid === activeTabUid);
 
   const request = item.draft ? item.draft.request : item.request;

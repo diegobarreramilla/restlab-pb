@@ -29,6 +29,7 @@ import ResponsiveTabs from 'ui/ResponsiveTabs';
 import { useSetAsVariable } from 'providers/SetAsVariable/context';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
 import { lazyScreen } from 'utils/lazy-screen';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const ResponseCompare = lazyScreen(() => import('./ResponseCompare'));
 
@@ -38,7 +39,7 @@ const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
 const ResponsePane = ({ item, collection }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const isLoading = ['queued', 'sending'].includes(item.requestState);
   const rightContentRef = useRef(null);
   const setAsVariable = useSetAsVariable();

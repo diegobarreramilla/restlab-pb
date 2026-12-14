@@ -24,7 +24,16 @@ const initialState = {
   tabs: [],
   activeTabUid: null,
   recentlyClosedTabs: [], // LIFO stack of closed tabs, grouped by collection
-  sidebarRevealRequest: null
+  sidebarRevealRequest: null,
+  // The work area split in two panes: the focused pane shows activeTabUid, the other pane otherTabUid.
+  // `otherFirst` puts the other pane left of (or above) the focused one.
+  split: null
+};
+
+const dropSplitIfTabGone = (state) => {
+  if (state.split && !state.tabs.some((t) => t.uid === state.split.otherTabUid)) {
+    state.split = null;
+  }
 };
 
 const findMockServerTab = (tabs, mockServerUid) => find(tabs, (tab) => (
@@ -471,6 +480,7 @@ export const tabsSlice = createSlice({
       if (!state.tabs || !state.tabs.length) {
         state.activeTabUid = null;
       }
+      dropSplitIfTabGone(state);
     },
     closeAllCollectionTabs: (state, action) => {
       const { collectionUid } = action.payload;
@@ -486,6 +496,7 @@ export const tabsSlice = createSlice({
           state.activeTabUid = overviewTab ? overviewTab.uid : last(state.tabs).uid;
         }
       }
+      dropSplitIfTabGone(state);
     },
     makeTabPermanent: (state, action) => {
       const { uid } = action.payload;
@@ -577,6 +588,34 @@ export const tabsSlice = createSlice({
         if (state.activeTabUid === oldUid) {
           state.activeTabUid = newUid;
         }
+        if (state.split?.otherTabUid === oldUid) {
+          state.split.otherTabUid = newUid;
+        }
+      }
+    },
+    splitWorkArea: (state, action) => {
+      if (!state.activeTabUid) return;
+      if (state.split) {
+        state.split.orientation = action.payload.orientation;
+        return;
+      }
+      // The new pane takes the focus and starts on the same tab; the tab bar then changes it.
+      state.split = { orientation: action.payload.orientation, otherTabUid: state.activeTabUid, otherFirst: true };
+    },
+    focusOtherPane: (state) => {
+      if (!state.split) return;
+      const { otherTabUid } = state.split;
+      state.split.otherTabUid = state.activeTabUid;
+      state.split.otherFirst = !state.split.otherFirst;
+      state.activeTabUid = otherTabUid;
+    },
+    closeSplit: (state) => {
+      state.split = null;
+    },
+    restoreSplit: (state, action) => {
+      const { orientation, otherFirst, otherTabUid } = action.payload;
+      if (state.activeTabUid && state.tabs.some((t) => t.uid === otherTabUid)) {
+        state.split = { orientation, otherFirst, otherTabUid };
       }
     },
     restoreTabs: (state, action) => {
@@ -626,6 +665,7 @@ export const tabsSlice = createSlice({
       if (!state.activeTabUid) {
         state.activeTabUid = state.tabs.find((t) => t.collectionUid === collectionUid)?.uid || null;
       }
+      dropSplitIfTabGone(state);
     },
     updateTabState: (state, action) => {
       const { uid, tabState } = action.payload;
@@ -699,6 +739,10 @@ export const {
   expandResponsePane,
   reorderTabs,
   syncTabUid,
+  splitWorkArea,
+  focusOtherPane,
+  closeSplit,
+  restoreSplit,
   restoreTabs,
   updateTabState,
   setTabAppPreview,

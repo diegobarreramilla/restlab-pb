@@ -82,7 +82,13 @@ export const KEY_BINDING_SECTIONS = [
     bindings: {
       zoomIn: { mac: 'command+bind+=', windows: 'ctrl+bind+=', name: 'Zoom In' },
       zoomOut: { mac: 'command+bind+-', windows: 'ctrl+bind+-', name: 'Zoom Out' },
-      resetZoom: { mac: 'command+bind+0', windows: 'ctrl+bind+0', name: 'Reset Zoom' }
+      resetZoom: { mac: 'command+bind+0', windows: 'ctrl+bind+0', name: 'Reset Zoom' },
+      splitPaneRight: { mac: 'alt+bind+\\', windows: 'alt+bind+\\', name: 'Split Right' },
+      splitPaneDown: { mac: 'alt+bind+shift+bind+\\', windows: 'alt+bind+shift+bind+\\', name: 'Split Down' },
+      focusPaneLeft: { mac: 'alt+bind+h', windows: 'alt+bind+h', name: 'Focus Left Pane' },
+      focusPaneDown: { mac: 'alt+bind+j', windows: 'alt+bind+j', name: 'Focus Pane Below' },
+      focusPaneUp: { mac: 'alt+bind+k', windows: 'alt+bind+k', name: 'Focus Pane Above' },
+      focusPaneRight: { mac: 'alt+bind+l', windows: 'alt+bind+l', name: 'Focus Right Pane' }
     }
   },
   {

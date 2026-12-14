@@ -34,6 +34,7 @@ import TabBarAiAssist from '../TabBarAiAssist';
 import StatusDot from 'components/StatusDot';
 import useKeybinding from 'hooks/useKeybinding';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const TAB_CONFIG = [
   { key: 'query', label: 'Query' },
@@ -50,7 +51,7 @@ const TAB_CONFIG = [
 const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handleGqlClickReference }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const preferences = useSelector((state) => state.app.preferences);
   const focusedTab = find(tabs, (t) => t.uid === activeTabUid);
   const requestPaneTab = focusedTab?.requestPaneTab;
