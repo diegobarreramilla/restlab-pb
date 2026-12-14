@@ -18,7 +18,7 @@ const StyledWrapper = styled.div`
       background-color: ${(props) => props.theme.background.mantle};
 
       span {
-        font-family: Inter, sans-serif;
+        font-family: var(--ui-font, Inter, sans-serif);
         font-weight: 400;
         font-size: ${(props) => props.theme.font.size.sm};
         color: ${(props) => props.theme.text};
@@ -61,7 +61,7 @@ const StyledWrapper = styled.div`
     border: none;
     border-bottom: 2px solid transparent;
     background: transparent;
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     line-height: 100%;
     letter-spacing: 0%;
     cursor: pointer;
@@ -102,7 +102,7 @@ const StyledWrapper = styled.div`
     border-top-right-radius: ${(props) => props.theme.border.radius.base};
     border-bottom-right-radius: ${(props) => props.theme.border.radius.base};
     background: transparent;
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-size: ${(props) => props.theme.font.size.sm};
     font-weight: 500;
     line-height: 100%;
@@ -152,7 +152,7 @@ const StyledWrapper = styled.div`
     border-radius: 2px;
     border: 1px solid ${(props) => props.theme.border.border0};
     background-color: ${(props) => props.theme.background.surface0};
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-size: ${(props) => props.theme.font.size.xs};
     font-weight: 500;
     line-height: 100%;

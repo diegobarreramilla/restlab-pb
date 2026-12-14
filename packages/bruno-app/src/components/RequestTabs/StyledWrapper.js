@@ -59,7 +59,7 @@ const Wrapper = styled.div`
       color: ${(props) => props.theme.requestTabs.color};
       background: transparent;
       border: 1px solid transparent;
-      padding: 6px 0;
+      padding: var(--density-tab-padding, 6px) 0;
       flex-shrink: 0;
       margin-bottom: 3px;
 

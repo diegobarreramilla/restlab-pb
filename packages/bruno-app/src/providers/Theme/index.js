@@ -5,11 +5,18 @@ import { parseToRgb } from 'polished';
 import themes, { getLightThemes, getDarkThemes, RETIRED_THEME_IDS } from 'themes/index';
 import { deriveThemeFile } from 'themes/derive';
 import { validateThemeFile, themeIdFor } from 'themes/import';
+import {
+  appearanceVariables,
+  applyAppearanceToTheme,
+  loadAppearanceFonts,
+  normalizeAppearance
+} from 'themes/appearance';
 import themeSchema from 'themes/schema';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import { applyThemeVariables } from 'themes/css-variables';
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { useSelector } from 'react-redux';
 import { ThemeProvider as SCThemeProvider } from 'styled-components';
 
 const validator = new Validator();
@@ -60,12 +67,14 @@ const useUserThemes = () => {
 };
 
 export const ThemeContext = createContext();
-export const ThemeProvider = (props) => {
+// `appearance` and `codeFont` are the user's preferences; without them the defaults apply.
+export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, ...props }) => {
   const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', 'system');
   const [displayedTheme, setDisplayedTheme] = useState(() => getEffectiveTheme(storedTheme));
   const [themeVariantLight, setThemeVariantLight] = useLocalStorage('bruno.themeVariantLight', 'light');
   const [themeVariantDark, setThemeVariantDark] = useLocalStorage('bruno.themeVariantDark', 'dark');
   const { userThemes, userThemesLoaded, addUserTheme, removeUserTheme } = useUserThemes();
+  const appearance = useMemo(() => normalizeAppearance(appearancePreferences), [appearancePreferences]);
   const getThemeById = useCallback((id) => themes[id] || userThemes[id]?.theme, [userThemes]);
 
   // Someone who had a theme selected that the app no longer ships keeps it, as a theme of their own.
@@ -115,7 +124,7 @@ export const ThemeProvider = (props) => {
   // displayedTheme can have 2 values: 'light', 'dark'
 
   // Compute theme object directly from storedTheme to avoid race conditions
-  const theme = useMemo(() => {
+  const baseTheme = useMemo(() => {
     const isLightMode = getEffectiveTheme(storedTheme) === 'light';
     const variantName = isLightMode ? themeVariantLight : themeVariantDark;
     const fallbackTheme = isLightMode ? themes.light : themes.dark;
@@ -148,10 +157,22 @@ export const ThemeProvider = (props) => {
     return selectedTheme;
   }, [storedTheme, themeVariantLight, themeVariantDark, getThemeById, userThemesLoaded]);
 
+  const theme = useMemo(() => applyAppearanceToTheme(baseTheme, appearance), [baseTheme, appearance]);
+
   // Before paint, so styles that read `var(--t-…)` never show the previous theme for a frame.
   useLayoutEffect(() => {
     applyThemeVariables(theme);
   }, [theme]);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    Object.entries(appearanceVariables(appearance)).forEach(([name, value]) => root.style.setProperty(name, value));
+    root.classList.toggle('mosaico', appearance.mosaico);
+  }, [appearance]);
+
+  useEffect(() => {
+    loadAppearanceFonts(appearance, codeFont).catch((error) => console.error('Could not load a font:', error));
+  }, [appearance, codeFont]);
 
   const themeOptions = useMemo(() => {
     const imported = Object.values(userThemes).map(({ id, name, mode }) => ({ id, name, mode, imported: true }));
@@ -195,6 +216,13 @@ export const ThemeProvider = (props) => {
       <SCThemeProvider theme={theme} {...props} />
     </ThemeContext.Provider>
   );
+};
+
+// The app's provider, which takes the appearance from the saved preferences.
+export const AppThemeProvider = (props) => {
+  const appearance = useSelector((state) => state.app.preferences?.appearance);
+  const codeFont = useSelector((state) => state.app.preferences?.font?.codeFont);
+  return <ThemeProvider appearance={appearance} codeFont={codeFont} {...props} />;
 };
 
 export const useTheme = () => {

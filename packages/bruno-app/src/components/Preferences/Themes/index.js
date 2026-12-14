@@ -6,6 +6,7 @@ import { useTheme } from 'providers/Theme';
 import { importThemeFile, fromOmarchyColors } from 'themes/import';
 import { IconBrightnessUp, IconMoon, IconDeviceDesktop } from '@tabler/icons';
 import ThemeCatalog from './ThemeCatalog';
+import AppearanceSettings from './AppearanceSettings';
 import StyledWrapper from './StyledWrapper';
 
 const ThemePreview = ({ themeId, isDark }) => {
@@ -131,6 +132,10 @@ const Themes = () => {
         <div>
           <div className="section-header">Appearance</div>
         </div>
+
+        <AppearanceSettings />
+
+        <div className="section-divider" />
 
         <div className="flex gap-3 theme-mode-selector justify-start">
           {themeModes.map((mode) => {

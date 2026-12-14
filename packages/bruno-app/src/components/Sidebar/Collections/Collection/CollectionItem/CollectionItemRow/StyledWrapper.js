@@ -21,7 +21,7 @@ const Wrapper = styled.div`
   }
 
   .collection-item-name {
-    height: 1.6rem;
+    height: var(--density-row-height, 1.6rem);
     cursor: pointer;
     user-select: none;
     position: relative;

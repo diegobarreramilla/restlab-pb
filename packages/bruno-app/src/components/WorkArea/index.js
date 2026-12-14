@@ -41,7 +41,9 @@ const WorkArea = () => {
   if (!split) {
     return (
       <StyledWrapper data-testid="work-area">
-        <TabPanel tabUid={activeTabUid} />
+        <div className="pane focused">
+          <TabPanel tabUid={activeTabUid} />
+        </div>
         <div className="app-preview-area">
           <AppPreviewKeepAlive />
         </div>

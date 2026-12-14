@@ -486,5 +486,18 @@
         "CATALOG_STRICT": "Strict network mode is on, so the catalog cannot be downloaded. Turn it off in Preferences › General to open it.",
         "MODE_LIGHT": "light",
         "MODE_DARK": "dark"
+    },
+    "APPEARANCE": {
+        "INTERFACE_FONT": "Interface font",
+        "FONT_SYSTEM": "System",
+        "TEXT_SIZE": "Text size",
+        "DENSITY": "Density",
+        "DENSITY_COMFORTABLE": "Comfortable",
+        "DENSITY_COMPACT": "Compact",
+        "RADIUS": "Corner radius",
+        "PANE_GAP": "Gap between panes",
+        "MOSAICO": "Mosaico",
+        "MOSAICO_HINT": "Panes float apart with rounded corners, like a tiling desktop.",
+        "SAVE_FAILED": "Could not save the appearance"
     }
 }

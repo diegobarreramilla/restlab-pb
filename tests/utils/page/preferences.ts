@@ -37,6 +37,13 @@ export const buildPreferencesLocators = (page: Page) => ({
     catalogEntry: (id: string) => page.getByTestId(`theme-catalog-${id}`),
     catalogInstall: (id: string) => page.getByTestId(`theme-catalog-install-${id}`)
   },
+  /** Locators of the appearance settings on the Themes panel */
+  appearance: {
+    font: (font: 'inter' | 'plex' | 'system') => page.getByTestId(`appearance-font-${font}`),
+    density: (density: 'comfortable' | 'compact') => page.getByTestId(`appearance-density-${density}`),
+    radius: () => page.getByTestId('appearance-radius'),
+    mosaico: () => page.getByTestId('appearance-mosaico')
+  },
   /** Locators on the Support panel */
   support: {
     /** The whole Support panel, to look at every link it holds */

@@ -7,9 +7,10 @@ const StyledWrapper = styled.div`
   flex-grow: 1;
   overflow: hidden;
 
-  &.split {
-    gap: 4px;
-    padding: 4px;
+  &.split,
+  .mosaico & {
+    gap: var(--pane-gap, 4px);
+    padding: var(--pane-gap, 4px);
   }
 
   &.split.side-by-side {
@@ -26,9 +27,10 @@ const StyledWrapper = styled.div`
     overflow: hidden;
   }
 
-  &.split .pane {
+  &.split .pane,
+  .mosaico & .pane {
     border: 1px solid var(--t-border-border1);
-    border-radius: var(--t-border-radius-base);
+    border-radius: var(--pane-radius, var(--t-border-radius-base));
   }
 
   &.split .pane.focused {
@@ -42,24 +44,25 @@ const StyledWrapper = styled.div`
     pointer-events: none;
   }
 
-  &.split .app-preview-area {
-    inset: 5px;
+  &.split .app-preview-area,
+  .mosaico & .app-preview-area {
+    inset: calc(var(--pane-gap, 4px) + 1px);
   }
 
   &.split.side-by-side .app-preview-area.focused-second {
-    left: calc(50% + 2px);
+    left: calc(50% + var(--pane-gap, 4px) / 2);
   }
 
   &.split.side-by-side .app-preview-area.focused-first {
-    right: calc(50% + 2px);
+    right: calc(50% + var(--pane-gap, 4px) / 2);
   }
 
   &.split.stacked .app-preview-area.focused-second {
-    top: calc(50% + 2px);
+    top: calc(50% + var(--pane-gap, 4px) / 2);
   }
 
   &.split.stacked .app-preview-area.focused-first {
-    bottom: calc(50% + 2px);
+    bottom: calc(50% + var(--pane-gap, 4px) / 2);
   }
 `;
 

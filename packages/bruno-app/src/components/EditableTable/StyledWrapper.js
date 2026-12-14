@@ -17,11 +17,11 @@ const StyledWrapper = styled.div`
   }
 
   &.has-section-rows thead tr {
-    height: 35px;
+    height: var(--density-table-row, 35px);
   }
 
   &.has-section-rows thead td {
-    height: 35px;
+    height: var(--density-table-row, 35px);
     box-sizing: border-box;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
@@ -108,8 +108,8 @@ const StyledWrapper = styled.div`
 
   tbody {
     tr {
-      height: 35px;
-      max-height: 35px;
+      height: var(--density-table-row, 35px);
+      max-height: var(--density-table-row, 35px);
       transition: background 0.1s ease;
 
       &:last-child td {
@@ -117,8 +117,8 @@ const StyledWrapper = styled.div`
       }
 
       td {
-        height: 35px;
-        max-height: 35px;
+        height: var(--density-table-row, 35px);
+        max-height: var(--density-table-row, 35px);
         padding: 1px 10px !important;
         border-top: none !important;
         border-left: none !important;
@@ -181,7 +181,7 @@ const StyledWrapper = styled.div`
 
       &:has(.multi-line-editor) {
         height: auto;
-        max-height: calc(35px * 3); 
+        max-height: calc(var(--density-table-row, 35px) * 3); 
         overflow: auto;
       }
 
@@ -191,8 +191,8 @@ const StyledWrapper = styled.div`
         td.full-width-row {
           position: relative;
           z-index: 11;
-          height: 35px;
-          max-height: 35px;
+          height: var(--density-table-row, 35px);
+          max-height: var(--density-table-row, 35px);
           padding: 0 !important;
           border-right: none;
           border-bottom: solid 1px ${(props) => props.theme.border.border0} !important;

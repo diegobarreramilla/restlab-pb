@@ -1,0 +1,100 @@
+/**
+ * Appearance settings that apply to every theme: interface font and text size, density, corner radius, the gap
+ * between panes and the Mosaico preset. Text size and radius rescale the theme's own tokens; the rest are CSS
+ * variables and a class on the document root.
+ */
+
+// Keep in sync with the appearance defaults in bruno-electron/src/store/preferences.js.
+export const APPEARANCE_DEFAULTS = {
+  interfaceFont: 'inter',
+  interfaceFontSize: 13,
+  density: 'comfortable',
+  radius: 6,
+  paneGap: 4,
+  mosaico: false
+};
+
+// Mosaico: panes float apart with rounded corners, after tiling window managers.
+export const MOSAICO_PRESET = { mosaico: true, paneGap: 8, radius: 10 };
+
+const SYSTEM_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+
+export const INTERFACE_FONTS = {
+  inter: `Inter, ${SYSTEM_STACK}`,
+  plex: `"IBM Plex Sans", ${SYSTEM_STACK}`,
+  system: SYSTEM_STACK
+};
+
+const DENSITY_VARIABLES = {
+  comfortable: { '--density-row-height': '1.6rem', '--density-tab-padding': '6px', '--density-table-row': '35px' },
+  compact: { '--density-row-height': '1.35rem', '--density-tab-padding': '3px', '--density-table-row': '28px' }
+};
+
+const clamp = (value, min, max, fallback) => (Number.isFinite(Number(value)) ? Math.min(max, Math.max(min, Number(value))) : fallback);
+
+export const normalizeAppearance = (appearance = {}) => ({
+  interfaceFont: INTERFACE_FONTS[appearance.interfaceFont] ? appearance.interfaceFont : APPEARANCE_DEFAULTS.interfaceFont,
+  interfaceFontSize: clamp(appearance.interfaceFontSize, 11, 16, APPEARANCE_DEFAULTS.interfaceFontSize),
+  density: DENSITY_VARIABLES[appearance.density] ? appearance.density : APPEARANCE_DEFAULTS.density,
+  radius: clamp(appearance.radius, 0, 12, APPEARANCE_DEFAULTS.radius),
+  paneGap: clamp(appearance.paneGap, 0, 12, APPEARANCE_DEFAULTS.paneGap),
+  mosaico: appearance.mosaico === true
+});
+
+const scaleSize = (size, factor) => {
+  const match = /^([\d.]+)(rem|px)$/.exec(String(size));
+  return match ? `${Number((Number(match[1]) * factor).toFixed(4))}${match[2]}` : size;
+};
+
+// The theme's radius scale, relative to its base step (6px in every built-in theme).
+const RADIUS_STEPS = { sm: 4 / 6, base: 1, md: 8 / 6, lg: 10 / 6, xl: 2 };
+
+/** The theme with its text sizes and corner radii scaled to the appearance settings. */
+export const applyAppearanceToTheme = (theme, appearance) => {
+  const sizeFactor = appearance.interfaceFontSize / APPEARANCE_DEFAULTS.interfaceFontSize;
+  const changesSize = sizeFactor !== 1 && theme.font?.size;
+  const changesRadius = appearance.radius !== APPEARANCE_DEFAULTS.radius && theme.border?.radius;
+  if (!changesSize && !changesRadius) return theme;
+
+  const scaled = { ...theme };
+  if (changesSize) {
+    scaled.font = {
+      ...theme.font,
+      size: Object.fromEntries(Object.entries(theme.font.size).map(([step, size]) => [step, scaleSize(size, sizeFactor)]))
+    };
+  }
+  if (changesRadius) {
+    scaled.border = {
+      ...theme.border,
+      radius: Object.fromEntries(Object.keys(theme.border.radius).map((step) => [
+        step,
+        `${Math.round(appearance.radius * (RADIUS_STEPS[step] ?? 1))}px`
+      ]))
+    };
+  }
+  return scaled;
+};
+
+/** CSS variables for the document root. */
+export const appearanceVariables = (appearance) => ({
+  '--ui-font': INTERFACE_FONTS[appearance.interfaceFont],
+  '--pane-gap': `${appearance.paneGap}px`,
+  '--pane-radius': `${appearance.radius}px`,
+  ...DENSITY_VARIABLES[appearance.density]
+});
+
+// IBM Plex ships with the app as Latin woff2 files and is loaded only when chosen.
+export const loadAppearanceFonts = (appearance, codeFont) => {
+  const loads = [];
+  if (appearance.interfaceFont === 'plex') {
+    loads.push(
+      import('@fontsource/ibm-plex-sans/latin-400.css'),
+      import('@fontsource/ibm-plex-sans/latin-500.css'),
+      import('@fontsource/ibm-plex-sans/latin-600.css')
+    );
+  }
+  if (/ibm plex mono/i.test(codeFont || '')) {
+    loads.push(import('@fontsource/ibm-plex-mono/latin-400.css'), import('@fontsource/ibm-plex-mono/latin-500.css'));
+  }
+  return Promise.all(loads);
+};

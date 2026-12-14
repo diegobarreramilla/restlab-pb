@@ -625,7 +625,7 @@ export const globalCss = css`
   .CodeMirror-brunoVarInfo .var-value-display {
     padding: 0.375rem 1.5rem 0.375rem 0.5rem;
     font-size: var(--t-font-size-base);
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     overflow-wrap: break-word;
     white-space: pre-wrap;
@@ -651,7 +651,7 @@ export const globalCss = css`
     max-height: 11.125rem;
     box-sizing: border-box;
     font-size: var(--t-font-size-base);
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     border: none;
@@ -676,7 +676,7 @@ export const globalCss = css`
     box-sizing: border-box;
     padding: 0.375rem 3rem 0.375rem 0.5rem;
     max-width: none;
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     word-break: break-all;
@@ -686,7 +686,7 @@ export const globalCss = css`
 
   .CodeMirror-brunoVarInfo .var-value-editor .CodeMirror pre {
     font-size: var(--t-font-size-base);
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     word-break: break-all;
@@ -701,7 +701,7 @@ export const globalCss = css`
     max-width: none;
     line-height: 1.25rem;
     font-size: var(--t-font-size-base);
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     word-break: break-all;
     word-wrap: break-word;
@@ -722,7 +722,7 @@ export const globalCss = css`
     box-sizing: border-box;
     padding: 0.375rem 3rem 0.375rem 0.5rem;
     font-size: var(--t-font-size-base);
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     word-break: break-all;
     word-wrap: break-word;

@@ -77,6 +77,15 @@ const defaultPreferences = {
     zoomPercentage: 100,
     language: 'system'
   },
+  // Keep in sync with APPEARANCE_DEFAULTS in bruno-app/src/themes/appearance.
+  appearance: {
+    interfaceFont: 'inter',
+    interfaceFontSize: 13,
+    density: 'comfortable',
+    radius: 6,
+    paneGap: 4,
+    mosaico: false
+  },
   cache: {
     sslSession: {
       enabled: false
@@ -206,6 +215,14 @@ const preferencesSchema = Yup.object().shape({
     // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
     language: Yup.string().oneOf(['system', 'en', 'es'])
   }),
+  appearance: Yup.object({
+    interfaceFont: Yup.string().oneOf(['inter', 'plex', 'system']),
+    interfaceFontSize: Yup.number().min(11).max(16),
+    density: Yup.string().oneOf(['comfortable', 'compact']),
+    radius: Yup.number().min(0).max(12),
+    paneGap: Yup.number().min(0).max(12),
+    mosaico: Yup.boolean()
+  }).optional(),
   cache: Yup.object({
     sslSession: Yup.object({
       enabled: Yup.boolean()

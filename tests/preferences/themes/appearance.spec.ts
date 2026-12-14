@@ -1,0 +1,57 @@
+import { closeElectronApp, expect, test } from '../../../playwright';
+import { buildPreferencesLocators, openPreferences, selectPreferencesTab, waitForReadyPage } from '../../utils/page';
+
+const rootStyle = (page, name: string) => page.evaluate((variable) =>
+  getComputedStyle(document.documentElement).getPropertyValue(variable).trim(), name);
+
+const plexLoaded = (page) => page.evaluate(async () => {
+  await document.fonts.ready;
+  return [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'IBM Plex Sans' && face.status === 'loaded');
+});
+
+test.describe('Appearance', () => {
+  test.setTimeout(120000);
+
+  test('font, density, radius and Mosaico apply at once and stay after a restart', async ({ launchElectronApp, createTmpDir }) => {
+    const userDataPath = await createTmpDir('appearance');
+    const app = await launchElectronApp({ userDataPath });
+    const page = await waitForReadyPage(app);
+    const { appearance } = buildPreferencesLocators(page);
+
+    await openPreferences(page);
+    await selectPreferencesTab(page, 'Themes');
+    expect(await plexLoaded(page)).toBe(false);
+
+    await test.step('IBM Plex Sans is loaded only once chosen', async () => {
+      await appearance.font('plex').click();
+      await expect.poll(() => rootStyle(page, '--ui-font')).toMatch(/^"IBM Plex Sans"/);
+      await expect.poll(() => plexLoaded(page)).toBe(true);
+    });
+
+    await test.step('Compact density tightens rows and tabs', async () => {
+      await appearance.density('compact').click();
+      await expect.poll(() => rootStyle(page, '--density-row-height')).toBe('1.35rem');
+    });
+
+    await test.step('The corner radius rescales the theme', async () => {
+      await appearance.radius().fill('2');
+      await expect.poll(() => rootStyle(page, '--t-border-radius-base')).toBe('2px');
+    });
+
+    await test.step('Mosaico separates the panes', async () => {
+      await appearance.mosaico().click();
+      await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('mosaico'))).toBe(true);
+      await expect.poll(() => rootStyle(page, '--pane-gap')).toBe('8px');
+    });
+
+    await closeElectronApp(app);
+
+    const restarted = await launchElectronApp({ userDataPath });
+    const restartedPage = await waitForReadyPage(restarted);
+    await expect.poll(() => rootStyle(restartedPage, '--ui-font')).toMatch(/^"IBM Plex Sans"/);
+    await expect.poll(() => rootStyle(restartedPage, '--density-row-height')).toBe('1.35rem');
+    await expect.poll(() => restartedPage.evaluate(() => document.documentElement.classList.contains('mosaico'))).toBe(true);
+    await expect.poll(() => plexLoaded(restartedPage)).toBe(true);
+    await closeElectronApp(restarted);
+  });
+});

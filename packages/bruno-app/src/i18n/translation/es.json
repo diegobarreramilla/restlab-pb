@@ -486,5 +486,18 @@
         "CATALOG_STRICT": "El modo estricto de red está activado, así que el catálogo no se puede descargar. Desactívalo en Preferencias › General para abrirlo.",
         "MODE_LIGHT": "claro",
         "MODE_DARK": "oscuro"
+    },
+    "APPEARANCE": {
+        "INTERFACE_FONT": "Letra de la interfaz",
+        "FONT_SYSTEM": "Del sistema",
+        "TEXT_SIZE": "Tamaño del texto",
+        "DENSITY": "Densidad",
+        "DENSITY_COMFORTABLE": "Holgada",
+        "DENSITY_COMPACT": "Compacta",
+        "RADIUS": "Radio de las esquinas",
+        "PANE_GAP": "Separación entre paneles",
+        "MOSAICO": "Mosaico",
+        "MOSAICO_HINT": "Los paneles flotan separados y con esquinas redondeadas, como un escritorio en mosaico.",
+        "SAVE_FAILED": "No se pudo guardar la apariencia"
     }
 }
