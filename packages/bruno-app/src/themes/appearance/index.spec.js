@@ -34,3 +34,20 @@ describe('appearance', () => {
     expect(variables).toMatchObject({ '--pane-gap': '10px', '--density-row-height': '1.35rem', '--density-tab-padding': '3px' });
   });
 });
+
+describe('see-through window', () => {
+  const translucent = normalizeAppearance({ transparentWindow: true, windowOpacity: 80 });
+
+  it('lets the main surfaces show the desktop, with editors more opaque', () => {
+    const theme = applyAppearanceToTheme(themes.dark, translucent, { windowTranslucent: true });
+    expect(theme.bg).toBe(`color-mix(in srgb, ${themes.dark.bg} 80%, transparent)`);
+    expect(theme.sidebar.bg).toContain(' 80%');
+    expect(theme.codemirror.bg).toContain(' 90%');
+    expect(theme.modal).toBe(themes.dark.modal);
+  });
+
+  it('stays solid until the window itself is see-through', () => {
+    expect(applyAppearanceToTheme(themes.dark, translucent, { windowTranslucent: false })).toBe(themes.dark);
+    expect(normalizeAppearance({ windowOpacity: 20 }).windowOpacity).toBe(70);
+  });
+});

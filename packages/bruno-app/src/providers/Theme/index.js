@@ -68,7 +68,7 @@ const useUserThemes = () => {
 
 export const ThemeContext = createContext();
 // `appearance` and `codeFont` are the user's preferences; without them the defaults apply.
-export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, ...props }) => {
+export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, windowTranslucent = false, ...props }) => {
   const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', 'system');
   const [displayedTheme, setDisplayedTheme] = useState(() => getEffectiveTheme(storedTheme));
   const [themeVariantLight, setThemeVariantLight] = useLocalStorage('bruno.themeVariantLight', 'light');
@@ -157,7 +157,10 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, ...
     return selectedTheme;
   }, [storedTheme, themeVariantLight, themeVariantDark, getThemeById, userThemesLoaded]);
 
-  const theme = useMemo(() => applyAppearanceToTheme(baseTheme, appearance), [baseTheme, appearance]);
+  const theme = useMemo(
+    () => applyAppearanceToTheme(baseTheme, appearance, { windowTranslucent }),
+    [baseTheme, appearance, windowTranslucent]
+  );
 
   // Before paint, so styles that read `var(--t-…)` never show the previous theme for a frame.
   useLayoutEffect(() => {
@@ -218,11 +221,24 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, ...
   );
 };
 
+// Whether the main process created the window see-through; fixed until the app restarts.
+const useWindowTranslucency = () => {
+  const [windowTranslucent, setWindowTranslucent] = useState(false);
+  useEffect(() => {
+    if (!window.ipcRenderer) return;
+    window.ipcRenderer.invoke('renderer:get-window-translucency')
+      .then((translucent) => setWindowTranslucent(translucent === true))
+      .catch(() => setWindowTranslucent(false));
+  }, []);
+  return windowTranslucent;
+};
+
 // The app's provider, which takes the appearance from the saved preferences.
 export const AppThemeProvider = (props) => {
   const appearance = useSelector((state) => state.app.preferences?.appearance);
   const codeFont = useSelector((state) => state.app.preferences?.font?.codeFont);
-  return <ThemeProvider appearance={appearance} codeFont={codeFont} {...props} />;
+  const windowTranslucent = useWindowTranslucency();
+  return <ThemeProvider appearance={appearance} codeFont={codeFont} windowTranslucent={windowTranslucent} {...props} />;
 };
 
 export const useTheme = () => {

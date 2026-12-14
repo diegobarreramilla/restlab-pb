@@ -42,7 +42,9 @@ export const buildPreferencesLocators = (page: Page) => ({
     font: (font: 'inter' | 'plex' | 'system') => page.getByTestId(`appearance-font-${font}`),
     density: (density: 'comfortable' | 'compact') => page.getByTestId(`appearance-density-${density}`),
     radius: () => page.getByTestId('appearance-radius'),
-    mosaico: () => page.getByTestId('appearance-mosaico')
+    mosaico: () => page.getByTestId('appearance-mosaico'),
+    transparentWindow: () => page.getByTestId('appearance-transparent-window'),
+    windowOpacity: () => page.getByTestId('appearance-window-opacity')
   },
   /** Locators on the Support panel */
   support: {

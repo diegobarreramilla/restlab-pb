@@ -108,6 +108,26 @@ const AppearanceSettings = () => {
           data-testid="appearance-mosaico"
         />
       </div>
+      <div className="appearance-row">
+        <span className="appearance-label">{t('APPEARANCE.TRANSPARENT_WINDOW')}</span>
+        <Toggle
+          checked={appearance.transparentWindow}
+          onChange={() => update({ transparentWindow: !appearance.transparentWindow })}
+          description={t('APPEARANCE.TRANSPARENT_WINDOW_HINT')}
+          data-testid="appearance-transparent-window"
+        />
+      </div>
+      {appearance.transparentWindow && (
+        <RangeSetting
+          id="appearance-window-opacity"
+          label={t('APPEARANCE.WINDOW_OPACITY')}
+          value={appearance.windowOpacity}
+          min={70}
+          max={100}
+          unit=" %"
+          onChange={(windowOpacity) => update({ windowOpacity })}
+        />
+      )}
     </StyledWrapper>
   );
 };

@@ -11,7 +11,9 @@ export const APPEARANCE_DEFAULTS = {
   density: 'comfortable',
   radius: 6,
   paneGap: 4,
-  mosaico: false
+  mosaico: false,
+  transparentWindow: false,
+  windowOpacity: 90
 };
 
 // Mosaico: panes float apart with rounded corners, after tiling window managers.
@@ -38,7 +40,9 @@ export const normalizeAppearance = (appearance = {}) => ({
   density: DENSITY_VARIABLES[appearance.density] ? appearance.density : APPEARANCE_DEFAULTS.density,
   radius: clamp(appearance.radius, 0, 12, APPEARANCE_DEFAULTS.radius),
   paneGap: clamp(appearance.paneGap, 0, 12, APPEARANCE_DEFAULTS.paneGap),
-  mosaico: appearance.mosaico === true
+  mosaico: appearance.mosaico === true,
+  transparentWindow: appearance.transparentWindow === true,
+  windowOpacity: clamp(appearance.windowOpacity, 70, 100, APPEARANCE_DEFAULTS.windowOpacity)
 });
 
 const scaleSize = (size, factor) => {
@@ -49,12 +53,19 @@ const scaleSize = (size, factor) => {
 // The theme's radius scale, relative to its base step (6px in every built-in theme).
 const RADIUS_STEPS = { sm: 4 / 6, base: 1, md: 8 / 6, lg: 10 / 6, xl: 2 };
 
-/** The theme with its text sizes and corner radii scaled to the appearance settings. */
-export const applyAppearanceToTheme = (theme, appearance) => {
+const seeThrough = (color, opacity) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`;
+
+/**
+ * The theme with its text sizes and corner radii scaled to the appearance settings. In a see-through
+ * window the main surfaces let the desktop show at the chosen opacity; editors stay halfway more
+ * opaque so code keeps its contrast, and menus and dialogs stay solid.
+ */
+export const applyAppearanceToTheme = (theme, appearance, { windowTranslucent = false } = {}) => {
   const sizeFactor = appearance.interfaceFontSize / APPEARANCE_DEFAULTS.interfaceFontSize;
   const changesSize = sizeFactor !== 1 && theme.font?.size;
   const changesRadius = appearance.radius !== APPEARANCE_DEFAULTS.radius && theme.border?.radius;
-  if (!changesSize && !changesRadius) return theme;
+  const opacity = windowTranslucent && appearance.transparentWindow ? appearance.windowOpacity : 100;
+  if (!changesSize && !changesRadius && opacity === 100) return theme;
 
   const scaled = { ...theme };
   if (changesSize) {
@@ -70,6 +81,16 @@ export const applyAppearanceToTheme = (theme, appearance) => {
         step,
         `${Math.round(appearance.radius * (RADIUS_STEPS[step] ?? 1))}px`
       ]))
+    };
+  }
+  if (opacity < 100) {
+    const editorOpacity = Math.round((opacity + 100) / 2);
+    scaled.bg = seeThrough(theme.bg, opacity);
+    scaled.sidebar = { ...theme.sidebar, bg: seeThrough(theme.sidebar.bg, opacity) };
+    scaled.codemirror = {
+      ...theme.codemirror,
+      bg: seeThrough(theme.codemirror.bg, editorOpacity),
+      gutter: { ...theme.codemirror.gutter, bg: seeThrough(theme.codemirror.gutter.bg, editorOpacity) }
     };
   }
   return scaled;

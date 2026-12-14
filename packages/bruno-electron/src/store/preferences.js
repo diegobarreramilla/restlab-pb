@@ -84,7 +84,9 @@ const defaultPreferences = {
     density: 'comfortable',
     radius: 6,
     paneGap: 4,
-    mosaico: false
+    mosaico: false,
+    transparentWindow: false,
+    windowOpacity: 90
   },
   cache: {
     sslSession: {
@@ -221,7 +223,9 @@ const preferencesSchema = Yup.object().shape({
     density: Yup.string().oneOf(['comfortable', 'compact']),
     radius: Yup.number().min(0).max(12),
     paneGap: Yup.number().min(0).max(12),
-    mosaico: Yup.boolean()
+    mosaico: Yup.boolean(),
+    transparentWindow: Yup.boolean(),
+    windowOpacity: Yup.number().min(70).max(100)
   }).optional(),
   cache: Yup.object({
     sslSession: Yup.object({

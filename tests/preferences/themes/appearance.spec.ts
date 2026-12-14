@@ -54,4 +54,26 @@ test.describe('Appearance', () => {
     await expect.poll(() => plexLoaded(restartedPage)).toBe(true);
     await closeElectronApp(restarted);
   });
+
+  test('a transparent window takes effect after a restart and lets the desktop show', async ({ launchElectronApp, createTmpDir }) => {
+    const userDataPath = await createTmpDir('transparent-window');
+    const app = await launchElectronApp({ userDataPath });
+    const page = await waitForReadyPage(app);
+    const { appearance } = buildPreferencesLocators(page);
+    const windowTranslucent = (windowPage) => windowPage.evaluate(() => window.ipcRenderer.invoke('renderer:get-window-translucency'));
+
+    await openPreferences(page);
+    await selectPreferencesTab(page, 'Themes');
+    await appearance.transparentWindow().click();
+    await appearance.windowOpacity().fill('80');
+    expect(await windowTranslucent(page)).toBe(false);
+    expect(await rootStyle(page, '--t-bg')).not.toContain('color-mix');
+    await closeElectronApp(app);
+
+    const restarted = await launchElectronApp({ userDataPath });
+    const restartedPage = await waitForReadyPage(restarted);
+    expect(await windowTranslucent(restartedPage)).toBe(true);
+    await expect.poll(() => rootStyle(restartedPage, '--t-bg')).toMatch(/^color-mix\(in srgb, .* 80%, transparent\)$/);
+    await closeElectronApp(restarted);
+  });
 });

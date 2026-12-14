@@ -498,6 +498,9 @@
         "PANE_GAP": "Separación entre paneles",
         "MOSAICO": "Mosaico",
         "MOSAICO_HINT": "Los paneles flotan separados y con esquinas redondeadas, como un escritorio en mosaico.",
+        "TRANSPARENT_WINDOW": "Ventana transparente",
+        "TRANSPARENT_WINDOW_HINT": "Deja ver el escritorio a través de la ventana. Se aplica al reiniciar RestLab y no se activa si el sistema pide reducir la transparencia.",
+        "WINDOW_OPACITY": "Opacidad de la ventana",
         "SAVE_FAILED": "No se pudo guardar la apariencia"
     }
 }
