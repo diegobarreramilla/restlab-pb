@@ -3,11 +3,8 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'providers/Theme';
 import { fromRestlabTheme } from 'themes/import';
+import { catalogFailureMessage } from '../themeErrors';
 import StyledWrapper from './StyledWrapper';
-
-const failureMessage = (t, error) => (String(error?.message).includes('STRICT_NETWORK')
-  ? t('THEMES.CATALOG_STRICT')
-  : t('THEMES.CATALOG_FAILED', { reason: error?.message }));
 
 // The optional catalog of free themes. Nothing is downloaded until the user opens it.
 const ThemeCatalog = () => {
@@ -24,7 +21,7 @@ const ThemeCatalog = () => {
       const entries = await window.ipcRenderer.invoke('renderer:themes:catalog');
       setCatalog({ status: 'open', entries });
     } catch (error) {
-      setCatalog({ status: 'failed', entries: [], message: failureMessage(t, error) });
+      setCatalog({ status: 'failed', entries: [], message: catalogFailureMessage(t, error) });
     }
   };
 
@@ -36,7 +33,7 @@ const ThemeCatalog = () => {
       await importTheme(file);
       toast.success(t('THEMES.IMPORTED', { name: file.name }));
     } catch (error) {
-      toast.error(failureMessage(t, error));
+      toast.error(catalogFailureMessage(t, error));
     } finally {
       setInstalling(null);
     }

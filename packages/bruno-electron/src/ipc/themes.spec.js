@@ -64,30 +64,41 @@ describe('user themes on disk', () => {
     fs.writeFileSync(path.join(folder, 'colors.toml'), 'background = "#1a1b26"\n');
 
     expect(readOmarchyThemeFolder(folder)).toEqual({ folderName: 'tokyo-night', content: 'background = "#1a1b26"\n' });
-    expect(() => readOmarchyThemeFolder(directory)).toThrow(/colors\.toml/);
+    expect(() => readOmarchyThemeFolder(directory)).toThrow('NOT_AN_OMARCHY_THEME');
   });
 });
 
 describe('the theme catalog', () => {
-  const answer = (body, status = 200) => jest.fn(async () => ({ ok: status === 200, status, text: async () => JSON.stringify(body) }));
+  const answer = (body, status = 200) => jest.fn(async () => new Response(JSON.stringify(body), { status }));
   const allowed = { isStrictNetworkEnabled: () => false };
 
   it('is read from the catalog folder of RestLab\'s repository', async () => {
     const fetchImpl = answer({ version: 1, themes: [] });
     await fetchCatalogIndex({ ...allowed, fetchImpl });
     expect(CATALOG_URL).toBe('https://raw.githubusercontent.com/diegobarreramilla/restlab/main/themes-catalog/');
-    expect(fetchImpl).toHaveBeenCalledWith(`${CATALOG_URL}index.json`, expect.any(Object));
+    expect(fetchImpl).toHaveBeenCalledWith(`${CATALOG_URL}index.json`, expect.objectContaining({ redirect: 'error' }));
   });
 
   it('keeps the entries it can serve and drops the rest', async () => {
-    const good = { id: 'nord-ish', name: 'Nord-ish', mode: 'dark', file: 'nord-ish.json' };
-    const fetchImpl = answer({ version: 1, themes: [good, { ...good, file: '../escape.json' }, { ...good, mode: 'sepia' }, null] });
+    const good = { id: 'nord-ish', name: 'Nord-ish', mode: 'dark', file: 'nord-ish.json', author: 'Someone', license: 'MIT', colors: { bg: '#2e3440', fg: '#eceff4', accent: '#88c0d0' } };
+    const fetchImpl = answer({ version: 1, themes: [good, { ...good, file: '../escape.json' }, { ...good, mode: 'sepia' }, { ...good, id: '../x' }, null] });
     expect(await fetchCatalogIndex({ ...allowed, fetchImpl })).toEqual([good]);
   });
 
+  it('passes on only hex preview colours, which go into inline styles', async () => {
+    const entry = { id: 'odd', name: 'Odd', mode: 'dark', file: 'odd.json', colors: { bg: 'url(https://tracker.example/x)', fg: '#fff', accent: 'red' } };
+    const [shown] = await fetchCatalogIndex({ ...allowed, fetchImpl: answer({ version: 1, themes: [entry] }) });
+    expect(shown.colors).toEqual({ fg: '#fff' });
+  });
+
+  it('stops reading an answer larger than 1 MB', async () => {
+    const huge = jest.fn(async () => new Response(`"${'x'.repeat(1024 * 1024 + 1)}"`));
+    await expect(fetchCatalogJson('index.json', { ...allowed, fetchImpl: huge })).rejects.toThrow('CATALOG_TOO_LARGE');
+  });
+
   it('refuses an index of another version and a failed answer', async () => {
-    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({ version: 2, themes: [] }) })).rejects.toThrow(/format/);
-    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({}, 404) })).rejects.toThrow(/404/);
+    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({ version: 2, themes: [] }) })).rejects.toThrow('CATALOG_UNSUPPORTED');
+    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({}, 404) })).rejects.toThrow('CATALOG_UNAVAILABLE (404)');
   });
 
   it('fetches only catalog file names', async () => {

@@ -1,8 +1,10 @@
 import { getLuminance, mix, parseToRgb } from 'polished';
 import jsyaml from 'js-yaml';
 import { Validator } from 'jsonschema';
-import { PALETTE_KEYS } from 'themes/derive';
+import { PALETTE_KEYS, deriveThemeFile } from 'themes/derive';
+import { withLegibleSignals } from 'themes/legibility';
 import themeSchema from 'themes/schema';
+import i18n from 'src/i18n';
 
 /**
  * Turns theme files from other tools into RestLab's own format (`restlab-theme.json`): a name, a mode and the
@@ -62,7 +64,7 @@ const completePalette = (colors) => {
   };
   const missing = PALETTE_KEYS.filter((key) => !palette[key]);
   if (missing.length) {
-    throw new ThemeImportError(`The file does not name these colours: ${missing.join(', ')}`);
+    throw new ThemeImportError(i18n.t('THEME_IMPORT.MISSING_COLOURS', { colours: missing.join(', ') }));
   }
   return Object.fromEntries(PALETTE_KEYS.map((key) => [key, toHex(palette[key]) || rgbToHex(palette[key])]));
 };
@@ -74,39 +76,55 @@ const cleanName = (name, fallback) => {
   return text.slice(0, MAX_NAME_LENGTH);
 };
 
+// The app computes with the background, text and signal colours of the theme in use (contrast, the window
+// colour), so a value it cannot parse there would stop the interface from rendering at all.
+const colorsAreReadable = (file) => {
+  try {
+    const theme = deriveThemeFile(file);
+    parseToRgb(theme.bg);
+    withLegibleSignals(theme);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
 /** The problems that keep a `restlab-theme.json` from being used; empty when it can be. */
 export const validateThemeFile = (file) => {
-  if (!file || typeof file !== 'object' || Array.isArray(file)) return ['The theme is not a JSON object.'];
+  if (!file || typeof file !== 'object' || Array.isArray(file)) return [i18n.t('THEME_IMPORT.NOT_AN_OBJECT')];
   const problems = [];
   if (typeof file.name !== 'string' || !file.name.trim() || file.name.length > MAX_NAME_LENGTH) {
-    problems.push(`name must be text of 1 to ${MAX_NAME_LENGTH} characters.`);
+    problems.push(i18n.t('THEME_IMPORT.NAME', { max: MAX_NAME_LENGTH }));
   }
-  if (!['light', 'dark'].includes(file.mode)) problems.push('mode must be "light" or "dark".');
+  if (!['light', 'dark'].includes(file.mode)) problems.push(i18n.t('THEME_IMPORT.MODE'));
   if (file.theme !== undefined) {
     const result = new Validator().validate(file.theme, themeSchema);
-    if (!result.valid) problems.push(`theme does not match the app's theme schema (${result.errors[0].stack}).`);
-    unsafeThemeValues(file.theme).forEach((path) => problems.push(`${path} is not a value a theme can hold.`));
+    if (!result.valid) problems.push(i18n.t('THEME_IMPORT.SCHEMA', { detail: result.errors[0].stack }));
+    unsafeThemeValues(file.theme).forEach((path) => problems.push(i18n.t('THEME_IMPORT.UNSAFE_VALUE', { path })));
   } else if (!file.palette || typeof file.palette !== 'object') {
-    problems.push('palette is missing.');
+    problems.push(i18n.t('THEME_IMPORT.PALETTE_MISSING'));
   } else {
     PALETTE_KEYS.forEach((key) => {
-      if (!HEX_COLOR.test(file.palette[key] || '')) problems.push(`palette.${key} must be a colour such as #1e1e2e.`);
+      if (!HEX_COLOR.test(file.palette[key] || '')) problems.push(i18n.t('THEME_IMPORT.PALETTE_COLOUR', { key }));
     });
   }
   if (file.overrides !== undefined) {
     if (!file.overrides || typeof file.overrides !== 'object' || Array.isArray(file.overrides)) {
-      problems.push('overrides must be an object.');
+      problems.push(i18n.t('THEME_IMPORT.OVERRIDES_OBJECT'));
     } else {
       Object.entries(file.overrides).forEach(([path, value]) => {
         if (!OVERRIDE_PATH.test(path) || typeof value !== 'string' || !OVERRIDE_COLOR.test(value.trim())) {
-          problems.push(`overrides.${path} must be a colour.`);
+          problems.push(i18n.t('THEME_IMPORT.OVERRIDE_COLOUR', { path }));
         }
       });
     }
   }
   ['author', 'license', 'source'].forEach((key) => {
-    if (file[key] !== undefined && typeof file[key] !== 'string') problems.push(`${key} must be text.`);
+    if (file[key] !== undefined && typeof file[key] !== 'string') problems.push(i18n.t('THEME_IMPORT.TEXT_FIELD', { key }));
   });
+  if (!problems.length && !colorsAreReadable(file)) {
+    problems.push(i18n.t('THEME_IMPORT.UNREADABLE_COLOURS'));
+  }
   return problems;
 };
 
@@ -125,7 +143,7 @@ export const fromRestlabTheme = (text) => {
   try {
     file = JSON.parse(text);
   } catch (error) {
-    throw new ThemeImportError('The file is not valid JSON.');
+    throw new ThemeImportError(i18n.t('THEME_IMPORT.INVALID_JSON'));
   }
   const problems = validateThemeFile(file);
   if (problems.length) throw new ThemeImportError(problems.join(' '));
@@ -144,15 +162,15 @@ export const fromVsCodeTheme = (text, fileName) => {
   try {
     theme = parseJsonc(text);
   } catch (error) {
-    throw new ThemeImportError('The file is not valid JSON.');
+    throw new ThemeImportError(i18n.t('THEME_IMPORT.INVALID_JSON'));
   }
   const colors = theme?.colors;
-  if (!colors || typeof colors !== 'object') throw new ThemeImportError('The file has no "colors" section of a VS Code theme.');
+  if (!colors || typeof colors !== 'object') throw new ThemeImportError(i18n.t('THEME_IMPORT.NO_VSCODE_COLOURS'));
   const pick = (...keys) => keys.map((key) => toHex(colors[key])).find(Boolean);
 
   const bg = pick('editor.background', 'sideBar.background');
   const fg = pick('editor.foreground', 'foreground');
-  if (!bg || !fg) throw new ThemeImportError('The theme does not name its editor background and text colours.');
+  if (!bg || !fg) throw new ThemeImportError(i18n.t('THEME_IMPORT.NO_EDITOR_COLOURS'));
   const accent = pick('focusBorder', 'button.background', 'textLink.foreground', 'activityBarBadge.background');
 
   const palette = completePalette({
@@ -186,11 +204,11 @@ export const fromBase16Scheme = (text, fileName) => {
   try {
     scheme = jsyaml.load(text, { schema: jsyaml.FAILSAFE_SCHEMA });
   } catch (error) {
-    throw new ThemeImportError('The file is not valid YAML.');
+    throw new ThemeImportError(i18n.t('THEME_IMPORT.INVALID_YAML'));
   }
   const colors = scheme?.palette && typeof scheme.palette === 'object' ? scheme.palette : scheme;
   const base = (code) => toHex(colors?.[`base${code}`]);
-  if (!base('00') || !base('05') || !base('0D')) throw new ThemeImportError('The file is not a base16 scheme.');
+  if (!base('00') || !base('05') || !base('0D')) throw new ThemeImportError(i18n.t('THEME_IMPORT.NOT_BASE16'));
 
   const palette = completePalette({
     bg: base('00'),
@@ -226,7 +244,7 @@ export const fromOmarchyColors = (text, folderName) => {
     if (match) values[match[1]] = toHex(match[2]);
   });
   if (!values.background || !values.foreground) {
-    throw new ThemeImportError('colors.toml does not name a background and a foreground.');
+    throw new ThemeImportError(i18n.t('THEME_IMPORT.NO_OMARCHY_COLOURS'));
   }
   const palette = completePalette({
     bg: values.background,

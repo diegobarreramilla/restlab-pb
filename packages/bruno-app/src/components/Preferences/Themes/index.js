@@ -6,6 +6,7 @@ import { useTheme } from 'providers/Theme';
 import { importThemeFile, fromOmarchyColors } from 'themes/import';
 import { IconBrightnessUp, IconMoon, IconDeviceDesktop } from '@tabler/icons';
 import ThemeCatalog from './ThemeCatalog';
+import { importFailureReason } from './themeErrors';
 import AppearanceSettings from './AppearanceSettings';
 import StyledWrapper from './StyledWrapper';
 
@@ -93,11 +94,11 @@ const Themes = () => {
       await importTheme(file);
       toast.success(t('THEMES.IMPORTED', { name: file.name }));
     } catch (error) {
-      toast.error(t('THEMES.IMPORT_FAILED', { reason: error.message }));
+      toast.error(t('THEMES.IMPORT_FAILED', { reason: importFailureReason(t, error) }));
     }
   };
 
-  const handleRemove = (id) => removeTheme(id).catch((error) => toast.error(error.message));
+  const handleRemove = (id) => removeTheme(id).catch((error) => toast.error(t('THEMES.REMOVE_FAILED', { reason: error.message })));
 
   const themeModes = [
     { key: 'light', label: 'Light', icon: IconBrightnessUp },

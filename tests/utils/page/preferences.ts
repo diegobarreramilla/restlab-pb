@@ -137,7 +137,7 @@ export const serveThemeCatalogFrom = async (electronApp: ElectronApplication, ca
       (globalThis as any).__themeCatalogRequests += 1;
       const filePath = path.join(directory, String(url).split('/themes-catalog/')[1] || '');
       const found = fs.existsSync(filePath);
-      return { ok: found, status: found ? 200 : 404, text: async () => (found ? fs.readFileSync(filePath, 'utf8') : '') };
+      return new Response(found ? fs.readFileSync(filePath) : '', { status: found ? 200 : 404 });
     }) as any;
   }, catalogDirectory);
 };

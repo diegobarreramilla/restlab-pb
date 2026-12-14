@@ -34,7 +34,7 @@ const assertThemeId = (id) => {
 
 const readSmallTextFile = (filePath) => {
   if (fs.statSync(filePath).size > MAX_THEME_FILE_BYTES) {
-    throw new Error('The theme file is larger than 1 MB.');
+    throw new Error('THEME_TOO_LARGE');
   }
   return fs.readFileSync(filePath, 'utf8');
 };
@@ -59,7 +59,7 @@ const saveUserTheme = (directory, id, file) => {
   }
   const text = `${JSON.stringify(file, null, 2)}\n`;
   if (Buffer.byteLength(text) > MAX_THEME_FILE_BYTES) {
-    throw new Error('The theme is larger than 1 MB.');
+    throw new Error('THEME_TOO_LARGE');
   }
   fs.mkdirSync(directory, { recursive: true });
   fs.writeFileSync(path.join(directory, `${id}.json`), text);
@@ -76,9 +76,28 @@ const readPickedThemeFile = (filePath) => ({ fileName: path.basename(filePath), 
 const readOmarchyThemeFolder = (folderPath) => {
   const colorsPath = path.join(folderPath, 'colors.toml');
   if (!fs.existsSync(colorsPath)) {
-    throw new Error('The folder has no colors.toml, so it is not an Omarchy theme.');
+    throw new Error('NOT_AN_OMARCHY_THEME');
   }
   return { folderName: path.basename(folderPath), content: readSmallTextFile(colorsPath) };
+};
+
+const tooLarge = () => new Error('CATALOG_TOO_LARGE');
+
+// Stops reading as soon as the body passes the limit, so a hostile answer is never buffered whole.
+const readCappedBody = async (response) => {
+  if (Number(response.headers.get('content-length')) > MAX_THEME_FILE_BYTES) {
+    throw tooLarge();
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of response.body) {
+    size += chunk.byteLength;
+    if (size > MAX_THEME_FILE_BYTES) {
+      throw tooLarge();
+    }
+    chunks.push(Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks).toString('utf8');
 };
 
 const fetchCatalogJson = async (fileName, { fetchImpl = fetch, isStrictNetworkEnabled } = {}) => {
@@ -88,28 +107,42 @@ const fetchCatalogJson = async (fileName, { fetchImpl = fetch, isStrictNetworkEn
   if (!CATALOG_FILE.test(fileName)) {
     throw new Error('Not a file of the theme catalog.');
   }
-  const response = await fetchImpl(`${CATALOG_URL}${fileName}`, { signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS) });
+  const response = await fetchImpl(`${CATALOG_URL}${fileName}`, {
+    signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS),
+    redirect: 'error'
+  });
   if (!response.ok) {
-    throw new Error(`The theme catalog answered ${response.status}.`);
+    throw new Error(`CATALOG_UNAVAILABLE (${response.status})`);
   }
-  const text = await response.text();
-  if (Buffer.byteLength(text) > MAX_THEME_FILE_BYTES) {
-    throw new Error('The catalog file is larger than 1 MB.');
-  }
-  return JSON.parse(text);
+  return JSON.parse(await readCappedBody(response));
 };
+
+const HEX_COLOR = /^#[0-9a-f]{3,8}$/i;
+
+// The preview colours go into inline styles, so only plain hex colours pass.
+const swatchColors = (colors) => Object.fromEntries(['bg', 'fg', 'accent']
+  .filter((key) => typeof colors?.[key] === 'string' && HEX_COLOR.test(colors[key]))
+  .map((key) => [key, colors[key]]));
 
 // The entries of the catalog's index that name a theme file the catalog can serve.
 const fetchCatalogIndex = async (options) => {
   const index = await fetchCatalogJson('index.json', options);
   if (!index || index.version !== 1 || !Array.isArray(index.themes)) {
-    throw new Error('The theme catalog is in a format this version does not read.');
+    throw new Error('CATALOG_UNSUPPORTED');
   }
-  return index.themes.filter((entry) => entry
-    && typeof entry.name === 'string'
-    && ['light', 'dark'].includes(entry.mode)
-    && typeof entry.file === 'string'
-    && CATALOG_FILE.test(entry.file));
+  return index.themes
+    .filter((entry) => entry
+      && typeof entry.name === 'string'
+      && ['light', 'dark'].includes(entry.mode)
+      && typeof entry.file === 'string'
+      && CATALOG_FILE.test(entry.file)
+      && THEME_ID.test(entry.id))
+    .map((entry) => ({
+      ...Object.fromEntries(['id', 'name', 'mode', 'file', 'author', 'license', 'source']
+        .filter((key) => typeof entry[key] === 'string')
+        .map((key) => [key, entry[key]])),
+      colors: swatchColors(entry.colors)
+    }));
 };
 
 const registerThemesIpc = (mainWindow) => {

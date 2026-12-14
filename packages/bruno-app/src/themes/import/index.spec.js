@@ -153,4 +153,20 @@ describe('themes that carry a complete theme', () => {
     const breakout = { ...file, theme: { ...file.theme, text: 'red} body{background:red' } };
     expect(validateThemeFile(breakout)).toContain('theme.text is not a value a theme can hold.');
   });
+  it('refuses colours the app cannot compute with, which would leave it blank', () => {
+    const file = retiredThemeFile('catppuccin-latte');
+    const unreadable = (theme) => validateThemeFile({ ...file, theme }).some((problem) => problem.includes('colours the app can read'));
+    expect(unreadable({ ...file.theme, bg: 'var(--x)' })).toBe(true);
+    expect(unreadable({ ...file.theme, request: { ...file.theme.request, methods: { ...file.theme.request.methods, get: '#12345' } } })).toBe(true);
+    expect(unreadable(file.theme)).toBe(false);
+  });
+});
+
+describe('palette themes with overrides', () => {
+  it('refuses an override the app cannot compute with on a signal colour', () => {
+    const file = fromOmarchyColors(OMARCHY_TOKYO_NIGHT, 'tokyo-night');
+    expect(validateThemeFile({ ...file, overrides: { 'request.methods.get': '#12345' } }).join(' ')).toMatch(/colours the app can read/);
+    expect(validateThemeFile({ ...file, overrides: { 'statusBar.color': 'rgb(1,2)' } }).join(' ')).toMatch(/colours the app can read/);
+    expect(validateThemeFile({ ...file, overrides: { 'request.methods.get': '#d20f39' } })).toEqual([]);
+  });
 });

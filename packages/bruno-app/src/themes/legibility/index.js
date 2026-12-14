@@ -1,4 +1,5 @@
 import { getContrast, mix } from 'polished';
+import mapValues from 'lodash/mapValues';
 
 const AA = 4.5;
 
@@ -12,8 +13,6 @@ export const legibleOn = (backgrounds, color, towards) => {
   }
   return legible;
 };
-
-const mapValues = (object, fn) => Object.fromEntries(Object.entries(object).map(([key, value]) => [key, fn(value)]));
 
 /**
  * The theme with the colours that carry meaning in small text (request methods and protocols, response

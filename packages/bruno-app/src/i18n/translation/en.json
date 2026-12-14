@@ -482,8 +482,11 @@
         "CATALOG_INSTALL": "Install",
         "CATALOG_INSTALLING": "Installing…",
         "CATALOG_INSTALLED": "Installed",
-        "CATALOG_FAILED": "Could not open the theme catalog: {{reason}}",
         "CATALOG_STRICT": "Strict network mode is on, so the catalog cannot be downloaded. Turn it off in Preferences › General to open it.",
+        "CATALOG_TOO_LARGE": "Could not open the theme catalog: an answer was larger than 1 MB.",
+        "CATALOG_UNSUPPORTED": "The theme catalog is in a format this version does not read. A newer RestLab may read it.",
+        "CATALOG_UNAVAILABLE": "Could not reach the theme catalog. Check the connection and try again.",
+        "REMOVE_FAILED": "Could not remove the theme: {{reason}}",
         "MODE_LIGHT": "light",
         "MODE_DARK": "dark"
     },
@@ -509,5 +512,27 @@
         "TLS": "tls",
         "WAIT": "wait",
         "DOWNLOAD": "download"
+    },
+    "THEME_IMPORT": {
+        "NOT_AN_OBJECT": "The theme is not a JSON object.",
+        "NAME": "name must be text of 1 to {{max}} characters.",
+        "MODE": "mode must be \"light\" or \"dark\".",
+        "SCHEMA": "theme does not match the app's theme schema ({{detail}}).",
+        "UNSAFE_VALUE": "{{path}} is not a value a theme can hold.",
+        "PALETTE_MISSING": "palette is missing.",
+        "PALETTE_COLOUR": "palette.{{key}} must be a colour such as #1e1e2e.",
+        "OVERRIDES_OBJECT": "overrides must be an object.",
+        "OVERRIDE_COLOUR": "overrides.{{path}} must be a colour.",
+        "TEXT_FIELD": "{{key}} must be text.",
+        "UNREADABLE_COLOURS": "the background, text, method or status colours are not colours the app can read, such as #1e1e2e or rgb(30, 30, 46).",
+        "MISSING_COLOURS": "The file does not name these colours: {{colours}}",
+        "INVALID_JSON": "The file is not valid JSON.",
+        "NO_VSCODE_COLOURS": "The file has no \"colors\" section of a VS Code theme.",
+        "NO_EDITOR_COLOURS": "The theme does not name its editor background and text colours.",
+        "INVALID_YAML": "The file is not valid YAML.",
+        "NOT_BASE16": "The file is not a base16 scheme.",
+        "NO_OMARCHY_COLOURS": "colors.toml does not name a background and a foreground.",
+        "TOO_LARGE": "The file is larger than 1 MB.",
+        "NOT_AN_OMARCHY_THEME": "The folder has no colors.toml, so it is not an Omarchy theme."
     }
 }
