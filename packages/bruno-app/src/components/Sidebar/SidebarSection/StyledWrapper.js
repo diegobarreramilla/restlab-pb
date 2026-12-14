@@ -52,7 +52,7 @@ const StyledWrapper = styled.div`
       }
     }
 
-    .section-icon-wrapper {
+    .section-toggle {
       width: 24px;
       height: 24px;
       flex-shrink: 0;

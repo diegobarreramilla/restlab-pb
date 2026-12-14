@@ -1,5 +1,4 @@
-import { RETIRED_THEME_IDS } from 'themes/index';
-import themes from 'themes/index';
+import themes, { RETIRED_THEME_IDS } from 'themes/index';
 import { retiredThemes } from './index';
 
 describe('retired themes', () => {

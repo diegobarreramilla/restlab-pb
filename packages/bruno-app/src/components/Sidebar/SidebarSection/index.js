@@ -43,7 +43,7 @@ const SidebarSection = ({
         >
           <div className="section-header-left">
             <div
-              className="section-icon-wrapper"
+              className="section-toggle"
               tabIndex={0}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {

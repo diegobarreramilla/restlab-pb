@@ -197,7 +197,6 @@ const StyledWrapper = styled.div`
           height: var(--density-table-row, 35px);
           max-height: var(--density-table-row, 35px);
           padding: 0 !important;
-          border-right: none;
           border-bottom: solid 1px ${(props) => props.theme.border.border0} !important;
           overflow: visible;
           background: ${(props) => props.theme.sidebar.bg};
@@ -216,7 +215,6 @@ const StyledWrapper = styled.div`
 
   &.has-checkbox tbody td:nth-child(1) {
     width: 25px;
-    border-right: none;
     text-align: center;
     vertical-align: middle;
     line-height: 1;

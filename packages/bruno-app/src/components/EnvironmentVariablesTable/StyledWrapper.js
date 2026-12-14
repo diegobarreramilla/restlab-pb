@@ -100,10 +100,6 @@ const Wrapper = styled.div`
         td {
           border-bottom: solid 1px ${(props) => props.theme.border.border0};
           border-right: none;
-
-          &:last-child {
-            border-right: none;
-          }
         }
       }
     }
