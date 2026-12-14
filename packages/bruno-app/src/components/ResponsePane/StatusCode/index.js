@@ -1,17 +1,13 @@
 import React from 'react';
-import classnames from 'classnames';
+import { statusSignal } from 'utils/response-status';
 import statusCodePhraseMap from './get-status-code-phrase';
 import StyledWrapper from './StyledWrapper';
 
-// Success reads as success, client and server errors as errors; redirects stay neutral.
-const statusClassName = (status) => classnames({
-  'text-ok': status >= 100 && status < 300,
-  'text-error': status >= 400 && status < 600
-});
+const SIGNAL_CLASS_NAMES = { ok: 'text-ok', error: 'text-error' };
 
 const StatusCode = ({ status, statusText, isStreaming }) => {
   return (
-    <StyledWrapper className={`response-status-code ${statusClassName(status)}`} data-testid="response-status-code">
+    <StyledWrapper className={`response-status-code ${SIGNAL_CLASS_NAMES[statusSignal(status)] || ''}`} data-testid="response-status-code">
       {status} {statusText || statusCodePhraseMap[status]} {isStreaming ? ' - STREAMING' : null}
     </StyledWrapper>
   );

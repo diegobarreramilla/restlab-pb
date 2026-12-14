@@ -49,7 +49,8 @@ const ResponsiveTabs = ({
     if (!container || !tabs.length) return;
 
     const containerWidth = container.offsetWidth;
-    const rightContentWidth = rightContentRef?.current?.offsetWidth + 20 || 0;
+    // The right content may be squeezed below its natural width (it never covers the tabs); measure what it needs.
+    const rightContentWidth = rightContentRef?.current?.scrollWidth + 20 || 0;
     const availableWidth = containerWidth - rightContentWidth - DROPDOWN_WIDTH;
 
     const visible = [];
@@ -215,7 +216,7 @@ const ResponsiveTabs = ({
     );
   };
 
-  const rightContentClassName = classnames('flex justify-end items-center', {
+  const rightContentClassName = classnames('flex justify-end items-center min-w-0 overflow-hidden', {
     expandable: rightSideExpandable
   });
 

@@ -25,7 +25,10 @@ const StyledWrapper = styled.div`
 
   .timing-labels {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    row-gap: 2px;
+    white-space: nowrap;
     margin-top: 6px;
     font-family: var(--ui-mono);
     font-size: 10.5px;

@@ -36,9 +36,9 @@ describe('Timeline Status', () => {
       expect(pill.style.background).not.toBe('transparent');
     });
 
-    it('colors 3xx as warning', () => {
+    it('leaves 3xx neutral, as the response header does', () => {
       renderStatus({ statusCode: 301 });
-      expect(getPill()).toHaveStyle({ color: theme.colors.text.warning });
+      expect(getPill()).toHaveStyle({ color: theme.colors.text.muted });
     });
 
     it('colors 4xx as error', () => {

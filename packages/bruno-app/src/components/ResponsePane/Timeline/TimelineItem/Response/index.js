@@ -1,6 +1,7 @@
 import { useTheme } from 'providers/Theme';
 import { MAX_RENDERABLE_RESPONSE_BYTES } from 'utils/common/constants';
 import { formatSize } from 'utils/common';
+import { statusSignal } from 'utils/response-status';
 import BodyBlock from '../Common/Body/index';
 import Headers from '../Common/Headers/index';
 
@@ -14,12 +15,8 @@ const safeStringifyJSONIfNotString = (obj) => {
   }
 };
 
-const statusColor = (theme, statusCode) => {
-  if (statusCode >= 200 && statusCode < 300) return theme.requestTabPanel.responseOk;
-  if (statusCode >= 300 && statusCode < 400) return theme.colors.text.warning;
-  if (statusCode >= 400 && statusCode < 600) return theme.requestTabPanel.responseError;
-  return theme.colors.text.muted;
-};
+const statusColor = (theme, statusCode) => ({ ok: theme.requestTabPanel.responseOk, error: theme.requestTabPanel.responseError }[statusSignal(statusCode)]
+  || theme.colors.text.muted);
 
 const ResponseMeta = ({ code, statusText, duration, size }) => {
   const { theme } = useTheme();
