@@ -1,6 +1,10 @@
-import themes from 'themes/index';
+import builtInThemes from 'themes/index';
+import { retiredThemes } from 'themes/retired';
 import { globalCss } from '../../globalStyles';
 import { flattenTheme, applyThemeVariables } from './index';
+
+// Retired themes are still offered in the catalog and installed for whoever had one selected.
+const themes = { ...builtInThemes, ...Object.fromEntries(Object.entries(retiredThemes).map(([id, { theme }]) => [id, theme])) };
 
 // Only strings: any function here would be a theme interpolation that rebuilds the styles on every switch.
 const globalCssText = () => globalCss.map((part) => (typeof part === 'string' ? part : '<interpolation>')).join('');

@@ -1,0 +1,25 @@
+{
+  "name": "Kanagawa Wave",
+  "mode": "dark",
+  "author": "Tommaso Laurenzi",
+  "license": "MIT",
+  "source": "https://github.com/rebelot/kanagawa.nvim",
+  "palette": {
+    "bg": "#1f1f28",
+    "bgAlt": "#181820",
+    "surface": "#2a2a37",
+    "overlay": "#223249",
+    "fg": "#dcd7ba",
+    "fgMuted": "#8c8a7d",
+    "accent": "#7e9cd8",
+    "accentAlt": "#957fb8",
+    "red": "#e46876",
+    "orange": "#ffa066",
+    "yellow": "#e6c384",
+    "green": "#98bb6c",
+    "cyan": "#7aa89f",
+    "blue": "#7e9cd8",
+    "purple": "#957fb8",
+    "pink": "#d27e99"
+  }
+}

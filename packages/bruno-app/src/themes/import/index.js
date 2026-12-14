@@ -1,16 +1,30 @@
 import { getLuminance, mix, parseToRgb } from 'polished';
 import jsyaml from 'js-yaml';
+import { Validator } from 'jsonschema';
 import { PALETTE_KEYS } from 'themes/derive';
+import themeSchema from 'themes/schema';
 
 /**
  * Turns theme files from other tools into RestLab's own format (`restlab-theme.json`): a name, a mode and the
  * 16 palette colours `deriveTheme` builds a whole theme from. Only colours are read; nothing in a file runs.
+ * A file may instead carry a complete `theme` of the app's schema, as the themes RestLab used to ship do.
  */
 
 const HEX_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
 const OVERRIDE_PATH = /^[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*$/;
 const OVERRIDE_COLOR = /^(?:#[0-9a-f]{3,8}|rgba?\(\s*[\d.\s,%]+\)|transparent)$/i;
 const MAX_NAME_LENGTH = 60;
+// Theme values end up in CSS. None of these belongs in a colour, a size or a font name, and each could make a
+// stylesheet fetch something or break out of the declaration it is in.
+const UNSAFE_CSS_VALUE = /url\s*\(|image-set\s*\(|@import|expression\s*\(|[;{}\\<>]/i;
+
+const unsafeThemeValues = (value, path = 'theme') => {
+  if (typeof value === 'string') return UNSAFE_CSS_VALUE.test(value) ? [path] : [];
+  if (value && typeof value === 'object') {
+    return Object.entries(value).flatMap(([key, child]) => unsafeThemeValues(child, `${path}.${key}`));
+  }
+  return [];
+};
 
 export class ThemeImportError extends Error {}
 
@@ -68,7 +82,11 @@ export const validateThemeFile = (file) => {
     problems.push(`name must be text of 1 to ${MAX_NAME_LENGTH} characters.`);
   }
   if (!['light', 'dark'].includes(file.mode)) problems.push('mode must be "light" or "dark".');
-  if (!file.palette || typeof file.palette !== 'object') {
+  if (file.theme !== undefined) {
+    const result = new Validator().validate(file.theme, themeSchema);
+    if (!result.valid) problems.push(`theme does not match the app's theme schema (${result.errors[0].stack}).`);
+    unsafeThemeValues(file.theme).forEach((path) => problems.push(`${path} is not a value a theme can hold.`));
+  } else if (!file.palette || typeof file.palette !== 'object') {
     problems.push('palette is missing.');
   } else {
     PALETTE_KEYS.forEach((key) => {
@@ -93,8 +111,8 @@ export const validateThemeFile = (file) => {
 };
 
 /** Keeps only the fields RestLab reads, so a saved theme carries nothing else from the file it came from. */
-const toThemeFile = ({ name, author, license, source, mode, palette, overrides }) => {
-  const file = { name, mode, palette };
+const toThemeFile = ({ name, author, license, source, mode, palette, overrides, theme }) => {
+  const file = theme ? { name, mode, theme } : { name, mode, palette };
   if (author) file.author = author;
   if (license) file.license = license;
   if (source) file.source = source;
@@ -237,7 +255,13 @@ export const importThemeFile = ({ fileName, content }) => {
   const lower = fileName.toLowerCase();
   if (lower.endsWith('.yaml') || lower.endsWith('.yml')) return fromBase16Scheme(content, fileName);
   if (lower.endsWith('.toml')) return fromOmarchyColors(content, 'Omarchy');
-  if (/"palette"\s*:/.test(content) && !/"colors"\s*:/.test(content)) return fromRestlabTheme(content);
+  let json = null;
+  try {
+    json = JSON.parse(content);
+  } catch (error) {
+    // Not plain JSON: a VS Code theme with comments, read below.
+  }
+  if (json && (json.palette || json.theme)) return fromRestlabTheme(content);
   return fromVsCodeTheme(content, fileName);
 };
 

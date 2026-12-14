@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from 'providers/Theme';
 import { importThemeFile, fromOmarchyColors } from 'themes/import';
 import { IconBrightnessUp, IconMoon, IconDeviceDesktop } from '@tabler/icons';
+import ThemeCatalog from './ThemeCatalog';
 import StyledWrapper from './StyledWrapper';
 
 const ThemePreview = ({ themeId, isDark }) => {
@@ -187,6 +188,10 @@ const Themes = () => {
           </div>
           <div className="theme-import-hint">{t('THEMES.IMPORT_HINT')}</div>
         </div>
+
+        <div className="section-divider" />
+
+        <ThemeCatalog />
       </div>
     </StyledWrapper>
   );

@@ -2,14 +2,14 @@ import React from 'react';
 import { Validator } from 'jsonschema';
 import toast from 'react-hot-toast';
 import { parseToRgb } from 'polished';
-import themes, { getLightThemes, getDarkThemes } from 'themes/index';
+import themes, { getLightThemes, getDarkThemes, RETIRED_THEME_IDS } from 'themes/index';
 import { deriveThemeFile } from 'themes/derive';
 import { validateThemeFile, themeIdFor } from 'themes/import';
 import themeSchema from 'themes/schema';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import { applyThemeVariables } from 'themes/css-variables';
 
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, useMemo } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { ThemeProvider as SCThemeProvider } from 'styled-components';
 
 const validator = new Validator();
@@ -45,10 +45,9 @@ const useUserThemes = () => {
     [files]
   );
 
-  const addUserTheme = async (file) => {
-    const id = themeIdFor(file.name, new Set([...Object.keys(themes), ...Object.keys(userThemes)]));
+  const addUserTheme = async (file, id = themeIdFor(file.name, new Set([...Object.keys(themes), ...Object.keys(userThemes)]))) => {
     await window.ipcRenderer.invoke('renderer:themes:save', id, file);
-    setFiles((current) => [...(current || []), { id, file }]);
+    setFiles((current) => [...(current || []).filter((entry) => entry.id !== id), { id, file }]);
     return id;
   };
 
@@ -68,6 +67,19 @@ export const ThemeProvider = (props) => {
   const [themeVariantDark, setThemeVariantDark] = useLocalStorage('bruno.themeVariantDark', 'dark');
   const { userThemes, userThemesLoaded, addUserTheme, removeUserTheme } = useUserThemes();
   const getThemeById = useCallback((id) => themes[id] || userThemes[id]?.theme, [userThemes]);
+
+  // Someone who had a theme selected that the app no longer ships keeps it, as a theme of their own.
+  const keptRetiredThemes = useRef(new Set());
+  useEffect(() => {
+    if (!userThemesLoaded || !window.ipcRenderer) return;
+    const missing = [...new Set([themeVariantLight, themeVariantDark])]
+      .filter((id) => RETIRED_THEME_IDS.includes(id) && !userThemes[id] && !keptRetiredThemes.current.has(id));
+    if (!missing.length) return;
+    missing.forEach((id) => keptRetiredThemes.current.add(id));
+    import('themes/retired')
+      .then(({ retiredThemeFile }) => Promise.all(missing.map((id) => addUserTheme(retiredThemeFile(id), id))))
+      .catch((error) => console.error('Could not keep a retired theme:', error));
+  }, [userThemesLoaded, themeVariantLight, themeVariantDark, userThemes, addUserTheme]);
 
   // Listen for system theme changes (only affects 'system' mode)
   useEffect(() => {
@@ -112,7 +124,7 @@ export const ThemeProvider = (props) => {
     const selectedTheme = getThemeById(variantName);
     if (!selectedTheme) {
       // Imported themes are still being read at startup; until then a missing one is not an error.
-      if (variantName !== fallbackName && userThemesLoaded) {
+      if (variantName !== fallbackName && userThemesLoaded && !RETIRED_THEME_IDS.includes(variantName)) {
         toast.error(`Theme "${variantName}" not found. Using default ${fallbackName} theme.`, {
           duration: 4000,
           id: `theme-not-found-${variantName}` // Prevent duplicate toasts

@@ -1,0 +1,25 @@
+{
+  "name": "Solarized Dark",
+  "mode": "dark",
+  "author": "Ethan Schoonover",
+  "license": "MIT",
+  "source": "https://github.com/altercation/solarized",
+  "palette": {
+    "bg": "#002b36",
+    "bgAlt": "#001f27",
+    "surface": "#073642",
+    "overlay": "#586e75",
+    "fg": "#839496",
+    "fgMuted": "#7e9092",
+    "accent": "#268bd2",
+    "accentAlt": "#6c71c4",
+    "red": "#dc322f",
+    "orange": "#cb4b16",
+    "yellow": "#b58900",
+    "green": "#859900",
+    "cyan": "#2aa198",
+    "blue": "#268bd2",
+    "purple": "#6c71c4",
+    "pink": "#d33682"
+  }
+}

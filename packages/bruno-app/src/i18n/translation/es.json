@@ -474,6 +474,17 @@
         "IMPORT_HINT": "Un restlab-theme.json, un tema de color de VS Code (.json) o un esquema base16 (.yaml). Solo se leen sus colores, y se guarda en este equipo.",
         "IMPORTED": "Importado «{{name}}»",
         "IMPORT_FAILED": "No se pudo importar el tema: {{reason}}",
-        "REMOVE": "Quitar"
+        "REMOVE": "Quitar",
+        "CATALOG_TITLE": "Más temas",
+        "CATALOG_HINT": "Temas libres guardados en el repositorio de RestLab en GitHub. Abrir la lista la descarga de allí; no se envía nada más.",
+        "CATALOG_OPEN": "Abrir el catálogo de temas",
+        "CATALOG_LOADING": "Abriendo…",
+        "CATALOG_INSTALL": "Instalar",
+        "CATALOG_INSTALLING": "Instalando…",
+        "CATALOG_INSTALLED": "Instalado",
+        "CATALOG_FAILED": "No se pudo abrir el catálogo de temas: {{reason}}",
+        "CATALOG_STRICT": "El modo estricto de red está activado, así que el catálogo no se puede descargar. Desactívalo en Preferencias › General para abrirlo.",
+        "MODE_LIGHT": "claro",
+        "MODE_DARK": "oscuro"
     }
 }

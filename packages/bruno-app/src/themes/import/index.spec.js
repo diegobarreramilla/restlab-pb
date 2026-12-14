@@ -136,3 +136,21 @@ ${classic.split('\n').filter((line) => line.startsWith('base')).map((line) => ` 
     expect(themeIdFor('???', new Set())).toBe('theme');
   });
 });
+
+describe('themes that carry a complete theme', () => {
+  const { retiredThemeFile } = jest.requireActual('themes/retired');
+
+  it('accepts a retired built-in theme as it is', () => {
+    const file = fromRestlabTheme(JSON.stringify(retiredThemeFile('catppuccin-latte')));
+    expect(file).toMatchObject({ name: 'Catppuccin Latte', mode: 'light', license: 'MIT' });
+    expect(deriveThemeFile(file)).toEqual(file.theme);
+  });
+
+  it('refuses values that would make the stylesheet fetch something', () => {
+    const file = retiredThemeFile('catppuccin-latte');
+    const hostile = { ...file, theme: { ...file.theme, bg: 'url(https://example.com/track.png)' } };
+    expect(validateThemeFile(hostile)).toContain('theme.bg is not a value a theme can hold.');
+    const breakout = { ...file, theme: { ...file.theme, text: 'red} body{background:red' } };
+    expect(validateThemeFile(breakout)).toContain('theme.text is not a value a theme can hold.');
+  });
+});

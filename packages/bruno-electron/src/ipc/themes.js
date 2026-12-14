@@ -2,11 +2,14 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { app, dialog, ipcMain } = require('electron');
+const { REPOSITORY_URL } = require('../branding');
+const { preferencesUtil } = require('../store/preferences');
 
 /**
  * Themes the user added, one `restlab-theme.json` each in `<userData>/themes/<id>.json`. The renderer turns
- * other formats into that one and validates it; this side only reads and writes the files, and reads a file the
- * user picks to import. Nothing here reaches the network.
+ * other formats into that one and validates it; this side only reads and writes the files, reads a file the
+ * user picks to import, and downloads the theme catalog when the user opens it. That download is the only
+ * network call here, it is listed in docs/privacy/network-inventory.md, and strict network mode refuses it.
  */
 
 const THEME_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
@@ -15,6 +18,11 @@ const OMARCHY_THEMES_DIRECTORIES = [
   path.join(os.homedir(), '.config', 'omarchy', 'themes'),
   path.join(os.homedir(), '.local', 'share', 'omarchy', 'themes')
 ];
+
+// The catalog is the themes-catalog folder of RestLab's repository, reviewed like any other change.
+const CATALOG_URL = `${REPOSITORY_URL.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/main/themes-catalog/`;
+const CATALOG_FILE = /^[a-z0-9][a-z0-9-]{0,59}\.json$/;
+const CATALOG_TIMEOUT_MS = 15000;
 
 const themesDirectory = () => path.join(app.getPath('userData'), 'themes');
 
@@ -73,7 +81,44 @@ const readOmarchyThemeFolder = (folderPath) => {
   return { folderName: path.basename(folderPath), content: readSmallTextFile(colorsPath) };
 };
 
+const fetchCatalogJson = async (fileName, { fetchImpl = fetch, isStrictNetworkEnabled } = {}) => {
+  if (isStrictNetworkEnabled()) {
+    throw new Error('STRICT_NETWORK');
+  }
+  if (!CATALOG_FILE.test(fileName)) {
+    throw new Error('Not a file of the theme catalog.');
+  }
+  const response = await fetchImpl(`${CATALOG_URL}${fileName}`, { signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS) });
+  if (!response.ok) {
+    throw new Error(`The theme catalog answered ${response.status}.`);
+  }
+  const text = await response.text();
+  if (Buffer.byteLength(text) > MAX_THEME_FILE_BYTES) {
+    throw new Error('The catalog file is larger than 1 MB.');
+  }
+  return JSON.parse(text);
+};
+
+// The entries of the catalog's index that name a theme file the catalog can serve.
+const fetchCatalogIndex = async (options) => {
+  const index = await fetchCatalogJson('index.json', options);
+  if (!index || index.version !== 1 || !Array.isArray(index.themes)) {
+    throw new Error('The theme catalog is in a format this version does not read.');
+  }
+  return index.themes.filter((entry) => entry
+    && typeof entry.name === 'string'
+    && ['light', 'dark'].includes(entry.mode)
+    && typeof entry.file === 'string'
+    && CATALOG_FILE.test(entry.file));
+};
+
 const registerThemesIpc = (mainWindow) => {
+  const catalogOptions = { isStrictNetworkEnabled: () => preferencesUtil.isStrictNetworkEnabled() };
+
+  ipcMain.handle('renderer:themes:catalog', () => fetchCatalogIndex(catalogOptions));
+
+  ipcMain.handle('renderer:themes:catalog-theme', (event, fileName) => fetchCatalogJson(fileName, catalogOptions));
+
   ipcMain.handle('renderer:themes:list', () => listUserThemes(themesDirectory()));
 
   ipcMain.handle('renderer:themes:save', (event, id, file) => saveUserTheme(themesDirectory(), id, file));
@@ -102,3 +147,6 @@ module.exports.listUserThemes = listUserThemes;
 module.exports.saveUserTheme = saveUserTheme;
 module.exports.deleteUserTheme = deleteUserTheme;
 module.exports.readOmarchyThemeFolder = readOmarchyThemeFolder;
+module.exports.fetchCatalogIndex = fetchCatalogIndex;
+module.exports.fetchCatalogJson = fetchCatalogJson;
+module.exports.CATALOG_URL = CATALOG_URL;

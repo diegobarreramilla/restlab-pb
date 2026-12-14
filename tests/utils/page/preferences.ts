@@ -32,7 +32,10 @@ export const buildPreferencesLocators = (page: Page) => ({
     variant: (id: string) => page.getByTestId(`theme-variant-${id}`),
     remove: (id: string) => page.getByTestId(`theme-remove-${id}`),
     importFile: () => page.getByTestId('theme-import-file'),
-    importOmarchy: () => page.getByTestId('theme-import-omarchy')
+    importOmarchy: () => page.getByTestId('theme-import-omarchy'),
+    catalogOpen: () => page.getByTestId('theme-catalog-open'),
+    catalogEntry: (id: string) => page.getByTestId(`theme-catalog-${id}`),
+    catalogInstall: (id: string) => page.getByTestId(`theme-catalog-install-${id}`)
   },
   /** Locators on the Support panel */
   support: {
@@ -110,6 +113,24 @@ export const importThemeFromDialog = async (
     const { themes } = buildPreferencesLocators(page);
     await (source === 'file' ? themes.importFile() : themes.importOmarchy()).click();
   });
+};
+
+/**
+ * Answer the main process's requests for the theme catalog with the files in `catalogDirectory`, so a spec never
+ * reaches the network. Counts the requests, for specs that check none is made.
+ */
+export const serveThemeCatalogFrom = async (electronApp: ElectronApplication, catalogDirectory: string) => {
+  await electronApp.evaluate((_, directory) => {
+    const fs = process.mainModule.require('fs');
+    const path = process.mainModule.require('path');
+    (globalThis as any).__themeCatalogRequests = 0;
+    globalThis.fetch = (async (url: string) => {
+      (globalThis as any).__themeCatalogRequests += 1;
+      const filePath = path.join(directory, String(url).split('/themes-catalog/')[1] || '');
+      const found = fs.existsSync(filePath);
+      return { ok: found, status: found ? 200 : 404, text: async () => (found ? fs.readFileSync(filePath, 'utf8') : '') };
+    }) as any;
+  }, catalogDirectory);
 };
 
 /**

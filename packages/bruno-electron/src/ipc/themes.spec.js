@@ -2,13 +2,22 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+jest.mock('../store/preferences', () => ({ preferencesUtil: { isStrictNetworkEnabled: () => false } }));
 jest.mock('electron', () => ({
   app: { getPath: jest.fn() },
   dialog: { showOpenDialog: jest.fn() },
   ipcMain: { handle: jest.fn() }
 }));
 
-const { listUserThemes, saveUserTheme, deleteUserTheme, readOmarchyThemeFolder } = require('./themes');
+const {
+  listUserThemes,
+  saveUserTheme,
+  deleteUserTheme,
+  readOmarchyThemeFolder,
+  fetchCatalogIndex,
+  fetchCatalogJson,
+  CATALOG_URL
+} = require('./themes');
 
 const theme = { name: 'Tokyo Night', mode: 'dark', palette: { bg: '#1a1b26' } };
 
@@ -56,5 +65,40 @@ describe('user themes on disk', () => {
 
     expect(readOmarchyThemeFolder(folder)).toEqual({ folderName: 'tokyo-night', content: 'background = "#1a1b26"\n' });
     expect(() => readOmarchyThemeFolder(directory)).toThrow(/colors\.toml/);
+  });
+});
+
+describe('the theme catalog', () => {
+  const answer = (body, status = 200) => jest.fn(async () => ({ ok: status === 200, status, text: async () => JSON.stringify(body) }));
+  const allowed = { isStrictNetworkEnabled: () => false };
+
+  it('is read from the catalog folder of RestLab\'s repository', async () => {
+    const fetchImpl = answer({ version: 1, themes: [] });
+    await fetchCatalogIndex({ ...allowed, fetchImpl });
+    expect(CATALOG_URL).toBe('https://raw.githubusercontent.com/diegobarreramilla/restlab/main/themes-catalog/');
+    expect(fetchImpl).toHaveBeenCalledWith(`${CATALOG_URL}index.json`, expect.any(Object));
+  });
+
+  it('keeps the entries it can serve and drops the rest', async () => {
+    const good = { id: 'nord-ish', name: 'Nord-ish', mode: 'dark', file: 'nord-ish.json' };
+    const fetchImpl = answer({ version: 1, themes: [good, { ...good, file: '../escape.json' }, { ...good, mode: 'sepia' }, null] });
+    expect(await fetchCatalogIndex({ ...allowed, fetchImpl })).toEqual([good]);
+  });
+
+  it('refuses an index of another version and a failed answer', async () => {
+    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({ version: 2, themes: [] }) })).rejects.toThrow(/format/);
+    await expect(fetchCatalogIndex({ ...allowed, fetchImpl: answer({}, 404) })).rejects.toThrow(/404/);
+  });
+
+  it('fetches only catalog file names', async () => {
+    const fetchImpl = answer({});
+    await expect(fetchCatalogJson('../../secrets.json', { ...allowed, fetchImpl })).rejects.toThrow(/catalog/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('makes no request in strict network mode', async () => {
+    const fetchImpl = answer({ version: 1, themes: [] });
+    await expect(fetchCatalogIndex({ isStrictNetworkEnabled: () => true, fetchImpl })).rejects.toThrow('STRICT_NETWORK');
+    expect(fetchImpl).not.toHaveBeenCalled();
   });
 });

@@ -1,0 +1,25 @@
+{
+  "name": "Rosé Pine",
+  "mode": "dark",
+  "author": "Rosé Pine",
+  "license": "MIT",
+  "source": "https://github.com/rose-pine/neovim",
+  "palette": {
+    "bg": "#191724",
+    "bgAlt": "#16141f",
+    "surface": "#1f1d2e",
+    "overlay": "#26233a",
+    "fg": "#e0def4",
+    "fgMuted": "#908caa",
+    "accent": "#c4a7e7",
+    "accentAlt": "#ebbcba",
+    "red": "#eb6f92",
+    "orange": "#f09884",
+    "yellow": "#f6c177",
+    "green": "#95b1ac",
+    "cyan": "#9ccfd8",
+    "blue": "#31748f",
+    "purple": "#c4a7e7",
+    "pink": "#ebbcba"
+  }
+}

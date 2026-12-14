@@ -60,6 +60,12 @@ export default defineConfig({
   html: {
     title: 'RestLab'
   },
+  dev: {
+    // Rsbuild compiles each import() only when it is first requested. Two of them close together (a screen
+    // preloaded while another chunk loads) left a module without its factory and the screen blank, and each
+    // screen paid its compilation on first open. Compiling everything up front avoids both.
+    lazyCompilation: false
+  },
   output: {
     // The packaged app loads index.html from file://, so chunks loaded on demand must resolve
     // relative to the script that requests them, not to the filesystem root.
