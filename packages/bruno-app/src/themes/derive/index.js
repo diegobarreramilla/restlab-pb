@@ -1,4 +1,5 @@
-import { darken, getContrast, mix, readableColor, rgba } from 'polished';
+import { darken, mix, readableColor, rgba } from 'polished';
+import { legibleOn } from 'themes/legibility';
 import { set } from 'lodash';
 
 export const PALETTE_KEYS = [
@@ -19,15 +20,6 @@ const SHADOWS = {
     lg: '0 4px 16px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05)',
     tip: '0 4px 12px rgba(0, 0, 0, 0.08)'
   }
-};
-
-// The colour moved towards `towards` just far enough to read at 4.5:1 (WCAG AA) on `background`.
-const legibleOn = (background, color, towards) => {
-  let legible = color;
-  for (let step = 1; getContrast(legible, background) < 4.5 && step <= 20; step += 1) {
-    legible = mix(step / 20, towards, color);
-  }
-  return legible;
 };
 
 // Builds a complete theme of the current schema (themes/schema/oss.js) from a 16-colour palette, so a theme is

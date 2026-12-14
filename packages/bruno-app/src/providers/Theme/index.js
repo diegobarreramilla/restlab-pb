@@ -11,6 +11,7 @@ import {
   loadAppearanceFonts,
   normalizeAppearance
 } from 'themes/appearance';
+import { withLegibleSignals } from 'themes/legibility';
 import themeSchema from 'themes/schema';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import { applyThemeVariables } from 'themes/css-variables';
@@ -157,9 +158,10 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
     return selectedTheme;
   }, [storedTheme, themeVariantLight, themeVariantDark, getThemeById, userThemesLoaded]);
 
+  const legibleTheme = useMemo(() => withLegibleSignals(baseTheme), [baseTheme]);
   const theme = useMemo(
-    () => applyAppearanceToTheme(baseTheme, appearance, { windowTranslucent }),
-    [baseTheme, appearance, windowTranslucent]
+    () => applyAppearanceToTheme(legibleTheme, appearance, { windowTranslucent }),
+    [legibleTheme, appearance, windowTranslucent]
   );
 
   // Before paint, so styles that read `var(--t-…)` never show the previous theme for a frame.

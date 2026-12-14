@@ -256,6 +256,7 @@ const StyledWrapper = styled.div`
     &.active {
       background: ${(props) => props.theme.sidebar.collection.item.bg};
       color: ${(props) => props.theme.text};
+      box-shadow: inset 1px 0 0 var(--t-brand);
     }
 
     &.is-selected {

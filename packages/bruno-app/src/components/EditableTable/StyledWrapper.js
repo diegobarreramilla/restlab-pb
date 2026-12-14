@@ -126,7 +126,7 @@ const StyledWrapper = styled.div`
         border-top: none !important;
         border-left: none !important;
         border-bottom: solid 1px ${(props) => props.theme.border.border0};
-        border-right: solid 1px ${(props) => props.theme.border.border0};
+        border-right: none;
         vertical-align: middle;
         overflow: hidden;
         text-overflow: ellipsis;

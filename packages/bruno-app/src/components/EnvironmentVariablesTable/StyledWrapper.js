@@ -52,6 +52,9 @@ const Wrapper = styled.div`
 
       td {
         padding: 5px 10px !important;
+        font-family: var(--ui-mono);
+        font-size: 11px;
+        letter-spacing: 0.02em;
         border-bottom: solid 1px ${(props) => props.theme.border.border0};
         border-right: solid 1px ${(props) => props.theme.border.border0};
         position: relative;
@@ -96,7 +99,7 @@ const Wrapper = styled.div`
 
         td {
           border-bottom: solid 1px ${(props) => props.theme.border.border0};
-          border-right: solid 1px ${(props) => props.theme.border.border0};
+          border-right: none;
 
           &:last-child {
             border-right: none;
