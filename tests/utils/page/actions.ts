@@ -2444,9 +2444,7 @@ const closeAllTabs = async (page: Page) => {
       return; // No request tabs to close
     }
 
-    // Right-click on the tab label to open context menu. Aim at its left edge
-    // on a short tab name the close-gradient overlay covers the label's centre.
-    await requestTabLabel.click({ button: 'right', position: { x: 5, y: 5 } });
+    await requestTabLabel.click({ button: 'right' });
 
     // Wait for the dropdown menu to appear
     const dropdown = page.locator('.tippy-box.dropdown');

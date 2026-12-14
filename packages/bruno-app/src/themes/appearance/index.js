@@ -27,6 +27,15 @@ export const INTERFACE_FONTS = {
   system: SYSTEM_STACK
 };
 
+const SYSTEM_MONO_STACK = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
+
+// Methods, addresses, timings and the status bar; IBM Plex Mono goes with IBM Plex Sans.
+const MONO_FONTS = {
+  inter: SYSTEM_MONO_STACK,
+  plex: `"IBM Plex Mono", ${SYSTEM_MONO_STACK}`,
+  system: SYSTEM_MONO_STACK
+};
+
 const DENSITY_VARIABLES = {
   comfortable: { '--density-row-height': '1.6rem', '--density-tab-padding': '6px', '--density-table-row': '35px' },
   compact: { '--density-row-height': '1.35rem', '--density-tab-padding': '3px', '--density-table-row': '28px' }
@@ -99,6 +108,7 @@ export const applyAppearanceToTheme = (theme, appearance, { windowTranslucent = 
 /** CSS variables for the document root. */
 export const appearanceVariables = (appearance) => ({
   '--ui-font': INTERFACE_FONTS[appearance.interfaceFont],
+  '--ui-mono': MONO_FONTS[appearance.interfaceFont],
   '--pane-gap': `${appearance.paneGap}px`,
   '--pane-radius': `${appearance.radius}px`,
   ...DENSITY_VARIABLES[appearance.density]
@@ -114,7 +124,7 @@ export const loadAppearanceFonts = (appearance, codeFont) => {
       import('@fontsource/ibm-plex-sans/latin-600.css')
     );
   }
-  if (/ibm plex mono/i.test(codeFont || '')) {
+  if (appearance.interfaceFont === 'plex' || /ibm plex mono/i.test(codeFont || '')) {
     loads.push(import('@fontsource/ibm-plex-mono/latin-400.css'), import('@fontsource/ibm-plex-mono/latin-500.css'));
   }
   return Promise.all(loads);

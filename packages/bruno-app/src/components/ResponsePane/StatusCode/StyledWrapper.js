@@ -1,8 +1,9 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
-  font-size: ${(props) => props.theme.font.size.sm};
-  font-weight: 600;
+  font-family: var(--ui-mono);
+  font-size: 12px;
+  font-weight: 500;
   white-space: nowrap;
 
   &.text-ok {

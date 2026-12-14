@@ -48,6 +48,9 @@ const StyledWrapper = styled.div`
 
     td {
       padding: 5px 10px !important;
+      font-family: var(--ui-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
       border-top: none !important;
       border-left: none !important;
       border-bottom: solid 1px ${(props) => props.theme.border.border0};

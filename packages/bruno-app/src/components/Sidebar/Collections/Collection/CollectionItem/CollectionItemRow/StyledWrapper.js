@@ -132,6 +132,7 @@ const Wrapper = styled.div`
 
     &.item-focused-in-tab {
       background: ${(props) => props.theme.sidebar.collection.item.bg};
+      box-shadow: inset 1px 0 0 var(--t-brand);
 
       &:hover {
         background: ${(props) => props.theme.sidebar.collection.item.bg} !important;

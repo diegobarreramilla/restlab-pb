@@ -61,7 +61,6 @@ const Wrapper = styled.div`
       border: 1px solid transparent;
       padding: var(--density-tab-padding, 6px) 0;
       flex-shrink: 0;
-      margin-bottom: 3px;
 
       .tab-container {
         width: 100%;
@@ -70,10 +69,11 @@ const Wrapper = styled.div`
       }
 
       &:not(.active) {
-        background: ${(props) => props.theme.requestTabs.bg};
-        border-color: transparent;
-        border-radius: ${(props) => props.theme.border.radius.base};
+        color: ${(props) => props.theme.colors.text.muted};
+      }
 
+      &:not(.active):hover {
+        color: ${(props) => props.theme.requestTabs.color};
       }
 
       &:nth-last-child(1) {
@@ -111,41 +111,9 @@ const Wrapper = styled.div`
       }
 
       &.active {
-        background: ${(props) => props.theme.bg || '#ffffff'};
-        border: 1px solid ${(props) => props.theme.requestTabs.bottomBorder};
-        border-bottom-color: ${(props) => props.theme.bg || '#ffffff'};
-        border-radius: 8px 8px 0 0;
+        color: ${(props) => props.theme.requestTabs.color};
+        box-shadow: inset 0 -1px 0 ${(props) => props.theme.requestTabs.color};
         z-index: 1;
-        margin-bottom: -2px;
-        padding-bottom: 12px;
-
-        &::before {
-          content: '';
-          position: absolute;
-          bottom: 1px;
-          left: -8px;
-          width: 8px;
-          height: 8px;
-          background: transparent;
-          border-bottom-right-radius: 6px;
-          box-shadow: 3px 3px 0 0 ${(props) => props.theme.bg || '#ffffff'};
-          border-right: 1px solid ${(props) => props.theme.requestTabs.bottomBorder};
-          border-bottom: 1px solid ${(props) => props.theme.requestTabs.bottomBorder};
-        }
-
-        &::after {
-          content: '';
-          position: absolute;
-          bottom: 1px;
-          right: -8px;
-          width: 8px;
-          height: 8px;
-          background: transparent;
-          border-bottom-left-radius: 6px;
-          box-shadow: -3px 3px 0 0 ${(props) => props.theme.bg || '#ffffff'};
-          border-left: 1px solid ${(props) => props.theme.requestTabs.bottomBorder};
-          border-bottom: 1px solid ${(props) => props.theme.requestTabs.bottomBorder};
-        }
       }
 
       &.short-tab {

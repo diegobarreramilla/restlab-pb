@@ -1,7 +1,8 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
-  font-size: ${(props) => props.theme.font.size.base};
+  font-family: var(--ui-mono);
+  font-size: 12px;
   height: 100%;
   display: flex;
   align-items: stretch;

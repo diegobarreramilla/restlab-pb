@@ -10,7 +10,8 @@ const StyledWrapper = styled.div`
     background: ${(props) => props.theme.sidebar.bg};
     border-top: 1px solid ${(props) => props.theme.statusBar.border};
     color: ${(props) => props.theme.statusBar.color};
-    font-size: ${(props) => props.theme.font.size.sm};
+    font-family: var(--ui-mono);
+    font-size: 11px;
     user-select: none;
     position: relative;
   }

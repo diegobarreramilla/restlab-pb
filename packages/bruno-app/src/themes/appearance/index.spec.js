@@ -31,6 +31,7 @@ describe('appearance', () => {
   it('sets the font, gap and density for the stylesheets', () => {
     const variables = appearanceVariables(normalizeAppearance({ interfaceFont: 'plex', paneGap: 10, density: 'compact' }));
     expect(variables['--ui-font']).toMatch(/^"IBM Plex Sans"/);
+    expect(variables['--ui-mono']).toMatch(/^"IBM Plex Mono"/);
     expect(variables).toMatchObject({ '--pane-gap': '10px', '--density-row-height': '1.35rem', '--density-tab-padding': '3px' });
   });
 });

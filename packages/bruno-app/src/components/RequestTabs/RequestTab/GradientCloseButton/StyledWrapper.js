@@ -37,6 +37,11 @@ const StyledWrapper = styled.div.attrs((props) => ({
   li:hover &:not(.no-close),
   &.has-changes {
     opacity: 1;
+  }
+
+  /* Only the button takes the click; the fade lets it through to the tab. */
+  li:hover &:not(.no-close) .close-icon-container,
+  &.has-changes .close-icon-container {
     pointer-events: auto;
   }
 

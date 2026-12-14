@@ -1,7 +1,9 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
-  font-size: ${(props) => props.theme.font.size.xs};
+  font-family: var(--ui-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
   display: flex;
   align-self: stretch;
   align-items: center;
@@ -14,34 +16,34 @@ const Wrapper = styled.div`
   }
 
   .method-get {
-    color: ${(props) => props.theme.request.methods.get};
+    color: var(--t-request-methods-get);
   }
   .method-post {
-    color: ${(props) => props.theme.request.methods.post};
+    color: var(--t-request-methods-post);
   }
   .method-put {
-    color: ${(props) => props.theme.request.methods.put};
+    color: var(--t-request-methods-put);
   }
   .method-delete {
-    color: ${(props) => props.theme.request.methods.delete};
+    color: var(--t-request-methods-delete);
   }
   .method-patch {
-    color: ${(props) => props.theme.request.methods.patch};
+    color: var(--t-request-methods-patch);
   }
   .method-options {
-    color: ${(props) => props.theme.request.methods.options};
+    color: var(--t-request-methods-options);
   }
   .method-head {
-    color: ${(props) => props.theme.request.methods.head};
+    color: var(--t-request-methods-head);
   }
   .method-grpc {
-    color: ${(props) => props.theme.request.grpc};
+    color: var(--t-request-grpc);
   }
   .method-ws {
-    color: ${(props) => props.theme.request.ws};
+    color: var(--t-request-ws);
   }
   .method-graphql {
-    color: ${(props) => props.theme.request.gql};
+    color: var(--t-request-gql);
   }
 `;
 
