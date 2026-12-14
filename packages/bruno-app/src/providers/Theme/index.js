@@ -22,6 +22,10 @@ import { ThemeProvider as SCThemeProvider } from 'styled-components';
 
 const validator = new Validator();
 
+const DEFAULT_THEME_MODE = 'dark';
+const DEFAULT_LIGHT_THEME = 'papel';
+const DEFAULT_DARK_THEME = 'grafito';
+
 // Helper: Get effective theme ('light' or 'dark') based on storedTheme
 const getEffectiveTheme = (storedTheme) => {
   if (storedTheme === 'system') {
@@ -70,10 +74,11 @@ const useUserThemes = () => {
 export const ThemeContext = createContext();
 // `appearance` and `codeFont` are the user's preferences; without them the defaults apply.
 export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, windowTranslucent = false, ...props }) => {
-  const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', 'system');
+  // A new install starts on RestLab's own themes; whoever ran the app before has these keys saved and keeps them.
+  const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', DEFAULT_THEME_MODE);
   const [displayedTheme, setDisplayedTheme] = useState(() => getEffectiveTheme(storedTheme));
-  const [themeVariantLight, setThemeVariantLight] = useLocalStorage('bruno.themeVariantLight', 'light');
-  const [themeVariantDark, setThemeVariantDark] = useLocalStorage('bruno.themeVariantDark', 'dark');
+  const [themeVariantLight, setThemeVariantLight] = useLocalStorage('bruno.themeVariantLight', DEFAULT_LIGHT_THEME);
+  const [themeVariantDark, setThemeVariantDark] = useLocalStorage('bruno.themeVariantDark', DEFAULT_DARK_THEME);
   const { userThemes, userThemesLoaded, addUserTheme, removeUserTheme } = useUserThemes();
   const appearance = useMemo(() => normalizeAppearance(appearancePreferences), [appearancePreferences]);
   const getThemeById = useCallback((id) => themes[id] || userThemes[id]?.theme, [userThemes]);
@@ -175,9 +180,11 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
     root.classList.toggle('mosaico', appearance.mosaico);
   }, [appearance]);
 
+  // Fonts load only for an appearance someone has, so a default that is not theirs never fetches one.
   useEffect(() => {
+    if (!appearancePreferences) return;
     loadAppearanceFonts(appearance, codeFont).catch((error) => console.error('Could not load a font:', error));
-  }, [appearance, codeFont]);
+  }, [appearancePreferences, appearance, codeFont]);
 
   const themeOptions = useMemo(() => {
     const imported = Object.values(userThemes).map(({ id, name, mode }) => ({ id, name, mode, imported: true }));
@@ -196,8 +203,8 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
   };
 
   const removeTheme = async (id) => {
-    if (themeVariantLight === id) setThemeVariantLight('light');
-    if (themeVariantDark === id) setThemeVariantDark('dark');
+    if (themeVariantLight === id) setThemeVariantLight(DEFAULT_LIGHT_THEME);
+    if (themeVariantDark === id) setThemeVariantDark(DEFAULT_DARK_THEME);
     await removeUserTheme(id);
   };
 
@@ -235,9 +242,29 @@ const useWindowTranslucency = () => {
   return windowTranslucent;
 };
 
+const LAST_APPEARANCE_KEY = 'restlab.lastAppearance';
+
+const readLastAppearance = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LAST_APPEARANCE_KEY)) || undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+// The preferences reach the renderer after its first paint. Until then the app paints with the appearance
+// it applied last time, so the look does not jump at start; with none kept, the defaults apply.
+const useLastAppearance = (savedAppearance) => {
+  const [lastAppearance] = useState(readLastAppearance);
+  useEffect(() => {
+    if (savedAppearance) localStorage.setItem(LAST_APPEARANCE_KEY, JSON.stringify(savedAppearance));
+  }, [savedAppearance]);
+  return savedAppearance || lastAppearance;
+};
+
 // The app's provider, which takes the appearance from the saved preferences.
 export const AppThemeProvider = (props) => {
-  const appearance = useSelector((state) => state.app.preferences?.appearance);
+  const appearance = useLastAppearance(useSelector((state) => state.app.preferences?.appearance));
   const codeFont = useSelector((state) => state.app.preferences?.font?.codeFont);
   const windowTranslucent = useWindowTranslucency();
   return <ThemeProvider appearance={appearance} codeFont={codeFont} windowTranslucent={windowTranslucent} {...props} />;

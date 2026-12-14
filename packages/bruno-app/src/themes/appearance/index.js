@@ -4,20 +4,22 @@
  * variables and a class on the document root.
  */
 
-// Keep in sync with the appearance defaults in bruno-electron/src/store/preferences.js.
+// Mosaico: panes float apart with rounded corners, after tiling window managers.
+export const MOSAICO_PRESET = { mosaico: true, paneGap: 8, radius: 10 };
+
+// Panes edge to edge at the theme's own radius; what turning Mosaico off goes back to.
+export const CLASSIC_PRESET = { mosaico: false, paneGap: 4, radius: 6 };
+
+// RestLab's own look: IBM Plex and Mosaico. Keep in sync with the appearance defaults in
+// bruno-electron/src/store/preferences.js, which keeps the earlier look for whoever already had preferences.
 export const APPEARANCE_DEFAULTS = {
-  interfaceFont: 'inter',
+  interfaceFont: 'plex',
   interfaceFontSize: 13,
   density: 'comfortable',
-  radius: 6,
-  paneGap: 4,
-  mosaico: false,
+  ...MOSAICO_PRESET,
   transparentWindow: false,
   windowOpacity: 90
 };
-
-// Mosaico: panes float apart with rounded corners, after tiling window managers.
-export const MOSAICO_PRESET = { mosaico: true, paneGap: 8, radius: 10 };
 
 const SYSTEM_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -49,7 +51,7 @@ export const normalizeAppearance = (appearance = {}) => ({
   density: DENSITY_VARIABLES[appearance.density] ? appearance.density : APPEARANCE_DEFAULTS.density,
   radius: clamp(appearance.radius, 0, 12, APPEARANCE_DEFAULTS.radius),
   paneGap: clamp(appearance.paneGap, 0, 12, APPEARANCE_DEFAULTS.paneGap),
-  mosaico: appearance.mosaico === true,
+  mosaico: typeof appearance.mosaico === 'boolean' ? appearance.mosaico : APPEARANCE_DEFAULTS.mosaico,
   transparentWindow: appearance.transparentWindow === true,
   windowOpacity: clamp(appearance.windowOpacity, 70, 100, APPEARANCE_DEFAULTS.windowOpacity)
 });
@@ -59,7 +61,8 @@ const scaleSize = (size, factor) => {
   return match ? `${Number((Number(match[1]) * factor).toFixed(4))}${match[2]}` : size;
 };
 
-// The theme's radius scale, relative to its base step (6px in every built-in theme).
+// The radius every built-in theme is drawn at, and its scale relative to that base step.
+const THEME_BASE_RADIUS = 6;
 const RADIUS_STEPS = { sm: 4 / 6, base: 1, md: 8 / 6, lg: 10 / 6, xl: 2 };
 
 const seeThrough = (color, opacity) => `color-mix(in srgb, ${color} ${opacity}%, transparent)`;
@@ -72,7 +75,7 @@ const seeThrough = (color, opacity) => `color-mix(in srgb, ${color} ${opacity}%,
 export const applyAppearanceToTheme = (theme, appearance, { windowTranslucent = false } = {}) => {
   const sizeFactor = appearance.interfaceFontSize / APPEARANCE_DEFAULTS.interfaceFontSize;
   const changesSize = sizeFactor !== 1 && theme.font?.size;
-  const changesRadius = appearance.radius !== APPEARANCE_DEFAULTS.radius && theme.border?.radius;
+  const changesRadius = appearance.radius !== THEME_BASE_RADIUS && theme.border?.radius;
   const opacity = windowTranslucent && appearance.transparentWindow ? appearance.windowOpacity : 100;
   if (!changesSize && !changesRadius && opacity === 100) return theme;
 

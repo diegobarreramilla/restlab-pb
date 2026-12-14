@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import SegmentedControl from 'ui/SegmentedControl';
 import Toggle from 'ui/Toggle';
-import { APPEARANCE_DEFAULTS, MOSAICO_PRESET, normalizeAppearance } from 'themes/appearance';
+import { CLASSIC_PRESET, MOSAICO_PRESET, normalizeAppearance } from 'themes/appearance';
 import StyledWrapper from './StyledWrapper';
 
 const RangeSetting = ({ id, label, value, min, max, step = 1, unit, onChange }) => (
@@ -37,9 +37,7 @@ const AppearanceSettings = () => {
       .catch(() => toast.error(t('APPEARANCE.SAVE_FAILED')));
   };
 
-  const toggleMosaico = (on) => update(on
-    ? MOSAICO_PRESET
-    : { mosaico: false, paneGap: APPEARANCE_DEFAULTS.paneGap, radius: APPEARANCE_DEFAULTS.radius });
+  const toggleMosaico = (on) => update(on ? MOSAICO_PRESET : CLASSIC_PRESET);
 
   return (
     <StyledWrapper className="flex flex-col gap-3" data-testid="appearance-settings">

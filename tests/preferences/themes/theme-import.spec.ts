@@ -24,6 +24,10 @@ test.describe('Importing themes', () => {
 
     await openPreferences(page);
     await selectPreferencesTab(page, 'Themes');
+
+    await test.step('A new install starts on Grafito', async () => {
+      await expect(themes.variant('grafito')).toHaveClass(/selected/);
+    });
     await themes.mode('Dark').click();
 
     await test.step('Importing a dark theme selects it for dark mode', async () => {
@@ -53,7 +57,7 @@ test.describe('Importing themes', () => {
     await test.step('Removing the selected theme goes back to the default one', async () => {
       await restartedThemes.remove('tokyo-night').click();
       await expect(restartedThemes.variant('tokyo-night')).toHaveCount(0);
-      await expect(restartedThemes.variant('dark')).toHaveClass(/selected/);
+      await expect(restartedThemes.variant('grafito')).toHaveClass(/selected/);
     });
     await closeElectronApp(restarted);
   });

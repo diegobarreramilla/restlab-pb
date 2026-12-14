@@ -1,6 +1,7 @@
 import themes from 'themes/index';
 import {
   APPEARANCE_DEFAULTS,
+  CLASSIC_PRESET,
   MOSAICO_PRESET,
   appearanceVariables,
   applyAppearanceToTheme,
@@ -15,8 +16,17 @@ describe('appearance', () => {
     expect(normalizeAppearance({ ...MOSAICO_PRESET })).toMatchObject({ mosaico: true, paneGap: 8, radius: 10 });
   });
 
-  it('leaves the theme as it is with the default settings', () => {
-    expect(applyAppearanceToTheme(themes.dark, APPEARANCE_DEFAULTS)).toBe(themes.dark);
+  it('starts a new install on IBM Plex and Mosaico, and keeps Mosaico off when chosen', () => {
+    expect(APPEARANCE_DEFAULTS).toMatchObject({ interfaceFont: 'plex', ...MOSAICO_PRESET });
+    expect(normalizeAppearance({ mosaico: false }).mosaico).toBe(false);
+  });
+
+  it('leaves the theme as it is at its own size and radius', () => {
+    expect(applyAppearanceToTheme(themes.dark, { ...APPEARANCE_DEFAULTS, ...CLASSIC_PRESET })).toBe(themes.dark);
+  });
+
+  it('draws the default Mosaico corners', () => {
+    expect(applyAppearanceToTheme(themes.dark, APPEARANCE_DEFAULTS).border.radius.base).toBe('10px');
   });
 
   it('scales the theme text sizes and corner radii', () => {
@@ -37,7 +47,7 @@ describe('appearance', () => {
 });
 
 describe('see-through window', () => {
-  const translucent = normalizeAppearance({ transparentWindow: true, windowOpacity: 80 });
+  const translucent = normalizeAppearance({ ...CLASSIC_PRESET, transparentWindow: true, windowOpacity: 80 });
 
   it('lets the main surfaces show the desktop, with editors more opaque', () => {
     const theme = applyAppearanceToTheme(themes.dark, translucent, { windowTranslucent: true });

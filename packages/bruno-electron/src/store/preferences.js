@@ -79,12 +79,12 @@ const defaultPreferences = {
   },
   // Keep in sync with APPEARANCE_DEFAULTS in bruno-app/src/themes/appearance.
   appearance: {
-    interfaceFont: 'inter',
+    interfaceFont: 'plex',
     interfaceFontSize: 13,
     density: 'comfortable',
-    radius: 6,
-    paneGap: 4,
-    mosaico: false,
+    radius: 10,
+    paneGap: 8,
+    mosaico: true,
     transparentWindow: false,
     windowOpacity: 90
   },
@@ -273,6 +273,19 @@ const preferencesSchema = Yup.object().shape({
   }).optional()
 });
 
+// The look of an install whose preferences predate the appearance block: Inter, and panes edge to edge as in
+// CLASSIC_PRESET (bruno-app/src/themes/appearance).
+const EARLIER_APPEARANCE = {
+  interfaceFont: 'inter',
+  interfaceFontSize: 13,
+  density: 'comfortable',
+  radius: 6,
+  paneGap: 4,
+  mosaico: false,
+  transparentWindow: false,
+  windowOpacity: 90
+};
+
 class PreferencesStore {
   constructor() {
     this.store = new Store({
@@ -395,6 +408,13 @@ class PreferencesStore {
     }
 
     const hasExistingPreferences = Object.keys(preferences).length > 0;
+
+    // IBM Plex and Mosaico are the default look for new installs. Whoever had preferences before the appearance
+    // block existed keeps the look they had.
+    if (hasExistingPreferences && !preferences.appearance) {
+      preferences.appearance = { ...EARLIER_APPEARANCE };
+      this.store.set('preferences', preferences);
+    }
     const mockServerDefaultApplied = get(preferences, '_migrations.mockServerBetaOnByDefault', false);
     if (hasExistingPreferences && !mockServerDefaultApplied) {
       preferences.beta = { ...preferences.beta, 'mock-server': true };
