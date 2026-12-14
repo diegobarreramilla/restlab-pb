@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconPlus, IconServer } from '@tabler/icons';
+import { IconPlus } from '@tabler/icons';
 import SidebarSection from 'components/Sidebar/SidebarSection';
 import MockServers from 'components/MockServer/Sidebar/MockServers';
 import CreateMockServerModal from 'components/MockServer/CreateMockServerModal';
@@ -26,7 +26,6 @@ const MockServersSection = () => {
       <SidebarSection
         id="mock-servers"
         title="Mock Servers"
-        icon={IconServer}
         actions={sectionActions}
         className="mock-servers-section"
       >

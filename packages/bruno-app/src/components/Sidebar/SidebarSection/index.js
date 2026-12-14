@@ -7,7 +7,6 @@ import ActionIcon from 'ui/ActionIcon/index';
 const SidebarSection = ({
   id,
   title,
-  icon: Icon,
   actions,
   children,
   className = ''
@@ -59,7 +58,6 @@ const SidebarSection = ({
                   <IconChevronRight size={12} stroke={1.5} />
                 )}
               </ActionIcon>
-              {Icon && <Icon size={14} stroke={1.5} className="section-icon" />}
             </div>
             <span className="section-title">{title}</span>
           </div>

@@ -66,7 +66,6 @@ const ApiSpecsSection = () => {
       <SidebarSection
         id="api-specs"
         title="API Specs"
-        icon={IconFileCode}
         actions={sectionActions}
         className="api-specs-section"
       >

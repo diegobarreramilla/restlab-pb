@@ -57,18 +57,17 @@ const StyledWrapper = styled.div`
 
     .section-title {
       padding-right: 4px;
+      font-family: var(--ui-mono);
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 400;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.06em;
       color: ${(props) => props.theme.sidebar.color};
     }
 
     .section-badge {
-      font-size: 10px;
-      padding: 1px 6px;
-      background: ${(props) => props.theme.sidebar.collection.item.hoverBg};
-      border-radius: 10px;
+      font-family: var(--ui-mono);
+      font-size: 11px;
       color: ${(props) => props.theme.colors.text.muted};
     }
 

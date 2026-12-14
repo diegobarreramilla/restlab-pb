@@ -12,7 +12,6 @@ import {
   IconSortAscendingLetters,
   IconSortDescendingLetters,
   IconSquareX,
-  IconBox,
   IconTerminal2
 } from '@tabler/icons';
 
@@ -364,7 +363,6 @@ const CollectionsSection = () => {
       <SidebarSection
         id="collections"
         title="Collections"
-        icon={IconBox}
         actions={sectionActions}
       >
         <Collections

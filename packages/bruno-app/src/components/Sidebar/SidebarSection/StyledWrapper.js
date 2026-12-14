@@ -46,20 +46,9 @@ const StyledWrapper = styled.div`
       cursor: pointer;
 
 
-      &:hover {
-        .section-toggle {
-          display: flex;
-        }
-
-        .section-toggle {
-          background: ${(props) => props.theme.dropdown.hoverBg};
-          color: ${(props) => props.theme.text} !important;
-        }
-
-        .section-icon {
-            display: none;
-          }
-        }
+      &:hover .section-toggle {
+        background: ${(props) => props.theme.dropdown.hoverBg};
+        color: ${(props) => props.theme.text} !important;
       }
     }
 
@@ -73,22 +62,17 @@ const StyledWrapper = styled.div`
     }
 
     .section-toggle {
-      display: none;
-    }
-
-    .section-icon {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 16px;
-      height: 16px;
       color: ${(props) => props.theme.sidebar.muted};
     }
 
     .section-title {
       color: ${(props) => props.theme.sidebar.color};
-      font-size: 12px;
-      font-weight: 600;
+      font-family: var(--ui-mono);
+      font-size: 11px;
+      font-weight: 400;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;

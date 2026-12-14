@@ -403,11 +403,6 @@ const StyledWrapper = styled.div`
     padding-top: 10%;
     color: ${(props) => props.theme.colors.text.muted};
 
-    svg {
-      opacity: 0.3;
-      margin-bottom: 8px;
-    }
-
     .title {
       font-size: 13px;
       font-weight: 500;
