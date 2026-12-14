@@ -58,6 +58,21 @@ const StyledWrapper = styled.div`
     }
   }
 
+  .theme-remove {
+    margin-top: 6px;
+    font-size: ${(props) => props.theme.font.size.xs};
+    color: ${(props) => props.theme.colors.text.muted};
+
+    &:hover {
+      color: ${(props) => props.theme.colors.text.danger};
+    }
+  }
+
+  .theme-import-hint {
+    font-size: ${(props) => props.theme.font.size.sm};
+    color: ${(props) => props.theme.colors.text.muted};
+  }
+
   .theme-preview {
     width: 60px;
     height: 40px;

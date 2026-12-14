@@ -466,5 +466,14 @@
     "PALETTE": {
         "COMMANDS_HINT": "for commands",
         "NO_COMMANDS": "No command matches “{{query}}”."
+    },
+    "THEMES": {
+        "IMPORT_TITLE": "Import a theme",
+        "IMPORT_FILE": "From a file…",
+        "IMPORT_OMARCHY": "From an Omarchy theme folder…",
+        "IMPORT_HINT": "A restlab-theme.json, a VS Code colour theme (.json) or a base16 scheme (.yaml). Only its colours are read, and it is kept on this computer.",
+        "IMPORTED": "Imported “{{name}}”",
+        "IMPORT_FAILED": "Could not import the theme: {{reason}}",
+        "REMOVE": "Remove"
     }
 }

@@ -3,7 +3,6 @@ import Tippy from '@tippyjs/react';
 import { IconCheck, IconSun, IconMoon, IconDeviceDesktop } from '@tabler/icons';
 import ToolHint from 'components/ToolHint';
 import { useTheme } from 'providers/Theme';
-import { getLightThemes, getDarkThemes } from 'themes/index';
 import StyledWrapper from './StyledWrapper';
 
 // Constants
@@ -38,12 +37,13 @@ const ThemeDropdown = ({ children }) => {
     themeVariantLight,
     themeVariantDark,
     setThemeVariantLight,
-    setThemeVariantDark
+    setThemeVariantDark,
+    themeOptions
   } = useTheme();
 
   // Theme data
-  const lightThemes = getLightThemes();
-  const darkThemes = getDarkThemes();
+  const lightThemes = themeOptions.light;
+  const darkThemes = themeOptions.dark;
   const isSystemMode = storedTheme === 'system';
 
   // Helper to get class names for focusable items

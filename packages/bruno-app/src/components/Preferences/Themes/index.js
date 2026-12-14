@@ -1,12 +1,15 @@
 import React from 'react';
 import { rgba } from 'polished';
+import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from 'providers/Theme';
-import themes, { getLightThemes, getDarkThemes } from 'themes/index';
+import { importThemeFile, fromOmarchyColors } from 'themes/import';
 import { IconBrightnessUp, IconMoon, IconDeviceDesktop } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
 
 const ThemePreview = ({ themeId, isDark }) => {
-  const theme = themes[themeId] || themes[isDark ? 'dark' : 'light'];
+  const { getThemeById } = useTheme();
+  const theme = getThemeById(themeId) || getThemeById(isDark ? 'dark' : 'light');
 
   const bgColor = theme.background.base;
   const sidebarColor = theme.sidebar.bg;
@@ -24,15 +27,42 @@ const ThemePreview = ({ themeId, isDark }) => {
   );
 };
 
-const ThemeVariantCard = ({ theme, isSelected, onClick }) => {
+const ThemeVariantCard = ({ theme, isSelected, onClick, onRemove }) => {
+  const { t } = useTranslation();
   const isDark = theme.mode === 'dark';
 
   return (
-    <div className={`theme-variant-card ${isSelected ? 'selected' : ''}`} onClick={onClick}>
+    <div
+      className={`theme-variant-card ${isSelected ? 'selected' : ''}`}
+      data-testid={`theme-variant-${theme.id}`}
+      onClick={onClick}
+    >
       <ThemePreview themeId={theme.id} isDark={isDark} />
       <span className="theme-variant-name">{theme.name}</span>
+      {theme.imported && (
+        <button
+          type="button"
+          className="theme-remove"
+          data-testid={`theme-remove-${theme.id}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onRemove(theme.id);
+          }}
+        >
+          {t('THEMES.REMOVE')}
+        </button>
+      )}
     </div>
   );
+};
+
+// Each source is read by the main process and turned into a restlab-theme.json here.
+const IMPORT_SOURCES = {
+  file: { channel: 'renderer:themes:pick-file', toTheme: importThemeFile },
+  omarchy: {
+    channel: 'renderer:themes:pick-omarchy-folder',
+    toTheme: ({ folderName, content }) => fromOmarchyColors(content, folderName)
+  }
 };
 
 const Themes = () => {
@@ -42,11 +72,30 @@ const Themes = () => {
     themeVariantLight,
     setThemeVariantLight,
     themeVariantDark,
-    setThemeVariantDark
+    setThemeVariantDark,
+    themeOptions,
+    importTheme,
+    removeTheme
   } = useTheme();
+  const { t } = useTranslation();
 
-  const lightThemes = getLightThemes();
-  const darkThemes = getDarkThemes();
+  const lightThemes = themeOptions.light;
+  const darkThemes = themeOptions.dark;
+
+  const handleImport = async (sourceKey) => {
+    const source = IMPORT_SOURCES[sourceKey];
+    try {
+      const picked = await window.ipcRenderer.invoke(source.channel);
+      if (!picked) return;
+      const file = source.toTheme(picked);
+      await importTheme(file);
+      toast.success(t('THEMES.IMPORTED', { name: file.name }));
+    } catch (error) {
+      toast.error(t('THEMES.IMPORT_FAILED', { reason: error.message }));
+    }
+  };
+
+  const handleRemove = (id) => removeTheme(id).catch((error) => toast.error(error.message));
 
   const themeModes = [
     { key: 'light', label: 'Light', icon: IconBrightnessUp },
@@ -68,6 +117,7 @@ const Themes = () => {
             theme={theme}
             isSelected={selectedVariant === theme.id}
             onClick={() => onSelect(theme.id)}
+            onRemove={handleRemove}
           />
         ))}
       </div>
@@ -122,6 +172,21 @@ const Themes = () => {
             {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, 'Dark Theme')}
           </>
         )}
+
+        <div className="section-divider" />
+
+        <div className="flex flex-col gap-2">
+          <div className="theme-variant-label">{t('THEMES.IMPORT_TITLE')}</div>
+          <div className="flex gap-3">
+            <button type="button" className="theme-mode-option" data-testid="theme-import-file" onClick={() => handleImport('file')}>
+              {t('THEMES.IMPORT_FILE')}
+            </button>
+            <button type="button" className="theme-mode-option" data-testid="theme-import-omarchy" onClick={() => handleImport('omarchy')}>
+              {t('THEMES.IMPORT_OMARCHY')}
+            </button>
+          </div>
+          <div className="theme-import-hint">{t('THEMES.IMPORT_HINT')}</div>
+        </div>
       </div>
     </StyledWrapper>
   );

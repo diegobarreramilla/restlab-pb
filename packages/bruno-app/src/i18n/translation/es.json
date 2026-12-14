@@ -466,5 +466,14 @@
     "PALETTE": {
         "COMMANDS_HINT": "para comandos",
         "NO_COMMANDS": "Ningún comando coincide con «{{query}}»."
+    },
+    "THEMES": {
+        "IMPORT_TITLE": "Importar un tema",
+        "IMPORT_FILE": "Desde un archivo…",
+        "IMPORT_OMARCHY": "Desde una carpeta de tema de Omarchy…",
+        "IMPORT_HINT": "Un restlab-theme.json, un tema de color de VS Code (.json) o un esquema base16 (.yaml). Solo se leen sus colores, y se guarda en este equipo.",
+        "IMPORTED": "Importado «{{name}}»",
+        "IMPORT_FAILED": "No se pudo importar el tema: {{reason}}",
+        "REMOVE": "Quitar"
     }
 }

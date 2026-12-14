@@ -1,7 +1,7 @@
 import { darken, mix, readableColor, rgba } from 'polished';
 import { set } from 'lodash';
 
-const PALETTE_KEYS = [
+export const PALETTE_KEYS = [
   'bg', 'bgAlt', 'surface', 'overlay', 'fg', 'fgMuted', 'accent', 'accentAlt',
   'red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'pink'
 ];

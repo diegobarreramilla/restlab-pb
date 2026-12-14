@@ -2,12 +2,14 @@ import React from 'react';
 import { Validator } from 'jsonschema';
 import toast from 'react-hot-toast';
 import { parseToRgb } from 'polished';
-import themes from 'themes/index';
+import themes, { getLightThemes, getDarkThemes } from 'themes/index';
+import { deriveThemeFile } from 'themes/derive';
+import { validateThemeFile, themeIdFor } from 'themes/import';
 import themeSchema from 'themes/schema';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import { applyThemeVariables } from 'themes/css-variables';
 
-import { createContext, useContext, useEffect, useLayoutEffect, useState, useMemo } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useState, useMemo } from 'react';
 import { ThemeProvider as SCThemeProvider } from 'styled-components';
 
 const validator = new Validator();
@@ -27,12 +29,45 @@ const applyThemeToRoot = (theme) => {
   root.classList.add(theme);
 };
 
+// Themes the user imported, read from `<userData>/themes`. A file that no longer validates is left out.
+const useUserThemes = () => {
+  const [files, setFiles] = useState(window.ipcRenderer ? null : []);
+
+  useEffect(() => {
+    if (!window.ipcRenderer) return;
+    window.ipcRenderer.invoke('renderer:themes:list')
+      .then((list) => setFiles(list.filter(({ file }) => validateThemeFile(file).length === 0)))
+      .catch(() => setFiles([]));
+  }, []);
+
+  const userThemes = useMemo(
+    () => Object.fromEntries((files || []).map(({ id, file }) => [id, { id, name: file.name, mode: file.mode, file, theme: deriveThemeFile(file) }])),
+    [files]
+  );
+
+  const addUserTheme = async (file) => {
+    const id = themeIdFor(file.name, new Set([...Object.keys(themes), ...Object.keys(userThemes)]));
+    await window.ipcRenderer.invoke('renderer:themes:save', id, file);
+    setFiles((current) => [...(current || []), { id, file }]);
+    return id;
+  };
+
+  const removeUserTheme = async (id) => {
+    await window.ipcRenderer.invoke('renderer:themes:delete', id);
+    setFiles((current) => (current || []).filter((entry) => entry.id !== id));
+  };
+
+  return { userThemes, userThemesLoaded: files !== null, addUserTheme, removeUserTheme };
+};
+
 export const ThemeContext = createContext();
 export const ThemeProvider = (props) => {
   const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', 'system');
   const [displayedTheme, setDisplayedTheme] = useState(() => getEffectiveTheme(storedTheme));
   const [themeVariantLight, setThemeVariantLight] = useLocalStorage('bruno.themeVariantLight', 'light');
   const [themeVariantDark, setThemeVariantDark] = useLocalStorage('bruno.themeVariantDark', 'dark');
+  const { userThemes, userThemesLoaded, addUserTheme, removeUserTheme } = useUserThemes();
+  const getThemeById = useCallback((id) => themes[id] || userThemes[id]?.theme, [userThemes]);
 
   // Listen for system theme changes (only affects 'system' mode)
   useEffect(() => {
@@ -56,13 +91,13 @@ export const ThemeProvider = (props) => {
     if (window.ipcRenderer) {
       const isLight = effectiveTheme === 'light';
       const variantName = isLight ? themeVariantLight : themeVariantDark;
-      const rawBg = themes[variantName]?.bg || (isLight ? '#ffffff' : '#1e1e1e');
+      const rawBg = getThemeById(variantName)?.bg || (isLight ? '#ffffff' : '#1e1e1e');
       // Convert to hex — Electron's backgroundColor only accepts hex colors
       const { red, green, blue } = parseToRgb(rawBg);
       const themeBg = `#${[red, green, blue].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
       window.ipcRenderer.send('renderer:theme-change', storedTheme, themeBg);
     }
-  }, [storedTheme, themeVariantLight, themeVariantDark]);
+  }, [storedTheme, themeVariantLight, themeVariantDark, getThemeById]);
 
   // storedTheme can have 3 values: 'light', 'dark', 'system'
   // displayedTheme can have 2 values: 'light', 'dark'
@@ -74,11 +109,10 @@ export const ThemeProvider = (props) => {
     const fallbackTheme = isLightMode ? themes.light : themes.dark;
     const fallbackName = isLightMode ? 'light' : 'dark';
 
-    // Check if the variant exists in themes
-    const selectedTheme = themes[variantName];
+    const selectedTheme = getThemeById(variantName);
     if (!selectedTheme) {
-      // Only show toast if using a non-default variant that doesn't exist
-      if (variantName !== fallbackName) {
+      // Imported themes are still being read at startup; until then a missing one is not an error.
+      if (variantName !== fallbackName && userThemesLoaded) {
         toast.error(`Theme "${variantName}" not found. Using default ${fallbackName} theme.`, {
           duration: 4000,
           id: `theme-not-found-${variantName}` // Prevent duplicate toasts
@@ -100,15 +134,41 @@ export const ThemeProvider = (props) => {
     }
 
     return selectedTheme;
-  }, [storedTheme, themeVariantLight, themeVariantDark]);
+  }, [storedTheme, themeVariantLight, themeVariantDark, getThemeById, userThemesLoaded]);
 
   // Before paint, so styles that read `var(--t-…)` never show the previous theme for a frame.
   useLayoutEffect(() => {
     applyThemeVariables(theme);
   }, [theme]);
 
+  const themeOptions = useMemo(() => {
+    const imported = Object.values(userThemes).map(({ id, name, mode }) => ({ id, name, mode, imported: true }));
+    return {
+      light: [...getLightThemes(), ...imported.filter((option) => option.mode === 'light')],
+      dark: [...getDarkThemes(), ...imported.filter((option) => option.mode === 'dark')]
+    };
+  }, [userThemes]);
+
+  // Selecting it for its mode makes an imported theme visible at once.
+  const importTheme = async (file) => {
+    const id = await addUserTheme(file);
+    if (file.mode === 'light') setThemeVariantLight(id);
+    else setThemeVariantDark(id);
+    return id;
+  };
+
+  const removeTheme = async (id) => {
+    if (themeVariantLight === id) setThemeVariantLight('light');
+    if (themeVariantDark === id) setThemeVariantDark('dark');
+    await removeUserTheme(id);
+  };
+
   const value = {
     theme,
+    themeOptions,
+    getThemeById,
+    importTheme,
+    removeTheme,
     storedTheme,
     displayedTheme,
     setStoredTheme,
