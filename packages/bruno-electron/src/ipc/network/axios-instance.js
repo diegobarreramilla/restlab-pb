@@ -84,7 +84,8 @@ const recordResponseHeadersReceived = (config) => {
   config.metadata.timeline.push({
     timestamp: new Date(),
     type: 'timing',
-    message: `Response headers received in ${measureTimeSince(config.metadata.hopStartTime)} ms`
+    message: `Response headers received in ${measureTimeSince(config.metadata.hopStartTime)} ms`,
+    phase: 'headers'
   });
 };
 
@@ -101,7 +102,8 @@ const completeOpenHop = (config) => {
   config.metadata.timeline.push({
     timestamp: new Date(),
     type: 'timing',
-    message: `Request completed in ${hopTime} ms`
+    message: `Request completed in ${hopTime} ms`,
+    phase: 'complete'
   });
 };
 
@@ -169,11 +171,12 @@ function makeAxiosInstance({
     });
 
     // Add request method line
-    timeline.push({
+    const requestLine = {
       timestamp: new Date(),
       type: 'request',
       message: `${config.method.toUpperCase()} ${config.url}`
-    });
+    };
+    timeline.push(requestLine);
 
     // Add request data if available
     if (config.data) {
@@ -250,12 +253,16 @@ function makeAxiosInstance({
     config.metadata.timeline = timeline;
     const preparationTime = measureTimeSince(preparationStartTime);
     startHop(config.metadata);
+    // The hop starts here; the response timing bar measures from the entry marked 'start'.
     if (preparationTime > 0) {
       timeline.push({
         timestamp: new Date(),
         type: 'timing',
-        message: `Request prepared in ${preparationTime} ms`
+        message: `Request prepared in ${preparationTime} ms`,
+        phase: 'start'
       });
+    } else {
+      requestLine.phase = 'start';
     }
     return config;
   });

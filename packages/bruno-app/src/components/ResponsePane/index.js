@@ -8,6 +8,7 @@ import Overlay from './Overlay';
 import Placeholder from './Placeholder';
 import ResponseHeaders from './ResponseHeaders';
 import StatusCode from './StatusCode';
+import ResponseTimings from './ResponseTimings';
 import ResponseTime from './ResponseTime';
 import ResponseSize from './ResponseSize';
 import Timeline from './Timeline';
@@ -318,6 +319,7 @@ const ResponsePane = ({ item, collection }) => {
       <section className="response-pane-content">
         {isLoading ? <Overlay item={item} collection={collection} /> : null}
         {alertsSection}
+        {isResponseTabActive && !isLoading ? <ResponseTimings timeline={item.response?.timeline} /> : null}
         <div
           className={classnames('response-tab-content', { hidden: responsePaneErrors.isCardFullPane })}
           data-testid="response-tab-content"
