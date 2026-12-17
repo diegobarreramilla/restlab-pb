@@ -272,6 +272,28 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => rgba(props.theme.textLink, 0.2)};
     flex-shrink: 0;
   }
+  .command-item {
+    padding: 7px 12px;
+
+    .command-name {
+      flex: 1;
+      min-width: 0;
+      color: ${(props) => props.theme.text};
+    }
+    .command-module {
+      width: 9rem;
+      color: ${(props) => props.theme.colors.text.muted};
+      font-size: ${(props) => props.theme.font.size.sm};
+    }
+    .command-shortcut {
+      min-width: 6rem;
+      text-align: right;
+      color: ${(props) => props.theme.colors.text.muted};
+      font-family: var(--t-font-codeFont, monospace);
+      font-size: ${(props) => props.theme.font.size.xs};
+    }
+  }
+
   .result-item[data-type="documentation"] {
     .result-icon {
       color: ${(props) => props.theme.colors.text.muted};

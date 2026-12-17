@@ -2,7 +2,9 @@ import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { IconTerminal2, IconPlus } from '@tabler/icons';
+import { useDispatch, useSelector } from 'react-redux';
 import { useTheme } from 'providers/Theme';
+import { clearTerminalCwdRequest } from 'providers/ReduxStore/slices/logs';
 import StyledWrapper from './StyledWrapper';
 import SessionList from './SessionList';
 import '@xterm/xterm/css/xterm.css';
@@ -214,6 +216,8 @@ const fitTerminal = (activeSessionId, container) => {
 };
 
 const TerminalTab = () => {
+  const dispatch = useDispatch();
+  const terminalCwdRequest = useSelector((state) => state.logs.terminalCwdRequest);
   const terminalRef = useRef(null);
   const [sessions, setSessions] = useState([]);
   const [activeSessionId, setActiveSessionId] = useState(null);
@@ -275,18 +279,20 @@ const TerminalTab = () => {
     [loadSessions]
   );
 
-  // Listen for requests to open terminal at specific CWD
+  const handledCwdRequestRef = useRef(null);
   useEffect(() => {
+    // StrictMode runs this effect twice with the same request; open one session for it.
+    if (!terminalCwdRequest || handledCwdRequestRef.current === terminalCwdRequest) return;
+    handledCwdRequestRef.current = terminalCwdRequest;
+    dispatch(clearTerminalCwdRequest());
+
     const normalizePath = (path) => {
       if (!path) return '';
       // Normalize path separators and remove trailing separators for comparison
       return path.replace(/\\/g, '/').replace(/\/$/, '') || '/';
     };
 
-    const handleOpenTerminalAtCwd = async (event) => {
-      const { cwd } = event.detail;
-      if (!cwd) return;
-
+    const openTerminalAtCwd = async (cwd) => {
       const normalizedCwd = normalizePath(cwd);
 
       // Check if session already exists at this CWD
@@ -303,12 +309,8 @@ const TerminalTab = () => {
       }
     };
 
-    window.addEventListener('terminal:open-at-cwd', handleOpenTerminalAtCwd);
-
-    return () => {
-      window.removeEventListener('terminal:open-at-cwd', handleOpenTerminalAtCwd);
-    };
-  }, [loadSessions, createNewSession]);
+    openTerminalAtCwd(terminalCwdRequest.cwd);
+  }, [terminalCwdRequest, dispatch, loadSessions, createNewSession]);
 
   // Close terminal session
   const closeSession = async (sessionId) => {

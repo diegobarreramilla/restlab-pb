@@ -17,9 +17,18 @@ import { getDefaultRequestPaneTab } from 'utils/collections';
 import { normalizePath } from 'utils/common/path';
 import { normalizeQuery, isValidQuery, highlightText, sortResults, getTypeLabel, getItemPath } from './utils/searchUtils';
 import { SEARCH_TYPES, MATCH_TYPES, SEARCH_CONFIG } from './constants';
+import { useTranslation } from 'react-i18next';
+import { MODULES, PALETTE_COMMANDS, isCommandAvailable } from 'src/commands';
+import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
 
-const GlobalSearchModal = ({ isOpen, onClose }) => {
+const COMMAND_PREFIX = '>';
+
+const isCommandQuery = (searchQuery) => searchQuery.trimStart().startsWith(COMMAND_PREFIX);
+
+const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
+  const { t } = useTranslation();
+  const shortcutText = useKeybindingDisplayText();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [results, setResults] = useState([]);
@@ -130,7 +139,27 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
     return results;
   };
 
+  const searchCommands = (searchQuery) => {
+    const terms = searchQuery.trimStart().slice(COMMAND_PREFIX.length).toLowerCase().split(/\s+/).filter(Boolean);
+    const state = store.getState();
+    return PALETTE_COMMANDS
+      .filter((command) => isCommandAvailable(command, state))
+      .map((command) => ({
+        type: SEARCH_TYPES.COMMAND,
+        item: command,
+        name: t(command.label),
+        path: t(MODULES[command.module])
+      }))
+      .filter((result) => terms.every((term) => `${result.name} ${result.path}`.toLowerCase().includes(term)));
+  };
+
   const performSearch = (searchQuery) => {
+    if (isCommandQuery(searchQuery)) {
+      setResults(searchCommands(searchQuery));
+      setSelectedIndex(0);
+      return;
+    }
+
     const normalizedQuery = normalizeQuery(searchQuery);
 
     if (!normalizedQuery) {
@@ -240,6 +269,12 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
   };
 
   const handleResultSelection = (result) => {
+    if (result.type === SEARCH_TYPES.COMMAND) {
+      onClose();
+      onRunCommand(result.item.id);
+      return;
+    }
+
     const targetCollection = collections.find((c) => c.uid === result.collectionUid);
     ensureCollectionIsMounted(targetCollection);
 
@@ -284,7 +319,7 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
     const newQuery = e.target.value;
     setQuery(newQuery);
 
-    if (newQuery.trim()) {
+    if (newQuery.trim() && !isCommandQuery(newQuery)) {
       debouncedSearch(newQuery);
     } else {
       // For empty queries, search immediately to show collections
@@ -416,7 +451,11 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
             role="listbox"
             aria-label="Search results"
           >
-            {results.length === 0 && query ? (
+            {results.length === 0 && isCommandQuery(query) ? (
+              <div className="no-results">
+                <p>{t('PALETTE.NO_COMMANDS', { query: query.trimStart().slice(COMMAND_PREFIX.length).trim() })}</p>
+              </div>
+            ) : results.length === 0 && query ? (
               <div className="no-results">
                 <p>
                   No results found for "{query}".
@@ -439,6 +478,27 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
             ) : (
               results.map((result, index) => {
                 const isSelected = index === selectedIndex;
+                if (result.type === SEARCH_TYPES.COMMAND) {
+                  const shortcut = shortcutText(result.item.keyBindings?.[0]);
+                  return (
+                    <div
+                      key={result.item.id}
+                      id={`search-result-${index}`}
+                      className={`result-item command-item ${isSelected ? 'selected' : ''}`}
+                      onClick={() => handleResultSelection(result)}
+                      data-selected={isSelected}
+                      data-type={result.type}
+                      data-testid={`palette-command-${result.item.id}`}
+                      role="option"
+                      aria-selected={isSelected}
+                      tabIndex={-1}
+                    >
+                      <span className="command-name">{result.name}</span>
+                      <span className="command-module">{result.path}</span>
+                      <span className="command-shortcut">{shortcut}</span>
+                    </div>
+                  );
+                }
                 const typeLabel = getTypeLabel(result.type);
 
                 return (
@@ -504,6 +564,10 @@ const GlobalSearchModal = ({ isOpen, onClose }) => {
               <span aria-label="Press Escape to close">
                 <span className="keycap" aria-hidden="true">esc</span>
                 <span className="hint-label">to close</span>
+              </span>
+              <span>
+                <span className="keycap" aria-hidden="true">{COMMAND_PREFIX}</span>
+                <span className="hint-label">{t('PALETTE.COMMANDS_HINT')}</span>
               </span>
             </div>
           </div>

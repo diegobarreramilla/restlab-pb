@@ -13,6 +13,7 @@ import StyledWrapper from './StyledWrapper';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const unaryOperators = [
   'isEmpty',
@@ -63,7 +64,7 @@ const Assertions = ({ item, collection }) => {
   const [scroll, setScroll] = usePersistedState({ key: `request-assert-scroll-${item.uid}`, default: 0 });
   useTrackScroll({ ref: wrapperRef, selector: '.flex-boundary', onChange: setScroll, initialValue: scroll });
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const assertions = item.draft ? get(item, 'draft.request.assertions') : get(item, 'request.assertions');
 
   // Get column widths from Redux

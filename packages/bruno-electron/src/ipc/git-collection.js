@@ -5,6 +5,7 @@ const gitCollection = require('../utils/git-collection');
 // checked against that folder in `utils/git-collection`, so the renderer cannot reach outside it.
 const registerGitCollectionIpc = (mainWindow) => {
   ipcMain.handle('renderer:git-overview', (event, { collectionPath }) => gitCollection.getOverview(collectionPath));
+  ipcMain.handle('renderer:git-trust', (event, { collectionPath }) => gitCollection.trust(collectionPath));
   ipcMain.handle('renderer:git-init', (event, { collectionPath }) => gitCollection.initRepository(collectionPath));
   ipcMain.handle('renderer:git-stage', (event, { collectionPath, files }) => gitCollection.stage(collectionPath, files));
   ipcMain.handle('renderer:git-unstage', (event, { collectionPath, files }) => gitCollection.unstage(collectionPath, files));

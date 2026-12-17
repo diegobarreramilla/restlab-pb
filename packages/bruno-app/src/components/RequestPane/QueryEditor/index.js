@@ -9,10 +9,8 @@ import React, { createRef } from 'react';
 import classnames from 'classnames';
 import isEqual from 'lodash/isEqual';
 import MD from 'markdown-it';
-import { format } from 'prettier/standalone';
-import prettierPluginGraphql from 'prettier/parser-graphql';
+import { loadGraphqlFormatter, formatGraphqlQuery } from 'utils/prettify-graphql';
 import { getAllVariables } from 'utils/collections';
-import { PLACEHOLDER } from 'utils/graphql/queryBuilder';
 import toast from 'react-hot-toast';
 import StyledWrapper from './StyledWrapper';
 import onHasCompletion from './onHasCompletion';
@@ -238,24 +236,14 @@ export default class QueryEditor extends React.Component {
     }
   }
 
-  beautifyRequestBody = () => {
+  beautifyRequestBody = async () => {
     try {
       if (!this.editor) return;
       const currentValue = this.editor.getValue();
       if (!currentValue || !currentValue.trim()) return;
 
-      // Temporarily fill empty selection sets so prettier can parse the query
-      // First preserve empty input objects (e.g. input: {}), then fill empty selection sets
-      let sanitized = currentValue.replace(/(:\s*)\{\s*\}/g, '$1{ __empty: true }');
-      sanitized = sanitized.replace(/\{\s*\}/g, `{ ${PLACEHOLDER} }`);
-      let prettyQuery = format(sanitized, {
-        parser: 'graphql',
-        plugins: [prettierPluginGraphql]
-      });
-      prettyQuery = prettyQuery.replace(new RegExp(`^\\s*${PLACEHOLDER}\\n`, 'gm'), '');
-      prettyQuery = prettyQuery.replace(/\{\s*__empty:\s*true\s*\}/g, '{}');
-
-      this.editor.setValue(prettyQuery);
+      await loadGraphqlFormatter();
+      this.editor.setValue(formatGraphqlQuery(currentValue));
     } catch (e) {
       toast.error('Error occurred while prettifying GraphQL query');
     }

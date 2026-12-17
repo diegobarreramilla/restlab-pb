@@ -26,6 +26,7 @@ import useProtoFileManagement from 'hooks/useProtoFileManagement/index';
 import MethodDropdown from './MethodDropdown';
 import ProtoFileDropdown from './ProtoFileDropdown';
 import ToolHint from 'components/ToolHint';
+import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 
 const STREAMING_METHOD_TYPES = ['client-streaming', 'server-streaming', 'bidi-streaming'];
 const CLIENT_STREAMING_METHOD_TYPES = ['client-streaming', 'bidi-streaming'];
@@ -38,6 +39,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
   const url = getPropertyFromDraftOrRequest(item, 'request.url', '');
   const isMac = isMacOS();
   const saveShortcut = isMac ? 'Cmd + S' : 'Ctrl + S';
+  const sendShortcut = useKeybindingDisplayText()('sendRequest');
   const editorRef = useRef(null);
   const isConnectionActive = useSelector((state) => state.collections.activeConnections.includes(item.uid));
 
@@ -427,16 +429,19 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         )}
 
         {(!isConnectionActive || !isStreamingMethod) && (
-          <div
-            className="cursor-pointer"
-            data-testid="grpc-send-request-button"
-            onClick={(e) => {
-              e.stopPropagation();
-              handleRun(e);
-            }}
-          >
-            <IconArrowRight color={theme.requestTabPanel.url.icon} strokeWidth={1.5} size={20} />
-          </div>
+          <ToolHint text={sendShortcut ? `Send (${sendShortcut})` : 'Send'} toolhintId="grpc-send-request" place="top" positionStrategy="fixed">
+            <div
+              className="cursor-pointer"
+              data-testid="grpc-send-request-button"
+              aria-label="Send"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleRun(e);
+              }}
+            >
+              <IconArrowRight color={theme.requestTabPanel.url.icon} strokeWidth={1.5} size={20} />
+            </div>
+          </ToolHint>
         )}
       </div>
       {isConnectionActive && isStreamingMethod && (

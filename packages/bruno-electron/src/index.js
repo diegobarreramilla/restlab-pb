@@ -68,11 +68,13 @@ const sqliteService = require('./services/sqlite');
 const { clearAllRunnerResponses } = require('./services/runner-exchange');
 const { transientManager } = require('./services/transient');
 const { registerWsdlIpc } = require('./ipc/wsdl');
+const registerThemesIpc = require('./ipc/themes');
 const collectionWatcher = require('./app/collection-watcher');
 const WorkspaceWatcher = require('./app/workspace-watcher');
 const ApiSpecWatcher = require('./app/apiSpecsWatcher');
 const { loadWindowState, saveBounds, saveMaximized } = require('./utils/window');
 const { preferencesUtil, getPreferences, savePreferences } = require('./store/preferences');
+const { windowTranslucencyOptions } = require('./app/window-translucency');
 const { globalEnvironmentsManager } = require('./store/workspace-environments');
 const { registerStrictNetwork } = require('./app/strict-network');
 const registerNetworkStatusIpc = require('./ipc/network-status');
@@ -257,6 +259,11 @@ app.on('ready', async () => {
   const WindowStateStore = require('./store/window-state');
   const windowStateStore = new WindowStateStore();
   const themeBg = windowStateStore.getThemeBg();
+  const translucency = windowTranslucencyOptions(getPreferences().appearance, {
+    platform: process.platform,
+    osRelease: os.release(),
+    prefersReducedTransparency: nativeTheme.prefersReducedTransparency
+  });
 
   mainWindow = new BrowserWindow({
     x,
@@ -277,11 +284,14 @@ app.on('ready', async () => {
     icon: path.join(__dirname, 'about/256x256.png'),
     titleBarStyle: isMac ? 'hiddenInset' : isWindows ? 'hidden' : undefined,
     frame: isLinux ? false : true,
-    trafficLightPosition: isMac ? { x: 12, y: 10 } : undefined
+    trafficLightPosition: isMac ? { x: 12, y: 10 } : undefined,
+    ...translucency
     // we will bring this back
     // see https://github.com/usebruno/bruno/issues/440
     // autoHideMenuBar: true
   });
+
+  ipcMain.handle('renderer:get-window-translucency', () => translucency !== null);
 
   if (maximized) {
     mainWindow.maximize();
@@ -582,6 +592,7 @@ app.on('ready', async () => {
   appDocuments.handleProtocol();
   registerAppDocumentIpc(appDocuments, mainWindow);
   registerWsdlIpc();
+  registerThemesIpc(mainWindow);
 
   // Internal delegator
   ipcMain.handle('main:cache-clear', async () => {

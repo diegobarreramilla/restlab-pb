@@ -21,7 +21,7 @@ const StyledWrapper = styled.div`
     }
 
     .warning-text {
-      font-family: 'Inter', sans-serif;
+      font-family: var(--ui-font, Inter, sans-serif);
       font-style: normal;
       font-size: 14px;
       line-height: 17px;

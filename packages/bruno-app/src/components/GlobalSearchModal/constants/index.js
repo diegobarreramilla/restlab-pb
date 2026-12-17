@@ -1,7 +1,8 @@
 export const SEARCH_TYPES = {
   COLLECTION: 'collection',
   FOLDER: 'folder',
-  REQUEST: 'request'
+  REQUEST: 'request',
+  COMMAND: 'command'
 };
 
 export const MATCH_TYPES = {

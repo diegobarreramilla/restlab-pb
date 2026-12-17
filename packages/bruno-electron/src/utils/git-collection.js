@@ -9,6 +9,7 @@ const { uuid } = require('./common');
 const { parseRequest, stringifyRequest } = require('@usebruno/filestore');
 const { listConflictParts, mergeRequestParts } = require('./git-merge-request');
 const { parseBlamePorcelain, summarizeBlameByField } = require('./git-blame');
+const { getUntrustedCommands, trustRepository } = require('./git-trust');
 
 const FIELD_SEPARATOR = '\x1f';
 const HISTORY_LIMIT = 200;
@@ -27,12 +28,27 @@ const locate = (collectionPath) => {
   return { collectionPath, gitRootPath, prefix: toPosix(path.relative(gitRootPath, collectionPath)) };
 };
 
-const requireRepository = (collectionPath) => {
+const untrustedCommandsOf = (repository) =>
+  getUntrustedCommands(git.getSimpleGitInstanceForPath(repository.gitRootPath), repository.gitRootPath);
+
+const requireRepository = async (collectionPath) => {
   const repository = locate(collectionPath);
   if (!repository) {
     throw new Error('This collection is not in a Git repository');
   }
+  if ((await untrustedCommandsOf(repository)).length) {
+    throw new Error('This repository runs commands from its own configuration. Trust it in the Git tab first.');
+  }
   return repository;
+};
+
+/** Lets git run in a repository whose configuration names commands, after the user has seen them. */
+const trust = async (collectionPath) => {
+  const repository = locate(collectionPath);
+  if (!repository) {
+    throw new Error('This collection is not in a Git repository');
+  }
+  trustRepository(repository.gitRootPath);
 };
 
 const isInsideCollection = ({ prefix }, repositoryPath) =>
@@ -75,6 +91,11 @@ const getOverview = async (collectionPath) => {
   const repository = locate(collectionPath);
   if (!repository) {
     return { gitAvailable: true, isRepository: false };
+  }
+
+  const untrustedCommands = await untrustedCommandsOf(repository);
+  if (untrustedCommands.length) {
+    return { gitAvailable: true, isRepository: true, untrustedCommands };
   }
 
   const { gitRootPath } = repository;
@@ -137,7 +158,7 @@ const initRepository = async (collectionPath) => {
 };
 
 const withFiles = (action) => async (collectionPath, files) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   if (!Array.isArray(files) || !files.length) {
     throw new Error('No files given');
   }
@@ -149,7 +170,7 @@ const unstage = withFiles((repository, absolutePaths) => git.unstageChanges(repo
 const discard = withFiles((repository, absolutePaths) => git.discardChanges(repository.gitRootPath, absolutePaths));
 
 const commit = async (collectionPath, message) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const text = typeof message === 'string' ? message.trim() : '';
   if (!text) {
     throw new Error('A commit message is required');
@@ -164,7 +185,7 @@ const commit = async (collectionPath, message) => {
 const BRANCH_NAME = /^(?!-)(?!.*\.\.)(?!.*[\s~^:?*[\\])[\w./-]+$/;
 
 const checkoutBranch = async (win, collectionPath, { branchName, create = false }) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   if (typeof branchName !== 'string' || !BRANCH_NAME.test(branchName)) {
     throw new Error('Branch name is not valid');
   }
@@ -195,7 +216,7 @@ const HISTORY_FORMAT = ['%H', '%P', '%s', '%an', '%aI', '%D'].join(FIELD_SEPARAT
  * by git to the nearest commits that also touched the collection, so the lines of the graph stay connected.
  */
 const getHistory = async (collectionPath, { filePath, allBranches = false } = {}) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const args = ['log', `--format=${HISTORY_FORMAT}`, '-n', String(HISTORY_LIMIT)];
   if (filePath) {
     args.push('--follow', '--', repositoryPathOf(repository, resolveFile(repository, filePath)));
@@ -223,7 +244,7 @@ const requireCommitHash = (commitHash) => {
 };
 
 const getCommitFiles = async (collectionPath, commitHash) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const files = await git.getCommitFiles(repository.gitRootPath, requireCommitHash(commitHash));
   return files.filter((file) => isInsideCollection(repository, file.path));
 };
@@ -264,7 +285,7 @@ const getConflictSides = async (repository, repositoryPath) => {
  * merged. When the chosen side had deleted the file, the file is removed.
  */
 const resolveConflict = async (collectionPath, filePath, side) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   if (side !== 'ours' && side !== 'theirs') {
     throw new Error('Side is not valid');
   }
@@ -307,7 +328,7 @@ const readConflictVersions = async (repository, repositoryPath) => {
  * false when the file cannot be merged part by part: it is not a request, or one side deleted it.
  */
 const getConflictParts = async (collectionPath, filePath) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const repositoryPath = await requireConflictedFile(repository, filePath);
   const versions = await readConflictVersions(repository, repositoryPath);
   if (!versions.ours || !versions.theirs) {
@@ -318,7 +339,7 @@ const getConflictParts = async (collectionPath, filePath) => {
 
 /** Settles a conflicted request by taking each differing part from the side chosen for it. */
 const resolveConflictByParts = async (collectionPath, filePath, choices) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const repositoryPath = await requireConflictedFile(repository, filePath);
   const versions = await readConflictVersions(repository, repositoryPath);
   if (!versions.ours || !versions.theirs) {
@@ -333,7 +354,7 @@ const resolveConflictByParts = async (collectionPath, filePath, choices) => {
 
 /** Closes a merge once nothing is left in conflict, with the message git prepared for it. */
 const finishMerge = async (collectionPath) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const overview = await getOverview(collectionPath);
   if (!overview.isMerging) {
     throw new Error('There is no merge in progress');
@@ -350,7 +371,7 @@ const REMOTE_URL = /^(?!-)(?:[a-z][a-z0-9+.-]*:\/\/\S+|[\w.-]+@[\w.-]+:\S+|\/\S.
 
 /** Connects the repository to a remote, or points the existing one somewhere else. Nothing is sent or fetched. */
 const setRemote = async (collectionPath, remoteUrl) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const url = typeof remoteUrl === 'string' ? remoteUrl.trim() : '';
   if (!REMOTE_URL.test(url)) {
     throw new Error('Repository address is not valid');
@@ -364,7 +385,7 @@ const setRemote = async (collectionPath, remoteUrl) => {
 };
 
 const removeRemote = async (collectionPath) => {
-  const { gitRootPath } = requireRepository(collectionPath);
+  const { gitRootPath } = await requireRepository(collectionPath);
   const remotes = await git.fetchRemotes(gitRootPath);
   if (!remotes.length) {
     throw new Error('This repository has no remote');
@@ -374,7 +395,7 @@ const removeRemote = async (collectionPath) => {
 
 /** Before and after of one file: a pending change (`staged` / `unstaged`) or what a commit did to it. */
 const getDiff = async (collectionPath, { filePath, source, commitHash }) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const repositoryPath = repositoryPathOf(repository, resolveFile(repository, filePath));
   if (source === 'commit') {
     return git.getFileContentForVisualDiff(repository.gitRootPath, requireCommitHash(commitHash), repositoryPath);
@@ -390,7 +411,7 @@ const getDiff = async (collectionPath, { filePath, source, commitHash }) => {
 
 /** Who last changed each field of a request file. A file Git does not track yet has no history to show. */
 const getBlame = async (collectionPath, filePath) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   const repositoryPath = repositoryPathOf(repository, resolveFile(repository, filePath));
   const simpleGit = git.getSimpleGitInstanceForPath(repository.gitRootPath);
   try {
@@ -405,7 +426,7 @@ const getBlame = async (collectionPath, filePath) => {
 const SYNC_ACTIONS = ['fetch', 'pull', 'push'];
 
 const sync = async (win, collectionPath, action) => {
-  const repository = requireRepository(collectionPath);
+  const repository = await requireRepository(collectionPath);
   if (!SYNC_ACTIONS.includes(action)) {
     throw new Error('Sync action is not valid');
   }
@@ -425,7 +446,7 @@ const sync = async (win, collectionPath, action) => {
   return git.pushGitChanges(win, options);
 };
 
-const abortMerge = async (collectionPath) => git.abortConflictResolution(requireRepository(collectionPath).gitRootPath);
+const abortMerge = async (collectionPath) => git.abortConflictResolution((await requireRepository(collectionPath)).gitRootPath);
 
 const requireStashIndex = (index) => {
   if (!Number.isInteger(index) || index < 0) {
@@ -434,17 +455,18 @@ const requireStashIndex = (index) => {
   return index;
 };
 
-const listStashes = async (collectionPath) => git.listStashes(requireRepository(collectionPath).gitRootPath);
+const listStashes = async (collectionPath) => git.listStashes((await requireRepository(collectionPath)).gitRootPath);
 
 const createStash = async (collectionPath, message) => {
   const text = typeof message === 'string' && message.trim() ? message.trim() : 'Work in progress';
-  return git.createStash(requireRepository(collectionPath).gitRootPath, text);
+  return git.createStash((await requireRepository(collectionPath)).gitRootPath, text);
 };
 
-const applyStash = async (collectionPath, index) => git.applyStash(requireRepository(collectionPath).gitRootPath, requireStashIndex(index));
-const dropStash = async (collectionPath, index) => git.dropStash(requireRepository(collectionPath).gitRootPath, requireStashIndex(index));
+const applyStash = async (collectionPath, index) => git.applyStash((await requireRepository(collectionPath)).gitRootPath, requireStashIndex(index));
+const dropStash = async (collectionPath, index) => git.dropStash((await requireRepository(collectionPath)).gitRootPath, requireStashIndex(index));
 
 module.exports = {
+  trust,
   getOverview,
   initRepository,
   stage,

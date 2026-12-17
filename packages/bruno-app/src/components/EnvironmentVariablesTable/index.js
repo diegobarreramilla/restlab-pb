@@ -42,6 +42,7 @@ import ColumnSortHeader from 'components/EditableTable/ColumnSortHeader';
 import { useReconcileSavedEnvironment } from './useReconcileSavedEnvironment';
 import InheritedVariableRow from './InheritedVariableRow';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const MIN_H = 35 * 2;
 const MIN_COLUMN_WIDTH = 80;
@@ -266,7 +267,7 @@ const EnvironmentVariablesTable = ({
 
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
 
   const hasDraftForThisEnv = draft?.environmentUid === environment.uid;
 

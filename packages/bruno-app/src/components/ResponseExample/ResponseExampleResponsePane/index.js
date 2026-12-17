@@ -12,6 +12,7 @@ import ResponseExampleStatusInput from './ResponseExampleStatusInput';
 import MockResponseTryResult from 'components/MockServer/MockResponse/MockResponseTryResult';
 import StyledWrapper from './StyledWrapper';
 import HeightBoundContainer from 'ui/HeightBoundContainer';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const ResponseExampleResponsePane = ({
   item,
@@ -24,7 +25,7 @@ const ResponseExampleResponsePane = ({
 }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
 
   // Get the focused tab for reading persisted tab state
   const focusedTab = find(tabs, (t) => t.uid === activeTabUid);

@@ -5,7 +5,7 @@ import { HotkeysProvider } from 'providers/Hotkeys';
 import { PromptVariablesProvider } from 'providers/PromptVariables';
 import { SetAsVariableProvider } from 'providers/SetAsVariable';
 import ReduxStore from 'providers/ReduxStore';
-import ThemeProvider from 'providers/Theme/index';
+import { AppThemeProvider } from 'providers/Theme/index';
 import ErrorBoundary from './ErrorBoundary';
 
 import '../styles/globals.css';
@@ -43,7 +43,7 @@ function Main({ children }) {
   return (
     <ErrorBoundary>
       <Provider store={ReduxStore}>
-        <ThemeProvider>
+        <AppThemeProvider>
           <ToastProvider>
             <PromptVariablesProvider>
               <AppProvider>
@@ -55,7 +55,7 @@ function Main({ children }) {
               </AppProvider>
             </PromptVariablesProvider>
           </ToastProvider>
-        </ThemeProvider>
+        </AppThemeProvider>
       </Provider>
     </ErrorBoundary>
   );

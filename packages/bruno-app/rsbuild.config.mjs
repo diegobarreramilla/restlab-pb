@@ -60,16 +60,19 @@ export default defineConfig({
   html: {
     title: 'RestLab'
   },
+  dev: {
+    // Rsbuild compiles each import() only when it is first requested. Two of them close together (a screen
+    // preloaded while another chunk loads) left a module without its factory and the screen blank, and each
+    // screen paid its compilation on first open. Compiling everything up front avoids both.
+    lazyCompilation: false
+  },
+  output: {
+    // The packaged app loads index.html from file://, so chunks loaded on demand must resolve
+    // relative to the script that requests them, not to the filesystem root.
+    assetPrefix: 'auto'
+  },
   tools: {
     rspack: {
-      module: {
-        parser: {
-          javascript: {
-            // This loads the JavaScript contents from a library along with the main JavaScript bundle.
-            dynamicImportMode: "eager",
-          },
-        }
-      },
       ignoreWarnings: [
         (warning) => warning.message.includes('Critical dependency: the request of a dependency is an expression') && warning?.moduleDescriptor?.name?.includes('flow-parser')
       ],

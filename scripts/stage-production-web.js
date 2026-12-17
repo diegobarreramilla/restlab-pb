@@ -27,7 +27,7 @@ async function main() {
     if (file.endsWith('.html')) {
       const filePath = path.join(destination, file);
       const content = await fs.readFile(filePath, 'utf8');
-      await fs.writeFile(filePath, content.replace(/\/static/g, './static'));
+      await fs.writeFile(filePath, content.replace(/(["'])\/static/g, '$1./static'));
     }
   }
 
@@ -36,7 +36,7 @@ async function main() {
     if (file.endsWith('.css')) {
       const filePath = path.join(cssDir, file);
       const content = await fs.readFile(filePath, 'utf8');
-      await fs.writeFile(filePath, content.replace(/\/static\/font/g, '../../static/font'));
+      await fs.writeFile(filePath, content.replace(/\(\/static\/font/g, '(../../static/font'));
     }
   }
 

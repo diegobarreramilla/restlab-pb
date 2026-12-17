@@ -159,6 +159,11 @@ const StyledWrapper = styled.div`
     p {
       margin-bottom: 0.75rem;
     }
+
+    .untrusted-commands {
+      margin-bottom: 0.75rem;
+      color: ${(props) => props.theme.text};
+    }
   }
 `;
 

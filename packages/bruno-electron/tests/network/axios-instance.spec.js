@@ -633,6 +633,29 @@ describe('axios-instance: request preparation', () => {
     expect(timingMessages(response.timeline, 'Request prepared')).toEqual([`Request prepared in ${PROXY_SETUP_MS} ms`]);
   });
 
+  test('marks where each hop starts, its headers arrive and it completes, for the timing bar', async () => {
+    const instance = makeAxiosInstance();
+
+    const response = await instance({ url: TARGET_URL, method: 'get', responseType: 'stream', adapter: timedAdapter });
+    completeOpenHop(response.config);
+    const phases = response.timeline.filter((entry) => entry.phase).map(({ phase, message }) => [phase, message]);
+
+    expect(phases).toEqual([
+      ['start', `Request prepared in ${PROXY_SETUP_MS} ms`],
+      ['headers', expect.stringMatching(/^Response headers received in/)],
+      ['complete', expect.stringMatching(/^Request completed in/)]
+    ]);
+  });
+
+  test('marks the request line as the start when preparation takes no time', async () => {
+    setupProxyAgents.mockImplementation(async () => {});
+    const instance = makeAxiosInstance();
+
+    const response = await instance({ url: TARGET_URL, method: 'get', adapter: timedAdapter });
+
+    expect(response.timeline.find((entry) => entry.phase === 'start')).toMatchObject({ type: 'request', message: `GET ${TARGET_URL}` });
+  });
+
   test('skips the preparation entry when preparation takes no time', async () => {
     setupProxyAgents.mockImplementation(async () => {});
     const instance = makeAxiosInstance();

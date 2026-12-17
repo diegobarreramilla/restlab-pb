@@ -23,6 +23,7 @@ const initialState = {
     workspaceUid: null,
     pendingCollectionPathnames: [],
     activeCollectionPathname: null,
+    pendingSplit: null,
     startedAt: null
   },
   leftSidebarWidth: null,
@@ -149,7 +150,8 @@ export const appSlice = createSlice({
       const {
         workspaceUid = null,
         pendingCollectionPathnames = [],
-        activeCollectionPathname = null
+        activeCollectionPathname = null,
+        pendingSplit = null
       } = action.payload || {};
       const normalizedPathnames = [...new Set(
         pendingCollectionPathnames
@@ -161,6 +163,7 @@ export const appSlice = createSlice({
         workspaceUid,
         pendingCollectionPathnames: normalizedPathnames,
         activeCollectionPathname: activeCollectionPathname ? normalizePath(activeCollectionPathname) : null,
+        pendingSplit,
         startedAt: Date.now()
       };
     },
@@ -179,6 +182,7 @@ export const appSlice = createSlice({
         workspaceUid: null,
         pendingCollectionPathnames: [],
         activeCollectionPathname: null,
+        pendingSplit: null,
         startedAt: null
       };
     },

@@ -86,7 +86,7 @@ async function main() {
     for (const file of files) {
       if (file.endsWith('.html')) {
         let content = await fs.readFile(`packages/bruno-electron/web/${file}`, 'utf8');
-        content = content.replace(/\/static/g, './static');
+        content = content.replace(/(["'])\/static/g, '$1./static');
         await fs.writeFile(`packages/bruno-electron/web/${file}`, content);
       }
     }
@@ -99,7 +99,7 @@ async function main() {
         if (file.endsWith('.css')) {
           const filePath = path.join(cssDir, file);
           let content = await fs.readFile(filePath, 'utf8');
-          content = content.replace(/\/static\/font/g, '../../static/font');
+          content = content.replace(/\(\/static\/font/g, '(../../static/font');
           await fs.writeFile(filePath, content);
         }
       }

@@ -9,8 +9,9 @@ let collectionPathToGitRootPathMap = new Map();
 
 const simpleGitInstances = new Map();
 
-// core.longpaths lifts the 260-char path limit on Windows
-const createSimpleGit = (baseDir) => simpleGit({ baseDir, config: ['core.longpaths=true'] });
+// core.longpaths lifts the 260-char path limit on Windows. core.fsmonitor names a command that git runs on
+// every status; a repository that arrives in a zip could set one, so the app never uses it.
+const createSimpleGit = (baseDir) => simpleGit({ baseDir, config: ['core.longpaths=true', 'core.fsmonitor=false'] });
 
 const REMOTE_BRANCH_LISTING_TIMEOUT_MS = 10000;
 
@@ -1070,7 +1071,7 @@ const continueMerge = async (gitRootPath, conflictedFiles, commitMessage) => {
       await fsPromises.writeFile(mergeMsgPath, commitMessage, 'utf8');
 
       // Step 4: Call git merge --continue
-      exec('git -c core.editor=: merge --continue', { cwd: gitRootPath }, (err, stdout) => {
+      exec('git -c core.editor=: -c core.fsmonitor=false merge --continue', { cwd: gitRootPath }, (err, stdout) => {
         if (err) {
           reject(err);
           return;

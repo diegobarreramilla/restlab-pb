@@ -34,6 +34,7 @@ import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { version as appVersion } from '../../../../package.json';
 import { filterUnclaimedHeaders, getInheritedHeaders } from './getInheritedHeaders';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const headerAutoCompleteList = StandardHTTPHeaders.map((e) => e.header);
 
@@ -86,7 +87,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const headers = item.draft ? get(item, 'draft.request.headers') : get(item, 'request.headers');
   const request = item.draft ? get(item, 'draft.request') : get(item, 'request');
   const settings = (item.draft ? get(item, 'draft.settings', {}) : get(item, 'settings', {})) || {};

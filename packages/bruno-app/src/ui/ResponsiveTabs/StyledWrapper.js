@@ -13,7 +13,7 @@ const StyledWrapper = styled.div`
 
     .more-tabs {
       color: ${(props) => props.theme.colors.text.subtext0} !important;
-      border-bottom: solid 2px transparent;
+      border-bottom: solid 1px transparent;
 
       &:hover {
         color: ${(props) => props.theme.tabs.active.color} !important;
@@ -26,7 +26,7 @@ const StyledWrapper = styled.div`
       gap: 0.25rem;
       padding: 6px 0px;
       border: none;
-      border-bottom: solid 2px transparent;
+      border-bottom: solid 1px transparent;
       margin-right: ${(props) => props.theme.tabs.marginRight};
       color: ${(props) => props.theme.colors.text.subtext0};
       cursor: pointer;
@@ -37,11 +37,13 @@ const StyledWrapper = styled.div`
 
       &:focus,
       &:active,
-      &:focus-within,
-      &:focus-visible,
       &:target {
-        outline: none !important;
-        box-shadow: none !important;
+        outline: none;
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--t-brand) !important;
+        outline-offset: 2px;
       }
 
       &:hover {
@@ -51,33 +53,23 @@ const StyledWrapper = styled.div`
       &.active {
         font-weight: ${(props) => props.theme.tabs.active.fontWeight} !important;
         color: ${(props) => props.theme.tabs.active.color} !important;
-        border-bottom: solid 2px ${(props) => props.theme.tabs.active.border} !important;
+        border-bottom: solid 1px ${(props) => props.theme.tabs.active.color} !important;
       }
 
       .content-indicator {
         color: ${(props) => props.theme.text};
       }
 
-      .tab-count {
-        font-size: 11px;
-        font-weight: 600;
-        min-width: 18px;
-        height: 18px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 9px;
-        padding: 0 5px;
-        background: ${(props) => props.theme.colors.text.muted}20;
-        color: ${(props) => props.theme.colors.text.muted};
-      }
-
+      .tab-count,
       sup {
-        display: inline-flex;
-        align-items: center;
+        font-family: var(--ui-mono);
+        font-size: 11px;
+        font-weight: 400;
         line-height: 1;
         vertical-align: baseline;
-        margin-left: 0;
+        top: 0;
+        margin-left: 2px;
+        color: ${(props) => props.theme.tabs.active.color};
       }
     }
   }

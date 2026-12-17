@@ -28,3 +28,5 @@ export * from './variables-tab';
 export * from './autocomplete';
 export * from './graphql/query-builder';
 export * from './graphql/variables';
+export * from './command-palette';
+export * from './work-area';

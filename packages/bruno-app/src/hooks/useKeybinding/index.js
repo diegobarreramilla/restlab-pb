@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import Mousetrap from 'mousetrap';
 import { useSelector } from 'react-redux';
 import { getKeyBindingsForActionAllOS } from 'providers/Hotkeys/keyMappings';
+import { useIsFocusedPane } from 'hooks/usePaneTab';
 
 /**
  * Hook for binding a customizable keyboard shortcut to a handler.
@@ -14,6 +15,7 @@ import { getKeyBindingsForActionAllOS } from 'providers/Hotkeys/keyMappings';
  * @param {Function} handler - Callback to run when the shortcut is pressed. Should return false to stop bubbling.
  * @param {Object} [options]
  * @param {boolean} [options.enabled=true] - Whether the binding is active. Pass false to skip binding.
+ *   A component inside a pane of the split work area binds only while that pane has the focus.
  * @param {Array} [options.deps=[]] - Additional dependencies that should trigger rebinding.
  */
 function useKeybinding(action, handler, { enabled = true, deps = [] } = {}) {
@@ -22,9 +24,10 @@ function useKeybinding(action, handler, { enabled = true, deps = [] } = {}) {
 
   const userKeyBindings = useSelector((state) => state.app.preferences?.keyBindings);
   const keybindingsEnabled = useSelector((state) => state.app.preferences?.keybindingsEnabled !== false);
+  const isFocusedPane = useIsFocusedPane();
 
   useEffect(() => {
-    if (!enabled || !keybindingsEnabled) return;
+    if (!enabled || !keybindingsEnabled || !isFocusedPane) return;
 
     const combos = getKeyBindingsForActionAllOS(action, userKeyBindings);
     if (!combos) return;
@@ -36,7 +39,7 @@ function useKeybinding(action, handler, { enabled = true, deps = [] } = {}) {
     return () => {
       Mousetrap.unbind(combos);
     };
-  }, [action, enabled, keybindingsEnabled, userKeyBindings, ...deps]);
+  }, [action, enabled, keybindingsEnabled, isFocusedPane, userKeyBindings, ...deps]);
 }
 
 export default useKeybinding;

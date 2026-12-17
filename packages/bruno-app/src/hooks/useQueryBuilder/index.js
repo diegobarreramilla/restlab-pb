@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
-import { format } from 'prettier/standalone';
-import prettierPluginGraphql from 'prettier/parser-graphql';
-import { generateQueryString, getAvailableRootTypes, parseQueryToState, validateQueryForSync, PLACEHOLDER } from 'utils/graphql/queryBuilder';
+import { loadGraphqlFormatter, isGraphqlFormatterReady, formatGraphqlQuery } from 'utils/prettify-graphql';
+import { generateQueryString, getAvailableRootTypes, parseQueryToState, validateQueryForSync } from 'utils/graphql/queryBuilder';
 
 const DEBOUNCE_MS = 150;
 const SYNC_DEBOUNCE_MS = 400;
@@ -18,15 +17,14 @@ const isValidJson = (str) => {
 
 const normalizeQuery = (q) => (q || '').replace(/\s+/g, ' ').trim();
 
+// The first query built before prettier has loaded is used as generated; the next ones are formatted.
 const prettifyQuery = (query) => {
+  if (!isGraphqlFormatterReady()) {
+    loadGraphqlFormatter();
+    return query;
+  }
   try {
-    let sanitized = query;
-    sanitized = sanitized.replace(/(:\s*)\{\s*\}/g, '$1{ __empty: true }');
-    sanitized = sanitized.replace(/\{\s*\}/g, `{ ${PLACEHOLDER} }`);
-    let result = format(sanitized, { parser: 'graphql', plugins: [prettierPluginGraphql] });
-    result = result.replace(new RegExp(`^\\s*${PLACEHOLDER}\\n`, 'gm'), '');
-    result = result.replace(/\{\s*__empty:\s*true\s*\}/g, '{}');
-    return result.trim();
+    return formatGraphqlQuery(query).trim();
   } catch {
     return query;
   }
@@ -60,6 +58,11 @@ export default function useQueryBuilder(schema, onQueryChange, editorValue, onVa
   const [expandedPaths, setExpandedPaths] = useState(new Set()); // expanded tree nodes
   const [argValues, setArgValues] = useState(new Map()); // argument values keyed by path (e.g. "Query.user.id" → "123")
   const [enabledArgs, setEnabledArgs] = useState(new Set()); // toggled-on argument paths
+
+  // Start loading prettier as soon as the builder opens, so the first query it writes is already formatted.
+  useEffect(() => {
+    loadGraphqlFormatter();
+  }, []);
 
   // syncError is also stored in a ref so debounced callbacks can read the latest value
   const [syncError, _setSyncError] = useState(null);

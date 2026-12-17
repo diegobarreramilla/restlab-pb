@@ -1,10 +1,14 @@
 import http from 'node:http';
 import https from 'node:https';
 
+// Marks the entries the response timing bar measures between; the renderer reads it, never the message.
+type ConnectionPhase = 'connecting' | 'dns' | 'connected' | 'tls';
+
 type TimelineEntry = {
   timestamp: Date;
   type: 'info' | 'tls' | 'error';
   message: string;
+  phase?: ConnectionPhase;
 };
 
 type CaCertificatesCount = {
@@ -116,11 +120,12 @@ function createTimelineAgentClass<T extends ProxyAgentClass | typeof https.Agent
       // Capture the current timeline reference to avoid race conditions
       // when multiple concurrent requests reuse the same cached agent
       const timeline = this.timeline;
-      const log = (type: 'info' | 'tls' | 'error', message: string): void => {
+      const log = (type: 'info' | 'tls' | 'error', message: string, phase?: ConnectionPhase): void => {
         timeline.push({
           timestamp: new Date(),
           type,
-          message
+          message,
+          ...(phase && { phase })
         });
       };
 
@@ -137,7 +142,7 @@ function createTimelineAgentClass<T extends ProxyAgentClass | typeof https.Agent
       log('tls', `CA Certificates: ${rootCerts} root, ${systemCerts} system, ${extraCerts} extra, ${customCerts} custom`);
 
       // Log "Trying host:port..."
-      log('info', `Trying ${host}:${port}...`);
+      log('info', `Trying ${host}:${port}...`, 'connecting');
 
       let socket: any;
       try {
@@ -153,7 +158,7 @@ function createTimelineAgentClass<T extends ProxyAgentClass | typeof https.Agent
         if (err) {
           log('error', `DNS lookup error for ${host}: ${err.message}`);
         } else {
-          log('info', `DNS lookup: ${host} -> ${address}`);
+          log('info', `DNS lookup: ${host} -> ${address}`, 'dns');
         }
       });
 
@@ -161,7 +166,7 @@ function createTimelineAgentClass<T extends ProxyAgentClass | typeof https.Agent
         const address = socket.remoteAddress || host;
         const remotePort = socket.remotePort || port;
 
-        log('info', `Connected to ${host} (${address}) port ${remotePort}`);
+        log('info', `Connected to ${host} (${address}) port ${remotePort}`, 'connected');
       });
 
       socket?.on('secureConnect', () => {
@@ -169,7 +174,7 @@ function createTimelineAgentClass<T extends ProxyAgentClass | typeof https.Agent
         const cipher = socket.getCipher?.();
         const cipherSuite = cipher ? `${cipher.name} (${cipher.version})` : 'Unknown cipher';
 
-        log('tls', `SSL connection using ${protocol} / ${cipherSuite}`);
+        log('tls', `SSL connection using ${protocol} / ${cipherSuite}`, 'tls');
 
         // ALPN protocol
         const alpnProtocol = socket.alpnProtocol || 'None';
@@ -261,16 +266,17 @@ function createTimelineHttpAgentClass<T extends HttpProxyAgentClass | typeof htt
       // Capture the current timeline reference to avoid race conditions
       // when multiple concurrent requests reuse the same cached agent
       const timeline = this.timeline;
-      const log = (type: 'info' | 'tls' | 'error', message: string): void => {
+      const log = (type: 'info' | 'tls' | 'error', message: string, phase?: ConnectionPhase): void => {
         timeline.push({
           timestamp: new Date(),
           type,
-          message
+          message,
+          ...(phase && { phase })
         });
       };
 
       // Log "Trying host:port..."
-      log('info', `Trying ${host}:${port}...`);
+      log('info', `Trying ${host}:${port}...`, 'connecting');
 
       let socket: any;
       try {
@@ -286,7 +292,7 @@ function createTimelineHttpAgentClass<T extends HttpProxyAgentClass | typeof htt
         if (err) {
           log('error', `DNS lookup error for ${host}: ${err.message}`);
         } else {
-          log('info', `DNS lookup: ${host} -> ${address}`);
+          log('info', `DNS lookup: ${host} -> ${address}`, 'dns');
         }
       });
 
@@ -294,7 +300,7 @@ function createTimelineHttpAgentClass<T extends HttpProxyAgentClass | typeof htt
         const address = socket.remoteAddress || host;
         const remotePort = socket.remotePort || port;
 
-        log('info', `Connected to ${host} (${address}) port ${remotePort}`);
+        log('info', `Connected to ${host} (${address}) port ${remotePort}`, 'connected');
       });
 
       socket?.on('error', (err: Error) => {

@@ -8,6 +8,7 @@ import {
 } from 'utils/snapshot';
 import { normalizePath } from 'utils/common/path';
 import { API_SPEC_TAB_TYPE } from 'utils/api-specs';
+import { selectSplit } from 'src/selectors/tab';
 
 const { ipcRenderer } = window;
 
@@ -32,6 +33,27 @@ const getWorkspaceCollectionSnapshotKey = (workspacePathname, collectionPathname
   }
 
   return `${normalizePath(workspacePathname || '')}::${normalizedCollectionPathname}`;
+};
+
+// The other pane of a split work area, named the way a collection's active tab is, so it can be found
+// again after the collections reload.
+const serializeSplit = (state, normalizedWorkspacePaths) => {
+  const split = selectSplit(state);
+  if (!split) return null;
+
+  const otherTab = state.tabs.tabs.find((t) => t.uid === split.otherTabUid);
+  const collection = state.collections.collections.find((c) => c.uid === otherTab.collectionUid);
+  if (!collection?.pathname || !normalizedWorkspacePaths.includes(normalizePath(collection.pathname))) return null;
+
+  const tab = serializeActiveTab(otherTab, collection);
+  if (!tab?.value) return null;
+
+  return {
+    orientation: split.orientation,
+    otherFirst: split.otherFirst,
+    collectionPathname: collection.pathname,
+    tab
+  };
 };
 
 const shouldPreserveCollectionEnvironmentInSnapshot = ({
@@ -142,8 +164,10 @@ export const serializeSnapshot = async (state, options = {}) => {
     let activeWorkspaceTabType = null;
     let apiSpecTabs = [];
     let activeApiSpecTabPathname = null;
+    let split = null;
 
     if (isActiveWorkspace) {
+      split = serializeSplit(state, normalizedWorkspacePaths);
       const activeTab = tabs.tabs.find((t) => t.uid === tabs.activeTabUid);
       const activeCollection = activeTab
         ? (collections.collections || []).find((c) => c.uid === activeTab.collectionUid)
@@ -186,6 +210,7 @@ export const serializeSnapshot = async (state, options = {}) => {
       activeWorkspaceTabType = existingWorkspace?.activeWorkspaceTabType || null;
       apiSpecTabs = existingWorkspace?.apiSpecTabs || [];
       activeApiSpecTabPathname = existingWorkspace?.activeApiSpecTabPathname || null;
+      split = existingWorkspace?.split || null;
     }
 
     const workspaceSorting = isActiveWorkspace
@@ -200,6 +225,7 @@ export const serializeSnapshot = async (state, options = {}) => {
       activeWorkspaceTabType,
       apiSpecTabs,
       activeApiSpecTabPathname,
+      split,
       collections: [...workspaceCollectionPaths]
     });
   });

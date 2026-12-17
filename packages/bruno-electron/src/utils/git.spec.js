@@ -57,6 +57,6 @@ describe('cloneGitRepository', () => {
   it('enables core.longpaths so deeply nested files can be checked out on Windows', async () => {
     await cloneGitRepository(win, { url: 'https://example.com/repo.git', path: '/collections/repo', processUid: 'p1' });
 
-    expect(simpleGit).toHaveBeenCalledWith({ baseDir: '/collections/repo', config: ['core.longpaths=true'] });
+    expect(simpleGit).toHaveBeenCalledWith({ baseDir: '/collections/repo', config: ['core.longpaths=true', 'core.fsmonitor=false'] });
   });
 });

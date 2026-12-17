@@ -224,6 +224,28 @@ export const matchRoutes = (routes, typedUrl, { method } = {}) => {
     .slice(0, MAX_SUGGESTIONS);
 };
 
+const isSameRoute = (routeSegments, typedSegments) =>
+  routeSegments.length === typedSegments.length
+  && routeSegments.every((segment, index) => segment === null || segment === typedSegments[index]);
+
+/**
+ * The route a request already written out in full is a call to, or null. Unlike `matchRoutes`, which offers
+ * what is left to type, this asks the description about the request as it stands: same method, and every
+ * segment equal, a parameter of the route standing for any value. The server's base path may be typed or not.
+ */
+export const findRoute = (routes, url, method) => {
+  const { path } = splitTypedUrl(url);
+  if (path === null) return null;
+
+  const typedSegments = segmentsOf(path.toLowerCase());
+  const wantedMethod = String(method || '').toUpperCase();
+  return routes.find(({ method: routeMethod, match }) => {
+    if (routeMethod !== wantedMethod) return false;
+    if (isSameRoute(match.segments, typedSegments)) return true;
+    return startsWithPrefix(typedSegments, match.prefix) && isSameRoute(match.segments, typedSegments.slice(match.prefix.length));
+  }) || null;
+};
+
 const requiredQuery = (request) =>
   (request?.params || []).filter((param) => param.type === 'query' && param.enabled).map((param) => `${param.name}=${param.value ?? ''}`);
 

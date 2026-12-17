@@ -211,6 +211,40 @@ describe('serializeSnapshot API spec tabs', () => {
   });
 });
 
+describe('serializeSnapshot split work area', () => {
+  const USERS_PATH = `${COLLECTION_PATH}/users.yml`;
+
+  const makeSplitState = (split) => {
+    const state = makeState({ mountStatus: 'mounted' });
+    state.tabs.tabs = [
+      { uid: 'req-users', collectionUid: 'col-1', type: 'http-request', pathname: USERS_PATH },
+      { uid: 'req-orders', collectionUid: 'col-1', type: 'http-request', pathname: `${COLLECTION_PATH}/orders.yml` }
+    ];
+    state.tabs.activeTabUid = 'req-orders';
+    state.tabs.split = split;
+    return state;
+  };
+
+  it('remembers the split and names the request its other pane shows', async () => {
+    const state = makeSplitState({ orientation: 'horizontal', otherTabUid: 'req-users', otherFirst: false });
+
+    const snapshot = await serializeSnapshot(state, { getExistingSnapshot: async () => null });
+
+    expect(snapshot.workspaces[0].split).toEqual({
+      orientation: 'horizontal',
+      otherFirst: false,
+      collectionPathname: COLLECTION_PATH,
+      tab: { accessor: 'pathname', value: USERS_PATH }
+    });
+  });
+
+  it('records no split while the work area shows one pane', async () => {
+    const snapshot = await serializeSnapshot(makeSplitState(null), { getExistingSnapshot: async () => null });
+
+    expect(snapshot.workspaces[0].split).toBeNull();
+  });
+});
+
 describe('serializeSnapshot collection environment preservation', () => {
   it('creates a safe first-run snapshot when no existing snapshot is available', async () => {
     const snapshot = await serializeSnapshot(makeState(), {

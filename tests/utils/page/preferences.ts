@@ -1,4 +1,4 @@
-import { test, expect, Page } from '../../../playwright';
+import { test, expect, Page, ElectronApplication } from '../../../playwright';
 
 /**
  * Locators for the Preferences dialog: the status-bar trigger that opens it
@@ -25,6 +25,26 @@ export const buildPreferencesLocators = (page: Page) => ({
     showTabBar: () => page.getByTestId('display-show-tab-bar'),
     /** The interface language selector ('system', 'en', 'es') */
     language: () => page.getByTestId('display-language')
+  },
+  /** Locators on the Themes panel */
+  themes: {
+    mode: (label: 'Light' | 'Dark' | 'System') => page.getByRole('button', { name: label, exact: true }),
+    variant: (id: string) => page.getByTestId(`theme-variant-${id}`),
+    remove: (id: string) => page.getByTestId(`theme-remove-${id}`),
+    importFile: () => page.getByTestId('theme-import-file'),
+    importOmarchy: () => page.getByTestId('theme-import-omarchy'),
+    catalogOpen: () => page.getByTestId('theme-catalog-open'),
+    catalogEntry: (id: string) => page.getByTestId(`theme-catalog-${id}`),
+    catalogInstall: (id: string) => page.getByTestId(`theme-catalog-install-${id}`)
+  },
+  /** Locators of the appearance settings on the Themes panel */
+  appearance: {
+    font: (font: 'inter' | 'plex' | 'system') => page.getByTestId(`appearance-font-${font}`),
+    density: (density: 'comfortable' | 'compact') => page.getByTestId(`appearance-density-${density}`),
+    radius: () => page.getByTestId('appearance-radius'),
+    mosaico: () => page.getByTestId('appearance-mosaico'),
+    transparentWindow: () => page.getByTestId('appearance-transparent-window'),
+    windowOpacity: () => page.getByTestId('appearance-window-opacity')
   },
   /** Locators on the Support panel */
   support: {
@@ -84,6 +104,42 @@ export const selectPreferencesTab = async (page: Page, name: string) => {
     const preferences = buildPreferencesLocators(page);
     await preferences.tab(name).click();
   });
+};
+
+/**
+ * Import a theme on the (open) Themes panel, answering the main process's file or folder dialog with `pickedPath`.
+ */
+export const importThemeFromDialog = async (
+  page: Page,
+  electronApp: ElectronApplication,
+  source: 'file' | 'omarchy',
+  pickedPath: string
+) => {
+  await test.step(`Import a theme from ${pickedPath}`, async () => {
+    await electronApp.evaluate(({ dialog }, picked) => {
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [picked] });
+    }, pickedPath);
+    const { themes } = buildPreferencesLocators(page);
+    await (source === 'file' ? themes.importFile() : themes.importOmarchy()).click();
+  });
+};
+
+/**
+ * Answer the main process's requests for the theme catalog with the files in `catalogDirectory`, so a spec never
+ * reaches the network. Counts the requests, for specs that check none is made.
+ */
+export const serveThemeCatalogFrom = async (electronApp: ElectronApplication, catalogDirectory: string) => {
+  await electronApp.evaluate((_, directory) => {
+    const fs = process.mainModule.require('fs');
+    const path = process.mainModule.require('path');
+    (globalThis as any).__themeCatalogRequests = 0;
+    globalThis.fetch = (async (url: string) => {
+      (globalThis as any).__themeCatalogRequests += 1;
+      const filePath = path.join(directory, String(url).split('/themes-catalog/')[1] || '');
+      const found = fs.existsSync(filePath);
+      return new Response(found ? fs.readFileSync(filePath) : '', { status: found ? 200 : 404 });
+    }) as any;
+  }, catalogDirectory);
 };
 
 /**

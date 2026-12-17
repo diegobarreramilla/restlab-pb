@@ -8,13 +8,13 @@ import Overlay from './Overlay';
 import Placeholder from './Placeholder';
 import ResponseHeaders from './ResponseHeaders';
 import StatusCode from './StatusCode';
+import ResponseTimings from './ResponseTimings';
 import ResponseTime from './ResponseTime';
 import ResponseSize from './ResponseSize';
 import Timeline from './Timeline';
 import TestResults from './TestResults';
 import TestResultsLabel from './TestResultsLabel';
 import ResponseAlertsSection from './ResponseAlertsSection';
-import ResponseCompare from './ResponseCompare';
 import { listComparableSends } from 'utils/response-compare';
 import ResponseErrorsIcon from './ResponseErrorsIcon';
 import StyledWrapper from './StyledWrapper';
@@ -29,6 +29,10 @@ import WSMessagesList from './WsResponsePane/WSMessagesList';
 import ResponsiveTabs from 'ui/ResponsiveTabs';
 import { useSetAsVariable } from 'providers/SetAsVariable/context';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
+import { lazyScreen } from 'utils/lazy-screen';
+import { usePaneTabUid } from 'hooks/usePaneTab';
+
+const ResponseCompare = lazyScreen(() => import('./ResponseCompare'));
 
 // Width threshold for expanded right-side action buttons
 const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
@@ -36,7 +40,7 @@ const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
 const ResponsePane = ({ item, collection }) => {
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const isLoading = ['queued', 'sending'].includes(item.requestState);
   const rightContentRef = useRef(null);
   const setAsVariable = useSetAsVariable();
@@ -189,7 +193,9 @@ const ResponsePane = ({ item, collection }) => {
         return <Timeline collection={collection} item={item} activeTabUid={activeTabUid} />;
       }
       case 'compare': {
-        return <ResponseCompare collection={collection} item={item} />;
+        return (
+          <ResponseCompare collection={collection} item={item} />
+        );
       }
       case 'tests': {
         return (
@@ -313,6 +319,7 @@ const ResponsePane = ({ item, collection }) => {
       <section className="response-pane-content">
         {isLoading ? <Overlay item={item} collection={collection} /> : null}
         {alertsSection}
+        {isResponseTabActive && !isLoading ? <ResponseTimings timeline={item.response?.timeline} /> : null}
         <div
           className={classnames('response-tab-content', { hidden: responsePaneErrors.isCardFullPane })}
           data-testid="response-tab-content"

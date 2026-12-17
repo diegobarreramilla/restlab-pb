@@ -10,6 +10,7 @@ import Button from 'ui/Button';
 import MethodBadge from 'ui/MethodBadge';
 import StatusBadge from 'ui/StatusBadge';
 import StyledWrapper from './StyledWrapper';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const getStatusBucket = (statusCode) => {
   if (statusCode >= 200 && statusCode < 300) return '2xx';
@@ -192,7 +193,7 @@ const RequestLog = ({ mockServerUid, location }) => {
   const dispatch = useDispatch();
   const logs = useSelector((state) => state.mockServer.requestLogs[mockServerUid]) || [];
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const [matchFilter, setMatchFilter] = useState(null);
   const [statusFilter, setStatusFilter] = useState(null);
   const [selectedLogUid, setSelectedLogUid] = useState(null);

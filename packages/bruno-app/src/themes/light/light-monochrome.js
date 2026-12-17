@@ -150,7 +150,7 @@ const lightMonochromeTheme = {
       green: '#525252',
       danger: '#525252',
       warning: '#525252',
-      muted: '#838383',
+      muted: colors.TEXT_MUTED,
       purple: '#525252',
       yellow: colors.YELLOW,
       subtext2: colors.GRAY_7,

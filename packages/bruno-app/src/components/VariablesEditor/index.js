@@ -15,12 +15,13 @@ import { DEFAULT_DRAWER_WIDTH, DRAWER_MAX_RATIO, MIN_DRAWER_WIDTH } from './cons
 import { clearEnvironmentBoundPersistence, isObjectOrArray, secretRevealKey } from './utils';
 import { useVariablesScroll } from './hooks/useVariablesScroll';
 import StyledWrapper from './StyledWrapper';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const VariablesEditor = ({ collection }) => {
   const dispatch = useDispatch();
   const persistenceScope = usePersistenceScope();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
   const focusedTab = tabs?.find((t) => t.uid === activeTabUid);
 
   const wrapperRef = useRef(null);

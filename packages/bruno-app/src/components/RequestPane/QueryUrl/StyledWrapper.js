@@ -10,6 +10,11 @@ const Wrapper = styled.div`
     min-width: 0;
   }
 
+  .input-container .CodeMirror pre {
+    font-family: var(--ui-mono) !important;
+    font-size: 12.5px;
+  }
+
 `;
 
 export default Wrapper;

@@ -77,6 +77,17 @@ const defaultPreferences = {
     zoomPercentage: 100,
     language: 'system'
   },
+  // Keep in sync with APPEARANCE_DEFAULTS in bruno-app/src/themes/appearance.
+  appearance: {
+    interfaceFont: 'plex',
+    interfaceFontSize: 13,
+    density: 'comfortable',
+    radius: 10,
+    paneGap: 8,
+    mosaico: true,
+    transparentWindow: false,
+    windowOpacity: 90
+  },
   cache: {
     sslSession: {
       enabled: false
@@ -206,6 +217,18 @@ const preferencesSchema = Yup.object().shape({
     // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
     language: Yup.string().oneOf(['system', 'en', 'es'])
   }),
+  // Types only: a font, density or range a newer version adds must not make every save fail here. The
+  // renderer's normalizeAppearance (bruno-app/src/themes/appearance) falls back to defaults for what it does not know.
+  appearance: Yup.object({
+    interfaceFont: Yup.string(),
+    interfaceFontSize: Yup.number(),
+    density: Yup.string(),
+    radius: Yup.number(),
+    paneGap: Yup.number(),
+    mosaico: Yup.boolean(),
+    transparentWindow: Yup.boolean(),
+    windowOpacity: Yup.number()
+  }).optional(),
   cache: Yup.object({
     sslSession: Yup.object({
       enabled: Yup.boolean()
@@ -249,6 +272,19 @@ const preferencesSchema = Yup.object().shape({
     }).optional()
   }).optional()
 });
+
+// The look of an install whose preferences predate the appearance block: Inter, and panes edge to edge as in
+// CLASSIC_PRESET (bruno-app/src/themes/appearance).
+const EARLIER_APPEARANCE = {
+  interfaceFont: 'inter',
+  interfaceFontSize: 13,
+  density: 'comfortable',
+  radius: 6,
+  paneGap: 4,
+  mosaico: false,
+  transparentWindow: false,
+  windowOpacity: 90
+};
 
 class PreferencesStore {
   constructor() {
@@ -372,6 +408,13 @@ class PreferencesStore {
     }
 
     const hasExistingPreferences = Object.keys(preferences).length > 0;
+
+    // IBM Plex and Mosaico are the default look for new installs. Whoever had preferences before the appearance
+    // block existed keeps the look they had.
+    if (hasExistingPreferences && !preferences.appearance) {
+      preferences.appearance = { ...EARLIER_APPEARANCE };
+      this.store.set('preferences', preferences);
+    }
     const mockServerDefaultApplied = get(preferences, '_migrations.mockServerBetaOnByDefault', false);
     if (hasExistingPreferences && !mockServerDefaultApplied) {
       preferences.beta = { ...preferences.beta, 'mock-server': true };

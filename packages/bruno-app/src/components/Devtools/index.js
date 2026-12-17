@@ -1,8 +1,10 @@
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { darken } from 'polished';
-import Console from './Console';
 import { useTheme } from 'providers/Theme';
+import { lazyScreen } from 'utils/lazy-screen';
+
+const Console = lazyScreen(() => import('./Console'));
 
 const MIN_DEVTOOLS_HEIGHT = 150;
 const MAX_DEVTOOLS_HEIGHT = window.innerHeight * 0.7;

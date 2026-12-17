@@ -1,30 +1,30 @@
-import { createGlobalStyle } from 'styled-components';
-import { rgba } from 'polished';
+import { createGlobalStyle, css } from 'styled-components';
 
-const GlobalStyle = createGlobalStyle`
+// Plain CSS that reads the theme through `var(--t-…)` (see themes/css-variables), so it is built once.
+export const globalCss = css`
 
   body {
-    font-size: ${(props) => props.theme.font.size.base};
+    font-size: var(--t-font-size-base);
   }
 
   .CodeMirror-gutters {
-    background-color: ${(props) => props.theme.codemirror.gutter.bg} !important;
-    border-right: solid 1px ${(props) => props.theme.codemirror.border};
+    background-color: var(--t-codemirror-gutter-bg) !important;
+    border-right: solid 1px var(--t-codemirror-border);
   }
 
   .text-link {
-    color: ${(props) => props.theme.textLink};
+    color: var(--t-textLink);
   }
   .text-muted {
-    color: ${(props) => props.theme.colors.text.muted};
+    color: var(--t-colors-text-muted);
   }
 
   .tooltip-mod {
-    background-color: ${(props) => props.theme.infoTip.bg} !important;
-    color: ${(props) => props.theme.text} !important;
-    border: 1px solid ${(props) => props.theme.infoTip.border} !important;
-    box-shadow: ${(props) => props.theme.infoTip.boxShadow} !important;
-    font-size: ${(props) => props.theme.font.size.xs} !important;
+    background-color: var(--t-infoTip-bg) !important;
+    color: var(--t-text) !important;
+    border: 1px solid var(--t-infoTip-border) !important;
+    box-shadow: var(--t-infoTip-boxShadow) !important;
+    font-size: var(--t-font-size-xs) !important;
     padding: 4px 8px !important;
     border-radius: 4px !important;
     opacity: 1 !important;
@@ -63,9 +63,9 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .btn-close {
-    color: ${(props) => props.theme.button.close.color};
-    background: ${(props) => props.theme.button.close.bg};
-    border: solid 1px ${(props) => props.theme.button.close.border};
+    color: var(--t-button-close-color);
+    background: var(--t-button-close-bg);
+    border: solid 1px var(--t-button-close-border);
 
     &.btn-border {
       border: solid 1px #696969;
@@ -80,9 +80,9 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .btn-danger {
-    color: ${(props) => props.theme.button.danger.color};
-    background: ${(props) => props.theme.button.danger.bg};
-    border: solid 1px ${(props) => props.theme.button.danger.border};
+    color: var(--t-button-danger-color);
+    background: var(--t-button-danger-bg);
+    border: solid 1px var(--t-button-danger-border);
 
     &:hover,
     &:focus {
@@ -92,9 +92,9 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .btn-secondary {
-    color: ${(props) => props.theme.button.secondary.color};
-    background: ${(props) => props.theme.button.secondary.bg};
-    border: solid 1px ${(props) => props.theme.button.secondary.border};
+    color: var(--t-button-secondary-color);
+    background: var(--t-button-secondary-bg);
+    border: solid 1px var(--t-button-secondary-border);
 
     .btn-icon {
       color: #3f3f3f;
@@ -102,15 +102,15 @@ const GlobalStyle = createGlobalStyle`
 
     &:hover,
     &:focus {
-      border-color: ${(props) => props.theme.button.secondary.hoverBorder};
+      border-color: var(--t-button-secondary-hoverBorder);
       outline: none;
       box-shadow: none;
     }
 
     &:disabled {
-      color: ${(props) => props.theme.button.disabled.color};
-      background: ${(props) => props.theme.button.disabled.bg};
-      border: solid 1px ${(props) => props.theme.button.disabled.border};
+      color: var(--t-button-disabled-color);
+      background: var(--t-button-disabled-bg);
+      border: solid 1px var(--t-button-disabled-border);
       cursor: not-allowed;
     }
 
@@ -120,8 +120,8 @@ const GlobalStyle = createGlobalStyle`
   }
 
   input::placeholder {
-    color: ${(props) => props.theme.input.placeholder.color};
-    opacity:  ${(props) => props.theme.input.placeholder.opacity};
+    color: var(--t-input-placeholder-color);
+    opacity:  var(--t-input-placeholder-opacity);
   }
 
   @keyframes fade-in {
@@ -207,7 +207,7 @@ const GlobalStyle = createGlobalStyle`
   // the below media query targets non-touch devices
   @media not all and (pointer: coarse) {
     * {
-      scrollbar-color: ${(props) => props.theme.scrollbar.color} transparent;
+      scrollbar-color: var(--t-scrollbar-color) transparent;
     }
 
     *::-webkit-scrollbar {
@@ -220,9 +220,9 @@ const GlobalStyle = createGlobalStyle`
     }
 
     *::-webkit-scrollbar-thumb {
-      background-color: ${(props) => props.theme.scrollbar.color};
+      background-color: var(--t-scrollbar-color);
       border-radius: 14px;
-      border: 3px solid ${(props) => props.theme.scrollbar.color};
+      border: 3px solid var(--t-scrollbar-color);
     }
   }
 
@@ -252,12 +252,12 @@ const GlobalStyle = createGlobalStyle`
 
     &:hover {
       &::-webkit-scrollbar-thumb {
-        background-color: ${(props) => props.theme.scrollbar.color};
+        background-color: var(--t-scrollbar-color);
       }
     }
 
     &::-webkit-scrollbar-thumb:hover {
-      background-color: ${(props) => props.theme.scrollbar.color};
+      background-color: var(--t-scrollbar-color);
       opacity: 0.8;
     }
   }
@@ -266,38 +266,32 @@ const GlobalStyle = createGlobalStyle`
   // codemirror
   .CodeMirror {
     .cm-variable-valid {
-      color: ${(props) => props.theme.codemirror.variable.valid};
+      color: var(--t-codemirror-variable-valid);
     }
     .cm-variable-invalid {
-      color: ${(props) => props.theme.codemirror.variable.invalid};
+      color: var(--t-codemirror-variable-invalid);
     }
     .cm-variable-prompt {
-      color: ${(props) => props.theme.codemirror.variable.prompt};
+      color: var(--t-codemirror-variable-prompt);
     }
     .cm-search-line-highlight {
-      background: ${(props) => props.theme.codemirror.searchLineHighlightCurrent};
+      background: var(--t-codemirror-searchLineHighlightCurrent);
     }
     .cm-search-match {
-      background: ${(props) => rgba(props.theme.codemirror.searchMatch, 0.25)};
+      background: color-mix(in srgb, var(--t-codemirror-searchMatch) 25%, transparent);
     }
     .cm-search-current {
-      background: ${(props) => rgba(props.theme.codemirror.searchMatchActive, 0.4)};
+      background: color-mix(in srgb, var(--t-codemirror-searchMatchActive) 40%, transparent);
     }
   }
   .CodeMirror-brunoVarInfo {
-    color: ${(props) => props.theme.text};
-    background: ${(props) => props.theme.dropdown.bg};
-    ${(props) =>
-      props.theme.dropdown.shadow && props.theme.dropdown.shadow !== 'none'
-        ? `box-shadow: ${props.theme.dropdown.shadow};`
-        : ''}
-    border-radius: ${(props) => props.theme.border.radius.base};
-    ${(props) =>
-      props.theme.dropdown.border && props.theme.dropdown.border !== 'none'
-        ? `border: 1px solid ${props.theme.dropdown.border};`
-        : ''}
+    color: var(--t-text);
+    background: var(--t-dropdown-bg);
+    box-shadow: var(--t-dropdown-shadow);
+    border-radius: var(--t-border-radius-base);
+    border: 1px solid var(--t-dropdown-border);
     box-sizing: border-box;
-    font-size: ${(props) => props.theme.font.size.base};
+    font-size: var(--t-font-size-base);
     line-height: 1.25rem;
     margin: 0;
     width: max-content;
@@ -315,18 +309,12 @@ const GlobalStyle = createGlobalStyle`
   // Autocomplete hints dropdown container
   .CodeMirror-hints {
     z-index: 50 !important;
-    background: ${(props) => props.theme.dropdown.bg};
-    ${(props) =>
-      props.theme.dropdown.border !== 'none'
-        ? `border: 1px solid ${props.theme.dropdown.border};`
-        : ''}
-    ${(props) =>
-      props.theme.dropdown.shadow !== 'none'
-        ? `box-shadow: ${props.theme.dropdown.shadow};`
-        : ''}
-    border-radius: ${(props) => props.theme.border.radius.base};
+    background: var(--t-dropdown-bg);
+    border: 1px solid var(--t-dropdown-border);
+    box-shadow: var(--t-dropdown-shadow);
+    border-radius: var(--t-border-radius-base);
     padding: 0.25rem;
-    font-size: ${(props) => props.theme.font.size.sm};
+    font-size: var(--t-font-size-sm);
     font-family: inherit;
   }
 
@@ -336,15 +324,15 @@ const GlobalStyle = createGlobalStyle`
 
   // Individual hint items
   .CodeMirror-hint {
-    color: ${(props) => props.theme.dropdown.color};
-    border-radius: ${(props) => props.theme.border.radius.base};
+    color: var(--t-dropdown-color);
+    border-radius: var(--t-border-radius-base);
     line-height: 1.5rem;
-    font-size: ${(props) => props.theme.font.size.sm};
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
   }
 
   .CodeMirror-hint:not(.CodeMirror-hint-active):hover {
-    background: ${(props) => props.theme.dropdown.hoverBg};
+    background: var(--t-dropdown-hoverBg);
   }
 
   .CodeMirror-hints:has(.CodeMirror-hint-route) {
@@ -364,14 +352,14 @@ const GlobalStyle = createGlobalStyle`
     flex: 0 0 3.25rem;
     font-size: 11px;
     font-weight: 600;
-    color: ${(props) => props.theme.dropdown.mutedText};
+    color: var(--t-dropdown-mutedText);
   }
 
-  .CodeMirror-hint-route-method[data-method='GET'] { color: ${(props) => props.theme.request.methods.get}; }
-  .CodeMirror-hint-route-method[data-method='POST'] { color: ${(props) => props.theme.request.methods.post}; }
-  .CodeMirror-hint-route-method[data-method='PUT'] { color: ${(props) => props.theme.request.methods.put}; }
-  .CodeMirror-hint-route-method[data-method='PATCH'] { color: ${(props) => props.theme.request.methods.patch}; }
-  .CodeMirror-hint-route-method[data-method='DELETE'] { color: ${(props) => props.theme.request.methods.delete}; }
+  .CodeMirror-hint-route-method[data-method='GET'] { color: var(--t-request-methods-get); }
+  .CodeMirror-hint-route-method[data-method='POST'] { color: var(--t-request-methods-post); }
+  .CodeMirror-hint-route-method[data-method='PUT'] { color: var(--t-request-methods-put); }
+  .CodeMirror-hint-route-method[data-method='PATCH'] { color: var(--t-request-methods-patch); }
+  .CodeMirror-hint-route-method[data-method='DELETE'] { color: var(--t-request-methods-delete); }
 
   .CodeMirror-hint-route-path {
     flex-shrink: 0;
@@ -379,7 +367,7 @@ const GlobalStyle = createGlobalStyle`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--t-font-codeFont, monospace);
   }
 
   .CodeMirror-hint-route-name {
@@ -389,17 +377,17 @@ const GlobalStyle = createGlobalStyle`
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: right;
-    color: ${(props) => props.theme.dropdown.mutedText};
+    color: var(--t-dropdown-mutedText);
   }
 
   .CodeMirror-hint-route-lookup {
-    color: ${(props) => props.theme.dropdown.mutedText};
+    color: var(--t-dropdown-mutedText);
   }
 
   .CodeMirror-hint-route + .CodeMirror-hint-route-lookup {
     margin-top: 2px;
     padding-top: 5px;
-    border-top: 1px solid ${(props) => props.theme.dropdown.separator};
+    border-top: 1px solid var(--t-dropdown-separator);
   }
 
   .CodeMirror-hint-variable {
@@ -419,8 +407,8 @@ const GlobalStyle = createGlobalStyle`
     margin-right: 10px;
     padding: 2px;
     border-radius: 2px;
-    color: ${(props) => props.theme.dropdown.mutedText};
-    background: ${(props) => rgba(props.theme.dropdown.mutedText, 0.14)};
+    color: var(--t-dropdown-mutedText);
+    background: color-mix(in srgb, var(--t-dropdown-mutedText) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon svg {
@@ -430,49 +418,49 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .CodeMirror-hint-variable-icon[data-scope='request'] {
-    color: ${(props) => props.theme.colors.text.purple};
-    background: ${(props) => rgba(props.theme.colors.text.purple, 0.14)};
+    color: var(--t-colors-text-purple);
+    background: color-mix(in srgb, var(--t-colors-text-purple) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='folder'] {
-    color: ${(props) => props.theme.colors.text.yellow};
-    background: ${(props) => rgba(props.theme.colors.text.yellow, 0.14)};
+    color: var(--t-colors-text-yellow);
+    background: color-mix(in srgb, var(--t-colors-text-yellow) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='collection'] {
-    color: ${(props) => props.theme.colors.text.subtext1};
-    background: ${(props) => rgba(props.theme.colors.text.subtext1, 0.14)};
+    color: var(--t-colors-text-subtext1);
+    background: color-mix(in srgb, var(--t-colors-text-subtext1) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='environment'] {
-    color: ${(props) => props.theme.colors.text.green};
-    background: ${(props) => rgba(props.theme.colors.text.green, 0.14)};
+    color: var(--t-colors-text-green);
+    background: color-mix(in srgb, var(--t-colors-text-green) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='global'] {
-    color: ${(props) => props.theme.textLink};
-    background: ${(props) => rgba(props.theme.textLink, 0.14)};
+    color: var(--t-textLink);
+    background: color-mix(in srgb, var(--t-textLink) 14%, transparent);
   }
 
 
   .CodeMirror-hint-variable-icon[data-scope='dynamic'] {
-    color: ${(props) => props.theme.request.gql};
-    background: ${(props) => rgba(props.theme.request.gql, 0.14)};
+    color: var(--t-request-gql);
+    background: color-mix(in srgb, var(--t-request-gql) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='runtime'] {
-    color: ${(props) => props.theme.request.methods.options};
-    background: ${(props) => rgba(props.theme.request.methods.options, 0.14)};
+    color: var(--t-request-methods-options);
+    background: color-mix(in srgb, var(--t-request-methods-options) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='process.env'] {
-    color: ${(props) => props.theme.request.grpc};
-    background: ${(props) => rgba(props.theme.request.grpc, 0.14)};
+    color: var(--t-request-grpc);
+    background: color-mix(in srgb, var(--t-request-grpc) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-icon[data-scope='oauth2'] {
-    color: ${(props) => props.theme.request.ws};
-    background: ${(props) => rgba(props.theme.request.ws, 0.14)};
+    color: var(--t-request-ws);
+    background: color-mix(in srgb, var(--t-request-ws) 14%, transparent);
   }
 
   .CodeMirror-hint-variable-name {
@@ -497,52 +485,52 @@ const GlobalStyle = createGlobalStyle`
 
   .CodeMirror-lint-tooltip {
     padding: 4px 8px;
-    background-color: ${(props) => props.theme.infoTip.bg};
-    border: 1px solid ${(props) => props.theme.infoTip.border};
-    box-shadow: ${(props) => props.theme.infoTip.boxShadow};
-    border-radius: ${(props) => props.theme.border.radius.sm};
+    background-color: var(--t-infoTip-bg);
+    border: 1px solid var(--t-infoTip-border);
+    box-shadow: var(--t-infoTip-boxShadow);
+    border-radius: var(--t-border-radius-sm);
   }
 
   .CodeMirror-lint-message {
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.text};
+    font-size: var(--t-font-size-xs);
+    color: var(--t-text);
   }
 
   .CodeMirror-info {
     padding: 4px 8px !important;
-    background-color: ${(props) => props.theme.infoTip.bg} !important;
-    border: 1px solid ${(props) => props.theme.infoTip.border} !important;
-    box-shadow: ${(props) => props.theme.infoTip.boxShadow} !important;
-    border-radius: ${(props) => props.theme.border.radius.sm} !important;
-    color: ${(props) => props.theme.text} !important;
+    background-color: var(--t-infoTip-bg) !important;
+    border: 1px solid var(--t-infoTip-border) !important;
+    box-shadow: var(--t-infoTip-boxShadow) !important;
+    border-radius: var(--t-border-radius-sm) !important;
+    color: var(--t-text) !important;
     overflow-y: auto !important;
   }
 
   .CodeMirror-info a {
-    color: ${(props) => props.theme.text} !important;
+    color: var(--t-text) !important;
   }
 
   .CodeMirror-info .type-name-pill,
   .CodeMirror-info .info-description {
-    color: ${(props) => props.theme.colors.text.muted} !important;
+    color: var(--t-colors-text-muted) !important;
   }
 
   .CodeMirror-info .type-name-pill {
     padding: 2px 6px;
     border-radius: 4px;
-    border-color: ${(props) => props.theme.border.border2};
+    border-color: var(--t-border-border2);
   }
 
   .CodeMirror-info .info-description a {
-    color: ${(props) => props.theme.textLink} !important;
+    color: var(--t-textLink) !important;
   }
 
   .CodeMirror-lint-message-warning {
-    color: ${(props) => props.theme.status.warning.text};
+    color: var(--t-status-warning-text);
   }
 
   .CodeMirror-lint-message-error {
-    color: ${(props) => props.theme.status.danger.text};
+    color: var(--t-status-danger-text);
   }
 
   /* Header */
@@ -561,8 +549,8 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .CodeMirror-brunoVarInfo .var-name {
-    font-size: ${(props) => props.theme.font.size.base};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-base);
+    color: var(--t-dropdown-color);
     font-weight: 500;
     flex: 1;
     min-width: 0;
@@ -573,7 +561,7 @@ const GlobalStyle = createGlobalStyle`
 
   .CodeMirror-brunoVarInfo .var-name-link {
     cursor: pointer;
-    color: ${(props) => props.theme.textLink};
+    color: var(--t-textLink);
     text-decoration: none;
   }
 
@@ -588,11 +576,11 @@ const GlobalStyle = createGlobalStyle`
     align-items: center;
     gap: 0.25rem;
     padding: 0.125rem 0.375rem;
-    background: ${(props) => rgba(props.theme.brand, 0.07)};
-    border: 1px solid ${(props) => rgba(props.theme.brand, 0.08)};
-    border-radius: ${(props) => props.theme.border.radius.base};
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.brand};
+    background: color-mix(in srgb, var(--t-brand) 7%, transparent);
+    border: 1px solid color-mix(in srgb, var(--t-brand) 8%, transparent);
+    border-radius: var(--t-border-radius-base);
+    font-size: var(--t-font-size-xs);
+    color: var(--t-brand);
     letter-spacing: 0.03125rem;
     flex-shrink: 0;
   }
@@ -611,16 +599,16 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .bruno-var-definition-target {
-    outline: 2px solid ${(props) => rgba(props.theme.brand, 0.35)};
+    outline: 2px solid color-mix(in srgb, var(--t-brand) 35%, transparent);
     outline-offset: -2px;
   }
 
   /* Value Container */
   .CodeMirror-brunoVarInfo .var-value-container {
     position: relative;
-    border: 1px solid ${(props) => props.theme.border.border2};
-    border-radius: ${(props) => props.theme.border.radius.base};
-    background: ${(props) => props.theme.dropdown.hoverBg};
+    border: 1px solid var(--t-border-border2);
+    border-radius: var(--t-border-radius-base);
+    background: var(--t-dropdown-hoverBg);
     overflow-y: auto;
     overflow-x: hidden;
     min-width: 17.3125rem;
@@ -629,20 +617,20 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .CodeMirror-brunoVarInfo .var-value-container:has(.CodeMirror-focused) {
-    border-color: ${(props) => props.theme.input.focusBorder};
-    background: ${(props) => props.theme.input.bg};
+    border-color: var(--t-input-focusBorder);
+    background: var(--t-input-bg);
   }
 
   /* Value Display (Read-only) */
   .CodeMirror-brunoVarInfo .var-value-display {
     padding: 0.375rem 1.5rem 0.375rem 0.5rem;
-    font-size: ${(props) => props.theme.font.size.base};
-    font-family: Inter, sans-serif;
+    font-size: var(--t-font-size-base);
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     overflow-wrap: break-word;
     white-space: pre-wrap;
     line-height: 1.25rem;
-    color: ${(props) => props.theme.dropdown.color};
+    color: var(--t-dropdown-color);
     min-height: 1.75rem;
     max-width: none;
   }
@@ -662,14 +650,14 @@ const GlobalStyle = createGlobalStyle`
     min-height: 1.75rem;
     max-height: 11.125rem;
     box-sizing: border-box;
-    font-size: ${(props) => props.theme.font.size.base};
-    font-family: Inter, sans-serif;
+    font-size: var(--t-font-size-base);
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     border: none;
     border-radius: 0;
     background: transparent;
-    color: ${(props) => props.theme.dropdown.color};
+    color: var(--t-dropdown-color);
   }
 
   .CodeMirror-brunoVarInfo .var-value-editor .CodeMirror-scroll {
@@ -688,7 +676,7 @@ const GlobalStyle = createGlobalStyle`
     box-sizing: border-box;
     padding: 0.375rem 3rem 0.375rem 0.5rem;
     max-width: none;
-    font-family: Inter, sans-serif;
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     word-break: break-all;
@@ -697,28 +685,28 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .CodeMirror-brunoVarInfo .var-value-editor .CodeMirror pre {
-    font-size: ${(props) => props.theme.font.size.base};
-    font-family: Inter, sans-serif;
+    font-size: var(--t-font-size-base);
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     line-height: 1.25rem;
     word-break: break-all;
     word-wrap: break-word;
     overflow-wrap: break-word;
     white-space: pre-wrap;
-    color: ${(props) => props.theme.dropdown.color};
+    color: var(--t-dropdown-color);
   }
 
   .CodeMirror-brunoVarInfo .var-value-editor .CodeMirror-line {
     padding: 0;
     max-width: none;
     line-height: 1.25rem;
-    font-size: ${(props) => props.theme.font.size.base};
-    font-family: Inter, sans-serif;
+    font-size: var(--t-font-size-base);
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     word-break: break-all;
     word-wrap: break-word;
     overflow-wrap: break-word;
-    color: ${(props) => props.theme.dropdown.color};
+    color: var(--t-dropdown-color);
   }
 
   .CodeMirror-brunoVarInfo .var-value-editor .CodeMirror-sizer {
@@ -733,18 +721,18 @@ const GlobalStyle = createGlobalStyle`
     max-width: none;
     box-sizing: border-box;
     padding: 0.375rem 3rem 0.375rem 0.5rem;
-    font-size: ${(props) => props.theme.font.size.base};
-    font-family: Inter, sans-serif;
+    font-size: var(--t-font-size-base);
+    font-family: var(--ui-font, Inter, sans-serif);
     font-weight: 400;
     word-break: break-all;
     word-wrap: break-word;
     overflow-wrap: break-word;
     white-space: pre-wrap;
     line-height: 1.25rem;
-    color: ${(props) => props.theme.dropdown.color};
+    color: var(--t-dropdown-color);
     min-height: 1.75rem;
     cursor: text;
-    border-radius: ${(props) => props.theme.border.radius.base};
+    border-radius: var(--t-border-radius-base);
   }
 
   /* Icons Container */
@@ -765,7 +753,7 @@ const GlobalStyle = createGlobalStyle`
     padding: 0.125rem;
     opacity: 1;
     transition: opacity 0.2s;
-    color: ${(props) => props.theme.dropdown.iconColor};
+    color: var(--t-dropdown-iconColor);
     opacity: 0.7;
     display: flex;
     align-items: center;
@@ -778,20 +766,20 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .CodeMirror-brunoVarInfo .copy-success {
-    color: ${(props) => props.theme.colors.text.green} !important;
+    color: var(--t-colors-text-green) !important;
   }
 
   /* Read-only Note */
   .CodeMirror-brunoVarInfo .var-readonly-note {
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.dropdown.mutedText};
+    font-size: var(--t-font-size-xs);
+    color: var(--t-dropdown-mutedText);
     opacity: 0.6;
     margin-top: 0.25rem;
   }
 
   .CodeMirror-brunoVarInfo .var-warning-note {
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.text.danger};
+    color: var(--t-colors-text-danger);
     margin-top: 0.375rem;
     line-height: 1.25rem;
   }
@@ -818,16 +806,16 @@ const GlobalStyle = createGlobalStyle`
     max-width: max-content;
     background: transparent;
     border: none;
-    border-radius: ${(props) => props.theme.border.radius.base};
+    border-radius: var(--t-border-radius-base);
     padding: 0.25rem 0.375rem;
-    font-size: ${(props) => props.theme.font.size.sm};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-sm);
+    color: var(--t-dropdown-color);
     cursor: pointer;
     transition: background 0.15s;
   }
 
   .var-add-to-toggle:hover {
-    background: ${(props) => props.theme.dropdown.hoverBg};
+    background: var(--t-dropdown-hoverBg);
   }
 
   .var-add-to-secret-label {
@@ -835,8 +823,8 @@ const GlobalStyle = createGlobalStyle`
     align-items: center;
     gap: 0.25rem;
     margin-left: auto;
-    font-size: ${(props) => props.theme.font.size.sm};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-sm);
+    color: var(--t-dropdown-color);
     cursor: pointer;
     user-select: none;
   }
@@ -844,14 +832,14 @@ const GlobalStyle = createGlobalStyle`
   .var-add-to-secret-checkbox {
     margin: 0;
     cursor: pointer;
-    accent-color: ${(props) => props.theme.primary.solid};
+    accent-color: var(--t-primary-solid);
   }
 
   .var-add-to-toggle-chevron {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: ${(props) => props.theme.dropdown.mutedText};
+    color: var(--t-dropdown-mutedText);
     line-height: 0;
     transition: transform 0.15s;
   }
@@ -873,7 +861,7 @@ const GlobalStyle = createGlobalStyle`
     width: 100%;
     padding: 0.0625rem 0.25rem 0.0625rem 0.5rem;
     box-sizing: border-box;
-    border-radius: ${(props) => props.theme.border.radius.base};
+    border-radius: var(--t-border-radius-base);
     margin-top: 0.125rem;
   }
 
@@ -888,14 +876,14 @@ const GlobalStyle = createGlobalStyle`
     background: transparent;
     border: none;
     padding: 0;
-    font-size: ${(props) => props.theme.font.size.sm};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-sm);
+    color: var(--t-dropdown-color);
     text-align: left;
     cursor: pointer;
   }
 
   .var-add-to-option:has(.var-add-to-option-trigger:hover) {
-    background: ${(props) => props.theme.dropdown.hoverBg};
+    background: var(--t-dropdown-hoverBg);
   }
 
   .var-add-to-option-icon {
@@ -905,7 +893,7 @@ const GlobalStyle = createGlobalStyle`
     flex-shrink: 0;
     width: 1.125rem;
     height: 1.125rem;
-    border-radius: ${(props) => props.theme.border.radius.sm};
+    border-radius: var(--t-border-radius-sm);
     font-size: 0.5rem;
     font-weight: 600;
     line-height: 1;
@@ -917,49 +905,49 @@ const GlobalStyle = createGlobalStyle`
   }
 
   .var-add-to-option-icon-request {
-    color: ${(props) => props.theme.colors.text.purple};
-    background: ${(props) => rgba(props.theme.colors.text.purple, 0.14)};
+    color: var(--t-colors-text-purple);
+    background: color-mix(in srgb, var(--t-colors-text-purple) 14%, transparent);
   }
 
   .var-add-to-option-icon-folder {
-    color: ${(props) => props.theme.colors.text.yellow};
-    background: ${(props) => rgba(props.theme.colors.text.yellow, 0.14)};
+    color: var(--t-colors-text-yellow);
+    background: color-mix(in srgb, var(--t-colors-text-yellow) 14%, transparent);
   }
 
   .var-add-to-option-icon-collection {
-    color: ${(props) => props.theme.colors.text.subtext1};
-    background: ${(props) => rgba(props.theme.colors.text.subtext1, 0.14)};
+    color: var(--t-colors-text-subtext1);
+    background: color-mix(in srgb, var(--t-colors-text-subtext1) 14%, transparent);
   }
 
   .var-add-to-option-icon-environment {
-    color: ${(props) => props.theme.colors.text.green};
-    background: ${(props) => rgba(props.theme.colors.text.green, 0.14)};
+    color: var(--t-colors-text-green);
+    background: color-mix(in srgb, var(--t-colors-text-green) 14%, transparent);
   }
 
   .var-add-to-option-icon-global {
-    color: ${(props) => props.theme.textLink};
-    background: ${(props) => rgba(props.theme.textLink, 0.14)};
+    color: var(--t-textLink);
+    background: color-mix(in srgb, var(--t-textLink) 14%, transparent);
   }
 
   /* Disabled row badge */
   .var-add-to-option-icon-muted {
-    color: ${(props) => props.theme.dropdown.mutedText};
-    background: ${(props) => rgba(props.theme.dropdown.mutedText, 0.14)};
+    color: var(--t-dropdown-mutedText);
+    background: color-mix(in srgb, var(--t-dropdown-mutedText) 14%, transparent);
   }
 
   /* Currently selected scope in the "Add to" list — matches the selected-item treatment used by
      the app's other dropdowns (see components/Dropdown, StatusBar/ThemeDropdown). */
   .var-add-to-option-active {
-    background: ${(props) => rgba(props.theme.dropdown.selectedColor, 0.07)};
+    background: color-mix(in srgb, var(--t-dropdown-selectedColor) 7%, transparent);
   }
 
   .var-add-to-option-active .var-add-to-option-trigger,
   .var-add-to-option-active .var-add-to-option-label {
-    color: ${(props) => props.theme.dropdown.selectedColor};
+    color: var(--t-dropdown-selectedColor);
   }
 
   .var-add-to-option-active:has(.var-add-to-option-trigger:hover) {
-    background: ${(props) => rgba(props.theme.dropdown.selectedColor, 0.12)};
+    background: color-mix(in srgb, var(--t-dropdown-selectedColor) 12%, transparent);
   }
 
   .var-add-to-option-label {
@@ -972,8 +960,8 @@ const GlobalStyle = createGlobalStyle`
 
   .var-add-to-option-note {
     flex: 1;
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.dropdown.mutedText};
+    font-size: var(--t-font-size-xs);
+    color: var(--t-dropdown-mutedText);
     line-height: 1.25rem;
     white-space: nowrap;
   }
@@ -984,15 +972,15 @@ const GlobalStyle = createGlobalStyle`
     background: transparent;
     border: none;
     padding: 0;
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-xs);
+    color: var(--t-dropdown-color);
     text-decoration: underline;
     text-underline-offset: 0.125rem;
     cursor: pointer;
   }
 
   .var-add-to-link-button:hover {
-    color: ${(props) => props.theme.textLink};
+    color: var(--t-textLink);
   }
 
   .var-add-to-inline-env-name-input {
@@ -1001,11 +989,11 @@ const GlobalStyle = createGlobalStyle`
     height: 1.5rem;
     box-sizing: border-box;
     padding: 0 0.375rem;
-    font-size: ${(props) => props.theme.font.size.xs};
-    border: 1px solid ${(props) => props.theme.input.focusBorder};
-    border-radius: ${(props) => props.theme.border.radius.base};
-    background: ${(props) => props.theme.input.bg};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-xs);
+    border: 1px solid var(--t-input-focusBorder);
+    border-radius: var(--t-border-radius-base);
+    background: var(--t-input-bg);
+    color: var(--t-dropdown-color);
   }
 
   .var-add-to-inline-env-name-input:focus {
@@ -1020,16 +1008,16 @@ const GlobalStyle = createGlobalStyle`
     height: 1.5rem;
     box-sizing: border-box;
     background: transparent;
-    border: 1px solid ${(props) => props.theme.border.border2};
-    border-radius: ${(props) => props.theme.border.radius.base};
+    border: 1px solid var(--t-border-border2);
+    border-radius: var(--t-border-radius-base);
     padding: 0 0.5rem;
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.dropdown.color};
+    font-size: var(--t-font-size-xs);
+    color: var(--t-dropdown-color);
     cursor: pointer;
   }
 
   .var-add-to-inline-create-button:hover {
-    background: ${(props) => props.theme.dropdown.hoverBg};
+    background: var(--t-dropdown-hoverBg);
   }
 
   .var-add-to-inline-create-button:disabled {
@@ -1039,8 +1027,8 @@ const GlobalStyle = createGlobalStyle`
 
   // Active/selected hint - using theme colors instead of hardcoded blue
   .CodeMirror-hint-active {
-    background: ${(props) => props.theme.dropdown.hoverBg} !important;
-    color: ${(props) => props.theme.dropdown.color} !important;
+    background: var(--t-dropdown-hoverBg) !important;
+    color: var(--t-dropdown-color) !important;
   }
 
   .hovered-link.CodeMirror-link {
@@ -1048,31 +1036,35 @@ const GlobalStyle = createGlobalStyle`
   }
   .cmd-ctrl-pressed .hovered-link.CodeMirror-link[data-url] {
     cursor: pointer;
-    color: ${(props) => props.theme.textLink} !important;
+    color: var(--t-textLink) !important;
   }
   .link-click-enabled .hovered-link.CodeMirror-link[data-url] {
     cursor: pointer;
-    color: ${(props) => props.theme.textLink} !important;
+    color: var(--t-textLink) !important;
   }
 
   // Native select styling
   select {
-    background-color: ${(props) => props.theme.input.bg};
-    color: ${(props) => props.theme.text};
-    font-size: ${(props) => props.theme.font.size.base};
+    background-color: var(--t-input-bg);
+    color: var(--t-text);
+    font-size: var(--t-font-size-base);
     font-weight: 400;
   }
 
   select option {
-    background-color: ${(props) => props.theme.dropdown.bg};
-    color: ${(props) => props.theme.dropdown.color};
+    background-color: var(--t-dropdown-bg);
+    color: var(--t-dropdown-color);
   }
 
   select option:hover,
   select option:focus {
-    background-color: ${(props) => props.theme.dropdown.hoverBg} !important;
-    color: ${(props) => props.theme.dropdown.color} !important;
+    background-color: var(--t-dropdown-hoverBg) !important;
+    color: var(--t-dropdown-color) !important;
   }
+`;
+
+const GlobalStyle = createGlobalStyle`
+  ${globalCss}
 `;
 
 export default GlobalStyle;

@@ -12,7 +12,7 @@ const colors = {
 
   // Text colors
   TEXT: '#d4d4d4',
-  TEXT_MUTED: '#808080',
+  TEXT_MUTED: '#8b8b8b',
   TEXT_LINK: '#3794ff',
   BRAND_TEXT: '#4dabfc', // VS Code blue
 

@@ -1,0 +1,25 @@
+{
+  "name": "Flexoki Dark",
+  "mode": "dark",
+  "author": "Steph Ango",
+  "license": "MIT",
+  "source": "https://github.com/kepano/flexoki",
+  "palette": {
+    "bg": "#100f0f",
+    "bgAlt": "#080808",
+    "surface": "#1c1b1a",
+    "overlay": "#282726",
+    "fg": "#cecdc3",
+    "fgMuted": "#878580",
+    "accent": "#4385be",
+    "accentAlt": "#8b7ec8",
+    "red": "#d14d41",
+    "orange": "#da702c",
+    "yellow": "#d0a215",
+    "green": "#879a39",
+    "cyan": "#3aa99f",
+    "blue": "#4385be",
+    "purple": "#8b7ec8",
+    "pink": "#ce5d97"
+  }
+}

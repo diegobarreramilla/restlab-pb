@@ -256,6 +256,7 @@ const StyledWrapper = styled.div`
     &.active {
       background: ${(props) => props.theme.sidebar.collection.item.bg};
       color: ${(props) => props.theme.text};
+      box-shadow: inset 1px 0 0 var(--t-brand);
     }
 
     &.is-selected {
@@ -402,11 +403,6 @@ const StyledWrapper = styled.div`
     align-items: center;
     padding-top: 10%;
     color: ${(props) => props.theme.colors.text.muted};
-
-    svg {
-      opacity: 0.3;
-      margin-bottom: 8px;
-    }
 
     .title {
       font-size: 13px;

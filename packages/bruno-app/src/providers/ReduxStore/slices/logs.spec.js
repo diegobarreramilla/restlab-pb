@@ -1,4 +1,4 @@
-import reducer, { setActiveTab, setSelectedRequest, clearSelectedRequest } from './logs';
+import reducer, { setActiveTab, setSelectedRequest, clearSelectedRequest, requestTerminalAtCwd, clearTerminalCwdRequest } from './logs';
 
 const mockRequest = { itemUid: 'item-1', timestamp: 1000, data: {} };
 
@@ -22,5 +22,20 @@ describe('setActiveTab', () => {
     let state = reducer(undefined, setSelectedRequest(mockRequest));
     state = reducer(state, clearSelectedRequest());
     expect(state.selectedRequest).toBeNull();
+  });
+});
+
+describe('terminal cwd request', () => {
+  it('keeps the request until the terminal takes it', () => {
+    let state = reducer(undefined, requestTerminalAtCwd('/work/api'));
+    expect(state.terminalCwdRequest).toEqual({ cwd: '/work/api' });
+    state = reducer(state, clearTerminalCwdRequest());
+    expect(state.terminalCwdRequest).toBeNull();
+  });
+
+  it('makes a repeated request for the same folder a new one', () => {
+    const first = reducer(undefined, requestTerminalAtCwd('/work'));
+    const second = reducer(first, requestTerminalAtCwd('/work'));
+    expect(second.terminalCwdRequest).not.toBe(first.terminalCwdRequest);
   });
 });

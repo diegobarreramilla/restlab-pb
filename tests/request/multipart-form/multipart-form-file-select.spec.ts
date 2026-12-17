@@ -84,6 +84,12 @@ test.describe.serial('Multipart Form - File Select Without Key', () => {
       }
     });
 
+    await test.step('The empty key is filled with the file name, and can still be edited', async () => {
+      const row = table.rowByName('test-file');
+      await expect(table.rowNameInput(row)).toHaveValue('test-file');
+      await expect(table.rowNameInput(row)).toBeEditable();
+    });
+
     // Save the request to clear draft state
     await saveRequest(page);
   });

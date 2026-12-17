@@ -14,7 +14,8 @@ const StyledWrapper = styled.div`
   }
 
   .tab-method {
-    font-size: 0.6875rem;
+    font-family: var(--ui-mono);
+    font-size: 10.5px;
     letter-spacing: 0.02em;
     flex-shrink: 0;
   }

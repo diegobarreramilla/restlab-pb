@@ -57,6 +57,9 @@ export const SAVE_TRIGGERS = new Map([
   ['tabs/focusTab', null],
   ['tabs/closeAllCollectionTabs', null],
   ['tabs/reorderTabs', null],
+  ['tabs/splitWorkArea', null],
+  ['tabs/focusOtherPane', null],
+  ['tabs/closeSplit', null],
   ['tabs/makeTabPermanent', null],
   ['tabs/updateRequestPaneTab', null],
   ['tabs/updateRequestPaneTabWidth', null],
@@ -173,6 +176,9 @@ const normalizeWorkspaceSnapshotEntry = (pathname, entry = {}) => {
     activeApiSpecTabPathname: typeof entry.activeApiSpecTabPathname === 'string'
       ? normalizePath(entry.activeApiSpecTabPathname) || null
       : null,
+    split: isObject(entry.split) && typeof entry.split.collectionPathname === 'string' && isObject(entry.split.tab)
+      ? entry.split
+      : null,
     collections
   };
 };
@@ -268,6 +274,7 @@ export const hydrateSnapshotLookups = (snapshot = {}) => {
         activeWorkspaceTabType: workspace.activeWorkspaceTabType,
         apiSpecTabs: workspace.apiSpecTabs,
         activeApiSpecTabPathname: workspace.activeApiSpecTabPathname,
+        split: workspace.split,
         collections: workspace.collections
       };
 

@@ -53,6 +53,18 @@ describe('Git panel', () => {
     expect(run).toHaveBeenCalledWith('init');
   });
 
+  it('lists what the repository would run and lets the user trust it', () => {
+    const run = renderGit({ gitAvailable: true, isRepository: true, untrustedCommands: ['filter.lfs.clean', 'hooks/pre-commit'] });
+
+    expect(screen.getByTestId('git-untrusted')).toHaveTextContent('filter.lfs.clean');
+    expect(screen.getByTestId('git-untrusted')).toHaveTextContent('hooks/pre-commit');
+    expect(screen.queryByTestId('git-branch-menu')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('git-trust'));
+
+    expect(run).toHaveBeenCalledWith('trust');
+  });
+
   it('says the repository is only local and connects it to a remote', async () => {
     const run = renderGit(overview());
 

@@ -17,12 +17,13 @@ import { variableNameRegex } from 'utils/common/regex';
 import { getAllVariables } from 'utils/collections';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { findUsedVarsRowUids, plainVariableUsageWarning } from 'utils/sensitive-fields';
+import { usePaneTabUid } from 'hooks/usePaneTab';
 
 const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft }) => {
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
-  const activeTabUid = useSelector((state) => state.tabs.activeTabUid);
+  const activeTabUid = usePaneTabUid();
 
   // Get column widths from Redux
   const focusedTab = tabs?.find((t) => t.uid === activeTabUid);

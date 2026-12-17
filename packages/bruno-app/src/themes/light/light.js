@@ -180,7 +180,7 @@ const lightTheme = {
       green: palette.intent.SUCCESS,
       danger: palette.intent.DANGER,
       warning: palette.intent.WARNING,
-      muted: palette.text.SUBTEXT1,
+      muted: palette.text.SUBTEXT2,
       purple: palette.hues.PURPLE,
       yellow: palette.hues.YELLOW,
       subtext2: palette.text.SUBTEXT2,

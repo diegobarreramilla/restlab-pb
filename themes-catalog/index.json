@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "themes": [
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "mode": "dark",
+      "author": "Folke Lemaitre",
+      "license": "Apache-2.0",
+      "source": "https://github.com/folke/tokyonight.nvim",
+      "file": "tokyo-night.json",
+      "colors": {
+        "bg": "#1a1b26",
+        "fg": "#c0caf5",
+        "accent": "#7aa2f7"
+      }
+    },
+    {
+      "id": "rose-pine",
+      "name": "Rosé Pine",
+      "mode": "dark",
+      "author": "Rosé Pine",
+      "license": "MIT",
+      "source": "https://github.com/rose-pine/neovim",
+      "file": "rose-pine.json",
+      "colors": {
+        "bg": "#191724",
+        "fg": "#e0def4",
+        "accent": "#c4a7e7"
+      }
+    },
+    {
+      "id": "kanagawa-wave",
+      "name": "Kanagawa Wave",
+      "mode": "dark",
+      "author": "Tommaso Laurenzi",
+      "license": "MIT",
+      "source": "https://github.com/rebelot/kanagawa.nvim",
+      "file": "kanagawa-wave.json",
+      "colors": {
+        "bg": "#1f1f28",
+        "fg": "#dcd7ba",
+        "accent": "#7e9cd8"
+      }
+    },
+    {
+      "id": "everforest-dark",
+      "name": "Everforest Dark",
+      "mode": "dark",
+      "author": "sainnhe",
+      "license": "MIT",
+      "source": "https://github.com/sainnhe/everforest",
+      "file": "everforest-dark.json",
+      "colors": {
+        "bg": "#2d353b",
+        "fg": "#d3c6aa",
+        "accent": "#a7c080"
+      }
+    },
+    {
+      "id": "solarized-dark",
+      "name": "Solarized Dark",
+      "mode": "dark",
+      "author": "Ethan Schoonover",
+      "license": "MIT",
+      "source": "https://github.com/altercation/solarized",
+      "file": "solarized-dark.json",
+      "colors": {
+        "bg": "#002b36",
+        "fg": "#839496",
+        "accent": "#268bd2"
+      }
+    },
+    {
+      "id": "solarized-light",
+      "name": "Solarized Light",
+      "mode": "light",
+      "author": "Ethan Schoonover",
+      "license": "MIT",
+      "source": "https://github.com/altercation/solarized",
+      "file": "solarized-light.json",
+      "colors": {
+        "bg": "#fdf6e3",
+        "fg": "#586e75",
+        "accent": "#268bd2"
+      }
+    },
+    {
+      "id": "flexoki-light",
+      "name": "Flexoki Light",
+      "mode": "light",
+      "author": "Steph Ango",
+      "license": "MIT",
+      "source": "https://github.com/kepano/flexoki",
+      "file": "flexoki-light.json",
+      "colors": {
+        "bg": "#fffcf0",
+        "fg": "#100f0f",
+        "accent": "#205ea6"
+      }
+    },
+    {
+      "id": "flexoki-dark",
+      "name": "Flexoki Dark",
+      "mode": "dark",
+      "author": "Steph Ango",
+      "license": "MIT",
+      "source": "https://github.com/kepano/flexoki",
+      "file": "flexoki-dark.json",
+      "colors": {
+        "bg": "#100f0f",
+        "fg": "#cecdc3",
+        "accent": "#4385be"
+      }
+    },
+    {
+      "id": "light-monochrome",
+      "name": "Light Monochrome",
+      "mode": "light",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "light-monochrome.json",
+      "colors": {
+        "bg": "#fff",
+        "fg": "rgb(52, 52, 52)",
+        "accent": "#525252"
+      }
+    },
+    {
+      "id": "light-pastel",
+      "name": "Light Pastel",
+      "mode": "light",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "light-pastel.json",
+      "colors": {
+        "bg": "#fdfaf7",
+        "fg": "#2b2f3a",
+        "accent": "#d16c6c"
+      }
+    },
+    {
+      "id": "catppuccin-latte",
+      "name": "Catppuccin Latte",
+      "mode": "light",
+      "author": "Catppuccin",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "catppuccin-latte.json",
+      "colors": {
+        "bg": "#eff1f5",
+        "fg": "#4c4f69",
+        "accent": "#8839ef"
+      }
+    },
+    {
+      "id": "gruvbox-light-soft",
+      "name": "Gruvbox Light Soft",
+      "mode": "light",
+      "author": "Pavel Pertsev",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "gruvbox-light-soft.json",
+      "colors": {
+        "bg": "#f2e5bc",
+        "fg": "#3c3836",
+        "accent": "#d79921"
+      }
+    },
+    {
+      "id": "gruvbox-light-medium",
+      "name": "Gruvbox Light Medium",
+      "mode": "light",
+      "author": "Pavel Pertsev",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "gruvbox-light-medium.json",
+      "colors": {
+        "bg": "#fbf1c7",
+        "fg": "#3c3836",
+        "accent": "#d79921"
+      }
+    },
+    {
+      "id": "gruvbox-light-hard",
+      "name": "Gruvbox Light Hard",
+      "mode": "light",
+      "author": "Pavel Pertsev",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "gruvbox-light-hard.json",
+      "colors": {
+        "bg": "#f9f5d7",
+        "fg": "#3c3836",
+        "accent": "#d79921"
+      }
+    },
+    {
+      "id": "vscode-light",
+      "name": "VS Code Light",
+      "mode": "light",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "vscode-light.json",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "accent": "#007acc"
+      }
+    },
+    {
+      "id": "cyberdream-light",
+      "name": "Cyberdream Light",
+      "mode": "light",
+      "author": "Scott McKendry",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "cyberdream-light.json",
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#16181a",
+        "accent": "#008c99"
+      }
+    },
+    {
+      "id": "dark-monochrome",
+      "name": "Dark Monochrome",
+      "mode": "dark",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "dark-monochrome.json",
+      "colors": {
+        "bg": "#1e1e1e",
+        "fg": "#d4d4d4",
+        "accent": "#a3a3a3"
+      }
+    },
+    {
+      "id": "dark-pastel",
+      "name": "Dark Pastel",
+      "mode": "dark",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "dark-pastel.json",
+      "colors": {
+        "bg": "#1a1625",
+        "fg": "#e8e0f0",
+        "accent": "#f0a6ca"
+      }
+    },
+    {
+      "id": "catppuccin-frappe",
+      "name": "Catppuccin Frappé",
+      "mode": "dark",
+      "author": "Catppuccin",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "catppuccin-frappe.json",
+      "colors": {
+        "bg": "#303446",
+        "fg": "#c6d0f5",
+        "accent": "#ca9ee6"
+      }
+    },
+    {
+      "id": "catppuccin-macchiato",
+      "name": "Catppuccin Macchiato",
+      "mode": "dark",
+      "author": "Catppuccin",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "catppuccin-macchiato.json",
+      "colors": {
+        "bg": "#24273a",
+        "fg": "#cad3f5",
+        "accent": "#c6a0f6"
+      }
+    },
+    {
+      "id": "gruvbox-dark-soft",
+      "name": "Gruvbox Dark Soft",
+      "mode": "dark",
+      "author": "Pavel Pertsev",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "gruvbox-dark-soft.json",
+      "colors": {
+        "bg": "#32302f",
+        "fg": "#ebdbb2",
+        "accent": "#d79921"
+      }
+    },
+    {
+      "id": "gruvbox-dark-hard",
+      "name": "Gruvbox Dark Hard",
+      "mode": "dark",
+      "author": "Pavel Pertsev",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "gruvbox-dark-hard.json",
+      "colors": {
+        "bg": "#1d2021",
+        "fg": "#ebdbb2",
+        "accent": "#d79921"
+      }
+    },
+    {
+      "id": "vscode-dark",
+      "name": "VS Code Dark",
+      "mode": "dark",
+      "author": "Bruno",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "vscode-dark.json",
+      "colors": {
+        "bg": "#1e1e1e",
+        "fg": "#d4d4d4",
+        "accent": "#007acc"
+      }
+    },
+    {
+      "id": "cyberdream-dark",
+      "name": "Cyberdream Dark",
+      "mode": "dark",
+      "author": "Scott McKendry",
+      "license": "MIT",
+      "source": "Built into RestLab until 2026-12 (from Bruno, MIT)",
+      "file": "cyberdream-dark.json",
+      "colors": {
+        "bg": "#16181a",
+        "fg": "#ffffff",
+        "accent": "#5ef1ff"
+      }
+    }
+  ]
+}

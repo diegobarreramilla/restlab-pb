@@ -108,6 +108,15 @@ export const waitForSnapshotApiSpecTabs = async (
   }, { timeout }).toBe(true);
 };
 
+export const waitForSnapshotSplit = async (userDataPath: string, otherTabPathname: string, timeout = 15000) => {
+  await expect.poll(() => {
+    const workspaces = readSnapshot(userDataPath)?.workspaces;
+    if (!Array.isArray(workspaces)) return false;
+    return workspaces.some((workspace: any) => typeof workspace?.split?.tab?.value === 'string'
+      && path.normalize(workspace.split.tab.value) === path.normalize(otherTabPathname));
+  }, { timeout }).toBe(true);
+};
+
 export const waitForSnapshotCollectionEnvironment = async (
   userDataPath: string,
   collectionPath: string,

@@ -1,8 +1,10 @@
 import React from 'react';
 import Button from 'ui/Button';
+import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
 
 const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, testId = 'send-request-btn' }) => {
+  const shortcut = useKeybindingDisplayText()('sendRequest').replace(/Enter$/, '↵');
   return (
     <StyledWrapper className="ml-2">
       <Button
@@ -15,6 +17,7 @@ const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, tes
         onClick={isLoading ? onCancel : onSend}
       >
         {isLoading ? 'Cancel' : 'Send'}
+        {!isLoading && shortcut && <span className="send-shortcut" aria-hidden="true">{shortcut}</span>}
       </Button>
     </StyledWrapper>
   );

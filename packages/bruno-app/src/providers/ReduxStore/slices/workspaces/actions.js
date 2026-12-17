@@ -21,7 +21,7 @@ import { removeCollection, addTransientDirectory, updateCollectionMountStatus, e
 import { sanitizeName } from 'utils/common/regex';
 import { clearCollectionState } from '../openapi-sync';
 import { updateGlobalEnvironments } from '../global-environments';
-import { addTab, closeTabs, focusTab } from '../tabs';
+import { addTab, closeTabs, focusTab, closeSplit, restoreSplit } from '../tabs';
 import { isDisabledMockServerTab, restoreCollectionTabs } from '../mock-server/actions';
 import {
   API_SPEC_TAB_TYPE,
@@ -39,7 +39,7 @@ import {
 import { openConsole, closeConsole, setActiveTab as setActiveDevToolsTab, TAB_IDENFIERS as DEVTOOL_TABS } from '../logs';
 import { normalizePath } from 'utils/common/path';
 import { hydrateMockServerInstances } from 'utils/mock-server/mock-server-instances';
-import { hydrateTabs, getActiveTabFromSnapshot, hydrateSnapshotLookups, getCollectionSnapshotFromLookups, WORKSPACE_TAB_UID_SUFFIX_BY_TYPE } from 'utils/snapshot';
+import { hydrateTabs, getActiveTabFromSnapshot, hydrateSnapshotLookups, getCollectionSnapshotFromLookups, isActiveTab, WORKSPACE_TAB_UID_SUFFIX_BY_TYPE } from 'utils/snapshot';
 import toast from 'react-hot-toast';
 import { closeAiSidebar } from '../chat';
 
@@ -467,6 +467,23 @@ const maybeCompleteSnapshotHydrationSession = (dispatch, getState) => {
   return true;
 };
 
+// Splits the work area again when the tab its other pane showed came back with the collection's tabs.
+// Returns whether it did; a collection that is still opening gets another try when its tabs are restored.
+const restoreWorkspaceSplit = (dispatch, getState, split) => {
+  if (!split) return false;
+
+  const state = getState();
+  const collection = state.collections.collections.find(
+    (c) => c.pathname && normalizePath(c.pathname) === normalizePath(split.collectionPathname)
+  );
+  const otherTab = collection && state.tabs.tabs.find(
+    (t) => t.collectionUid === collection.uid && isActiveTab(t, split.tab, collection)
+  );
+  if (!otherTab) return false;
+  dispatch(restoreSplit({ orientation: split.orientation, otherFirst: split.otherFirst, otherTabUid: otherTab.uid }));
+  return true;
+};
+
 const scheduleSnapshotHydrationTimeout = (dispatch, getState, workspaceUid) => {
   clearSnapshotHydrationTimeout();
 
@@ -561,6 +578,11 @@ export const hydrateSnapshotForOpenedCollection = (collectionPathname) => {
       }
     }
 
+    const { pendingSplit } = getState().app.snapshotHydration;
+    if (pendingSplit && normalizePath(pendingSplit.collectionPathname) === normalizedCollectionPath) {
+      restoreWorkspaceSplit(dispatch, getState, pendingSplit);
+    }
+
     dispatch(markSnapshotCollectionHydrated({ pathname: collection.pathname }));
     maybeCompleteSnapshotHydrationSession(dispatch, getState);
   };
@@ -638,6 +660,7 @@ export const switchWorkspace = (workspaceUid) => {
     dispatch(clearSnapshotHydrationSession());
     try {
       dispatch(setActiveWorkspace(workspaceUid));
+      dispatch(closeSplit());
 
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
@@ -794,6 +817,8 @@ export const switchWorkspace = (workspaceUid) => {
         dispatch(focusTab({ uid: requestedApiSpecTabUid }));
       }
 
+      const splitRestored = restoreWorkspaceSplit(dispatch, getState, workspaceSnapshot?.split);
+
       const openWorkspaceCollectionPaths = new Set(
         getState().collections.collections
           .filter((c) => c.pathname && workspaceCollectionPathSet.has(normalizePath(c.pathname)))
@@ -810,7 +835,8 @@ export const switchWorkspace = (workspaceUid) => {
       dispatch(startSnapshotHydrationSession({
         workspaceUid,
         pendingCollectionPathnames,
-        activeCollectionPathname: lastActiveCollectionPathname || null
+        activeCollectionPathname: lastActiveCollectionPathname || null,
+        pendingSplit: splitRestored ? null : workspaceSnapshot?.split || null
       }));
 
       const completed = maybeCompleteSnapshotHydrationSession(dispatch, getState);

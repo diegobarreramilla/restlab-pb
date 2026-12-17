@@ -2,6 +2,9 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
+// The trust list lives in the app's profile; the tests must neither read nor write the real one.
+jest.mock('../store/git-trust', () => ({ isRepositoryTrusted: () => false, trustRepository: () => {} }));
+
 const gitCollection = require('./git-collection');
 
 // Real repositories in a temp folder: the point is to know the engine works with the git on this machine.

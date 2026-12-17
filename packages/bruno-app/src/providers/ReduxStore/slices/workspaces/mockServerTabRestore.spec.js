@@ -40,7 +40,7 @@ const tabsSnapshot = {
   activeTab: { accessor: 'type::mockResponseUid', value: 'mock-response-1' }
 };
 
-const createStore = (mockServerEnabled) => configureStore({
+const createStore = (mockServerEnabled, pendingSplit = null) => configureStore({
   reducer: {
     workspaces: workspacesReducer,
     collections: collectionsReducer,
@@ -74,6 +74,7 @@ const createStore = (mockServerEnabled) => configureStore({
         workspaceUid: WORKSPACE_UID,
         pendingCollectionPathnames: [COLLECTION_PATH],
         activeCollectionPathname: COLLECTION_PATH,
+        pendingSplit,
         startedAt: Date.now()
       },
       preferences: { beta: { 'mock-server': mockServerEnabled } }
@@ -113,5 +114,16 @@ describe('restoring a collection opened during snapshot hydration', () => {
 
     expect(openTabTypes(store)).toEqual(['variables', 'mock-server', 'mock-response']);
     expect(activeTabType(store)).toBe('mock-response');
+  });
+
+  it('splits the work area again once the collection its other pane showed has its tabs back', async () => {
+    const split = { orientation: 'vertical', otherFirst: true, collectionPathname: COLLECTION_PATH, tab: { accessor: 'type', value: 'variables' } };
+    const store = createStore(true, split);
+
+    await store.dispatch(hydrateSnapshotForOpenedCollection(COLLECTION_PATH));
+
+    const { tabs, split: restored } = store.getState().tabs;
+    expect(restored).toMatchObject({ orientation: 'vertical', otherFirst: true });
+    expect(tabs.find((tab) => tab.uid === restored.otherTabUid).type).toBe('variables');
   });
 });

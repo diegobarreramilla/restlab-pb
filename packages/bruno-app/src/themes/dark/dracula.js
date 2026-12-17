@@ -39,7 +39,7 @@ const colors = {
   // Semantic aliases
   BRAND: '#bd93f9',
   TEXT: '#f8f8f2',
-  TEXT_MUTED: '#6272a4',
+  TEXT_MUTED: '#8c92b9',
   TEXT_LINK: '#8be9fd',
   BG: '#282a36',
 

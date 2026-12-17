@@ -5,12 +5,14 @@ import { areItemsLoading, getItemsLoadStats, getCollectionVersion, countInvalidI
 import { useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import ShareCollection from 'components/ShareCollection/index';
-import GenerateDocumentation from 'components/Sidebar/Collections/Collection/GenerateDocumentation';
 import ChangeCollectionVersion from 'components/Sidebar/Collections/Collection/ChangeCollectionVersion';
 import ToolHint from 'components/ToolHint';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import StyledWrapper from './StyledWrapper';
 import Migration from '../Migration';
+import { lazyScreen } from 'utils/lazy-screen';
+
+const GenerateDocumentation = lazyScreen(() => import('components/Sidebar/Collections/Collection/GenerateDocumentation'));
 
 const Info = ({ collection }) => {
   const dispatch = useDispatch();
@@ -179,7 +181,9 @@ const Info = ({ collection }) => {
               </div>
             </div>
           </div>
-          {showGenerateDocumentationModal && <GenerateDocumentation collectionUid={collection.uid} onClose={() => setShowGenerateDocumentationModal(false)} />}
+          {showGenerateDocumentationModal && (
+            <GenerateDocumentation collectionUid={collection.uid} onClose={() => setShowGenerateDocumentationModal(false)} />
+          )}
 
           <Migration collection={collection} />
         </div>
