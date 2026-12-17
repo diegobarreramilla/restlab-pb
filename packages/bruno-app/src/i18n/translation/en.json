@@ -180,6 +180,8 @@
         "NOT_INSTALLED": "Git is not installed on this computer, or it is not on the PATH. Install it to keep the history of this collection.",
         "NOT_A_REPOSITORY": "This collection is not under version control yet. A repository keeps every version of your requests on this computer, so you can see what changed, who changed it and go back.",
         "INIT": "Start tracking changes",
+        "UNTRUSTED": "This repository's own configuration names commands that git would run here (filters, hooks or helpers). A repository that came in a zip or a copied folder may have been prepared by someone else, so RestLab does not run git in it until you trust it.",
+        "TRUST": "Trust this repository",
         "SWITCH_BRANCH": "Switch branch",
         "NEW_BRANCH_MENU": "New branch…",
         "VIEW_CHANGES": "Changes",

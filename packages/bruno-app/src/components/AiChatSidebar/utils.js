@@ -12,6 +12,10 @@ const md = new MarkdownIt({
     `<pre class="code-block"><code class="language-${safeLanguage(lang)}">${md.utils.escapeHtml(str)}</code></pre>`
 }).use(openLinksExternally);
 
+// A markdown image loads its URL as soon as it renders, with no click. The answer is shaped by
+// collection files and responses the model read, so an image would let that content send data out.
+md.disable('image');
+
 export const renderMarkdown = (content) => md.render(content || '');
 
 export const parseMessageSegments = (content = '') => {

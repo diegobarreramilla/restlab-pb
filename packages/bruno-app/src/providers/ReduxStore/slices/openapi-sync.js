@@ -182,6 +182,11 @@ export const checkCollectionForUpdates = (collection) => async (dispatch) => {
       }
     });
 
+    // Skipped because this machine has never used the source: nothing was checked, so nothing changes.
+    if (result.notUsedHere) {
+      return null;
+    }
+
     dispatch(setCollectionUpdate({
       collectionUid: collection.uid,
       hasUpdates: result.hasUpdates || false,

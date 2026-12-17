@@ -180,6 +180,8 @@
         "NOT_INSTALLED": "Git no está instalado en este ordenador, o no está en el PATH. Instálalo para guardar el historial de esta colección.",
         "NOT_A_REPOSITORY": "Esta colección todavía no tiene control de versiones. Un repositorio guarda cada versión de tus peticiones en este ordenador, para que veas qué cambió, quién lo cambió y puedas volver atrás.",
         "INIT": "Empezar a guardar los cambios",
+        "UNTRUSTED": "La configuración propia de este repositorio indica comandos que git ejecutaría aquí (filtros, hooks o ayudantes). Un repositorio que llegó en un zip o en una carpeta copiada puede haberlo preparado otra persona, así que RestLab no ejecuta git en él hasta que confíes en él.",
+        "TRUST": "Confiar en este repositorio",
         "SWITCH_BRANCH": "Cambiar de rama",
         "NEW_BRANCH_MENU": "Rama nueva…",
         "VIEW_CHANGES": "Cambios",
