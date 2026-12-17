@@ -11,13 +11,15 @@ const FILE_NAME = 'server-log-sources.json';
 // Docker's own rule for container names, which also keeps a value starting with "-" from reading as a flag.
 const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/;
 
+// `requestIdHeader`: each request also carries an X-Request-Id, so the lines that mention it can be told apart.
 const normalizeSource = (source) => {
   if (!source || typeof source !== 'object') return null;
+  const requestIdHeader = source.requestIdHeader === true;
   if (source.type === 'docker' && typeof source.container === 'string' && CONTAINER_NAME.test(source.container)) {
-    return { type: 'docker', container: source.container };
+    return { type: 'docker', container: source.container, requestIdHeader };
   }
   if (source.type === 'file' && typeof source.path === 'string' && path.isAbsolute(source.path)) {
-    return { type: 'file', path: source.path };
+    return { type: 'file', path: source.path, requestIdHeader };
   }
   return null;
 };

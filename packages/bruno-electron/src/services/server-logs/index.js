@@ -8,10 +8,21 @@ const MAX_LINE_LENGTH = 4000;
 const SETTLE_MS = 300;
 // Clocks of the app and of a container differ by a little; the window opens this much earlier.
 const CLOCK_SLACK_MS = 250;
+const REQUEST_ID_HEADER = 'X-Request-Id';
 const MARK_TTL_MS = 10 * 60 * 1000;
 const MAX_MARKS = 500;
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// A stack trace names the request only on its first line, so an indented line goes with the line before it.
+const markRequestLines = (lines, requestId) => {
+  let previous = false;
+  return lines.map((line) => {
+    const matched = line.text.includes(requestId) || (previous && /^\s/.test(line.text));
+    previous = matched;
+    return { ...line, matched };
+  });
+};
 
 const limitLines = (lines) => {
   const truncated = lines.length > MAX_LINES;
@@ -38,17 +49,18 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     }
   };
 
-  const mark = (collectionPath) => {
+  const mark = (collectionPath, requestId) => {
     const source = sources.get(collectionPath);
     if (!source) return null;
     forgetOldMarks();
     const id = randomUUID();
     marks.set(id, {
       source,
+      requestId: source.requestIdHeader && typeof requestId === 'string' && requestId ? requestId : null,
       startedAt: now(),
       fileOffset: source.type === 'file' ? fileSize(source.path) ?? 0 : null
     });
-    return id;
+    return { markId: id, requestIdHeader: source.requestIdHeader ? REQUEST_ID_HEADER : null };
   };
 
   const collect = async (markId) => {
@@ -57,16 +69,24 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     marks.delete(markId);
 
     await wait(settleMs);
-    const { source, startedAt, fileOffset } = entry;
+    const { source, requestId, startedAt, fileOffset } = entry;
     const result = source.type === 'docker'
       ? await readDocker({ container: source.container, since: startedAt - CLOCK_SLACK_MS, until: now() })
       : readFileSince(source.path, fileOffset);
 
-    const { lines, truncated } = limitLines(result.lines);
-    return { lines, truncated: truncated || Boolean(result.truncated), error: result.error, source, startedAt };
+    const marked = requestId ? markRequestLines(result.lines, requestId) : result.lines;
+    const { lines, truncated } = limitLines(marked);
+    return {
+      lines,
+      truncated: truncated || Boolean(result.truncated),
+      error: result.error,
+      source,
+      requestId,
+      matchedCount: requestId ? lines.filter((line) => line.matched).length : 0
+    };
   };
 
   return { mark, collect };
 };
 
-module.exports = { createServerLogCollector, MAX_LINES, MAX_LINE_LENGTH };
+module.exports = { createServerLogCollector, MAX_LINES, MAX_LINE_LENGTH, REQUEST_ID_HEADER };

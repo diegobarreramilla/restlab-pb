@@ -4,7 +4,8 @@ const path = require('path');
 const { createServerLogSourcesStore } = require('./sources');
 const { readDockerLogs, listDockerContainers, parseDockerLines } = require('./docker');
 const { readFileSince, MAX_READ_BYTES } = require('./file');
-const { createServerLogCollector, MAX_LINES } = require('./index');
+const { createServerLogCollector, MAX_LINES, REQUEST_ID_HEADER } = require('./index');
+const { locateInProject } = require('./locate');
 const { createServerLogHandlers } = require('../../ipc/server-logs');
 
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'server-logs-'));
@@ -24,8 +25,13 @@ describe('server log sources', () => {
     store.set('/collections/b', { type: 'file', path: logFile });
 
     const reopened = createServerLogSourcesStore(dir);
-    expect(reopened.get('/collections/a')).toEqual({ type: 'docker', container: 'api-1' });
-    expect(reopened.get('/collections/b')).toEqual({ type: 'file', path: logFile });
+    expect(reopened.get('/collections/a')).toEqual({ type: 'docker', container: 'api-1', requestIdHeader: false });
+    expect(reopened.get('/collections/b')).toEqual({ type: 'file', path: logFile, requestIdHeader: false });
+
+    reopened.set('/collections/a', { type: 'docker', container: 'api-1', requestIdHeader: 'yes' });
+    expect(reopened.get('/collections/a').requestIdHeader).toBe(false);
+    reopened.set('/collections/a', { type: 'docker', container: 'api-1', requestIdHeader: true });
+    expect(reopened.get('/collections/a').requestIdHeader).toBe(true);
 
     reopened.set('/collections/a', null);
     expect(reopened.get('/collections/a')).toBeNull();
@@ -157,12 +163,14 @@ describe('server log collector', () => {
     fs.writeFileSync(file, 'before\n');
     const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'file', path: file }), settleMs: 0 });
 
-    const markId = collector.mark('/c');
+    const { markId, requestIdHeader } = collector.mark('/c', 'req-1');
     fs.appendFileSync(file, 'during\n');
     const result = await collector.collect(markId);
 
+    expect(requestIdHeader).toBeNull();
     expect(result.lines.map((line) => line.text)).toEqual(['during']);
-    expect(result.source).toEqual({ type: 'file', path: file });
+    expect(result.lines[0].matched).toBeUndefined();
+    expect(result.source).toEqual({ type: 'file', path: file, requestIdHeader: false });
     expect((await collector.collect(markId)).error).toBe('mark-not-found');
   });
 
@@ -171,7 +179,7 @@ describe('server log collector', () => {
     const readDocker = jest.fn().mockResolvedValue({ lines: [{ time: 10_100, stream: 'stdout', text: 'GET /' }], error: null });
     const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, now: () => clock, readDocker });
 
-    const markId = collector.mark('/c');
+    const { markId } = collector.mark('/c');
     clock = 10_400;
     const result = await collector.collect(markId);
 
@@ -185,7 +193,7 @@ describe('server log collector', () => {
     const readDocker = jest.fn().mockResolvedValue({ lines: many, error: null });
     const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, readDocker });
 
-    const result = await collector.collect(collector.mark('/c'));
+    const result = await collector.collect(collector.mark('/c').markId);
     expect(result.truncated).toBe(true);
     expect(result.lines).toHaveLength(MAX_LINES);
     expect(result.lines[0].text).toBe('5');
@@ -193,9 +201,64 @@ describe('server log collector', () => {
   });
 });
 
+describe('request id', () => {
+  let dir;
+  beforeEach(() => {
+    dir = makeTempDir();
+  });
+  afterEach(() => removeDir(dir));
+
+  it('names the header only when the source asks for it, and marks the lines that mention the id', async () => {
+    const file = path.join(dir, 'api.log');
+    fs.writeFileSync(file, '');
+    const store = createServerLogSourcesStore(dir);
+    store.set('/c', { type: 'file', path: file, requestIdHeader: true });
+    const collector = createServerLogCollector({ sources: store, settleMs: 0 });
+
+    const { markId, requestIdHeader } = collector.mark('/c', 'req-42');
+    fs.appendFileSync(file, 'other request req-41\n    at other (/app/a.js:1:1)\nGET /users id=req-42\nError for req-42\n    at getUser (/app/src/users.js:42:7)\nnext request req-43\n');
+    const result = await collector.collect(markId);
+
+    expect(requestIdHeader).toBe(REQUEST_ID_HEADER);
+    expect(result.requestId).toBe('req-42');
+    expect(result.matchedCount).toBe(3);
+    expect(result.lines.map((line) => line.matched)).toEqual([false, false, true, true, true, false]);
+  });
+});
+
+describe('locating a reported file in the project', () => {
+  let dir;
+  beforeEach(() => {
+    dir = makeTempDir();
+    fs.mkdirSync(path.join(dir, 'src', 'routes'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', 'routes', 'users.js'), '');
+  });
+  afterEach(() => removeDir(dir));
+
+  it('maps a container path to the same file in the project', () => {
+    expect(locateInProject(dir, '/app/src/routes/users.js')).toBe(path.join(dir, 'src', 'routes', 'users.js'));
+    expect(locateInProject(dir, 'C:\\build\\src\\routes\\users.js')).toBe(path.join(dir, 'src', 'routes', 'users.js'));
+  });
+
+  it('answers nothing outside the project or for a file it does not have', () => {
+    const outside = path.join(path.dirname(dir), 'secret.txt');
+    expect(locateInProject(dir, '../secret.txt')).toBeNull();
+    expect(locateInProject(dir, outside)).toBeNull();
+    expect(locateInProject(dir, '/app/src/missing.js')).toBeNull();
+    expect(locateInProject('relative/project', 'users.js')).toBeNull();
+  });
+});
+
 describe('server log IPC handlers', () => {
+  it('locates only inside the folder linked to the collection', () => {
+    const projectLinks = { get: jest.fn().mockReturnValue(null) };
+    const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks });
+    expect(handlers.locate({ collectionPath: '/c', reportedPath: '/etc/passwd' })).toBeNull();
+    expect(projectLinks.get).toHaveBeenCalledWith('/c');
+  });
+
   it('requires a collection path and answers an unknown mark with an error, not a throw', async () => {
-    const handlers = createServerLogHandlers({ sources: { get: jest.fn(), set: jest.fn() }, collector: { mark: jest.fn(), collect: jest.fn() }, listContainers: jest.fn() });
+    const handlers = createServerLogHandlers({ sources: { get: jest.fn(), set: jest.fn() }, collector: { mark: jest.fn(), collect: jest.fn() }, projectLinks: { get: jest.fn() }, listContainers: jest.fn() });
     expect(() => handlers.getSource({})).toThrow('A collection path is required');
     expect(() => handlers.mark({ collectionPath: 42 })).toThrow('A collection path is required');
     expect(await handlers.collect({ markId: undefined })).toMatchObject({ error: 'mark-not-found' });
