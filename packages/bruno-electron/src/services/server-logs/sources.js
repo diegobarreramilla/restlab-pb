@@ -24,6 +24,20 @@ const normalizeSource = (source) => {
   return null;
 };
 
+// Windows refuses to replace a file that an indexer or antivirus holds open for a moment.
+const RENAME_RETRIES = 5;
+const replaceFile = (from, to) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (error) {
+      if (attempt >= RENAME_RETRIES || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+    }
+  }
+};
+
 const createServerLogSourcesStore = (directory) => {
   const filePath = path.join(directory, FILE_NAME);
 
@@ -49,11 +63,11 @@ const createServerLogSourcesStore = (directory) => {
 
     const temporaryPath = `${filePath}.tmp`;
     fs.writeFileSync(temporaryPath, JSON.stringify({ sources }, null, 2));
-    fs.renameSync(temporaryPath, filePath);
+    replaceFile(temporaryPath, filePath);
     return normalized;
   };
 
   return { get, set };
 };
 
-module.exports = { createServerLogSourcesStore, normalizeSource, CONTAINER_NAME };
+module.exports = { createServerLogSourcesStore, CONTAINER_NAME };

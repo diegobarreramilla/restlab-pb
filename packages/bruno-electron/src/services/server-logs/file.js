@@ -29,11 +29,15 @@ const readFileSince = (filePath, offset) => {
   if (length === 0) return { lines: [], truncated: false, error: null };
 
   const buffer = Buffer.alloc(length);
-  const descriptor = fs.openSync(filePath, 'r');
   try {
-    fs.readSync(descriptor, buffer, 0, length, start);
-  } finally {
-    fs.closeSync(descriptor);
+    const descriptor = fs.openSync(filePath, 'r');
+    try {
+      fs.readSync(descriptor, buffer, 0, length, start);
+    } finally {
+      fs.closeSync(descriptor);
+    }
+  } catch (error) {
+    return { lines: [], truncated: false, error: 'file-unreadable' };
   }
 
   const lines = buffer.toString('utf8').split(/\r\n|\r|\n/).filter(Boolean);

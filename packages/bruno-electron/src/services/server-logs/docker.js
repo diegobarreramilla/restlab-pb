@@ -1,11 +1,23 @@
 const { execFile } = require('child_process');
 const { CONTAINER_NAME } = require('./sources');
+const { waitForShellEnv } = require('../../store/shell-env-state');
 
 const DOCKER_TIMEOUT_MS = 5000;
 const DOCKER_MAX_BUFFER = 8 * 1024 * 1024;
 
-const runDocker = (args) => new Promise((resolve, reject) => {
+// An app opened from the macOS Finder starts without the PATH of the user's shell, where `docker` lives.
+const runDocker = async (args) => {
+  await waitForShellEnv();
+  return execDocker(args);
+};
+
+const execDocker = (args) => new Promise((resolve, reject) => {
   execFile('docker', args, { timeout: DOCKER_TIMEOUT_MS, maxBuffer: DOCKER_MAX_BUFFER, windowsHide: true }, (error, stdout, stderr) => {
+    // Past the buffer docker's output is cut; what arrived is still the start of the window.
+    if (error && error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
+      resolve({ stdout, stderr, truncated: true });
+      return;
+    }
     if (error) {
       error.stderr = stderr;
       reject(error);
@@ -59,10 +71,10 @@ const readDockerLogs = async ({ container, since, until }, run = runDocker) => {
   }
   const args = ['logs', '--timestamps', '--since', toDockerTime(since), '--until', toDockerTime(until), container];
   try {
-    const { stdout, stderr } = await run(args);
+    const { stdout, stderr, truncated = false } = await run(args);
     const lines = [...parseDockerLines(stdout, 'stdout'), ...parseDockerLines(stderr, 'stderr')];
     lines.sort((a, b) => (a.time ?? Number.MIN_SAFE_INTEGER) - (b.time ?? Number.MIN_SAFE_INTEGER));
-    return { lines, error: null };
+    return { lines, truncated, error: null };
   } catch (error) {
     return { lines: [], error: describeDockerError(error) };
   }

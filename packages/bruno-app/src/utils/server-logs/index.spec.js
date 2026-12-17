@@ -38,28 +38,48 @@ describe('isErrorLine', () => {
 });
 
 describe('addRequestIdHeader', () => {
-  it('adds the header to the draft that is sent and leaves the saved request alone', () => {
-    const item = { request: { headers: [] }, draft: { request: { headers: [{ name: 'Accept', value: '*/*', enabled: true }] } } };
-    expect(addRequestIdHeader(item, 'X-Request-Id', 'req-1')).toBe(true);
-    expect(item.draft.request.headers.map((header) => [header.name, header.value])).toEqual([['Accept', '*/*'], ['X-Request-Id', 'req-1']]);
+  const header = (name, value, enabled = true) => ({ uid: name + value, name, value, enabled });
+  // The copies sendRequest makes: the item itself and the collection whose tree holds the same item.
+  const copies = ({ collectionHeaders = [], folderHeaders = [], requestHeaders = [], draftHeaders } = {}) => {
+    const makeItem = () => ({
+      uid: 'r1',
+      type: 'http-request',
+      request: { headers: requestHeaders.map((h) => ({ ...h })) },
+      ...(draftHeaders ? { draft: { request: { headers: draftHeaders.map((h) => ({ ...h })) } } } : {})
+    });
+    const collection = {
+      root: { request: { headers: collectionHeaders } },
+      items: [{ uid: 'f1', type: 'folder', root: { request: { headers: folderHeaders } }, items: [makeItem()] }]
+    };
+    return { collection, item: makeItem(), treeItem: collection.items[0].items[0] };
+  };
+  const names = (headers) => headers.map((h) => [h.name, h.value]);
+
+  it('adds the header to the draft that is sent, in both copies, and leaves the saved request alone', () => {
+    const { collection, item, treeItem } = copies({ draftHeaders: [header('Accept', '*/*')] });
+    expect(addRequestIdHeader(collection, item, 'X-Request-Id', 'req-1')).toBe(true);
+    expect(names(item.draft.request.headers)).toEqual([['Accept', '*/*'], ['X-Request-Id', 'req-1']]);
+    expect(names(treeItem.draft.request.headers)).toEqual([['Accept', '*/*'], ['X-Request-Id', 'req-1']]);
     expect(item.request.headers).toEqual([]);
   });
 
-  it('keeps a request id the request already sends', () => {
-    const item = { request: { headers: [{ name: 'x-request-id', value: 'mine', enabled: true }] } };
-    expect(addRequestIdHeader(item, 'X-Request-Id', 'req-1')).toBe(false);
-    expect(item.request.headers).toHaveLength(1);
+  it('keeps a request id the request, a folder or the collection already sends, whatever its spelling', () => {
+    for (const where of ['requestHeaders', 'folderHeaders', 'collectionHeaders']) {
+      const { collection, item, treeItem } = copies({ [where]: [header('x-request-id', 'mine')] });
+      expect(addRequestIdHeader(collection, item, 'X-Request-Id', 'req-1')).toBe(false);
+      expect(treeItem.request.headers.filter((h) => h.value === 'req-1')).toHaveLength(0);
+    }
   });
 
-  it('adds it when the request has the header switched off', () => {
-    const item = { request: { headers: [{ name: 'X-Request-Id', value: 'old', enabled: false }] } };
-    expect(addRequestIdHeader(item, 'X-Request-Id', 'req-1')).toBe(true);
+  it('adds it when the header is there but switched off', () => {
+    const { collection, item } = copies({ requestHeaders: [header('X-Request-Id', 'old', false)], collectionHeaders: [header('X-Request-Id', 'old', false)] });
+    expect(addRequestIdHeader(collection, item, 'X-Request-Id', 'req-1')).toBe(true);
     expect(item.request.headers[1]).toMatchObject({ name: 'X-Request-Id', value: 'req-1', enabled: true });
   });
 
   it('does nothing without a header name', () => {
-    const item = { request: { headers: [] } };
-    expect(addRequestIdHeader(item, null, 'req-1')).toBe(false);
+    const { collection, item } = copies();
+    expect(addRequestIdHeader(collection, item, null, 'req-1')).toBe(false);
   });
 });
 

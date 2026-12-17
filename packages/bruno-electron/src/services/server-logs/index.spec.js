@@ -52,6 +52,13 @@ describe('server log sources', () => {
 });
 
 describe('docker logs', () => {
+  it('keeps what arrived when docker wrote more than the buffer holds', async () => {
+    const run = jest.fn().mockResolvedValue({ stdout: '2026-12-17T10:00:00.100000000Z first\n', stderr: '', truncated: true });
+    const result = await readDockerLogs({ container: 'api', since: 0, until: 1 }, run);
+    expect(result).toMatchObject({ truncated: true, error: null });
+    expect(result.lines.map((line) => line.text)).toEqual(['first']);
+  });
+
   it('asks only for the window, with timestamps, and merges stdout and stderr by time', async () => {
     const run = jest.fn().mockResolvedValue({
       stdout: '2026-12-17T10:00:00.300000000Z GET /users 500\n2026-12-17T10:00:00.100000000Z start\n',
@@ -138,6 +145,19 @@ describe('log files', () => {
   it('says so when the file is gone', () => {
     expect(readFileSince(path.join(dir, 'missing.log'), 0).error).toBe('file-not-found');
   });
+
+  it('says the file cannot be read instead of failing the whole read', () => {
+    const file = path.join(dir, 'api.log');
+    fs.writeFileSync(file, 'line\n');
+    const openSync = jest.spyOn(fs, 'openSync').mockImplementation(() => {
+      throw Object.assign(new Error('busy'), { code: 'EBUSY' });
+    });
+    try {
+      expect(readFileSince(file, 0)).toEqual({ lines: [], truncated: false, error: 'file-unreadable' });
+    } finally {
+      openSync.mockRestore();
+    }
+  });
 });
 
 describe('server log collector', () => {
@@ -170,7 +190,6 @@ describe('server log collector', () => {
     expect(requestIdHeader).toBeNull();
     expect(result.lines.map((line) => line.text)).toEqual(['during']);
     expect(result.lines[0].matched).toBeUndefined();
-    expect(result.source).toEqual({ type: 'file', path: file, requestIdHeader: false });
     expect((await collector.collect(markId)).error).toBe('mark-not-found');
   });
 
@@ -183,7 +202,7 @@ describe('server log collector', () => {
     clock = 10_400;
     const result = await collector.collect(markId);
 
-    expect(readDocker).toHaveBeenCalledWith({ container: 'api', since: 9_750, until: 10_400 });
+    expect(readDocker).toHaveBeenCalledWith({ container: 'api', since: 9_750, until: 10_650 });
     expect(result.lines).toHaveLength(1);
   });
 
@@ -220,9 +239,23 @@ describe('request id', () => {
     const result = await collector.collect(markId);
 
     expect(requestIdHeader).toBe(REQUEST_ID_HEADER);
-    expect(result.requestId).toBe('req-42');
     expect(result.matchedCount).toBe(3);
     expect(result.lines.map((line) => line.matched)).toEqual([false, false, true, true, true, false]);
+  });
+
+  it('does not look for the id when the request went out with the user\'s own header instead', async () => {
+    const file = path.join(dir, 'api.log');
+    fs.writeFileSync(file, '');
+    const store = createServerLogSourcesStore(dir);
+    store.set('/c', { type: 'file', path: file, requestIdHeader: true });
+    const collector = createServerLogCollector({ sources: store, settleMs: 0 });
+
+    const { markId } = collector.mark('/c', 'req-42');
+    fs.appendFileSync(file, 'GET /users id=req-42\n');
+    const result = await collector.collect(markId, { requestIdSent: false });
+
+    expect(result.matchedCount).toBe(0);
+    expect(result.lines[0].matched).toBeUndefined();
   });
 });
 
@@ -238,6 +271,17 @@ describe('locating a reported file in the project', () => {
   it('maps a container path to the same file in the project', () => {
     expect(locateInProject(dir, '/app/src/routes/users.js')).toBe(path.join(dir, 'src', 'routes', 'users.js'));
     expect(locateInProject(dir, 'C:\\build\\src\\routes\\users.js')).toBe(path.join(dir, 'src', 'routes', 'users.js'));
+  });
+
+  it('does not follow a link inside the project to a file outside it', () => {
+    const outsideDir = makeTempDir();
+    try {
+      fs.writeFileSync(path.join(outsideDir, 'secret.js'), '');
+      fs.symlinkSync(outsideDir, path.join(dir, 'linked'), 'junction');
+      expect(locateInProject(dir, '/app/linked/secret.js')).toBeNull();
+    } finally {
+      removeDir(outsideDir);
+    }
   });
 
   it('answers nothing outside the project or for a file it does not have', () => {
@@ -262,5 +306,25 @@ describe('server log IPC handlers', () => {
     expect(() => handlers.getSource({})).toThrow('A collection path is required');
     expect(() => handlers.mark({ collectionPath: 42 })).toThrow('A collection path is required');
     expect(await handlers.collect({ markId: undefined })).toMatchObject({ error: 'mark-not-found' });
+  });
+
+  it('takes a log file only from its own dialog, and lets the renderer change only the other settings of it', async () => {
+    const dir = makeTempDir();
+    try {
+      const sources = createServerLogSourcesStore(dir);
+      const chosen = path.join(dir, 'api.log');
+      const chooseFile = jest.fn().mockResolvedValueOnce(chosen).mockResolvedValueOnce(null);
+      const handlers = createServerLogHandlers({ sources, collector: {}, projectLinks: {}, chooseFile });
+
+      expect(() => handlers.setSource({ collectionPath: '/c', source: { type: 'file', path: '/home/me/.bash_history' } })).toThrow('invalid-source');
+      expect(await handlers.chooseLogFile({ collectionPath: '/c', requestIdHeader: true })).toEqual({ type: 'file', path: chosen, requestIdHeader: true });
+      expect(handlers.setSource({ collectionPath: '/c', source: { type: 'file', path: chosen, requestIdHeader: false } }).requestIdHeader).toBe(false);
+      expect(() => handlers.setSource({ collectionPath: '/c', source: { type: 'file', path: '/etc/shadow' } })).toThrow('invalid-source');
+
+      // Cancelling the dialog keeps what was there.
+      expect(await handlers.chooseLogFile({ collectionPath: '/c' })).toEqual({ type: 'file', path: chosen, requestIdHeader: false });
+    } finally {
+      removeDir(dir);
+    }
   });
 });

@@ -10,13 +10,23 @@ const locateInProject = (projectPath, reportedPath) => {
   if (typeof projectPath !== 'string' || !path.isAbsolute(projectPath)) return null;
   if (typeof reportedPath !== 'string' || !reportedPath || reportedPath.length > 1024) return null;
 
-  const root = path.resolve(projectPath);
+  let root;
+  try {
+    root = fs.realpathSync(projectPath);
+  } catch (error) {
+    return null;
+  }
+  const isInside = (candidate) => {
+    const relative = path.relative(root, candidate);
+    return Boolean(relative) && !relative.startsWith('..') && !path.isAbsolute(relative);
+  };
   const segments = reportedPath.split(/[\\/]+/).filter((segment) => segment && segment !== '.' && segment !== '..');
   for (let start = 0; start < segments.length; start++) {
     const candidate = path.resolve(root, ...segments.slice(start));
-    if (!candidate.startsWith(root + path.sep)) continue;
+    if (!isInside(candidate)) continue;
     try {
-      if (fs.statSync(candidate).isFile()) return candidate;
+      const real = fs.realpathSync(candidate);
+      if (isInside(real) && fs.statSync(real).isFile()) return real;
     } catch (error) {
       // Not here; try a shorter ending.
     }

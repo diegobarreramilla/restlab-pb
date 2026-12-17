@@ -540,7 +540,7 @@
     "SERVER_LOGS": {
         "TAB": "Server",
         "SETUP": "Show what the server logs next to each response",
-        "SETUP_HINT": "Choose where this collection's server writes its logs. After each response, RestLab reads only what it wrote while answering. Nothing is watched between sends.",
+        "SETUP_HINT": "Choose where this collection's server writes its logs. After each HTTP or GraphQL response from a request tab, RestLab reads only what it wrote while answering. Nothing is watched between sends.",
         "CHOOSE_DOCKER": "Docker container",
         "CHOOSE_FILE": "Log file",
         "CONTAINERS_LOADING": "Asking Docker for running containers…",
@@ -548,8 +548,8 @@
         "SUMMARY": "Server logs",
         "SOURCE_DOCKER": "container {{container}}",
         "SOURCE_FILE": "file {{file}}",
-        "HOW_IT_READS": "After each response, RestLab reads what the server wrote between sending and answering, using your own docker command or the file on disk.",
-        "REQUEST_ID": "Send an X-Request-Id header with each request, so the lines of that request can be told apart. The request changes: servers that log this header show it.",
+        "HOW_IT_READS": "After each HTTP or GraphQL response from a request tab, RestLab reads what the server wrote between sending and answering, using your own docker command or the file on disk.",
+        "REQUEST_ID": "Send an X-Request-Id header with each of those requests, so its lines can be told apart. Only the request that goes out changes, not the saved one or its generated code. A request that already sends its own X-Request-Id keeps it.",
         "REMOVE": "Stop showing logs",
         "SAVE_FAILED": "That source could not be saved.",
         "COLLECTING": "Reading what the server logged…",
@@ -566,6 +566,7 @@
         "ERROR_DOCKER_PERMISSION_DENIED": "Docker did not let RestLab read the logs: your user has no permission to use it.",
         "ERROR_DOCKER_FAILED": "Docker could not read the logs.",
         "ERROR_FILE_NOT_FOUND": "The log file does not exist anymore.",
+        "ERROR_FILE_UNREADABLE": "The log file could not be read. Another program may be holding it.",
         "ERROR_MARK_NOT_FOUND": "The logs of this send are no longer available.",
         "ERROR_COLLECT_FAILED": "The logs could not be read."
     }

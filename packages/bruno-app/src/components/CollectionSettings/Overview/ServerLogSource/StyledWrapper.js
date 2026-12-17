@@ -36,7 +36,6 @@ const StyledWrapper = styled.div`
     overflow-wrap: anywhere;
   }
 
-
   .source-actions {
     display: flex;
     flex-wrap: wrap;

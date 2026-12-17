@@ -1,4 +1,5 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
+import { callIpc } from 'utils/common/ipc';
 
 /**
  * Where a collection's server writes its logs, as the main process keeps it. Every component asking about
@@ -15,8 +16,7 @@ const notify = () => subscribers.forEach((subscriber) => subscriber());
 
 const ask = (collectionPath) => {
   asked.add(collectionPath);
-  window.ipcRenderer
-    .invoke('renderer:server-logs:get-source', { collectionPath })
+  callIpc('renderer:server-logs:get-source', { collectionPath })
     .catch(() => null)
     .then((source) => {
       answers.set(collectionPath, source || null);
@@ -29,24 +29,32 @@ const subscribe = (subscriber) => {
   return () => subscribers.delete(subscriber);
 };
 
-/** Saves the source of a collection, or removes it with `null`. Rejects when the main process refuses it. */
-export const setServerLogSource = async (collectionPath, source) => {
-  const saved = await window.ipcRenderer.invoke('renderer:server-logs:set-source', { collectionPath, source });
-  answers.set(collectionPath, saved || null);
+const keep = (collectionPath, source) => {
+  answers.set(collectionPath, source || null);
   notify();
-  return saved;
+  return source;
 };
 
+/** Saves the source of a collection, or removes it with `null`. Rejects when the main process refuses it. */
+export const setServerLogSource = async (collectionPath, source) =>
+  keep(collectionPath, await callIpc('renderer:server-logs:set-source', { collectionPath, source }));
+
+/** Lets the user pick a log file in the main process's own dialog; cancelling keeps the current source. */
+export const chooseServerLogFile = async (collectionPath, requestIdHeader) =>
+  keep(collectionPath, await callIpc('renderer:server-logs:choose-file', { collectionPath, requestIdHeader }));
+
 /** The containers Docker is running now, or the reason it could not say. */
-export const listDockerContainers = () => window.ipcRenderer.invoke('renderer:server-logs:list-containers');
+export const listDockerContainers = () => callIpc('renderer:server-logs:list-containers');
 
 /** `undefined` until the first answer arrives; then the collection's source or `null`. */
 const useServerLogSource = (collection) => {
   const collectionPath = collection?.pathname;
-  return useSyncExternalStore(subscribe, () => {
-    if (collectionPath && window.ipcRenderer && !asked.has(collectionPath)) ask(collectionPath);
-    return answers.get(collectionPath);
-  });
+  // Asking happens on subscribe, after React commits, so reading the snapshot stays free of side effects.
+  const subscribeToPath = useCallback((subscriber) => {
+    if (collectionPath && !asked.has(collectionPath)) ask(collectionPath);
+    return subscribe(subscriber);
+  }, [collectionPath]);
+  return useSyncExternalStore(subscribeToPath, () => answers.get(collectionPath));
 };
 
 export default useServerLogSource;

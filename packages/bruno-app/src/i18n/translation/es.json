@@ -540,7 +540,7 @@
     "SERVER_LOGS": {
         "TAB": "Servidor",
         "SETUP": "Ver lo que registra el servidor junto a cada respuesta",
-        "SETUP_HINT": "Elige dónde escribe sus logs el servidor de esta colección. Tras cada respuesta, RestLab lee solo lo que escribió mientras respondía. Nada se vigila entre envíos.",
+        "SETUP_HINT": "Elige dónde escribe sus logs el servidor de esta colección. Tras cada respuesta HTTP o GraphQL de una pestaña de petición, RestLab lee solo lo que escribió mientras respondía. Nada se vigila entre envíos.",
         "CHOOSE_DOCKER": "Contenedor Docker",
         "CHOOSE_FILE": "Archivo de log",
         "CONTAINERS_LOADING": "Preguntando a Docker por los contenedores en marcha…",
@@ -548,8 +548,8 @@
         "SUMMARY": "Logs del servidor",
         "SOURCE_DOCKER": "contenedor {{container}}",
         "SOURCE_FILE": "archivo {{file}}",
-        "HOW_IT_READS": "Tras cada respuesta, RestLab lee lo que el servidor escribió entre el envío y la respuesta, con tu propio comando docker o el archivo del disco.",
-        "REQUEST_ID": "Enviar una cabecera X-Request-Id con cada petición, para distinguir las líneas de esa petición. La petición cambia: los servidores que registran esta cabecera la muestran.",
+        "HOW_IT_READS": "Tras cada respuesta HTTP o GraphQL de una pestaña de petición, RestLab lee lo que el servidor escribió entre el envío y la respuesta, con tu propio comando docker o el archivo del disco.",
+        "REQUEST_ID": "Enviar una cabecera X-Request-Id con cada una de esas peticiones, para distinguir sus líneas. Solo cambia la petición que sale, no la guardada ni su código generado. Una petición que ya envía su propio X-Request-Id lo conserva.",
         "REMOVE": "Dejar de mostrar logs",
         "SAVE_FAILED": "No se pudo guardar esa fuente.",
         "COLLECTING": "Leyendo lo que registró el servidor…",
@@ -566,6 +566,7 @@
         "ERROR_DOCKER_PERMISSION_DENIED": "Docker no dejó a RestLab leer los logs: tu usuario no tiene permiso para usarlo.",
         "ERROR_DOCKER_FAILED": "Docker no pudo leer los logs.",
         "ERROR_FILE_NOT_FOUND": "El archivo de log ya no existe.",
+        "ERROR_FILE_UNREADABLE": "No se pudo leer el archivo de log. Puede que otro programa lo tenga abierto.",
         "ERROR_MARK_NOT_FOUND": "Los logs de este envío ya no están disponibles.",
         "ERROR_COLLECT_FAILED": "No se pudieron leer los logs."
     }

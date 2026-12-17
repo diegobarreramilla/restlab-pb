@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { browseFiles } from 'providers/ReduxStore/slices/collections/actions';
-import useServerLogSource, { setServerLogSource, listDockerContainers } from 'hooks/useServerLogSource';
+import useServerLogSource, { setServerLogSource, chooseServerLogFile, listDockerContainers } from 'hooks/useServerLogSource';
+import { serverLogErrorKey } from 'utils/server-logs';
 import StyledWrapper from './StyledWrapper';
 
 const describeSource = (source, t) => {
@@ -14,7 +13,6 @@ const describeSource = (source, t) => {
 // Where the collection's server writes its logs, so each response can show what the server did for it.
 const ServerLogSource = ({ collection }) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const source = useServerLogSource(collection);
   const [isOpen, setIsOpen] = useState(false);
   const [containers, setContainers] = useState(null);
@@ -23,20 +21,18 @@ const ServerLogSource = ({ collection }) => {
     return null;
   }
 
-  const save = async (nextSource) => {
+  const saveWith = async (saveSource) => {
     try {
-      await setServerLogSource(collection.pathname, nextSource);
+      await saveSource();
       setContainers(null);
     } catch (error) {
       toast.error(t('SERVER_LOGS.SAVE_FAILED'));
     }
   };
 
-  const chooseFile = async () => {
-    const filePaths = await dispatch(browseFiles([], []));
-    const filePath = Array.isArray(filePaths) ? filePaths[0] : null;
-    if (filePath) save({ type: 'file', path: filePath, requestIdHeader: Boolean(source?.requestIdHeader) });
-  };
+  const save = (nextSource) => saveWith(() => setServerLogSource(collection.pathname, nextSource));
+
+  const chooseFile = () => saveWith(() => chooseServerLogFile(collection.pathname, Boolean(source?.requestIdHeader)));
 
   const showContainers = async () => {
     setIsOpen(true);
@@ -50,7 +46,7 @@ const ServerLogSource = ({ collection }) => {
   const containerList = containers && (
     <div className="source-row" data-testid="server-logs-containers">
       {containers.loading && t('SERVER_LOGS.CONTAINERS_LOADING')}
-      {containers.error && t(`SERVER_LOGS.ERROR_${containers.error.toUpperCase().replace(/-/g, '_')}`)}
+      {containers.error && t(serverLogErrorKey(containers.error), { defaultValue: t('SERVER_LOGS.ERROR_DOCKER_FAILED') })}
       {!containers.loading && !containers.error && containers.containers.length === 0 && t('SERVER_LOGS.CONTAINERS_NONE')}
       {!containers.loading && !containers.error && containers.containers.length > 0 && (
         <div className="source-actions">

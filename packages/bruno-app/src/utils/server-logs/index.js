@@ -1,3 +1,5 @@
+import { findItemInCollection, getTreePathFromCollectionToItem, mergeHeaders } from 'utils/collections';
+
 /**
  * Helpers for the server log lines shown next to a response.
  */
@@ -47,19 +49,31 @@ const ERROR_WORDS = /\b(error|exception|fatal|traceback|panic|unhandled|critical
 /** Whether a line looks like part of an error, so it can stand out. */
 export const isErrorLine = (text) => ERROR_WORDS.test(text);
 
+const requestOf = (item) => item.draft?.request || item.request;
+
 /**
- * Adds the request id header to the copy of a request that is about to be sent, unless the request
- * already sends one of its own. The saved request is never touched: only the copy that goes out.
+ * Adds the request id header to the copies of a request that are about to be sent, unless the request
+ * already sends one of its own, from itself, a folder or the collection. Returns whether it was added.
+ * Both copies carry it because the main process takes the headers from the item inside the collection
+ * tree. The saved request is never touched: only the copies that go out.
  */
-export const addRequestIdHeader = (itemCopy, headerName, requestId) => {
-  const request = itemCopy.draft?.request || itemCopy.request;
+export const addRequestIdHeader = (collectionCopy, itemCopy, headerName, requestId) => {
+  const request = requestOf(itemCopy);
   if (!request || !headerName || !requestId) return false;
-  const headers = Array.isArray(request.headers) ? request.headers : [];
   const lowerName = headerName.toLowerCase();
-  if (headers.some((header) => header.enabled && String(header.name).toLowerCase() === lowerName)) return false;
-  request.headers = [...headers, { uid: `server-logs-${requestId}`, name: headerName, value: requestId, enabled: true }];
+  const sentHeaders = mergeHeaders(collectionCopy, request, getTreePathFromCollectionToItem(collectionCopy, itemCopy));
+  if (sentHeaders.some((header) => String(header.name).toLowerCase() === lowerName)) return false;
+
+  const header = { uid: `server-logs-${requestId}`, name: headerName, value: requestId, enabled: true };
+  const treeItem = findItemInCollection(collectionCopy, itemCopy.uid);
+  for (const target of new Set([request, treeItem && requestOf(treeItem)])) {
+    if (target) target.headers = [...(Array.isArray(target.headers) ? target.headers : []), header];
+  }
   return true;
 };
+
+/** The translation key for an error code from the main process; the caller passes a fallback for a new one. */
+export const serverLogErrorKey = (error) => `SERVER_LOGS.ERROR_${String(error).toUpperCase().replace(/-/g, '_')}`;
 
 /** The lines to show: all of them, or only the ones that mention this request when that is asked for. */
 export const visibleServerLogLines = (serverLogs, onlyThisRequest) => {

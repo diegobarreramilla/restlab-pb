@@ -592,14 +592,11 @@ const extractPromptVariablesForRequest = async (item, collection) => {
 };
 
 // A mark taken just before sending lets the main process read only what the server logged for this request.
-// Without a log source for the collection there is no mark, and nothing more happens.
-const markServerLogs = async (collectionPath, requestId) => {
-  if (!collectionPath || !window.ipcRenderer) return null;
-  try {
-    return await window.ipcRenderer.invoke('renderer:server-logs:mark', { collectionPath, requestId });
-  } catch (error) {
-    return null;
-  }
+// Without a log source for the collection there is no mark, and nothing more happens. Only HTTP and GraphQL
+// sends from a request tab take one: gRPC, WebSocket, the runner and `bru run` show no server lines.
+const markServerLogs = (collectionPath, requestId) => {
+  if (!collectionPath) return Promise.resolve(null);
+  return callIpc('renderer:server-logs:mark', { collectionPath, requestId }).catch(() => null);
 };
 
 export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
@@ -674,14 +671,10 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
     } else {
       const serverLogs = await markServerLogs(collection.pathname, requestUid);
       dispatch(serverLogsStarted({ collectionUid, itemUid, requestUid, collecting: Boolean(serverLogs) }));
-      if (serverLogs?.requestIdHeader) {
-        // The main process takes the headers from the request inside the collection tree, so both copies carry it.
-        [itemCopy, findItemInCollection(collectionCopy, itemUid)].forEach((target) => target && addRequestIdHeader(target, serverLogs.requestIdHeader, requestUid));
-      }
+      const requestIdSent = Boolean(serverLogs?.requestIdHeader) && addRequestIdHeader(collectionCopy, itemCopy, serverLogs.requestIdHeader, requestUid);
       const collectServerLogs = () => {
         if (!serverLogs) return;
-        window.ipcRenderer
-          .invoke('renderer:server-logs:collect', { markId: serverLogs.markId })
+        callIpc('renderer:server-logs:collect', { markId: serverLogs.markId, requestIdSent })
           .catch(() => ({ lines: [], error: 'collect-failed' }))
           .then((result) => dispatch(serverLogsCollected({ collectionUid, itemUid, requestUid, result })));
       };

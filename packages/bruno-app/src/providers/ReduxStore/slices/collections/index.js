@@ -672,8 +672,6 @@ export const collectionsSlice = createSlice({
         lines: result?.lines || [],
         truncated: Boolean(result?.truncated),
         error: result?.error || null,
-        source: result?.source || null,
-        requestId: result?.requestId || null,
         matchedCount: result?.matchedCount || 0
       };
     },

@@ -3,7 +3,18 @@ import http from 'http';
 import net from 'net';
 import path from 'path';
 import { test, expect } from '../../../playwright';
-import { answerOpenDialogWith, buildServerLogsLocators, createCollection, createRequest, openCollectionSettings, openRequest, selectResponsePaneTab } from '../../utils/page';
+import {
+  buildCommonLocators,
+  buildServerLogsLocators,
+  closeAllCollections,
+  createCollection,
+  createRequest,
+  openCollectionSettings,
+  openRequest,
+  selectResponsePaneTab,
+  sendRequestAndWaitForResponse
+} from '../../utils/page';
+import { stubOpenDirectoryDialog } from '../../utils/stubs';
 
 const listen = (server: http.Server) =>
   new Promise<number>((resolve) => server.listen(0, '127.0.0.1', () => resolve((server.address() as net.AddressInfo).port)));
@@ -18,7 +29,11 @@ const startApi = async (logFile: string) => {
     res.end('{"error":"internal"}');
   });
   const port = await listen(api);
-  return { port, stop: () => api.close() };
+  const stop = () => new Promise<void>((resolve) => {
+    api.closeAllConnections();
+    api.close(() => resolve());
+  });
+  return { port, stop };
 };
 
 test.describe('What the server logged, next to the response', () => {
@@ -29,21 +44,25 @@ test.describe('What the server logged, next to the response', () => {
     fs.writeFileSync(logFile, 'GET /old request=- (written before RestLab looked)\n');
     const api = await startApi(logFile);
     const logs = buildServerLogsLocators(page);
+    const locators = buildCommonLocators(page);
 
+    // Clearing the earlier response first makes the wait below see this send's answer, not the last one.
     const send = async () => {
-      await page.getByTestId('send-arrow-icon').click();
-      await expect(page.getByTestId('response-status-code')).toContainText('500', { timeout: 30000 });
+      if (await locators.response.clearButton().isVisible()) {
+        await locators.response.clearButton().click();
+        await expect(locators.response.statusCode()).toHaveCount(0);
+      }
+      await sendRequestAndWaitForResponse(page, 500, { timeout: 30000 });
     };
 
     await createCollection(page, 'shop', collectionsDir);
     await createRequest(page, 'user', 'shop', { url: `http://127.0.0.1:${api.port}/users/7` });
-    const restoreDialog = await answerOpenDialogWith(electronApp, logFile);
+    const restoreDialog = await stubOpenDirectoryDialog(electronApp, [logFile]);
 
     try {
       await test.step('Without a log source there is no Server tab', async () => {
         await openRequest(page, 'shop', 'user', { persist: true });
         await send();
-        await expect(page.getByTestId('responsive-tab-headers')).toBeVisible();
         await expect(logs.tab()).toHaveCount(0);
       });
 
@@ -58,10 +77,11 @@ test.describe('What the server logged, next to the response', () => {
         await openRequest(page, 'shop', 'user', { persist: true });
         await send();
         await selectResponsePaneTab(page, 'Server');
-        await expect(logs.lines()).toHaveCount(4);
-        await expect(logs.lines().nth(0)).toContainText('GET /users/7 request=-');
-        await expect(logs.lines().nth(2)).toHaveClass(/is-error/);
-        await expect(logs.lines().nth(0)).not.toHaveClass(/is-error/);
+        const lines = logs.lines();
+        await expect(lines).toHaveCount(4);
+        await expect(lines.nth(0)).toContainText('GET /users/7 request=-');
+        await expect(lines.nth(0)).not.toHaveClass(/is-error/);
+        await expect(lines.nth(2)).toHaveClass(/is-error/);
         await expect(logs.panel()).not.toContainText('written before RestLab looked');
         await expect(logs.location()).toHaveText('/app/src/users.js:42:7');
       });
@@ -74,11 +94,12 @@ test.describe('What the server logged, next to the response', () => {
         await openRequest(page, 'shop', 'user', { persist: true });
         await send();
         await selectResponsePaneTab(page, 'Server');
-        await expect(page.getByText('Only the 3 lines that mention this request')).toBeVisible({ timeout: 10000 });
-        await expect(logs.lines()).toHaveCount(3);
+        const lines = logs.lines();
+        await expect(logs.filter()).toHaveText('Only the 3 lines that mention this request');
+        await expect(lines).toHaveCount(3);
         await expect(logs.panel()).not.toContainText('someone-else');
-        await expect(logs.lines().nth(0)).not.toContainText('request=-');
-        await expect(logs.lines().nth(2)).toContainText('at getUser');
+        await expect(lines.nth(0)).not.toContainText('request=-');
+        await expect(lines.nth(2)).toContainText('at getUser');
 
         const savedFiles = fs.readdirSync(path.join(collectionsDir, 'shop'), { recursive: true }) as string[];
         for (const file of savedFiles.filter((name) => /\.(yml|bru)$/.test(name))) {
@@ -86,11 +107,11 @@ test.describe('What the server logged, next to the response', () => {
         }
 
         await logs.onlyThisRequest().uncheck();
-        await expect(logs.lines()).toHaveCount(4);
+        await expect(lines).toHaveCount(4);
         await expect(logs.panel()).toContainText('request=someone-else');
       });
 
-      await test.step('Removing the source takes the tab away again', async () => {
+      await test.step('Removing the source takes the tab away, and a send does not bring it back', async () => {
         await openCollectionSettings(page, 'shop');
         await logs.toggle().click();
         await logs.remove().click();
@@ -102,7 +123,8 @@ test.describe('What the server logged, next to the response', () => {
       });
     } finally {
       await restoreDialog();
-      api.stop();
+      await api.stop();
+      await closeAllCollections(page);
     }
   });
 });

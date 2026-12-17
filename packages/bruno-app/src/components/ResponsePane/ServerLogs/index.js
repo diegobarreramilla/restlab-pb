@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import classnames from 'classnames';
-import { splitCodeLocations, isErrorLine, visibleServerLogLines } from 'utils/server-logs';
+import { splitCodeLocations, isErrorLine, visibleServerLogLines, serverLogErrorKey } from 'utils/server-logs';
+import { callIpc } from 'utils/common/ipc';
 import StyledWrapper from './StyledWrapper';
 
 const formatTime = (time) => {
@@ -10,18 +11,14 @@ const formatTime = (time) => {
   return `${date.toLocaleTimeString([], { hour12: false })}.${String(date.getMilliseconds()).padStart(3, '0')}`;
 };
 
-const errorKey = (error) => `SERVER_LOGS.ERROR_${error.toUpperCase().replace(/-/g, '_')}`;
-
 // A code location inside the linked project opens its folder with the file selected; anything else stays text.
 const LineText = ({ text, collection }) => {
   const parts = splitCodeLocations(text);
   if (parts.length === 1 && !parts[0].location) return text;
 
   const reveal = async (location) => {
-    const filePath = await window.ipcRenderer
-      .invoke('renderer:server-logs:locate', { collectionPath: collection.pathname, reportedPath: location.path })
-      .catch(() => null);
-    if (filePath) window.ipcRenderer.invoke('renderer:show-in-folder', filePath);
+    const filePath = await callIpc('renderer:server-logs:locate', { collectionPath: collection.pathname, reportedPath: location.path }).catch(() => null);
+    if (filePath) callIpc('renderer:show-in-folder', filePath);
   };
 
   return parts.map((part, index) =>
@@ -46,7 +43,7 @@ const ServerLogs = ({ item, collection }) => {
   }
 
   if (serverLogs.error) {
-    return <StyledWrapper className="log-message" data-testid="server-logs-error">{t(errorKey(serverLogs.error), { defaultValue: t('SERVER_LOGS.ERROR_DOCKER_FAILED') })}</StyledWrapper>;
+    return <StyledWrapper className="log-message" data-testid="server-logs-error">{t(serverLogErrorKey(serverLogs.error), { defaultValue: t('SERVER_LOGS.ERROR_DOCKER_FAILED') })}</StyledWrapper>;
   }
 
   if (serverLogs.lines.length === 0) {
@@ -59,7 +56,7 @@ const ServerLogs = ({ item, collection }) => {
     <StyledWrapper data-testid="server-logs">
       <div className="log-toolbar">
         {serverLogs.matchedCount > 0 ? (
-          <label className="flex items-center gap-2 cursor-pointer">
+          <label className="flex items-center gap-2 cursor-pointer" data-testid="server-logs-filter">
             <input type="checkbox" checked={onlyThisRequest} onChange={(event) => setOnlyThisRequest(event.target.checked)} data-testid="server-logs-only-request" />
             <span>{t('SERVER_LOGS.ONLY_THIS_REQUEST', { count: serverLogs.matchedCount })}</span>
           </label>
@@ -72,7 +69,7 @@ const ServerLogs = ({ item, collection }) => {
         {lines.map((line, index) => (
           <div
             key={index}
-            className={classnames('log-line', { 'is-error': isErrorLine(line.text), 'is-stderr': line.stream === 'stderr', 'is-matched': line.matched })}
+            className={classnames('log-line', { 'is-error': isErrorLine(line.text), 'is-stderr': line.stream === 'stderr' })}
             data-testid="server-logs-line"
           >
             <span className="log-time">{formatTime(line.time)}</span>

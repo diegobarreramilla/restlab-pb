@@ -1,4 +1,4 @@
-const { app, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const { createServerLogSourcesStore } = require('../services/server-logs/sources');
 const { createServerLogCollector } = require('../services/server-logs');
 const { listDockerContainers } = require('../services/server-logs/docker');
@@ -11,23 +11,34 @@ const requireCollectionPath = (collectionPath) => {
   }
 };
 
-const createServerLogHandlers = ({ sources, collector, projectLinks, listContainers = listDockerContainers }) => ({
+const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile, listContainers = listDockerContainers }) => ({
   getSource: ({ collectionPath } = {}) => {
     requireCollectionPath(collectionPath);
     return sources.get(collectionPath);
   },
+  // A log file is only ever one the user picked in chooseLogFile's dialog, so the renderer cannot name
+  // another file to read. Here a file source may only change its other settings.
   setSource: ({ collectionPath, source } = {}) => {
     requireCollectionPath(collectionPath);
+    if (source?.type === 'file' && source.path !== sources.get(collectionPath)?.path) {
+      throw new Error('invalid-source');
+    }
     return sources.set(collectionPath, source ?? null);
+  },
+  chooseLogFile: async ({ collectionPath, requestIdHeader } = {}, window) => {
+    requireCollectionPath(collectionPath);
+    const filePath = await chooseFile(window);
+    if (!filePath) return sources.get(collectionPath);
+    return sources.set(collectionPath, { type: 'file', path: filePath, requestIdHeader: requestIdHeader === true });
   },
   listContainers: () => listContainers(),
   mark: ({ collectionPath, requestId } = {}) => {
     requireCollectionPath(collectionPath);
     return collector.mark(collectionPath, requestId);
   },
-  collect: ({ markId } = {}) => {
-    if (typeof markId !== 'string') return { lines: [], truncated: false, error: 'mark-not-found', source: null };
-    return collector.collect(markId);
+  collect: ({ markId, requestIdSent } = {}) => {
+    if (typeof markId !== 'string') return { lines: [], truncated: false, error: 'mark-not-found', matchedCount: 0 };
+    return collector.collect(markId, { requestIdSent: requestIdSent !== false });
   },
   // Only inside the project folder the collection is linked to, never a folder the renderer names.
   locate: ({ collectionPath, reportedPath } = {}) => {
@@ -45,11 +56,16 @@ const registerServerLogsIpc = () => {
   const handlers = createServerLogHandlers({
     sources,
     collector: createServerLogCollector({ sources }),
-    projectLinks: createProjectLinksStore(app.getPath('userData'))
+    projectLinks: createProjectLinksStore(app.getPath('userData')),
+    chooseFile: async (window) => {
+      const { canceled, filePaths } = await dialog.showOpenDialog(window, { properties: ['openFile'] });
+      return canceled ? null : filePaths[0] || null;
+    }
   });
 
   ipcMain.handle('renderer:server-logs:get-source', (event, params) => handlers.getSource(params));
   ipcMain.handle('renderer:server-logs:set-source', (event, params) => handlers.setSource(params));
+  ipcMain.handle('renderer:server-logs:choose-file', (event, params) => handlers.chooseLogFile(params, BrowserWindow.fromWebContents(event.sender)));
   ipcMain.handle('renderer:server-logs:list-containers', () => handlers.listContainers());
   ipcMain.handle('renderer:server-logs:mark', (event, params) => handlers.mark(params));
   ipcMain.handle('renderer:server-logs:collect', (event, params) => handlers.collect(params));

@@ -1,16 +1,10 @@
 import '@testing-library/jest-dom';
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { Provider } from 'react-redux';
-import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import ServerLogSource from './index';
 
-const mockBrowseFiles = jest.fn();
-jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
-  browseFiles: () => () => mockBrowseFiles()
-}));
 jest.mock('react-hot-toast', () => ({ error: jest.fn(), success: jest.fn() }));
 
 // The hook keeps answers per collection path for the whole renderer, so each test uses its own path.
@@ -18,13 +12,10 @@ let pathCounter = 0;
 const nextCollection = () => ({ uid: `c${++pathCounter}`, pathname: `/collections/api-${pathCounter}` });
 
 const renderSource = (collection) => {
-  const store = configureStore({ reducer: { app: (state = {}) => state } });
   render(
-    <Provider store={store}>
-      <ThemeProvider theme={themes.light}>
-        <ServerLogSource collection={collection} />
-      </ThemeProvider>
-    </Provider>
+    <ThemeProvider theme={themes.light}>
+      <ServerLogSource collection={collection} />
+    </ThemeProvider>
   );
 };
 
@@ -37,6 +28,10 @@ const mockMain = (initialSource, containersAnswer = { containers: ['api', 'db'],
         source = params.source;
         return Promise.resolve(source);
       }
+      if (channel === 'renderer:server-logs:choose-file') {
+        source = { type: 'file', path: '/var/log/api.log', requestIdHeader: params.requestIdHeader };
+        return Promise.resolve(source);
+      }
       if (channel === 'renderer:server-logs:list-containers') return Promise.resolve(containersAnswer);
       return Promise.resolve();
     })
@@ -44,8 +39,6 @@ const mockMain = (initialSource, containersAnswer = { containers: ['api', 'db'],
 };
 
 describe('ServerLogSource', () => {
-  beforeEach(() => mockBrowseFiles.mockReset());
-
   it('offers a container from the ones Docker is running, and saves the one chosen', async () => {
     mockMain(null);
     const collection = nextCollection();
@@ -73,18 +66,18 @@ describe('ServerLogSource', () => {
     await waitFor(() => expect(screen.getByTestId('server-logs-containers')).toHaveTextContent('your user has no permission'));
   });
 
-  it('saves a log file the user picks', async () => {
+  it('lets the main process pick the log file, and shows it', async () => {
     mockMain(null);
-    mockBrowseFiles.mockResolvedValue(['/var/log/api.log']);
     const collection = nextCollection();
     renderSource(collection);
 
     fireEvent.click(await screen.findByTestId('server-logs-setup'));
     fireEvent.click(screen.getByTestId('server-logs-choose-file'));
-    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:set-source', {
+    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:choose-file', {
       collectionPath: collection.pathname,
-      source: { type: 'file', path: '/var/log/api.log', requestIdHeader: false }
+      requestIdHeader: false
     }));
+    expect(await screen.findByTestId('server-logs-summary')).toHaveTextContent('file api.log');
   });
 
   it('switches the request id on and removes the source', async () => {

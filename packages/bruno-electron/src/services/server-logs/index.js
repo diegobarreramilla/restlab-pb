@@ -63,15 +63,17 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     return { markId: id, requestIdHeader: source.requestIdHeader ? REQUEST_ID_HEADER : null };
   };
 
-  const collect = async (markId) => {
+  // `requestIdSent: false` when the request went out with the user's own id header instead of ours.
+  const collect = async (markId, { requestIdSent = true } = {}) => {
     const entry = marks.get(markId);
-    if (!entry) return { lines: [], truncated: false, error: 'mark-not-found', source: null };
+    if (!entry) return { lines: [], truncated: false, error: 'mark-not-found', matchedCount: 0 };
     marks.delete(markId);
 
     await wait(settleMs);
-    const { source, requestId, startedAt, fileOffset } = entry;
+    const { source, startedAt, fileOffset } = entry;
+    const requestId = requestIdSent ? entry.requestId : null;
     const result = source.type === 'docker'
-      ? await readDocker({ container: source.container, since: startedAt - CLOCK_SLACK_MS, until: now() })
+      ? await readDocker({ container: source.container, since: startedAt - CLOCK_SLACK_MS, until: now() + CLOCK_SLACK_MS })
       : readFileSince(source.path, fileOffset);
 
     const marked = requestId ? markRequestLines(result.lines, requestId) : result.lines;
@@ -80,8 +82,6 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
       lines,
       truncated: truncated || Boolean(result.truncated),
       error: result.error,
-      source,
-      requestId,
       matchedCount: requestId ? lines.filter((line) => line.matched).length : 0
     };
   };
@@ -89,4 +89,4 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
   return { mark, collect };
 };
 
-module.exports = { createServerLogCollector, MAX_LINES, MAX_LINE_LENGTH, REQUEST_ID_HEADER };
+module.exports = { createServerLogCollector, MAX_LINES, REQUEST_ID_HEADER };
