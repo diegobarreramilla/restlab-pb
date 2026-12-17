@@ -9,6 +9,7 @@ import ResponseLayoutToggle, { useResponseLayoutToggle } from '../ResponseLayout
 import ResponseCopy from '../ResponseCopy/index';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import useAgentReport from 'hooks/useAgentReport';
+import AgentReportModal from 'components/AgentReportModal';
 import { useTranslation } from 'react-i18next';
 import StyledWrapper from './StyledWrapper';
 
@@ -191,7 +192,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         <ResponseClear ref={clearButtonRef} item={item} collection={collection} />
         <ResponseLayoutToggle ref={layoutToggleButtonRef} />
       </div>
-      {agentReport.modal}
+      {agentReport.report ? <AgentReportModal report={agentReport.report} requestName={item.name} onClose={agentReport.close} /> : null}
     </StyledWrapper>
   );
 };

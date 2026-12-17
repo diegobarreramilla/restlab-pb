@@ -1,21 +1,18 @@
-import { Fragment } from 'react';
+import { createPortal } from 'react-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import Modal from 'components/Modal';
+import HiddenValueText from 'components/HiddenValueText';
 import Button from 'ui/Button';
 import { callIpc } from 'utils/common/ipc';
-import { agentReportFileName } from 'utils/agent-report';
 import StyledWrapper from './StyledWrapper';
 
-const HIDDEN_VALUE = /(<redacted>)/;
-
-// Hidden values are drawn as marks so the user can see where something was held back.
-const MarkedText = ({ text }) => text.split(HIDDEN_VALUE).map((part, index) => (
-  index % 2 === 1 ? <mark key={index} className="report-hidden">{part}</mark> : <Fragment key={index}>{part}</Fragment>
-));
-
-/** The package for the user's agent, exactly as it will be copied or saved, with what was hidden marked. */
-const AgentReportModal = ({ report, item, onClose }) => {
+/**
+ * The package for the user's agent, exactly as it will be copied or saved, with what was hidden marked.
+ * It opens over the whole window, so it stays when the place it was opened from goes away (a failure card
+ * closed by a new send) and is not read out as part of that place.
+ */
+const AgentReportModal = ({ report, requestName, onClose }) => {
   const { t } = useTranslation();
 
   const copy = async () => {
@@ -30,7 +27,7 @@ const AgentReportModal = ({ report, item, onClose }) => {
 
   const save = async () => {
     try {
-      const { saved } = await callIpc('renderer:agent-report:save', { text: report.text, fileName: agentReportFileName(item) });
+      const { saved } = await callIpc('renderer:agent-report:save', { text: report.text, requestName });
       if (saved) {
         toast.success(t('AGENT_REPORT.SAVED'));
         onClose();
@@ -40,7 +37,12 @@ const AgentReportModal = ({ report, item, onClose }) => {
     }
   };
 
-  return (
+  // The dialog copies on Enter from anywhere but a submit button; on this button Enter means save.
+  const keepEnterForSave = (event) => {
+    if (event.key === 'Enter') event.stopPropagation();
+  };
+
+  return createPortal(
     <Modal
       size="lg"
       title={t('AGENT_REPORT.TITLE')}
@@ -51,7 +53,7 @@ const AgentReportModal = ({ report, item, onClose }) => {
       onClose={onClose}
       dataTestId="agent-report"
       footerLeft={(
-        <Button type="button" color="secondary" variant="outline" onClick={save} data-testid="agent-report-save">
+        <Button type="button" color="secondary" variant="outline" onClick={save} onKeyDown={keepEnterForSave} data-testid="agent-report-save">
           {t('AGENT_REPORT.SAVE')}
         </Button>
       )}
@@ -61,9 +63,10 @@ const AgentReportModal = ({ report, item, onClose }) => {
         <p className="report-hidden-count" data-testid="agent-report-hidden">
           {report.hidden > 0 ? t('AGENT_REPORT.HIDDEN', { count: report.hidden }) : t('AGENT_REPORT.HIDDEN_NONE')}
         </p>
-        <pre className="report-text" data-testid="agent-report-text"><MarkedText text={report.text} /></pre>
+        <pre className="report-text" data-testid="agent-report-text"><HiddenValueText text={report.text} /></pre>
       </StyledWrapper>
-    </Modal>
+    </Modal>,
+    document.body
   );
 };
 

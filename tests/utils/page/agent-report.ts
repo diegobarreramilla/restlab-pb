@@ -6,6 +6,7 @@ import { Page, expect } from '../../../playwright';
  */
 export const buildAgentReportLocators = (page: Page) => ({
   menuItem: () => page.getByTestId('response-actions-menu-copy-for-agent'),
+  failureCard: () => page.getByTestId('failure-explanation'),
   failureLink: () => page.getByTestId('failure-explanation-agent'),
   text: () => page.getByTestId('agent-report-text'),
   hidden: () => page.getByTestId('agent-report-hidden'),
@@ -15,9 +16,10 @@ export const buildAgentReportLocators = (page: Page) => ({
 
 /** Opens the package of the last send from the response actions menu. */
 export const openAgentReportFromMenu = async (page: Page) => {
+  const report = buildAgentReportLocators(page);
   const menu = page.getByTestId('response-actions-menu');
   await expect(menu).toBeVisible();
   await menu.click();
-  await buildAgentReportLocators(page).menuItem().click();
-  await expect(buildAgentReportLocators(page).text()).toBeVisible();
+  await report.menuItem().click();
+  await expect(report.text()).toBeVisible();
 };

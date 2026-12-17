@@ -5,8 +5,7 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { test, expect } from '../../../playwright';
 import {
-  buildAgentReportLocators,
-  buildServerLogsLocators,
+  buildCommonLocators,
   closeAllCollections,
   createCollection,
   createRequest,
@@ -67,8 +66,7 @@ test.describe('Copy for agent', () => {
     const api = await startApi(logFile);
     const deadPort = await closedPort();
 
-    const report = buildAgentReportLocators(page);
-    const logs = buildServerLogsLocators(page);
+    const { agentReport: report, serverLogs: logs, projectRoutes, request } = buildCommonLocators(page);
     const clipboard = await installFakeClipboard(page);
 
     await createCollection(page, 'shop', collectionsDir);
@@ -81,8 +79,8 @@ test.describe('Copy for agent', () => {
     try {
       await test.step('The collection is linked to its project and to the log file of its server', async () => {
         await openCollectionSettings(page, 'shop');
-        await page.getByTestId('project-routes-link').click();
-        await expect(page.getByTestId('project-routes-summary')).toContainText('shop-api');
+        await projectRoutes.link().click();
+        await expect(projectRoutes.summary()).toContainText('shop-api');
 
         await restoreOpenDialog();
         restoreOpenDialog = await stubOpenDirectoryDialog(electronApp, [logFile]);
@@ -119,8 +117,8 @@ test.describe('Copy for agent', () => {
 
       await test.step('A request that got no answer offers it from its failure card, and it can be saved as a file', async () => {
         await openRequest(page, 'shop', 'offline', { persist: true });
-        await page.getByTestId('send-arrow-icon').click();
-        await expect(page.getByTestId('failure-explanation')).toHaveAttribute('data-kind', 'connection-refused', { timeout: 30000 });
+        await request.sendButton().click();
+        await expect(report.failureCard()).toHaveAttribute('data-kind', 'connection-refused', { timeout: 30000 });
 
         await report.failureLink().click();
         await expect(report.text()).toContainText('No response.');

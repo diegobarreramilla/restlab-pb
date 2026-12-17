@@ -49,6 +49,7 @@ const ResponseAlertsSection = ({ item, collection, responsePaneErrors, explainsF
           item={item}
           collection={collection}
           onDismiss={() => dispatch(dismissFailureExplanation({ collectionUid: collection.uid, itemUid: item.uid }))}
+          offerAgentReport
         />
       )}
     </StyledWrapper>

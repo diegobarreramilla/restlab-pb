@@ -13,7 +13,7 @@ const report = { text: '# Request to look at: shop / user\n  Authorization: <red
 const renderModal = (onClose = jest.fn()) => {
   render(
     <ThemeProvider theme={themes.light}>
-      <AgentReportModal report={report} item={{ name: 'user' }} onClose={onClose} />
+      <AgentReportModal report={report} requestName="user" onClose={onClose} />
     </ThemeProvider>
   );
   return onClose;
@@ -47,10 +47,23 @@ describe('AgentReportModal', () => {
     const onClose = renderModal();
 
     fireEvent.click(screen.getByTestId('agent-report-save'));
-    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:agent-report:save', { text: report.text, fileName: 'user.md' }));
+    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:agent-report:save', { text: report.text, requestName: 'user' }));
     expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByTestId('agent-report-save'));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it('does not copy when Enter is pressed on the save button', () => {
+    renderModal();
+    fireEvent.keyDown(screen.getByTestId('agent-report-save'), { key: 'Enter', keyCode: 13 });
+    expect(navigator.clipboard.writeText).not.toHaveBeenCalled();
+  });
+
+  it('copies on Enter anywhere else in the dialog', async () => {
+    const onClose = renderModal();
+    fireEvent.keyDown(screen.getByTestId('agent-report-text'), { key: 'Enter', keyCode: 13 });
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(report.text);
   });
 });

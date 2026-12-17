@@ -32,3 +32,4 @@ export * from './command-palette';
 export * from './work-area';
 export * from './server-logs';
 export * from './agent-report';
+export * from './project-routes';

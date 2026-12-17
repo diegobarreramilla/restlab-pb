@@ -5,6 +5,7 @@ import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'providers/Theme';
 import tabsReducer from 'providers/ReduxStore/slices/tabs';
+import globalEnvironmentsReducer from 'providers/ReduxStore/slices/global-environments';
 import { explainRequestFailure } from 'utils/request-failures';
 import FailureExplanation from './index';
 
@@ -12,15 +13,15 @@ const item = { uid: 'req-1' };
 const collection = { uid: 'col-1', name: 'shop', pathname: '/collections/shop' };
 const requestTab = { uid: 'req-1', collectionUid: 'col-1', type: 'request', requestPaneTab: 'params' };
 
-const renderExplanation = (input, { tabs = [requestTab], onDismiss } = {}) => {
+const renderExplanation = (input, { tabs = [requestTab], onDismiss, offerAgentReport } = {}) => {
   const store = configureStore({
-    reducer: { tabs: tabsReducer },
+    reducer: { tabs: tabsReducer, globalEnvironments: globalEnvironmentsReducer },
     preloadedState: { tabs: { tabs, activeTabUid: tabs[0]?.uid ?? null } }
   });
   render(
     <Provider store={store}>
       <ThemeProvider>
-        <FailureExplanation explanation={explainRequestFailure(input)} item={item} collection={collection} onDismiss={onDismiss} />
+        <FailureExplanation explanation={explainRequestFailure(input)} item={item} collection={collection} onDismiss={onDismiss} offerAgentReport={offerAgentReport} />
       </ThemeProvider>
     </Provider>
   );
@@ -71,12 +72,12 @@ describe('FailureExplanation', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('offers the package for the user\'s agent, built by the main process, only for a request with its own tab', async () => {
+  it('offers the package for the user\'s agent, built by the main process, in the request\'s own pane', async () => {
     const realIpc = window.ipcRenderer;
     const invoke = jest.fn((channel) => Promise.resolve(channel === 'renderer:agent-report:build' ? { text: '# Request to look at', hidden: 0 } : null));
     window.ipcRenderer = { ...realIpc, send: jest.fn(), on: jest.fn(() => () => {}), invoke };
     try {
-      renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' });
+      renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' }, { offerAgentReport: true });
 
       fireEvent.click(screen.getByTestId('failure-explanation-agent'));
       expect(await screen.findByTestId('agent-report-text')).toHaveTextContent('# Request to look at');
@@ -86,8 +87,8 @@ describe('FailureExplanation', () => {
     }
   });
 
-  it('does not offer it outside the request\'s own tab', () => {
-    renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' }, { tabs: [] });
+  it('does not offer it elsewhere (a runner result, a timeline entry), even with the request\'s tab open', () => {
+    renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' });
     expect(screen.queryByTestId('failure-explanation-agent')).not.toBeInTheDocument();
   });
 });

@@ -106,7 +106,8 @@ const QueryResult = ({
   filterExpanded,
   onFilterChange,
   onFilterExpandChange,
-  docKey
+  docKey,
+  offerAgentReport = false
 }) => {
   const contentType = getContentType(headers);
   const [showLargeResponse, setShowLargeResponse] = useState(false);
@@ -197,7 +198,7 @@ const QueryResult = ({
 
           {failureExplanation ? (
             <div className="mt-6">
-              <FailureExplanation explanation={failureExplanation} item={item} collection={collection} />
+              <FailureExplanation explanation={failureExplanation} item={item} collection={collection} offerAgentReport={offerAgentReport} />
             </div>
           ) : null}
         </div>

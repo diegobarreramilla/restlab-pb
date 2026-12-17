@@ -3512,6 +3512,8 @@ export const collectionsSlice = createSlice({
           if (type === 'request-sent') {
             const { cancelTokenUid, requestSent } = action.payload;
             item.requestSent = requestSent;
+            // Which send it belongs to: a later send that fails before leaving keeps this one's requestSent.
+            item.requestSentUid = requestUid;
 
             // sometimes the response is received before the request-sent event arrives
             if (item.requestState === 'queued') {

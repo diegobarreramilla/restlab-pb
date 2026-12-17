@@ -23,13 +23,6 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: 6px;
   }
-
-  .report-hidden {
-    padding: 0 3px;
-    border-radius: 3px;
-    background: ${(props) => props.theme.status.success.background};
-    color: color-mix(in srgb, ${(props) => props.theme.status.success.text} 70%, ${(props) => props.theme.text});
-  }
 `;
 
 export default StyledWrapper;

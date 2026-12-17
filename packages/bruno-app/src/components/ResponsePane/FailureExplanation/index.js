@@ -7,10 +7,12 @@ import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import useAgentReport from 'hooks/useAgentReport';
+import AgentReportModal from 'components/AgentReportModal';
 
 // Says why the last send of a request failed, and takes the user to where the fix lives. `explanation` comes
-// from `explainRequestFailure`; with `onDismiss` it is a card of its own that can be closed.
-const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
+// from `explainRequestFailure`; with `onDismiss` it is a card of its own that can be closed. Only the
+// request's own pane passes `offerAgentReport`: a runner result or a timeline entry is not its last send.
+const FailureExplanation = ({ explanation, item, collection, onDismiss, offerAgentReport = false }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { kind, text } = explanation;
@@ -42,13 +44,13 @@ const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
             {t(FAILURE_ACTION_LABELS[action])}
           </button>
         ) : null}
-        {hasRequestTab ? (
+        {offerAgentReport ? (
           <button type="button" className="explanation-action" onClick={agentReport.open} disabled={agentReport.isBuilding} data-testid="failure-explanation-agent">
             {t('AGENT_REPORT.FAILURE_ACTION')}
           </button>
         ) : null}
       </div>
-      {agentReport.modal}
+      {agentReport.report ? <AgentReportModal report={agentReport.report} requestName={item.name} onClose={agentReport.close} /> : null}
       {onDismiss ? (
         <ActionIcon
           size="xs"
