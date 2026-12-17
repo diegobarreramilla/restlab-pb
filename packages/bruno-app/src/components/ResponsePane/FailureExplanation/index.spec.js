@@ -9,7 +9,7 @@ import { explainRequestFailure } from 'utils/request-failures';
 import FailureExplanation from './index';
 
 const item = { uid: 'req-1' };
-const collection = { uid: 'col-1' };
+const collection = { uid: 'col-1', name: 'shop', pathname: '/collections/shop' };
 const requestTab = { uid: 'req-1', collectionUid: 'col-1', type: 'request', requestPaneTab: 'params' };
 
 const renderExplanation = (input, { tabs = [requestTab], onDismiss } = {}) => {
@@ -69,5 +69,25 @@ describe('FailureExplanation', () => {
     fireEvent.click(screen.getByTestId('failure-explanation-close'));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the package for the user\'s agent, built by the main process, only for a request with its own tab', async () => {
+    const realIpc = window.ipcRenderer;
+    const invoke = jest.fn((channel) => Promise.resolve(channel === 'renderer:agent-report:build' ? { text: '# Request to look at', hidden: 0 } : null));
+    window.ipcRenderer = { ...realIpc, send: jest.fn(), on: jest.fn(() => () => {}), invoke };
+    try {
+      renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' });
+
+      fireEvent.click(screen.getByTestId('failure-explanation-agent'));
+      expect(await screen.findByTestId('agent-report-text')).toHaveTextContent('# Request to look at');
+      expect(invoke).toHaveBeenCalledWith('renderer:agent-report:build', expect.objectContaining({ collectionPath: '/collections/shop' }));
+    } finally {
+      window.ipcRenderer = realIpc;
+    }
+  });
+
+  it('does not offer it outside the request\'s own tab', () => {
+    renderExplanation({ error: 'connect ECONNREFUSED 127.0.0.1:3000' }, { tabs: [] });
+    expect(screen.queryByTestId('failure-explanation-agent')).not.toBeInTheDocument();
   });
 });

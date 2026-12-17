@@ -569,5 +569,22 @@
         "ERROR_FILE_UNREADABLE": "The log file could not be read. Another program may be holding it.",
         "ERROR_MARK_NOT_FOUND": "The logs of this send are no longer available.",
         "ERROR_COLLECT_FAILED": "The logs could not be read."
+    },
+    "AGENT_REPORT": {
+        "MENU": "Copy for agent",
+        "FAILURE_ACTION": "Copy for your agent",
+        "TITLE": "For your agent",
+        "HINT": "This is what will be copied: the request as it was sent, the response, what the server logged and where the route is in the code. Paste it into your coding agent (Claude Code, Codex, Cursor…). RestLab sends nothing.",
+        "HIDDEN_NONE": "No secret values were found.",
+        "HIDDEN_one": "Secret values were hidden in {{count}} place.",
+        "HIDDEN_other": "Secret values were hidden in {{count}} places.",
+        "COPY": "Copy",
+        "SAVE": "Save as file",
+        "CLOSE": "Close",
+        "COPIED": "Copied for your agent",
+        "SAVED": "Saved",
+        "BUILD_FAILED": "Could not put together what to copy.",
+        "COPY_FAILED": "Could not copy to the clipboard.",
+        "SAVE_FAILED": "Could not save the file."
     }
 }

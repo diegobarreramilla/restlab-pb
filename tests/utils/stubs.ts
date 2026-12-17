@@ -17,3 +17,20 @@ export const stubOpenDirectoryDialog = async (app: ElectronApplication, filePath
     delete stubbed.realShowOpenDialog;
   });
 };
+
+/**
+ * Stub the native save dialog so `showSaveDialog` resolves to `filePath` (or a cancel without one). The
+ * returned function puts the real dialog back.
+ */
+export const stubSaveDialog = async (app: ElectronApplication, filePath: string | null) => {
+  await app.evaluate(({ dialog }, target: string | null) => {
+    const stubbed = dialog as { showSaveDialog: typeof dialog.showSaveDialog; realShowSaveDialog?: typeof dialog.showSaveDialog };
+    stubbed.realShowSaveDialog ??= dialog.showSaveDialog;
+    stubbed.showSaveDialog = () => Promise.resolve(target ? { canceled: false, filePath: target } : { canceled: true, filePath: '' });
+  }, filePath);
+  return () => app.evaluate(({ dialog }) => {
+    const stubbed = dialog as { showSaveDialog: typeof dialog.showSaveDialog; realShowSaveDialog?: typeof dialog.showSaveDialog };
+    if (stubbed.realShowSaveDialog) stubbed.showSaveDialog = stubbed.realShowSaveDialog;
+    delete stubbed.realShowSaveDialog;
+  });
+};

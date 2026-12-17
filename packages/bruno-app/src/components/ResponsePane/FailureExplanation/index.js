@@ -6,6 +6,7 @@ import { FAILURE_ACTION_LABELS } from 'utils/request-failures';
 import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
+import useAgentReport from 'hooks/useAgentReport';
 
 // Says why the last send of a request failed, and takes the user to where the fix lives. `explanation` comes
 // from `explainRequestFailure`; with `onDismiss` it is a card of its own that can be closed.
@@ -16,6 +17,7 @@ const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
   // A request shown outside its own tab (a runner result, a saved example) has no Auth or Settings to open.
   const hasRequestTab = useSelector((state) => state.tabs.tabs.some((tab) => tab.uid === item.uid));
   const action = explanation.action === 'preferences' || hasRequestTab ? explanation.action : null;
+  const agentReport = useAgentReport({ item, collection });
 
   const runAction = () => {
     if (action === 'preferences') {
@@ -40,7 +42,13 @@ const FailureExplanation = ({ explanation, item, collection, onDismiss }) => {
             {t(FAILURE_ACTION_LABELS[action])}
           </button>
         ) : null}
+        {hasRequestTab ? (
+          <button type="button" className="explanation-action" onClick={agentReport.open} disabled={agentReport.isBuilding} data-testid="failure-explanation-agent">
+            {t('AGENT_REPORT.FAILURE_ACTION')}
+          </button>
+        ) : null}
       </div>
+      {agentReport.modal}
       {onDismiss ? (
         <ActionIcon
           size="xs"

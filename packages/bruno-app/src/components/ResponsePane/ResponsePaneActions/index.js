@@ -8,6 +8,8 @@ import ResponseClear from '../ResponseClear';
 import ResponseLayoutToggle, { useResponseLayoutToggle } from '../ResponseLayoutToggle';
 import ResponseCopy from '../ResponseCopy/index';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
+import useAgentReport from 'hooks/useAgentReport';
+import { useTranslation } from 'react-i18next';
 import StyledWrapper from './StyledWrapper';
 
 const StyledMenuIcon = styled.button`
@@ -39,8 +41,10 @@ const MenuIcon = forwardRef((props, ref) => (
 MenuIcon.displayName = 'MenuIcon';
 
 const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, selectedTab, data, dataBuffer }) => {
+  const { t } = useTranslation();
   const { orientation } = useResponseLayoutToggle();
   const getKeybindingDisplayText = useKeybindingDisplayText();
+  const agentReport = useAgentReport({ item, collection });
 
   // Refs to access child component imperative handles (click, isDisabled)
   const bookmarkButtonRef = useRef(null);
@@ -62,6 +66,14 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         return copyButtonRef.current?.isDisabled ?? false;
       },
       onClick: () => copyButtonRef.current?.click()
+    },
+    {
+      id: 'copy-for-agent',
+      label: t('AGENT_REPORT.MENU'),
+      get disabled() {
+        return agentReport.isBuilding;
+      },
+      onClick: agentReport.open
     },
     {
       id: 'download-response',
@@ -102,6 +114,14 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         return copyButtonRef.current?.isDisabled ?? false;
       },
       onClick: () => copyButtonRef.current?.click()
+    },
+    {
+      id: 'copy-for-agent',
+      label: t('AGENT_REPORT.MENU'),
+      get disabled() {
+        return agentReport.isBuilding;
+      },
+      onClick: agentReport.open
     },
     {
       id: 'save-response',
@@ -171,6 +191,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         <ResponseClear ref={clearButtonRef} item={item} collection={collection} />
         <ResponseLayoutToggle ref={layoutToggleButtonRef} />
       </div>
+      {agentReport.modal}
     </StyledWrapper>
   );
 };
