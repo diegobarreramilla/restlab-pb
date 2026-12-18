@@ -1,0 +1,8 @@
+name: user-a
+variables:
+  - name: host
+    value: http://127.0.0.1:1
+  - name: userId
+    value: "42"
+  - name: token
+    value: token-a

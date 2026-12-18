@@ -42,7 +42,8 @@ const isDeclared = (declaredHosts, url) => declaredHosts.some((host) => host ===
 /**
  * Sends a probe. Nothing of the user's session changes: no script runs, the cookie jar is neither read nor
  * written, no OAuth2 token is fetched or stored, and no event reaches the request's own pane. The answer is
- * the status and the size of the body, never the body.
+ * the status and the size of the body, never the body, and for `other-environment` the names of the
+ * variables taken from the other environment.
  */
 const createSecurityProbeHandlers = ({
   hostsStore,
@@ -65,6 +66,7 @@ const createSecurityProbeHandlers = ({
     let envVars = getEnvVars(environment || {});
     let probeRuntimeVariables = { ...runtimeVariables };
     let probe = { item: cloneDeep(item), collection: cloneDeep(collection) };
+    let credentialNames = [];
     if (mode === 'no-auth') probe = withoutAuthentication(item, collection);
 
     const request = await prepare(probe.item, probe.collection, new AbortController());
@@ -74,8 +76,9 @@ const createSecurityProbeHandlers = ({
       const auth = requestOf(probe.item).auth;
       if (auth?.mode === 'oauth2') return { error: 'oauth2-not-supported' };
       const requestVariableNames = new Set([request.collectionVariables, request.folderVariables, request.requestVariables].flatMap((vars) => Object.keys(vars || {})));
+      credentialNames = credentialVariableNames(auth, request.headers);
       const merged = otherEnvironmentVariables({
-        credentialNames: credentialVariableNames(auth, request.headers),
+        credentialNames,
         envVars,
         otherEnvVars: getEnvVars(otherEnvironment),
         runtimeVariables: probeRuntimeVariables,
@@ -132,7 +135,8 @@ const createSecurityProbeHandlers = ({
       size: await bodySize(response.data),
       durationMs: now() - startedAt,
       host: url.host,
-      method: String(request.method || '').toUpperCase()
+      method: String(request.method || '').toUpperCase(),
+      credentialNames
     };
   };
 

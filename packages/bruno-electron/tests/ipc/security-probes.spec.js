@@ -161,7 +161,7 @@ describe('security probes against a local server', () => {
       runtimeVariables: { token: 'token-from-a-login' }
     });
 
-    expect(result.status).toBe(200);
+    expect(result).toMatchObject({ status: 200, credentialNames: ['token'] });
     expect(received[0].url).toBe('/users/42');
     expect(received[0].headers.authorization).toBe('Bearer token-b');
     expect(received[0].headers.cookie).toBe('manual=token-b');

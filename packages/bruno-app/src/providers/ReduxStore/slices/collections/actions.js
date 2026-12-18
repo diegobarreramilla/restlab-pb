@@ -34,6 +34,7 @@ import {
 import { uuid, waitForNextTick } from 'utils/common';
 import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVariableName, uniqueVariableName } from 'utils/secret-variables';
 import { addRequestIdHeader } from 'utils/server-logs';
+import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
 import brunoClipboard from 'utils/bruno-clipboard';
@@ -4065,4 +4066,37 @@ export const cancelMigrateCollectionToYml = (collectionUid) => (dispatch) => {
   const { ipcRenderer } = window;
   dispatch(migrationCancelRequested());
   return ipcRenderer.invoke('renderer:cancel-migrate-collection-to-yml', collectionUid);
+};
+
+/**
+ * Saves a security probe that found something as a request in the collection's Security folder (created if
+ * missing), with an assertion that fails until the server refuses it, and opens it. Rejects with the code of
+ * `buildSecurityProbeRequest` when a saved copy could not repeat the probe.
+ */
+export const saveSecurityProbeRequest = ({ collectionUid, itemUid, mode, otherEnvironmentUid, credentialNames }) => async (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  if (!item) throw new Error('Request not found');
+
+  const built = buildSecurityProbeRequest({ item, collection, mode, otherEnvironmentUid, credentialNames });
+  if (built.error) throw new Error(built.error);
+
+  const folder = (collection.items || []).find((child) => isItemAFolder(child) && child.name === SECURITY_FOLDER_NAME);
+  if (!folder) await dispatch(newFolder(SECURITY_FOLDER_NAME, SECURITY_FOLDER_NAME, collectionUid, null));
+  const folderPathname = folder ? folder.pathname : path.join(collection.pathname, SECURITY_FOLDER_NAME);
+
+  const filename = resolveRequestFilename(sanitizeName(built.name), collection.format);
+  const itemToSave = refreshUidsInItem(transformRequestToSaveToFilesystem({
+    uid: uuid(),
+    type: item.type,
+    name: built.name,
+    seq: (folder?.items?.filter((child) => !isItemAFolder(child)).length ?? 0) + 1,
+    request: built.request,
+    settings: built.settings
+  }));
+  itemToSave.filename = filename;
+  const validatedItem = await itemSchema.validate(itemToSave);
+  const fullPathname = path.join(folderPathname, filename);
+  const result = await window.ipcRenderer.invoke('renderer:new-request', fullPathname, validatedItem);
+  dispatch(insertTaskIntoQueue({ uid: uuid(), type: 'OPEN_REQUEST', collectionUid, itemPathname: result?.pathname || fullPathname }));
 };
