@@ -387,6 +387,14 @@
         "TRUNCATED": "La carpeta es demasiado grande para leerla entera, así que puede que falten rutas. Una carpeta más cercana al código del backend funciona mejor.",
         "CHANGE_FOLDER": "Cambiar de carpeta",
         "SAVE": "Guardar como archivo OpenAPI",
+        "LINK_ACTION": "Elegir carpeta…",
+        "LINK_TOOLTIP": "Elige la carpeta del código de tu backend. RestLab lee sus rutas (método, ruta y parámetros de ruta, con archivo y línea) y te las sugiere mientras escribes una URL en cualquier petición de esta colección. Se mantienen al día cuando cambia el código. Si la carpeta tiene un archivo OpenAPI o Swagger, usa ese. No se ejecuta ni se cambia nada del proyecto.",
+        "LINK_FAILED": "La colección se creó, pero no se pudo enlazar la carpeta del proyecto. Enlázala desde el resumen de la colección.",
+        "CREATE_LABEL": "Carpeta del código del proyecto",
+        "CREATE_OPTIONAL": "opcional",
+        "CREATE_PLACEHOLDER": "La carpeta del código de tu backend",
+        "CREATE_CLEAR": "Quitar",
+        "BENEFITS": "RestLab lee las rutas del código (Express, FastAPI, Flask, Spring Boot, ASP.NET Core, o un archivo OpenAPI en la carpeta) y te las sugiere al escribir una URL, al día cuando cambia el código. No se ejecuta ni se cambia nada del proyecto, y puedes enlazarla después desde el resumen de la colección.",
         "UNLINK": "Desvincular"
     },
     "AI_PREVIEW": {

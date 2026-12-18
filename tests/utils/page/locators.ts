@@ -362,6 +362,16 @@ export const buildCommonLocators = (page: Page) => ({
     importCollection: () => page.getByTestId('collections-header-add-menu-import'),
     openCollection: () => page.getByTestId('collections-header-add-menu-open')
   },
+  createCollectionModal: {
+    root: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }),
+    name: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Name'),
+    location: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Location'),
+    project: () => page.getByTestId('create-collection-project'),
+    projectInput: () => page.getByTestId('create-collection-project-input'),
+    projectBrowse: () => page.getByTestId('create-collection-project-browse'),
+    projectBenefits: () => page.getByTestId('create-collection-project-benefits'),
+    createButton: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByRole('button', { name: 'Create', exact: true })
+  },
   import: {
     modal: () => page.locator('[data-testid="import-collection-modal"]'),
     locationModal: () => page.locator('[data-testid="import-collection-location-modal"]'),

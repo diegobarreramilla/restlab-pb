@@ -21,6 +21,34 @@ const StyledWrapper = styled.div`
     }
   }
 
+  /* Unlinked, the block stands apart from the plain rows above it (location, version): the one step that
+     makes the URL bar suggest the backend's routes. */
+  .project-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid ${(props) => props.theme.border.border1};
+    border-left: 2px solid ${(props) => props.theme.colors.accent};
+    border-radius: 4px;
+    background: ${(props) => props.theme.colors.accent}0d;
+    color: ${(props) => props.theme.text};
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: ${(props) => props.theme.colors.accent}1a;
+    }
+  }
+
+  .project-link-action {
+    flex-shrink: 0;
+    color: ${(props) => props.theme.colors.accent};
+  }
+
   .project-name {
     color: ${(props) => props.theme.text};
   }

@@ -1,6 +1,19 @@
 import styled from 'styled-components';
 
 const StyledWrapper = styled.div`
+  .project-optional {
+    margin-left: 0.375rem;
+    font-weight: normal;
+    color: ${(props) => props.theme.colors.text.muted};
+  }
+
+  .project-benefits {
+    margin-top: 0.375rem;
+    font-size: ${(props) => props.theme.font.size.xs};
+    line-height: 1.4;
+    color: ${(props) => props.theme.colors.text.muted};
+  }
+
   .advanced-options {
     .caret {
       color: ${(props) => props.theme.textLink};

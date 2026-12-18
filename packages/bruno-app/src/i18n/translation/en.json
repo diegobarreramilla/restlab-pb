@@ -387,6 +387,14 @@
         "TRUNCATED": "The folder is too large to read whole, so some routes may be missing. A folder closer to the backend code works better.",
         "CHANGE_FOLDER": "Change folder",
         "SAVE": "Save as OpenAPI file",
+        "LINK_ACTION": "Choose folder…",
+        "LINK_TOOLTIP": "Choose the folder of your backend's code. RestLab reads its routes (method, path and path parameters, with file and line) and suggests them while you type a URL in any request of this collection. They stay up to date as the code changes. An OpenAPI or Swagger file in the folder is used instead when there is one. Nothing in the project is run or changed.",
+        "LINK_FAILED": "The collection was created, but the project folder could not be linked. Link it from the collection's overview.",
+        "CREATE_LABEL": "Project code folder",
+        "CREATE_OPTIONAL": "optional",
+        "CREATE_PLACEHOLDER": "The folder of your backend's code",
+        "CREATE_CLEAR": "Remove",
+        "BENEFITS": "RestLab reads the routes from the code (Express, FastAPI, Flask, Spring Boot, ASP.NET Core, or an OpenAPI file in the folder) and suggests them as you type a URL, kept up to date as the code changes. Nothing in the project is run or changed, and you can link it later from the collection's overview.",
         "UNLINK": "Unlink"
     },
     "AI_PREVIEW": {
