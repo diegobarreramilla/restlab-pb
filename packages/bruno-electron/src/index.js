@@ -54,6 +54,7 @@ const registerUnsavedDraftsIpc = require('./ipc/unsaved-drafts');
 const registerOpenApiDiscoveryIpc = require('./ipc/openapi-discovery');
 const registerProjectRoutesIpc = require('./ipc/project-routes');
 const registerServerLogsIpc = require('./ipc/server-logs');
+const registerSecurityProbesIpc = require('./ipc/security-probes');
 const registerAgentReportIpc = require('./ipc/agent-report');
 const registerSystemMonitorIpc = require('./ipc/system-monitor');
 const registerWorkspaceIpc = require('./ipc/workspace');
@@ -575,6 +576,7 @@ app.on('ready', async () => {
   registerOpenApiDiscoveryIpc();
   registerProjectRoutesIpc();
   registerServerLogsIpc();
+  registerSecurityProbesIpc();
   registerAgentReportIpc();
   registerWorkspaceIpc(mainWindow, workspaceWatcher);
   registerApiSpecIpc(mainWindow, apiSpecWatcher);

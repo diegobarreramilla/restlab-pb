@@ -116,6 +116,76 @@ const promisifyStream = async (stream, abortController, closeOnFirst) => {
   });
 };
 
+/**
+ * Interpolates a prepared request and turns its URL and body into what goes on the wire. Shared by a normal
+ * send, after its pre-request script, and by security probes, which run no script.
+ */
+const finishRequestForSending = (request, { envVars, runtimeVariables, processEnvVars, promptVariables, collectionPath }) => {
+  // interpolate variables inside request
+  interpolateVars(request, envVars, runtimeVariables, processEnvVars, promptVariables);
+
+  if (!hasExplicitScheme(request.url)) {
+    // The scheme must be present before encoding. Without a `://`, encodeUrl
+    // treats a `host:port` authority as a path segment and percent-encodes the
+    // port colon (localhost:6000 → localhost%3A6000), which then resolves to a
+    // bogus host once configureRequest prepends http://.
+    request.url = `http://${request.url}`;
+  }
+
+  if (request.settings?.encodeUrl) {
+    request.url = encodeUrl(request.url);
+  }
+
+  // if this is a graphql request, parse the variables, only after interpolation
+  // https://github.com/usebruno/bruno/issues/884
+  if (request.mode === 'graphql' && typeof request.data?.variables === 'string') {
+    try {
+      request.data.variables = JSON.parse(request.data.variables);
+    } catch (err) {
+      throw new Error(`Failed to parse GraphQL variables: ${err.message}`);
+    }
+  }
+
+  // stringify the request url encoded params
+  const contentTypeHeader = Object.keys(request.headers).find((name) => name.toLowerCase() === 'content-type');
+
+  const contentType = contentTypeHeader ? request.headers[contentTypeHeader] : '';
+  const mediaType = getMediaType(contentType);
+
+  if (mediaType === 'application/x-www-form-urlencoded') {
+    if (Array.isArray(request.data)) {
+      request.data = buildFormUrlEncodedPayload(request.data);
+    } else if (typeof request.data !== 'string' && !isBinaryRequestBody(request.data)) {
+      request.data = qs.stringify(request.data, { arrayFormat: 'repeat' });
+    }
+    // string and file (Buffer/stream) bodies are sent as-is (assumed already encoded)
+  }
+
+  if (mediaType.startsWith('multipart/')) {
+    if (typeof request.data !== 'string' && !isFormData(request.data) && !isBinaryRequestBody(request.data)) {
+      request._originalMultipartData = request.data;
+      request.collectionPath = collectionPath;
+      const existingBoundary = extractBoundaryFromContentType(contentType);
+      let form = createFormData(request.data, collectionPath, existingBoundary);
+      request.data = form;
+      if (contentType !== 'multipart/form-data') {
+        // Patch: Axios leverages getHeaders method to get the headers so FormData should be monkey patched
+        const formHeaders = form.getHeaders();
+        if (existingBoundary) {
+          formHeaders['content-type'] = contentType;
+        } else {
+          formHeaders['content-type'] = `${contentType}; boundary=${form.getBoundary()}`;
+        }
+        form.getHeaders = function () {
+          return formHeaders;
+        };
+      }
+
+      extend(request.headers, form.getHeaders());
+    }
+  }
+};
+
 const configureRequest = async (
   collectionUid,
   collection,
@@ -124,7 +194,8 @@ const configureRequest = async (
   runtimeVariables,
   processEnvVars,
   collectionPath,
-  globalEnvironmentVariables
+  globalEnvironmentVariables,
+  { useCookieJar = true } = {}
 ) => {
   const hasVariables = request.url.startsWith('{{');
   if (!hasVariables && !hasExplicitScheme(request.url)) {
@@ -173,7 +244,8 @@ const configureRequest = async (
     httpsAgentRequestFields,
     interpolationOptions,
     followRedirects,
-    forwardAuthorizationHeader
+    forwardAuthorizationHeader,
+    useCookieJar
   });
 
   if (request.ntlmConfig) {
@@ -340,7 +412,7 @@ const configureRequest = async (
   request.timeout = resolvedSettings.timeout;
 
   // add cookies to request
-  if (preferencesUtil.shouldSendCookies()) {
+  if (useCookieJar && preferencesUtil.shouldSendCookies()) {
     const cookieString = getCookieStringForUrl(request.url);
     if (cookieString && typeof cookieString === 'string' && cookieString.length) {
       const existingCookieHeaderName = Object.keys(request.headers).find(
@@ -628,69 +700,7 @@ const registerNetworkIpc = (mainWindow) => {
       mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookies)));
     }
 
-    // interpolate variables inside request
-    interpolateVars(request, envVars, runtimeVariables, processEnvVars, promptVariables);
-
-    if (!hasExplicitScheme(request.url)) {
-      // The scheme must be present before encoding. Without a `://`, encodeUrl
-      // treats a `host:port` authority as a path segment and percent-encodes the
-      // port colon (localhost:6000 → localhost%3A6000), which then resolves to a
-      // bogus host once configureRequest prepends http://.
-      request.url = `http://${request.url}`;
-    }
-
-    if (request.settings?.encodeUrl) {
-      request.url = encodeUrl(request.url);
-    }
-
-    // if this is a graphql request, parse the variables, only after interpolation
-    // https://github.com/usebruno/bruno/issues/884
-    if (request.mode === 'graphql' && typeof request.data?.variables === 'string') {
-      try {
-        request.data.variables = JSON.parse(request.data.variables);
-      } catch (err) {
-        throw new Error(`Failed to parse GraphQL variables: ${err.message}`);
-      }
-    }
-
-    // stringify the request url encoded params
-    const contentTypeHeader = Object.keys(request.headers).find((name) => name.toLowerCase() === 'content-type');
-
-    const contentType = contentTypeHeader ? request.headers[contentTypeHeader] : '';
-    const mediaType = getMediaType(contentType);
-
-    if (mediaType === 'application/x-www-form-urlencoded') {
-      if (Array.isArray(request.data)) {
-        request.data = buildFormUrlEncodedPayload(request.data);
-      } else if (typeof request.data !== 'string' && !isBinaryRequestBody(request.data)) {
-        request.data = qs.stringify(request.data, { arrayFormat: 'repeat' });
-      }
-      // string and file (Buffer/stream) bodies are sent as-is (assumed already encoded)
-    }
-
-    if (mediaType.startsWith('multipart/')) {
-      if (typeof request.data !== 'string' && !isFormData(request.data) && !isBinaryRequestBody(request.data)) {
-        request._originalMultipartData = request.data;
-        request.collectionPath = collectionPath;
-        const existingBoundary = extractBoundaryFromContentType(contentType);
-        let form = createFormData(request.data, collectionPath, existingBoundary);
-        request.data = form;
-        if (contentType !== 'multipart/form-data') {
-          // Patch: Axios leverages getHeaders method to get the headers so FormData should be monkey patched
-          const formHeaders = form.getHeaders();
-          if (existingBoundary) {
-            formHeaders['content-type'] = contentType;
-          } else {
-            formHeaders['content-type'] = `${contentType}; boundary=${form.getBoundary()}`;
-          }
-          form.getHeaders = function () {
-            return formHeaders;
-          };
-        }
-
-        extend(request.headers, form.getHeaders());
-      }
-    }
+    finishRequestForSending(request, { envVars, runtimeVariables, processEnvVars, promptVariables, collectionPath });
     return scriptResult;
   };
 
@@ -2326,6 +2336,7 @@ const registerAllNetworkIpc = (mainWindow) => {
 
 module.exports = registerAllNetworkIpc;
 module.exports.configureRequest = configureRequest;
+module.exports.finishRequestForSending = finishRequestForSending;
 module.exports.getCertsAndProxyConfig = getCertsAndProxyConfig;
 module.exports.fetchGqlSchemaHandler = fetchGqlSchemaHandler;
 module.exports.executeRequestOnFailHandler = executeRequestOnFailHandler;
