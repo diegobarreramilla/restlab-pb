@@ -6,3 +6,5 @@ variables:
     value: "42"
   - name: token
     value: token-a
+  - name: testbench
+    value: http://localhost:8081/api/security
