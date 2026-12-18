@@ -71,7 +71,7 @@ describe('answerAgentServerRerun', () => {
       environments: [],
       items: [{ ...failed, requestUid: 'r1', requestSentUid: 'r1', requestState: 'received' }]
     };
-    collection.items[0].sentFingerprint = sendFingerprint(collection, collection.items[0]);
+    collection.items[0].sentFingerprint = sendFingerprint(collection, collection.items[0], {});
   });
 
   // Stands in for the store: a thunk (the send) runs `onSend` on the request, anything else is a plain action.
@@ -170,7 +170,7 @@ describe('answerAgentServerRerun', () => {
     collection.items[0].sentFingerprint = null;
     const neverSent = storeWith(jest.fn());
     await answerAgentServerRerun('c3', { requestId: 'i1' })(neverSent.dispatch, neverSent.getState);
-    expect(answerOf('c3').error).toMatch(/changed since it was last sent/);
+    expect(answerOf('c3').error).toMatch(/has not sent this request from RestLab since the app started/);
   });
 
   it('says so when the user cancels the send on its way, or sends it again first', async () => {

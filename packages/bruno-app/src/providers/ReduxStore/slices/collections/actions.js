@@ -651,7 +651,8 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
         requestUid,
         itemUid,
         collectionUid,
-        sentFingerprint: sendFingerprint(collection, item)
+        // Only the requests the agent server can send again need one.
+        sentFingerprint: ['http-request', 'graphql-request'].includes(item.type) ? sendFingerprint(collection, item, globalEnvironmentVariables) : null
       })
     );
 
@@ -4139,6 +4140,8 @@ const RERUN_ERRORS = {
   inFlight: 'The request is being sent already. Ask again when it has finished.',
   changed: 'The request, its folder or collection settings, or the environment changed since it was last sent from RestLab. '
     + 'RestLab only sends a request again as the user last sent it: ask the user to send it once from RestLab.',
+  notSent: 'The user has not sent this request from RestLab since the app started. RestLab only sends a request again '
+    + 'as the user last sent it: ask the user to send it once from RestLab.',
   closed: 'The request was closed or deleted in RestLab while it was being sent.',
   cancelled: 'The send was cancelled in RestLab.',
   replaced: 'The request was sent again from RestLab before this send finished.',
@@ -4161,7 +4164,9 @@ export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatc
 
     const { collection, item } = found;
     if (['queued', 'sending'].includes(item.requestState)) return await refuse('inFlight');
-    if (!item.sentFingerprint || item.sentFingerprint !== sendFingerprint(collection, item)) return await refuse('changed');
+    if (!item.sentFingerprint) return await refuse('notSent');
+    const globalVariables = getGlobalEnvironmentVariables(globalEnvironments);
+    if (item.sentFingerprint !== sendFingerprint(collection, item, globalVariables)) return await refuse('changed');
 
     const previousResponse = item.response;
     const previousRequestUid = item.requestUid;

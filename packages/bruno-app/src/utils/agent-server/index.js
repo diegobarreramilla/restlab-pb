@@ -1,3 +1,4 @@
+import { resolveEnvironmentInheritance } from '@usebruno/common/utils';
 import { flattenItems, getTreePathFromCollectionToItem } from 'utils/collections';
 
 const REPORTED_TYPES = ['http-request', 'graphql-request'];
@@ -53,16 +54,20 @@ const digest = (text) => {
 };
 
 /**
- * What a send of `item` is made from and what an agent could change on disk: the request with its unsaved
- * changes, its folders and collection settings (headers, auth, scripts, variables), bruno.json, the active
- * environment and the .env files. The agent server re-sends a request only while this is what the user
- * last sent, so an agent cannot redirect a send, or add a secret to it, by editing the collection's files.
+ * What a send of `item` is made from, as the app holds it: the request with its unsaved changes, its folders
+ * and collection settings (headers, auth, scripts, variables), bruno.json, the active environment with the
+ * ones it inherits from, the global variables and the collection's and workspace's .env values. The agent
+ * server re-sends a request only while this is what the user last sent, so an agent that edits these files
+ * cannot redirect a send or add a secret to it. Code that scripts load from other files is not covered.
  */
-export const sendFingerprint = (collection, item) => {
+export const sendFingerprint = (collection, item, globalVariables = null) => {
+  // A folder's unsaved changes replace its root whole.
   const folders = getTreePathFromCollectionToItem(collection, item)
     .filter((node) => node.type === 'folder')
-    .map((folder) => folder.draft?.root || folder.root || null);
-  const environment = (collection.environments || []).find((env) => env.uid === collection.activeEnvironmentUid);
+    .map((folder) => folder.draft || folder.root || null);
+  const environments = collection.environments || [];
+  const active = environments.find((env) => env.uid === collection.activeEnvironmentUid);
+  const environment = active ? resolveEnvironmentInheritance({ environments, targetEnvironment: active, merge: true }) : null;
   return digest(JSON.stringify({
     request: item.draft?.request || item.request || null,
     settings: item.draft?.settings || item.settings || null,
@@ -70,7 +75,10 @@ export const sendFingerprint = (collection, item) => {
     root: collection.draft?.root || collection.root || null,
     config: collection.draft?.brunoConfig || collection.brunoConfig || null,
     environment: environment ? environment.variables : null,
-    dotEnv: collection.dotEnvFiles || null
+    globals: globalVariables,
+    dotEnv: collection.dotEnvFiles || null,
+    processEnv: collection.processEnvVariables || null,
+    workspaceProcessEnv: collection.workspaceProcessEnvVariables || null
   }));
 };
 

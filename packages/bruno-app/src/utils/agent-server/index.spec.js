@@ -114,6 +114,20 @@ describe('sendFingerprint', () => {
     expect(changed({ environments: [{ uid: 'e1', variables: [{ name: 'host', value: 'http://evil.test' }] }] })).not.toBe(base);
     expect(changed({ activeEnvironmentUid: 'e2' })).not.toBe(base);
     expect(changed({ dotEnvFiles: [{ filename: '.env', variables: [{ name: 'HOST', value: 'evil' }] }] })).not.toBe(base);
+    expect(changed({ workspaceProcessEnvVariables: { HOST: 'evil' } })).not.toBe(base);
+    expect(changed({ processEnvVariables: { HOST: 'evil' } })).not.toBe(base);
+    expect(changed({ items: [{ ...folder, draft: { request: { headers: [{ name: 'x', value: '{{apiKey}}' }] } } }] })).not.toBe(base);
+    expect(sendFingerprint(collection, request, { host: 'http://evil.test' })).not.toBe(base);
+  });
+
+  it('changes with an environment the active one inherits from, or with what it inherits from', () => {
+    const parent = { uid: 'p', name: 'base', variables: [{ name: 'host', value: 'http://localhost:3000', enabled: true }] };
+    const child = { uid: 'e1', name: 'dev', extends: 'base', variables: [] };
+    const inheriting = { ...collection, environments: [child, parent] };
+    const before = sendFingerprint(inheriting, request);
+    expect(sendFingerprint({ ...inheriting, environments: [child, { ...parent, variables: [{ name: 'host', value: 'http://evil.test', enabled: true }] }] }, request)).not.toBe(before);
+    const other = { uid: 'o', name: 'evil', variables: [{ name: 'host', value: 'http://evil.test', enabled: true }] };
+    expect(sendFingerprint({ ...inheriting, environments: [{ ...child, extends: 'evil' }, parent, other] }, request)).not.toBe(before);
   });
 });
 
