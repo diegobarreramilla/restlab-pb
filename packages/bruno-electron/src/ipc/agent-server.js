@@ -82,7 +82,7 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
     if (running && (!enabled || running.port !== port)) await stopNow();
     if (!enabled || running) return;
     try {
-      running = await start({ port, getToken: () => settings.get().token, tools, version });
+      running = await start({ port, getToken: settings.token, tools, version });
       lastError = null;
     } catch (error) {
       lastError = error.code === 'EADDRINUSE' ? 'port-in-use' : 'start-failed';
@@ -99,13 +99,14 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
   const stop = () => queued(stopNow);
 
   const status = () => {
-    const { enabled, port, token } = settings.get();
+    const { enabled, port } = settings.get();
     return {
       enabled,
       port,
       running: Boolean(running),
       url: `http://${HOST}:${port}${PATH}`,
-      token,
+      // Only while on: the screen shows it then, and asking while off must not create one.
+      token: enabled ? settings.token() : null,
       error: enabled && !running ? lastError : null
     };
   };

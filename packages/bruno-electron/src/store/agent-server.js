@@ -34,9 +34,10 @@ const createAgentServerStore = ({ store = new Store({ name: 'agent-server', clea
   return {
     get: () => ({
       enabled: store.get('enabled') === true,
-      port: isPort(store.get('port')) ? store.get('port') : DEFAULT_PORT,
-      token: token()
+      port: isPort(store.get('port')) ? store.get('port') : DEFAULT_PORT
     }),
+    // Read apart from the rest: deciding whether to listen must not decrypt, or create, a token.
+    token,
     setEnabled: (enabled) => store.set('enabled', enabled === true),
     setPort: (port) => {
       if (!isPort(port)) throw new Error('invalid-port');

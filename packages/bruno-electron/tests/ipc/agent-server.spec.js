@@ -18,18 +18,19 @@ describe('agent server settings', () => {
   it('starts off, on the default port, with a token kept across reads and encrypted on disk', () => {
     const store = memoryStore();
     const settings = settingsOver(store);
-    const first = settings.get();
-    expect(first).toMatchObject({ enabled: false, port: DEFAULT_PORT });
-    expect(first.token).toMatch(/^[A-Za-z0-9_-]{43}$/);
-    expect(settings.get().token).toBe(first.token);
-    expect(store.data.token).toBe(`enc:${first.token}`);
+    expect(settings.get()).toEqual({ enabled: false, port: DEFAULT_PORT });
+    expect(store.data.token).toBeUndefined();
+    const token = settings.token();
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(settings.token()).toBe(token);
+    expect(store.data.token).toBe(`enc:${token}`);
   });
 
   it('replaces a token this machine can no longer decrypt', () => {
     const settings = settingsOver(memoryStore({ token: 'plain-token-from-elsewhere-plain-token-from' }));
-    const { token } = settings.get();
+    const token = settings.token();
     expect(token).not.toBe('plain-token-from-elsewhere-plain-token-from');
-    expect(settings.get().token).toBe(token);
+    expect(settings.token()).toBe(token);
   });
 
   it('keeps a valid port only, and a new token only when asked', () => {
@@ -40,9 +41,9 @@ describe('agent server settings', () => {
     settings.setPort(50001);
     expect(settings.get().port).toBe(50001);
 
-    const before = settings.get().token;
+    const before = settings.token();
     expect(settings.regenerateToken()).not.toBe(before);
-    expect(settings.get().token).not.toBe(before);
+    expect(settings.token()).not.toBe(before);
   });
 
   it('turns on only with true', () => {
@@ -106,11 +107,14 @@ describe('createAgentServerController', () => {
     return { settings, start, closes, controller };
   };
 
-  it('does not listen until the user turns it on', async () => {
-    const { controller, start } = setup();
+  it('does not listen, nor make a token, until the user turns it on', async () => {
+    const store = memoryStore();
+    const start = jest.fn();
+    const controller = createAgentServerController({ settings: settingsOver(store), tools: {}, version: '2.0.0', start });
     await controller.sync();
     expect(start).not.toHaveBeenCalled();
-    expect(controller.status()).toMatchObject({ enabled: false, running: false, error: null });
+    expect(controller.status()).toMatchObject({ enabled: false, running: false, error: null, token: null });
+    expect(store.data.token).toBeUndefined();
   });
 
   it('starts and stops with the switch, and moves when the port changes', async () => {
