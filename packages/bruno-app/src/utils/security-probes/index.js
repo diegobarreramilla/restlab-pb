@@ -1,21 +1,25 @@
 import cloneDeep from 'lodash/cloneDeep';
+import { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName } from '@usebruno/common';
 import { resolveEnvironmentInheritance } from '@usebruno/common/utils';
-import { findEnvironmentInCollection, getGlobalEnvironmentVariables } from 'utils/collections';
+import i18n from 'src/i18n';
+import { findEnvironmentInCollection, getGlobalEnvironmentVariables, getTreePathFromCollectionToItem } from 'utils/collections';
 import { uuid } from 'utils/common';
 
 export const SECURITY_FOLDER_NAME = 'Security';
 
-const DATA_CHANGING_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];
-// Keep in step with CREDENTIAL_HEADERS in bruno-electron/src/services/security-probes: the main process
-// strips these when it probes, and a saved probe must not inherit them.
-const CREDENTIAL_HEADERS = ['authorization', 'cookie', 'x-api-key', 'api-key', 'x-auth-token', 'x-access-token', 'x-csrf-token', 'x-xsrf-token'];
 const REFUSED_ASSERTION = 'in 401, 403';
+const MAX_BASE_NAME_LENGTH = 150;
 
 const requestOf = (item) => item.draft?.request || item.request;
 
-export const changesData = (item) => DATA_CHANGING_METHODS.includes(String(requestOf(item)?.method || '').toUpperCase());
+/** The request's method, upper-cased, as the probe dialog shows it. */
+export const requestMethod = (item) => String(requestOf(item)?.method || '').toUpperCase();
 
-const isCredentialHeader = (header) => CREDENTIAL_HEADERS.includes(String(header?.name || '').toLowerCase());
+export const changesData = (item) => isDataChangingMethod(requestMethod(item));
+
+const isCredentialHeader = (header) => isCredentialHeaderName(header?.name);
+
+const isEnabled = (entry) => entry.enabled !== false;
 
 /**
  * What a probe's answer means. `finding`: the server answered with data it should have refused.
@@ -51,26 +55,103 @@ export const buildProbeParams = ({ item, collection, globalEnvironments, mode, o
   };
 };
 
-// A saved probe in the Security folder still inherits the collection's headers and auth.
-const inheritedCredentialHeaders = (collection) => {
+const folderRequestOf = (folder) => (folder.draft || folder.root)?.request || {};
+
+// A folder found by name, as the file system finds it: `security` and `Security` are one folder on Windows and macOS.
+export const findSecurityFolder = (collection) => (collection.items || []).find((child) => child.type === 'folder' && child.name.toLowerCase() === SECURITY_FOLDER_NAME.toLowerCase());
+
+// Headers that would reach a request saved in the Security folder: the collection's and the folder's own.
+const credentialHeadersAddedInSecurityFolder = (collection) => {
   const root = collection.draft?.root || collection.root;
-  return (root?.request?.headers || []).filter((header) => header.enabled !== false && isCredentialHeader(header));
+  const folder = findSecurityFolder(collection);
+  return [...(root?.request?.headers || []), ...(folder ? folderRequestOf(folder).headers || [] : [])].filter((header) => isEnabled(header) && isCredentialHeader(header));
+};
+
+/**
+ * What the request takes from the folders above it: their headers and variables, and the auth it inherits
+ * when one of them sets it. A request saved in the Security folder no longer sits under them, so these are
+ * written into it. The collection's own settings still reach it.
+ */
+const fromFolders = (collection, item) => {
+  const folders = getTreePathFromCollectionToItem(collection, item).filter((node) => node.type === 'folder');
+  const headers = [];
+  const vars = [];
+  let auth = null;
+  for (const folder of folders) {
+    const request = folderRequestOf(folder);
+    headers.push(...(request.headers || []).filter(isEnabled));
+    vars.push(...(request.vars?.req || []).filter(isEnabled));
+    if (request.auth?.mode && request.auth.mode !== 'inherit') auth = request.auth;
+  }
+  return { headers, vars, auth };
+};
+
+// Entries of `outer` that `inner` does not set again, then `inner`: a request's own header or variable wins.
+const mergeByName = (outer, inner, caseInsensitive = false) => {
+  const key = (entry) => (caseInsensitive ? String(entry.name).toLowerCase() : entry.name);
+  const own = new Set(inner.map(key));
+  return [...outer.filter((entry) => !own.has(key(entry))).map((entry) => ({ ...entry, uid: uuid() })), ...inner];
 };
 
 const VARIABLE = /\{\{\s*([^{}\s]+)\s*\}\}/g;
 
+const replaceVariables = (text, values) => text.replace(VARIABLE, (match, name) => (Object.prototype.hasOwnProperty.call(values, name) ? values[name] : match));
+
 // Writes in the values of the active environment, so the request keeps asking for the same object whichever
-// environment runs it. Credentials and secret values stay variables.
+// environment runs it.
 const writeInValues = (node, values) => {
-  if (typeof node === 'string') return node.replace(VARIABLE, (match, name) => (Object.prototype.hasOwnProperty.call(values, name) ? values[name] : match));
+  if (typeof node === 'string') return replaceVariables(node, values);
   if (Array.isArray(node)) return node.map((child) => writeInValues(child, values));
   if (node && typeof node === 'object') return Object.fromEntries(Object.entries(node).map(([key, child]) => [key, writeInValues(child, values)]));
   return node;
 };
 
-const docsFor = ({ mode, environmentName, otherEnvironmentName }) => (mode === 'no-auth'
-  ? 'Security probe: this request is sent without credentials. The server must refuse it with 401 or 403.'
-  : `Security probe: run it with the environment "${otherEnvironmentName}". It asks for what "${environmentName}" can read, so the server must refuse it with 401 or 403.`);
+/**
+ * The values to write in: the active environment's, each with the references to other written-in values
+ * resolved (`ordersUrl` = `{{baseUrl}}/orders/42`). Credentials, secrets and anything named like a credential
+ * stay variables, so no credential lands in the collection's files.
+ */
+const writableValues = (resolved, credentialNames) => {
+  const values = {};
+  for (const variable of [...(resolved?.inheritedVariables || []), ...(resolved?.variables || [])]) {
+    if (!variable.enabled || variable.secret || credentialNames.includes(variable.name) || looksLikeCredentialName(variable.name)) {
+      delete values[variable.name];
+      continue;
+    }
+    values[variable.name] = String(variable.value ?? '');
+  }
+  // Every pass resolves one more level; a cycle stops at the limit and keeps its last references.
+  for (let pass = 0; pass < 10; pass += 1) {
+    let changed = false;
+    for (const [name, value] of Object.entries(values)) {
+      const next = replaceVariables(value, values);
+      if (next !== value) {
+        values[name] = next;
+        changed = true;
+      }
+    }
+    if (!changed) break;
+  }
+  return values;
+};
+
+// The URL of a `no-auth` copy without the credentials a URL can carry, as the probe sent it.
+const withoutUrlCredentials = (request) => {
+  request.url = String(request.url || '').replace(/^([a-z][a-z0-9+.-]*:\/\/)[^/@?#]*@/i, '$1');
+  const credentialParams = new Set((request.params || []).filter((param) => param.type === 'query' && looksLikeCredentialName(param.name)).map((param) => param.name));
+  if (!credentialParams.size) return;
+  request.params = request.params.filter((param) => !(param.type === 'query' && credentialParams.has(param.name)));
+  const [base, query] = request.url.split(/\?(.*)/s);
+  if (query === undefined) return;
+  const kept = query.split('&').filter((pair) => !credentialParams.has(decodeURIComponent(pair.split('=')[0])));
+  request.url = kept.length ? `${base}?${kept.join('&')}` : base;
+};
+
+// Status assertions of the original request expect its normal answer; the copy expects a refusal.
+const withRefusalAssertion = (assertions = []) => [
+  ...assertions.map((assertion) => (assertion.name === 'res.status' ? { ...assertion, enabled: false } : assertion)),
+  { uid: uuid(), name: 'res.status', value: REFUSED_ASSERTION, enabled: true }
+];
 
 /**
  * The request to save in the Security folder for a probe that found something: the same request, with an
@@ -81,26 +162,39 @@ export const buildSecurityProbeRequest = ({ item, collection, mode, otherEnviron
   const request = cloneDeep(requestOf(item));
   const environment = findEnvironmentInCollection(collection, collection.activeEnvironmentUid);
   const otherEnvironment = otherEnvironmentUid ? findEnvironmentInCollection(collection, otherEnvironmentUid) : null;
+  const inherited = fromFolders(collection, item);
+
+  request.headers = mergeByName(inherited.headers, request.headers || [], true);
+  request.vars = { ...request.vars, req: mergeByName(inherited.vars, request.vars?.req || []) };
 
   if (mode === 'no-auth') {
-    if (inheritedCredentialHeaders(collection).length) return { error: 'inherited-credential-headers' };
+    if (credentialHeadersAddedInSecurityFolder(collection).length) return { error: 'inherited-credential-headers' };
     request.auth = { mode: 'none' };
-    request.headers = (request.headers || []).filter((header) => !isCredentialHeader(header));
+    request.headers = request.headers.filter((header) => !isCredentialHeader(header));
+    withoutUrlCredentials(request);
   } else {
-    const resolved = resolvedEnvironment(collection, collection.activeEnvironmentUid);
-    const values = {};
-    for (const variable of [...(resolved?.inheritedVariables || []), ...(resolved?.variables || [])]) {
-      if (variable.enabled && !variable.secret && !credentialNames.includes(variable.name)) values[variable.name] = String(variable.value ?? '');
+    if (request.auth?.mode === 'inherit' && inherited.auth) request.auth = cloneDeep(inherited.auth);
+    const securityFolder = findSecurityFolder(collection);
+    if (request.auth?.mode === 'inherit' && securityFolder && !['inherit', undefined].includes(folderRequestOf(securityFolder).auth?.mode)) {
+      return { error: 'security-folder-auth' };
     }
+    const values = writableValues(resolvedEnvironment(collection, collection.activeEnvironmentUid), credentialNames);
     request.url = writeInValues(request.url, values);
     request.params = writeInValues(request.params || [], values);
     request.body = writeInValues(request.body, values);
-    request.headers = (request.headers || []).map((header) => (isCredentialHeader(header) ? header : writeInValues(header, values)));
+    request.headers = request.headers.map((header) => (isCredentialHeader(header) ? header : writeInValues(header, values)));
+    request.vars.req = request.vars.req.map((variable) => (looksLikeCredentialName(variable.name) ? variable : writeInValues(variable, values)));
   }
 
-  request.assertions = [...(request.assertions || []), { uid: uuid(), name: 'res.status', value: REFUSED_ASSERTION, enabled: true }];
-  request.docs = docsFor({ mode, environmentName: environment?.name, otherEnvironmentName: otherEnvironment?.name });
+  request.assertions = withRefusalAssertion(request.assertions);
+  request.docs = mode === 'no-auth'
+    ? i18n.t('SECURITY_PROBES.SAVED_DOCS_NO_AUTH')
+    : i18n.t('SECURITY_PROBES.SAVED_DOCS_OTHER_ENV', { environment: environment?.name, otherEnvironment: otherEnvironment?.name });
 
-  const suffix = mode === 'no-auth' ? 'without credentials' : `as ${otherEnvironment?.name || 'another environment'}`;
-  return { name: `${item.name} (${suffix})`, request, settings: cloneDeep(item.draft?.settings ?? item.settings) };
+  // A file name has room for 255 characters; the suffix and the extension need some of them.
+  const baseName = item.name.length > MAX_BASE_NAME_LENGTH ? item.name.slice(0, MAX_BASE_NAME_LENGTH).trimEnd() : item.name;
+  const name = mode === 'no-auth'
+    ? i18n.t('SECURITY_PROBES.SAVED_NAME_NO_AUTH', { name: baseName })
+    : i18n.t('SECURITY_PROBES.SAVED_NAME_OTHER_ENV', { name: baseName, environment: (otherEnvironment?.name || '').slice(0, 60) });
+  return { name, request, settings: cloneDeep(item.draft?.settings ?? item.settings) };
 };

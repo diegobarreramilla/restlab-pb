@@ -16,19 +16,27 @@ jest.mock('../../src/store/preferences', () => ({
 }));
 jest.mock('../../src/store/process-env', () => ({ getProcessEnvVars: () => ({}) }));
 
-const fs = require('fs');
 const http = require('http');
-const os = require('os');
-const path = require('path');
 const { addCookieToJar, getCookieStringForUrl } = require('../../src/utils/cookies');
 const { createSecurityProbeHandlers } = require('../../src/ipc/security-probes');
-const { createSecurityProbeHostsStore } = require('../../src/services/security-probes/hosts');
+const { configureRequest } = require('../../src/ipc/network');
+const { setBrunoConfig } = require('../../src/store/bruno-config');
+const { createSecurityProbeHostsStore } = require('../../src/store/security-probe-hosts');
 const {
   isLocalHostname,
   credentialVariableNames,
+  withoutUrlCredentials,
   otherEnvironmentVariables,
   withoutAuthentication
 } = require('../../src/services/security-probes');
+
+// Stands in for electron-store.
+const memoryStore = () => {
+  const data = {};
+  return { get: (key) => data[key], set: (key, value) => {
+    data[key] = value;
+  } };
+};
 
 const listen = (handler) => new Promise((resolve) => {
   const server = http.createServer(handler);
@@ -100,7 +108,31 @@ describe('security probe helpers', () => {
     expect(otherEnvironmentVariables({ ...base, credentialNames: [] })).toEqual({ error: 'no-credential-variables' });
     expect(otherEnvironmentVariables({ ...base, credentialNames: ['token'], requestVariableNames: new Set(['token']) })).toEqual({ error: 'credentials-not-in-environment', names: ['token'] });
     expect(otherEnvironmentVariables({ ...base, credentialNames: ['secret'] })).toEqual({ error: 'credentials-missing-in-other-environment', names: ['secret'] });
-    expect(otherEnvironmentVariables({ ...base, credentialNames: ['token'] })).toEqual({ envVars: { token: 'b', id: '1' }, runtimeVariables: {} });
+    expect(otherEnvironmentVariables({ ...base, credentialNames: ['token'] })).toEqual({ envVars: { token: 'b', id: '1' }, runtimeVariables: {}, credentialNames: ['token'] });
+  });
+
+  it('takes with a credential every variable its value uses, so nothing of the current user is left', () => {
+    const base = { envVars: { authHeader: 'Bearer {{accessToken}}', accessToken: 'a' }, runtimeVariables: {}, requestVariableNames: new Set() };
+    expect(otherEnvironmentVariables({ ...base, credentialNames: ['authHeader'], otherEnvVars: { authHeader: 'Bearer {{accessToken}}', accessToken: 'b' } }))
+      .toEqual({ envVars: { authHeader: 'Bearer {{accessToken}}', accessToken: 'b' }, runtimeVariables: {}, credentialNames: ['authHeader', 'accessToken'] });
+    expect(otherEnvironmentVariables({ ...base, credentialNames: ['authHeader'], otherEnvVars: { authHeader: 'Bearer {{accessToken}}' } }))
+      .toEqual({ error: 'credentials-missing-in-other-environment', names: ['accessToken'] });
+  });
+
+  it('takes the credentials a URL can carry out of it', () => {
+    expect(withoutUrlCredentials(new URL('http://ann:pw@localhost:3000/users/1?api_key=k&accessToken=t&expand=all&key=1')).href)
+      .toBe('http://localhost:3000/users/1?expand=all');
+  });
+
+  it('keeps declared hosts per collection, one collection whatever the case on Windows and macOS', () => {
+    const windows = createSecurityProbeHostsStore({ store: memoryStore(), platform: 'win32' });
+    windows.add('C:\\Api', 'API.example.com');
+    expect(windows.list('c:\\api\\')).toEqual(['api.example.com']);
+    const linux = createSecurityProbeHostsStore({ store: memoryStore(), platform: 'linux' });
+    linux.add('/srv/Api', 'api.example.com');
+    expect(linux.list('/srv/api')).toEqual([]);
+    expect(linux.list('/srv/Api/')).toEqual(['api.example.com']);
+    expect(() => linux.add('/srv/Api', 'bad host/path')).toThrow('invalid-host');
   });
 });
 
@@ -108,12 +140,17 @@ describe('security probes against a local server', () => {
   let server;
   let received;
   let baseUrl;
-  let dir;
   let handlers;
+  let configureOptions;
 
   beforeAll(async () => {
     server = await listen((req, res) => {
       received.push({ url: req.url, headers: req.headers, method: req.method });
+      if (req.url.startsWith('/never')) return;
+      if (req.url.startsWith('/trickle')) {
+        res.writeHead(200, { 'Content-Type': 'text/plain' });
+        return res.write('a');
+      }
       if (req.url.startsWith('/redirect')) {
         res.writeHead(302, { 'Location': 'http://example.com/elsewhere', 'Set-Cookie': 'session=anonymous; Path=/' });
         return res.end();
@@ -128,18 +165,19 @@ describe('security probes against a local server', () => {
 
   beforeEach(() => {
     received = [];
-    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'security-probes-'));
-    handlers = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore(dir), wait: async () => {} });
+    const configure = (...args) => {
+      configureOptions = args.at(-1);
+      return configureRequest(...args);
+    };
+    handlers = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore({ store: memoryStore() }), configure, wait: async () => {}, timeoutMs: 300 });
     addCookieToJar('session=user-a; Path=/', `${baseUrl}/`);
   });
-
-  afterEach(() => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }));
 
   it('sends no credential, no jar cookie and runs no script, and leaves the jar as it was', async () => {
     const item = httpItem(`${baseUrl}/users/{{id}}`);
     const result = await handlers.run({ mode: 'no-auth', item, collection: collectionWith(item), environment: environment('a', { token: 'token-a', id: '42' }) });
 
-    expect(result).toMatchObject({ status: 200, method: 'GET', host: `127.0.0.1:${server.address().port}` });
+    expect(result).toEqual({ status: 200, statusText: 'OK', size: expect.any(Number), host: `127.0.0.1:${server.address().port}`, credentialNames: [] });
     expect(result.size).toBeGreaterThan(0);
     expect(received).toHaveLength(1);
     expect(received[0].url).toBe('/users/42');
@@ -148,6 +186,41 @@ describe('security probes against a local server', () => {
     expect(received[0].headers['x-from-script']).toBeUndefined();
     expect(received[0].headers['x-trace']).toBe('keep');
     expect(getCookieStringForUrl(`${baseUrl}/`)).toBe('session=user-a');
+    expect(configureOptions).toEqual({ useCookieJar: false, useClientCertificates: false });
+  });
+
+  it('sends no credential that rides in the URL or in a header outside the usual names', async () => {
+    const item = httpItem(`http://ann:secret@127.0.0.1:${server.address().port}/users/1?api_key={{token}}&expand=all`, {
+      headers: [{ name: 'Private-Token', value: '{{token}}', enabled: true }, { name: 'X-Trace', value: 'keep', enabled: true }]
+    });
+    await handlers.run({ mode: 'no-auth', item, collection: collectionWith(item), environment: environment('a', { token: 'token-a' }) });
+
+    expect(received[0].url).toBe('/users/1?expand=all');
+    expect(received[0].headers.authorization).toBeUndefined();
+    expect(received[0].headers['private-token']).toBeUndefined();
+    expect(received[0].headers['x-trace']).toBe('keep');
+  });
+
+  it('loads no client certificate, which would identify the current user', async () => {
+    const item = httpItem(`${baseUrl}/users/1`);
+    // The main process reads a collection's config from its store, filled when the collection opens.
+    setBrunoConfig('col-certs', { clientCertificates: { enabled: true, certs: [{ domain: '*127.0.0.1', type: 'cert', certFilePath: '/missing/client.pem', keyFilePath: '/missing/client.key' }] } });
+    const collection = { ...collectionWith(item), uid: 'col-certs' };
+    await expect(handlers.run({ mode: 'no-auth', item, collection, environment: environment('a', {}) })).resolves.toMatchObject({ status: 200 });
+  });
+
+  it('gives up on a server that never answers or never ends, and frees the queue', async () => {
+    const silent = httpItem(`${baseUrl}/never`);
+    await expect(handlers.run({ mode: 'no-auth', item: silent, collection: collectionWith(silent), environment: environment('a', {}) }))
+      .resolves.toEqual({ error: 'timed-out' });
+
+    const trickle = httpItem(`${baseUrl}/trickle`);
+    await expect(handlers.run({ mode: 'no-auth', item: trickle, collection: collectionWith(trickle), environment: environment('a', {}) }))
+      .resolves.toMatchObject({ status: 200, size: 1 });
+
+    const after = httpItem(`${baseUrl}/users/1`);
+    await expect(handlers.run({ mode: 'no-auth', item: after, collection: collectionWith(after), environment: environment('a', {}) }))
+      .resolves.toMatchObject({ status: 200 });
   });
 
   it('sends the other environment\'s credentials with the current environment\'s ids', async () => {
@@ -188,7 +261,11 @@ describe('security probes against a local server', () => {
     expect(received).toHaveLength(0);
 
     await expect(handlers.run({ mode: 'no-auth', item: post, collection: collectionWith(post), environment: environment('a', {}), allowDataChange: true }))
-      .resolves.toMatchObject({ status: 200, method: 'POST' });
+      .resolves.toMatchObject({ status: 200 });
+
+    const move = httpItem(`${baseUrl}/users/1`, { method: 'MOVE' });
+    await expect(handlers.run({ mode: 'no-auth', item: move, collection: collectionWith(move), environment: environment('a', {}) }))
+      .resolves.toEqual({ error: 'data-change-not-confirmed' });
   });
 
   it('sends to a host the user declared for this collection only', async () => {
@@ -196,8 +273,9 @@ describe('security probes against a local server', () => {
     handlers.declareHost({ collectionPath: '/collections/other', host: 'localhost.test' });
     await expect(handlers.run({ mode: 'no-auth', item: declared, collection: collectionWith(declared), environment: environment('a', {}) }))
       .resolves.toMatchObject({ error: 'host-not-declared' });
-    expect(handlers.listHosts({ collectionPath: '/collections/api' })).toEqual([]);
-    expect(() => handlers.declareHost({ collectionPath: '/collections/api', host: 'bad host/path' })).toThrow('invalid-host');
+    handlers.declareHost({ collectionPath: '/collections/api', host: 'localhost.test' });
+    await expect(handlers.run({ mode: 'no-auth', item: declared, collection: collectionWith(declared), environment: environment('a', {}) }))
+      .resolves.not.toMatchObject({ error: 'host-not-declared' });
   });
 
   it('refuses OAuth2 for another environment, so no token of the user is fetched or replaced', async () => {
@@ -211,7 +289,7 @@ describe('security probes against a local server', () => {
   it('sends probes one at a time, spaced by at least the minimum interval', async () => {
     const waits = [];
     let clock = 0;
-    const spaced = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore(dir), now: () => clock, wait: async (ms) => {
+    const spaced = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore({ store: memoryStore() }), now: () => clock, wait: async (ms) => {
       waits.push(ms); clock += ms;
     } });
     const item = httpItem(`${baseUrl}/users/1`);

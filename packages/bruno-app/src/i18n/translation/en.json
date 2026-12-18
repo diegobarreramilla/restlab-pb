@@ -325,7 +325,14 @@
         "ERROR_CREDENTIALS_MISSING_IN_OTHER_ENVIRONMENT": "{{environment}} does not define {{names}}.",
         "ERROR_INVALID_URL": "The URL of this request is not valid.",
         "ERROR_REQUEST_FAILED": "The request got no answer: {{message}}.",
-        "ERROR_INHERITED_CREDENTIAL_HEADERS": "The collection sends a credential header with every request, so a saved copy would send it too.",
+        "ERROR_INHERITED_CREDENTIAL_HEADERS": "The collection or the Security folder sends a credential header with every request, so a saved copy would send it too.",
+        "SAVED_NAME_NO_AUTH": "{{name}} (without credentials)",
+        "SAVED_NAME_OTHER_ENV": "{{name}} (as {{environment}})",
+        "SAVED_DOCS_NO_AUTH": "Security probe: this request is sent without credentials. The server must refuse it with 401 or 403.",
+        "SAVED_DOCS_OTHER_ENV": "Security probe: run it with the environment \"{{otherEnvironment}}\". It asks for what \"{{environment}}\" can read, so the server must refuse it with 401 or 403.",
+        "ERROR_SECURITY_FOLDER_AUTH": "The Security folder sets its own auth, so a saved copy would not send these credentials.",
+        "ERROR_TIMED_OUT": "The server did not answer within 30 seconds.",
+        "SAVING": "Saving…",
         "ERROR_UNKNOWN": "The test could not be sent."
     },
     "SECURITY_FINDINGS": {

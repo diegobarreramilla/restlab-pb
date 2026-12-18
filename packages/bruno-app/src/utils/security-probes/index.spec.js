@@ -100,4 +100,72 @@ describe('security probes in the app', () => {
     expect(saved.request.docs).toContain('"User B"');
     expect(JSON.stringify(saved)).not.toContain('secret-a');
   });
+
+  describe('what a request takes from its folders', () => {
+    const nested = (folderRequest) => {
+      const inner = { ...item, uid: 'nested-1', request: { ...item.request, headers: [{ name: 'X-Tenant', value: 'own', enabled: true }], vars: { req: [{ name: 'scope', value: 'request', enabled: true }] } } };
+      const folder = { uid: 'folder-1', type: 'folder', name: 'admin', root: { request: folderRequest }, items: [inner] };
+      return { inner, source: collection({ items: [folder] }) };
+    };
+
+    it('takes the folder\'s auth, headers and variables into an other-environment copy, the request\'s own winning', () => {
+      const { inner, source } = nested({
+        auth: { mode: 'bearer', bearer: { token: '{{token}}' } },
+        headers: [{ name: 'x-tenant', value: 'folder', enabled: true }, { name: 'X-Region', value: '{{expand}}', enabled: true }, { name: 'X-Off', value: 'no', enabled: false }],
+        vars: { req: [{ name: 'scope', value: 'folder', enabled: true }, { name: 'page', value: '{{userId}}', enabled: true }] }
+      });
+      const saved = buildSecurityProbeRequest({ item: inner, collection: source, mode: 'other-environment', otherEnvironmentUid: 'b', credentialNames: ['token'] });
+      expect(saved.request.auth).toEqual({ mode: 'bearer', bearer: { token: '{{token}}' } });
+      expect(saved.request.headers.map(({ name, value }) => [name, value])).toEqual([['X-Region', 'all'], ['X-Tenant', 'own']]);
+      expect(saved.request.vars.req.map(({ name, value }) => [name, value])).toEqual([['page', '42'], ['scope', 'request']]);
+    });
+
+    it('keeps no credential header of a folder in a no-auth copy', () => {
+      const { inner, source } = nested({ headers: [{ name: 'X-Api-Key', value: '{{token}}', enabled: true }, { name: 'X-Region', value: 'eu', enabled: true }] });
+      const saved = buildSecurityProbeRequest({ item: inner, collection: source, mode: 'no-auth' });
+      expect(saved.request.auth).toEqual({ mode: 'none' });
+      expect(saved.request.headers.map((header) => header.name)).toEqual(['X-Region', 'X-Tenant']);
+    });
+  });
+
+  it('expects the refusal instead of the original status, keeping the other assertions', () => {
+    const withAssertions = { ...item, request: { ...item.request, assertions: [{ uid: 'a', name: 'res.status', value: 'eq 200', enabled: true }, { uid: 'b', name: 'res.body.id', value: 'isDefined', enabled: true }] } };
+    const saved = buildSecurityProbeRequest({ item: withAssertions, collection: collection(), mode: 'no-auth' });
+    expect(saved.request.assertions.map(({ name, value, enabled }) => [name, value, enabled])).toEqual([
+      ['res.status', 'eq 200', false],
+      ['res.body.id', 'isDefined', true],
+      ['res.status', 'in 401, 403', true]
+    ]);
+  });
+
+  it('writes in nested values whole, and keeps as variables the values named like a credential', () => {
+    const source = collection();
+    source.environments[0] = env('a', { host: 'http://localhost:3000', base: '{{host}}/v1', userId: '42', sessionToken: 'plain-session', token: 'a', tenant: 'acme', expand: 'all' });
+    const withNested = { ...item, request: { ...item.request, url: '{{base}}/users/{{userId}}', headers: [{ name: 'X-Trace', value: '{{sessionToken}}', enabled: true }] } };
+    const saved = buildSecurityProbeRequest({ item: withNested, collection: source, mode: 'other-environment', otherEnvironmentUid: 'b', credentialNames: ['token'] });
+    expect(saved.request.url).toBe('http://localhost:3000/v1/users/42');
+    expect(saved.request.headers[0].value).toBe('{{sessionToken}}');
+  });
+
+  it('takes the credentials a URL can carry out of a no-auth copy', () => {
+    const withUrlCredentials = { ...item, request: { ...item.request, url: 'http://ann:pw@{{host}}/users/{{userId}}?api_key={{key}}&expand={{expand}}', params: [{ name: 'api_key', value: '{{key}}', type: 'query', enabled: true }, { name: 'expand', value: '{{expand}}', type: 'query', enabled: true }] } };
+    const saved = buildSecurityProbeRequest({ item: withUrlCredentials, collection: collection(), mode: 'no-auth' });
+    expect(saved.request.url).toBe('http://{{host}}/users/{{userId}}?expand={{expand}}');
+    expect(saved.request.params.map((param) => param.name)).toEqual(['expand']);
+  });
+
+  it('refuses a copy the Security folder would change: its credential header for no-auth, its own auth for another environment', () => {
+    const securityFolder = (request) => ({ uid: 'sec', type: 'folder', name: 'Security', root: { request }, items: [] });
+    expect(buildSecurityProbeRequest({ item, collection: collection({ items: [item, securityFolder({ headers: [{ name: 'Cookie', value: 'x', enabled: true }] })] }), mode: 'no-auth' }))
+      .toEqual({ error: 'inherited-credential-headers' });
+    expect(buildSecurityProbeRequest({ item, collection: collection({ items: [item, securityFolder({ auth: { mode: 'basic' } })] }), mode: 'other-environment', otherEnvironmentUid: 'b', credentialNames: ['token'] }))
+      .toEqual({ error: 'security-folder-auth' });
+    expect(buildSecurityProbeRequest({ item, collection: collection({ items: [item, securityFolder({ auth: { mode: 'inherit' } })] }), mode: 'other-environment', otherEnvironmentUid: 'b', credentialNames: ['token'] }).error)
+      .toBeUndefined();
+  });
+
+  it('keeps the saved name short enough for a file name', () => {
+    const long = { ...item, name: 'x'.repeat(300) };
+    expect(buildSecurityProbeRequest({ item: long, collection: collection(), mode: 'no-auth' }).name).toBe(`${'x'.repeat(150)} (without credentials)`);
+  });
 });

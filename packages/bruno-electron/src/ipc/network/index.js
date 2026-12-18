@@ -195,7 +195,7 @@ const configureRequest = async (
   processEnvVars,
   collectionPath,
   globalEnvironmentVariables,
-  { useCookieJar = true } = {}
+  { useCookieJar = true, useClientCertificates = true } = {}
 ) => {
   const hasVariables = request.url.startsWith('{{');
   if (!hasVariables && !hasExplicitScheme(request.url)) {
@@ -210,7 +210,8 @@ const configureRequest = async (
     runtimeVariables,
     processEnvVars,
     collectionPath,
-    globalEnvironmentVariables
+    globalEnvironmentVariables,
+    useClientCertificates
   });
 
   // Get followRedirects setting, default to true for backward compatibility

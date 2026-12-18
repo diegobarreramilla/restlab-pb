@@ -1,14 +1,16 @@
-const { app, ipcMain } = require('electron');
+const { ipcMain } = require('electron');
 const { cloneDeep } = require('lodash');
 const { prepareRequest } = require('./network/prepare-request');
 const { configureRequest, finishRequestForSending } = require('./network');
 const { getEnvVars } = require('../utils/collection');
 const { getProcessEnvVars } = require('../store/process-env');
-const { createSecurityProbeHostsStore } = require('../services/security-probes/hosts');
+const { createSecurityProbeHostsStore } = require('../store/security-probe-hosts');
 const {
   changesData,
   isLocalHostname,
+  requestOf,
   withoutAuthentication,
+  withoutUrlCredentials,
   credentialVariableNames,
   otherEnvironmentVariables
 } = require('../services/security-probes');
@@ -20,17 +22,22 @@ const MIN_INTERVAL_MS = 1000;
 // Enough to tell an empty answer from one with data; the body itself is never returned.
 const MAX_BODY_BYTES = 1024 * 1024;
 
-const requestOf = (item) => (item.draft ? item.draft.request : item.request);
+// The request's own timeout is often 0 (none); a probe always has one, so it can never hold the queue.
+const PROBE_TIMEOUT_MS = 30 * 1000;
 
-const bodySize = (stream) => new Promise((resolve) => {
+// The size of the body, read until it ends, reaches the cap, or the probe is aborted.
+const bodySize = (stream, signal) => new Promise((resolve) => {
   if (!stream || typeof stream.on !== 'function') return resolve(Buffer.isBuffer(stream) ? stream.length : 0);
   let size = 0;
+  const stop = () => {
+    stream.destroy();
+    resolve(size);
+  };
+  if (signal.aborted) return stop();
+  signal.addEventListener('abort', stop, { once: true });
   stream.on('data', (chunk) => {
     size += chunk.length;
-    if (size >= MAX_BODY_BYTES) {
-      stream.destroy();
-      resolve(size);
-    }
+    if (size >= MAX_BODY_BYTES) stop();
   });
   stream.on('end', () => resolve(size));
   stream.on('error', () => resolve(size));
@@ -52,7 +59,8 @@ const createSecurityProbeHandlers = ({
   finish = finishRequestForSending,
   processEnvVarsOf = getProcessEnvVars,
   now = Date.now,
-  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+  wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  timeoutMs = PROBE_TIMEOUT_MS
 }) => {
   let queue = Promise.resolve();
   let lastSentAt = 0;
@@ -85,7 +93,7 @@ const createSecurityProbeHandlers = ({
         requestVariableNames
       });
       if (merged.error) return { error: merged.error, names: merged.names };
-      ({ envVars, runtimeVariables: probeRuntimeVariables } = merged);
+      ({ envVars, runtimeVariables: probeRuntimeVariables, credentialNames } = merged);
     }
 
     const processEnvVars = processEnvVarsOf(collection.uid);
@@ -96,6 +104,12 @@ const createSecurityProbeHandlers = ({
       url = new URL(request.url);
     } catch (error) {
       return { error: 'invalid-url' };
+    }
+    if (mode === 'no-auth') {
+      url = withoutUrlCredentials(url);
+      request.url = url.href;
+      // `{{$oauth2.…}}` in any value would otherwise resolve to a stored token.
+      request.oauth2CredentialVariables = {};
     }
     if (!isLocalHostname(url.hostname) && !isDeclared(hostsStore.list(collection.pathname), url)) {
       return { error: 'host-not-declared', host: url.host };
@@ -112,7 +126,8 @@ const createSecurityProbeHandlers = ({
       processEnvVars,
       collection.pathname,
       probe.collection.globalEnvironmentVariables,
-      { useCookieJar: false }
+      // A client certificate is the current user's credential too.
+      { useCookieJar: false, useClientCertificates: false }
     );
     if (mode === 'no-auth') {
       for (const name of Object.keys(request.headers)) {
@@ -120,24 +135,29 @@ const createSecurityProbeHandlers = ({
       }
     }
     request.responseType = 'stream';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    request.signal = controller.signal;
 
-    const startedAt = now();
-    let response;
     try {
-      response = await axiosInstance(request);
-    } catch (error) {
-      if (!error?.response) return { error: 'request-failed', message: String(error?.code || error?.message || error) };
-      response = error.response;
+      let response;
+      try {
+        response = await axiosInstance(request);
+      } catch (error) {
+        if (controller.signal.aborted) return { error: 'timed-out' };
+        if (!error?.response) return { error: 'request-failed', message: String(error?.code || error?.message || error) };
+        response = error.response;
+      }
+      return {
+        status: response.status,
+        statusText: response.statusText,
+        size: await bodySize(response.data, controller.signal),
+        host: url.host,
+        credentialNames
+      };
+    } finally {
+      clearTimeout(timer);
     }
-    return {
-      status: response.status,
-      statusText: response.statusText,
-      size: await bodySize(response.data),
-      durationMs: now() - startedAt,
-      host: url.host,
-      method: String(request.method || '').toUpperCase(),
-      credentialNames
-    };
   };
 
   const run = (params = {}) => {
@@ -151,27 +171,18 @@ const createSecurityProbeHandlers = ({
     return result;
   };
 
-  const requireCollectionPath = (collectionPath) => {
-    if (typeof collectionPath !== 'string' || !collectionPath) throw new Error('A collection path is required');
-  };
-
   return {
     run,
-    listHosts: ({ collectionPath } = {}) => {
-      requireCollectionPath(collectionPath);
-      return hostsStore.list(collectionPath);
-    },
     declareHost: ({ collectionPath, host } = {}) => {
-      requireCollectionPath(collectionPath);
+      if (typeof collectionPath !== 'string' || !collectionPath) throw new Error('A collection path is required');
       return hostsStore.add(collectionPath, host);
     }
   };
 };
 
 const registerSecurityProbesIpc = () => {
-  const handlers = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore(app.getPath('userData')) });
+  const handlers = createSecurityProbeHandlers({ hostsStore: createSecurityProbeHostsStore() });
   ipcMain.handle('renderer:security-probe:run', (event, params) => handlers.run(params));
-  ipcMain.handle('renderer:security-probe:list-hosts', (event, params) => handlers.listHosts(params));
   ipcMain.handle('renderer:security-probe:declare-host', (event, params) => handlers.declareHost(params));
 };
 

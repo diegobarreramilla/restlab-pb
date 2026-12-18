@@ -64,3 +64,4 @@ export type { SecretFinding, SecretFindingKind, SecretFindingSeverity, SecretFin
 
 export { checkCollection } from './collection-check';
 export type { CollectionCheckFinding, CollectionCheckKind, CollectionCheckLocationType, CollectionCheckOptions } from './collection-check';
+export { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName } from './security-probes';

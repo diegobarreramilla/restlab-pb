@@ -48,6 +48,11 @@ const StyledWrapper = styled.div`
     text-underline-offset: 2px;
     cursor: pointer;
     text-align: left;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.6;
+    }
   }
 `;
 

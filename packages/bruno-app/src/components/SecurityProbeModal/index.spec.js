@@ -94,4 +94,42 @@ describe('SecurityProbeModal', () => {
     expect(screen.getByText(/Create a second environment/)).toBeInTheDocument();
     expect(screen.getByTestId('security-probe-send-other-environment')).toBeDisabled();
   });
+
+  it('saves a finding once: the link waits while it saves and then says it is saved', async () => {
+    window.ipcRenderer.invoke.mockResolvedValue({ status: 200, statusText: 'OK', size: 5, credentialNames: [] });
+    let finishSave;
+    saveSecurityProbeRequest.mockImplementationOnce(() => () => new Promise((resolve) => {
+      finishSave = resolve;
+    }));
+    renderModal();
+
+    fireEvent.click(screen.getByTestId('security-probe-send-no-auth'));
+    await waitFor(() => expect(screen.getByTestId('security-probe-save-no-auth')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('security-probe-save-no-auth'));
+    expect(screen.getByTestId('security-probe-save-no-auth')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('security-probe-save-no-auth'));
+    expect(saveSecurityProbeRequest).toHaveBeenCalledTimes(1);
+
+    finishSave();
+    await waitFor(() => expect(screen.getByTestId('security-probe-saved-no-auth')).toBeInTheDocument());
+    expect(screen.queryByTestId('security-probe-save-no-auth')).not.toBeInTheDocument();
+  });
+
+  it('probes as an environment that still exists and is not the active one', async () => {
+    window.ipcRenderer.invoke.mockResolvedValue({ status: 403, size: 0 });
+    const environments = [{ uid: 'a', name: 'User A', variables: [] }, { uid: 'b', name: 'User B', variables: [] }, { uid: 'c', name: 'User C', variables: [] }];
+    const { rerender } = renderModal({ requestCollection: collection(environments) });
+    fireEvent.change(screen.getByTestId('security-probe-environment'), { target: { value: 'c' } });
+
+    rerender(
+      <Provider store={configureStore({ reducer: (state = { globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null } }) => state })}>
+        <ThemeProvider theme={themes.light}>
+          <SecurityProbeModal item={item()} collection={collection(environments.filter((environment) => environment.uid !== 'c'))} onClose={jest.fn()} />
+        </ThemeProvider>
+      </Provider>
+    );
+    expect(screen.getByTestId('security-probe-environment')).toHaveValue('b');
+    fireEvent.click(screen.getByTestId('security-probe-send-other-environment'));
+    await waitFor(() => expect(window.ipcRenderer.invoke.mock.calls[0][1]).toMatchObject({ otherEnvironment: { uid: 'b' } }));
+  });
 });

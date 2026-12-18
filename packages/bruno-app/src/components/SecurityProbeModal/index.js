@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import Modal from 'components/Modal';
 import Button from 'ui/Button';
 import { callIpc } from 'utils/common/ipc';
-import { buildProbeParams, changesData, otherEnvironments, probeVerdict } from 'utils/security-probes';
+import { buildProbeParams, changesData, otherEnvironments, probeVerdict, requestMethod } from 'utils/security-probes';
 import { findEnvironmentInCollection } from 'utils/collections';
 import { saveSecurityProbeRequest } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
@@ -24,11 +24,15 @@ const SecurityProbeModal = ({ item, collection, onClose }) => {
   const globalEnvironments = useSelector((state) => state.globalEnvironments);
   const environments = otherEnvironments(collection);
   const activeEnvironment = findEnvironmentInCollection(collection, collection.activeEnvironmentUid);
-  const [otherEnvironmentUid, setOtherEnvironmentUid] = useState(environments[0]?.uid || '');
+  const [chosenEnvironmentUid, setOtherEnvironmentUid] = useState('');
+  // The choice can disappear while the dialog is open (deleted, or made the active one): then the first left.
+  const otherEnvironmentUid = environments.some((environment) => environment.uid === chosenEnvironmentUid) ? chosenEnvironmentUid : environments[0]?.uid || '';
   const [allowDataChange, setAllowDataChange] = useState(false);
   const [running, setRunning] = useState(null);
   const [results, setResults] = useState({});
-  const method = String((item.draft?.request || item.request)?.method || '').toUpperCase();
+  // Per mode: 'saving' while the request is written, 'saved' after, so a finding is saved once.
+  const [saves, setSaves] = useState({});
+  const method = requestMethod(item);
   const needsDataChangeConfirmation = changesData(item);
   const blockedByDataChange = needsDataChangeConfirmation && !allowDataChange;
 
@@ -38,6 +42,7 @@ const SecurityProbeModal = ({ item, collection, onClose }) => {
     try {
       const result = await callIpc('renderer:security-probe:run', buildProbeParams({ item, collection, globalEnvironments, mode, otherEnvironmentUid: otherUid, allowDataChange }));
       setResults((current) => ({ ...current, [mode]: { ...result, otherEnvironmentUid: otherUid } }));
+      setSaves((current) => ({ ...current, [mode]: undefined }));
     } catch (error) {
       setResults((current) => ({ ...current, [mode]: { error: 'unknown' } }));
     } finally {
@@ -55,10 +60,13 @@ const SecurityProbeModal = ({ item, collection, onClose }) => {
   };
 
   const save = async (mode, result) => {
+    setSaves((current) => ({ ...current, [mode]: 'saving' }));
     try {
       await dispatch(saveSecurityProbeRequest({ collectionUid: collection.uid, itemUid: item.uid, mode, otherEnvironmentUid: result.otherEnvironmentUid, credentialNames: result.credentialNames }));
+      setSaves((current) => ({ ...current, [mode]: 'saved' }));
       toast.success(t('SECURITY_PROBES.SAVED'));
     } catch (error) {
+      setSaves((current) => ({ ...current, [mode]: undefined }));
       toast.error(i18n.exists(errorKey(error.message)) ? t(errorKey(error.message)) : t('SECURITY_PROBES.ERROR_UNKNOWN'));
     }
   };
@@ -93,9 +101,12 @@ const SecurityProbeModal = ({ item, collection, onClose }) => {
             {t('SECURITY_PROBES.DECLARE_HOST', { host: result.host })}
           </button>
         ) : null}
-        {verdict === 'finding' ? (
-          <button type="button" className="probe-link" onClick={() => save(mode, result)} data-testid={`security-probe-save-${mode}`}>
-            {t('SECURITY_PROBES.SAVE')}
+        {verdict === 'finding' && saves[mode] === 'saved' ? (
+          <span className="probe-hint" data-testid={`security-probe-saved-${mode}`}>{t('SECURITY_PROBES.SAVED')}</span>
+        ) : null}
+        {verdict === 'finding' && saves[mode] !== 'saved' ? (
+          <button type="button" className="probe-link" onClick={() => save(mode, result)} disabled={saves[mode] === 'saving'} data-testid={`security-probe-save-${mode}`}>
+            {saves[mode] === 'saving' ? t('SECURITY_PROBES.SAVING') : t('SECURITY_PROBES.SAVE')}
           </button>
         ) : null}
       </div>

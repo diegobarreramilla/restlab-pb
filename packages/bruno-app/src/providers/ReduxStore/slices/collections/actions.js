@@ -34,7 +34,7 @@ import {
 import { uuid, waitForNextTick } from 'utils/common';
 import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVariableName, uniqueVariableName } from 'utils/secret-variables';
 import { addRequestIdHeader } from 'utils/server-logs';
-import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest } from 'utils/security-probes';
+import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest, findSecurityFolder } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
 import brunoClipboard from 'utils/bruno-clipboard';
@@ -4081,9 +4081,9 @@ export const saveSecurityProbeRequest = ({ collectionUid, itemUid, mode, otherEn
   const built = buildSecurityProbeRequest({ item, collection, mode, otherEnvironmentUid, credentialNames });
   if (built.error) throw new Error(built.error);
 
-  const folder = (collection.items || []).find((child) => isItemAFolder(child) && child.name === SECURITY_FOLDER_NAME);
-  if (!folder) await dispatch(newFolder(SECURITY_FOLDER_NAME, SECURITY_FOLDER_NAME, collectionUid, null));
-  const folderPathname = folder ? folder.pathname : path.join(collection.pathname, SECURITY_FOLDER_NAME);
+  const folder = findSecurityFolder(collection);
+  // The main process may create the folder under another name (`Security 1`) when one is taken on disk.
+  const folderPathname = folder ? folder.pathname : (await dispatch(newFolder(SECURITY_FOLDER_NAME, SECURITY_FOLDER_NAME, collectionUid, null))).pathname;
 
   const filename = resolveRequestFilename(sanitizeName(built.name), collection.format);
   const itemToSave = refreshUidsInItem(transformRequestToSaveToFilesystem({
