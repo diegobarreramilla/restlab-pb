@@ -223,4 +223,4 @@ const parseLocation = (location) => {
   return match ? { file: match[1], line: Number(match[2]) } : null;
 };
 
-module.exports = { buildAgentReport, parseLocation, SERVER_LINES_MAX, REQUEST_BODY_MAX_CHARS, RESPONSE_BODY_MAX_CHARS };
+module.exports = { buildAgentReport, oneLine, parseLocation, SERVER_LINES_MAX, REQUEST_BODY_MAX_CHARS, RESPONSE_BODY_MAX_CHARS };

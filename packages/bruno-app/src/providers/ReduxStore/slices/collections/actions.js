@@ -42,6 +42,8 @@ import { callIpc } from 'utils/common/ipc';
 import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
+import { findCodeDrift } from 'utils/code-drift';
+import { splitTypedUrl } from 'utils/openapi-routes';
 import brunoClipboard from 'utils/bruno-clipboard';
 
 import {
@@ -4122,6 +4124,48 @@ export const answerAgentServerLastFailure = (id) => async (dispatch, getState) =
     return await callIpc('renderer:agent-server:answer', { id, answer: { ...answer, requestId: found.item.uid } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not collect the last failed request.' });
+  }
+};
+
+// What the agent gets of a request: where it is, its id, its method and the path of its saved URL. The rest of
+// the URL (the host, which may be a written-out address, and the query, which may hold a key) stays in RestLab;
+// the main process cleans what is sent (`services/agent-drift`).
+const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid, name, folders, method, path: splitTypedUrl(url).path || '/' });
+
+/**
+ * The local MCP server's `get_drift`: for each open collection linked to a project folder, where its saved
+ * requests and the project's routes no longer agree. The routes come from the main process, which keeps what
+ * it read from each project.
+ */
+export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
+  try {
+    // Only collections open in full: one not mounted or still loading has none or some of its requests, and every
+    // route would look new. The projects are read side by side, as the first read of a large one takes a while.
+    const open = getState().collections.collections.filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
+    const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
+    const answer = [];
+    open.forEach((collection, index) => {
+      const project = projects[index];
+      if (!project?.projectPath || !project.spec) return;
+      const current = findCollectionByUid(getState().collections.collections, collection.uid);
+      if (!current) return;
+      const findings = findCodeDrift(project, current.items).map(({ request, ...finding }) => ({
+        ...finding,
+        ...(request && { request: driftRequestForAgent(request) })
+      }));
+      const projectFolder = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
+      answer.push({
+        name: collection.name,
+        projectFolder,
+        source: project.source,
+        ...(project.specFile && { specFile: project.specFile }),
+        ...(project.truncated && { truncated: true }),
+        findings
+      });
+    });
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections: answer } });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not compare the collections with their projects.' });
   }
 };
 

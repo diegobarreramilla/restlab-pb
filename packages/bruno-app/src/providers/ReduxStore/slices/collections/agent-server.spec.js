@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
+import { answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -59,6 +59,65 @@ describe('answerAgentServerLastFailure', () => {
     const collection = { uid: 'c1', name: 'shop', pathname: '/collections/shop', items: [unreadable], timeline: [{ type: 'request', itemUid: 'i1', requestUid: 'r1', timestamp: 5 }], environments: [] };
     await answerAgentServerLastFailure('q3')(jest.fn(), stateWith([collection]));
     expect(invoke).toHaveBeenLastCalledWith('renderer:agent-server:answer', { id: 'q3', error: 'RestLab could not collect the last failed request.' });
+  });
+});
+
+describe('answerAgentServerDrift', () => {
+  const spec = { openapi: '3.0.0', paths: { '/users/{userId}': { patch: { 'x-restlab-source': 'src/users.js:4' } } } };
+  const linked = { uid: 'c1', name: 'shop', pathname: '/collections/shop', mountStatus: 'mounted', items: [{ uid: 'i1', type: 'http-request', name: 'one', request: { method: 'PUT', url: 'https://api.local:3000/users/:id?key=secret' } }] };
+  const unlinked = { uid: 'c2', name: 'other', pathname: '/collections/other', mountStatus: 'mounted', items: [] };
+  const answerOf = (invoke) => invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1];
+
+  it('answers for each linked collection, with the path of each request and not its host or query', async () => {
+    const invoke = jest.fn(async (channel, { collectionPath } = {}) => {
+      if (channel !== 'renderer:project-routes:get') return true;
+      return collectionPath === '/collections/shop' ? { projectPath: '/code/shop-api', source: 'code', spec } : { projectPath: null };
+    });
+    window.ipcRenderer = { invoke };
+    const local = { ...linked, items: [{ ...linked.items[0], request: { method: 'PUT', url: 'http://localhost:3000/users/:id?key=secret' } }] };
+    await answerAgentServerDrift('d1')(jest.fn(), stateWith([local, unlinked]));
+    const { id, answer } = answerOf(invoke);
+    expect(id).toBe('d1');
+    expect(answer).toEqual({
+      collections: [{
+        name: 'shop',
+        projectFolder: 'shop-api',
+        source: 'code',
+        findings: [{
+          kind: 'method-changed',
+          request: { id: 'i1', name: 'one', folders: [], method: 'PUT', path: '/users/:id' },
+          route: { method: 'PATCH', path: '/users/:userId', location: 'src/users.js:4' }
+        }]
+      }]
+    });
+    expect(JSON.stringify(answer)).not.toContain('secret');
+  });
+
+  it('leaves out collections that are not open in full, without reading their project', async () => {
+    const invoke = jest.fn(async (channel) => (channel === 'renderer:project-routes:get' ? { projectPath: '/code/shop-api', source: 'code', spec } : true));
+    window.ipcRenderer = { invoke };
+    const closed = { ...linked, uid: 'c3', mountStatus: 'unmounted', items: [] };
+    const loading = { ...linked, uid: 'c4', isLoading: true, items: [] };
+    await answerAgentServerDrift('d3')(jest.fn(), stateWith([closed, loading]));
+    expect(invoke).not.toHaveBeenCalledWith('renderer:project-routes:get', expect.anything());
+    expect(answerOf(invoke)).toEqual({ id: 'd3', answer: { collections: [] } });
+  });
+
+  it('says when the project folder was too large to read whole, and which description it used', async () => {
+    const invoke = jest.fn(async (channel) => (channel === 'renderer:project-routes:get' ? { projectPath: '/code/shop-api', source: 'file', specFile: 'openapi.yml', truncated: true, spec } : true));
+    window.ipcRenderer = { invoke };
+    await answerAgentServerDrift('d4')(jest.fn(), stateWith([linked]));
+    expect(answerOf(invoke).answer.collections[0]).toMatchObject({ source: 'file', specFile: 'openapi.yml', truncated: true });
+  });
+
+  it('answers with an error when the routes cannot be read', async () => {
+    const invoke = jest.fn(async (channel) => {
+      if (channel === 'renderer:project-routes:get') throw new Error('gone');
+      return true;
+    });
+    window.ipcRenderer = { invoke };
+    await answerAgentServerDrift('d2')(jest.fn(), stateWith([linked]));
+    expect(answerOf(invoke)).toEqual({ id: 'd2', error: 'RestLab could not compare the collections with their projects.' });
   });
 });
 

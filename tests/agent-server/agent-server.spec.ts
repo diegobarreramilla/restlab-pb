@@ -10,6 +10,7 @@ import {
   createCollection,
   createRequest,
   openAgentServerPreferences,
+  openCollectionSettings,
   openRequest,
   sendRequestAndWaitForResponse,
   turnOffAgentServer
@@ -48,7 +49,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
     await closeAllCollections(page);
   });
 
-  test('turned on in Preferences, it gives an agent the last failed request without its secrets, and refuses web pages', async ({ page, createTmpDir, installFakeClipboard }) => {
+  test('turned on in Preferences, it gives an agent the last failed request without its secrets, and refuses web pages', async ({ page, electronApp, createTmpDir, installFakeClipboard }) => {
     test.setTimeout(2 * 60 * 1000);
     const collectionsDir = await createTmpDir('agent-server-collections');
     // Fails until the agent "fixes" the server, as it would by changing the code.
@@ -101,7 +102,10 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect((await callMcp(mcpPort, token, { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
 
         const list = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'rerun_request', 'propose_request_change']);
+        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'get_drift', 'rerun_request', 'propose_request_change']);
+
+        const drift = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_drift', arguments: {} } });
+        expect(drift.body.result.content[0].text).toContain('No open collection in RestLab is linked to a project folder');
 
         const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_last_failure', arguments: {} } });
         const text = call.body.result.content[0].text;
@@ -166,6 +170,32 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
 
         const bad = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'propose_request_change', arguments: { requestId, summary: 'x' } } });
         expect(bad.body.result.isError).toBe(true);
+      });
+
+      await test.step('Once the collection is linked to a project, the agent gets where its saved requests and the routes disagree', async () => {
+        const projectDir = path.join(await createTmpDir('agent-server-project'), 'shop-api');
+        fs.mkdirSync(projectDir, { recursive: true });
+        fs.writeFileSync(path.join(projectDir, 'openapi.json'), JSON.stringify({ openapi: '3.0.0', info: { title: 'shop', version: '1' }, paths: { '/users/{id}': { patch: {} } } }));
+        await electronApp.evaluate(({ dialog }, folder) => {
+          (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+          dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+        }, projectDir);
+        try {
+          await openCollectionSettings(page, 'agentshop');
+          await buildCommonLocators(page).projectRoutes.link().click();
+          await expect(buildCommonLocators(page).projectRoutes.driftToggle()).toBeVisible();
+        } finally {
+          await electronApp.evaluate(({ dialog }) => {
+            dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+          });
+        }
+
+        const drift = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'get_drift', arguments: {} } });
+        const text = drift.body.result.content[0].text;
+        expect(text).toContain('## Collection "agentshop", routes from the OpenAPI description "openapi.json" in the project folder "shop-api"');
+        expect(text).toContain(`Method changed: request "user" (GET /users/7, requestId ${requestId}); the project now answers PATCH /users/:id.`);
+        expect(text).not.toContain('supersecret123');
+        expect(text).not.toContain(`127.0.0.1:${apiPort}`);
       });
 
       await test.step('A web page or a wrong token is refused', async () => {

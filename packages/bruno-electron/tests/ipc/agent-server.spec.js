@@ -96,6 +96,17 @@ describe('createRendererAsker', () => {
   });
 });
 
+describe('get_drift', () => {
+  it('asks the window for the differences and writes them for the agent', async () => {
+    const askRenderer = jest.fn(async () => ({ collections: [{ name: 'shop', projectFolder: 'shop-api', source: 'code', findings: [{ kind: 'new-route', route: { method: 'POST', path: '/users' } }] }] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    const text = await tools.get_drift.call({});
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-drift');
+    expect(text).toContain('- New route with no request: POST /users.');
+    expect(tools.get_drift.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+  });
+});
+
 describe('get_last_failure', () => {
   it('says plainly when nothing failed', async () => {
     const tools = createTools({ askRenderer: async () => null, buildReport: jest.fn() });

@@ -3,6 +3,7 @@ const { app, ipcMain } = require('electron');
 const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
+const { formatDrift } = require('../services/agent-drift');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { getPreferences } = require('../store/preferences');
 
@@ -77,7 +78,7 @@ const checkProposal = (args) => {
   };
   if (!isPlainObject(args)) fail('the arguments must be an object.');
   const { requestId, summary, method, url, setHeaders, removeHeaders, body, graphql } = args;
-  if (!isText(requestId, 200, { empty: false })) fail('requestId must be the id that get_last_failure gave.');
+  if (!isText(requestId, 200, { empty: false })) fail('requestId must be the id that get_last_failure or get_drift gave.');
   if (!isText(summary, 500, { empty: false })) fail('summary must say in a sentence what the change does and why (500 characters at most).');
 
   const change = {};
@@ -140,6 +141,16 @@ const createTools = ({ askRenderer, buildReport }) => {
         return `${text}${requestIdNote(requestId)}`;
       }
     },
+    get_drift: {
+      title: 'Differences with the project\'s code',
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      description: 'For each open collection linked to a project folder, where its saved requests and the project\'s routes '
+        + '(read from the code or from an OpenAPI file in the folder) no longer agree: routes with no request, requests whose '
+        + 'route is gone, changed methods, renamed path parameters and routes most likely renamed, with the file and line '
+        + 'of each route and the RestLab request id. Methods and paths only; bodies and headers are not compared.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      call: async () => formatDrift(await askRenderer('main:agent-server:collect-drift'))
+    },
     rerun_request: {
       title: 'Send a request again',
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
@@ -152,14 +163,14 @@ const createTools = ({ askRenderer, buildReport }) => {
       inputSchema: {
         type: 'object',
         properties: {
-          requestId: { type: 'string', description: 'The RestLab request id that get_last_failure gave.' }
+          requestId: { type: 'string', description: 'The RestLab request id that get_last_failure or get_drift gave.' }
         },
         additionalProperties: false
       },
       call: async (args = {}) => {
         const { requestId } = isPlainObject(args) ? args : { requestId: null };
         if (requestId !== undefined && (typeof requestId !== 'string' || !requestId || requestId.length > 200)) {
-          throw new Error('requestId must be the id that get_last_failure gave.');
+          throw new Error('requestId must be the id that get_last_failure or get_drift gave.');
         }
         if (rerunning) throw new Error('RestLab is already sending a request for you. Ask again when it has finished.');
         rerunning = true;
@@ -178,7 +189,7 @@ const createTools = ({ askRenderer, buildReport }) => {
       title: 'Propose a change to a request',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description: 'Puts a change to a request in RestLab as unsaved changes, for the user to review and save or discard: '
-        + 'nothing is saved or sent. Give requestId (from get_last_failure), a one-sentence summary for the user, and any of '
+        + 'nothing is saved or sent. Give requestId (from get_last_failure or get_drift), a one-sentence summary for the user, and any of '
         + 'method, url, setHeaders (headers to add or change, by name; the others stay), removeHeaders (names), body (HTTP: '
         + '{ mode: none | json | text | xml, content }) or graphql ({ query, variables } as strings). The report you read '
         + 'shows the request as sent, with variables filled in and secrets hidden: write {{variableName}} where a variable or '
