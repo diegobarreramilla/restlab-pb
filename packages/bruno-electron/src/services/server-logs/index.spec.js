@@ -301,6 +301,23 @@ describe('server log IPC handlers', () => {
     expect(projectLinks.get).toHaveBeenCalledWith('/c');
   });
 
+  it('opens only a file located inside the folder linked to the collection', async () => {
+    const dir = makeTempDir();
+    try {
+      const filePath = path.join(dir, 'src', 'route.js');
+      fs.mkdirSync(path.dirname(filePath), { recursive: true });
+      fs.writeFileSync(filePath, '');
+      const openFile = jest.fn().mockResolvedValue('');
+      const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks: { get: () => dir }, openFile });
+
+      await expect(handlers.openLocation({ collectionPath: '/c', reportedPath: '/app/src/route.js' })).resolves.toBe(true);
+      expect(openFile).toHaveBeenCalledWith(filePath);
+      await expect(handlers.openLocation({ collectionPath: '/c', reportedPath: '/etc/passwd' })).resolves.toBe(false);
+    } finally {
+      removeDir(dir);
+    }
+  });
+
   it('requires a collection path and answers an unknown mark with an error, not a throw', async () => {
     const handlers = createServerLogHandlers({ sources: { get: jest.fn(), set: jest.fn() }, collector: { mark: jest.fn(), collect: jest.fn() }, projectLinks: { get: jest.fn() }, listContainers: jest.fn() });
     expect(() => handlers.getSource({})).toThrow('A collection path is required');

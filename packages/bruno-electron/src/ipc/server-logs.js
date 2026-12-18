@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const { createServerLogSourcesStore } = require('../services/server-logs/sources');
 const { createServerLogCollector } = require('../services/server-logs');
 const { listDockerContainers } = require('../services/server-logs/docker');
@@ -11,7 +11,7 @@ const requireCollectionPath = (collectionPath) => {
   }
 };
 
-const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile, listContainers = listDockerContainers }) => ({
+const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile, openFile, listContainers = listDockerContainers }) => ({
   getSource: ({ collectionPath } = {}) => {
     requireCollectionPath(collectionPath);
     return sources.get(collectionPath);
@@ -44,6 +44,12 @@ const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile,
   locate: ({ collectionPath, reportedPath } = {}) => {
     requireCollectionPath(collectionPath);
     return locateInProject(projectLinks.get(collectionPath), reportedPath);
+  },
+  openLocation: async ({ collectionPath, reportedPath } = {}) => {
+    requireCollectionPath(collectionPath);
+    const filePath = locateInProject(projectLinks.get(collectionPath), reportedPath);
+    if (!filePath) return false;
+    return !(await openFile(filePath));
   }
 });
 
@@ -57,6 +63,7 @@ const registerServerLogsIpc = () => {
     sources,
     collector: createServerLogCollector({ sources }),
     projectLinks: createProjectLinksStore(app.getPath('userData')),
+    openFile: (filePath) => shell.openPath(filePath),
     chooseFile: async (window) => {
       const { canceled, filePaths } = await dialog.showOpenDialog(window, { properties: ['openFile'] });
       return canceled ? null : filePaths[0] || null;
@@ -70,6 +77,7 @@ const registerServerLogsIpc = () => {
   ipcMain.handle('renderer:server-logs:mark', (event, params) => handlers.mark(params));
   ipcMain.handle('renderer:server-logs:collect', (event, params) => handlers.collect(params));
   ipcMain.handle('renderer:server-logs:locate', (event, params) => handlers.locate(params));
+  ipcMain.handle('renderer:server-logs:open-location', (event, params) => handlers.openLocation(params));
 };
 
 module.exports = registerServerLogsIpc;
