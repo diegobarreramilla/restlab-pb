@@ -34,4 +34,22 @@ const locateInProject = (projectPath, reportedPath) => {
   return null;
 };
 
-module.exports = { locateInProject };
+// Source files a log line may point at. The system's default program opens them; anything else is only shown
+// in its folder, because the default program of an unknown file may run it.
+const SOURCE_EXTENSIONS = new Set([
+  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.py', '.rb', '.php', '.java', '.kt', '.scala',
+  '.go', '.rs', '.cs', '.fs', '.vb', '.swift', '.ex', '.exs', '.erl', '.clj', '.dart', '.lua', '.pl', '.c', '.cc',
+  '.cpp', '.h', '.hpp', '.groovy', '.vue', '.svelte'
+]);
+
+// On Windows the default program of these runs them (Windows Script Host, the Python, Ruby and Perl launchers).
+const RUN_BY_DEFAULT_ON_WINDOWS = new Set(['.js', '.mjs', '.cjs', '.py', '.rb', '.pl', '.vb']);
+
+/** Whether a located file can be opened with the system's default program without running it. */
+const canOpenWithDefaultProgram = (filePath, platform = process.platform) => {
+  const extension = path.extname(String(filePath)).toLowerCase();
+  if (!SOURCE_EXTENSIONS.has(extension)) return false;
+  return !(platform === 'win32' && RUN_BY_DEFAULT_ON_WINDOWS.has(extension));
+};
+
+module.exports = { locateInProject, canOpenWithDefaultProgram };

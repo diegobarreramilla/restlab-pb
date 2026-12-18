@@ -2,7 +2,7 @@ const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const { createServerLogSourcesStore } = require('../services/server-logs/sources');
 const { createServerLogCollector } = require('../services/server-logs');
 const { listDockerContainers } = require('../services/server-logs/docker');
-const { locateInProject } = require('../services/server-logs/locate');
+const { locateInProject, canOpenWithDefaultProgram } = require('../services/server-logs/locate');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 
 const requireCollectionPath = (collectionPath) => {
@@ -11,7 +11,7 @@ const requireCollectionPath = (collectionPath) => {
   }
 };
 
-const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile, openFile, listContainers = listDockerContainers }) => ({
+const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile, openFile, showInFolder, platform = process.platform, listContainers = listDockerContainers }) => ({
   getSource: ({ collectionPath } = {}) => {
     requireCollectionPath(collectionPath);
     return sources.get(collectionPath);
@@ -45,11 +45,15 @@ const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile,
     requireCollectionPath(collectionPath);
     return locateInProject(projectLinks.get(collectionPath), reportedPath);
   },
+  // Only a file found inside the linked project is opened, and only a source file the system will not run;
+  // any other file, or one the system could not open, is shown in its folder instead.
   openLocation: async ({ collectionPath, reportedPath } = {}) => {
     requireCollectionPath(collectionPath);
     const filePath = locateInProject(projectLinks.get(collectionPath), reportedPath);
     if (!filePath) return false;
-    return !(await openFile(filePath));
+    if (canOpenWithDefaultProgram(filePath, platform) && !(await openFile(filePath))) return true;
+    showInFolder(filePath);
+    return true;
   }
 });
 
@@ -64,6 +68,7 @@ const registerServerLogsIpc = () => {
     collector: createServerLogCollector({ sources }),
     projectLinks: createProjectLinksStore(app.getPath('userData')),
     openFile: (filePath) => shell.openPath(filePath),
+    showInFolder: (filePath) => shell.showItemInFolder(filePath),
     chooseFile: async (window) => {
       const { canceled, filePaths } = await dialog.showOpenDialog(window, { properties: ['openFile'] });
       return canceled ? null : filePaths[0] || null;

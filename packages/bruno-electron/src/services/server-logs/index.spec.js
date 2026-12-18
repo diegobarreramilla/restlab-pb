@@ -5,7 +5,7 @@ const { createServerLogSourcesStore } = require('./sources');
 const { readDockerLogs, listDockerContainers, parseDockerLines } = require('./docker');
 const { readFileSince, MAX_READ_BYTES } = require('./file');
 const { createServerLogCollector, MAX_LINES, REQUEST_ID_HEADER } = require('./index');
-const { locateInProject } = require('./locate');
+const { locateInProject, canOpenWithDefaultProgram } = require('./locate');
 const { createServerLogHandlers } = require('../../ipc/server-logs');
 
 const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'server-logs-'));
@@ -308,14 +308,51 @@ describe('server log IPC handlers', () => {
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, '');
       const openFile = jest.fn().mockResolvedValue('');
-      const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks: { get: () => dir }, openFile });
+      const showInFolder = jest.fn();
+      const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks: { get: () => dir }, openFile, showInFolder, platform: 'linux' });
 
       await expect(handlers.openLocation({ collectionPath: '/c', reportedPath: '/app/src/route.js' })).resolves.toBe(true);
       expect(openFile).toHaveBeenCalledWith(filePath);
+      expect(showInFolder).not.toHaveBeenCalled();
       await expect(handlers.openLocation({ collectionPath: '/c', reportedPath: '/etc/passwd' })).resolves.toBe(false);
+      expect(openFile).toHaveBeenCalledTimes(1);
     } finally {
       removeDir(dir);
     }
+  });
+
+  it('shows in its folder a file the system would run, or could not open, instead of opening it', async () => {
+    const dir = makeTempDir();
+    try {
+      fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+      for (const name of ['route.js', 'deploy.sh', 'view.py']) fs.writeFileSync(path.join(dir, 'src', name), '');
+      const openFile = jest.fn().mockResolvedValue('');
+      const showInFolder = jest.fn();
+      const make = (platform) => createServerLogHandlers({ sources: {}, collector: {}, projectLinks: { get: () => dir }, openFile, showInFolder, platform });
+
+      await make('win32').openLocation({ collectionPath: '/c', reportedPath: '/app/src/route.js' });
+      await make('linux').openLocation({ collectionPath: '/c', reportedPath: '/app/src/deploy.sh' });
+      expect(openFile).not.toHaveBeenCalled();
+      expect(showInFolder.mock.calls).toEqual([[path.join(dir, 'src', 'route.js')], [path.join(dir, 'src', 'deploy.sh')]]);
+
+      openFile.mockResolvedValue('No application is associated');
+      await make('linux').openLocation({ collectionPath: '/c', reportedPath: '/app/src/view.py' });
+      expect(openFile).toHaveBeenCalledWith(path.join(dir, 'src', 'view.py'));
+      expect(showInFolder).toHaveBeenLastCalledWith(path.join(dir, 'src', 'view.py'));
+    } finally {
+      removeDir(dir);
+    }
+  });
+
+  it('opens with the default program only source files the platform does not run', () => {
+    expect(canOpenWithDefaultProgram('/p/src/users.ts', 'win32')).toBe(true);
+    expect(canOpenWithDefaultProgram('/p/src/users.js', 'darwin')).toBe(true);
+    expect(canOpenWithDefaultProgram('C:\\p\\src\\users.JS', 'win32')).toBe(false);
+    expect(canOpenWithDefaultProgram('/p/src/app.py', 'win32')).toBe(false);
+    expect(canOpenWithDefaultProgram('/p/run.bat', 'win32')).toBe(false);
+    expect(canOpenWithDefaultProgram('/p/run.command', 'darwin')).toBe(false);
+    expect(canOpenWithDefaultProgram('/p/app.desktop', 'linux')).toBe(false);
+    expect(canOpenWithDefaultProgram('/p/Makefile', 'linux')).toBe(false);
   });
 
   it('requires a collection path and answers an unknown mark with an error, not a throw', async () => {
