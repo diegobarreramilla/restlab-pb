@@ -294,13 +294,16 @@ describe('locating a reported file in the project', () => {
 });
 
 describe('server log IPC handlers', () => {
-  it('locates only inside the folder linked to the collection', () => {
+  it('opens nothing for a collection with no linked project', async () => {
     const projectLinks = { get: jest.fn().mockReturnValue(null) };
-    const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks });
-    expect(handlers.locate({ collectionPath: '/c', reportedPath: '/etc/passwd' })).toBeNull();
+    const openFile = jest.fn();
+    const showInFolder = jest.fn();
+    const handlers = createServerLogHandlers({ sources: {}, collector: {}, projectLinks, openFile, showInFolder });
+    await expect(handlers.openLocation({ collectionPath: '/c', reportedPath: '/etc/passwd' })).resolves.toBe(false);
     expect(projectLinks.get).toHaveBeenCalledWith('/c');
+    expect(openFile).not.toHaveBeenCalled();
+    expect(showInFolder).not.toHaveBeenCalled();
   });
-
   it('opens only a file located inside the folder linked to the collection', async () => {
     const dir = makeTempDir();
     try {
@@ -325,7 +328,7 @@ describe('server log IPC handlers', () => {
     const dir = makeTempDir();
     try {
       fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
-      for (const name of ['route.js', 'deploy.sh', 'view.py']) fs.writeFileSync(path.join(dir, 'src', name), '');
+      for (const name of ['route.js', 'deploy.sh', 'view.ts']) fs.writeFileSync(path.join(dir, 'src', name), '');
       const openFile = jest.fn().mockResolvedValue('');
       const showInFolder = jest.fn();
       const make = (platform) => createServerLogHandlers({ sources: {}, collector: {}, projectLinks: { get: () => dir }, openFile, showInFolder, platform });
@@ -336,23 +339,25 @@ describe('server log IPC handlers', () => {
       expect(showInFolder.mock.calls).toEqual([[path.join(dir, 'src', 'route.js')], [path.join(dir, 'src', 'deploy.sh')]]);
 
       openFile.mockResolvedValue('No application is associated');
-      await make('linux').openLocation({ collectionPath: '/c', reportedPath: '/app/src/view.py' });
-      expect(openFile).toHaveBeenCalledWith(path.join(dir, 'src', 'view.py'));
-      expect(showInFolder).toHaveBeenLastCalledWith(path.join(dir, 'src', 'view.py'));
+      await make('linux').openLocation({ collectionPath: '/c', reportedPath: '/app/src/view.ts' });
+      expect(openFile).toHaveBeenCalledWith(path.join(dir, 'src', 'view.ts'));
+      expect(showInFolder).toHaveBeenLastCalledWith(path.join(dir, 'src', 'view.ts'));
     } finally {
       removeDir(dir);
     }
   });
 
-  it('opens with the default program only source files the platform does not run', () => {
-    expect(canOpenWithDefaultProgram('/p/src/users.ts', 'win32')).toBe(true);
+  it('opens with the default program only source files no system runs, and JavaScript outside Windows', () => {
+    for (const platform of ['win32', 'darwin', 'linux']) {
+      expect(canOpenWithDefaultProgram('/p/src/users.ts', platform)).toBe(true);
+      expect(canOpenWithDefaultProgram('/p/src/Users.Java', platform)).toBe(true);
+      for (const file of ['/p/app.py', '/p/app.rb', '/p/init.lua', '/p/build.groovy', '/p/view.jsx', '/p/run.bat', '/p/run.command', '/p/app.desktop', '/p/Makefile']) {
+        expect(canOpenWithDefaultProgram(file, platform)).toBe(false);
+      }
+    }
     expect(canOpenWithDefaultProgram('/p/src/users.js', 'darwin')).toBe(true);
+    expect(canOpenWithDefaultProgram('/p/src/users.mjs', 'linux')).toBe(true);
     expect(canOpenWithDefaultProgram('C:\\p\\src\\users.JS', 'win32')).toBe(false);
-    expect(canOpenWithDefaultProgram('/p/src/app.py', 'win32')).toBe(false);
-    expect(canOpenWithDefaultProgram('/p/run.bat', 'win32')).toBe(false);
-    expect(canOpenWithDefaultProgram('/p/run.command', 'darwin')).toBe(false);
-    expect(canOpenWithDefaultProgram('/p/app.desktop', 'linux')).toBe(false);
-    expect(canOpenWithDefaultProgram('/p/Makefile', 'linux')).toBe(false);
   });
 
   it('requires a collection path and answers an unknown mark with an error, not a throw', async () => {

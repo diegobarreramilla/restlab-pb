@@ -41,10 +41,6 @@ const createServerLogHandlers = ({ sources, collector, projectLinks, chooseFile,
     return collector.collect(markId, { requestIdSent: requestIdSent !== false });
   },
   // Only inside the project folder the collection is linked to, never a folder the renderer names.
-  locate: ({ collectionPath, reportedPath } = {}) => {
-    requireCollectionPath(collectionPath);
-    return locateInProject(projectLinks.get(collectionPath), reportedPath);
-  },
   // Only a file found inside the linked project is opened, and only a source file the system will not run;
   // any other file, or one the system could not open, is shown in its folder instead.
   openLocation: async ({ collectionPath, reportedPath } = {}) => {
@@ -81,7 +77,6 @@ const registerServerLogsIpc = () => {
   ipcMain.handle('renderer:server-logs:list-containers', () => handlers.listContainers());
   ipcMain.handle('renderer:server-logs:mark', (event, params) => handlers.mark(params));
   ipcMain.handle('renderer:server-logs:collect', (event, params) => handlers.collect(params));
-  ipcMain.handle('renderer:server-logs:locate', (event, params) => handlers.locate(params));
   ipcMain.handle('renderer:server-logs:open-location', (event, params) => handlers.openLocation(params));
 };
 

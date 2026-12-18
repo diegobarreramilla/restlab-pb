@@ -28,7 +28,7 @@ const ResponseAlertsSection = ({ item, collection, responsePaneErrors, explainsF
   const showsUnresolvedVariables = !isCardFullPane && item.unresolvedVariables?.length > 0;
 
   const failureExplanation = explainsFailingStatus && !isCardFullPane ? explainFailingStatus(item) : null;
-  // Read once per response: the body can be up to MAX_BODY_CHARS long. Only the request's own pane shows it.
+  // Read once per response, since the body can be long. Only the request's own pane shows it.
   const response = explainsFailingStatus && HTTP_REQUEST_TYPES.includes(item.type) && !item.response?.error ? item.response : null;
   const allSecurityFindings = useMemo(() => (response ? findPassiveSecurityFindings({ headers: response.headers, body: response.data }) : []), [response]);
   const securityFindings = isCardFullPane || item.securityFindingsDismissed ? [] : allSecurityFindings;

@@ -26,9 +26,4 @@ describe('SecurityFindings', () => {
     fireEvent.click(screen.getByTestId('security-findings-close'));
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
-
-  it('does not render a card for an ordinary response', () => {
-    renderFindings({ headers: {}, data: '{"ok":true}' });
-    expect(screen.queryByTestId('security-findings')).not.toBeInTheDocument();
-  });
 });

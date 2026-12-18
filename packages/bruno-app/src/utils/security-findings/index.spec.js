@@ -1,6 +1,6 @@
 import { findPassiveSecurityFindings } from './index';
 
-const kinds = (input) => findPassiveSecurityFindings(input).map((finding) => finding.kind);
+const kinds = findPassiveSecurityFindings;
 
 describe('findPassiveSecurityFindings', () => {
   it('finds server evidence without returning its values', () => {
@@ -9,13 +9,7 @@ describe('findPassiveSecurityFindings', () => {
       body: 'Error: query failed\n    at getUser (/srv/api/src/users.js:42:7)\nSQLSTATE[23505] duplicate key\nAKIAABCDEFGHIJKLMNOP'
     });
 
-    expect(findings).toEqual([
-      { kind: 'stack-trace', source: 'body' },
-      { kind: 'internal-path', source: 'body' },
-      { kind: 'sql-error', source: 'body' },
-      { kind: 'secret-in-response', source: 'body' },
-      { kind: 'server-version', source: 'headers' }
-    ]);
+    expect(findings).toEqual(['stack-trace', 'internal-path', 'sql-error', 'secret-in-response', 'server-version']);
     expect(JSON.stringify(findings)).not.toContain('nginx');
   });
 
@@ -41,6 +35,9 @@ describe('findPassiveSecurityFindings', () => {
 
   it('stays quiet for ordinary data', () => {
     expect(kinds({ headers: { Server: 'nginx' }, body: '{"ok":true}' })).toEqual([]);
+    expect(kinds({ headers: { 'Server': 'AmazonS3', 'X-Powered-By': 'Next.js' } })).toEqual([]);
+    expect(kinds({ headers: { 'X-Powered-By': 'PHP/8.2.1' } })).toEqual(['server-version']);
+    expect(kinds({ headers: { 'X-Powered-By': 'ASP.NET 4.0' } })).toEqual(['server-version']);
     expect(kinds({ body: { url: 'https://example.com/a/b/c', token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abcdefghijkl', note: 'meet at noon (room 4)' } })).toEqual([]);
     expect(kinds({ body: { errors: [], errorCount: 0 } })).toEqual([]);
     expect(kinds({ body: { error: 'Error: user not found' } })).toEqual([]);

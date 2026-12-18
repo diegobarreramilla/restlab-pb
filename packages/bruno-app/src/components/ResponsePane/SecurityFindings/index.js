@@ -17,16 +17,14 @@ const FINDING_LABELS = {
 const SecurityFindings = ({ findings, onDismiss }) => {
   const { t } = useTranslation();
 
-  if (!findings.length) return null;
-
   return (
     <StyledWrapper role="status" data-testid="security-findings">
       <IconShieldLock size={16} strokeWidth={1.5} className="findings-icon" />
       <div className="findings-body">
         <strong>{t('SECURITY_FINDINGS.TITLE')}</strong>
         <ul>
-          {findings.map((finding) => (
-            <li key={finding.kind} data-kind={finding.kind}>{t(FINDING_LABELS[finding.kind])}</li>
+          {findings.map((kind) => (
+            <li key={kind} data-kind={kind}>{t(FINDING_LABELS[kind])}</li>
           ))}
         </ul>
       </div>

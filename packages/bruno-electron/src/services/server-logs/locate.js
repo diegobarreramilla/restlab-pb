@@ -34,22 +34,22 @@ const locateInProject = (projectPath, reportedPath) => {
   return null;
 };
 
-// Source files a log line may point at. The system's default program opens them; anything else is only shown
-// in its folder, because the default program of an unknown file may run it.
-const SOURCE_EXTENSIONS = new Set([
-  '.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx', '.py', '.rb', '.php', '.java', '.kt', '.scala',
-  '.go', '.rs', '.cs', '.fs', '.vb', '.swift', '.ex', '.exs', '.erl', '.clj', '.dart', '.lua', '.pl', '.c', '.cc',
-  '.cpp', '.h', '.hpp', '.groovy', '.vue', '.svelte'
+// Source files that no common runtime registers to run when opened, on any system. The system's default
+// program opens them; any other file is only shown in its folder, because its default program may run it
+// (Windows Script Host, the Python Launcher on macOS, Lua or Groovy installers).
+const INERT_SOURCE_EXTENSIONS = new Set([
+  '.ts', '.mts', '.cts', '.tsx', '.java', '.kt', '.go', '.rs', '.cs', '.fs', '.swift', '.dart', '.c', '.cc', '.cpp',
+  '.h', '.hpp', '.vue', '.svelte'
 ]);
 
-// On Windows the default program of these runs them (Windows Script Host, the Python, Ruby and Perl launchers).
-const RUN_BY_DEFAULT_ON_WINDOWS = new Set(['.js', '.mjs', '.cjs', '.py', '.rb', '.pl', '.vb']);
+// JavaScript runs on open only on Windows; elsewhere its default program is an editor.
+const JAVASCRIPT_EXTENSIONS = new Set(['.js', '.mjs', '.cjs']);
 
 /** Whether a located file can be opened with the system's default program without running it. */
 const canOpenWithDefaultProgram = (filePath, platform = process.platform) => {
   const extension = path.extname(String(filePath)).toLowerCase();
-  if (!SOURCE_EXTENSIONS.has(extension)) return false;
-  return !(platform === 'win32' && RUN_BY_DEFAULT_ON_WINDOWS.has(extension));
+  if (INERT_SOURCE_EXTENSIONS.has(extension)) return true;
+  return platform !== 'win32' && JAVASCRIPT_EXTENSIONS.has(extension);
 };
 
 module.exports = { locateInProject, canOpenWithDefaultProgram };
