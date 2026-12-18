@@ -294,6 +294,16 @@
         "OPEN_SETTINGS": "Open Settings",
         "DISMISS": "Dismiss explanation"
     },
+    "SECURITY_FINDINGS": {
+        "TITLE": "Possible leaks in this response",
+        "DISMISS": "Dismiss these findings",
+        "STACK_TRACE": "The response includes a stack trace.",
+        "INTERNAL_PATH": "The response reveals an internal server path.",
+        "SQL_ERROR": "The response exposes a database error.",
+        "SECRET_IN_RESPONSE": "The response appears to contain a credential.",
+        "SERVER_VERSION": "The response exposes a server or framework version.",
+        "CORS_CREDENTIALS_WILDCARD": "The response accepts credentialed requests from any origin."
+    },
     "COMPARE": {
         "HEADER_ADDED": "added",
         "HEADER_REMOVED": "removed",

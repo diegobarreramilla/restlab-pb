@@ -80,6 +80,16 @@ const VALUE_PATTERNS: { kind: SecretFindingKind; severity: SecretFindingSeverity
   { kind: 'password-in-url', severity: 'high', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@{}]+:(?!\{\{)[^\s/@{}]{3,}@/i }
 ];
 
+// The patterns that stay linear on a long text, such as a response body. `password-in-url` is not one of them,
+// and a JWT is what a login answers with.
+const TEXT_KINDS: SecretFindingKind[] = ['private-key', 'provider-token'];
+
+/** Kinds of credential found anywhere in a text, without the values. */
+export const findCredentialKindsInText = (text: string): SecretFindingKind[] =>
+  typeof text === 'string' && text
+    ? VALUE_PATTERNS.filter(({ kind, re }) => TEXT_KINDS.includes(kind) && re.test(text)).map(({ kind }) => kind)
+    : [];
+
 const looksLikeLiteralSecret = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length >= 4 && !isReference(value) && !PLACEHOLDER.test(value.trim());
 

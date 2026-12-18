@@ -91,4 +91,31 @@ describe('ResponseAlertsSection', () => {
       expect(renderedTestIds(container)).toEqual(['response-errors-card']);
     });
   });
+
+  describe('what a response leaks', () => {
+    const leaking = { uid: 'req-1', type: 'http-request', response: { status: 200, headers: { Server: 'nginx/1.27.0' }, data: { ok: true } } };
+    const noErrors = () => responsePaneErrors({ errors: [] });
+
+    it('is listed, without the leaked value, in the request\'s own pane', () => {
+      renderSection(noErrors(), leaking, { explainsFailingStatus: true });
+      expect(screen.getByTestId('security-findings')).toHaveTextContent('server or framework version');
+      expect(screen.getByTestId('security-findings')).not.toHaveTextContent('1.27.0');
+    });
+
+    it('is not listed elsewhere, once dismissed, for a failed send, another protocol or while the errors card fills the pane', () => {
+      const cases = [
+        [noErrors(), leaking, {}],
+        [noErrors(), { ...leaking, securityFindingsDismissed: true }, { explainsFailingStatus: true }],
+        [noErrors(), { ...leaking, response: { error: 'socket hang up', headers: { Server: 'nginx/1.27.0' } } }, { explainsFailingStatus: true }],
+        [noErrors(), { ...leaking, type: 'grpc-request' }, { explainsFailingStatus: true }]
+      ];
+      for (const [errors, sectionItem, props] of cases) {
+        const { container, unmount } = renderSection(errors, sectionItem, props);
+        expect(container).toBeEmptyDOMElement();
+        unmount();
+      }
+      const { container } = renderSection(responsePaneErrors({ isCardFullPane: true }), leaking, { explainsFailingStatus: true });
+      expect(renderedTestIds(container)).toEqual(['response-errors-card']);
+    });
+  });
 });

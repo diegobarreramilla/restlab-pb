@@ -294,6 +294,16 @@
         "OPEN_SETTINGS": "Abrir ajustes",
         "DISMISS": "Cerrar la explicación"
     },
+    "SECURITY_FINDINGS": {
+        "TITLE": "Posibles fugas en esta respuesta",
+        "DISMISS": "Cerrar estos hallazgos",
+        "STACK_TRACE": "La respuesta incluye una traza de pila.",
+        "INTERNAL_PATH": "La respuesta revela una ruta interna del servidor.",
+        "SQL_ERROR": "La respuesta expone un error de base de datos.",
+        "SECRET_IN_RESPONSE": "La respuesta parece contener una credencial.",
+        "SERVER_VERSION": "La respuesta expone una versión del servidor o framework.",
+        "CORS_CREDENTIALS_WILDCARD": "La respuesta acepta peticiones con credenciales desde cualquier origen."
+    },
     "COMPARE": {
         "HEADER_ADDED": "añadida",
         "HEADER_REMOVED": "quitada",
