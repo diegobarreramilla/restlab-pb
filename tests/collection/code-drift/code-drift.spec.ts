@@ -1,0 +1,90 @@
+import fs from 'fs';
+import path from 'path';
+import { test, expect } from '../../../playwright';
+import { buildCommonLocators, closeAllCollections, createCollection, createRequest, openCollectionSettings } from '../../utils/page';
+
+const APP_SOURCE = `const express = require('express');
+const usersRouter = require('./routes/users');
+
+const app = express();
+app.use('/api/users', usersRouter);
+app.listen(3000);
+`;
+
+const USERS_SOURCE = `const router = require('express').Router();
+
+router.get('/', list);
+router.get('/:userId', one);
+
+module.exports = router;
+`;
+
+test.describe('Differences between a collection and the code of its project', () => {
+  test('the overview lists them, follows the code and opens the request, without changing any file', async ({ page, electronApp, createTmpDir }) => {
+    test.setTimeout(3 * 60 * 1000);
+    const common = buildCommonLocators(page);
+    const locators = common.projectRoutes;
+    const collectionsDir = await createTmpDir('code-drift-collections');
+    const projectDir = path.join(await createTmpDir('code-drift-code'), 'shop-api');
+    fs.mkdirSync(path.join(projectDir, 'src', 'routes'), { recursive: true });
+    fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: 'shop-api', dependencies: { express: '^4.18.0' } }));
+    fs.writeFileSync(path.join(projectDir, 'src', 'app.js'), APP_SOURCE);
+    fs.writeFileSync(path.join(projectDir, 'src', 'routes', 'users.js'), USERS_SOURCE);
+
+    await createCollection(page, 'drift-shop', collectionsDir);
+    await createRequest(page, 'list users', 'drift-shop', { url: 'http://localhost:3000/api/users' });
+    await createRequest(page, 'one user', 'drift-shop', { url: 'http://localhost:3000/api/users/:id' });
+    const contentsOf = (folder: string) =>
+      Object.fromEntries(fs.readdirSync(folder, { recursive: true, withFileTypes: true })
+        .filter((entry) => entry.isFile())
+        .map((entry) => {
+          const file = path.join(entry.parentPath, entry.name);
+          return [path.relative(folder, file), fs.readFileSync(file, 'utf8')];
+        }));
+    const collectionDir = path.join(collectionsDir, 'drift-shop');
+    const savedCollection = contentsOf(collectionDir);
+
+    await electronApp.evaluate(({ dialog }, folder) => {
+      (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+    }, projectDir);
+
+    try {
+      await test.step('Before a project is linked there is nothing to compare', async () => {
+        await openCollectionSettings(page, 'drift-shop');
+        await expect(locators.link()).toBeVisible();
+        await expect(locators.driftToggle()).toHaveCount(0);
+      });
+
+      await test.step('Linking the project shows the renamed path parameter, with where the code declares the route', async () => {
+        await locators.link().click();
+        await expect(locators.driftToggle()).toHaveText('1 difference with the project\'s routes');
+        await locators.driftToggle().click();
+        await expect(locators.driftRow('param-renamed')).toContainText('one user · path parameter renamed: :id → :userId');
+        await expect(locators.driftRow('param-renamed')).toContainText('src/routes/users.js:4');
+      });
+
+      await test.step('A method changed and a route added in the code show up without doing anything in the app', async () => {
+        fs.writeFileSync(
+          path.join(projectDir, 'src', 'routes', 'users.js'),
+          USERS_SOURCE.replace(`router.get('/:userId', one);`, `router.patch('/:userId', one);\nrouter.post('/', create);`)
+        );
+        await expect(locators.driftToggle()).toHaveText('2 differences with the project\'s routes', { timeout: 20000 });
+        await expect(locators.driftToggle()).toHaveAttribute('aria-expanded', 'true');
+        await expect(locators.driftRow('method-changed')).toContainText('one user · the project now answers PATCH /api/users/:userId');
+        await expect(locators.driftRow('new-route')).toContainText('POST /api/users · no request in the collection calls it');
+      });
+
+      await test.step('The request opens from its row, and no file of the collection was changed', async () => {
+        await locators.driftOpen('one user').click();
+        await expect(common.tabs.activeRequestTab()).toContainText('one user');
+        expect(contentsOf(collectionDir)).toEqual(savedCollection);
+      });
+    } finally {
+      await electronApp.evaluate(({ dialog }) => {
+        dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+      });
+      await closeAllCollections(page);
+    }
+  });
+});

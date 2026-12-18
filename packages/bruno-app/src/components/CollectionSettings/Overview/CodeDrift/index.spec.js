@@ -1,0 +1,108 @@
+import '@testing-library/jest-dom';
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
+import { ThemeProvider } from 'styled-components';
+import themes from 'themes/index';
+import CodeDrift from './index';
+
+jest.mock('hooks/useProjectRoutes', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
+
+const { default: useProjectRoutes } = jest.requireMock('hooks/useProjectRoutes');
+const { addTab } = jest.requireMock('providers/ReduxStore/slices/tabs');
+
+const spec = {
+  openapi: '3.0.0',
+  paths: {
+    '/users': { get: { 'x-restlab-source': 'src/users.js:10' }, post: { 'x-restlab-source': 'src/users.js:30' } },
+    '/users/{userId}': { patch: { 'x-restlab-source': 'src/users.js:20' } }
+  }
+};
+
+const request = (name, method, url) => ({ uid: `uid-${name}`, name, type: 'http-request', request: { method, url } });
+
+const collection = (items) => ({ uid: 'c1', name: 'Shop', pathname: '/collections/shop', items });
+
+const renderBlock = (items) => {
+  const store = configureStore({ reducer: () => ({}) });
+  const dispatch = jest.spyOn(store, 'dispatch');
+  render(
+    <Provider store={store}>
+      <ThemeProvider theme={themes.light}>
+        <CodeDrift collection={collection(items)} />
+      </ThemeProvider>
+    </Provider>
+  );
+  return dispatch;
+};
+
+describe('CodeDrift', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('shows nothing when no project is linked', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: null });
+    renderBlock([request('list', 'GET', '{{host}}/users')]);
+    expect(screen.queryByTestId('code-drift')).not.toBeInTheDocument();
+  });
+
+  it('shows nothing when the collection agrees with the project', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    renderBlock([request('list', 'GET', '{{host}}/users'), request('create', 'POST', '{{host}}/users'), request('update', 'PATCH', '{{host}}/users/:userId')]);
+    expect(screen.queryByTestId('code-drift')).not.toBeInTheDocument();
+  });
+
+  it('lists each difference with the route and where the code declares it, and opens the request', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    const items = [
+      request('list', 'GET', '{{host}}/users'),
+      { uid: 'f', name: 'Users', type: 'folder', items: [request('update', 'PUT', '{{host}}/users/:id')] },
+      request('old', 'GET', '{{host}}/accounts')
+    ];
+    const dispatch = renderBlock(items);
+
+    expect(screen.getByTestId('code-drift-toggle')).toHaveTextContent('3 differences with the project\'s routes');
+    expect(screen.getByTestId('code-drift-toggle')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('code-drift-list')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+
+    const rows = screen.getAllByTestId('code-drift-row');
+    expect(rows.map((row) => row.dataset.kind)).toEqual(['method-changed', 'missing-route', 'new-route']);
+    expect(rows[0]).toHaveTextContent('Users / update · the project now answers PATCH /users/:userIdsrc/users.js:20');
+    expect(rows[1]).toHaveTextContent('old · its route is no longer in the project');
+    expect(rows[2]).toHaveTextContent('POST /users · no request in the collection calls it');
+
+    fireEvent.click(screen.getAllByTestId('code-drift-open')[0]);
+    expect(addTab).toHaveBeenCalledWith(expect.objectContaining({ uid: 'uid-update', collectionUid: 'c1' }));
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'tabs/addTab' }));
+  });
+
+  it('names a renamed path parameter', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec: { openapi: '3.0.0', paths: { '/users/{userId}': { get: {} } } } });
+    renderBlock([request('one', 'GET', '{{host}}/users/:id')]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    expect(screen.getByTestId('code-drift-row')).toHaveTextContent('path parameter renamed: :id → :userId');
+  });
+
+  it('names a likely rename and several renamed parameters', () => {
+    useProjectRoutes.mockReturnValue({
+      projectPath: '/code/shop',
+      spec: { openapi: '3.0.0', paths: { '/api/members/{id}': { get: {} }, '/orgs/{orgId}/users/{userId}': { get: {} } } }
+    });
+    renderBlock([request('one', 'GET', '{{host}}/api/people/:id'), request('member', 'GET', '{{host}}/orgs/:o/users/:u')]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    const rows = screen.getAllByTestId('code-drift-row');
+    expect(rows[0]).toHaveTextContent('member · path parameters renamed: :o → :orgId, :u → :userId');
+    expect(rows[1]).toHaveTextContent('one · most likely renamed to GET /api/members/:id');
+  });
+
+  it('shows the first 50 and says how many more there are', () => {
+    const paths = Object.fromEntries(Array.from({ length: 53 }, (_, index) => [`/r${index}`, { get: {} }]));
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec: { openapi: '3.0.0', paths } });
+    renderBlock([]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    expect(screen.getAllByTestId('code-drift-row')).toHaveLength(50);
+    expect(screen.getByTestId('code-drift-list')).toHaveTextContent('and 3 more');
+  });
+});

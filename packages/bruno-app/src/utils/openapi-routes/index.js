@@ -93,7 +93,9 @@ export const buildRoutes = (spec, source = '') => {
         source,
         ...(isPartial ? { isPartial } : {}),
         // Where the code declares it, for a description RestLab wrote from source code (`src/users.js:42`).
-        ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {})
+        ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {}),
+        // Where the router is mounted could not be found, so the path may lack its start.
+        ...(operation['x-restlab-incomplete'] ? { startUnknown: true } : {})
       });
       Object.defineProperty(route, 'request', {
         enumerable: false,
@@ -180,7 +182,7 @@ const fit = (routeSegments, typedSegments, endsWithSlash) => {
 };
 
 // The base path of a server (`/v1` in `https://api.test/v1`) may be typed before the route or left out.
-function basePathOf(baseUrl) {
+export function basePathOf(baseUrl) {
   const match = String(baseUrl).match(/^(?:[a-z][a-z0-9+.-]*:\/\/[^/]*|\{\{[^}]*\}\})?(\/.*)?$/i);
   return match?.[1] ? segmentsOf(match[1]) : [];
 }

@@ -371,6 +371,17 @@
         "BODY": "Cuerpo",
         "BODY_COUNTS": "{{added}} añadidas, {{removed}} quitadas"
     },
+    "CODE_DRIFT": {
+        "SUMMARY_one": "{{count}} diferencia con las rutas del proyecto",
+        "SUMMARY_other": "{{count}} diferencias con las rutas del proyecto",
+        "NEW_ROUTE": "ninguna petición de la colección la llama",
+        "MISSING_ROUTE": "su ruta ya no está en el proyecto",
+        "METHOD_CHANGED": "el proyecto ahora responde <route>{{route}}</route>",
+        "ROUTE_RENAMED": "probablemente ahora es <route>{{route}}</route>",
+        "PARAM_RENAMED_one": "parámetro de ruta renombrado: <route>{{params}}</route>",
+        "PARAM_RENAMED_other": "parámetros de ruta renombrados: <route>{{params}}</route>",
+        "MORE": "y {{count}} más"
+    },
     "PROJECT_ROUTES": {
         "READ_NONE": "No se encontraron rutas en {{folder}}",
         "READ_FOUND_one": "Se encontró {{count}} ruta en {{folder}}",

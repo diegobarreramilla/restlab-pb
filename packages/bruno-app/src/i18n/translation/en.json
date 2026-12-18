@@ -371,6 +371,17 @@
         "BODY": "Body",
         "BODY_COUNTS": "{{added}} added, {{removed}} removed"
     },
+    "CODE_DRIFT": {
+        "SUMMARY_one": "{{count}} difference with the project's routes",
+        "SUMMARY_other": "{{count}} differences with the project's routes",
+        "NEW_ROUTE": "no request in the collection calls it",
+        "MISSING_ROUTE": "its route is no longer in the project",
+        "METHOD_CHANGED": "the project now answers <route>{{route}}</route>",
+        "ROUTE_RENAMED": "most likely renamed to <route>{{route}}</route>",
+        "PARAM_RENAMED_one": "path parameter renamed: <route>{{params}}</route>",
+        "PARAM_RENAMED_other": "path parameters renamed: <route>{{params}}</route>",
+        "MORE": "and {{count}} more"
+    },
     "PROJECT_ROUTES": {
         "READ_NONE": "No routes found in {{folder}}",
         "READ_FOUND_one": "Found {{count}} route in {{folder}}",
