@@ -21,7 +21,7 @@ Los menús y las opciones se citan como aparecen con la app en inglés. Con la a
 Para comprobarlo, abre *Preferences › General › Privacy*:
 
 - **Where your data lives** muestra la carpeta de datos de la app y la de cada colección abierta, con botones para copiar la ruta o abrirla.
-- **What can connect** muestra todo lo que puede salir a la red y si la IA está encendida.
+- **What can connect** muestra todo lo que puede salir a la red o leer tus peticiones, y si la IA y el servidor local del agente están encendidos.
 - **Strict network mode** impide que las ventanas de RestLab carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
 
 Todas las conexiones salientes, con el código del que salen, están en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).

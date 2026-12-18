@@ -19,7 +19,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 To check it yourself, open *Preferences › General › Privacy*:
 
 - **Where your data lives** lists the app data folder and the folder of every open collection, with buttons to copy the path or open it.
-- **What can connect** lists everything that can reach the network and whether AI is on.
+- **What can connect** lists everything that can reach the network or read your requests, and whether AI and the local agent server are on.
 - **Strict network mode** stops RestLab's windows from loading anything from another machine (a remote image in the docs, a page shown as HTML) and pauses the OpenAPI sync. The requests you send, token requests and Git keep working. Privacy counts what was blocked since the app started; normally it is zero.
 
 Every outbound connection and the code it comes from is listed in [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md) (in Spanish).
