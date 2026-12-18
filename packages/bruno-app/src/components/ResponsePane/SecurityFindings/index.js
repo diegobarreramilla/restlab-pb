@@ -18,9 +18,9 @@ const SecurityFindings = ({ findings, onDismiss }) => {
   const { t } = useTranslation();
 
   return (
-    <StyledWrapper role="status" data-testid="security-findings">
-      <IconShieldLock size={16} strokeWidth={1.5} className="findings-icon" />
-      <div className="findings-body">
+    <StyledWrapper className="boxed" role="status" data-testid="security-findings">
+      <IconShieldLock size={16} strokeWidth={1.5} className="explanation-icon" />
+      <div className="explanation-body">
         <strong>{t('SECURITY_FINDINGS.TITLE')}</strong>
         <ul>
           {findings.map((kind) => (

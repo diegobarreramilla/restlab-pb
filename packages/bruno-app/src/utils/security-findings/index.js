@@ -1,5 +1,5 @@
 import { findCredentialKindsInText } from '@usebruno/common';
-import { headerValue } from 'utils/request-failures';
+import { headerValue } from 'utils/response-headers';
 
 const MAX_BODY_CHARS = 100000;
 

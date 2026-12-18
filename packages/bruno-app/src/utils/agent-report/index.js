@@ -2,6 +2,7 @@ import { buildRoutes, findRoute } from 'utils/openapi-routes';
 import { getEffectiveActiveEnvironmentUid } from 'utils/collections';
 import { explainRequestFailure } from 'utils/request-failures';
 import { visibleServerLogLines } from 'utils/server-logs';
+import { headerValue } from 'utils/response-headers';
 
 // Enough text for the main process to find secrets in and cut at a few thousand characters, without
 // copying a response of many megabytes across.
@@ -32,11 +33,6 @@ const bodyOf = (request) => {
     return { query, variables: variables ? parsedOrRaw(variables) : undefined };
   }
   return request.body[mode] ?? '';
-};
-
-const headerValue = (headers, name) => {
-  const entry = Object.entries(headers || {}).find(([key]) => key.toLowerCase() === name);
-  return entry ? String(entry[1]) : '';
 };
 
 const responseBodyOf = (response) => {
