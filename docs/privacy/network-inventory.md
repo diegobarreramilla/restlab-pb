@@ -32,6 +32,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 | Qué | Dónde | Cómo se activa |
 |---|---|---|
 | Proveedores de IA (OpenAI, Anthropic, endpoints compatibles) | `bruno-electron/src/ipc/ai/providers.js` | Requiere `ai.enabled` y una clave propia. Las pruebas de claves y los chats ocurren solo por acción del usuario. El autocompletado de scripts, que envía el código mientras se escribe, es una activación aparte (`ai.autocomplete.enabled`) y también está apagado por defecto |
+| Servidor MCP local para el agente del usuario (2026-12-18, roadmap 10.0). No sale a la red: **escucha** en `127.0.0.1` (puerto 47811 por defecto, elegible) para que Claude Code, Codex u otro agente del usuario lo llame. Cada llamada lleva un token que el usuario copia en la configuración del agente; se rechaza cualquier llamada con cabecera `Origin` o con un `Host` que no sea esta máquina, para que una página web no pueda usarlo. Hoy solo ofrece `get_last_failure`, el mismo paquete redactado de «Copiar para el agente» | `bruno-electron/src/ipc/agent-server.js`, `services/agent-server/` | Interruptor en Preferencias › Agente (Agent en inglés); apagado por defecto. El token se guarda cifrado como las claves de IA |
 
 ## 4. Eliminadas
 
