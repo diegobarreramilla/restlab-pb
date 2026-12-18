@@ -7,6 +7,7 @@ import filter from 'lodash/filter';
 import find from 'lodash/find';
 import get from 'lodash/get';
 import map from 'lodash/map';
+import pick from 'lodash/pick';
 import set from 'lodash/set';
 import trim from 'lodash/trim';
 import path, { normalizePath, isPathExternalToBasePath } from 'utils/common/path';
@@ -29,7 +30,8 @@ import {
   buildSidebarEntries,
   getVisibleSidebarUidsInOrder,
   generateTransientRequestName,
-  isPutObjectPresignedUrl
+  isPutObjectPresignedUrl,
+  getDefaultRequestPaneTab
 } from 'utils/collections';
 import { uuid, waitForNextTick } from 'utils/common';
 import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVariableName, uniqueVariableName } from 'utils/secret-variables';
@@ -37,7 +39,8 @@ import { addRequestIdHeader } from 'utils/server-logs';
 import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest, findSecurityFolder } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
-import { findLastFailure } from 'utils/agent-server';
+import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
+import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import brunoClipboard from 'utils/bruno-clipboard';
 
@@ -647,7 +650,8 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
       initRunRequestEvent({
         requestUid,
         itemUid,
-        collectionUid
+        collectionUid,
+        sentFingerprint: sendFingerprint(collection, item)
       })
     );
 
@@ -4113,8 +4117,99 @@ export const answerAgentServerLastFailure = (id) => async (dispatch, getState) =
     const found = findLastFailure(collections.collections);
     if (!found) return await callIpc('renderer:agent-server:answer', { id, answer: null });
     const answer = await collectAgentReportRequest({ ...found, globalEnvironments });
-    return await callIpc('renderer:agent-server:answer', { id, answer });
+    return await callIpc('renderer:agent-server:answer', { id, answer: { ...answer, requestId: found.item.uid } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not collect the last failed request.' });
+  }
+};
+
+const SEND_POLL_MS = 100;
+// Shorter than the main process's wait for this answer (RERUN_TIMEOUT_MS in ipc/agent-server.js), so the
+// agent hears this reason and not that the window did not answer.
+const SEND_WAIT_MS = 4.5 * 60 * 1000;
+
+const findItemNow = (getState, collectionUid, itemUid) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  return item ? { collection, item } : null;
+};
+
+const RERUN_ERRORS = {
+  notFound: 'RestLab has no open HTTP or GraphQL request with that id.',
+  inFlight: 'The request is being sent already. Ask again when it has finished.',
+  changed: 'The request, its folder or collection settings, or the environment changed since it was last sent from RestLab. '
+    + 'RestLab only sends a request again as the user last sent it: ask the user to send it once from RestLab.',
+  closed: 'The request was closed or deleted in RestLab while it was being sent.',
+  cancelled: 'The send was cancelled in RestLab.',
+  replaced: 'The request was sent again from RestLab before this send finished.',
+  failed: 'RestLab could not send the request.',
+  slow: 'The request did not finish in time.'
+};
+
+/**
+ * The local MCP server's `rerun_request`: sends a request again as the user last sent it (the last failed one
+ * when the agent names none), opens it on screen, waits for the response and its server log lines, says on
+ * screen how the response changed and answers with the package of the new send and the outcome before it.
+ */
+export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  const refuse = (reason) => reply({ error: RERUN_ERRORS[reason] });
+  try {
+    const { collections, globalEnvironments } = getState();
+    const found = requestId ? findAgentRequest(collections.collections, requestId) : findLastFailure(collections.collections);
+    if (!found) return await (requestId ? refuse('notFound') : reply({ answer: null }));
+
+    const { collection, item } = found;
+    if (['queued', 'sending'].includes(item.requestState)) return await refuse('inFlight');
+    if (!item.sentFingerprint || item.sentFingerprint !== sendFingerprint(collection, item)) return await refuse('changed');
+
+    const previousResponse = item.response;
+    const previousRequestUid = item.requestUid;
+    dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item) }));
+
+    // sendRequest resolves with the response, early when the user cancels a prompt, and not at all when the send
+    // fails; the request's own state says when it is over.
+    let settled = false;
+    let sendError = null;
+    dispatch(sendRequest(item, collection.uid))
+      .catch((error) => {
+        sendError = error;
+      })
+      .finally(() => {
+        settled = true;
+      });
+
+    const deadline = Date.now() + SEND_WAIT_MS;
+    let ownUid = null;
+    for (;;) {
+      const current = findItemNow(getState, collection.uid, item.uid);
+      if (!current) return await refuse('closed');
+      const { requestUid } = current.item;
+      if (!ownUid && requestUid && requestUid !== previousRequestUid) ownUid = requestUid;
+      const progress = sendProgress(current.item, ownUid);
+      if (progress === 'cancelled' || progress === 'replaced') return await refuse(progress);
+      if (progress === 'done') {
+        const after = current.item;
+        const notify = isFailure(after.response) ? toast.error : toast.success;
+        notify(i18n.t('AGENT_SERVER.RERUN_DONE', {
+          name: after.name,
+          before: responseOutcome(previousResponse, i18n.t),
+          after: responseOutcome(after.response, i18n.t)
+        }));
+        const report = await collectAgentReportRequest({ collection: current.collection, item: after, globalEnvironments });
+        return await reply({
+          answer: {
+            ...report,
+            input: { ...report.input, previousResponse: previousResponse && pick(previousResponse, ['status', 'statusText', 'error']) },
+            requestId: after.uid
+          }
+        });
+      }
+      if (settled && !ownUid) return await refuse(sendError ? 'failed' : 'cancelled');
+      if (Date.now() > deadline) return await refuse('slow');
+      await new Promise((resolve) => setTimeout(resolve, SEND_POLL_MS));
+    }
+  } catch (error) {
+    return reply({ error: 'RestLab could not send the request again.' });
   }
 };

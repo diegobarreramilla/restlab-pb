@@ -6,6 +6,7 @@ const TOKEN = 'a'.repeat(43);
 const tools = {
   echo: {
     title: 'Echo',
+    annotations: { readOnlyHint: true },
     description: 'Says it back',
     inputSchema: { type: 'object', properties: { word: { type: 'string' } } },
     call: async ({ word }) => `said ${word}`
@@ -54,7 +55,7 @@ describe('handleMessage', () => {
   it('lists the tools without their code', async () => {
     const { result } = await run({ jsonrpc: '2.0', id: 1, method: 'tools/list' });
     expect(result.tools).toEqual([
-      { name: 'echo', title: 'Echo', description: 'Says it back', inputSchema: tools.echo.inputSchema },
+      { name: 'echo', title: 'Echo', description: 'Says it back', inputSchema: tools.echo.inputSchema, annotations: { readOnlyHint: true } },
       { name: 'broken', title: undefined, description: 'Always fails', inputSchema: { type: 'object' } }
     ]);
   });

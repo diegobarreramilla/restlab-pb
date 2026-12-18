@@ -3451,6 +3451,8 @@ export const collectionsSlice = createSlice({
       item.requestState = null;
       item.requestUid = requestUid;
       item.requestStartTime = Date.now();
+      // What the send was made from, so a later send asked by the agent can check nothing changed since.
+      item.sentFingerprint = action.payload.sentFingerprint ?? null;
       item.testResults = [];
       item.preRequestTestResults = [];
       item.postResponseTestResults = [];

@@ -57,7 +57,7 @@ const handleMessage = async (message, { tools, version }) => {
   if (method === 'ping') return rpcResult(id, {});
   if (method === 'tools/list') {
     return rpcResult(id, {
-      tools: Object.entries(tools).map(([name, { title, description, inputSchema }]) => ({ name, title, description, inputSchema }))
+      tools: Object.entries(tools).map(([name, { title, description, inputSchema, annotations }]) => ({ name, title, description, inputSchema, annotations }))
     });
   }
   if (method === 'tools/call') {

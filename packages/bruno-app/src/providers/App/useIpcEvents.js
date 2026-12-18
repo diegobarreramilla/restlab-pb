@@ -34,7 +34,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { answerAgentServerLastFailure, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerLastFailure, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -200,6 +200,10 @@ const useIpcEvents = () => {
 
     const removeAgentServerLastFailureListener = ipcRenderer.on('main:agent-server:collect-last-failure', ({ id }) => {
       dispatch(answerAgentServerLastFailure(id)).catch(() => {});
+    });
+
+    const removeAgentServerRerunListener = ipcRenderer.on('main:agent-server:rerun-request', ({ id, requestId }) => {
+      dispatch(answerAgentServerRerun(id, { requestId })).catch(() => {});
     });
 
     const removeWorkspaceEnvironmentDeletedListener = ipcRenderer.on('main:workspace-environment-deleted', (workspaceUid, environmentUid) => {
@@ -440,6 +444,7 @@ const useIpcEvents = () => {
       removeWorkspaceEnvironmentChangedListener();
       removeWorkspaceEnvironmentDeletedListener();
       removeAgentServerLastFailureListener();
+      removeAgentServerRerunListener();
       removeDisplayErrorListener();
       removeScriptEnvUpdateListener();
       removeGlobalEnvironmentVariablesUpdateListener();

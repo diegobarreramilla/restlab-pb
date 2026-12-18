@@ -75,6 +75,21 @@ describe('createRendererAsker', () => {
     await expect(asked).rejects.toThrow('could not collect');
   });
 
+  it('sends the parameters with the id, and can wait longer for one question', async () => {
+    jest.useFakeTimers();
+    try {
+      const sent = [];
+      const asker = createRendererAsker({ send: (channel, payload) => sent.push(payload), timeoutMs: 10 });
+      const asked = asker.ask('main:question', { requestId: 'r', id: 'not-this' }, { timeoutMs: 1000 });
+      expect(sent[0]).toEqual({ requestId: 'r', id: expect.not.stringMatching(/^not-this$/) });
+      jest.advanceTimersByTime(500);
+      asker.answer({ id: sent[0].id, answer: 'late but in time' });
+      await expect(asked).resolves.toBe('late but in time');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('fails when there is no window, or it does not answer in time', async () => {
     await expect(createRendererAsker({ send: () => false }).ask('main:question')).rejects.toThrow('no window');
     await expect(createRendererAsker({ send: () => true, timeoutMs: 10 }).ask('main:question')).rejects.toThrow('did not answer in time');
@@ -95,6 +110,77 @@ describe('get_last_failure', () => {
     await expect(tools.get_last_failure.call({})).resolves.toBe('# Request to look at');
     expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-last-failure');
     expect(buildReport).toHaveBeenCalledWith(failure);
+  });
+
+  it('ends with the request id that rerun_request takes', async () => {
+    const failure = { collectionPath: '/c', input: { requestName: 'user' }, variables: [] };
+    const buildReport = jest.fn(async () => ({ text: '# Request to look at', hidden: 0 }));
+    const tools = createTools({ askRenderer: async () => ({ ...failure, requestId: 'item-7' }), buildReport });
+    const text = await tools.get_last_failure.call({});
+    expect(text).toMatch(/^# Request to look at\n\nRestLab request id: item-7 \(pass it as requestId to rerun_request/);
+    expect(buildReport).toHaveBeenCalledWith(failure);
+  });
+});
+
+describe('rerun_request', () => {
+  const sent = { collectionPath: '/c', input: { requestName: 'user', previousResponse: { status: 500 } }, variables: [] };
+
+  it('asks the window to send the named request again, waiting longer than for a read', async () => {
+    const askRenderer = jest.fn(async () => ({ ...sent, requestId: 'item-7' }));
+    const buildReport = jest.fn(async () => ({ text: '# Request to look at', hidden: 0 }));
+    const tools = createTools({ askRenderer, buildReport });
+    const text = await tools.rerun_request.call({ requestId: 'item-7' });
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:rerun-request', { requestId: 'item-7' }, { timeoutMs: 300000 });
+    expect(buildReport).toHaveBeenCalledWith(sent);
+    expect(text).toContain('RestLab request id: item-7');
+  });
+
+  it('sends the last failed request when none is named, and says when there is none', async () => {
+    const askRenderer = jest.fn(async () => null);
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    await expect(tools.rerun_request.call({})).resolves.toBe(NO_FAILURE_TEXT);
+    expect(askRenderer.mock.calls[0][1]).toEqual({ requestId: undefined });
+  });
+
+  it('sends one request at a time', async () => {
+    let finish;
+    const askRenderer = jest.fn(() => new Promise((resolve) => {
+      finish = () => resolve({ ...sent, requestId: 'item-7' });
+    }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn(async () => ({ text: 'report' })) });
+    const first = tools.rerun_request.call({});
+    await expect(tools.rerun_request.call({})).rejects.toThrow('already sending a request');
+    finish();
+    await first;
+    askRenderer.mockImplementation(async () => null);
+    await expect(tools.rerun_request.call({})).resolves.toBe(NO_FAILURE_TEXT);
+  });
+
+  it('is free again after a send that failed', async () => {
+    const askRenderer = jest.fn(async () => {
+      throw new Error('The send was cancelled in RestLab.');
+    });
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    await expect(tools.rerun_request.call({})).rejects.toThrow('cancelled');
+    await expect(tools.rerun_request.call({})).rejects.toThrow('cancelled');
+  });
+
+  it('marks get_last_failure as read-only and rerun_request as changing the world', () => {
+    const tools = createTools({ askRenderer: jest.fn(), buildReport: jest.fn() });
+    expect(tools.get_last_failure.annotations).toMatchObject({ readOnlyHint: true });
+    expect(tools.rerun_request.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: true, openWorldHint: true });
+  });
+
+  it('refuses a request id that is not one', async () => {
+    const askRenderer = jest.fn();
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    for (const requestId of ['', 7, 'x'.repeat(201)]) {
+      await expect(tools.rerun_request.call({ requestId })).rejects.toThrow('requestId must be');
+    }
+    for (const args of ['item-7', 7, ['item-7'], null]) {
+      await expect(tools.rerun_request.call(args)).rejects.toThrow('requestId must be');
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
   });
 });
 

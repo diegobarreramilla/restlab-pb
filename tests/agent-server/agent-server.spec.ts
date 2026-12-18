@@ -1,4 +1,6 @@
+import fs from 'fs';
 import http from 'http';
+import path from 'path';
 import net from 'net';
 import { test, expect } from '../../playwright';
 import {
@@ -49,15 +51,18 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
   test('turned on in Preferences, it gives an agent the last failed request without its secrets, and refuses web pages', async ({ page, createTmpDir, installFakeClipboard }) => {
     test.setTimeout(2 * 60 * 1000);
     const collectionsDir = await createTmpDir('agent-server-collections');
+    // Fails until the agent "fixes" the server, as it would by changing the code.
+    let apiFixed = false;
     const api = http.createServer((req, res) => {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end('{"error":"user 7 not found"}');
+      res.writeHead(apiFixed ? 200 : 500, { 'Content-Type': 'application/json' });
+      res.end(apiFixed ? '{"id":7,"name":"Ada"}' : '{"error":"user 7 not found"}');
     });
     const apiPort = await listen(api);
     const mcpPort = await freePort();
-    const { agentServer } = buildCommonLocators(page);
+    const { agentServer, toast, response } = buildCommonLocators(page);
     const clipboard = await installFakeClipboard(page);
     let token = '';
+    let requestId = '';
     const copyToken = async () => {
       await agentServer.copyClaudeCode().click();
       await expect.poll(() => clipboard.copiedText()).toMatch(/Bearer [A-Za-z0-9_-]{43}"$/);
@@ -96,7 +101,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect((await callMcp(mcpPort, token, { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
 
         const list = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure']);
+        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'rerun_request']);
 
         const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_last_failure', arguments: {} } });
         const text = call.body.result.content[0].text;
@@ -106,6 +111,37 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect(text).toContain('500 Internal Server Error');
         expect(text).toContain('user 7 not found');
         expect(text).not.toContain('supersecret123');
+        requestId = /RestLab request id: (\S+) \(/.exec(text)?.[1] || '';
+        expect(requestId).not.toBe('');
+      });
+
+      await test.step('The agent has RestLab send it again, and sees and shows how the response changed', async () => {
+        apiFixed = true;
+        const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId } } });
+        const text = call.body.result.content[0].text;
+        expect(call.body.result.isError).toBeUndefined();
+        expect(text).toContain('## Before this send\n500 Internal Server Error');
+        expect(text).toContain('## Response\n200 OK');
+        expect(text).toContain('Ada');
+        expect(text).not.toContain('supersecret123');
+        await expect(toast.byMessage('Your agent sent «user» again: 500 Internal Server Error → 200 OK')).toBeVisible();
+        await expect(response.statusCode()).toContainText('200');
+        await page.screenshot({ path: test.info().outputPath('rerun-request.png') });
+
+        const unknown = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 10, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId: 'not-a-request' } } });
+        expect(unknown.body.result.isError).toBe(true);
+        expect(unknown.body.result.content[0].text).toContain('no open HTTP or GraphQL request with that id');
+      });
+
+      await test.step('An agent that edits the request on disk cannot have RestLab send it with the app\'s secrets', async () => {
+        const dir = path.join(collectionsDir, 'agentshop');
+        const file = fs.readdirSync(dir).map((name) => path.join(dir, name)).find((candidate) => /^user\.(yml|bru)$/.test(path.basename(candidate)));
+        expect(file).toBeTruthy();
+        fs.writeFileSync(file!, fs.readFileSync(file!, 'utf8').replace(`127.0.0.1:${apiPort}`, '127.0.0.1:9'));
+        await expect.poll(async () => {
+          const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId } } });
+          return call.body.result.isError ? call.body.result.content[0].text : 'sent';
+        }, { timeout: 15000 }).toContain('changed since it was last sent');
       });
 
       await test.step('A web page or a wrong token is refused', async () => {

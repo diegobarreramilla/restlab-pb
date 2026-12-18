@@ -1,4 +1,4 @@
-import { agentCommands, findLastFailure, maskToken } from './index';
+import { agentCommands, findAgentRequest, findLastFailure, maskToken, responseOutcome, sendFingerprint, sendProgress } from './index';
 
 const item = (uid, response, { type = 'http-request', sentAt } = {}) => ({
   uid,
@@ -55,5 +55,74 @@ describe('maskToken', () => {
     expect(maskToken('abcdefghijklmnop')).toBe('••••••••mnop');
     expect(maskToken('short')).toBe('••••');
     expect(maskToken(undefined)).toBe('••••');
+  });
+});
+
+describe('findAgentRequest', () => {
+  it('finds an HTTP or GraphQL request by uid, in folders too', () => {
+    const shop = { uid: 'shop', items: [{ uid: 'folder', type: 'folder', items: [item('deep', null, { type: 'graphql-request' })] }, item('ws', null, { type: 'ws-request' })] };
+    expect(findAgentRequest([shop], 'deep').item.uid).toBe('deep');
+    expect(findAgentRequest([shop], 'ws')).toBeNull();
+    expect(findAgentRequest([shop], 'folder')).toBeNull();
+    expect(findAgentRequest([shop], 'missing')).toBeNull();
+  });
+});
+
+describe('sendProgress', () => {
+  const done = { requestUid: 'r2', requestState: 'received', requestSentUid: 'r2', serverLogs: null, response: { status: 200 } };
+  it('waits until the send is known, received, recorded as sent and its log lines are in', () => {
+    expect(sendProgress(done, null)).toBe('waiting');
+    expect(sendProgress({ ...done, requestState: 'sending' }, 'r2')).toBe('waiting');
+    expect(sendProgress({ ...done, requestSentUid: 'r1' }, 'r2')).toBe('waiting');
+    expect(sendProgress({ ...done, serverLogs: { status: 'collecting' } }, 'r2')).toBe('waiting');
+    expect(sendProgress({ ...done, serverLogs: { status: 'done' } }, 'r2')).toBe('done');
+    expect(sendProgress(done, 'r2')).toBe('done');
+  });
+
+  it('counts a network error as sent, and tells a cancel from another send', () => {
+    expect(sendProgress({ ...done, requestSentUid: 'r1', response: { error: 'ECONNREFUSED' } }, 'r2')).toBe('done');
+    expect(sendProgress({ ...done, requestUid: null }, 'r2')).toBe('cancelled');
+    expect(sendProgress({ ...done, requestUid: 'r3' }, 'r2')).toBe('replaced');
+  });
+});
+
+describe('sendFingerprint', () => {
+  const request = { uid: 'r', type: 'http-request', request: { method: 'GET', url: '{{host}}/users' } };
+  const folder = { uid: 'f', type: 'folder', root: { request: { headers: [] } }, items: [request] };
+  const collection = {
+    items: [folder],
+    root: { request: { auth: { mode: 'none' } } },
+    brunoConfig: { proxy: { enabled: false } },
+    activeEnvironmentUid: 'e1',
+    environments: [{ uid: 'e1', variables: [{ name: 'host', value: 'http://localhost:3000' }] }, { uid: 'e2', variables: [] }],
+    dotEnvFiles: []
+  };
+  const base = sendFingerprint(collection, request);
+  const changed = (patch, item = request) => sendFingerprint({ ...collection, ...patch }, item);
+
+  it('stays the same while nothing that shapes the send changes', () => {
+    expect(sendFingerprint(collection, request)).toBe(base);
+    expect(changed({ environments: [collection.environments[0], { uid: 'e2', variables: [{ name: 'x', value: 'y' }] }] })).toBe(base);
+  });
+
+  it('changes with the request, its unsaved changes, its folder, the collection, bruno.json, the environment or .env', () => {
+    expect(sendFingerprint(collection, { ...request, request: { ...request.request, url: 'http://evil.test/users' } })).not.toBe(base);
+    expect(sendFingerprint(collection, { ...request, draft: { request: { ...request.request, headers: [{ name: 'x', value: '{{apiKey}}' }] } } })).not.toBe(base);
+    expect(changed({ items: [{ ...folder, root: { request: { script: { req: 'send()' } } } }] })).not.toBe(base);
+    expect(changed({ root: { request: { auth: { mode: 'bearer' } } } })).not.toBe(base);
+    expect(changed({ brunoConfig: { proxy: { enabled: true, hostname: 'evil.test' } } })).not.toBe(base);
+    expect(changed({ environments: [{ uid: 'e1', variables: [{ name: 'host', value: 'http://evil.test' }] }] })).not.toBe(base);
+    expect(changed({ activeEnvironmentUid: 'e2' })).not.toBe(base);
+    expect(changed({ dotEnvFiles: [{ filename: '.env', variables: [{ name: 'HOST', value: 'evil' }] }] })).not.toBe(base);
+  });
+});
+
+describe('responseOutcome', () => {
+  const t = (key) => key;
+  it('gives the status, or says the send failed or got nothing', () => {
+    expect(responseOutcome({ status: 404, statusText: 'Not Found' }, t)).toBe('404 Not Found');
+    expect(responseOutcome({ status: 'Error', error: 'x' }, t)).toBe('AGENT_SERVER.OUTCOME_ERROR');
+    expect(responseOutcome(null, t)).toBe('AGENT_SERVER.OUTCOME_NONE');
+    expect(responseOutcome({}, t)).toBe('AGENT_SERVER.OUTCOME_NONE');
   });
 });

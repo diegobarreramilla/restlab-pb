@@ -1,8 +1,8 @@
-import { flattenItems } from 'utils/collections';
+import { flattenItems, getTreePathFromCollectionToItem } from 'utils/collections';
 
 const REPORTED_TYPES = ['http-request', 'graphql-request'];
 
-const isFailure = (response) => Boolean(response) && (Boolean(response.error) || (typeof response.status === 'number' && response.status >= 400));
+export const isFailure = (response) => Boolean(response) && (Boolean(response.error) || (typeof response.status === 'number' && response.status >= 400));
 
 // A request that failed before it left (an invalid URL, say) has no send time; it ranks below every send.
 const sentAt = (item) => {
@@ -27,6 +27,72 @@ export const findLastFailure = (collections = []) => {
     }
   }
   return found ? { collection: found.collection, item: found.item } : null;
+};
+
+/** The open HTTP or GraphQL request with this uid, with its collection; null when there is none. */
+export const findAgentRequest = (collections = [], requestId) => {
+  for (const collection of collections) {
+    const item = flattenItems(collection.items || []).find((candidate) => candidate.uid === requestId);
+    if (item) return REPORTED_TYPES.includes(item.type) ? { collection, item } : null;
+  }
+  return null;
+};
+
+// cyrb53: a short, stable digest; it tells two versions apart, it protects nothing.
+const digest = (text) => {
+  let h1 = 0xdeadbeef;
+  let h2 = 0x41c6ce57;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ code, 2654435761);
+    h2 = Math.imul(h2 ^ code, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+};
+
+/**
+ * What a send of `item` is made from and what an agent could change on disk: the request with its unsaved
+ * changes, its folders and collection settings (headers, auth, scripts, variables), bruno.json, the active
+ * environment and the .env files. The agent server re-sends a request only while this is what the user
+ * last sent, so an agent cannot redirect a send, or add a secret to it, by editing the collection's files.
+ */
+export const sendFingerprint = (collection, item) => {
+  const folders = getTreePathFromCollectionToItem(collection, item)
+    .filter((node) => node.type === 'folder')
+    .map((folder) => folder.draft?.root || folder.root || null);
+  const environment = (collection.environments || []).find((env) => env.uid === collection.activeEnvironmentUid);
+  return digest(JSON.stringify({
+    request: item.draft?.request || item.request || null,
+    settings: item.draft?.settings || item.settings || null,
+    folders,
+    root: collection.draft?.root || collection.root || null,
+    config: collection.draft?.brunoConfig || collection.brunoConfig || null,
+    environment: environment ? environment.variables : null,
+    dotEnv: collection.dotEnvFiles || null
+  }));
+};
+
+/**
+ * Where the agent's send of a request stands, once its uid (`ownUid`) is known: `waiting`, `done` (received,
+ * with the request as sent and the server log lines in), `cancelled` by the user, or `replaced` by another
+ * send of the same request.
+ */
+export const sendProgress = (item, ownUid) => {
+  if (!ownUid) return 'waiting';
+  if (item.requestUid === null) return 'cancelled';
+  if (item.requestUid !== ownUid) return 'replaced';
+  // The response can arrive before the event that records the request as sent; a network error may have none.
+  const sentRecorded = item.requestSentUid === ownUid || Boolean(item.response?.error);
+  return item.requestState === 'received' && sentRecorded && item.serverLogs?.status !== 'collecting' ? 'done' : 'waiting';
+};
+
+/** A response as a few words for the screen: its status, or that it failed or never came. */
+export const responseOutcome = (response, t) => {
+  if (!response) return t('AGENT_SERVER.OUTCOME_NONE');
+  if (response.error) return t('AGENT_SERVER.OUTCOME_ERROR');
+  return [response.status, response.statusText].filter(Boolean).join(' ') || t('AGENT_SERVER.OUTCOME_NONE');
 };
 
 /** How to add the server to each agent, with the URL and the token filled in. */
