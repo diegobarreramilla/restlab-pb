@@ -4,6 +4,8 @@ const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
 const { formatDrift } = require('../services/agent-drift');
+const { parseLocation } = require('../services/agent-report');
+const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { getPreferences } = require('../store/preferences');
 
@@ -122,7 +124,18 @@ const checkProposal = (args) => {
   return { requestId, summary, change };
 };
 
-const createTools = ({ askRenderer, buildReport }) => {
+// git on a large repository can be slow; past this, the agent gets the differences without the commits.
+const ROUTE_COMMITS_DEADLINE_MS = 8000;
+
+const withDeadline = (promise, ms) => {
+  let timer;
+  const deadline = new Promise((resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('Took too long')), ms);
+  });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+};
+
+const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => ({}), routeCommitsDeadlineMs = ROUTE_COMMITS_DEADLINE_MS }) => {
   // One send at a time: each goes out with the user's credentials, and two of the same request would race.
   let rerunning = false;
   return {
@@ -147,9 +160,17 @@ const createTools = ({ askRenderer, buildReport }) => {
       description: 'For each open collection linked to a project folder, where its saved requests and the project\'s routes '
         + '(read from the code or from an OpenAPI file in the folder) no longer agree: routes with no request, requests whose '
         + 'route is gone, changed methods, renamed path parameters and routes most likely renamed, with the file and line '
-        + 'of each route and the RestLab request id. Methods and paths only; bodies and headers are not compared.',
+        + 'of each route, the last commit of that file when the project is a Git repository, and the RestLab request id. '
+        + 'Methods and paths only; bodies and headers are not compared.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-      call: async () => formatDrift(await askRenderer('main:agent-server:collect-drift'))
+      call: async () => {
+        const answer = await askRenderer('main:agent-server:collect-drift');
+        const collections = Array.isArray(answer?.collections) ? answer.collections : [];
+        // A repository that would run commands is not read until the user trusts it; a lookup that fails only
+        // leaves the commits out.
+        const commits = await withDeadline(findRouteCommits(collections), routeCommitsDeadlineMs).catch(() => ({}));
+        return formatDrift({ collections }, commits);
+      }
     },
     rerun_request: {
       title: 'Send a request again',
@@ -311,9 +332,22 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
 
 let controller = null;
 
+// The newest commit of each route file named in the differences, read in the project linked to each collection.
+const createRouteCommitsFinder = ({ projectLinks, findLastCommits = lastCommitsOf }) => async (collections) => {
+  const commits = {};
+  for (const { collectionPath, findings } of collections) {
+    const projectPath = projectLinks.get(collectionPath);
+    if (!projectPath) continue;
+    const files = (findings || []).map((finding) => parseLocation(finding.route?.location)?.file).filter(Boolean);
+    commits[collectionPath] = await findLastCommits(projectPath, files);
+  }
+  return commits;
+};
+
 const registerAgentServerIpc = (mainWindow) => {
+  const projectLinks = createProjectLinksStore(app.getPath('userData'));
   const reports = createAgentReportHandlers({
-    projectLinks: createProjectLinksStore(app.getPath('userData')),
+    projectLinks,
     getSecurity: () => getPreferences().ai?.security || null
   });
   const asker = createRendererAsker({
@@ -325,7 +359,7 @@ const registerAgentServerIpc = (mainWindow) => {
   });
   controller = createAgentServerController({
     settings: createAgentServerStore(),
-    tools: createTools({ askRenderer: asker.ask, buildReport: reports.build }),
+    tools: createTools({ askRenderer: asker.ask, buildReport: reports.build, findRouteCommits: createRouteCommitsFinder({ projectLinks }) }),
     version: app.getVersion()
   });
 
@@ -347,3 +381,4 @@ module.exports.createRendererAsker = createRendererAsker;
 module.exports.createAgentServerController = createAgentServerController;
 module.exports.createTools = createTools;
 module.exports.NO_FAILURE_TEXT = NO_FAILURE_TEXT;
+module.exports.createRouteCommitsFinder = createRouteCommitsFinder;

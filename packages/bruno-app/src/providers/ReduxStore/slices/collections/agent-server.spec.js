@@ -80,6 +80,7 @@ describe('answerAgentServerDrift', () => {
     expect(id).toBe('d1');
     expect(answer).toEqual({
       collections: [{
+        collectionPath: '/collections/shop',
         name: 'shop',
         projectFolder: 'shop-api',
         source: 'code',

@@ -4155,6 +4155,8 @@ export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
       }));
       const projectFolder = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
       answer.push({
+        // Only for the main process, to find the linked project; the agent is not told it.
+        collectionPath: collection.pathname,
         name: collection.name,
         projectFolder,
         source: project.source,

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconGitCompare, IconChevronDown, IconChevronRight } from '@tabler/icons';
 import useCodeDrift from 'hooks/useCodeDrift';
+import useRouteCommits from 'hooks/useRouteCommits';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
 import StyledWrapper from './StyledWrapper';
@@ -10,6 +11,9 @@ import { Trans, useTranslation } from 'react-i18next';
 const MAX_ROWS = 50;
 
 const routeLabel = (route) => `${route.method} ${route.path}`;
+
+// `src/routes/users.js:4` -> `src/routes/users.js`
+const fileOf = (location) => /^(.+):\d+$/.exec(location || '')?.[1] || null;
 
 const describeFinding = (finding) => {
   const route = <span className="drift-route" />;
@@ -38,16 +42,37 @@ const describeFinding = (finding) => {
 
 const rowKey = (finding, index) => `${index}|${finding.kind}|${finding.request?.uid ?? ''}`;
 
+// The last commit of the file that declares the route, with its message and author on hover. A file changed
+// since then is said so: the change on disk, not that commit, may be what made the difference.
+const LastCommit = ({ commit }) => {
+  const { t } = useTranslation();
+  return (
+    <span className="drift-commit" title={`${commit.message || ''} · ${commit.author || ''}`} data-testid="code-drift-commit">
+      {t(commit.uncommitted ? 'CODE_DRIFT.LAST_COMMIT_CHANGED' : 'CODE_DRIFT.LAST_COMMIT', { hash: String(commit.hash || '').slice(0, 7), date: String(commit.date || '').slice(0, 10) })}
+    </span>
+  );
+};
+
 // Appears only when the requests of the collection and the routes of its linked project disagree.
 const CodeDrift = ({ collection }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const findings = useCodeDrift(collection);
   const [isOpen, setIsOpen] = useState(false);
+  const [timesOpened, setTimesOpened] = useState(0);
+  const shown = findings.slice(0, MAX_ROWS);
+  // Git runs only once the list is open: the files of the routes on screen, each once.
+  const files = isOpen ? [...new Set(shown.map((finding) => fileOf(finding.route?.location)).filter(Boolean))].sort() : [];
+  const commits = useRouteCommits(collection.pathname, files, timesOpened);
 
   if (!findings.length) {
     return null;
   }
+
+  const toggle = () => {
+    if (!isOpen) setTimesOpened(timesOpened + 1);
+    setIsOpen(!isOpen);
+  };
 
   const openRequest = (uid) => {
     const item = findItemInCollection(collection, uid);
@@ -56,7 +81,7 @@ const CodeDrift = ({ collection }) => {
 
   return (
     <StyledWrapper data-testid="code-drift">
-      <button type="button" className="drift-summary" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} data-testid="code-drift-toggle">
+      <button type="button" className="drift-summary" onClick={toggle} aria-expanded={isOpen} data-testid="code-drift-toggle">
         <IconGitCompare size={16} strokeWidth={1.5} className="flex-shrink-0" />
         <span className="flex-1">{t('CODE_DRIFT.SUMMARY', { count: findings.length })}</span>
         {isOpen ? <IconChevronDown size={14} strokeWidth={1.5} /> : <IconChevronRight size={14} strokeWidth={1.5} />}
@@ -64,7 +89,7 @@ const CodeDrift = ({ collection }) => {
 
       {isOpen && (
         <div className="drift-list" data-testid="code-drift-list">
-          {findings.slice(0, MAX_ROWS).map((finding, index) => (
+          {shown.map((finding, index) => (
             <div key={rowKey(finding, index)} className="drift-row" data-testid="code-drift-row" data-kind={finding.kind}>
               {finding.request ? (
                 <button type="button" className="drift-request" onClick={() => openRequest(finding.request.uid)} data-testid="code-drift-open">
@@ -76,6 +101,9 @@ const CodeDrift = ({ collection }) => {
               {' · '}
               {describeFinding(finding)}
               {finding.route?.location && <span className="drift-location">{finding.route.location}</span>}
+              {commits[fileOf(finding.route?.location)] && (
+                <LastCommit commit={commits[fileOf(finding.route.location)]} />
+              )}
             </div>
           ))}
           {findings.length > MAX_ROWS && <div className="drift-row">{t('CODE_DRIFT.MORE', { count: findings.length - MAX_ROWS })}</div>}

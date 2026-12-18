@@ -372,6 +372,8 @@
         "BODY_COUNTS": "{{added}} added, {{removed}} removed"
     },
     "CODE_DRIFT": {
+        "LAST_COMMIT": "last commit of the file: {{hash}}, {{date}}",
+        "LAST_COMMIT_CHANGED": "last commit of the file: {{hash}}, {{date}}; changed since, not committed",
         "SUMMARY_one": "{{count}} difference with the project's routes",
         "SUMMARY_other": "{{count}} differences with the project's routes",
         "NEW_ROUTE": "no request in the collection calls it",

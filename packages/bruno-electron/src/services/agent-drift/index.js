@@ -4,7 +4,7 @@
  * (`findDrift` in `@usebruno/common`); this only writes them for the agent, in English whatever the app's language.
  */
 
-const { oneLine } = require('../agent-report');
+const { oneLine, parseLocation } = require('../agent-report');
 const { scrubSecretValues } = require('../../utils/redaction');
 
 const MAX_FINDINGS = 200;
@@ -17,25 +17,37 @@ const field = (value) => scrubSecretValues(oneLine(String(value ?? ''), FIELD_MA
 const NO_PROJECT_TEXT = 'No open collection in RestLab is linked to a project folder, so there is nothing to compare. '
   + 'The user links one from the collection\'s overview ("Suggest routes from your project\'s code").';
 
-const routeText = (route) => `${field(route.method)} ${field(route.path)}${route.location ? ` (declared at ${field(route.location)})` : ''}`;
+// A commit message comes from the project's repository: its double quotes become single ones so it cannot
+// end the quoted span early. The commit may not hold what is on disk when the file has changed since.
+const commitText = (commit) => {
+  const last = `last commit of that file: ${field(commit.hash).slice(0, 10)} "${field(commit.message).replace(/"/g, '\'')}" by ${field(commit.author)}, ${field(commit.date).slice(0, 10)}`;
+  return `; ${last}${commit.uncommitted ? '; the file has changes not yet committed' : ''}`;
+};
+
+// `commits` holds the newest commit of each route file of this collection, by file (`src/users.js`).
+const routeText = (route, commits = {}) => {
+  if (!route.location) return `${field(route.method)} ${field(route.path)}`;
+  const commit = commits[parseLocation(route.location)?.file];
+  return `${field(route.method)} ${field(route.path)} (declared at ${field(route.location)}${commit ? commitText(commit) : ''})`;
+};
 
 const requestText = (request) => {
   const place = [...(request.folders || []), request.name].map(field).join(' / ');
   return `request "${place}" (${field(request.method)} ${field(request.path || '/')}, requestId ${field(request.id)})`;
 };
 
-const findingText = (finding) => {
+const findingText = (finding, commits) => {
   switch (finding.kind) {
     case 'new-route':
-      return `New route with no request: ${routeText(finding.route)}.`;
+      return `New route with no request: ${routeText(finding.route, commits)}.`;
     case 'missing-route':
       return `Route gone: ${requestText(finding.request)} calls a route the project no longer has.`;
     case 'method-changed':
-      return `Method changed: ${requestText(finding.request)}; the project now answers ${routeText(finding.route)}.`;
+      return `Method changed: ${requestText(finding.request)}; the project now answers ${routeText(finding.route, commits)}.`;
     case 'route-renamed':
-      return `Route most likely renamed: ${requestText(finding.request)}; the closest route now is ${routeText(finding.route)}.`;
+      return `Route most likely renamed: ${requestText(finding.request)}; the closest route now is ${routeText(finding.route, commits)}.`;
     case 'param-renamed':
-      return `Path parameter renamed: ${requestText(finding.request)}; ${(finding.params || []).map(({ from, to }) => `:${field(from)} is now :${field(to)}`).join(', ')} in ${routeText(finding.route)}.`;
+      return `Path parameter renamed: ${requestText(finding.request)}; ${(finding.params || []).map(({ from, to }) => `:${field(from)} is now :${field(to)}`).join(', ')} in ${routeText(finding.route, commits)}.`;
     default:
       return null;
   }
@@ -49,12 +61,13 @@ const sourceText = (collection) => {
   return collection.truncated ? `${source}; the folder was too large to read whole, so some routes may be missing and a "route gone" may be wrong` : source;
 };
 
-const formatDrift = (answer) => {
+const formatDrift = (answer, commitsByCollection = {}) => {
   const collections = Array.isArray(answer?.collections) ? answer.collections : [];
   if (!collections.length) return NO_PROJECT_TEXT;
 
   const sections = collections.map((collection) => {
-    const findings = (collection.findings || []).map(findingText).filter(Boolean);
+    const commits = commitsByCollection[collection.collectionPath] || {};
+    const findings = (collection.findings || []).map((finding) => findingText(finding, commits)).filter(Boolean);
     const heading = `## Collection "${field(collection.name)}", ${sourceText(collection)}`;
     if (!findings.length) return `${heading}\n\nThe saved requests and the project's routes agree.`;
     const shown = findings.slice(0, MAX_FINDINGS).map((line) => `- ${line}`);

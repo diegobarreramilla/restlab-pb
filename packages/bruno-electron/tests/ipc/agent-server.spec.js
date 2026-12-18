@@ -1,4 +1,4 @@
-const { createRendererAsker, createAgentServerController, createTools, NO_FAILURE_TEXT } = require('../../src/ipc/agent-server');
+const { createRendererAsker, createAgentServerController, createTools, createRouteCommitsFinder, NO_FAILURE_TEXT } = require('../../src/ipc/agent-server');
 const { createAgentServerStore, DEFAULT_PORT } = require('../../src/store/agent-server');
 
 const memoryStore = (initial = {}) => {
@@ -104,6 +104,33 @@ describe('get_drift', () => {
     expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-drift');
     expect(text).toContain('- New route with no request: POST /users.');
     expect(tools.get_drift.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+  });
+});
+
+describe('route commits for get_drift', () => {
+  it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
+    const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));
+    const projectLinks = { get: (collectionPath) => (collectionPath === '/c1' ? '/code/api' : null) };
+    const find = createRouteCommitsFinder({ projectLinks, findLastCommits });
+    const commits = await find([
+      { collectionPath: '/c1', findings: [{ route: { location: 'src/a.js:3' } }, { request: {} }, { route: { location: 'no-line' } }] },
+      { collectionPath: '/c2', findings: [{ route: { location: 'src/b.js:1' } }] }
+    ]);
+    expect(findLastCommits).toHaveBeenCalledTimes(1);
+    expect(findLastCommits).toHaveBeenCalledWith('/code/api', ['src/a.js']);
+    expect(commits).toEqual({ '/c1': { 'src/a.js': { hash: '/code/api:src/a.js' } } });
+  });
+
+  it('gives the agent the differences without commits when looking them up fails', async () => {
+    const askRenderer = async () => ({ collections: [{ collectionPath: '/c1', name: 'shop', projectFolder: 'api', source: 'code', findings: [{ kind: 'new-route', route: { method: 'GET', path: '/u', location: 'a.js:1' } }] }] });
+    const tools = createTools({ askRenderer, buildReport: jest.fn(), findRouteCommits: async () => { throw new Error('git'); } });
+    await expect(tools.get_drift.call({})).resolves.toContain('- New route with no request: GET /u (declared at a.js:1).');
+  });
+
+  it('gives the agent the differences without commits when git takes too long', async () => {
+    const askRenderer = async () => ({ collections: [{ collectionPath: '/c1', name: 'shop', projectFolder: 'api', source: 'code', findings: [{ kind: 'new-route', route: { method: 'GET', path: '/u', location: 'a.js:1' } }] }] });
+    const tools = createTools({ askRenderer, buildReport: jest.fn(), findRouteCommits: () => new Promise(() => {}), routeCommitsDeadlineMs: 20 });
+    await expect(tools.get_drift.call({})).resolves.toContain('- New route with no request: GET /u (declared at a.js:1).');
   });
 });
 

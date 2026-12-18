@@ -8,10 +8,12 @@ import themes from 'themes/index';
 import CodeDrift from './index';
 
 jest.mock('hooks/useProjectRoutes', () => ({ __esModule: true, default: jest.fn() }));
+jest.mock('hooks/useRouteCommits', () => ({ __esModule: true, default: jest.fn(() => ({})) }));
 jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
 
 const { default: useProjectRoutes } = jest.requireMock('hooks/useProjectRoutes');
 const { addTab } = jest.requireMock('providers/ReduxStore/slices/tabs');
+const { default: useRouteCommits } = jest.requireMock('hooks/useRouteCommits');
 
 const spec = {
   openapi: '3.0.0',
@@ -104,5 +106,24 @@ describe('CodeDrift', () => {
     fireEvent.click(screen.getByTestId('code-drift-toggle'));
     expect(screen.getAllByTestId('code-drift-row')).toHaveLength(50);
     expect(screen.getByTestId('code-drift-list')).toHaveTextContent('and 3 more');
+  });
+
+  it('asks for the commits of the route files only once the list is open, and shows when each file last changed', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    useRouteCommits.mockImplementation((path, files) => (files.length ? { 'src/users.js': { hash: 'a3f9c1d2e4', message: 'Rename the route', author: 'Ana', date: '2026-12-17T10:00:00Z' } } : {}));
+    renderBlock([request('list', 'GET', '{{host}}/users')]);
+    expect(useRouteCommits).toHaveBeenLastCalledWith('/collections/shop', [], 0);
+
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    expect(useRouteCommits).toHaveBeenLastCalledWith('/collections/shop', ['src/users.js'], 1);
+    const commits = screen.getAllByTestId('code-drift-commit');
+    expect(commits[0]).toHaveTextContent('last commit of the file: a3f9c1d, 2026-12-17');
+    expect(commits[0]).toHaveAttribute('title', 'Rename the route · Ana');
+
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    useRouteCommits.mockImplementation((path, files) => (files.length ? { 'src/users.js': { hash: 'a3f9c1d2e4', message: 'm', author: 'Ana', date: '2026-12-17', uncommitted: true } } : {}));
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    expect(useRouteCommits).toHaveBeenLastCalledWith('/collections/shop', ['src/users.js'], 2);
+    expect(screen.getAllByTestId('code-drift-commit')[0]).toHaveTextContent('changed since, not committed');
   });
 });

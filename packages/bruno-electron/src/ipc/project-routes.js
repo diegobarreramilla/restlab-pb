@@ -4,6 +4,7 @@ const jsyaml = require('js-yaml');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
 const { readProjectRoutes } = require('../services/project-routes');
 const { createProjectLinksStore } = require('../services/project-routes/links');
+const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { isRelevantPath, SKIPPED_DIRECTORIES } = require('../services/project-routes/scan');
 
 const REREAD_DELAY_MS = 400;
@@ -13,6 +14,16 @@ const REREAD_DELAY_MS = 400;
  * it is first asked for and again when one of its relevant files changes, so a route written in the code
  * shows up without doing anything in the app.
  */
+/**
+ * The newest commit of each route file the window asks about, in the project linked to the collection: the
+ * window names files of the project, never the project itself.
+ */
+const findRouteCommits = async (links, request) => {
+  const { collectionPath, files } = request || {};
+  const projectPath = typeof collectionPath === 'string' ? links.get(collectionPath) : null;
+  return projectPath ? lastCommitsOf(projectPath, files) : {};
+};
+
 const registerProjectRoutesIpc = () => {
   const links = createProjectLinksStore(app.getPath('userData'));
   // collection path -> { projectPath, result: Promise, watcher }
@@ -69,6 +80,8 @@ const registerProjectRoutesIpc = () => {
     return (await routesOf(collectionPath)) || { projectPath: null };
   });
 
+  ipcMain.handle('renderer:project-routes:last-commits', (event, request) => findRouteCommits(links, request));
+
   ipcMain.handle('renderer:project-routes:link', async (event, { collectionPath, projectPath }) => {
     links.set(collectionPath, projectPath || null);
     close(collectionPath);
@@ -95,3 +108,4 @@ const registerProjectRoutesIpc = () => {
 };
 
 module.exports = registerProjectRoutesIpc;
+module.exports.findRouteCommits = findRouteCommits;

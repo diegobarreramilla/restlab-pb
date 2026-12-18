@@ -1,33 +1,12 @@
 const fs = require('fs');
-const path = require('path');
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
-const git = require('../utils/git');
-const { getHistory } = require('../utils/git-collection');
 const { buildAgentReport, parseLocation } = require('../services/agent-report');
 const { createProjectLinksStore } = require('../services/project-routes/links');
+const { lastCommitOf } = require('../services/project-routes/last-commit');
 const { getPreferences } = require('../store/preferences');
 
 const MAX_SAVED_CHARS = 2 * 1024 * 1024;
 const MAX_VARIABLES = 2000;
-
-const isInside = (root, candidate) => {
-  const relative = path.relative(root, candidate);
-  return Boolean(relative) && !relative.startsWith('..') && !path.isAbsolute(relative);
-};
-
-/**
- * The newest commit that touched a file of the linked project, or null. A repository whose configuration
- * would run commands is not read until the user trusts it in the Git tab (`getHistory` refuses it).
- */
-const lastCommitOf = async (projectPath, file) => {
-  const absolutePath = path.resolve(projectPath, file);
-  if (!isInside(projectPath, absolutePath)) return null;
-  const gitRootPath = git.getCollectionGitRootPath(projectPath);
-  if (!gitRootPath) return null;
-  const repositoryPath = path.relative(gitRootPath, absolutePath).split(path.sep).join('/');
-  const [commit] = await getHistory(projectPath, { filePath: repositoryPath });
-  return commit || null;
-};
 
 // Names Windows keeps for devices, with or without an extension; the save dialog refuses them.
 const WINDOWS_RESERVED_NAME = /^(?:con|prn|aux|nul|com\d|lpt\d)$/i;

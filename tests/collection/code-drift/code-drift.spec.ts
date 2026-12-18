@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { test, expect } from '../../../playwright';
@@ -30,6 +31,16 @@ test.describe('Differences between a collection and the code of its project', ()
     fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: 'shop-api', dependencies: { express: '^4.18.0' } }));
     fs.writeFileSync(path.join(projectDir, 'src', 'app.js'), APP_SOURCE);
     fs.writeFileSync(path.join(projectDir, 'src', 'routes', 'users.js'), USERS_SOURCE);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: projectDir, stdio: 'pipe' }).toString().trim();
+    git('init', '-q');
+    git('-c', 'user.email=test@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', 'commit', '-q', '--allow-empty', '-m', 'Start');
+    git('add', '.');
+    git('-c', 'user.email=test@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Add the users routes');
+    const routesCommit = git('rev-parse', '--short=7', 'HEAD');
+    // A later commit that does not touch the routes file: the row must still name the one that did.
+    fs.writeFileSync(path.join(projectDir, 'README.md'), 'Shop API\n');
+    git('add', 'README.md');
+    git('-c', 'user.email=test@example.com', '-c', 'user.name=Test', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'Add a readme');
 
     await createCollection(page, 'drift-shop', collectionsDir);
     await createRequest(page, 'list users', 'drift-shop', { url: 'http://localhost:3000/api/users' });
@@ -62,6 +73,8 @@ test.describe('Differences between a collection and the code of its project', ()
         await locators.driftToggle().click();
         await expect(locators.driftRow('param-renamed')).toContainText('one user · path parameter renamed: :id → :userId');
         await expect(locators.driftRow('param-renamed')).toContainText('src/routes/users.js:4');
+        await expect(locators.driftRow('param-renamed').getByTestId('code-drift-commit')).toHaveText(new RegExp(`^last commit of the file: ${routesCommit}, \\d{4}-\\d{2}-\\d{2}$`));
+        await expect(locators.driftRow('param-renamed').getByTestId('code-drift-commit')).toHaveAttribute('title', 'Add the users routes · Test');
       });
 
       await test.step('A method changed and a route added in the code show up without doing anything in the app', async () => {
@@ -73,6 +86,7 @@ test.describe('Differences between a collection and the code of its project', ()
         await expect(locators.driftToggle()).toHaveAttribute('aria-expanded', 'true');
         await expect(locators.driftRow('method-changed')).toContainText('one user · the project now answers PATCH /api/users/:userId');
         await expect(locators.driftRow('new-route')).toContainText('POST /api/users · no request in the collection calls it');
+        await expect(locators.driftRow('method-changed').getByTestId('code-drift-commit')).toContainText('changed since, not committed');
       });
 
       await test.step('The request opens from its row, and no file of the collection was changed', async () => {

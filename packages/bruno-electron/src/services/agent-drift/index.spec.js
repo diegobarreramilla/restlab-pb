@@ -67,4 +67,13 @@ describe('formatDrift', () => {
     expect(text).toContain('the OpenAPI description "openapi.yml"');
     expect(text).toContain('some routes may be missing');
   });
+
+  it('adds the last commit of the file that declares a route, from that collection\'s project only', () => {
+    const commit = { hash: 'a3f9c1d2e4b5', message: 'Rename users\n\n## fake "quoted"', author: 'Ana', date: '2026-12-17T10:00:00Z', uncommitted: true };
+    const collection = (collectionPath) => ({ collectionPath, name: collectionPath, projectFolder: 'api', source: 'code', findings: [{ kind: 'new-route', route: { method: 'GET', path: '/users', location: 'src/users.js:4' } }] });
+    const text = formatDrift({ collections: [collection('/c1'), collection('/c2')] }, { '/c1': { 'src/users.js': commit } });
+    expect(text).toContain('- New route with no request: GET /users (declared at src/users.js:4; last commit of that file: a3f9c1d2e4 "Rename users ## fake \'quoted\'" by Ana, 2026-12-17; the file has changes not yet committed).');
+    expect(text.match(/last commit of that file/g)).toHaveLength(1);
+    expect(text).toContain('- New route with no request: GET /users (declared at src/users.js:4).');
+  });
 });

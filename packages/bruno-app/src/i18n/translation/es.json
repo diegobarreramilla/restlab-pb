@@ -372,6 +372,8 @@
         "BODY_COUNTS": "{{added}} añadidas, {{removed}} quitadas"
     },
     "CODE_DRIFT": {
+        "LAST_COMMIT": "último commit del archivo: {{hash}}, {{date}}",
+        "LAST_COMMIT_CHANGED": "último commit del archivo: {{hash}}, {{date}}; cambiado después, sin commit",
         "SUMMARY_one": "{{count}} diferencia con las rutas del proyecto",
         "SUMMARY_other": "{{count}} diferencias con las rutas del proyecto",
         "NEW_ROUTE": "ninguna petición de la colección la llama",
