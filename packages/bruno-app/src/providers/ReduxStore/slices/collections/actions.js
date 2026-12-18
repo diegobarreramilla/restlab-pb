@@ -37,6 +37,8 @@ import { addRequestIdHeader } from 'utils/server-logs';
 import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest, findSecurityFolder } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
+import { findLastFailure } from 'utils/agent-server';
+import { collectAgentReportRequest } from 'utils/agent-report';
 import brunoClipboard from 'utils/bruno-clipboard';
 
 import {
@@ -4099,4 +4101,20 @@ export const saveSecurityProbeRequest = ({ collectionUid, itemUid, mode, otherEn
   const fullPathname = path.join(folderPathname, filename);
   const result = await window.ipcRenderer.invoke('renderer:new-request', fullPathname, validatedItem);
   dispatch(insertTaskIntoQueue({ uid: uuid(), type: 'OPEN_REQUEST', collectionUid, itemPathname: result?.pathname || fullPathname }));
+};
+
+/**
+ * The local MCP server asked for the last failed request: answer with what the main process needs to write
+ * its package (the same as «Copy for agent»), or with null when nothing failed. The main process redacts it.
+ */
+export const answerAgentServerLastFailure = (id) => async (dispatch, getState) => {
+  const { collections, globalEnvironments } = getState();
+  try {
+    const found = findLastFailure(collections.collections);
+    if (!found) return await callIpc('renderer:agent-server:answer', { id, answer: null });
+    const answer = await collectAgentReportRequest({ ...found, globalEnvironments });
+    return await callIpc('renderer:agent-server:answer', { id, answer });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not collect the last failed request.' });
+  }
 };

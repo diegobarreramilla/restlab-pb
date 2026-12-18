@@ -645,5 +645,28 @@
         "BUILD_FAILED": "No se pudo preparar lo que hay que copiar.",
         "COPY_FAILED": "No se pudo copiar al portapapeles.",
         "SAVE_FAILED": "No se pudo guardar el archivo."
+    },
+    "AGENT_SERVER": {
+        "TAB": "Agente",
+        "TITLE": "Tu agente de código",
+        "SWITCH": "Permitir que tu agente de código llame a RestLab",
+        "DESCRIPTION": "Enciende un servidor MCP local al que Claude Code, Codex, Cursor u otro agente que ya uses puede llamar desde tu terminal, con su propio inicio de sesión. RestLab nunca lanza un agente ni toca su cuenta. El servidor escucha solo en 127.0.0.1, rechaza llamadas de páginas web y cada llamada debe llevar el token de abajo.",
+        "TOOLS": "Hoy ofrece get_last_failure: la última petición que falló, tal como salió, con su respuesta, las líneas del servidor y la ruta en el proyecto enlazado, con los valores secretos ocultos. Tu agente la llama según sus propios permisos.",
+        "PORT": "Puerto",
+        "LISTENING": "Escuchando en {{url}}",
+        "NOT_LISTENING": "No está escuchando.",
+        "PORT_IN_USE": "Otro programa ocupa el puerto {{port}}. Elige otro puerto.",
+        "START_FAILED": "El servidor no pudo arrancar en el puerto {{port}}.",
+        "CLAUDE_CODE": "Claude Code: ejecuta en una terminal",
+        "CODEX": "Codex: añade a config.toml, en la carpeta .codex de tu carpeta personal",
+        "TOKEN_NOTE": "Con el token, cualquier programa que lo tenga puede leer tu última petición fallida. Los comandos lo dejan en el historial de tu terminal y en el archivo de configuración del agente; no compartas ese archivo. Un token nuevo anula el anterior al instante; después vuelve a añadir el servidor a tu agente.",
+        "REGENERATE": "Token nuevo",
+        "TOKEN_REPLACED": "Token nuevo creado. Actualiza la configuración de tu agente.",
+        "COPY": "Copiar",
+        "COPIED": "Copiado",
+        "COPY_FAILED": "No se pudo copiar",
+        "LOAD_FAILED": "No se pudo leer la configuración del servidor para el agente",
+        "SAVE_FAILED": "No se pudo guardar la configuración del servidor para el agente",
+        "INVALID_PORT": "Elige un puerto entre 1024 y 65535"
     }
 }

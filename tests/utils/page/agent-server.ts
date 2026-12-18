@@ -1,0 +1,35 @@
+import { test, Page } from '../../../playwright';
+import { closePreferences, openPreferences, selectPreferencesTab } from './preferences';
+
+/** Preferences › Agent: the local MCP server the user's own coding agent calls. */
+export const buildAgentServerLocators = (page: Page) => ({
+  pane: () => page.getByTestId('agent-server'),
+  enabled: () => page.getByTestId('agent-server-enabled'),
+  enabledCheckbox: () => page.getByTestId('agent-server-enabled').locator('input[type="checkbox"]'),
+  port: () => page.getByTestId('agent-server-port'),
+  connection: () => page.getByTestId('agent-server-connection'),
+  claudeCode: () => page.getByTestId('agent-server-claude-code'),
+  copyClaudeCode: () => page.getByTestId('agent-server-claude-code-copy'),
+  codex: () => page.getByTestId('agent-server-codex'),
+  regenerate: () => page.getByTestId('agent-server-regenerate')
+});
+
+/** Opens Preferences › Agent. */
+export const openAgentServerPreferences = async (page: Page) => {
+  await openPreferences(page);
+  await selectPreferencesTab(page, 'Agent');
+  await buildAgentServerLocators(page).pane().waitFor();
+};
+
+/** Turns the server off if it is on, from Preferences, and closes them: the app outlives the test. */
+export const turnOffAgentServer = async (page: Page) => {
+  await test.step('Turn the agent server off', async () => {
+    const agentServer = buildAgentServerLocators(page);
+    await openAgentServerPreferences(page);
+    if (await agentServer.enabledCheckbox().isChecked()) {
+      await agentServer.enabled().click();
+      await agentServer.connection().waitFor({ state: 'detached' });
+    }
+    await closePreferences(page);
+  });
+};
