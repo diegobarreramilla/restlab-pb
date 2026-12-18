@@ -6,6 +6,7 @@ import RequestsNotLoaded from './RequestsNotLoaded';
 import SecretsCheck from './SecretsCheck';
 import CollectionCheck from './CollectionCheck';
 import ProjectRoutes from './ProjectRoutes';
+import ServerLogSource from './ServerLogSource';
 
 const Overview = ({ collection }) => {
   return (
@@ -22,6 +23,7 @@ const Overview = ({ collection }) => {
           <SecretsCheck collection={collection} />
           <CollectionCheck collection={collection} />
           <ProjectRoutes collection={collection} />
+          <ServerLogSource collection={collection} />
           <RequestsNotLoaded collection={collection} />
         </div>
         <div className="col-span-3 overflow-hidden">

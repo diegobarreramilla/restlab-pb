@@ -31,14 +31,20 @@ import { useSetAsVariable } from 'providers/SetAsVariable/context';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
 import { lazyScreen } from 'utils/lazy-screen';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import useServerLogSource from 'hooks/useServerLogSource';
+import { isErrorLine } from 'utils/server-logs';
+import { useTranslation } from 'react-i18next';
 
 const ResponseCompare = lazyScreen(() => import('./ResponseCompare'));
+const ServerLogs = lazyScreen(() => import('./ServerLogs'));
 
 // Width threshold for expanded right-side action buttons
 const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
 
 const ResponsePane = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
+  const serverLogSource = useServerLogSource(collection);
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
   const isLoading = ['queued', 'sending'].includes(item.requestState);
@@ -125,6 +131,10 @@ const ResponsePane = ({ item, collection }) => {
   }, [response.size, response.dataBuffer]);
   const responseHeadersCount = typeof response.headers === 'object' ? Object.entries(response.headers).length : 0;
 
+  // The Server tab exists while the collection has a log source and this request was sent with it.
+  const hasServerLogs = Boolean(item.serverLogs) && Boolean(serverLogSource);
+  const serverLogErrors = useMemo(() => (item.serverLogs?.lines || []).filter((line) => isErrorLine(line.text)).length, [item.serverLogs]);
+
   // Comparing needs two answers, so the tab only exists once this request has been answered twice.
   const canCompare = useMemo(() => listComparableSends(collection.timeline, item.uid).length > 1, [collection.timeline, item.uid]);
 
@@ -157,9 +167,10 @@ const ResponsePane = ({ item, collection }) => {
         ),
         indicator: null
       },
-      ...(canCompare ? [{ key: 'compare', label: 'Compare', indicator: null }] : [])
+      ...(canCompare ? [{ key: 'compare', label: 'Compare', indicator: null }] : []),
+      ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : [])
     ];
-  }, [canCompare, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
+  }, [canCompare, hasServerLogs, serverLogErrors, t, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
 
   const getTabPanel = (tab) => {
     switch (tab) {
@@ -183,6 +194,7 @@ const ResponsePane = ({ item, collection }) => {
             filterExpanded={focusedTab?.responseFilterExpanded}
             onFilterChange={(value) => dispatch(updateResponseFilter({ uid: activeTabUid, responseFilter: value }))}
             onFilterExpandChange={(expanded) => dispatch(updateResponseFilterExpanded({ uid: activeTabUid, responseFilterExpanded: expanded }))}
+            offerAgentReport
           />
         );
       }
@@ -196,6 +208,10 @@ const ResponsePane = ({ item, collection }) => {
         return (
           <ResponseCompare collection={collection} item={item} />
         );
+      }
+      case 'server': {
+        // The source can be removed while this tab is open; the response is what is left to show.
+        return hasServerLogs ? <ServerLogs collection={collection} item={item} /> : getTabPanel('response');
       }
       case 'tests': {
         return (

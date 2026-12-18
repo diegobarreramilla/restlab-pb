@@ -91,7 +91,9 @@ export const buildRoutes = (spec, source = '') => {
         name: String(operation.summary || operation.operationId || operation['x-restlab-source'] || ''),
         baseUrl,
         source,
-        ...(isPartial ? { isPartial } : {})
+        ...(isPartial ? { isPartial } : {}),
+        // Where the code declares it, for a description RestLab wrote from source code (`src/users.js:42`).
+        ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {})
       });
       Object.defineProperty(route, 'request', {
         enumerable: false,

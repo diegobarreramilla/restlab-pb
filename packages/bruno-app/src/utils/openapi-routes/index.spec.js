@@ -45,6 +45,12 @@ describe('buildRoutes', () => {
     expect(routes[0]).toMatchObject({ baseUrl: 'https://api.pets.test/v1', source: 'pets.yaml' });
   });
 
+  it('says where the code declares a route read from source code, and nothing for a written description', () => {
+    const fromCode = buildRoutes({ 'openapi': '3.0.3', 'x-restlab-generated': true, 'paths': { '/users/{id}': { get: { 'x-restlab-source': 'src/users.js:4' } } } }, 'code');
+    expect(fromCode[0]).toMatchObject({ path: '/users/:id', location: 'src/users.js:4' });
+    expect(routes[0].location).toBeUndefined();
+  });
+
   it('reads a Swagger 2 description', () => {
     const swagger = { swagger: '2.0', info: { title: 'Old', version: '1' }, host: 'old.test', basePath: '/api', schemes: ['https'], paths: { '/ping': { get: { summary: 'Ping' } } } };
 

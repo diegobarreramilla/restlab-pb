@@ -6,6 +6,9 @@ import { buildFileModeLocators } from './file-mode';
 import { buildPreferencesLocators } from './preferences';
 import { buildAiPreferencesLocators } from './ai';
 import { buildAiPreviewLocators } from './ai-preview';
+import { buildAgentReportLocators } from './agent-report';
+import { buildServerLogsLocators } from './server-logs';
+import { buildProjectRoutesLocators } from './project-routes';
 import { buildCodeEditorSearchLocators } from './code-editor-search';
 import { buildCodeEditorHintLocators } from './code-editor-hints';
 import { buildRequestSettingsLocators } from './request-settings';
@@ -67,6 +70,9 @@ export const buildCommonLocators = (page: Page) => ({
   preferences: buildPreferencesLocators(page),
   ai: buildAiPreferencesLocators(page),
   aiPreview: buildAiPreviewLocators(page),
+  agentReport: buildAgentReportLocators(page),
+  serverLogs: buildServerLogsLocators(page),
+  projectRoutes: buildProjectRoutesLocators(page),
   requestSettings: buildRequestSettingsLocators(page),
   unresolvedVariablesInfo: buildUnresolvedVariablesInfoLocators(page),
   websocket: buildWebsocketCommonLocators(page),

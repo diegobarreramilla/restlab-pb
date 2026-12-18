@@ -3,6 +3,7 @@ import React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
 
 jest.mock('./StyledWrapper', () => ({ children, ...rest }) => <div {...rest}>{children}</div>);
+jest.mock('components/HiddenValueText/StyledWrapper', () => ({ children, ...rest }) => <mark {...rest}>{children}</mark>);
 jest.mock('ui/Button', () => ({ children, onClick, disabled, ...rest }) => (
   <button onClick={onClick} disabled={disabled} {...rest}>{children}</button>
 ));
@@ -60,7 +61,7 @@ describe('AiContextPreview as a read-only look', () => {
   it('draws each hidden value as a mark, so it is visible where something was held back', () => {
     const { container } = render(<AiContextPreview preview={preview} onClose={jest.fn()} />);
 
-    const marks = container.querySelectorAll('mark.ctx-hidden-value');
+    const marks = container.querySelectorAll('mark.hidden-value');
     expect(marks).toHaveLength(1);
     expect(marks[0]).toHaveTextContent('<redacted:1>');
   });
@@ -75,7 +76,7 @@ describe('AiContextPreview as a read-only look', () => {
     };
     const { container } = render(<AiContextPreview preview={withMention} onClose={jest.fn()} />);
 
-    expect(container.querySelectorAll('mark.ctx-hidden-value')).toHaveLength(1);
+    expect(container.querySelectorAll('mark.hidden-value')).toHaveLength(1);
     expect(screen.getByTestId('ai-context-section-instructions')).toHaveTextContent('Secrets come back as <redacted>.');
   });
 

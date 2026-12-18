@@ -153,13 +153,6 @@ const StyledWrapper = styled.div`
     border-radius: 6px;
   }
 
-  .ctx-hidden-value {
-    padding: 0 3px;
-    border-radius: 3px;
-    background: ${(props) => props.theme.status.success.background};
-    color: color-mix(in srgb, ${(props) => props.theme.status.success.text} 70%, ${(props) => props.theme.text});
-  }
-
   .ctx-on-demand {
     padding: 8px 12px 10px;
     border-top: 1px solid ${(props) => props.theme.border.border1};

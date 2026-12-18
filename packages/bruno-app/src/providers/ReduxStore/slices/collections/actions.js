@@ -33,6 +33,7 @@ import {
 } from 'utils/collections';
 import { uuid, waitForNextTick } from 'utils/common';
 import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVariableName, uniqueVariableName } from 'utils/secret-variables';
+import { addRequestIdHeader } from 'utils/server-logs';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
 import brunoClipboard from 'utils/bruno-clipboard';
@@ -52,6 +53,8 @@ import {
   requestCancelled,
   resetRunResults,
   responseReceived,
+  serverLogsStarted,
+  serverLogsCollected,
   updateLastAction,
   setCollectionSecurityConfig,
   updateCollectionVersion as _updateCollectionVersion,
@@ -588,6 +591,14 @@ const extractPromptVariablesForRequest = async (item, collection) => {
   });
 };
 
+// A mark taken just before sending lets the main process read only what the server logged for this request.
+// Without a log source for the collection there is no mark, and nothing more happens. Only HTTP and GraphQL
+// sends from a request tab take one: gRPC, WebSocket, the runner and `bru run` show no server lines.
+const markServerLogs = (collectionPath, requestId) => {
+  if (!collectionPath) return Promise.resolve(null);
+  return callIpc('renderer:server-logs:mark', { collectionPath, requestId }).catch(() => null);
+};
+
 export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
   const state = getState();
   const { globalEnvironments, activeGlobalEnvironmentUid } = state.globalEnvironments;
@@ -658,7 +669,18 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
           toast.error(err.message);
         });
     } else {
+      const serverLogs = await markServerLogs(collection.pathname, requestUid);
+      dispatch(serverLogsStarted({ collectionUid, itemUid, requestUid, collecting: Boolean(serverLogs) }));
+      const requestIdSent = Boolean(serverLogs?.requestIdHeader) && addRequestIdHeader(collectionCopy, itemCopy, serverLogs.requestIdHeader, requestUid);
+      const collectServerLogs = () => {
+        if (!serverLogs) return;
+        callIpc('renderer:server-logs:collect', { markId: serverLogs.markId, requestIdSent })
+          .catch(() => ({ lines: [], error: 'collect-failed' }))
+          .then((result) => dispatch(serverLogsCollected({ collectionUid, itemUid, requestUid, result })));
+      };
+
       sendNetworkRequest(itemCopy, collectionCopy, environment, collectionCopy.runtimeVariables)
+        .finally(collectServerLogs)
         .then((response) => {
           const { requestSent, ...responseData } = response;
           // Ensure any timestamps in the response are converted to numbers

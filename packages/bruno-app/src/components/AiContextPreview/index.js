@@ -1,11 +1,9 @@
-import React from 'react';
 import { IconX } from '@tabler/icons';
 import Button from 'ui/Button';
+import HiddenValueText from 'components/HiddenValueText';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import i18n from 'src/i18n';
-
-const HIDDEN_VALUE_PATTERN = /(<redacted(?::\d+)?>)/;
 
 export const formatTokens = (tokens) => {
   if (tokens < 1000) return String(tokens);
@@ -18,13 +16,6 @@ export const describeHidden = (count) => {
   if (count === 0) return i18n.t('AI_PREVIEW.NOTHING_HIDDEN');
   return i18n.t('AI_PREVIEW.HIDDEN_IN_PLACES', { count });
 };
-
-// Hidden values are drawn as marks so the user can see where something was held back.
-const MarkedText = ({ text }) => text.split(HIDDEN_VALUE_PATTERN).map((part, index) => (
-  index % 2 === 1
-    ? <mark key={index} className="ctx-hidden-value">{part}</mark>
-    : <React.Fragment key={index}>{part}</React.Fragment>
-));
 
 /**
  * What would be sent to the AI provider, section by section. It only displays a preview that the
@@ -91,7 +82,7 @@ const AiContextPreview = ({
                 {section.hidden > 0 && <span className="ctx-section-hidden">{` · ${t('AI_PREVIEW.SECTION_HIDDEN', { count: section.hidden })}`}</span>}
               </span>
             </summary>
-            <pre className="ctx-section-text">{section.hidden > 0 ? <MarkedText text={section.text} /> : section.text}</pre>
+            <pre className="ctx-section-text">{section.hidden > 0 ? <HiddenValueText text={section.text} /> : section.text}</pre>
           </details>
         ))}
 

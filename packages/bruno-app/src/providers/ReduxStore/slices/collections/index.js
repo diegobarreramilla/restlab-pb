@@ -652,6 +652,29 @@ export const collectionsSlice = createSlice({
         collection.dotEnvExists = mainEnvFile?.exists || false;
       }
     },
+    // What the collection's server logged for the latest send. A send without a log source clears it, so
+    // lines from an earlier send never sit next to a newer response.
+    serverLogsStarted: (state, action) => {
+      const { collectionUid, itemUid, requestUid, collecting } = action.payload;
+      const collection = findCollectionByUid(state.collections, collectionUid);
+      const item = collection && findItemInCollection(collection, itemUid);
+      if (!item) return;
+      item.serverLogs = collecting ? { requestUid, status: 'collecting', lines: [] } : null;
+    },
+    serverLogsCollected: (state, action) => {
+      const { collectionUid, itemUid, requestUid, result } = action.payload;
+      const collection = findCollectionByUid(state.collections, collectionUid);
+      const item = collection && findItemInCollection(collection, itemUid);
+      if (!item || item.serverLogs?.requestUid !== requestUid) return;
+      item.serverLogs = {
+        requestUid,
+        status: 'done',
+        lines: result?.lines || [],
+        truncated: Boolean(result?.truncated),
+        error: result?.error || null,
+        matchedCount: result?.matchedCount || 0
+      };
+    },
     requestCancelled: (state, action) => {
       const { itemUid, collectionUid, seq, timestamp } = action.payload;
       const collection = findCollectionByUid(state.collections, collectionUid);
@@ -3489,6 +3512,8 @@ export const collectionsSlice = createSlice({
           if (type === 'request-sent') {
             const { cancelTokenUid, requestSent } = action.payload;
             item.requestSent = requestSent;
+            // Which send it belongs to: a later send that fails before leaving keeps this one's requestSent.
+            item.requestSentUid = requestUid;
 
             // sometimes the response is received before the request-sent event arrives
             if (item.requestState === 'queued') {
@@ -4365,6 +4390,8 @@ export const {
   setDotEnvVariables,
   requestCancelled,
   responseReceived,
+  serverLogsStarted,
+  serverLogsCollected,
   runGrpcRequestEvent,
   grpcResponseReceived,
   grpcScriptError,
