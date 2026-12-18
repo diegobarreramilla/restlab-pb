@@ -59,7 +59,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
     });
     const apiPort = await listen(api);
     const mcpPort = await freePort();
-    const { agentServer, toast, response } = buildCommonLocators(page);
+    const { agentServer, toast, response, tabs } = buildCommonLocators(page);
     const clipboard = await installFakeClipboard(page);
     let token = '';
     let requestId = '';
@@ -101,7 +101,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect((await callMcp(mcpPort, token, { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
 
         const list = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'rerun_request']);
+        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'rerun_request', 'propose_request_change']);
 
         const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_last_failure', arguments: {} } });
         const text = call.body.result.content[0].text;
@@ -142,6 +142,30 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
           const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 11, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId } } });
           return call.body.result.isError ? call.body.result.content[0].text : 'sent';
         }, { timeout: 15000 }).toContain('changed since it was last sent');
+      });
+
+      await test.step('A change the agent proposes waits, unsaved, for the user', async () => {
+        const dir = path.join(collectionsDir, 'agentshop');
+        const file = fs.readdirSync(dir).map((name) => path.join(dir, name)).find((candidate) => /^user\.(yml|bru)$/.test(path.basename(candidate)))!;
+        const onDisk = fs.readFileSync(file, 'utf8');
+        const call = await callMcp(mcpPort, token, {
+          jsonrpc: '2.0',
+          id: 12,
+          method: 'tools/call',
+          params: { name: 'propose_request_change', arguments: { requestId, summary: 'Create the user instead.', method: 'POST' } }
+        });
+        expect(call.body.result.isError).toBeUndefined();
+        expect(call.body.result.content[0].text).toContain('as unsaved changes');
+        await expect(toast.byMessage('Your agent proposed a change to «user»: Create the user instead.')).toBeVisible();
+        await expect(tabs.activeRequestTabMethod()).toHaveText('POST');
+        await expect(tabs.draftIndicator()).toBeVisible();
+        await page.screenshot({ path: test.info().outputPath('propose-change.png') });
+        expect(fs.readFileSync(file, 'utf8')).toBe(onDisk);
+        const rerun = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 14, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId } } });
+        expect(rerun.body.result.content[0].text).toContain('changed since it was last sent');
+
+        const bad = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 13, method: 'tools/call', params: { name: 'propose_request_change', arguments: { requestId, summary: 'x' } } });
+        expect(bad.body.result.isError).toBe(true);
       });
 
       await test.step('A web page or a wrong token is refused', async () => {

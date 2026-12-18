@@ -67,6 +67,7 @@ import {
   collectionAddOauth2CredentialsByUrl,
   collectionClearOauth2CredentialsByUrlAndCredentialsId,
   initRunRequestEvent,
+  agentChangeProposed,
   updateRunnerConfiguration as _updateRunnerConfiguration,
   updateActiveConnections,
   saveRequest as _saveRequest,
@@ -4216,5 +4217,36 @@ export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatc
     }
   } catch (error) {
     return reply({ error: 'RestLab could not send the request again.' });
+  }
+};
+
+/**
+ * The local MCP server's `propose_request_change`: puts the agent's change in the request's unsaved changes,
+ * opens the request and says so on screen. The user reviews it and saves it, or discards it; nothing is
+ * saved or sent here. `change` was checked in the main process.
+ */
+export const answerAgentServerProposal = (id, { requestId, summary, change } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    const found = findAgentRequest(getState().collections.collections, requestId);
+    if (!found) return await reply({ error: RERUN_ERRORS.notFound });
+    const { collection, item } = found;
+    // Each of these would mix the agent's change with something the user has not looked at, or save it unseen.
+    if (getState().app.preferences?.autoSave?.enabled) {
+      return await reply({ error: 'The user has autosave on in RestLab, which would save the change before they review it. Ask them to make it, or to turn autosave off.' });
+    }
+    if (item.draft) return await reply({ error: 'The user has unsaved changes in this request. Ask them to save or discard them first.' });
+    if (['queued', 'sending'].includes(item.requestState)) return await reply({ error: RERUN_ERRORS.inFlight });
+    const isGraphql = item.type === 'graphql-request';
+    if (isGraphql && change.body) return await reply({ error: 'This is a GraphQL request: propose its query or variables with graphql, not body.' });
+    if (!isGraphql && change.graphql) return await reply({ error: 'This is an HTTP request: propose its body with body, not graphql.' });
+
+    dispatch(agentChangeProposed({ collectionUid: collection.uid, itemUid: item.uid, change }));
+    // A fixed tab: a preview tab would be replaced by the next click, leaving the change out of sight.
+    dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item), preview: false }));
+    toast(i18n.t('AGENT_SERVER.PROPOSAL_APPLIED', { name: item.name, summary }), { duration: 10000 });
+    return await reply({ answer: { requestName: item.name } });
+  } catch (error) {
+    return reply({ error: 'RestLab could not put the change in the request.' });
   }
 };

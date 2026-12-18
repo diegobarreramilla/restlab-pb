@@ -52,10 +52,74 @@ const createRendererAsker = ({ send, timeoutMs = RENDERER_TIMEOUT_MS }) => {
 
 // The window's uid for a request: the agent passes it back to name the request it means.
 const requestIdNote = (requestId) => (typeof requestId === 'string' && requestId
-  ? `\n\nRestLab request id: ${requestId} (pass it as requestId to rerun_request to send this request again).`
+  ? `\n\nRestLab request id: ${requestId} (pass it as requestId to rerun_request to send this request again, or to propose_request_change to change it).`
   : '');
 
 const isPlainObject = (value) => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
+const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
+const BODY_MODES = ['none', 'json', 'text', 'xml'];
+const MAX_HEADERS = 100;
+// Small enough that a whole proposal fits in the server's 1 MB request limit, even escaped.
+const MAX_TEXT = 256 * 1024;
+const HEADER_NAME = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+// What the reports put in place of a secret: copied back, it would overwrite the user's real value.
+const REDACTION_MARK = /<redacted(?::\d+)?>|<truncated>/;
+
+const isText = (value, max, { empty = true } = {}) => typeof value === 'string' && value.length <= max && (empty || value.length > 0);
+const isHeaderName = (value) => isText(value, 500, { empty: false }) && HEADER_NAME.test(value);
+const isHeaderValue = (value) => isText(value, 8000) && !/[\r\n]/.test(value);
+
+/** The change an agent proposes, kept to what RestLab knows how to apply; throws with what is wrong. */
+const checkProposal = (args) => {
+  const fail = (what) => {
+    throw new Error(`propose_request_change: ${what}`);
+  };
+  if (!isPlainObject(args)) fail('the arguments must be an object.');
+  const { requestId, summary, method, url, setHeaders, removeHeaders, body, graphql } = args;
+  if (!isText(requestId, 200, { empty: false })) fail('requestId must be the id that get_last_failure gave.');
+  if (!isText(summary, 500, { empty: false })) fail('summary must say in a sentence what the change does and why (500 characters at most).');
+
+  const change = {};
+  if (method !== undefined) {
+    if (!METHODS.includes(method)) fail(`method must be one of ${METHODS.join(', ')}.`);
+    change.method = method;
+  }
+  if (url !== undefined) {
+    if (!isText(url, 8000, { empty: false })) fail('url must be a non-empty string.');
+    change.url = url;
+  }
+  if (setHeaders !== undefined) {
+    const valid = Array.isArray(setHeaders) && setHeaders.length <= MAX_HEADERS && setHeaders.every((header) => isPlainObject(header)
+      && isHeaderName(header.name) && isHeaderValue(header.value)
+      && (header.enabled === undefined || typeof header.enabled === 'boolean'));
+    if (!valid) fail(`setHeaders must be a list of at most ${MAX_HEADERS} { name, value, enabled? }, with a valid header name and a value on one line.`);
+    change.setHeaders = setHeaders.map(({ name, value, enabled = true }) => ({ name, value, enabled }));
+  }
+  if (removeHeaders !== undefined) {
+    if (!Array.isArray(removeHeaders) || removeHeaders.length > MAX_HEADERS || !removeHeaders.every(isHeaderName)) {
+      fail('removeHeaders must be a list of header names.');
+    }
+    change.removeHeaders = removeHeaders;
+  }
+  if (body !== undefined) {
+    if (!isPlainObject(body) || !BODY_MODES.includes(body.mode) || (body.content !== undefined && !isText(body.content, MAX_TEXT))) {
+      fail(`body must be { mode: ${BODY_MODES.join(' | ')}, content }.`);
+    }
+    change.body = { mode: body.mode, ...(body.mode !== 'none' && { content: body.content ?? '' }) };
+  }
+  if (graphql !== undefined) {
+    const valid = isPlainObject(graphql) && (graphql.query === undefined || isText(graphql.query, MAX_TEXT))
+      && (graphql.variables === undefined || isText(graphql.variables, MAX_TEXT)) && (graphql.query !== undefined || graphql.variables !== undefined);
+    if (!valid) fail('graphql must be { query?, variables? } with strings.');
+    change.graphql = { ...(graphql.query !== undefined && { query: graphql.query }), ...(graphql.variables !== undefined && { variables: graphql.variables }) };
+  }
+  if (!Object.keys(change).length) fail('propose at least one of method, url, setHeaders, removeHeaders, body or graphql.');
+  if (REDACTION_MARK.test(JSON.stringify(change))) {
+    fail('the change holds a mark that stands for a hidden value (<redacted>, <truncated>); write {{variableName}} instead.');
+  }
+  return { requestId, summary, change };
+};
 
 const createTools = ({ askRenderer, buildReport }) => {
   // One send at a time: each goes out with the user's credentials, and two of the same request would race.
@@ -108,6 +172,57 @@ const createTools = ({ askRenderer, buildReport }) => {
         } finally {
           rerunning = false;
         }
+      }
+    },
+    propose_request_change: {
+      title: 'Propose a change to a request',
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      description: 'Puts a change to a request in RestLab as unsaved changes, for the user to review and save or discard: '
+        + 'nothing is saved or sent. Give requestId (from get_last_failure), a one-sentence summary for the user, and any of '
+        + 'method, url, setHeaders (headers to add or change, by name; the others stay), removeHeaders (names), body (HTTP: '
+        + '{ mode: none | json | text | xml, content }) or graphql ({ query, variables } as strings). The report you read '
+        + 'shows the request as sent, with variables filled in and secrets hidden: write {{variableName}} where a variable or '
+        + 'a secret goes, never a value from the report. RestLab refuses while the user has unsaved changes in the request, '
+        + 'while it is being sent, and when the user has autosave on. rerun_request refuses the request while the change is '
+        + 'unsaved and until the user sends it.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          requestId: { type: 'string' },
+          summary: { type: 'string', maxLength: 500 },
+          method: { type: 'string', enum: METHODS },
+          url: { type: 'string' },
+          setHeaders: {
+            type: 'array',
+            maxItems: MAX_HEADERS,
+            items: {
+              type: 'object',
+              properties: { name: { type: 'string' }, value: { type: 'string' }, enabled: { type: 'boolean' } },
+              required: ['name', 'value'],
+              additionalProperties: false
+            }
+          },
+          removeHeaders: { type: 'array', maxItems: MAX_HEADERS, items: { type: 'string' } },
+          body: {
+            type: 'object',
+            properties: { mode: { type: 'string', enum: BODY_MODES }, content: { type: 'string' } },
+            required: ['mode'],
+            additionalProperties: false
+          },
+          graphql: {
+            type: 'object',
+            properties: { query: { type: 'string' }, variables: { type: 'string' } },
+            additionalProperties: false
+          }
+        },
+        required: ['requestId', 'summary'],
+        additionalProperties: false
+      },
+      call: async (args) => {
+        const proposal = checkProposal(args);
+        const { requestName } = await askRenderer('main:agent-server:propose-change', proposal);
+        return `RestLab put the change in «${requestName}» as unsaved changes and opened it. The user reviews it and saves it `
+          + 'or discards it; you cannot save it. Once the user has saved and sent it, rerun_request can send it again.';
       }
     }
   };

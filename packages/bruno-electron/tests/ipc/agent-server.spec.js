@@ -184,6 +184,98 @@ describe('rerun_request', () => {
   });
 });
 
+describe('propose_request_change', () => {
+  const setup = (answer = { requestName: 'user' }) => {
+    const askRenderer = jest.fn(async () => answer);
+    return { askRenderer, tool: createTools({ askRenderer, buildReport: jest.fn() }).propose_request_change };
+  };
+
+  it('passes a checked change to the window and tells the agent the user decides', async () => {
+    const { askRenderer, tool } = setup();
+    const text = await tool.call({
+      requestId: 'item-7',
+      summary: 'Send the id as a number.',
+      method: 'PATCH',
+      url: '{{host}}/users/7',
+      setHeaders: [{ name: 'Authorization', value: 'Bearer {{token}}' }, { name: 'X-Debug', value: '1', enabled: false }],
+      removeHeaders: ['Accept'],
+      body: { mode: 'json', content: '{"id":7}' }
+    });
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-change', {
+      requestId: 'item-7',
+      summary: 'Send the id as a number.',
+      change: {
+        method: 'PATCH',
+        url: '{{host}}/users/7',
+        setHeaders: [{ name: 'Authorization', value: 'Bearer {{token}}', enabled: true }, { name: 'X-Debug', value: '1', enabled: false }],
+        removeHeaders: ['Accept'],
+        body: { mode: 'json', content: '{"id":7}' }
+      }
+    });
+    expect(text).toMatch(/unsaved changes.*you cannot save it/s);
+  });
+
+  it('takes a GraphQL query or variables alone, and an empty body', async () => {
+    const { askRenderer, tool } = setup();
+    await tool.call({ requestId: 'g', summary: 's', graphql: { variables: '{}' } });
+    expect(askRenderer.mock.calls[0][1].change).toEqual({ graphql: { variables: '{}' } });
+    await tool.call({ requestId: 'g', summary: 's', body: { mode: 'none' } });
+    expect(askRenderer.mock.calls[1][1].change).toEqual({ body: { mode: 'none' } });
+    await tool.call({ requestId: 'g', summary: 's', body: { mode: 'text' } });
+    expect(askRenderer.mock.calls[2][1].change).toEqual({ body: { mode: 'text', content: '' } });
+  });
+
+  it('refuses what it cannot apply, before asking the window', async () => {
+    const { askRenderer, tool } = setup();
+    const bad = [
+      null,
+      'change',
+      { summary: 's', url: '/x' },
+      { requestId: 'r', url: '/x' },
+      { requestId: 'r', summary: 'x'.repeat(501), url: '/x' },
+      { requestId: 'r', summary: 's' },
+      { requestId: 'x'.repeat(201), summary: 's', url: '/x' },
+      { requestId: 'r', summary: 's', method: 'BREW' },
+      { requestId: 'r', summary: 's', method: 'patch' },
+      { requestId: 'r', summary: 's', url: '' },
+      { requestId: 'r', summary: 's', url: 'x'.repeat(8001) },
+      { requestId: 'r', summary: 's', setHeaders: { name: 'a', value: 'b' } },
+      { requestId: 'r', summary: 's', setHeaders: ['a'] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: '', value: 'b' }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'x'.repeat(501), value: 'b' }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'X-A\nX-B', value: 'b' }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'a b', value: 'b' }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'a', value: 7 }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'a', value: 'x'.repeat(8001) }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'a', value: 'one\r\ntwo' }] },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'a', value: 'b', enabled: 'yes' }] },
+      { requestId: 'r', summary: 's', setHeaders: Array.from({ length: 101 }, () => ({ name: 'a', value: 'b' })) },
+      { requestId: 'r', summary: 's', removeHeaders: 'Accept' },
+      { requestId: 'r', summary: 's', removeHeaders: ['bad name'] },
+      { requestId: 'r', summary: 's', body: 'json' },
+      { requestId: 'r', summary: 's', body: { mode: 'multipartForm', content: '' } },
+      { requestId: 'r', summary: 's', body: { mode: 'json', content: {} } },
+      { requestId: 'r', summary: 's', body: { mode: 'json', content: 'x'.repeat(256 * 1024 + 1) } },
+      { requestId: 'r', summary: 's', graphql: '{ a }' },
+      { requestId: 'r', summary: 's', graphql: {} },
+      { requestId: 'r', summary: 's', graphql: { query: 1 } },
+      { requestId: 'r', summary: 's', graphql: { variables: {} } },
+      { requestId: 'r', summary: 's', graphql: { query: 'x'.repeat(256 * 1024 + 1) } },
+      { requestId: 'r', summary: 's', setHeaders: [{ name: 'Authorization', value: 'Bearer <redacted>' }] },
+      { requestId: 'r', summary: 's', url: 'http://x/?key=<redacted:2>' },
+      { requestId: 'r', summary: 's', body: { mode: 'json', content: '{"a":"<truncated>"}' } }
+    ];
+    for (const args of bad) {
+      await expect(tool.call(args)).rejects.toThrow('propose_request_change:');
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+
+  it('is marked as changing nothing outside RestLab', () => {
+    expect(setup().tool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, openWorldHint: false });
+  });
+});
+
 describe('createAgentServerController', () => {
   const setup = (initial = {}) => {
     const settings = settingsOver(memoryStore(initial));

@@ -1,8 +1,16 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
-import { answerAgentServerLastFailure, answerAgentServerRerun } from './actions';
+import collectionsReducer, { agentChangeProposed } from './index';
+import { answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
 
-jest.mock('react-hot-toast', () => ({ __esModule: true, default: { success: jest.fn(), error: jest.fn() } }));
+let mockNextId = 0;
+jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
+jest.mock('react-hot-toast', () => {
+  const toast = jest.fn();
+  toast.success = jest.fn();
+  toast.error = jest.fn();
+  return { __esModule: true, default: toast };
+});
 
 const failed = {
   uid: 'i1',
@@ -226,5 +234,107 @@ describe('answerAgentServerRerun', () => {
     await answerAgentServerRerun('q7')(dispatch, getState);
     expect(answerOf('q7')).toEqual({ id: 'q7', answer: null });
     expect(dispatch).not.toHaveBeenCalled();
+  });
+});
+
+describe('agentChangeProposed', () => {
+  const stateWithRequest = (item) => ({ collections: [{ uid: 'c1', items: [item] }] });
+  const http = {
+    uid: 'i1',
+    type: 'http-request',
+    name: 'user',
+    request: { method: 'GET', url: 'http://localhost/users/1', params: [], headers: [{ uid: 'h1', name: 'Accept', value: 'text/plain', enabled: true }], body: { mode: 'none' } }
+  };
+
+  it('puts the change in the unsaved changes and leaves the saved request alone', () => {
+    const state = collectionsReducer(stateWithRequest(http), agentChangeProposed({
+      collectionUid: 'c1',
+      itemUid: 'i1',
+      change: { method: 'POST', url: 'http://localhost/users?id=7', setHeaders: [{ name: 'Content-Type', value: 'application/json', enabled: true }], body: { mode: 'json', content: '{"id":7}' } }
+    }));
+    const item = state.collections[0].items[0];
+    expect(item.request).toEqual(http.request);
+    expect(item.draft.request).toMatchObject({ method: 'POST', url: 'http://localhost/users?id=7', body: { mode: 'json', json: '{"id":7}' } });
+    expect(item.draft.request.params).toEqual([expect.objectContaining({ name: 'id', value: '7', type: 'query' })]);
+    expect(item.draft.request.headers).toEqual([
+      expect.objectContaining({ uid: 'h1', name: 'Accept', value: 'text/plain' }),
+      expect.objectContaining({ name: 'Content-Type', value: 'application/json', enabled: true })
+    ]);
+  });
+
+  it('changes and removes headers by name, keeping the uid and description of the others', () => {
+    const withHeaders = {
+      ...http,
+      request: {
+        ...http.request,
+        headers: [
+          { uid: 'h1', name: 'Accept', value: 'text/plain', description: 'what we read', enabled: true },
+          { uid: 'h2', name: 'X-Old', value: '1', enabled: true },
+          { uid: 'h3', name: 'Authorization', value: 'Bearer {{token}}', description: 'keep me', enabled: true }
+        ]
+      }
+    };
+    const state = collectionsReducer(stateWithRequest(withHeaders), agentChangeProposed({
+      collectionUid: 'c1',
+      itemUid: 'i1',
+      change: { setHeaders: [{ name: 'accept', value: 'application/json', enabled: true }], removeHeaders: ['x-old'] }
+    }));
+    expect(state.collections[0].items[0].draft.request.headers).toEqual([
+      expect.objectContaining({ uid: 'h1', name: 'Accept', value: 'application/json', description: 'what we read' }),
+      expect.objectContaining({ uid: 'h3', name: 'Authorization', value: 'Bearer {{token}}', description: 'keep me' })
+    ]);
+  });
+
+  it('sets a GraphQL query or variables, and an empty body', () => {
+    const graphql = { ...http, type: 'graphql-request', request: { ...http.request, body: { mode: 'graphql', graphql: { query: '{ a }', variables: '' } } } };
+    const state = collectionsReducer(stateWithRequest(graphql), agentChangeProposed({ collectionUid: 'c1', itemUid: 'i1', change: { graphql: { variables: '{"id":7}' } } }));
+    expect(state.collections[0].items[0].draft.request.body.graphql).toEqual({ query: '{ a }', variables: '{"id":7}' });
+    const emptied = collectionsReducer(stateWithRequest({ ...http, request: { ...http.request, body: { mode: 'json', json: '{}' } } }), agentChangeProposed({ collectionUid: 'c1', itemUid: 'i1', change: { body: { mode: 'none' } } }));
+    expect(emptied.collections[0].items[0].draft.request.body).toEqual({ mode: 'none', json: '{}' });
+  });
+});
+
+describe('answerAgentServerProposal', () => {
+  let invoke;
+  beforeEach(() => {
+    invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    toast.mockClear();
+  });
+  const answerOf = (id) => invoke.mock.calls.find(([channel, params]) => channel === 'renderer:agent-server:answer' && params.id === id)[1];
+  const run = async (id, params, item = failed, preferences = { autoSave: { enabled: false } }) => {
+    const actions = [];
+    const dispatch = jest.fn((action) => actions.push(action));
+    const getState = () => ({ app: { preferences }, collections: { collections: [{ uid: 'c1', name: 'shop', items: [item] }] } });
+    await answerAgentServerProposal(id, params)(dispatch, getState);
+    return actions;
+  };
+
+  it('applies the change as unsaved changes, opens the request and answers with its name', async () => {
+    const change = { url: 'http://localhost:3000/users/7' };
+    const actions = await run('p1', { requestId: 'i1', summary: 'Use user 7.', change });
+    expect(actions[0]).toEqual(agentChangeProposed({ collectionUid: 'c1', itemUid: 'i1', change }));
+    expect(actions[1]).toMatchObject({ type: 'tabs/addTab', payload: { uid: 'i1', preview: false } });
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('Your agent proposed a change to «user»: Use user 7.'), { duration: 10000 });
+    expect(answerOf('p1')).toEqual({ id: 'p1', answer: { requestName: 'user' } });
+  });
+
+  it('refuses an unknown request, and a body for GraphQL or a query for HTTP, without touching anything', async () => {
+    expect(await run('p2', { requestId: 'nope', summary: 's', change: { url: '/x' } })).toEqual([]);
+    expect(answerOf('p2').error).toMatch(/no open HTTP or GraphQL request/);
+    expect(await run('p3', { requestId: 'i1', summary: 's', change: { graphql: { query: '{a}' } } })).toEqual([]);
+    expect(answerOf('p3').error).toMatch(/HTTP request/);
+    expect(await run('p4', { requestId: 'i1', summary: 's', change: { body: { mode: 'json', content: '{}' } } }, { ...failed, type: 'graphql-request' })).toEqual([]);
+    expect(answerOf('p4').error).toMatch(/GraphQL request/);
+  });
+
+  it('refuses with autosave on, over the user\'s unsaved changes, or while the request is sent', async () => {
+    const change = { url: '/x' };
+    expect(await run('p5', { requestId: 'i1', summary: 's', change }, failed, { autoSave: { enabled: true } })).toEqual([]);
+    expect(answerOf('p5').error).toMatch(/autosave on/);
+    expect(await run('p6', { requestId: 'i1', summary: 's', change }, { ...failed, draft: { request: failed.request } })).toEqual([]);
+    expect(answerOf('p6').error).toMatch(/unsaved changes/);
+    expect(await run('p7', { requestId: 'i1', summary: 's', change }, { ...failed, requestState: 'sending' })).toEqual([]);
+    expect(answerOf('p7').error).toMatch(/being sent already/);
   });
 });

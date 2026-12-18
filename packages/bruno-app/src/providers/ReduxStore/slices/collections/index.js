@@ -2179,6 +2179,43 @@ export const collectionsSlice = createSlice({
       item.draft.request.method = action.payload.method;
       item.draft.request.methodType = action.payload.methodType;
     },
+    // A change the user's coding agent proposed through the local MCP server, put in the request's unsaved
+    // changes in one step. It is not among the actions autosave reacts to, and the agent server refuses while
+    // autosave is on, so the user reviews it and saves it.
+    agentChangeProposed: (state, action) => {
+      const { collectionUid, itemUid, change } = action.payload;
+      const collection = findCollectionByUid(state.collections, collectionUid);
+      const item = collection && findItemInCollection(collection, itemUid);
+      if (!item || !isItemARequest(item)) return;
+      if (!item.draft) {
+        item.draft = cloneDeep(item);
+      }
+
+      const reducers = collectionsSlice.caseReducers;
+      const target = { collectionUid, itemUid };
+      if (change.method) item.draft.request.method = change.method;
+      if (typeof change.url === 'string') reducers.requestUrlChanged(state, { payload: { ...target, url: change.url } });
+      if (change.setHeaders || change.removeHeaders) {
+        // By name, so the headers the agent does not name keep their uid, description and annotations.
+        const sameName = (name) => (header) => header.name.toLowerCase() === name.toLowerCase();
+        const removed = (change.removeHeaders || []).map((name) => name.toLowerCase());
+        const headers = (item.draft.request.headers || []).filter((header) => !removed.includes(header.name.toLowerCase())).map((header) => ({ ...header }));
+        (change.setHeaders || []).forEach(({ name, value, enabled }) => {
+          const existing = headers.find(sameName(name));
+          if (existing) Object.assign(existing, { value, enabled });
+          else headers.push({ name, value, enabled });
+        });
+        reducers.setRequestHeaders(state, { payload: { ...target, headers } });
+      }
+      if (change.body) {
+        reducers.updateRequestBodyMode(state, { payload: { ...target, mode: change.body.mode } });
+        reducers.updateRequestBody(state, { payload: { ...target, content: change.body.content } });
+      }
+      if (typeof change.graphql?.query === 'string') reducers.updateRequestGraphqlQuery(state, { payload: { ...target, query: change.graphql.query } });
+      if (typeof change.graphql?.variables === 'string') {
+        reducers.updateRequestGraphqlVariables(state, { payload: { ...target, variables: change.graphql.variables } });
+      }
+    },
     updateRequestProtoPath: (state, action) => {
       const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
 
@@ -4470,6 +4507,7 @@ export const {
   updateRequestTests,
   updateRequestMethod,
   updateRequestProtoPath,
+  agentChangeProposed,
   addAssertion,
   updateAssertion,
   deleteAssertion,

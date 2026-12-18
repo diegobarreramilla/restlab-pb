@@ -34,7 +34,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { answerAgentServerLastFailure, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -204,6 +204,10 @@ const useIpcEvents = () => {
 
     const removeAgentServerRerunListener = ipcRenderer.on('main:agent-server:rerun-request', ({ id, requestId }) => {
       dispatch(answerAgentServerRerun(id, { requestId })).catch(() => {});
+    });
+
+    const removeAgentServerProposalListener = ipcRenderer.on('main:agent-server:propose-change', ({ id, requestId, summary, change }) => {
+      dispatch(answerAgentServerProposal(id, { requestId, summary, change })).catch(() => {});
     });
 
     const removeWorkspaceEnvironmentDeletedListener = ipcRenderer.on('main:workspace-environment-deleted', (workspaceUid, environmentUid) => {
@@ -445,6 +449,7 @@ const useIpcEvents = () => {
       removeWorkspaceEnvironmentDeletedListener();
       removeAgentServerLastFailureListener();
       removeAgentServerRerunListener();
+      removeAgentServerProposalListener();
       removeDisplayErrorListener();
       removeScriptEnvUpdateListener();
       removeGlobalEnvironmentVariablesUpdateListener();
