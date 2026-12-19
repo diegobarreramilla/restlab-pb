@@ -1,9 +1,12 @@
 import { configureStore } from '@reduxjs/toolkit';
 import collectionsReducer from './index';
-import { applyDriftFix } from './actions';
+import { applyDriftFix, verifyDriftFix } from './actions';
+import toast from 'react-hot-toast';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
+
+jest.mock('react-hot-toast', () => ({ __esModule: true, default: { error: jest.fn(), success: jest.fn() } }));
 
 const saved = {
   uid: 'i1',
@@ -72,5 +75,44 @@ describe('applyDriftFix', () => {
     expect(store.dispatch(applyDriftFix('c1', 'missing', { method: 'GET', url: '/x', params: [] }))).toBe(false);
     expect(store.dispatch(applyDriftFix('c1', 'i1', null))).toBe(false);
     expect(itemIn(store).draft).toBeUndefined();
+  });
+});
+
+describe('verifyDriftFix', () => {
+  const answer = (requestUid, timestamp, status) => ({ type: 'request', itemUid: 'i1', requestUid, timestamp, data: { response: { status, headers: {}, data: '' } } });
+
+  // Runs the thunk with `send` in the place of the thunk that sends the request.
+  const run = async (timeline, send) => {
+    const collection = { uid: 'c1', items: [saved], timeline };
+    const plain = [];
+    const dispatch = jest.fn((action) => (typeof action === 'function' ? send(collection) : plain.push(action)));
+    await verifyDriftFix('c1', 'i1')(dispatch, () => ({ collections: { collections: [collection] } }));
+    return plain;
+  };
+  const opensCompare = [expect.objectContaining({ type: 'tabs/updateResponsePaneTab', payload: { uid: 'i1', responsePaneTab: 'compare' } })];
+  const answers = async (collection) => {
+    collection.timeline = [...collection.timeline, answer('new', 2, 200)];
+  };
+
+  it('opens the comparison when there was an answer before the fix', async () => {
+    expect(await run([answer('old', 1, 404)], answers)).toEqual(opensCompare);
+  });
+
+  it('leaves the response pane alone with nothing to compare, or when nothing was sent', async () => {
+    expect(await run([], answers)).toEqual([]);
+    expect(await run([answer('old', 1, 404)], async () => {})).toEqual([]);
+    expect(await run([answer('old', 1, 404)], async (collection) => {
+      collection.timeline = [];
+    })).toEqual([]);
+    const streamed = answer('new', 2, 200);
+    streamed.data.response.stream = { running: true };
+    expect(await run([answer('old', 1, 404)], async (collection) => {
+      collection.timeline = [...collection.timeline, streamed];
+    })).toEqual([]);
+  });
+
+  it('says so when the request could not be sent', async () => {
+    expect(await run([answer('old', 1, 404)], async () => Promise.reject(new Error('no proxy')))).toEqual([]);
+    expect(toast.error).toHaveBeenCalledWith('no proxy');
   });
 });

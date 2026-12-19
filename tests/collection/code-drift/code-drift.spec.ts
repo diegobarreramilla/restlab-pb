@@ -1,5 +1,7 @@
 import { execFileSync } from 'child_process';
 import fs from 'fs';
+import http from 'http';
+import net from 'net';
 import path from 'path';
 import { test, expect } from '../../../playwright';
 import { buildCommonLocators, closeAllCollections, createCollection, createRequest, openCollectionSettings, saveRequest } from '../../utils/page';
@@ -115,6 +117,55 @@ test.describe('Differences between a collection and the code of its project', ()
         await expect(locators.driftToggle()).toHaveText('1 difference with the project\'s routes', { timeout: 20000 });
       });
     } finally {
+      await electronApp.evaluate(({ dialog }) => {
+        dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+      });
+      await closeAllCollections(page);
+    }
+  });
+
+  test('a fix can be sent at once, and its answer is shown against the previous one', async ({ page, electronApp, createTmpDir }) => {
+    test.setTimeout(2 * 60 * 1000);
+    const locators = buildCommonLocators(page).projectRoutes;
+    const collectionsDir = await createTmpDir('code-drift-verify-collections');
+    const projectDir = path.join(await createTmpDir('code-drift-verify-code'), 'shop-api');
+    fs.mkdirSync(path.join(projectDir, 'src', 'routes'), { recursive: true });
+    fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: 'shop-api', dependencies: { express: '^4.18.0' } }));
+    fs.writeFileSync(path.join(projectDir, 'src', 'app.js'), APP_SOURCE);
+    fs.writeFileSync(path.join(projectDir, 'src', 'routes', 'users.js'), USERS_SOURCE.replace(`router.get('/:userId', one);`, `router.patch('/:userId', one);`));
+
+    const received: string[] = [];
+    const server = http.createServer((req, res) => {
+      received.push(`${req.method} ${req.url}`);
+      res.writeHead(req.method === 'PATCH' ? 200 : 404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ found: req.method === 'PATCH' }));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as net.AddressInfo;
+
+    await electronApp.evaluate(({ dialog }, folder) => {
+      (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+    }, projectDir);
+
+    try {
+      await createCollection(page, 'drift-verify', collectionsDir);
+      await createRequest(page, 'one user', 'drift-verify', { url: `http://127.0.0.1:${port}/api/users/7` });
+      await page.getByTestId('send-arrow-icon').click();
+      await expect(page.getByTestId('response-status-code')).toContainText('404', { timeout: 30000 });
+
+      await openCollectionSettings(page, 'drift-verify');
+      await locators.link().click();
+      await locators.driftToggle().click();
+      await locators.driftFix('method-changed').click();
+      expect(received).toEqual(['GET /api/users/7']);
+      await locators.driftFixSend().click();
+
+      await expect(page.getByTestId('response-compare-status')).toContainText('404', { timeout: 30000 });
+      await expect(page.getByTestId('response-compare-status')).toContainText('200');
+      expect(received).toEqual(['GET /api/users/7', 'PATCH /api/users/7']);
+    } finally {
+      server.close();
       await electronApp.evaluate(({ dialog }) => {
         dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
       });

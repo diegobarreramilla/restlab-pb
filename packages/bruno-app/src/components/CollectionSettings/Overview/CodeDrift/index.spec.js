@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'styled-components';
@@ -12,12 +12,15 @@ jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: (
 jest.mock('hooks/useProjectRoutes', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('hooks/useRouteCommits', () => ({ __esModule: true, default: jest.fn(() => ({})) }));
 jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
-jest.mock('providers/ReduxStore/slices/collections/actions', () => ({ applyDriftFix: jest.fn(() => () => true) }));
+jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
+  applyDriftFix: jest.fn(() => () => true),
+  verifyDriftFix: jest.fn(() => ({ type: 'verify' }))
+}));
 
 const { default: useProjectRoutes } = jest.requireMock('hooks/useProjectRoutes');
 const { addTab } = jest.requireMock('providers/ReduxStore/slices/tabs');
 const { default: useRouteCommits } = jest.requireMock('hooks/useRouteCommits');
-const { applyDriftFix } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
+const { applyDriftFix, verifyDriftFix } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
 
 const spec = {
   openapi: '3.0.0',
@@ -29,15 +32,15 @@ const spec = {
 
 const request = (name, method, url) => ({ uid: `uid-${name}`, name, type: 'http-request', request: { method, url } });
 
-const collection = (items) => ({ uid: 'c1', name: 'Shop', pathname: '/collections/shop', items });
+const collection = (items, extra) => ({ ...extra, uid: 'c1', name: 'Shop', pathname: '/collections/shop', items });
 
-const renderBlock = (items, state = {}) => {
+const renderBlock = (items, state = {}, extra = {}) => {
   const store = configureStore({ reducer: () => state });
   const dispatch = jest.spyOn(store, 'dispatch');
   render(
     <Provider store={store}>
       <ThemeProvider theme={themes.light}>
-        <CodeDrift collection={collection(items)} />
+        <CodeDrift collection={collection(items, extra)} />
       </ThemeProvider>
     </Provider>
   );
@@ -148,6 +151,7 @@ describe('CodeDrift', () => {
     expect(screen.queryByTestId('code-drift-fix-draft')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('code-drift-fix-modal-submit-btn'));
+    expect(verifyDriftFix).not.toHaveBeenCalled();
     expect(applyDriftFix).toHaveBeenCalledWith('c1', 'uid-one user', { method: 'PATCH', url: '{{host}}/users/:userId', params: [{ from: 'id', to: 'userId' }] });
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'tabs/addTab', payload: expect.objectContaining({ uid: 'uid-one user' }) }));
     expect(screen.queryByTestId('code-drift-fix-modal')).not.toBeInTheDocument();
@@ -161,5 +165,43 @@ describe('CodeDrift', () => {
     fireEvent.click(screen.getByTestId('code-drift-fix'));
     expect(screen.getByTestId('code-drift-fix-draft')).toHaveTextContent('replaces the unsaved method and URL');
     expect(screen.getByTestId('code-drift-fix-modal')).toHaveTextContent('applying it also saves the request');
+  });
+
+  it('sends the fixed request only when asked to, and not while it is being sent', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    const one = request('one', 'GET', '{{host}}/users/:id');
+    renderBlock([one]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    expect(screen.getByTestId('code-drift-fix-send')).toHaveTextContent('Apply and send PATCH');
+    fireEvent.click(screen.getByTestId('code-drift-fix-send'));
+    expect(applyDriftFix).toHaveBeenCalledTimes(1);
+    expect(verifyDriftFix).toHaveBeenCalledWith('c1', 'uid-one');
+    expect(screen.queryByTestId('code-drift-fix-modal')).not.toBeInTheDocument();
+  });
+
+  it('cannot send a request that is already being sent', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    renderBlock([{ ...request('one', 'GET', '{{host}}/users/:id'), requestState: 'sending' }]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    expect(screen.getByTestId('code-drift-fix-send')).toBeDisabled();
+  });
+
+  it('does not let Enter on the send button reach the modal, and offers no fix in File Mode', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    const one = request('one', 'GET', '{{host}}/users/:id');
+    renderBlock([one]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    fireEvent.keyDown(screen.getByTestId('code-drift-fix-send'), { key: 'Enter', keyCode: 13 });
+    expect(applyDriftFix).not.toHaveBeenCalled();
+    expect(screen.getByTestId('code-drift-fix-modal')).toBeInTheDocument();
+    cleanup();
+
+    renderBlock([one], {}, { fileMode: true });
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    expect(screen.getAllByTestId('code-drift-row').length).toBeGreaterThan(0);
+    expect(screen.queryByTestId('code-drift-fix')).not.toBeInTheDocument();
   });
 });

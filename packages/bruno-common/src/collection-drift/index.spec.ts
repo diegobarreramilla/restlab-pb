@@ -412,4 +412,21 @@ describe('proposeDriftFix', () => {
   it('takes the wildcard of a route read from the code as the rest of the path', () => {
     expect(findDrift([route('GET', '/files/:wildcard')], [request('file', 'GET', '{{h}}/files/:path')])).toEqual([]);
   });
+
+  it('does not take a parameter or a variable of the request for a fixed word of a route under another method', () => {
+    const routes = [route('GET', '/users'), route('POST', '/users/login')];
+    expect(summary(findDrift(routes, [request('list', 'GET', '{{h}}/users'), request('one', 'GET', '{{h}}/users/:id')]))).toEqual([
+      ['missing-route', 'one', null],
+      ['new-route', null, 'POST /users/login']
+    ]);
+    expect(summary(findDrift(routes, [request('gone', 'DELETE', 'http://localhost:3000/users/{{id}}')]))).toContainEqual(['missing-route', 'gone', null]);
+  });
+
+  it('proposes nothing when a plain word would become the value of a parameter', () => {
+    const word = fixFor([route('GET', '/users/:id')], [request('search', 'POST', 'http://localhost:3000/users/search')], 'search');
+    expect(word).toEqual({ kind: 'method-changed', fix: null });
+    const ref = (url: string) => ({ uid: 'u', name: 'n', folders: [], method: 'GET', url });
+    expect(proposeDriftFix({ kind: 'route-renamed', request: ref('{{h}}/orders/export/csv'), route: route('GET', '/orders/:id/items') })).toBeNull();
+    expect(proposeDriftFix({ kind: 'route-renamed', request: ref('{{h}}/orders/acme/v2'), route: route('GET', '/orders/:id') })).not.toEqual(expect.objectContaining({ url: '{{h}}/orders/acme' }));
+  });
 });

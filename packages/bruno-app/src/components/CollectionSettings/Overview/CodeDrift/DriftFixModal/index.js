@@ -1,8 +1,9 @@
 import { useDispatch, useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Modal from 'components/Modal';
+import Button from 'ui/Button';
 import EndpointVisualDiff from 'components/OpenAPISyncTab/EndpointChangeSection/EndpointVisualDiff';
-import { applyDriftFix } from 'providers/ReduxStore/slices/collections/actions';
+import { applyDriftFix, verifyDriftFix } from 'providers/ReduxStore/slices/collections/actions';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { requestWithFix } from 'utils/code-drift';
 import { getDefaultRequestPaneTab } from 'utils/collections/index';
@@ -10,7 +11,7 @@ import { getDefaultRequestPaneTab } from 'utils/collections/index';
 /**
  * The request as it is now next to the request with the fix, as the Git and OpenAPI sync diffs show requests.
  * Applying it puts the change in the request's unsaved changes and opens it; the user saves it, or autosave does
- * if it is on.
+ * if it is on. It can also send the request at once, to check the fix against the answer it gave before.
  */
 const DriftFixModal = ({ collection, item, fix, onClose }) => {
   const { t } = useTranslation();
@@ -21,11 +22,19 @@ const DriftFixModal = ({ collection, item, fix, onClose }) => {
   const before = { request: { method, url, params: params || [] } };
   const after = { request: requestWithFix(item, fix) };
 
+  const isSending = ['queued', 'sending'].includes(item.requestState);
+
   const apply = () => {
-    if (dispatch(applyDriftFix(collection.uid, item.uid, fix))) {
+    const isApplied = dispatch(applyDriftFix(collection.uid, item.uid, fix));
+    if (isApplied) {
       dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item) }));
     }
     onClose();
+    return isApplied;
+  };
+
+  const applyAndSend = () => {
+    if (apply()) dispatch(verifyDriftFix(collection.uid, item.uid));
   };
 
   return (
@@ -36,6 +45,21 @@ const DriftFixModal = ({ collection, item, fix, onClose }) => {
       dataTestId="code-drift-fix-modal"
       handleConfirm={apply}
       handleCancel={onClose}
+      footerLeft={(
+        <Button
+          type="button"
+          color="secondary"
+          variant="ghost"
+          disabled={isSending}
+          title={t('CODE_DRIFT.FIX_APPLY_AND_SEND_HINT')}
+          onClick={applyAndSend}
+          // The modal takes Enter anywhere in it as its confirm button, which would apply without sending.
+          onKeyDown={(event) => event.key === 'Enter' && event.stopPropagation()}
+          data-testid="code-drift-fix-send"
+        >
+          {t('CODE_DRIFT.FIX_APPLY_AND_SEND', { method: fix.method })}
+        </Button>
+      )}
     >
       <p className="text-xs text-muted mb-3">{t(isAutosaveOn ? 'CODE_DRIFT.FIX_HINT_AUTOSAVE' : 'CODE_DRIFT.FIX_HINT')}</p>
       {item.draft && <p className="text-xs text-warning mb-3" data-testid="code-drift-fix-draft">{t('CODE_DRIFT.FIX_HAS_DRAFT')}</p>}

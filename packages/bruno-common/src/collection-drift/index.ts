@@ -283,12 +283,18 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
   for (const { request, index } of open()) {
     const candidates = routeEndpoints
       .map((routeEndpoint, routeIndex) => ({ routeEndpoint, routeIndex }))
-      .filter(({ routeEndpoint }) => routeEndpoint.endpoint.method !== request.endpoint.method && alignAgainst(routeEndpoint, request));
+      .flatMap(({ routeEndpoint, routeIndex }) => {
+        if (routeEndpoint.endpoint.method === request.endpoint.method) return [];
+        const aligned = alignAgainst(routeEndpoint, request);
+        return aligned ? [{ routeEndpoint, routeIndex, aligned }] : [];
+      });
     if (IMPLICIT_METHODS.has(request.endpoint.method)) {
       if (candidates.length) requestDone.add(index);
       continue;
     }
-    const free = candidates.filter(({ routeIndex }) => !routeTaken.has(routeIndex));
+    // `/users/:id` is not a call to `POST /users/login`: a fixed word of the route has to be in the request.
+    const free = candidates.filter(({ routeEndpoint, routeIndex, aligned: { offset, segments } }) =>
+      !routeTaken.has(routeIndex) && segments.every((segment, at) => !routeEndpoint.endpoint.segments[offset + at] || routeSegmentTakes(routeEndpoint.endpoint.segments[offset + at], segment)));
     if (free.length !== 1) continue;
     requestDone.add(index);
     routeTaken.add(free[0].routeIndex);
@@ -364,6 +370,8 @@ const oneEditMappings = (route: Segment[], request: Segment[]): Mapping[] => {
 // A parameter, a `{{variable}}`, or a literal with a digit in it (`7`, `a3f9c`), not a plain word.
 const looksLikeValue = (segment: Segment) => segment.literal === null || /\d/.test(segment.literal);
 
+const isWordForParam = (inRoute: Segment | undefined, inRequest: Segment) => Boolean(inRoute?.param) && !looksLikeValue(inRequest);
+
 // How well the request's segments sit in the route's places: the same words first, then parameters under the
 // same name, then values, rather than words, in the places of parameters.
 const mappingScore = (route: Segment[], request: Segment[], mapping: Mapping) =>
@@ -382,8 +390,9 @@ const isPlain = (text: string) => /^[^\s{}()[\]*?#:<>\\]+$/.test(text);
  * The change to a saved request that makes it fit the route again, for a finding of `findDrift`. Only the
  * method and the path of the URL change. A value the request gives a path parameter (`7`, `{{id}}`) is kept; a
  * parameter it names (`:id`) takes the route's name. Null for a route with no request, a request whose route is
- * gone, and whenever the path cannot be told for certain: two ways of lining it up that fit equally well, or
- * two different parameters that would end up under one name.
+ * gone, and whenever the path cannot be told for certain: two ways of lining it up that fit equally well, two
+ * different parameters that would end up under one name, or a plain word in the place of a parameter
+ * (`/users/search` for `/users/:id`), which may be a value or a route that is gone.
  */
 export const proposeDriftFix = (finding: DriftFinding | null | undefined): DriftFix | null => {
   if (!finding?.request || !finding.route) return null;
@@ -413,6 +422,7 @@ export const proposeDriftFix = (finding: DriftFinding | null | undefined): Drift
   if (kind === 'method-changed' || kind === 'param-renamed') {
     const offset = fullAlignment(routeSegments, segments, base);
     if (offset === null) return null;
+    if (kind === 'method-changed' && segments.some((segment, index) => isWordForParam(routeSegments[offset + index], segment))) return null;
     after = segments.map((_, index) => {
       const requestRaw = raw[start + index];
       const param = routeSegments[offset + index]?.param;
@@ -432,6 +442,7 @@ export const proposeDriftFix = (finding: DriftFinding | null | undefined): Drift
       .sort((a, b) => b.score - a.score);
     if (!ways.length || ways[1]?.score === ways[0].score) return null;
     const [{ offset, mapping }] = ways;
+    if (mapping.some((at, index) => at !== null && isWordForParam(routeSegments[offset + index], segments[at]))) return null;
     const written = mapping.map((at, index) => {
       const segment = routeSegments[offset + index];
       const requestRaw = at === null ? null : raw[start + at];

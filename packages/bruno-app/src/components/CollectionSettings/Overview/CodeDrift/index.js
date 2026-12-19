@@ -78,7 +78,9 @@ const CodeDrift = ({ collection }) => {
     setIsOpen(!isOpen);
   };
 
-  const fixItem = fixUid && findItemInCollection(collection, fixUid);
+  // In File Mode a request is edited and saved as text, so a change to its fields would be lost.
+  const canFix = !collection.fileMode;
+  const fixItem = canFix && fixUid && findItemInCollection(collection, fixUid);
   const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid));
 
   const openRequest = (uid) => {
@@ -108,7 +110,7 @@ const CodeDrift = ({ collection }) => {
               {' · '}
               {describeFinding(finding)}
               {finding.route?.location && <span className="drift-location">{finding.route.location}</span>}
-              {proposeDriftFix(finding) && (
+              {canFix && proposeDriftFix(finding) && (
                 <button type="button" className="drift-fix" onClick={() => setFixUid(finding.request.uid)} data-testid="code-drift-fix">
                   {t('CODE_DRIFT.FIX')}
                 </button>

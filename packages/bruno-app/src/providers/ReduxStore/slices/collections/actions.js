@@ -43,6 +43,7 @@ import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFing
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
+import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
 import brunoClipboard from 'utils/bruno-clipboard';
 
@@ -102,7 +103,7 @@ import {
 } from './index';
 
 import { each } from 'lodash';
-import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, setSidebarRevealRequest } from 'providers/ReduxStore/slices/tabs';
+import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, setSidebarRevealRequest, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
 import { restoreCollectionTabs } from 'providers/ReduxStore/slices/mock-server/actions';
 import { clearOpenApiSyncTabState } from 'providers/ReduxStore/slices/openapi-sync';
 import { removeCollectionFromWorkspace } from 'providers/ReduxStore/slices/workspaces';
@@ -4308,4 +4309,27 @@ export const applyDriftFix = (collectionUid, itemUid, fix) => (dispatch, getStat
   if (!item || !fix) return false;
   dispatch(driftFixApplied({ collectionUid, itemUid, ...requestWithFix(item, fix) }));
   return true;
+};
+
+/**
+ * Sends a request the user has just fixed, to check the fix, and shows the answer against the one it gave
+ * before. With no earlier answer to compare, an answer
+ * that streams, or a send that is cancelled or fails, the response pane stays as it is.
+ */
+export const verifyDriftFix = (collectionUid, itemUid) => async (dispatch, getState) => {
+  const sends = () => listComparableSends(findCollectionByUid(getState().collections.collections, collectionUid)?.timeline, itemUid);
+  const found = findItemNow(getState, collectionUid, itemUid);
+  if (!found) return;
+  const lastSend = sends()[0];
+  try {
+    await dispatch(sendRequest(found.item, collectionUid));
+  } catch (error) {
+    toast.error(error?.message || i18n.t('CODE_DRIFT.SEND_FAILED'));
+    return;
+  }
+  const [newSend] = sends();
+  // The Timeline keeps no body of an answer that streams, and the user wants to see it arrive.
+  if (lastSend && newSend && newSend.requestUid !== lastSend.requestUid && !newSend.response.stream) {
+    dispatch(updateResponsePaneTab({ uid: itemUid, responsePaneTab: 'compare' }));
+  }
 };

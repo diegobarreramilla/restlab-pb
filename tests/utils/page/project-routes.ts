@@ -11,5 +11,6 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   /** The fix proposed for a difference: a diff of the request, applied to its unsaved changes. */
   driftFix: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`).getByTestId('code-drift-fix'),
   driftFixModal: () => page.getByTestId('code-drift-fix-modal'),
-  driftFixApply: () => page.getByTestId('code-drift-fix-modal-submit-btn')
+  driftFixApply: () => page.getByTestId('code-drift-fix-modal-submit-btn'),
+  driftFixSend: () => page.getByTestId('code-drift-fix-send')
 });
