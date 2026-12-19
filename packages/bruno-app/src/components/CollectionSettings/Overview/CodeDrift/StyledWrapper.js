@@ -58,6 +58,14 @@ const StyledWrapper = styled.div`
   .drift-commit {
     margin-left: 0.5rem;
   }
+
+  .drift-fix {
+    margin-left: 0.5rem;
+    color: ${(props) => props.theme.textLink};
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 `;
 
 export default StyledWrapper;

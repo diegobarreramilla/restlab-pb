@@ -39,6 +39,7 @@ const actionsToIntercept = [
   'collections/updateGrpcScript',
   'collections/updateRequestTests',
   'collections/updateRequestMethod',
+  'collections/driftFixApplied',
   'collections/addAssertion',
   'collections/updateAssertion',
   'collections/deleteAssertion',

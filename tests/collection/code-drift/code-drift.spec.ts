@@ -2,7 +2,7 @@ import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { test, expect } from '../../../playwright';
-import { buildCommonLocators, closeAllCollections, createCollection, createRequest, openCollectionSettings } from '../../utils/page';
+import { buildCommonLocators, closeAllCollections, createCollection, createRequest, openCollectionSettings, saveRequest } from '../../utils/page';
 
 const APP_SOURCE = `const express = require('express');
 const usersRouter = require('./routes/users');
@@ -93,6 +93,26 @@ test.describe('Differences between a collection and the code of its project', ()
         await locators.driftOpen('one user').click();
         await expect(common.tabs.activeRequestTab()).toContainText('one user');
         expect(contentsOf(collectionDir)).toEqual(savedCollection);
+      });
+
+      await test.step('The proposed fix is shown as a diff, goes into the unsaved changes, and is written only on save', async () => {
+        await openCollectionSettings(page, 'drift-shop');
+        await locators.driftToggle().click();
+        await expect(locators.driftFix('new-route')).toHaveCount(0);
+        await locators.driftFix('method-changed').click();
+        await expect(locators.driftFixModal()).toContainText('Fix for «one user»');
+        await expect(locators.driftFixModal()).toContainText('PATCH');
+        await locators.driftFixApply().click();
+        await expect(locators.driftFixModal()).toHaveCount(0);
+        await expect(common.tabs.activeRequestTab()).toContainText('one user');
+        expect(contentsOf(collectionDir)).toEqual(savedCollection);
+
+        await saveRequest(page);
+        const saved = Object.entries(contentsOf(collectionDir)).find(([file]) => /one user/.test(file))?.[1] || '';
+        expect(saved).toMatch(/patch/i);
+        expect(saved).toContain('http://localhost:3000/api/users/:userId');
+        await openCollectionSettings(page, 'drift-shop');
+        await expect(locators.driftToggle()).toHaveText('1 difference with the project\'s routes', { timeout: 20000 });
       });
     } finally {
       await electronApp.evaluate(({ dialog }) => {

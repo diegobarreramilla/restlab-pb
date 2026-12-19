@@ -42,7 +42,7 @@ import { callIpc } from 'utils/common/ipc';
 import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
-import { findCodeDrift } from 'utils/code-drift';
+import { findCodeDrift, requestWithFix } from 'utils/code-drift';
 import { splitTypedUrl } from 'utils/openapi-routes';
 import brunoClipboard from 'utils/bruno-clipboard';
 
@@ -70,6 +70,7 @@ import {
   collectionClearOauth2CredentialsByUrlAndCredentialsId,
   initRunRequestEvent,
   agentChangeProposed,
+  driftFixApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
   updateActiveConnections,
   saveRequest as _saveRequest,
@@ -4295,4 +4296,16 @@ export const answerAgentServerProposal = (id, { requestId, summary, change } = {
   } catch (error) {
     return reply({ error: 'RestLab could not put the change in the request.' });
   }
+};
+
+/**
+ * Puts a fix for a difference with the project's routes (`proposeDriftFix`) in the request's unsaved changes.
+ * Nothing is saved here: the user saves the request, or autosave does if it is on.
+ */
+export const applyDriftFix = (collectionUid, itemUid, fix) => (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  if (!item || !fix) return false;
+  dispatch(driftFixApplied({ collectionUid, itemUid, ...requestWithFix(item, fix) }));
+  return true;
 };

@@ -2179,6 +2179,18 @@ export const collectionsSlice = createSlice({
       item.draft.request.method = action.payload.method;
       item.draft.request.methodType = action.payload.methodType;
     },
+    // A fix for a difference with the project's routes, worked out by `requestWithFix`, in one step: typing the URL
+    // (`requestUrlChanged`) would rebuild the parameters and lose their descriptions.
+    driftFixApplied: (state, action) => {
+      const { collectionUid, itemUid, method, url, params } = action.payload;
+      const collection = findCollectionByUid(state.collections, collectionUid);
+      const item = collection && findItemInCollection(collection, itemUid);
+      if (!item || !isItemARequest(item)) return;
+      if (!item.draft) {
+        item.draft = cloneDeep(item);
+      }
+      Object.assign(item.draft.request, { method, url, params });
+    },
     // A change the user's coding agent proposed through the local MCP server, put in the request's unsaved
     // changes in one step. It is not among the actions autosave reacts to, and the agent server refuses while
     // autosave is on, so the user reviews it and saves it.
@@ -4508,6 +4520,7 @@ export const {
   updateRequestMethod,
   updateRequestProtoPath,
   agentChangeProposed,
+  driftFixApplied,
   addAssertion,
   updateAssertion,
   deleteAssertion,

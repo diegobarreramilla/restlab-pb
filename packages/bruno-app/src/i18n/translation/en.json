@@ -372,6 +372,14 @@
         "BODY_COUNTS": "{{added}} added, {{removed}} removed"
     },
     "CODE_DRIFT": {
+        "FIX": "Propose fix",
+        "FIX_TITLE": "Fix for «{{name}}»",
+        "FIX_APPLY": "Apply to the request",
+        "FIX_HINT": "Only the method and the path of the URL change. Applying puts the change in the request's unsaved changes; nothing is saved until you save the request.",
+        "FIX_HAS_DRAFT": "This request has unsaved changes. The fix starts from the saved request, so it replaces the unsaved method and URL, query included; the rest stays.",
+        "FIX_HINT_AUTOSAVE": "Only the method and the path of the URL change. Autosave is on, so applying it also saves the request.",
+        "FIX_CURRENT": "Current request",
+        "FIX_PROPOSED": "With the fix",
         "LAST_COMMIT": "last commit of the file: {{hash}}, {{date}}",
         "LAST_COMMIT_CHANGED": "last commit of the file: {{hash}}, {{date}}; changed since, not committed",
         "SUMMARY_one": "{{count}} difference with the project's routes",

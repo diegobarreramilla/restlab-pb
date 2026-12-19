@@ -7,13 +7,17 @@ import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import CodeDrift from './index';
 
+let mockNextId = 0;
+jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
 jest.mock('hooks/useProjectRoutes', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('hooks/useRouteCommits', () => ({ __esModule: true, default: jest.fn(() => ({})) }));
 jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
+jest.mock('providers/ReduxStore/slices/collections/actions', () => ({ applyDriftFix: jest.fn(() => () => true) }));
 
 const { default: useProjectRoutes } = jest.requireMock('hooks/useProjectRoutes');
 const { addTab } = jest.requireMock('providers/ReduxStore/slices/tabs');
 const { default: useRouteCommits } = jest.requireMock('hooks/useRouteCommits');
+const { applyDriftFix } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
 
 const spec = {
   openapi: '3.0.0',
@@ -27,8 +31,8 @@ const request = (name, method, url) => ({ uid: `uid-${name}`, name, type: 'http-
 
 const collection = (items) => ({ uid: 'c1', name: 'Shop', pathname: '/collections/shop', items });
 
-const renderBlock = (items) => {
-  const store = configureStore({ reducer: () => ({}) });
+const renderBlock = (items, state = {}) => {
+  const store = configureStore({ reducer: () => state });
   const dispatch = jest.spyOn(store, 'dispatch');
   render(
     <Provider store={store}>
@@ -125,5 +129,37 @@ describe('CodeDrift', () => {
     fireEvent.click(screen.getByTestId('code-drift-toggle'));
     expect(useRouteCommits).toHaveBeenLastCalledWith('/collections/shop', ['src/users.js'], 2);
     expect(screen.getAllByTestId('code-drift-commit')[0]).toHaveTextContent('changed since, not committed');
+  });
+
+  it('proposes a fix only where one can be worked out, shows it as a diff and applies it to the unsaved changes', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    const one = { ...request('one user', 'GET', '{{host}}/users/:id'), request: { method: 'GET', url: '{{host}}/users/:id', params: [{ uid: 'p1', name: 'id', value: '7', type: 'path', enabled: true }] } };
+    const dispatch = renderBlock([request('list', 'GET', '{{host}}/users'), request('gone', 'DELETE', '{{host}}/orders/:id'), one]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+
+    // A method changed has a fix; a request whose route is gone has none.
+    expect(screen.getAllByTestId('code-drift-fix')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    const modal = screen.getByTestId('code-drift-fix-modal');
+    expect(modal).toHaveTextContent('Fix for «one user»');
+    expect(modal).toHaveTextContent('Current request');
+    expect(modal).toHaveTextContent('With the fix');
+    expect(modal).toHaveTextContent('PATCH');
+    expect(screen.queryByTestId('code-drift-fix-draft')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('code-drift-fix-modal-submit-btn'));
+    expect(applyDriftFix).toHaveBeenCalledWith('c1', 'uid-one user', { method: 'PATCH', url: '{{host}}/users/:userId', params: [{ from: 'id', to: 'userId' }] });
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'tabs/addTab', payload: expect.objectContaining({ uid: 'uid-one user' }) }));
+    expect(screen.queryByTestId('code-drift-fix-modal')).not.toBeInTheDocument();
+  });
+
+  it('says that the fix replaces an unsaved URL, and that autosave will save it', () => {
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec });
+    const one = request('one user', 'GET', '{{host}}/users/:id');
+    renderBlock([{ ...one, draft: { request: { method: 'GET', url: '{{host}}/users/:id?x=1' } } }], { app: { preferences: { autoSave: { enabled: true } } } });
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    expect(screen.getByTestId('code-drift-fix-draft')).toHaveTextContent('replaces the unsaved method and URL');
+    expect(screen.getByTestId('code-drift-fix-modal')).toHaveTextContent('applying it also saves the request');
   });
 });

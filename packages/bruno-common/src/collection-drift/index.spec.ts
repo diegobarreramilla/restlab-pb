@@ -1,4 +1,4 @@
-import { findDrift, splitRequestUrl } from './index';
+import { findDrift, proposeDriftFix, splitRequestUrl } from './index';
 
 const request = (name: string, method: string, url: string) => ({
   uid: `uid-${name}`,
@@ -274,5 +274,142 @@ describe('findDrift', () => {
 
   it('ignores requests without a URL', () => {
     expect(summary(findDrift([route('GET', '/users')], [request('empty', 'GET', '  ')]))).toEqual([['new-route', null, 'GET /users']]);
+  });
+});
+
+describe('proposeDriftFix', () => {
+  // The fix for the only finding about `name`, found the way the app finds it.
+  const fixFor = (routes: any[], items: any[], name: string) => {
+    const finding = findDrift(routes, items).find((one) => one.request?.name === name);
+    return finding ? { kind: finding.kind, fix: proposeDriftFix(finding) } : null;
+  };
+
+  it('changes the method when the method changed, keeping the URL whole', () => {
+    expect(fixFor([route('PATCH', '/users/:id')], [request('edit', 'PUT', '{{host}}/users/7?full=1')], 'edit')).toEqual({
+      kind: 'method-changed',
+      fix: { method: 'PATCH', url: '{{host}}/users/7?full=1', params: [] }
+    });
+  });
+
+  it('also gives the path parameters the route\'s names when the method changed, so nothing is left behind', () => {
+    const items = [request('edit', 'PUT', '{{host}}/users/:id')];
+    const fix = fixFor([route('PATCH', '/users/{userId}')], items, 'edit')?.fix;
+    expect(fix).toEqual({ method: 'PATCH', url: '{{host}}/users/:userId', params: [{ from: 'id', to: 'userId' }] });
+    const fixed = [{ ...items[0], request: { method: fix?.method, url: fix?.url } }];
+    expect(findDrift([route('PATCH', '/users/{userId}')], fixed)).toEqual([]);
+  });
+
+  it('renames the path parameters the request names, and keeps base and query', () => {
+    expect(fixFor([route('GET', '/users/{userId}/posts/{postId}')], [request('post', 'GET', 'http://localhost:3000/users/:id/posts/:postId?x=1#top')], 'post')).toEqual({
+      kind: 'param-renamed',
+      fix: { method: 'GET', url: 'http://localhost:3000/users/:userId/posts/:postId?x=1#top', params: [{ from: 'id', to: 'userId' }] }
+    });
+  });
+
+  it('gives a renamed route its new path, keeping the values the request gave its parameters', () => {
+    const routes = [route('GET', '/api/members/:memberId/orders'), route('GET', '/api/products')];
+    expect(fixFor(routes, [request('one', 'GET', '{{host}}/api/people/7/orders')], 'one')?.fix).toEqual({ method: 'GET', url: '{{host}}/api/members/7/orders', params: [] });
+    expect(fixFor(routes, [request('named', 'GET', '{{host}}/api/people/:id/orders')], 'named')?.fix).toEqual({
+      method: 'GET',
+      url: '{{host}}/api/members/:memberId/orders',
+      params: [{ from: 'id', to: 'memberId' }]
+    });
+  });
+
+  it('adds or drops the one segment a rename added or dropped', () => {
+    const added = [route('GET', '/api/v2/users/:id/profile'), route('GET', '/api/v2/orders')];
+    expect(fixFor(added, [request('profile', 'GET', '{{h}}/api/v2/users/{{uid}}')], 'profile')?.fix?.url).toBe('{{h}}/api/v2/users/{{uid}}/profile');
+    const dropped = [route('POST', '/api/users/:id/activate'), route('GET', '/api/orders')];
+    expect(fixFor(dropped, [request('activate', 'POST', '{{h}}/api/users/3/account/activate')], 'activate')?.fix?.url).toBe('{{h}}/api/users/3/activate');
+  });
+
+  it('keeps the start of the path a route of unknown mount point does not cover', () => {
+    const finding = {
+      kind: 'route-renamed' as const,
+      request: { uid: 'u', name: 'n', folders: [], method: 'GET', url: '{{h}}/v1/people/5' },
+      route: { method: 'GET', path: '/members/:id', startUnknown: true }
+    };
+    expect(proposeDriftFix(finding)).toEqual({ method: 'GET', url: '{{h}}/v1/members/5', params: [] });
+  });
+
+  it('leaves no difference for the request once each fix is applied', () => {
+    const cases: [any[], any][] = [
+      [[route('PATCH', '/users/{userId}'), route('GET', '/orders')], request('a', 'PUT', '{{h}}/users/:id')],
+      [[route('GET', '/users/{userId}/posts/{postId}')], request('b', 'GET', 'http://localhost:3000/users/:id/posts/:postId')],
+      [[route('GET', '/api/members/:memberId/orders'), route('GET', '/api/products')], request('c', 'GET', '{{h}}/api/people/:id/orders')],
+      [[route('GET', '/api/v2/users/:id/profile'), route('GET', '/api/v2/orders')], request('d', 'GET', '{{h}}/api/v2/users/{{uid}}')],
+      [[route('POST', '/api/users/:id/activate'), route('GET', '/api/orders')], request('e', 'POST', '{{h}}/api/users/3/account/activate')]
+    ];
+    for (const [routes, item] of cases) {
+      const finding = findDrift(routes, [item]).find((one) => one.request?.uid === item.uid);
+      const fix = finding && proposeDriftFix(finding);
+      expect(fix).toBeTruthy();
+      const fixed = { ...item, request: { method: fix?.method, url: fix?.url } };
+      expect(findDrift(routes, [fixed]).filter((one) => one.request)).toEqual([]);
+    }
+  });
+
+  it('proposes nothing for a new route, a missing route, a catch-all, or what it cannot line up', () => {
+    const ref = { uid: 'u', name: 'n', folders: [], method: 'GET', url: '/a/b/c/d' };
+    expect(proposeDriftFix({ kind: 'new-route', route: route('GET', '/x') })).toBeNull();
+    expect(proposeDriftFix({ kind: 'missing-route', request: ref })).toBeNull();
+    expect(proposeDriftFix({ kind: 'route-renamed', request: ref, route: route('GET', '/a/*') })).toBeNull();
+    expect(proposeDriftFix({ kind: 'route-renamed', request: ref, route: route('GET', '/x/y') })).toBeNull();
+    expect(proposeDriftFix({ kind: 'param-renamed', request: ref, route: route('GET', '/a'), params: [] })).toBeNull();
+    expect(proposeDriftFix(null as any)).toBeNull();
+  });
+
+  describe('exact URLs where a path can be lined up in more than one way', () => {
+    const renamed = (url: string, path: string, startUnknown = false) =>
+      proposeDriftFix({
+        kind: 'route-renamed',
+        request: { uid: 'u', name: 'n', folders: [], method: 'GET', url },
+        route: { method: 'GET', path, ...(startUnknown ? { startUnknown } : {}) }
+      });
+    const sameRoute = (url: string, path: string, startUnknown = false) =>
+      proposeDriftFix({
+        kind: 'param-renamed',
+        request: { uid: 'u', name: 'n', folders: [], method: 'GET', url },
+        route: { method: 'GET', path, ...(startUnknown ? { startUnknown } : {}) },
+        params: []
+      });
+
+    it.each([
+      ['{{h}}/users/:id', '/users/:orgId/:id', '{{h}}/users/:orgId/:id'],
+      ['http://localhost:3000/api/users/:id', '/api/:tenant/users/:id', 'http://localhost:3000/api/:tenant/users/:id'],
+      ['{{h}}/users/:id/posts', '/users/:userId/posts/:postId', '{{h}}/users/:userId/posts/:postId'],
+      ['{{h}}/users', '/users/:id', '{{h}}/users/:id'],
+      ['{{h}}/users/:id/:postId', '/users/:id', '{{h}}/users/:id'],
+      ['{{api}}/people/:id/posts', '/api/v1/members/:id/posts', '{{api}}/members/:id/posts'],
+      ['{{h}}/api/people/:id/posts/?x=1', '/api/members/:id/posts', '{{h}}/api/members/:id/posts/?x=1']
+    ])('%s with %s -> %s', (url, path, expected) => {
+      expect(renamed(url, path)?.url).toBe(expected);
+    });
+
+    it.each([
+      ['a value that could be either parameter', '{{h}}/api/users/7', '/api/users/:orgId/:userId'],
+      ['two values for one parameter', '{{h}}/api/users/7/3', '/api/users/:id'],
+      ['a start only a variable could hold', 'http://localhost:3000/people/:id/posts', '/v1/api/members/:id/posts'],
+      ['a pattern that is not a path', '{{h}}/files/:id/raw', '/files-{name}/:id/raw'],
+      ['a constraint in a parameter', '{{h}}/people/:id/raw', '/members/:uid(\\d+)/raw']
+    ])('proposes nothing for %s', (_, url, path) => {
+      expect(renamed(url, path)).toBeNull();
+    });
+
+    it('renames by place, so a name used twice can become two', () => {
+      expect(sameRoute('{{h}}/a/:id/b/:id', '/a/:x/b/:y')).toEqual({ method: 'GET', url: '{{h}}/a/:x/b/:y', params: [{ from: 'id', to: 'x' }, { from: 'id', to: 'y' }] });
+      expect(sameRoute('{{h}}/a/:y/b/:x', '/a/:x/b/:y')?.params).toEqual([{ from: 'y', to: 'x' }, { from: 'x', to: 'y' }]);
+    });
+
+    it('leaves the part an unknown start does not cover alone, and never merges two parameters', () => {
+      expect(sameRoute('{{h}}/org/:id/users/:uid', '/users/:userId', true)?.url).toBe('{{h}}/org/:id/users/:userId');
+      expect(sameRoute('{{h}}/org/:userId/users/:id', '/users/:userId', true)).toBeNull();
+      expect(sameRoute('{{h}}/org/:id/users/:id', '/users/:userId', true)?.url).toBe('{{h}}/org/:id/users/:userId');
+      expect(renamed('{{h}}/org/:id/people/:pid/posts', '/members/:id/posts', true)).toBeNull();
+    });
+  });
+
+  it('takes the wildcard of a route read from the code as the rest of the path', () => {
+    expect(findDrift([route('GET', '/files/:wildcard')], [request('file', 'GET', '{{h}}/files/:path')])).toEqual([]);
   });
 });

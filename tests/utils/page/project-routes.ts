@@ -7,5 +7,9 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   /** Where the requests of the collection and the routes of the project disagree. */
   driftToggle: () => page.getByTestId('code-drift-toggle'),
   driftRow: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`),
-  driftOpen: (requestName: string) => page.getByTestId('code-drift-open').filter({ hasText: requestName })
+  driftOpen: (requestName: string) => page.getByTestId('code-drift-open').filter({ hasText: requestName }),
+  /** The fix proposed for a difference: a diff of the request, applied to its unsaved changes. */
+  driftFix: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`).getByTestId('code-drift-fix'),
+  driftFixModal: () => page.getByTestId('code-drift-fix-modal'),
+  driftFixApply: () => page.getByTestId('code-drift-fix-modal-submit-btn')
 });

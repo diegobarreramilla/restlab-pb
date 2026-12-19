@@ -66,5 +66,5 @@ export { checkCollection } from './collection-check';
 export type { CollectionCheckFinding, CollectionCheckKind, CollectionCheckLocationType, CollectionCheckOptions } from './collection-check';
 export { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName } from './security-probes';
 
-export { findDrift } from './collection-drift';
-export type { DriftFinding, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';
+export { findDrift, proposeDriftFix } from './collection-drift';
+export type { DriftFinding, DriftFix, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';

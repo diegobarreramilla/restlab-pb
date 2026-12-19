@@ -372,6 +372,14 @@
         "BODY_COUNTS": "{{added}} añadidas, {{removed}} quitadas"
     },
     "CODE_DRIFT": {
+        "FIX": "Proponer arreglo",
+        "FIX_TITLE": "Arreglo para «{{name}}»",
+        "FIX_APPLY": "Aplicar a la petición",
+        "FIX_HINT": "Solo cambian el método y la ruta de la URL. Al aplicarlo, el cambio queda en los cambios sin guardar de la petición; no se guarda nada hasta que guardes la petición.",
+        "FIX_HAS_DRAFT": "Esta petición tiene cambios sin guardar. El arreglo parte de la petición guardada, así que reemplaza el método y la URL sin guardar, con su query; lo demás se queda.",
+        "FIX_HINT_AUTOSAVE": "Solo cambian el método y la ruta de la URL. El autoguardado está activado, así que al aplicarlo la petición también se guarda.",
+        "FIX_CURRENT": "Petición actual",
+        "FIX_PROPOSED": "Con el arreglo",
         "LAST_COMMIT": "último commit del archivo: {{hash}}, {{date}}",
         "LAST_COMMIT_CHANGED": "último commit del archivo: {{hash}}, {{date}}; cambiado después, sin commit",
         "SUMMARY_one": "{{count}} diferencia con las rutas del proyecto",

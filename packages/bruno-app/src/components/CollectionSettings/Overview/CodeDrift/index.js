@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { IconGitCompare, IconChevronDown, IconChevronRight } from '@tabler/icons';
+import { proposeDriftFix } from '@usebruno/common';
 import useCodeDrift from 'hooks/useCodeDrift';
 import useRouteCommits from 'hooks/useRouteCommits';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
+import DriftFixModal from './DriftFixModal';
 import StyledWrapper from './StyledWrapper';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -60,6 +62,8 @@ const CodeDrift = ({ collection }) => {
   const findings = useCodeDrift(collection);
   const [isOpen, setIsOpen] = useState(false);
   const [timesOpened, setTimesOpened] = useState(0);
+  // The request whose fix is shown. The fix comes from the current findings, so it follows the code and the file.
+  const [fixUid, setFixUid] = useState(null);
   const shown = findings.slice(0, MAX_ROWS);
   // Git runs only once the list is open: the files of the routes on screen, each once.
   const files = isOpen ? [...new Set(shown.map((finding) => fileOf(finding.route?.location)).filter(Boolean))].sort() : [];
@@ -73,6 +77,9 @@ const CodeDrift = ({ collection }) => {
     if (!isOpen) setTimesOpened(timesOpened + 1);
     setIsOpen(!isOpen);
   };
+
+  const fixItem = fixUid && findItemInCollection(collection, fixUid);
+  const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid));
 
   const openRequest = (uid) => {
     const item = findItemInCollection(collection, uid);
@@ -101,6 +108,11 @@ const CodeDrift = ({ collection }) => {
               {' · '}
               {describeFinding(finding)}
               {finding.route?.location && <span className="drift-location">{finding.route.location}</span>}
+              {proposeDriftFix(finding) && (
+                <button type="button" className="drift-fix" onClick={() => setFixUid(finding.request.uid)} data-testid="code-drift-fix">
+                  {t('CODE_DRIFT.FIX')}
+                </button>
+              )}
               {commits[fileOf(finding.route?.location)] && (
                 <LastCommit commit={commits[fileOf(finding.route.location)]} />
               )}
@@ -109,6 +121,7 @@ const CodeDrift = ({ collection }) => {
           {findings.length > MAX_ROWS && <div className="drift-row">{t('CODE_DRIFT.MORE', { count: findings.length - MAX_ROWS })}</div>}
         </div>
       )}
+      {fix && <DriftFixModal collection={collection} item={fixItem} fix={fix} onClose={() => setFixUid(null)} />}
     </StyledWrapper>
   );
 };

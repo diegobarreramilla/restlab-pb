@@ -63,7 +63,7 @@ const decodeSafely = (text: string) => {
 };
 
 const toSegment = (raw: string): Segment => {
-  const catchAll = raw === '*' || /^\{(?:\*[^{}/]*|wildcard)\}$/.test(raw) || /^:[^/]+\*$/.test(raw) || /^<path:[^>]+>$/.test(raw);
+  const catchAll = raw === '*' || /^\{(?:\*[^{}/]*|wildcard)\}$/.test(raw) || raw === ':wildcard' || /^:[^/]+\*$/.test(raw) || /^<path:[^>]+>$/.test(raw);
   if (catchAll) return { literal: null, param: null, rest: true };
   const named = raw.match(/^:([^/]+)$/) || raw.match(/^\{([^{}/]+)\}$/);
   if (named) return { literal: null, param: named[1] };
@@ -333,4 +333,133 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
   });
 
   return findings;
+};
+
+export interface DriftFix {
+  method: string;
+  /** The request's URL with the new path; its base, query and fragment are kept. */
+  url: string;
+  /** Path parameters that take a new name, so their values can follow. */
+  params: { from: string; to: string }[];
+}
+
+// For each segment of `route`, the index of the request segment it stands for, or null for one the request lacks.
+type Mapping = (number | null)[];
+
+// Every way the two line up with one segment changed, added or removed.
+const oneEditMappings = (route: Segment[], request: Segment[]): Mapping[] => {
+  const indexes = route.map((_, index) => index);
+  if (route.length === request.length) return isOneEditAway(route, request) ? [indexes] : [];
+  if (Math.abs(route.length - request.length) !== 1) return [];
+  const added = route.length > request.length;
+  return Array.from({ length: Math.max(route.length, request.length) }, (_, skipped) =>
+    indexes.map((index) => {
+      if (index < skipped) return index;
+      if (!added) return index + 1;
+      return index === skipped ? null : index - 1;
+    })
+  ).filter((mapping) => mapping.every((at, index) => at === null || routeSegmentTakes(route[index], request[at])));
+};
+
+// A parameter, a `{{variable}}`, or a literal with a digit in it (`7`, `a3f9c`), not a plain word.
+const looksLikeValue = (segment: Segment) => segment.literal === null || /\d/.test(segment.literal);
+
+// How well the request's segments sit in the route's places: the same words first, then parameters under the
+// same name, then values, rather than words, in the places of parameters.
+const mappingScore = (route: Segment[], request: Segment[], mapping: Mapping) =>
+  mapping.reduce<number>((score, at, index) => {
+    if (at === null) return score;
+    const inRoute = route[index];
+    const inRequest = request[at];
+    if (inRoute.literal !== null) return score + (inRoute.literal === inRequest.literal ? 10000 : 0);
+    return score + (inRoute.param === inRequest.param ? 100 : 0) + (looksLikeValue(inRequest) ? 1 : 0);
+  }, 0);
+
+// What can be written in a URL as it is. A pattern (`files-{name}`, `:id(\d+)`, `{id:int}`) cannot.
+const isPlain = (text: string) => /^[^\s{}()[\]*?#:<>\\]+$/.test(text);
+
+/**
+ * The change to a saved request that makes it fit the route again, for a finding of `findDrift`. Only the
+ * method and the path of the URL change. A value the request gives a path parameter (`7`, `{{id}}`) is kept; a
+ * parameter it names (`:id`) takes the route's name. Null for a route with no request, a request whose route is
+ * gone, and whenever the path cannot be told for certain: two ways of lining it up that fit equally well, or
+ * two different parameters that would end up under one name.
+ */
+export const proposeDriftFix = (finding: DriftFinding | null | undefined): DriftFix | null => {
+  if (!finding?.request || !finding.route) return null;
+  const { kind, request, route } = finding;
+  const url = String(request.url || '').trim();
+  const { base, path } = splitRequestUrl(url);
+  const raw = path.split('/').filter(Boolean);
+  const routeRaw = String(route.path || '').split('/').filter(Boolean);
+  const routeSegments = routeRaw.map(toSegment);
+
+  // As `findDrift` compares: a route whose start is unknown, with the end of the request's path.
+  const start = route.startUnknown ? Math.max(0, raw.length - routeSegments.length) : 0;
+  const segments = raw.slice(start).map(toSegment);
+
+  // Each path parameter of the new path, with the name it had in the request: null when it is a new one.
+  const named: { from: string | null; to: string }[] = [];
+  const place = (requestRaw: string | null, to: string) => {
+    const from = requestRaw === null ? null : toSegment(requestRaw).param;
+    if (requestRaw !== null && from === null) return requestRaw;
+    named.push({ from, to });
+    return from === to && requestRaw !== null ? requestRaw : `:${to}`;
+  };
+  const keep = (requestRaw: string) => place(requestRaw, toSegment(requestRaw).param || '');
+
+  const before = raw.slice(0, start).map(keep);
+  let after: string[];
+  if (kind === 'method-changed' || kind === 'param-renamed') {
+    const offset = fullAlignment(routeSegments, segments, base);
+    if (offset === null) return null;
+    after = segments.map((_, index) => {
+      const requestRaw = raw[start + index];
+      const param = routeSegments[offset + index]?.param;
+      return param ? place(requestRaw, param) : keep(requestRaw);
+    });
+  } else if (kind === 'route-renamed') {
+    if (routeSegments.some((segment) => segment.rest)) return null;
+    const offsets = [0];
+    const missing = routeSegments.length - segments.length;
+    // Only a `{{variable}}` base can hold the start of the route, and only its literal segments.
+    if (missing > 0 && isVariableBase(base) && !routeSegments.slice(0, missing).some(isParam)) offsets.push(missing);
+    const ways = offsets
+      .flatMap((offset) => {
+        const candidate = routeSegments.slice(offset);
+        return oneEditMappings(candidate, segments).map((mapping) => ({ offset, mapping, score: mappingScore(candidate, segments, mapping) }));
+      })
+      .sort((a, b) => b.score - a.score);
+    if (!ways.length || ways[1]?.score === ways[0].score) return null;
+    const [{ offset, mapping }] = ways;
+    const written = mapping.map((at, index) => {
+      const segment = routeSegments[offset + index];
+      const requestRaw = at === null ? null : raw[start + at];
+      if (segment.param) return place(requestRaw, segment.param);
+      if (requestRaw !== null && segment.literal === toSegment(requestRaw).literal) return requestRaw;
+      return isPlain(routeRaw[offset + index]) ? routeRaw[offset + index] : null;
+    });
+    if (written.some((segment) => segment === null)) return null;
+    after = written as string[];
+  } else {
+    return null;
+  }
+
+  const sources = new Map<string, string | null>();
+  for (const { from, to } of named) {
+    if (from !== to && !isPlain(to)) return null;
+    if (sources.has(to) && sources.get(to) !== from) return null;
+    sources.set(to, from);
+  }
+  const params = [...sources].flatMap(([to, from]) => (from !== null && from !== to ? [{ from, to }] : []));
+
+  const newPath = [...before, ...after];
+  const isSamePath = newPath.length === raw.length && newPath.every((segment, index) => segment === raw[index]);
+  // Route readers drop a slash at the end, so the request's own is the one to trust.
+  const slash = raw.length && path.endsWith('/') ? '/' : '';
+  return {
+    method: kind === 'method-changed' ? String(route.method).toUpperCase() : request.method,
+    url: isSamePath ? request.url : `${base}${newPath.length ? `/${newPath.join('/')}` : ''}${slash}${url.slice(base.length + path.length)}`,
+    params
+  };
 };
