@@ -1,0 +1,8 @@
+{
+  "ENVIRONMENTS": {
+    "INHERIT_OPTION": "Heredar las variables de <name>{{name}}</name> en lugar de copiarlas",
+    "INHERIT_OPTION_HINT": "El entorno nuevo empieza vacío y solo guarda lo que cambies.",
+    "INHERITS_FROM": "Hereda las variables de {{name}}",
+    "CANCEL_ESC": "Cancelar (Esc)"
+  }
+}

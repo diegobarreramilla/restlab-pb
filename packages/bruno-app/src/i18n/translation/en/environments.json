@@ -1,0 +1,8 @@
+{
+  "ENVIRONMENTS": {
+    "INHERIT_OPTION": "Inherit variables from <name>{{name}}</name> instead of copying them",
+    "INHERIT_OPTION_HINT": "The new environment starts empty and only holds what you change.",
+    "INHERITS_FROM": "Inherits variables from {{name}}",
+    "CANCEL_ESC": "Cancel (Esc)"
+  }
+}

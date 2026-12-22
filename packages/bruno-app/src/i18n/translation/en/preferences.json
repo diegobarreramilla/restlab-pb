@@ -1,0 +1,9 @@
+{
+  "PREFERENCES": {
+    "LANGUAGE": "Language",
+    "LANGUAGE_HINT": "Texts not translated yet are shown in English.",
+    "LANGUAGE_SYSTEM": "Same as the system",
+    "SHOW_TAB_BAR": "Show the tab bar",
+    "SHOW_TAB_BAR_DESCRIPTION": "When it is hidden, requests still open as tabs: switch between them from the sidebar or with Switch to Next Tab, and close them with Close Tab (see Keybindings)."
+  }
+}

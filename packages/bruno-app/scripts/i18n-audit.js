@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/**
+ * Finds interface text written straight into bruno-app's source instead of going through i18n:
+ * JSX text, text props (title, placeholder, aria-label…), labels in option lists, toast messages
+ * and form validation messages. src/i18n/hardcoded-text.spec.js holds the count per file to a
+ * baseline that can only go down.
+ *
+ *   node scripts/i18n-audit.js                   report by folder
+ *   node scripts/i18n-audit.js <path-fragment>   list every finding in matching files
+ *   node scripts/i18n-audit.js --write-baseline  rewrite the baseline after removing findings
+ */
+const fs = require('fs');
+const path = require('path');
+const babel = require('@babel/core');
+
+const SRC = path.join(__dirname, '..', 'src');
+const BASELINE = path.join(SRC, 'i18n', 'hardcoded-text-baseline.json');
+const UNTRANSLATABLE = path.join(SRC, 'i18n', 'untranslatable.json');
+
+// Props and object keys whose string value is shown to the user
+const TEXT_PROPS = new Set([
+  'title', 'placeholder', 'aria-label', 'alt', 'label', 'tooltip', 'description', 'emptyText', 'confirmText',
+  'cancelText', 'heading', 'subtitle', 'buttonText', 'message', 'text', 'header', 'helperText', 'infotip',
+  'tooltipContent', 'confirmLabel', 'cancelLabel'
+]);
+const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description', 'tooltip', 'message', 'heading', 'subtitle', 'emptyText', 'helperText']);
+const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeError', 'oneOf', 'notOneOf', 'test', 'email', 'url', 'length']);
+
+const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
+const isText = (value) => {
+  const text = String(value).trim().replace(/\s+/g, ' ');
+  return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text);
+};
+const templateText = (node) => node.quasis.map((quasi) => quasi.value.cooked).join('…');
+const stringOf = (node) => {
+  if (!node) return null;
+  if (node.type === 'StringLiteral') return isText(node.value) ? node.value : null;
+  if (node.type === 'TemplateLiteral') return node.quasis.some((quasi) => isText(quasi.value.cooked)) ? templateText(node) : null;
+  return null;
+};
+
+const isSourceFile = (file) => /\.[jt]sx?$/.test(file)
+  && !/\.(spec|test|stories)\.[jt]sx?$/.test(file)
+  && !file.includes('__tests__')
+  && !file.includes(`${path.sep}i18n${path.sep}`);
+
+const listFiles = (dir, out = []) => {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) listFiles(full, out);
+    else if (isSourceFile(full)) out.push(full);
+  }
+  return out;
+};
+
+const auditFile = (file) => {
+  const code = fs.readFileSync(file, 'utf8');
+  const ast = babel.parseSync(code, {
+    filename: file,
+    babelrc: false,
+    configFile: false,
+    parserOpts: { sourceType: 'module', plugins: ['jsx', 'typescript'], errorRecovery: true }
+  });
+  const findings = [];
+  const add = (node, kind, text) => findings.push({ line: node.loc.start.line, kind, text: String(text).trim().replace(/\s+/g, ' ').slice(0, 100) });
+
+  babel.traverse(ast, {
+    JSXText(nodePath) {
+      if (isText(nodePath.node.value)) add(nodePath.node, 'jsx-text', nodePath.node.value);
+    },
+    JSXExpressionContainer(nodePath) {
+      const parentType = nodePath.parent.type;
+      if (parentType !== 'JSXElement' && parentType !== 'JSXFragment') return;
+      const text = stringOf(nodePath.node.expression);
+      if (text) add(nodePath.node, 'jsx-text', text);
+    },
+    JSXAttribute(nodePath) {
+      const { name, value } = nodePath.node;
+      if (!value || !TEXT_PROPS.has(name.name)) return;
+      const text = value.type === 'JSXExpressionContainer' ? stringOf(value.expression) : stringOf(value);
+      if (text) add(value, `prop:${name.name}`, text);
+    },
+    ObjectProperty(nodePath) {
+      const { key, value } = nodePath.node;
+      const keyName = key.type === 'Identifier' ? key.name : key.type === 'StringLiteral' ? key.value : null;
+      if (!OBJECT_TEXT_KEYS.has(keyName)) return;
+      const text = stringOf(value);
+      if (text) add(value, `option:${keyName}`, text);
+    },
+    CallExpression(nodePath) {
+      const { callee, arguments: args } = nodePath.node;
+      const isToast = (callee.type === 'MemberExpression' && callee.object.name === 'toast') || (callee.type === 'Identifier' && callee.name === 'toast');
+      if (isToast) {
+        const text = stringOf(args[0]);
+        if (text) add(nodePath.node, 'toast', text);
+        return;
+      }
+      const isValidation = callee.type === 'MemberExpression' && callee.property && VALIDATION_METHODS.has(callee.property.name);
+      if (isValidation) {
+        const message = args.map(stringOf).find((text) => text && /\s/.test(text));
+        if (message) add(nodePath.node, `validation:${callee.property.name}`, message);
+      }
+    }
+  });
+  return findings;
+};
+
+const auditSource = () => {
+  const result = {};
+  for (const file of listFiles(SRC)) {
+    const findings = auditFile(file);
+    if (findings.length) result[path.relative(SRC, file).split(path.sep).join('/')] = findings;
+  }
+  return result;
+};
+
+const countsOf = (result) => Object.fromEntries(Object.entries(result).map(([file, findings]) => [file, findings.length]).sort(([a], [b]) => a.localeCompare(b)));
+
+module.exports = { auditSource, countsOf, BASELINE };
+
+if (require.main === module) {
+  const result = auditSource();
+  const arg = process.argv[2];
+  if (arg === '--write-baseline') {
+    fs.writeFileSync(BASELINE, `${JSON.stringify(countsOf(result), null, 2)}\n`);
+    console.log(`Baseline written: ${Object.values(result).flat().length} findings in ${Object.keys(result).length} files`);
+  } else if (arg) {
+    for (const [file, findings] of Object.entries(result).filter(([file]) => file.includes(arg))) {
+      findings.forEach((finding) => console.log(`${file}:${finding.line}  ${finding.kind}  ${finding.text}`));
+    }
+  } else {
+    const byFolder = {};
+    for (const [file, findings] of Object.entries(result)) {
+      const folder = file.split('/').slice(0, 2).join('/');
+      byFolder[folder] = (byFolder[folder] || 0) + findings.length;
+    }
+    Object.entries(byFolder).sort((a, b) => b[1] - a[1]).forEach(([folder, count]) => console.log(`${String(count).padStart(5)}  ${folder}`));
+    console.log(`${Object.values(result).flat().length} findings in ${Object.keys(result).length} files`);
+  }
+}

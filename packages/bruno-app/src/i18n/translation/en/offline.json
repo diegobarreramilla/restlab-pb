@@ -1,0 +1,9 @@
+{
+  "OFFLINE": {
+    "OFFLINE_TITLE": "No network connection. Your collections and requests to local servers keep working.",
+    "RESTORED_TITLE": "Connection restored.",
+    "OFFLINE": "Offline",
+    "BACK_ONLINE": "Back online",
+    "WORKING_LOCALLY": "Working locally"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "PRIVACY": {
+    "TITLE": "Privacy",
+    "DESCRIPTION": "RestLab keeps everything on your machine and sends nothing you did not start.",
+    "STRICT_NETWORK_LABEL": "Strict network mode",
+    "STRICT_NETWORK_DESCRIPTION": "RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync) are paused. The requests you send, token requests and git keep working.",
+    "DATA_LIVES_TITLE": "Where your data lives",
+    "APP_DATA_FOLDER": "App data folder",
+    "APP_DATA_FOLDER_HINT": "Preferences, global environments, sessions and other app data",
+    "COLLECTION": "Collection",
+    "NO_COLLECTIONS": "No collections open",
+    "COPY": "Copy",
+    "COPIED": "Copied",
+    "COPY_FAILED": "Failed to copy path",
+    "OPEN_FOLDER_FAILED": "Error opening the folder",
+    "CONNECTS_TITLE": "What can connect",
+    "CONNECTS_REQUESTS": "The requests you send, to the servers you enter.",
+    "CONNECTS_OAUTH2": "OAuth2 token requests, when you ask for a token: the reply is received by default on a loopback address of this machine, as documented in the inventory below.",
+    "CONNECTS_AI": "AI providers, only while AI is turned on with your own key. Currently: {{state}}.",
+    "CONNECTS_AGENT_SERVER": "Your coding agent, from this machine only, while its server is turned on in Preferences › Agent or from «MCP» in the title bar; it can read your last failed request, with secrets hidden, have RestLab send a request again as you last sent it, and propose changes you review before saving. Currently: {{state}}.",
+    "SERVER_ON": "on",
+    "SERVER_OFF": "off",
+    "STATE_ON": "on",
+    "STATE_OFF": "off",
+    "INVENTORY_IN_REPOSITORY": "Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the RestLab repository.",
+    "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <inventory>network inventory</inventory>."
+  }
+}

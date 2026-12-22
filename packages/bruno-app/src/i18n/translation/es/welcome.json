@@ -1,0 +1,15 @@
+{
+  "WELCOME": {
+    "ABOUT_BRUNO": "Entorno de código abierto para explorar y probar APIs",
+    "LINKS": "Enlaces",
+    "CREATE_COLLECTION": "Crear colección",
+    "OPEN_COLLECTION": "Abrir colección",
+    "IMPORT_COLLECTION": "Importar colección",
+    "COLLECTION_IMPORT_SUCCESS": "Colección importada",
+    "COLLECTION_IMPORT_ERROR": "Algo falló al importar la colección. Revisa los registros para más información.",
+    "COLLECTION_OPEN_ERROR": "Algo falló al abrir la colección",
+    "GLOBAL_SEARCH_TIP_PART1": "Pulsa",
+    "GLOBAL_SEARCH_TIP_PART2": "(mac) o",
+    "GLOBAL_SEARCH_TIP_PART3": "(windows) en cualquier momento para buscar colecciones, carpetas y peticiones"
+  }
+}

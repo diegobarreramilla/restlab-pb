@@ -29,7 +29,7 @@ touch the store, also consult **`.claude/rules/redux-store.md`**. Report violati
   in `themes/` first); a `document`/`window` listener not gated on the state that makes it relevant,
   even where an incidental detail makes it harmless today.
 - **blocker** — new user-facing text in `bruno-app` written as a literal instead of through
-  react-i18next, or a key added to only one of `src/i18n/translation/en.json` / `es.json`; a plural
+  react-i18next, or a key added to only one language under `src/i18n/translation/<language>/`; a plural
   built with `count === 1 ? … : …` instead of the `_one`/`_other` keys
   (**`.claude/rules/conventions.md`** §Interface text and languages).
 - **suggestion** — a new `EditableTable` column that omits the `readOnly`/`editMode` gating its

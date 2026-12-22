@@ -1,0 +1,12 @@
+{
+  "SUPPORT": {
+    "HELP": "Ayuda",
+    "COMMUNITY": "Comunidad",
+    "DOCUMENTATION_DESCRIPTION": "Guías, referencias y ejemplos",
+    "REPORT_ISSUES_DESCRIPTION": "Reporta un fallo o pide una función",
+    "DISCORD_DESCRIPTION": "Haz preguntas, habla con el equipo",
+    "GITHUB_DESCRIPTION": "Código, versiones y discusiones",
+    "TWITTER_DESCRIPTION": "Notas de versión y anuncios",
+    "LINKEDIN_DESCRIPTION": "Noticias del proyecto"
+  }
+}

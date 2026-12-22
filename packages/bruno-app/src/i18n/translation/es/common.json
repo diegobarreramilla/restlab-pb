@@ -1,0 +1,14 @@
+{
+  "COMMON": {
+    "COLLECTIONS": "Colecciones",
+    "DOCUMENTATION": "Documentación",
+    "REPORT_ISSUES": "Reportar problemas",
+    "GITHUB": "GitHub",
+    "DISCORD": "Discord",
+    "TWITTER": "Twitter",
+    "LINKEDIN": "LinkedIn",
+    "REVEAL_IN_FINDER": "Mostrar en Finder",
+    "REVEAL_IN_FILE_EXPLORER": "Mostrar en el Explorador de archivos",
+    "REVEAL_IN_FILE_MANAGER": "Mostrar en el gestor de archivos"
+  }
+}

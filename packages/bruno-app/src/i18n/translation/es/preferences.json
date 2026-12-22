@@ -1,0 +1,9 @@
+{
+  "PREFERENCES": {
+    "LANGUAGE": "Idioma",
+    "LANGUAGE_HINT": "Los textos que aún no están traducidos se muestran en inglés.",
+    "LANGUAGE_SYSTEM": "El del sistema",
+    "SHOW_TAB_BAR": "Mostrar la barra de pestañas",
+    "SHOW_TAB_BAR_DESCRIPTION": "Cuando está oculta, las peticiones se siguen abriendo como pestañas: cambia entre ellas desde la barra lateral o con Switch to Next Tab, y ciérralas con Close Tab (ver Keybindings)."
+  }
+}

@@ -1,7 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import translationEn from './translation/en.json';
-import translationEs from './translation/es.json';
+import translations from './translation';
 
 /**
  * The languages RestLab is translated into. A text missing from one of them falls back to English, so
@@ -29,10 +28,7 @@ export const resolveLanguage = (preference, systemLanguage = typeof navigator !=
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
-    resources: {
-      en: { translation: translationEn },
-      es: { translation: translationEs }
-    },
+    resources: Object.fromEntries(SUPPORTED_CODES.map((code) => [code, { translation: translations[code] }])),
     lng: resolveLanguage('system'),
     fallbackLng: 'en',
 

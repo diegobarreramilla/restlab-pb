@@ -66,7 +66,8 @@ can't mechanically repair still warrant attention.
 RestLab ships in English and Spanish (`packages/bruno-app/src/i18n`). Any user-facing text added to
 `bruno-app` — labels, hints, notices, placeholders, `title`/`aria-label`, Yup messages shown in a form —
 goes through react-i18next (`useTranslation` in components, `i18n.t` from `src/i18n` in utilities and
-middleware), with the key added to **both** `translation/en.json` and `translation/es.json`.
+middleware), with the key added in **every** language: `src/i18n/translation/<language>/<section>.json`, one
+file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that language's `index.js`.
 
 - Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's `_one`/`_other` suffixes
   with `count`, never `count === 1 ? … : …` in code. Inline markup uses `<Trans>` with named components.
@@ -77,7 +78,13 @@ middleware), with the key added to **both** `translation/en.json` and `translati
   and the tests that assert it, stay the same.
 - `src/i18n/index.spec.js` fails when a key is missing in one language or the two disagree on
   `{{variables}}` or tags. The e2e suite pins English (`display.language: 'en'` in `playwright/index.ts`).
-- Bruno's own screens are still English-only; translating one is welcome but is a change of its own.
+- Words used across screens (Cancel, Save, Name, Delete…) live in `COMMON`; reuse them instead of a new key.
+- `src/i18n/hardcoded-text.spec.js` runs `scripts/i18n-audit.js` and holds each file's count of text written
+  straight into the source to `src/i18n/hardcoded-text-baseline.json`: it may only go down. After translating,
+  run `node packages/bruno-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every
+  language (protocols, formats, products) go in `src/i18n/untranslatable.json`, nothing a translator could reword.
+- Adding a language: copy `translation/en/` to `translation/<code>/`, translate it, add it to
+  `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`).
 
 ## Beyond comments
 

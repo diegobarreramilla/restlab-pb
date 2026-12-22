@@ -1,0 +1,6 @@
+{
+  "PALETTE": {
+    "COMMANDS_HINT": "para comandos",
+    "NO_COMMANDS": "Ningún comando coincide con «{{query}}»."
+  }
+}

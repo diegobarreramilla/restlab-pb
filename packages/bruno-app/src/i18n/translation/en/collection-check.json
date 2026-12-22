@@ -1,0 +1,12 @@
+{
+  "COLLECTION_CHECK": {
+    "UNDEFINED_VARIABLE": "uses <variable/>, which nothing defines",
+    "MISSING_IN_ENVIRONMENTS": "<variable/> is used by requests but missing in {{environments}}",
+    "EMPTY_URL": "has no URL",
+    "DUPLICATE_NAME": "{{count}} requests are named <name>{{name}}</name>",
+    "COLLECTION_SETTINGS": "Collection settings",
+    "SUMMARY_one": "{{count}} thing to review in this collection",
+    "SUMMARY_other": "{{count}} things to review in this collection",
+    "MORE": "and {{count}} more"
+  }
+}

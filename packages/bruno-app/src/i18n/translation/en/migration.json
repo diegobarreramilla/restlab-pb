@@ -1,0 +1,23 @@
+{
+  "MIGRATION": {
+    "MIGRATE_TITLE": "Migrate to YML file format",
+    "MIGRATE_DESCRIPTION": "This collection is stored in BRU format. Switch to YML to use the current file format.",
+    "BACKUP_LOCATION": "Backup location",
+    "BACKUP_KEPT_DAYS_one": "A copy of every <code>.bru</code> file is kept here before switching, and deleted automatically after {{count}} day.",
+    "BACKUP_KEPT_DAYS_other": "A copy of every <code>.bru</code> file is kept here before switching, and deleted automatically after {{count}} days.",
+    "BACKUP_KEPT": "A copy of every <code>.bru</code> file is kept here before switching.",
+    "CONVERT": "Convert to YML",
+    "DELETE_FAILED": "Failed to delete the backup",
+    "MIGRATED_TITLE": "Migrated to YML file format",
+    "MIGRATED_DESCRIPTION": "This collection is stored in YML format. The original <code>.bru</code> files were kept as a backup.",
+    "DELETED_ON_one": "Deleted automatically on {{date}} ({{count}} day after the migration).",
+    "DELETED_ON_other": "Deleted automatically on {{date}} ({{count}} days after the migration).",
+    "COPY_PATH": "Copy path",
+    "DELETE_CONFIRM": "Delete the copy for good?",
+    "DELETE": "Delete",
+    "DELETE_BACKUP": "Delete backup",
+    "MODAL_BACKUP_DAYS_one": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>, and deletes it automatically after {{count}} day.",
+    "MODAL_BACKUP_DAYS_other": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>, and deletes it automatically after {{count}} days.",
+    "MODAL_BACKUP": "A committed migration also keeps a copy of the <code>.bru</code> files at <path>{{path}}</path>."
+  }
+}

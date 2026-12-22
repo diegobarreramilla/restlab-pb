@@ -1,0 +1,14 @@
+{
+  "COMMON": {
+    "COLLECTIONS": "Collections",
+    "DOCUMENTATION": "Documentation",
+    "REPORT_ISSUES": "Report Issues",
+    "GITHUB": "GitHub",
+    "DISCORD": "Discord",
+    "TWITTER": "Twitter",
+    "LINKEDIN": "LinkedIn",
+    "REVEAL_IN_FINDER": "Reveal in Finder",
+    "REVEAL_IN_FILE_EXPLORER": "Reveal in File Explorer",
+    "REVEAL_IN_FILE_MANAGER": "Reveal in File Manager"
+  }
+}

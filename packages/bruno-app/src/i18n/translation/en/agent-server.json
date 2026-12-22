@@ -1,0 +1,30 @@
+{
+  "AGENT_SERVER": {
+    "TAB": "Agent",
+    "TITLE": "Your coding agent",
+    "SWITCH": "Let your coding agent call RestLab",
+    "DESCRIPTION": "Turns on a local MCP server that Claude Code, Codex, Cursor or another agent you already use can call from your terminal, with its own sign-in. RestLab never launches an agent or touches its account. The server listens on 127.0.0.1 only, refuses calls from web pages, and every call must carry the token below.",
+    "TOOLS": "It offers get_last_failure: the last request that failed, as it was sent, with its response, the server log lines and the route in the linked project, with secret values hidden. And rerun_request: RestLab sends a request again exactly as you last sent it, with the secrets and tokens it holds, opens it here and shows how the response changed; it refuses if the request, its settings or the environment changed since. A POST, PUT or DELETE changes data again. And propose_request_change: your agent's change to a request goes into its unsaved changes, for you to review and save or discard. And get_drift: for each collection linked to a project, the requests and routes that no longer agree, by method and path. Your agent calls them under its own permission settings; allow rerun_request only if you want it to send requests.",
+    "PORT": "Port",
+    "LISTENING": "Listening on {{url}}",
+    "NOT_LISTENING": "Not listening.",
+    "PORT_IN_USE": "Port {{port}} is taken by another program. Choose another port.",
+    "START_FAILED": "The server could not start on port {{port}}.",
+    "CLAUDE_CODE": "Claude Code: run in a terminal",
+    "CODEX": "Codex: add to config.toml in the .codex folder of your home folder",
+    "MCP_JSON": "Cursor and other clients: add to their mcp.json",
+    "TOKEN_NOTE": "The token lets any program that has it read your last failed request have RestLab send your open requests again, with your secrets, and put changes in them for you to review. The commands put it in your shell history and in the agent's configuration file; keep that file to yourself. A new token stops the old one at once; add the server to your agent again afterwards.",
+    "REGENERATE": "New token",
+    "PROPOSAL_APPLIED": "Your agent proposed a change to «{{name}}»: {{summary}} It is in the request's unsaved changes: save it to keep it, or discard it.",
+    "RERUN_DONE": "Your agent sent «{{name}}» again: {{before}} → {{after}}",
+    "OUTCOME_ERROR": "network error",
+    "OUTCOME_NONE": "no response",
+    "TOKEN_REPLACED": "New token made. Update your agent's configuration.",
+    "COPY": "Copy",
+    "COPIED": "Copied",
+    "COPY_FAILED": "Could not copy",
+    "LOAD_FAILED": "Could not read the agent server settings",
+    "SAVE_FAILED": "Could not save the agent server settings",
+    "INVALID_PORT": "Choose a port between 1024 and 65535"
+  }
+}

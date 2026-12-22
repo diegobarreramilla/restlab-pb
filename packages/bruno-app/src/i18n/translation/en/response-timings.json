@@ -1,0 +1,9 @@
+{
+  "RESPONSE_TIMINGS": {
+    "DNS": "dns",
+    "CONNECT": "connect",
+    "TLS": "tls",
+    "WAIT": "wait",
+    "DOWNLOAD": "download"
+  }
+}

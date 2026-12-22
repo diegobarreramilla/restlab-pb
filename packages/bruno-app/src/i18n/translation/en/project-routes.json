@@ -1,0 +1,31 @@
+{
+  "PROJECT_ROUTES": {
+    "READ_NONE": "No routes found in {{folder}}",
+    "READ_FOUND_one": "Found {{count}} route in {{folder}}",
+    "READ_FOUND_other": "Found {{count}} routes in {{folder}}",
+    "FROM_FILE_one": "{{count}} route from {{file}}",
+    "FROM_FILE_other": "{{count}} routes from {{file}}",
+    "FROM_CODE_one": "{{count}} route read from the code ({{frameworks}})",
+    "FROM_CODE_other": "{{count}} routes read from the code ({{frameworks}})",
+    "NONE": "no routes found",
+    "HINT_SERVED": "{{name}} publishes a complete description at <code>{{url}}</code> while it runs. Type the server's address in a request and choose \"Look for routes on …\" to use it.",
+    "HINT_ADD_PACKAGE": "Adding <code>{{pkg}}</code> to the project makes {{name}} publish a complete description, with bodies and parameters.",
+    "SAVED": "Saved {{file}}",
+    "LINK": "Suggest routes from your project's code",
+    "READ_FROM_CODE": "Read from the code: methods, paths and path parameters. Bodies, query parameters and headers are not known.",
+    "INCOMPLETE_one": "{{count}} route may be missing the start of its path, because where the router is mounted could not be found.",
+    "INCOMPLETE_other": "{{count}} routes may be missing the start of their path, because where the router is mounted could not be found.",
+    "TRUNCATED": "The folder is too large to read whole, so some routes may be missing. A folder closer to the backend code works better.",
+    "CHANGE_FOLDER": "Change folder",
+    "SAVE": "Save as OpenAPI file",
+    "LINK_ACTION": "Choose folder…",
+    "LINK_TOOLTIP": "Choose the folder of your backend's code. RestLab reads its routes (method, path and path parameters, with file and line) and suggests them while you type a URL in any request of this collection. They stay up to date as the code changes. An OpenAPI or Swagger file in the folder is used instead when there is one. Nothing in the project is run or changed.",
+    "LINK_FAILED": "The collection was created, but the project folder could not be linked. Link it from the collection's overview.",
+    "CREATE_LABEL": "Project code folder",
+    "CREATE_OPTIONAL": "optional",
+    "CREATE_PLACEHOLDER": "The folder of your backend's code",
+    "CREATE_CLEAR": "Remove",
+    "BENEFITS": "RestLab reads the routes from the code (Express, FastAPI, Flask, Spring Boot, ASP.NET Core, or an OpenAPI file in the folder) and suggests them as you type a URL, kept up to date as the code changes. Nothing in the project is run or changed, and you can link it later from the collection's overview.",
+    "UNLINK": "Unlink"
+  }
+}

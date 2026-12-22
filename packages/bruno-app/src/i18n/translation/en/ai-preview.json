@@ -1,0 +1,20 @@
+{
+  "AI_PREVIEW": {
+    "NOTHING_HIDDEN": "nothing hidden",
+    "HIDDEN_IN_PLACES_one": "hidden in {{count}} place",
+    "HIDDEN_IN_PLACES_other": "hidden in {{count}} places",
+    "HIDDEN_COUNT_HINT": "Each place where a value was held back counts once, even if it is the same value shown twice.",
+    "TITLE": "What will be sent",
+    "SEND": "Send",
+    "CANCEL": "Cancel",
+    "ABOUT_TOKENS": "about {{tokens}} tokens",
+    "CLOSE": "Close preview",
+    "PREPARING": "Preparing the preview…",
+    "CHARACTERS_one": "{{formatted}} character",
+    "CHARACTERS_other": "{{formatted}} characters",
+    "SECTION_HIDDEN_one": "{{count}} hidden",
+    "SECTION_HIDDEN_other": "{{count}} hidden",
+    "ON_DEMAND": "The assistant may also ask for",
+    "PREPARE_FAILED": "Could not prepare the preview"
+  }
+}

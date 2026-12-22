@@ -1,6 +1,9 @@
 import i18n, { resolveLanguage, SUPPORTED_LANGUAGES } from './index';
-import en from './translation/en.json';
-import es from './translation/es.json';
+import fs from 'fs';
+import path from 'path';
+import translations from './translation';
+
+const { en, es } = translations;
 import { explainRequestFailure } from 'utils/request-failures';
 
 const flatten = (tree, prefix = '') =>
@@ -48,6 +51,36 @@ describe('translations', () => {
 
   it('leaves no Spanish text empty', () => {
     expect([...spanish.entries()].filter(([, text]) => !String(text).trim()).map(([key]) => key)).toEqual([]);
+  });
+});
+
+describe('translation files', () => {
+  const folder = (code) => path.dirname(require.resolve(`./translation/${code}/index.js`));
+  const jsonFiles = (code) => fs.readdirSync(folder(code)).filter((name) => name.endsWith('.json')).sort();
+  const indexSource = (code) => fs.readFileSync(path.join(folder(code), 'index.js'), 'utf8');
+
+  it('has a translation for every supported language', () => {
+    expect(Object.keys(translations).sort()).toEqual(SUPPORTED_LANGUAGES.map((language) => language.code).sort());
+  });
+
+  it('gives every language the same files', () => {
+    SUPPORTED_LANGUAGES.forEach(({ code }) => expect(jsonFiles(code)).toEqual(jsonFiles('en')));
+  });
+
+  it('loads every file of a language from its index', () => {
+    SUPPORTED_LANGUAGES.forEach(({ code }) => {
+      const missing = jsonFiles(code).filter((name) => !indexSource(code).includes(`'./${name}'`));
+      expect({ code, missing }).toEqual({ code, missing: [] });
+    });
+  });
+
+  it('keeps one section per file, named after it, so no file overwrites another', () => {
+    SUPPORTED_LANGUAGES.forEach(({ code }) => {
+      jsonFiles(code).forEach((name) => {
+        const sections = Object.keys(JSON.parse(fs.readFileSync(path.join(folder(code), name), 'utf8')));
+        expect({ name, sections }).toEqual({ name, sections: [name.replace(/\.json$/, '').toUpperCase().replace(/-/g, '_')] });
+      });
+    });
   });
 });
 

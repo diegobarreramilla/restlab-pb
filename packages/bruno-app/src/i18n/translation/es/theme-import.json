@@ -1,0 +1,24 @@
+{
+  "THEME_IMPORT": {
+    "NOT_AN_OBJECT": "El tema no es un objeto JSON.",
+    "NAME": "name debe ser un texto de 1 a {{max}} caracteres.",
+    "MODE": "mode debe ser \"light\" o \"dark\".",
+    "SCHEMA": "theme no se ajusta al esquema de temas de la app ({{detail}}).",
+    "UNSAFE_VALUE": "{{path}} no es un valor que pueda tener un tema.",
+    "PALETTE_MISSING": "falta palette.",
+    "PALETTE_COLOUR": "palette.{{key}} debe ser un color como #1e1e2e.",
+    "OVERRIDES_OBJECT": "overrides debe ser un objeto.",
+    "OVERRIDE_COLOUR": "overrides.{{path}} debe ser un color.",
+    "TEXT_FIELD": "{{key}} debe ser texto.",
+    "UNREADABLE_COLOURS": "los colores de fondo, texto, métodos o estado no son colores que la app pueda leer, como #1e1e2e o rgb(30, 30, 46).",
+    "MISSING_COLOURS": "El archivo no indica estos colores: {{colours}}",
+    "INVALID_JSON": "El archivo no es un JSON válido.",
+    "NO_VSCODE_COLOURS": "El archivo no tiene la sección \"colors\" de un tema de VS Code.",
+    "NO_EDITOR_COLOURS": "El tema no indica los colores de fondo y de texto del editor.",
+    "INVALID_YAML": "El archivo no es un YAML válido.",
+    "NOT_BASE16": "El archivo no es un esquema base16.",
+    "NO_OMARCHY_COLOURS": "colors.toml no indica un fondo y un primer plano.",
+    "TOO_LARGE": "El archivo ocupa más de 1 MB.",
+    "NOT_AN_OMARCHY_THEME": "La carpeta no tiene colors.toml, así que no es un tema de Omarchy."
+  }
+}

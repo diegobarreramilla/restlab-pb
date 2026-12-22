@@ -1,0 +1,18 @@
+{
+  "STATUS_BAR": {
+    "BRANCH": "Rama git de esta colección",
+    "ENVIRONMENT": "Entorno activo",
+    "NO_ENVIRONMENT": "Sin entorno",
+    "STRICT_NETWORK": "Red estricta · solo esta máquina",
+    "MOSAICO": "Mosaico",
+    "CLASSIC": "Clásico",
+    "COOKIES": "Cookies",
+    "OPEN_COOKIES": "Abrir las cookies",
+    "DEV_TOOLS": "Herramientas",
+    "OPEN_DEV_TOOLS": "Abrir las herramientas de desarrollo",
+    "OPEN_DEV_TOOLS_ERRORS_one": "Abrir las herramientas de desarrollo ({{count}} error)",
+    "OPEN_DEV_TOOLS_ERRORS_other": "Abrir las herramientas de desarrollo ({{count}} errores)",
+    "PREFERENCES": "Preferencias",
+    "OPEN_PREFERENCES": "Abrir las preferencias"
+  }
+}

@@ -101,7 +101,7 @@ module.exports = runESMImports().then(() => defineConfig([
   },
   {
     files: ['packages/bruno-app/**/*.{js,jsx,ts}'],
-    ignores: ['**/*.config.js', '**/public/**/*', '**/plugins/**/*'],
+    ignores: ['**/*.config.js', '**/public/**/*', '**/plugins/**/*', 'packages/bruno-app/scripts/**/*'],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -124,8 +124,8 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    // Rsbuild/rspack plugins are Node build tooling (CommonJS + ESM), not browser UI.
-    files: ['packages/bruno-app/plugins/**/*.{js,cjs,mjs}'],
+    // Rsbuild/rspack plugins and the package's scripts are Node tooling (CommonJS + ESM), not browser UI.
+    files: ['packages/bruno-app/plugins/**/*.{js,cjs,mjs}', 'packages/bruno-app/scripts/**/*.js'],
     languageOptions: {
       globals: {
         ...globals.node,

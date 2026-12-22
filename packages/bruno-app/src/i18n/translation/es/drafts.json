@@ -1,0 +1,6 @@
+{
+  "DRAFTS": {
+    "RECOVERED_one": "Se recuperaron los cambios sin guardar de {{count}} petición",
+    "RECOVERED_other": "Se recuperaron los cambios sin guardar de {{count}} peticiones"
+  }
+}

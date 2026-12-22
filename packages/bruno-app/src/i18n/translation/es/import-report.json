@@ -1,0 +1,8 @@
+{
+  "IMPORT_REPORT": {
+    "SAVED": "Informe guardado",
+    "SAVE_FAILED": "No se pudo guardar el informe",
+    "SAVE": "Guardar el informe",
+    "IMPORTED_COUNT": "{{imported}} de {{total}} elementos importados"
+  }
+}

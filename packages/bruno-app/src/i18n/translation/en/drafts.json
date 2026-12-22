@@ -1,0 +1,6 @@
+{
+  "DRAFTS": {
+    "RECOVERED_one": "Recovered the unsaved changes of {{count}} request",
+    "RECOVERED_other": "Recovered the unsaved changes of {{count}} requests"
+  }
+}
