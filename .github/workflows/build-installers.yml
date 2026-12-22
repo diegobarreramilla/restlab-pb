@@ -2,7 +2,7 @@ name: Build Installers
 
 # Builds RestLab's installers on Linux, macOS and Windows.
 # - Run by hand (workflow_dispatch): the installers are kept as workflow artifacts.
-# - Push a tag vX.Y.Z: the same, plus a DRAFT GitHub release with the installers
+# - Push a tag vX.Y.Z (or vX.Y.Z-beta.N, marked as a prerelease): the same, plus a DRAFT GitHub release with the installers
 #   and a SHA256SUMS file. A draft is visible only to maintainers until someone
 #   publishes it by hand.
 # Signing uses the project's own secrets when they exist (see ROADMAP 8.2 step 5);
@@ -116,9 +116,13 @@ jobs:
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A tag with a suffix (v1.0.0-beta.1, v1.0.0-rc.1) is marked as a prerelease
         run: |
+          prerelease=()
+          case "${GITHUB_REF_NAME}" in *-*) prerelease=(--prerelease) ;; esac
           gh release create "${GITHUB_REF_NAME}" installers/* \
             --repo "${GITHUB_REPOSITORY}" \
             --draft \
+            "${prerelease[@]}" \
             --title "RestLab ${GITHUB_REF_NAME}" \
             --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS."
