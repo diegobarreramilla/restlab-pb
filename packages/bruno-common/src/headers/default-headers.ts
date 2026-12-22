@@ -13,7 +13,7 @@ export type BrunoDefaultHeader = {
 export const BRUNO_DEFAULT_HEADERS: BrunoDefaultHeader[] = [
   {
     name: 'User-Agent',
-    previewValue: 'bruno-runtime/<version>',
+    previewValue: 'restlab/<version>',
     omittable: true,
     source: 'bruno'
   },
@@ -143,6 +143,6 @@ export const applyOmitHeaders = (
   return { omitConnection: namesToClear.includes('connection') };
 };
 
-/** User-Agent Bruno sends by default. */
-export const getBrunoRuntimeUserAgent = (version: string): string =>
-  `bruno-runtime/${version || ''}`;
+/** User-Agent RestLab sends by default, from the app and the CLI alike. */
+export const getRuntimeUserAgent = (version: string): string =>
+  `restlab/${version || ''}`;

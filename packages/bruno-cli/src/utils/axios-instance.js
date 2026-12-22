@@ -4,7 +4,7 @@ const { addCookieToJar, getCookieStringForUrl } = require('./cookies');
 const { createFormData } = require('./form-data');
 const { setupProxyAgents } = require('./proxy-util');
 const { isSameOrigin, DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
-const { applyOmitHeaders, shouldOmitConnection } = require('@usebruno/common');
+const { applyOmitHeaders, shouldOmitConnection, getRuntimeUserAgent } = require('@usebruno/common');
 const {
   getSentHeaders,
   applyOmitConnectionToAxiosConfig,
@@ -108,7 +108,7 @@ function makeAxiosInstance({
   // axios.create() preserves defaults.headers.common = { Accept: 'application/json, text/plain, */*' }.
   // Assigning a new object (= { 'User-Agent': ... }) would nuke that default, causing servers that
   // rely on content-negotiation to receive requests with no Accept header.
-  instance.defaults.headers.common['User-Agent'] = `bruno-runtime/${CLI_VERSION}`;
+  instance.defaults.headers.common['User-Agent'] = getRuntimeUserAgent(CLI_VERSION);
 
   instance.interceptors.request.use((config) => {
     config.metadata = config.metadata || {};

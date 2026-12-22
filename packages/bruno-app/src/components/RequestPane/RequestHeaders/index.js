@@ -9,7 +9,7 @@ import {
   IconEyeOff,
   IconInfoCircle
 } from '@tabler/icons';
-import { BRUNO_DEFAULT_HEADERS, getBrunoRuntimeUserAgent } from '@usebruno/common';
+import { BRUNO_DEFAULT_HEADERS, getRuntimeUserAgent } from '@usebruno/common';
 import { useTheme } from 'providers/Theme';
 import {
   moveRequestHeader,
@@ -77,7 +77,7 @@ const HeaderHint = ({ id, text, className, place = 'top', testId, tooltipTestId,
 
 const getDefaultHeaderValue = (header, requestUrl) => {
   if (header.name === 'User-Agent') {
-    return getBrunoRuntimeUserAgent(appVersion);
+    return getRuntimeUserAgent(appVersion);
   }
 
   return header.previewValue || '';

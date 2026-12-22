@@ -47,7 +47,7 @@ export {
   applyOmitHeaders,
   shouldOmitConnection,
   refreshExplicitHeaderNames,
-  getBrunoRuntimeUserAgent
+  getRuntimeUserAgent
 } from './headers/default-headers';
 export type {
   BrunoDefaultHeader,
