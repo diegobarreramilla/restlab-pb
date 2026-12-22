@@ -6,8 +6,12 @@ const os = require('os');
 const { APP_NAME } = require('./branding');
 const { applyInstalledUserDataPath } = require('./utils/user-data-path');
 
+const { disableSpellcheckInEverySession } = require('./utils/spellcheck');
+
 // Before any require below can create a store under userData
 applyInstalledUserDataPath(require('electron').app, APP_NAME);
+// Before the first session exists, so none of them downloads dictionaries
+disableSpellcheckInEverySession(require('electron').app);
 const { initializeShellEnv, waitForShellEnv } = require('./store/shell-env-state');
 const { percentageToZoomLevel } = require('@usebruno/common');
 const { isBenchmarkEnabled } = require('./utils/benchmark');

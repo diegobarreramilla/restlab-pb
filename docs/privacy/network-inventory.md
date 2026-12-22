@@ -43,6 +43,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 | Visor de la documentación generada cargado desde `cdn.usebruno.com`: ahora va incrustado en el archivo | `Embed the API docs viewer...` |
 | Retorno OAuth2 por la página de Bruno (`https://oauth.usebruno.com/callback`) | `feat(oauth2): use a local callback server...` |
 | Anuncios de Bruno (`appinfo.usebruno.com`): la campana de la barra inferior, su opción en Privacy y la descarga en el proceso principal. Estaban apagados por defecto desde el 2026-11-07; se quitaron el 2026-12-01 | `feat(privacy): remove Bruno's announcements feed` |
+| Descarga del diccionario del corrector ortográfico de Chromium desde Google (`redirector.gvt1.com/edgedl/chrome/dict/…`) al abrir la ventana, en Linux y Windows. Electron trae el corrector encendido; ahora se apaga y se vacía su lista de idiomas en cada sesión (`utils/spellcheck.js`). Encontrada el 2026-12-22 en el recorrido con la red bloqueada | `fix(electron): no spellchecker dictionary download...` |
 
 ## 5. Comportamiento actual de OAuth2
 
@@ -93,4 +94,5 @@ Límite conocido: un secreto sin forma reconocible dentro de texto libre, o repe
 
 ## Pendiente de verificar
 
-- Arrancar la app con la red bloqueada y confirmar que no hay errores ni avisos.
+- ✅ (2026-12-22) **Recorrido con la red bloqueada.** La app empaquetada se abrió en un espacio de nombres de red con solo `lo` (`unshare -rnm`), con un registro de cada consulta DNS (el socket de `systemd-resolved` oculto, para que ninguna resolución se salte el registro) y el registro de red de Chromium (`--log-net-log`). Se abrieron 3 colecciones (`.bru` y `.yml`), se recorrieron sus peticiones, los ajustes de la colección, todos los módulos de la barra de título, «Ir a…», «Apariencia», el panel «MCP», las 16 pestañas de Preferencias, Cookies y Dev Tools, y se dejó 30 s en reposo. Resultado tras los arreglos: **0 consultas DNS, 0 conexiones salientes, 0 errores en la consola**, y ningún archivo de las colecciones cambió. Encontró la descarga del diccionario (sección 4) y una hoja de estilos que no cargaba en Linux.
+- Falta lo que necesita un clic con intención de salir: enviar una petición, OAuth2, la IA y el catálogo de temas sin red, para ver que el error se explica bien (ya cubierto en parte por las e2e de «Offline mode»).
