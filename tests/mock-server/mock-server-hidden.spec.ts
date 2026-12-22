@@ -3,7 +3,7 @@ import { test, expect, closeElectronApp } from '../../playwright';
 import { waitForReadyPage } from '../utils/page';
 import { buildMockServerLocators } from '../utils/page/mock-server';
 import { buildTitleBarLocators } from '../utils/page/title-bar';
-import { openPreferences, selectPreferencesTab } from '../utils/page/preferences';
+import { buildPreferencesLocators, openPreferences } from '../utils/page/preferences';
 
 // The suite shows hidden features (RESTLAB_SHOW_HIDDEN_FEATURES in playwright/index.ts); this spec turns that
 // off to check the app as it ships: no mock servers, even for a profile that had them on.
@@ -28,12 +28,11 @@ test.describe('Mock servers hidden in RestLab', () => {
         await expect(ms.sidebarSection()).toHaveCount(0);
       });
 
-      await test.step('Preferences › Beta has no Mock Server toggle', async () => {
+      await test.step('Preferences has no Beta section, since mock servers were its only switch', async () => {
+        const preferences = buildPreferencesLocators(page);
         await openPreferences(page);
-        await selectPreferencesTab(page, 'Beta');
-        await expect(ms.betaFeatureRow('grpc-scripting')).toBeVisible();
-        await expect(ms.betaFeatureRow('mock-server')).toHaveCount(0);
-        await expect(ms.betaToggle()).toHaveCount(0);
+        await expect(preferences.tab('General')).toBeVisible();
+        await expect(preferences.tab('Beta')).toHaveCount(0);
       });
 
       await test.step('The main process refuses to start a mock server', async () => {

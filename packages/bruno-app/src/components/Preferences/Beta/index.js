@@ -37,47 +37,23 @@ import { BETA_FEATURES as BETA_FEATURE_IDS } from 'utils/beta-features';
  *   2. Add an entry to the array below using BETA_FEATURE_IDS.MY_FEATURE.
  *   3. Gate the feature in code with useBetaFeature(BETA_FEATURES.MY_FEATURE).
  *
- * When the array is empty, the Beta tab shows "No beta features are currently available",
- * so a feature can be hidden by simply removing or commenting out its entry.
+ * Only features the user can switch on belong here. A feature that is always available but not finished
+ * carries a Beta badge where it is used (an auth mode, a request pane) instead of an entry on this page.
+ * Preferences leaves the Beta tab out while nothing here is visible.
  */
 const ALL_BETA_FEATURES = [
-  {
-    id: BETA_FEATURE_IDS.AI_ASSISTANT,
-    label: 'AI Assistant',
-    description:
-      'Generate scripts, tests, and documentation directly from the request tab. Includes contextual chat, scripting autocomplete, and support for OpenAI, Anthropic, and OpenAI-compatible providers using your own API key.',
-    action: { label: 'Go to AI settings', tab: 'ai' }
-  },
-  {
-    id: BETA_FEATURE_IDS.FILE_CACHE,
-    label: 'File cache',
-    description:
-      'Speeds up how quickly your collections open by keeping a local cache on disk. Turn it on or clear it anytime from the Cache settings.',
-    action: { label: 'Go to Cache settings', tab: 'cache' }
-  },
-  {
-    id: BETA_FEATURE_IDS.AKAMAI_EDGEGRID,
-    label: 'Akamai EdgeGrid',
-    description:
-      'Sign requests with the Akamai EdgeGrid authentication scheme. Select it from the Auth type dropdown on any request, folder, or collection.'
-  },
   {
     id: BETA_FEATURE_IDS.MOCK_SERVER,
     label: 'Mock Server',
     description: 'Run a local mock server using response examples defined in your collection. Serve mock API responses for frontend development without a real backend.',
     toggle: true,
     defaultEnabled: true
-  },
-  {
-    id: BETA_FEATURE_IDS.GRPC_SCRIPTING,
-    label: 'gRPC Scripting',
-    description: 'Write scripts for gRPC requests. Inspect messages, metadata, and status across the call lifecycle.'
   }
 ];
 
 // Bruno features RestLab does not offer yet are listed by the main process (store/hidden-features.js),
 // which also reads their preference as off.
-const visibleBetaFeatures = () => {
+export const visibleBetaFeatures = () => {
   const hidden = window.hiddenBetaFeatures || [];
   return ALL_BETA_FEATURES.filter((feature) => !hidden.includes(feature.id));
 };
@@ -199,7 +175,7 @@ const Beta = ({ close }) => {
 
         <div className="beta-feature-list">
           {betaFeatures.map((feature) => (
-            <div key={feature.id} className="beta-feature-item" data-testid={`beta-feature-${feature.id}`}>
+            <div key={feature.id} className="beta-feature-item">
               <div className="beta-feature-header">
                 <span className="beta-feature-title select-none font-medium" id={`${feature.id}-label`}>
                   {feature.label}

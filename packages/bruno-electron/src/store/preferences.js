@@ -56,7 +56,6 @@ const defaultPreferences = {
     instances: []
   },
   beta: {
-    'openapi-sync': false,
     'mock-server': true
   },
   onboarding: {
@@ -194,7 +193,6 @@ const preferencesSchema = Yup.object().shape({
     })).optional()
   }),
   beta: Yup.object({
-    'openapi-sync': Yup.boolean(),
     'mock-server': Yup.boolean()
   }),
   onboarding: Yup.object({

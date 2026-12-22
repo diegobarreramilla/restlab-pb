@@ -6,7 +6,7 @@ import { ThemeProvider } from 'providers/Theme';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import { closeDisabledMockServerTabs, saveMockResponseEditor } from 'providers/ReduxStore/slices/mock-server/actions';
 import { buildMockResponseEditorItem, mockResponseFromEditorItem } from 'utils/mock-server/mock-responses/editor';
-import Beta from './index';
+import Beta, { visibleBetaFeatures } from './index';
 
 jest.mock('react-redux', () => ({
   useDispatch: jest.fn(),
@@ -210,7 +210,13 @@ describe('Beta preferences: features RestLab hides', () => {
     renderWithoutMockServer();
 
     expect(screen.queryByTestId('mock-server-beta-toggle')).not.toBeInTheDocument();
-    expect(screen.getByText('gRPC Scripting')).toBeInTheDocument();
+    expect(screen.getByText('No beta features are currently available')).toBeInTheDocument();
+  });
+
+  it('lists only what can be turned on here; features without a switch keep their Beta badge where they are used', () => {
+    window.hiddenBetaFeatures = [];
+
+    expect(visibleBetaFeatures().map((feature) => feature.id)).toEqual(['mock-server']);
   });
 
   it('shows the feature when nothing is hidden', () => {

@@ -82,7 +82,6 @@ export const buildMockServerLocators = (page: Page) => ({
   logDurationCell: () => page.getByTestId('mock-server-log-table').locator('[data-testid="column-duration"]').first(),
 
   betaToggle: () => page.getByTestId('mock-server-beta-toggle'),
-  betaFeatureRow: (featureId: string) => page.getByTestId(`beta-feature-${featureId}`),
   betaToggleCheckbox: () => page.getByTestId('mock-server-beta-toggle').locator('input[type="checkbox"]'),
   betaToggleSwitch: () => page.getByTestId('mock-server-beta-toggle').locator('label'),
   unsavedChangesDialog: () => buildCommonLocators(page).modal.byTitle('Unsaved changes'),

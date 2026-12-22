@@ -15,7 +15,12 @@ jest.mock('./Keybindings', () => () => null);
 jest.mock('./AI', () => () => null);
 jest.mock('./Cache/index', () => () => null);
 jest.mock('./Support', () => () => null);
-jest.mock('./Beta', () => () => <div>beta panel</div>);
+const mockVisibleBetaFeatures = jest.fn(() => []);
+jest.mock('./Beta', () => ({
+  __esModule: true,
+  default: () => <div>beta panel</div>,
+  visibleBetaFeatures: () => mockVisibleBetaFeatures()
+}));
 
 const renderPreferences = () => {
   const store = configureStore({ reducer: { app: appReducer } });
@@ -49,6 +54,25 @@ describe('Preferences tabs', () => {
 
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Themes' }), { key: 'ArrowUp' });
     fireEvent.keyDown(general, { key: 'ArrowUp' });
-    expect(screen.getByRole('tab', { name: 'Beta' })).toHaveFocus();
+    expect(screen.getByRole('tab', { name: 'Support' })).toHaveFocus();
+  });
+
+  describe('the Beta section', () => {
+    afterEach(() => {
+      mockVisibleBetaFeatures.mockReturnValue([]);
+    });
+
+    it('is left out while it has nothing to offer', () => {
+      renderPreferences();
+
+      expect(screen.queryByRole('tab', { name: 'Beta' })).not.toBeInTheDocument();
+    });
+
+    it('appears when a beta feature can be turned on', () => {
+      mockVisibleBetaFeatures.mockReturnValue([{ id: 'mock-server' }]);
+      renderPreferences();
+
+      expect(screen.getByRole('tab', { name: 'Beta' })).toBeInTheDocument();
+    });
   });
 });
