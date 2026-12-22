@@ -115,7 +115,10 @@ const config = {
       'libatspi2.0-0',
       'libuuid1',
       'libsecret-1-0',
-      'libasound2' // #1036
+      // Ubuntu 24.04 renamed the library to libasound2t64; a bare `libasound2` is
+      // then satisfied by OSS4's partial emulation and the app dies on start
+      // (undefined symbol snd_device_name_get_hint). Prefer the real one.
+      'libasound2t64 | libasound2' // #1036
     ]
   },
   rpm: {
