@@ -91,6 +91,9 @@ const config = {
       }
     ],
     category: 'Development',
+    synopsis: 'Local-first API client',
+    // Window association: WM_CLASS must match restlab.desktop
+    syncDesktopName: true,
     desktop: {
       entry: {
         MimeType: 'x-scheme-handler/restlab;'
@@ -99,6 +102,9 @@ const config = {
   },
   deb: {
     // Docs: https://www.electron.build/configuration/linux#debian-package-options
+    // The workspace package is still named `bruno`; the system package must not
+    // take Bruno's name, or installing one would replace the other.
+    packageName: ARTIFACT_PREFIX,
     depends: [
       'libgtk-3-0',
       'libnotify4',
@@ -111,6 +117,9 @@ const config = {
       'libsecret-1-0',
       'libasound2' // #1036
     ]
+  },
+  rpm: {
+    packageName: ARTIFACT_PREFIX
   },
   // Bundle git so Snap/sandbox installs can find it (#5667)
   snap: {
