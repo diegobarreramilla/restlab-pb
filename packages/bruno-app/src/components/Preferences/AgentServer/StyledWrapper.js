@@ -59,23 +59,6 @@ const StyledWrapper = styled.div`
     width: 7rem;
   }
 
-  .agent-block-header {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 0.25rem;
-  }
-
-  .agent-code {
-    margin: 0;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid ${(props) => props.theme.border.border1};
-    border-radius: ${(props) => props.theme.border.radius.sm};
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
-    font-size: ${(props) => props.theme.font.size.xs};
-    white-space: pre-wrap;
-    word-break: break-all;
-  }
-
   .agent-link {
     align-self: flex-start;
     padding: 0;

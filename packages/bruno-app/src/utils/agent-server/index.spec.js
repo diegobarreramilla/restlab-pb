@@ -1,4 +1,4 @@
-import { agentCommands, findAgentRequest, findLastFailure, maskToken, responseOutcome, sendFingerprint, sendProgress } from './index';
+import { agentCommands, agentDisplayName, agentServerState, findAgentRequest, findLastFailure, maskToken, responseOutcome, sendFingerprint, sendProgress } from './index';
 
 const item = (uid, response, { type = 'http-request', sentAt } = {}) => ({
   uid,
@@ -47,6 +47,35 @@ describe('agentCommands', () => {
     const { claudeCode, codex } = agentCommands({ url: 'http://127.0.0.1:1/mcp', token: 't' });
     expect(claudeCode).toBe('claude mcp add --transport http restlab http://127.0.0.1:1/mcp --header "Authorization: Bearer t"');
     expect(codex).toBe('[mcp_servers.restlab]\nurl = "http://127.0.0.1:1/mcp"\nhttp_headers = { "Authorization" = "Bearer t" }');
+  });
+});
+
+describe('agentCommands for other clients', () => {
+  it('gives the mcp.json entry Cursor and most clients read, as valid JSON', () => {
+    const { mcpJson } = agentCommands({ url: 'http://127.0.0.1:1/mcp', token: 't"x' });
+    expect(JSON.parse(mcpJson)).toEqual({ mcpServers: { restlab: { url: 'http://127.0.0.1:1/mcp', headers: { Authorization: 'Bearer t"x' } } } });
+  });
+});
+
+describe('agentDisplayName', () => {
+  it('names the agents people know and keeps any other name as given', () => {
+    expect(agentDisplayName('claude-code')).toBe('Claude Code');
+    expect(agentDisplayName('codex-mcp-client')).toBe('Codex');
+    expect(agentDisplayName('cursor-vscode')).toBe('Cursor');
+    expect(agentDisplayName('Visual Studio Code')).toBe('VS Code');
+    expect(agentDisplayName('my-agent')).toBe('my-agent');
+    expect(agentDisplayName(null)).toBe(null);
+    expect(agentDisplayName('')).toBe(null);
+  });
+});
+
+describe('agentServerState', () => {
+  it('reads off, error, waiting and connected from the status', () => {
+    expect(agentServerState(null)).toBe('off');
+    expect(agentServerState({ enabled: false, running: false })).toBe('off');
+    expect(agentServerState({ enabled: true, running: false, error: 'port-in-use' })).toBe('error');
+    expect(agentServerState({ enabled: true, running: true, agent: null })).toBe('waiting');
+    expect(agentServerState({ enabled: true, running: true, agent: { name: null, lastCallAt: 1 } })).toBe('connected');
   });
 });
 

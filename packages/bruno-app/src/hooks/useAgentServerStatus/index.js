@@ -3,8 +3,9 @@ import { callIpc } from 'utils/common/ipc';
 
 /**
  * The local MCP server's settings and state, which live in the main process. Read once when the caller
- * mounts; `change(channel, params)` runs one change at a time (a second while one is running is dropped)
- * and resolves to the new state, or rejects with the main process's error.
+ * mounts and kept up to date by what the main process says on every change (the switch, the port, the token,
+ * and each call of the user's agent). `change(channel, params)` runs one change at a time (a second while one
+ * is running is dropped) and resolves to the new state, or rejects with the main process's error.
  */
 const useAgentServerStatus = () => {
   const [status, setStatus] = useState(null);
@@ -13,11 +14,20 @@ const useAgentServerStatus = () => {
 
   useEffect(() => {
     let isCurrent = true;
+    // A change told before the first read answers is newer than that answer.
+    let wasTold = false;
+    const stopListening = window.ipcRenderer?.on('main:agent-server:status', (next) => {
+      if (!isCurrent) return;
+      wasTold = true;
+      setStatus(next);
+      setLoadFailed(false);
+    });
     callIpc('renderer:agent-server:status')
-      .then((next) => isCurrent && setStatus(next))
-      .catch(() => isCurrent && setLoadFailed(true));
+      .then((next) => isCurrent && !wasTold && setStatus(next))
+      .catch(() => isCurrent && !wasTold && setLoadFailed(true));
     return () => {
       isCurrent = false;
+      if (stopListening) stopListening();
     };
   }, []);
 

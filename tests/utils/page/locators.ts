@@ -7,7 +7,7 @@ import { buildPreferencesLocators } from './preferences';
 import { buildAiPreferencesLocators } from './ai';
 import { buildAiPreviewLocators } from './ai-preview';
 import { buildAgentReportLocators } from './agent-report';
-import { buildAgentServerLocators } from './agent-server';
+import { buildAgentConnectLocators, buildAgentServerLocators } from './agent-server';
 import { buildSecurityProbeLocators } from './security-probes';
 import { buildServerLogsLocators } from './server-logs';
 import { buildProjectRoutesLocators } from './project-routes';
@@ -74,6 +74,7 @@ export const buildCommonLocators = (page: Page) => ({
   aiPreview: buildAiPreviewLocators(page),
   agentReport: buildAgentReportLocators(page),
   agentServer: buildAgentServerLocators(page),
+  agentConnect: buildAgentConnectLocators(page),
   securityProbe: buildSecurityProbeLocators(page),
   serverLogs: buildServerLogsLocators(page),
   projectRoutes: buildProjectRoutesLocators(page),

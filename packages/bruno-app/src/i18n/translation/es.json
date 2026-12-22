@@ -656,6 +656,24 @@
         "ERROR_MARK_NOT_FOUND": "Los logs de este envío ya no están disponibles.",
         "ERROR_COLLECT_FAILED": "No se pudieron leer los logs."
     },
+    "AGENT_CONNECT": {
+        "TITLE": "Conecta tu agente de código",
+        "WHAT": "Claude Code, Codex, Cursor u otro agente que uses llama a RestLab desde tu terminal por MCP: lee tu última petición fallida con los secretos ocultos, hace que RestLab vuelva a enviar una petición y propone cambios que tú revisas.",
+        "NOTHING_TO_INSTALL": "No hay nada que descargar: el servidor es parte de RestLab. Enciéndelo y copia una línea en tu agente.",
+        "OFF_LINE": "Apagado: ningún programa puede llamar a RestLab.",
+        "WAITING": "esperando",
+        "WAITING_LINE": "Escuchando en {{url}}. Ningún agente ha llamado en los últimos 15 minutos.",
+        "CONNECTED_LINE": "{{agent}} está conectado. Última llamada a las {{time}}.",
+        "NOT_RUNNING": "sin arrancar",
+        "AN_AGENT": "Un agente",
+        "CLIENT": "Agente",
+        "OTHERS": "Otros",
+        "HINT_CLAUDE_CODE": "Ejecuta una vez en una terminal",
+        "HINT_CODEX": "Añade a ~/.codex/config.toml",
+        "HINT_MCP_JSON": "Añade a mcp.json (Cursor y otros)",
+        "TOKEN_NOTE": "Lo que copias lleva tu token: no lo pongas en archivos compartidos. Solo esta máquina puede llegar al servidor.",
+        "MORE": "Puerto y token en Preferencias › Agente"
+    },
     "AGENT_REPORT": {
         "MENU": "Copiar para el agente",
         "FAILURE_ACTION": "Copiar para tu agente",
@@ -686,6 +704,7 @@
         "START_FAILED": "El servidor no pudo arrancar en el puerto {{port}}.",
         "CLAUDE_CODE": "Claude Code: ejecuta en una terminal",
         "CODEX": "Codex: añade a config.toml, en la carpeta .codex de tu carpeta personal",
+        "MCP_JSON": "Cursor y otros clientes: añade a su mcp.json",
         "TOKEN_NOTE": "Con el token, cualquier programa que lo tenga puede leer tu última petición fallida hacer que RestLab vuelva a enviar tus peticiones abiertas, con tus secretos, y poner en ellas cambios para que los revises. Los comandos lo dejan en el historial de tu terminal y en el archivo de configuración del agente; no compartas ese archivo. Un token nuevo anula el anterior al instante; después vuelve a añadir el servidor a tu agente.",
         "REGENERATE": "Token nuevo",
         "PROPOSAL_APPLIED": "Tu agente propuso un cambio en «{{name}}»: {{summary}} Está en los cambios sin guardar de la petición: guárdalo para conservarlo o descártalo.",

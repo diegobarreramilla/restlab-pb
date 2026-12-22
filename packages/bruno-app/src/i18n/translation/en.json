@@ -656,6 +656,24 @@
         "ERROR_MARK_NOT_FOUND": "The logs of this send are no longer available.",
         "ERROR_COLLECT_FAILED": "The logs could not be read."
     },
+    "AGENT_CONNECT": {
+        "TITLE": "Connect your coding agent",
+        "WHAT": "Claude Code, Codex, Cursor or another agent you use calls RestLab from your terminal over MCP: it reads your last failed request with secrets hidden, has RestLab send a request again, and proposes changes you review.",
+        "NOTHING_TO_INSTALL": "There is nothing to download: the server is part of RestLab. Turn it on and copy one line into your agent.",
+        "OFF_LINE": "Off: no program can call RestLab.",
+        "WAITING": "waiting",
+        "WAITING_LINE": "Listening on {{url}}. No agent has called in the last 15 minutes.",
+        "CONNECTED_LINE": "{{agent}} is connected. Last call at {{time}}.",
+        "NOT_RUNNING": "not running",
+        "AN_AGENT": "An agent",
+        "CLIENT": "Agent",
+        "OTHERS": "Others",
+        "HINT_CLAUDE_CODE": "Run once in a terminal",
+        "HINT_CODEX": "Add to ~/.codex/config.toml",
+        "HINT_MCP_JSON": "Add to mcp.json (Cursor and others)",
+        "TOKEN_NOTE": "What you copy carries your token: keep it out of shared files. Only this machine can reach the server.",
+        "MORE": "Port and token in Preferences › Agent"
+    },
     "AGENT_REPORT": {
         "MENU": "Copy for agent",
         "FAILURE_ACTION": "Copy for your agent",
@@ -686,6 +704,7 @@
         "START_FAILED": "The server could not start on port {{port}}.",
         "CLAUDE_CODE": "Claude Code: run in a terminal",
         "CODEX": "Codex: add to config.toml in the .codex folder of your home folder",
+        "MCP_JSON": "Cursor and other clients: add to their mcp.json",
         "TOKEN_NOTE": "The token lets any program that has it read your last failed request have RestLab send your open requests again, with your secrets, and put changes in them for you to review. The commands put it in your shell history and in the agent's configuration file; keep that file to yourself. A new token stops the old one at once; add the server to your agent again afterwards.",
         "REGENERATE": "New token",
         "PROPOSAL_APPLIED": "Your agent proposed a change to «{{name}}»: {{summary}} It is in the request's unsaved changes: save it to keep it, or discard it.",

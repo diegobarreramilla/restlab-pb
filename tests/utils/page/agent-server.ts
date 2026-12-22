@@ -14,6 +14,19 @@ export const buildAgentServerLocators = (page: Page) => ({
   regenerate: () => page.getByTestId('agent-server-regenerate')
 });
 
+/** «MCP» in the title bar and its panel. */
+export const buildAgentConnectLocators = (page: Page) => ({
+  trigger: () => page.getByTestId('agent-connect'),
+  detail: () => page.getByTestId('agent-connect-detail'),
+  panel: () => page.getByTestId('agent-connect-panel'),
+  state: () => page.getByTestId('agent-connect-state'),
+  enabled: () => page.getByTestId('agent-connect-enabled'),
+  client: (name: string) => page.getByTestId('agent-connect-panel').getByRole('radio', { name }),
+  command: () => page.getByTestId('agent-connect-command'),
+  copyCommand: () => page.getByTestId('agent-connect-command-copy'),
+  preferences: () => page.getByTestId('agent-connect-preferences')
+});
+
 /** Opens Preferences › Agent. */
 export const openAgentServerPreferences = async (page: Page) => {
   await openPreferences(page);

@@ -156,6 +156,41 @@ describe('startAgentServer', () => {
   });
 });
 
+describe('the agent behind the calls', () => {
+  it('reports each authorized call, with the name the agent gives when its session opens, cleaned', async () => {
+    const calls = [];
+    const server = await startAgentServer({ port: 0, getToken: () => TOKEN, tools, version: '2.0.0', onCall: (call) => calls.push(call) });
+    try {
+      await post(server.port, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', clientInfo: { name: 'claude-code', version: '2.1.0' } } });
+      await post(server.port, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
+      await post(server.port, { jsonrpc: '2.0', id: 3, method: 'initialize', params: { clientInfo: { name: `\u202eevil\nname${'x'.repeat(100)}` } } });
+      await post(server.port, { jsonrpc: '2.0', id: 4, method: 'initialize', params: { clientInfo: { name: 42 } } });
+      // Calls without the token, or that cannot be read, are not an agent's.
+      await post(server.port, { jsonrpc: '2.0', id: 5, method: 'ping' }, { headers: { Authorization: '' } });
+      await post(server.port, '{not json');
+      expect(calls).toEqual([
+        { clientName: 'claude-code' },
+        { clientName: null },
+        { clientName: `evilname${'x'.repeat(52)}` },
+        { clientName: null }
+      ]);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it('answers the agent even when reporting its call fails', async () => {
+    const server = await startAgentServer({ port: 0, getToken: () => TOKEN, tools, version: '2.0.0', onCall: () => {
+      throw new Error('no window');
+    } });
+    try {
+      expect((await post(server.port, { jsonrpc: '2.0', id: 1, method: 'ping' })).status).toBe(200);
+    } finally {
+      await server.close();
+    }
+  });
+});
+
 describe('newToken', () => {
   it('is long, URL-safe and different each time', () => {
     const a = newToken();

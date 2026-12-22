@@ -103,11 +103,43 @@ export const responseOutcome = (response, t) => {
   return [response.status, response.statusText].filter(Boolean).join(' ') || t('AGENT_SERVER.OUTCOME_NONE');
 };
 
-/** How to add the server to each agent, with the URL and the token filled in. */
+/**
+ * How to add the server to each agent, with the URL and the token filled in: a command for Claude Code, a
+ * block of config.toml for Codex, and the mcp.json entry that Cursor and most other MCP clients read.
+ */
 export const agentCommands = ({ url, token }) => ({
   claudeCode: `claude mcp add --transport http restlab ${url} --header "Authorization: Bearer ${token}"`,
-  codex: `[mcp_servers.restlab]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${token}" }`
+  codex: `[mcp_servers.restlab]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${token}" }`,
+  mcpJson: JSON.stringify({ mcpServers: { restlab: { url, headers: { Authorization: `Bearer ${token}` } } } }, null, 2)
 });
+
+// The names agents give when they open a session, as people know them.
+const AGENT_NAMES = [
+  [/^claude[-_ ]?code/i, 'Claude Code'],
+  [/^codex/i, 'Codex'],
+  [/^cursor/i, 'Cursor'],
+  [/^(vscode|visual studio code)/i, 'VS Code'],
+  [/^opencode/i, 'OpenCode'],
+  [/^windsurf/i, 'Windsurf'],
+  [/^zed/i, 'Zed']
+];
+
+/** The agent's name for the screen; null when it did not give one. */
+export const agentDisplayName = (name) => {
+  if (typeof name !== 'string' || !name) return null;
+  const known = AGENT_NAMES.find(([pattern]) => pattern.test(name));
+  return known ? known[1] : name;
+};
+
+/**
+ * Where the server stands, in one word: `off`; `error` (it could not start); `waiting` (listening, no agent
+ * has called lately); or `connected` (an agent called lately).
+ */
+export const agentServerState = (status) => {
+  if (!status?.enabled) return 'off';
+  if (!status.running) return 'error';
+  return status.agent ? 'connected' : 'waiting';
+};
 
 /** The token as shown on screen: enough to tell two apart, not enough to use. */
 export const maskToken = (token) => (typeof token === 'string' && token.length > 8 ? `${'•'.repeat(8)}${token.slice(-4)}` : '••••');

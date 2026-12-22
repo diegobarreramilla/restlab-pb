@@ -3,28 +3,10 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from 'providers/Theme';
 import ToggleSwitch from 'components/ToggleSwitch';
+import AgentServerCommand from 'components/AgentServerCommand';
 import useAgentServerStatus from 'hooks/useAgentServerStatus';
-import useCopyToClipboard from 'hooks/useCopyToClipboard';
 import { agentCommands, maskToken } from 'utils/agent-server';
 import StyledWrapper from './StyledWrapper';
-
-// Shows the command with the token masked, and copies it whole.
-const CopyBlock = ({ label, text, shownText, testId }) => {
-  const { t } = useTranslation();
-  const { copied, copyToClipboard } = useCopyToClipboard();
-  const copy = () => copyToClipboard(text).catch(() => toast.error(t('AGENT_SERVER.COPY_FAILED')));
-  return (
-    <div className="agent-block">
-      <div className="agent-block-header">
-        <span>{label}</span>
-        <button type="button" className="agent-link" onClick={copy} data-testid={`${testId}-copy`}>
-          {copied ? t('AGENT_SERVER.COPIED') : t('AGENT_SERVER.COPY')}
-        </button>
-      </div>
-      <pre className="agent-code" data-testid={testId}>{shownText}</pre>
-    </div>
-  );
-};
 
 // The local MCP server the user's own coding agent calls: off until turned on here.
 const AgentServer = () => {
@@ -98,8 +80,9 @@ const AgentServer = () => {
             <p className="agent-description">
               {status.running ? t('AGENT_SERVER.LISTENING', { url: status.url }) : t('AGENT_SERVER.NOT_LISTENING')}
             </p>
-            <CopyBlock label={t('AGENT_SERVER.CLAUDE_CODE')} text={commands.claudeCode} shownText={shownCommands.claudeCode} testId="agent-server-claude-code" />
-            <CopyBlock label={t('AGENT_SERVER.CODEX')} text={commands.codex} shownText={shownCommands.codex} testId="agent-server-codex" />
+            <AgentServerCommand label={t('AGENT_SERVER.CLAUDE_CODE')} text={commands.claudeCode} shownText={shownCommands.claudeCode} testId="agent-server-claude-code" />
+            <AgentServerCommand label={t('AGENT_SERVER.CODEX')} text={commands.codex} shownText={shownCommands.codex} testId="agent-server-codex" />
+            <AgentServerCommand label={t('AGENT_SERVER.MCP_JSON')} text={commands.mcpJson} shownText={shownCommands.mcpJson} testId="agent-server-mcp-json" />
             <p className="agent-description">{t('AGENT_SERVER.TOKEN_NOTE')}</p>
             <button type="button" className="agent-link" onClick={regenerate} data-testid="agent-server-regenerate">
               {t('AGENT_SERVER.REGENERATE')}

@@ -260,17 +260,65 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
   };
 };
 
+// An agent counts as connected while it called in this long: MCP over plain HTTP has no open connection to watch,
+// and an agent calls only when its session starts and when it uses a tool.
+const AGENT_ACTIVE_MS = 15 * 60 * 1000;
+
 /**
  * Turns the server on and off as the user asks, and keeps one running instance in step with the saved
- * settings. `start` is `startAgentServer`, injectable for tests.
+ * settings. `start` is `startAgentServer`, injectable for tests. `onChange(status)` runs whenever what
+ * `status()` returns changes, including an agent's call and the moment it stops counting as connected.
  */
-const createAgentServerController = ({ settings, tools, version, start = startAgentServer }) => {
+const createAgentServerController = ({ settings, tools, version, start = startAgentServer, onChange = () => {}, now = Date.now, activeMs = AGENT_ACTIVE_MS }) => {
   let running = null;
   let lastError = null;
+  // The last agent that called the running server: { name, lastCallAt }; name is null until one says it.
+  let agent = null;
+  let agentTimer = null;
+
+  const forgetAgent = () => {
+    clearTimeout(agentTimer);
+    agentTimer = null;
+    agent = null;
+  };
+
+  const status = () => {
+    const { enabled, port } = settings.get();
+    return {
+      enabled,
+      port,
+      running: Boolean(running),
+      url: `http://${HOST}:${port}${PATH}`,
+      // Only while on: the screen shows it then, and asking while off must not create one.
+      token: enabled ? settings.token() : null,
+      error: enabled && !running ? lastError : null,
+      agent: running && agent ? { ...agent } : null
+    };
+  };
+
+  const changed = () => {
+    try {
+      onChange(status());
+    } catch (error) {
+      // A closed window must not break the server.
+    }
+  };
+
+  const agentCalled = ({ clientName }) => {
+    agent = { name: clientName || agent?.name || null, lastCallAt: now() };
+    clearTimeout(agentTimer);
+    agentTimer = setTimeout(() => {
+      forgetAgent();
+      changed();
+    }, activeMs);
+    agentTimer.unref?.();
+    changed();
+  };
 
   const stopNow = async () => {
     const current = running;
     running = null;
+    forgetAgent();
     if (current) await current.close();
   };
 
@@ -279,7 +327,7 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
     if (running && (!enabled || running.port !== port)) await stopNow();
     if (!enabled || running) return;
     try {
-      running = await start({ port, getToken: settings.token, tools, version });
+      running = await start({ port, getToken: settings.token, tools, version, onCall: agentCalled });
       lastError = null;
     } catch (error) {
       lastError = error.code === 'EADDRINUSE' ? 'port-in-use' : 'start-failed';
@@ -295,36 +343,30 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
   const sync = () => queued(syncNow);
   const stop = () => queued(stopNow);
 
-  const status = () => {
-    const { enabled, port } = settings.get();
-    return {
-      enabled,
-      port,
-      running: Boolean(running),
-      url: `http://${HOST}:${port}${PATH}`,
-      // Only while on: the screen shows it then, and asking while off must not create one.
-      token: enabled ? settings.token() : null,
-      error: enabled && !running ? lastError : null
-    };
+  const afterChange = async () => {
+    await sync();
+    changed();
+    return status();
   };
 
   return {
     status,
-    sync,
+    sync: afterChange,
     stop,
     setEnabled: async (enabled) => {
       settings.setEnabled(enabled);
-      await sync();
-      return status();
+      return afterChange();
     },
     setPort: async (port) => {
       settings.setPort(port);
-      await sync();
-      return status();
+      return afterChange();
     },
-    // The running server reads the token on every call, so the old one stops working at once.
+    // The running server reads the token on every call, so the old one stops working at once, and the agent
+    // that held it is no longer connected.
     regenerateToken: () => {
       settings.regenerateToken();
+      forgetAgent();
+      changed();
       return status();
     }
   };
@@ -360,7 +402,10 @@ const registerAgentServerIpc = (mainWindow) => {
   controller = createAgentServerController({
     settings: createAgentServerStore(),
     tools: createTools({ askRenderer: asker.ask, buildReport: reports.build, findRouteCommits: createRouteCommitsFinder({ projectLinks }) }),
-    version: app.getVersion()
+    version: app.getVersion(),
+    onChange: (next) => {
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('main:agent-server:status', next);
+    }
   });
 
   ipcMain.handle('renderer:agent-server:status', () => controller.status());
@@ -381,4 +426,5 @@ module.exports.createRendererAsker = createRendererAsker;
 module.exports.createAgentServerController = createAgentServerController;
 module.exports.createTools = createTools;
 module.exports.NO_FAILURE_TEXT = NO_FAILURE_TEXT;
+module.exports.AGENT_ACTIVE_MS = AGENT_ACTIVE_MS;
 module.exports.createRouteCommitsFinder = createRouteCommitsFinder;

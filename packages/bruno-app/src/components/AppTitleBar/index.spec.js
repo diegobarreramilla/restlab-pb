@@ -10,6 +10,7 @@ jest.mock('ui/ActionIcon', () => ({ children, onClick, label }) => (
   <button onClick={onClick} aria-label={label}>{children}</button>
 ));
 jest.mock('components/ResponsePane/ResponseLayoutToggle', () => () => null);
+jest.mock('./AgentConnect', () => () => null);
 
 import AppTitleBar from './index';
 

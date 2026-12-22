@@ -107,7 +107,20 @@ const readBody = (req) => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 
-const createRequestListener = ({ getToken, getPort, tools, version }) => async (req, res) => {
+// The name an agent gives in `initialize` (Claude Code says `claude-code`), kept short and on one line: it
+// is shown on screen and comes from a program RestLab does not control.
+const clientNameOf = (messages) => {
+  const name = messages.find((one) => isRequest(one) && one.method === 'initialize')?.params?.clientInfo?.name;
+  if (typeof name !== 'string') return null;
+  const clean = name.replace(/[^\x20-\x7E]/g, '').trim().slice(0, 60);
+  return clean || null;
+};
+
+/**
+ * `onCall({ clientName })` runs after each authorized call the server can read, before it is answered;
+ * `clientName` is set only on calls that open a session (`initialize`).
+ */
+const createRequestListener = ({ getToken, getPort, tools, version, onCall = () => {} }) => async (req, res) => {
   const port = getPort();
   if (!isTrustedCaller(req, port)) return send(res, 403, rpcError(null, JSON_RPC.INVALID_REQUEST, 'Forbidden'));
   if (req.url.split('?')[0] !== PATH) return send(res, 404, rpcError(null, JSON_RPC.INVALID_REQUEST, 'Not found'));
@@ -129,6 +142,11 @@ const createRequestListener = ({ getToken, getPort, tools, version }) => async (
   // Protocol versions before 2025-06-18 let an agent send several messages in one array.
   const messages = Array.isArray(message) ? message : [message];
   if (!messages.length || messages.length > MAX_BATCH) return send(res, 400, rpcError(null, JSON_RPC.INVALID_REQUEST, 'Invalid request'));
+  try {
+    onCall({ clientName: clientNameOf(messages) });
+  } catch (error) {
+    // What the screen shows of the agent never stops the agent's call.
+  }
 
   try {
     const answers = (await Promise.all(messages.map((one) => handleMessage(one, { tools, version })))).filter(Boolean);
@@ -141,10 +159,10 @@ const createRequestListener = ({ getToken, getPort, tools, version }) => async (
   }
 };
 
-/** Starts listening on 127.0.0.1:`port` (0 picks a free one); resolves to `{ port, close() }`. */
-const startAgentServer = ({ port, getToken, tools, version }) => new Promise((resolve, reject) => {
+/** Starts listening on 127.0.0.1:`port` (0 picks a free one); resolves to `{ port, close() }`. `onCall` as above. */
+const startAgentServer = ({ port, getToken, tools, version, onCall }) => new Promise((resolve, reject) => {
   let boundPort = port;
-  const server = http.createServer(createRequestListener({ getToken, getPort: () => boundPort, tools, version }));
+  const server = http.createServer(createRequestListener({ getToken, getPort: () => boundPort, tools, version, onCall }));
   // A call is small and answered at once; a client that holds a connection open gets cut.
   server.requestTimeout = REQUEST_TIMEOUT_MS;
   server.headersTimeout = REQUEST_TIMEOUT_MS;

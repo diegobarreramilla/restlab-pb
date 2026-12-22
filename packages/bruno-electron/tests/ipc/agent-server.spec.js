@@ -409,4 +409,83 @@ describe('createAgentServerController', () => {
     expect(getToken()).not.toBe(before);
     expect(controller.status().token).toBe(getToken());
   });
+  describe('the agent that calls', () => {
+    const connected = (initial = { enabled: true }) => {
+      const settings = settingsOver(memoryStore(initial));
+      const changes = [];
+      let clock = 1000;
+      const start = jest.fn(async ({ port }) => ({ port, close: jest.fn(async () => {}) }));
+      const controller = createAgentServerController({
+        settings, tools: {}, version: '2.0.0', start, onChange: (next) => changes.push(next), now: () => clock, activeMs: 60000
+      });
+      return { controller, start, changes, tick: (ms) => {
+        clock += ms;
+      } };
+    };
+
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('shows no agent until one calls, then its name and the time of its last call', async () => {
+      const { controller, start, changes, tick } = connected();
+      await controller.sync();
+      expect(controller.status().agent).toBe(null);
+      const { onCall } = start.mock.calls[0][0];
+
+      onCall({ clientName: 'claude-code' });
+      expect(controller.status().agent).toEqual({ name: 'claude-code', lastCallAt: 1000 });
+      tick(5000);
+      // A tool call does not repeat the name: the agent said it when its session opened.
+      onCall({ clientName: null });
+      expect(controller.status().agent).toEqual({ name: 'claude-code', lastCallAt: 6000 });
+      expect(changes.at(-1).agent).toEqual({ name: 'claude-code', lastCallAt: 6000 });
+    });
+
+    it('stops counting an agent as connected after a while without calls, and says so', async () => {
+      const { controller, start, changes } = connected();
+      await controller.sync();
+      start.mock.calls[0][0].onCall({ clientName: 'codex-mcp-client' });
+      jest.advanceTimersByTime(59999);
+      expect(controller.status().agent).not.toBe(null);
+      jest.advanceTimersByTime(1);
+      expect(controller.status().agent).toBe(null);
+      expect(changes.at(-1).agent).toBe(null);
+    });
+
+    it('forgets the agent when the server stops or the token changes', async () => {
+      const { controller, start, changes } = connected();
+      await controller.sync();
+      start.mock.calls[0][0].onCall({ clientName: 'claude-code' });
+      controller.regenerateToken();
+      expect(controller.status().agent).toBe(null);
+      expect(changes.at(-1).agent).toBe(null);
+
+      start.mock.calls[0][0].onCall({ clientName: 'claude-code' });
+      const off = await controller.setEnabled(false);
+      expect(off.agent).toBe(null);
+      expect(changes.at(-1)).toMatchObject({ enabled: false, running: false, agent: null });
+    });
+
+    it('tells the window about every change of the switch and the port', async () => {
+      const { controller, changes } = connected({});
+      await controller.setEnabled(true);
+      await controller.setPort(50003);
+      expect(changes.map(({ enabled, port, running }) => ({ enabled, port, running }))).toEqual([
+        { enabled: true, port: DEFAULT_PORT, running: true },
+        { enabled: true, port: 50003, running: true }
+      ]);
+    });
+
+    it('keeps the server working when the window cannot be told', async () => {
+      const settings = settingsOver(memoryStore({ enabled: true }));
+      const start = jest.fn(async ({ port }) => ({ port, close: jest.fn(async () => {}) }));
+      const controller = createAgentServerController({
+        settings, tools: {}, version: '2.0.0', start, onChange: () => {
+          throw new Error('window closed');
+        }
+      });
+      await expect(controller.sync()).resolves.toMatchObject({ running: true });
+      expect(() => start.mock.calls[0][0].onCall({ clientName: 'x' })).not.toThrow();
+    });
+  });
 });
