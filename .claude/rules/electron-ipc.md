@@ -171,8 +171,10 @@ runs.
 - `DISABLE_SAMPLE_COLLECTION_IMPORT` — skip sample collection on first launch.
 - `PLAYWRIGHT` — signals the app is running under Playwright (read in `preload.js`, stores, etc.).
 - `DISABLE_SINGLE_INSTANCE` — allow multiple app instances.
+- `RESTLAB_SHOW_HIDDEN_FEATURES` — shows the Bruno features RestLab hides (`store/hidden-features.js`, today the
+  mock servers). Without it their beta preference always reads off.
 
-(All four are set to `'true'` for e2e in `playwright/index.ts`.)
+(All five are set to `'true'` for e2e in `playwright/index.ts`.)
 
 ## Before adding or changing an IPC handler — checklist
 
