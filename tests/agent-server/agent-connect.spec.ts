@@ -81,17 +81,18 @@ test.describe('«MCP» in the title bar', () => {
         await page.screenshot({ path: test.info().outputPath('mcp-connected.png'), clip: { x: 0, y: 0, width: page.viewportSize()?.width || 1280, height: 40 } });
 
         await agentConnect.trigger().click();
-        await expect(agentConnect.state()).toContainText('Claude Code is connected.');
+        await expect(agentConnect.state()).toContainText('Connected: Claude Code');
         await agentConnect.preferences().click();
         await agentServer.regenerate().click();
         await closePreferences(page);
         await expect(agentConnect.trigger()).toHaveAttribute('data-state', 'waiting');
         // The old token no longer opens the server.
         expect(await initialize(mcpPort, token, 'claude-code')).toBe(401);
-        await expect(agentConnect.trigger()).toHaveAttribute('data-state', 'waiting');
+        await expect(agentConnect.detail()).toHaveText('waiting');
       });
     } finally {
-      await turnOffAgentServer(page);
+      // A failed cleanup must not hide the step that failed.
+      await turnOffAgentServer(page).catch(() => {});
     }
     await expect(agentConnect.trigger()).toHaveAttribute('data-state', 'off');
   });

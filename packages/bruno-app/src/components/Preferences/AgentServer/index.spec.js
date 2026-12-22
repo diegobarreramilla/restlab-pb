@@ -40,6 +40,13 @@ describe('AgentServer preferences', () => {
     expect(screen.getByTestId('agent-server')).not.toHaveTextContent(TOKEN_1);
   });
 
+  it('gives the mcp.json entry too, and names the agent that is connected', async () => {
+    callIpc.mockResolvedValue({ ...ON, agent: { name: 'codex-mcp-client', lastCallAt: Date.now() } });
+    renderPane();
+    expect(await screen.findByTestId('agent-server-mcp-json')).toHaveTextContent('"Authorization": "Bearer ••••••••1111"');
+    expect(screen.getByTestId('agent-server-agent')).toHaveTextContent('Connected: Codex');
+  });
+
   it('says when the port is taken', async () => {
     callIpc.mockResolvedValue({ ...ON, running: false, error: 'port-in-use' });
     renderPane();

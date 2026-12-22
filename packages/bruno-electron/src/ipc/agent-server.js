@@ -261,7 +261,8 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
 };
 
 // An agent counts as connected while it called in this long: MCP over plain HTTP has no open connection to watch,
-// and an agent calls only when its session starts and when it uses a tool.
+// and an agent calls only when its session starts and when it uses a tool. The window says how long, from the
+// status's `agentActiveMinutes`.
 const AGENT_ACTIVE_MS = 15 * 60 * 1000;
 
 /**
@@ -275,6 +276,9 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
   // The last agent that called the running server: { name, lastCallAt }; name is null until one says it.
   let agent = null;
   let agentTimer = null;
+  // Each started server reports its calls under its own number; a server that is closing still answers the calls
+  // it already read, and those must not show an agent on the server that replaces it.
+  let serverNumber = 0;
 
   const forgetAgent = () => {
     clearTimeout(agentTimer);
@@ -292,7 +296,8 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
       // Only while on: the screen shows it then, and asking while off must not create one.
       token: enabled ? settings.token() : null,
       error: enabled && !running ? lastError : null,
-      agent: running && agent ? { ...agent } : null
+      agent: running && agent ? { ...agent } : null,
+      agentActiveMinutes: Math.round(activeMs / 60000)
     };
   };
 
@@ -318,6 +323,7 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
   const stopNow = async () => {
     const current = running;
     running = null;
+    serverNumber += 1;
     forgetAgent();
     if (current) await current.close();
   };
@@ -326,8 +332,13 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
     const { enabled, port } = settings.get();
     if (running && (!enabled || running.port !== port)) await stopNow();
     if (!enabled || running) return;
+    serverNumber += 1;
+    const ownNumber = serverNumber;
+    const onCall = (call) => {
+      if (ownNumber === serverNumber) agentCalled(call);
+    };
     try {
-      running = await start({ port, getToken: settings.token, tools, version, onCall: agentCalled });
+      running = await start({ port, getToken: settings.token, tools, version, onCall });
       lastError = null;
     } catch (error) {
       lastError = error.code === 'EADDRINUSE' ? 'port-in-use' : 'start-failed';
@@ -343,7 +354,7 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
   const sync = () => queued(syncNow);
   const stop = () => queued(stopNow);
 
-  const afterChange = async () => {
+  const syncAndNotify = async () => {
     await sync();
     changed();
     return status();
@@ -351,15 +362,15 @@ const createAgentServerController = ({ settings, tools, version, start = startAg
 
   return {
     status,
-    sync: afterChange,
+    sync: syncAndNotify,
     stop,
     setEnabled: async (enabled) => {
       settings.setEnabled(enabled);
-      return afterChange();
+      return syncAndNotify();
     },
     setPort: async (port) => {
       settings.setPort(port);
-      return afterChange();
+      return syncAndNotify();
     },
     // The running server reads the token on every call, so the old one stops working at once, and the agent
     // that held it is no longer connected.
@@ -426,5 +437,4 @@ module.exports.createRendererAsker = createRendererAsker;
 module.exports.createAgentServerController = createAgentServerController;
 module.exports.createTools = createTools;
 module.exports.NO_FAILURE_TEXT = NO_FAILURE_TEXT;
-module.exports.AGENT_ACTIVE_MS = AGENT_ACTIVE_MS;
 module.exports.createRouteCommitsFinder = createRouteCommitsFinder;

@@ -20,7 +20,7 @@ const { callIpc } = jest.requireMock('utils/common/ipc');
 
 const TOKEN = 'token-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9876';
 const OFF = { enabled: false, port: 47811, running: false, url: 'http://127.0.0.1:47811/mcp', token: null, error: null, agent: null };
-const WAITING = { ...OFF, enabled: true, running: true, token: TOKEN };
+const WAITING = { ...OFF, enabled: true, running: true, token: TOKEN, agentActiveMinutes: 15 };
 const CONNECTED = { ...WAITING, agent: { name: 'claude-code', lastCallAt: new Date(2026, 11, 21, 14, 32).getTime() } };
 
 let pushStatus = null;
@@ -64,6 +64,8 @@ describe('AgentConnect', () => {
     await waitFor(() => expect(screen.getByTestId('agent-connect')).toHaveAttribute('data-state', 'waiting'));
     expect(callIpc).toHaveBeenCalledWith('renderer:agent-server:set-enabled', { enabled: true });
     expect(screen.getByTestId('agent-connect-detail')).toHaveTextContent('waiting');
+    expect(screen.getByTestId('agent-connect')).toHaveAttribute('aria-label', 'MCP: waiting');
+    expect(screen.getByTestId('agent-connect-state')).toHaveTextContent('No agent has called in the last 15 minutes.');
     expect(screen.getByTestId('agent-connect-command')).toHaveTextContent('claude mcp add --transport http restlab http://127.0.0.1:47811/mcp');
     expect(screen.getByTestId('agent-connect-command')).toHaveTextContent('Bearer ••••••••9876');
     expect(screen.getByTestId('agent-connect-panel')).not.toHaveTextContent(TOKEN);
@@ -90,7 +92,7 @@ describe('AgentConnect', () => {
     act(() => pushStatus(CONNECTED));
     expect(screen.getByTestId('agent-connect')).toHaveAttribute('data-state', 'connected');
     expect(screen.getByTestId('agent-connect-detail')).toHaveTextContent('Claude Code');
-    expect(screen.getByTestId('agent-connect-state')).toHaveTextContent(/Claude Code is connected\. Last call at .*32/);
+    expect(screen.getByTestId('agent-connect-state')).toHaveTextContent(/Connected: Claude Code, as the agent names itself\. Last call at .*32/);
 
     act(() => pushStatus(WAITING));
     expect(screen.getByTestId('agent-connect')).toHaveAttribute('data-state', 'waiting');

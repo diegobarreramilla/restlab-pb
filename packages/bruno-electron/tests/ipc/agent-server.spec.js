@@ -466,6 +466,24 @@ describe('createAgentServerController', () => {
       expect(changes.at(-1)).toMatchObject({ enabled: false, running: false, agent: null });
     });
 
+    it('does not show, on a new server, an agent that called the one it replaced', async () => {
+      const { controller, start } = connected();
+      await controller.sync();
+      const oldOnCall = start.mock.calls[0][0].onCall;
+      await controller.setPort(50004);
+      // The closing server still answers a call it had read.
+      oldOnCall({ clientName: 'claude-code' });
+      expect(controller.status().agent).toBe(null);
+      start.mock.calls[1][0].onCall({ clientName: 'codex' });
+      expect(controller.status().agent).toMatchObject({ name: 'codex' });
+    });
+
+    it('says how long an agent counts as connected', async () => {
+      const { controller } = connected();
+      await controller.sync();
+      expect(controller.status().agentActiveMinutes).toBe(1);
+    });
+
     it('tells the window about every change of the switch and the port', async () => {
       const { controller, changes } = connected({});
       await controller.setEnabled(true);

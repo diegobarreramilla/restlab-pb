@@ -141,5 +141,35 @@ export const agentServerState = (status) => {
   return status.agent ? 'connected' : 'waiting';
 };
 
+const formatTime = (timestamp) => new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+/**
+ * The server's state for the screen: `state` as `agentServerState` gives it, `detail` (a word or the agent's
+ * name, for the title bar; null while off) and `line` (a sentence).
+ */
+export const describeAgentServer = (status, t) => {
+  const state = agentServerState(status);
+  switch (state) {
+    case 'connected': {
+      const agent = agentDisplayName(status.agent.name) || t('AGENT_CONNECT.AN_AGENT');
+      return { state, detail: agent, line: t('AGENT_CONNECT.CONNECTED_LINE', { agent, time: formatTime(status.agent.lastCallAt) }) };
+    }
+    case 'waiting':
+      return {
+        state,
+        detail: t('AGENT_CONNECT.WAITING'),
+        line: t('AGENT_CONNECT.WAITING_LINE', { url: status.url, count: status.agentActiveMinutes })
+      };
+    case 'error':
+      return {
+        state,
+        detail: t('AGENT_CONNECT.NOT_RUNNING'),
+        line: t(status.error === 'port-in-use' ? 'AGENT_SERVER.PORT_IN_USE' : 'AGENT_SERVER.START_FAILED', { port: status.port })
+      };
+    default:
+      return { state, detail: null, line: t('AGENT_CONNECT.OFF_LINE') };
+  }
+};
+
 /** The token as shown on screen: enough to tell two apart, not enough to use. */
 export const maskToken = (token) => (typeof token === 'string' && token.length > 8 ? `${'•'.repeat(8)}${token.slice(-4)}` : '••••');

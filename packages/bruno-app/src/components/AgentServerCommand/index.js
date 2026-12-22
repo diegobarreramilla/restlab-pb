@@ -14,7 +14,7 @@ const AgentServerCommand = ({ label, text, shownText, testId }) => {
   return (
     <StyledWrapper>
       <div className="command-header">
-        <span className="command-label">{label}</span>
+        <span>{label}</span>
         <button type="button" className="command-copy" onClick={copy} data-testid={`${testId}-copy`}>
           {copied ? t('AGENT_SERVER.COPIED') : t('AGENT_SERVER.COPY')}
         </button>

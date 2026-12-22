@@ -5,7 +5,7 @@ import { useTheme } from 'providers/Theme';
 import ToggleSwitch from 'components/ToggleSwitch';
 import AgentServerCommand from 'components/AgentServerCommand';
 import useAgentServerStatus from 'hooks/useAgentServerStatus';
-import { agentCommands, maskToken } from 'utils/agent-server';
+import { agentCommands, describeAgentServer, maskToken } from 'utils/agent-server';
 import StyledWrapper from './StyledWrapper';
 
 // The local MCP server the user's own coding agent calls: off until turned on here.
@@ -80,6 +80,9 @@ const AgentServer = () => {
             <p className="agent-description">
               {status.running ? t('AGENT_SERVER.LISTENING', { url: status.url }) : t('AGENT_SERVER.NOT_LISTENING')}
             </p>
+            {status.agent ? (
+              <p className="agent-description" data-testid="agent-server-agent">{describeAgentServer(status, t).line}</p>
+            ) : null}
             <AgentServerCommand label={t('AGENT_SERVER.CLAUDE_CODE')} text={commands.claudeCode} shownText={shownCommands.claudeCode} testId="agent-server-claude-code" />
             <AgentServerCommand label={t('AGENT_SERVER.CODEX')} text={commands.codex} shownText={shownCommands.codex} testId="agent-server-codex" />
             <AgentServerCommand label={t('AGENT_SERVER.MCP_JSON')} text={commands.mcpJson} shownText={shownCommands.mcpJson} testId="agent-server-mcp-json" />

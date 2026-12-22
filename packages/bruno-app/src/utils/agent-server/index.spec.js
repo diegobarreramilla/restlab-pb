@@ -1,4 +1,4 @@
-import { agentCommands, agentDisplayName, agentServerState, findAgentRequest, findLastFailure, maskToken, responseOutcome, sendFingerprint, sendProgress } from './index';
+import { agentCommands, agentDisplayName, agentServerState, describeAgentServer, findAgentRequest, findLastFailure, maskToken, responseOutcome, sendFingerprint, sendProgress } from './index';
 
 const item = (uid, response, { type = 'http-request', sentAt } = {}) => ({
   uid,
@@ -76,6 +76,26 @@ describe('agentServerState', () => {
     expect(agentServerState({ enabled: true, running: false, error: 'port-in-use' })).toBe('error');
     expect(agentServerState({ enabled: true, running: true, agent: null })).toBe('waiting');
     expect(agentServerState({ enabled: true, running: true, agent: { name: null, lastCallAt: 1 } })).toBe('connected');
+  });
+});
+
+describe('describeAgentServer', () => {
+  const t = (key, values) => (values ? `${key} ${JSON.stringify(values)}` : key);
+  const on = { enabled: true, running: true, port: 1, url: 'http://127.0.0.1:1/mcp', agentActiveMinutes: 15, agent: null };
+
+  it('gives no detail while off', () => {
+    expect(describeAgentServer({ enabled: false }, t)).toEqual({ state: 'off', detail: null, line: 'AGENT_CONNECT.OFF_LINE' });
+  });
+
+  it('says how long it has waited for an agent, and why it is not running', () => {
+    expect(describeAgentServer(on, t).line).toBe('AGENT_CONNECT.WAITING_LINE {"url":"http://127.0.0.1:1/mcp","count":15}');
+    expect(describeAgentServer({ ...on, running: false, error: 'port-in-use' }, t).line).toBe('AGENT_SERVER.PORT_IN_USE {"port":1}');
+    expect(describeAgentServer({ ...on, running: false, error: 'start-failed' }, t).line).toBe('AGENT_SERVER.START_FAILED {"port":1}');
+  });
+
+  it('names the agent, or says «an agent» when it gave no name', () => {
+    expect(describeAgentServer({ ...on, agent: { name: 'claude-code', lastCallAt: 0 } }, t).detail).toBe('Claude Code');
+    expect(describeAgentServer({ ...on, agent: { name: null, lastCallAt: 0 } }, t).detail).toBe('AGENT_CONNECT.AN_AGENT');
   });
 });
 

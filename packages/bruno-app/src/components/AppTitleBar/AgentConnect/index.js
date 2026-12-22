@@ -11,7 +11,7 @@ import { useTheme } from 'providers/Theme';
 import { updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { selectActiveTab } from 'src/selectors/tab';
-import { agentCommands, agentDisplayName, agentServerState, maskToken } from 'utils/agent-server';
+import { agentCommands, describeAgentServer, maskToken } from 'utils/agent-server';
 import StyledWrapper, { PanelWrapper } from './StyledWrapper';
 
 const CLIENTS = [
@@ -35,29 +35,6 @@ const hideOnEscape = {
   }
 };
 
-const formatTime = (timestamp) => new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-// What the title bar says next to «MCP», and the longer line inside the panel.
-const describeState = (state, status, t) => {
-  const agentName = agentDisplayName(status?.agent?.name) || t('AGENT_CONNECT.AN_AGENT');
-  switch (state) {
-    case 'connected':
-      return {
-        detail: agentName,
-        line: t('AGENT_CONNECT.CONNECTED_LINE', { agent: agentName, time: formatTime(status.agent.lastCallAt) })
-      };
-    case 'waiting':
-      return { detail: t('AGENT_CONNECT.WAITING'), line: t('AGENT_CONNECT.WAITING_LINE', { url: status.url }) };
-    case 'error':
-      return {
-        detail: t('AGENT_CONNECT.NOT_RUNNING'),
-        line: t(status.error === 'port-in-use' ? 'AGENT_SERVER.PORT_IN_USE' : 'AGENT_SERVER.START_FAILED', { port: status.port })
-      };
-    default:
-      return { detail: null, line: t('AGENT_CONNECT.OFF_LINE') };
-  }
-};
-
 /**
  * «MCP» in the title bar: where the local MCP server for the user's own coding agent stands, and a small
  * panel to turn it on and add it to the agent. Quiet while off; it names the agent while one is connected.
@@ -75,8 +52,7 @@ const AgentConnect = () => {
 
   if (!status) return null;
 
-  const state = agentServerState(status);
-  const { detail, line } = describeState(state, status, t);
+  const { state, detail, line } = describeAgentServer(status, t);
   const shownClient = CLIENTS.find((one) => one.value === client);
 
   const toggle = () => change('renderer:agent-server:set-enabled', { enabled: !status.enabled })
@@ -94,12 +70,11 @@ const AgentConnect = () => {
 
   const trigger = (
     <StyledWrapper
-      as="button"
       type="button"
       data-testid="agent-connect"
       data-state={state}
       title={line}
-      aria-label={detail ? `MCP: ${detail}` : t('AGENT_CONNECT.TITLE')}
+      aria-label={detail ? t('AGENT_CONNECT.ARIA_DETAIL', { detail }) : t('AGENT_CONNECT.TITLE')}
     >
       <span className="mcp-label">MCP</span>
       {detail ? <span className="mcp-detail" data-testid="agent-connect-detail">{detail}</span> : null}

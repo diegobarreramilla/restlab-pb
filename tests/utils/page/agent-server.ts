@@ -20,7 +20,6 @@ export const buildAgentConnectLocators = (page: Page) => ({
   detail: () => page.getByTestId('agent-connect-detail'),
   panel: () => page.getByTestId('agent-connect-panel'),
   state: () => page.getByTestId('agent-connect-state'),
-  enabled: () => page.getByTestId('agent-connect-enabled'),
   client: (name: string) => page.getByTestId('agent-connect-panel').getByRole('radio', { name }),
   command: () => page.getByTestId('agent-connect-command'),
   copyCommand: () => page.getByTestId('agent-connect-command-copy'),
