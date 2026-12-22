@@ -4,6 +4,7 @@ const path = require('path');
 const { getWorkspaceApiSpecs, validateWorkspacePath } = require('../../utils/workspace-config');
 const { parseAndValidateApiSpec } = require('../../utils/apiSpecs');
 const mockServer = require('../../app/mock-server/mock-server');
+const { preferencesUtil } = require('../../store/preferences');
 const { buildMockResponsesFromSpec } = require('../../app/mock-server/mock-spec-routes');
 const {
   appendMockResponses,
@@ -79,6 +80,9 @@ const registerMockServerIpc = (mainWindow) => {
   });
 
   ipcMain.handle('renderer:mock-server-start', async (_event, payload) => {
+    if (!preferencesUtil.isBetaFeatureEnabled('mock-server')) {
+      return { success: false, error: 'Mock servers are not available in this version of RestLab.' };
+    }
     try {
       const result = await mockServer.start(payload);
       return { success: true, ...result };

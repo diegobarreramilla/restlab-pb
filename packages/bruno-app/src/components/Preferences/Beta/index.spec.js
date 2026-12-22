@@ -186,3 +186,37 @@ describe('Beta preferences: Mock Server toggle', () => {
     expect(mockServerToggle()).toBeChecked();
   });
 });
+
+describe('Beta preferences: features RestLab hides', () => {
+  afterEach(() => {
+    delete window.hiddenBetaFeatures;
+  });
+
+  const renderWithoutMockServer = () => {
+    useDispatch.mockReturnValue(jest.fn());
+    useSelector.mockImplementation((selector) => selector({
+      app: { preferences: { beta: { 'mock-server': false } } },
+      collections: { mockResponseEditors: {} }
+    }));
+    render(
+      <ThemeProvider>
+        <Beta />
+      </ThemeProvider>
+    );
+  };
+
+  it('leaves out a feature the main process lists as hidden', () => {
+    window.hiddenBetaFeatures = ['mock-server'];
+    renderWithoutMockServer();
+
+    expect(screen.queryByTestId('mock-server-beta-toggle')).not.toBeInTheDocument();
+    expect(screen.getByText('gRPC Scripting')).toBeInTheDocument();
+  });
+
+  it('shows the feature when nothing is hidden', () => {
+    window.hiddenBetaFeatures = [];
+    renderWithoutMockServer();
+
+    expect(screen.getByTestId('mock-server-beta-toggle')).toBeInTheDocument();
+  });
+});

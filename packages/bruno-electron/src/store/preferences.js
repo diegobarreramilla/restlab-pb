@@ -1,6 +1,7 @@
 const Yup = require('yup');
 const Store = require('electron-store');
 const { get, merge } = require('lodash');
+const { withHiddenFeaturesOff } = require('./hidden-features');
 
 /**
  * The preferences are stored in the electron store 'preferences.json'.
@@ -430,7 +431,7 @@ class PreferencesStore {
       this.store.set('preferences', preferences);
     }
 
-    return merge({}, defaultPreferences, preferences);
+    return withHiddenFeaturesOff(merge({}, defaultPreferences, preferences));
   }
 
   savePreferences(newPreferences) {

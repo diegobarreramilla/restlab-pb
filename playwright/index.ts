@@ -313,6 +313,9 @@ export const test = baseTest.extend<
             DISABLE_SAMPLE_COLLECTION_IMPORT: 'true',
             PLAYWRIGHT: 'true',
             DISABLE_SINGLE_INSTANCE: 'true',
+            // RestLab hides Bruno's mock servers (bruno-electron/src/store/hidden-features.js); the suite keeps
+            // testing them. tests/mock-server/mock-server-hidden.spec.ts checks the app as shipped.
+            RESTLAB_SHOW_HIDDEN_FEATURES: 'true',
             ...dotEnv
           }
         });

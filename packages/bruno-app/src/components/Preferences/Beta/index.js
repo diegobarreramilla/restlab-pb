@@ -40,7 +40,7 @@ import { BETA_FEATURES as BETA_FEATURE_IDS } from 'utils/beta-features';
  * When the array is empty, the Beta tab shows "No beta features are currently available",
  * so a feature can be hidden by simply removing or commenting out its entry.
  */
-const BETA_FEATURES = [
+const ALL_BETA_FEATURES = [
   {
     id: BETA_FEATURE_IDS.AI_ASSISTANT,
     label: 'AI Assistant',
@@ -75,14 +75,22 @@ const BETA_FEATURES = [
   }
 ];
 
+// Bruno features RestLab does not offer yet are listed by the main process (store/hidden-features.js),
+// which also reads their preference as off.
+const visibleBetaFeatures = () => {
+  const hidden = window.hiddenBetaFeatures || [];
+  return ALL_BETA_FEATURES.filter((feature) => !hidden.includes(feature.id));
+};
+
 const Beta = ({ close }) => {
+  const betaFeatures = useMemo(visibleBetaFeatures, []);
   const preferences = useSelector((state) => state.app.preferences);
   const dispatch = useDispatch();
 
   // Generate validation schema dynamically from beta features
   const generateValidationSchema = () => {
     const schemaShape = {};
-    BETA_FEATURES.forEach((feature) => {
+    betaFeatures.forEach((feature) => {
       schemaShape[feature.id] = Yup.boolean();
     });
     return Yup.object().shape(schemaShape);
@@ -91,13 +99,13 @@ const Beta = ({ close }) => {
   // Generate initial values dynamically from beta features
   const generateInitialValues = () => {
     const initialValues = {};
-    BETA_FEATURES.forEach((feature) => {
+    betaFeatures.forEach((feature) => {
       initialValues[feature.id] = get(preferences, `beta.${feature.id}`, feature.defaultEnabled ?? false);
     });
     return initialValues;
   };
 
-  // BETA_FEATURES is static, so the schema never actually changes across renders
+  // betaFeatures never changes while the window is open, so neither does the schema
   const betaSchema = useMemo(() => generateValidationSchema(), []);
 
   const formik = useFormik({
@@ -163,7 +171,7 @@ const Beta = ({ close }) => {
     };
   }, [formik.values, formik.dirty, formik.isValid, debouncedSave]);
 
-  const hasAnyBetaFeatures = BETA_FEATURES.length > 0;
+  const hasAnyBetaFeatures = betaFeatures.length > 0;
 
   const handleToggle = (featureId) => {
     const enabled = !formik.values[featureId];
@@ -190,8 +198,8 @@ const Beta = ({ close }) => {
         </div>
 
         <div className="beta-feature-list">
-          {BETA_FEATURES.map((feature) => (
-            <div key={feature.id} className="beta-feature-item">
+          {betaFeatures.map((feature) => (
+            <div key={feature.id} className="beta-feature-item" data-testid={`beta-feature-${feature.id}`}>
               <div className="beta-feature-header">
                 <span className="beta-feature-title select-none font-medium" id={`${feature.id}-label`}>
                   {feature.label}

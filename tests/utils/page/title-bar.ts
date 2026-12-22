@@ -12,7 +12,7 @@ export const buildTitleBarLocators = (page: Page) => ({
   offlineBadge: () => page.getByTestId('app-titlebar').getByTestId('offline-badge'),
   /** The numbered module bar, shown in place of the app name while a collection tab is active */
   moduleNav: () => page.getByTestId('app-titlebar').getByTestId('module-nav'),
-  moduleNavItem: (module: 'requests' | 'environments' | 'specification' | 'runner' | 'git') => page.getByTestId(`module-nav-${module}`)
+  moduleNavItem: (module: 'requests' | 'environments' | 'specification' | 'simulator' | 'runner' | 'git') => page.getByTestId(`module-nav-${module}`)
 });
 
 export const clickImportWorkspace = async (page: Page) => {
