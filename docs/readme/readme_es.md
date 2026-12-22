@@ -59,13 +59,13 @@ La guía completa (estructura, pruebas, lint, pull requests) está en [contribut
 
 ### Línea de comandos
 
-La CLI de `packages/bruno-cli` ejecuta colecciones desde una terminal o un CI con el mismo motor que la app:
+La CLI de `packages/bruno-cli` ejecuta colecciones desde una terminal o un CI con el mismo motor que la app. El comando es `restlab`; `bru` sigue funcionando como alias:
 
 ```bash
-bru run                      # todas las peticiones de la colección
-bru run request.bru          # una sola petición
-bru run folder --env Local   # una carpeta con un entorno
-bru import openapi --source spec.yaml --output ./collection
+restlab run                      # todas las peticiones de la colección
+restlab run request.bru          # una sola petición
+restlab run folder --env Local   # una carpeta con un entorno
+restlab import openapi --source spec.yaml --output ./collection
 ```
 
 Los nombres de los paquetes (`@usebruno/*`), las carpetas y los formatos `.bru` y `.yml` conservan los nombres de Bruno para que las colecciones sigan siendo compatibles.

@@ -1,17 +1,18 @@
-# Bruno CLI
+# RestLab CLI
 
-With Bruno CLI, you can now run your API collections with ease using simple command line commands.
+The RestLab CLI runs your collections from a terminal or a CI pipeline with the same engine as the app. Use it to test your APIs against different environments and to run the same checks on every push.
 
-This makes it easier to test your APIs in different environments, automate your testing process, and integrate your API tests with your continuous integration and deployment workflows.
+The command is `restlab`. `bru` is kept as an alias, so scripts and pipelines written for it keep working.
 
-For detailed documentation, visit [Bruno CLI Documentation](https://docs.usebruno.com/bru-cli/overview).
+Full guide: [RestLab documentation](https://github.com/diegobarreramilla/restlab/tree/main/docs/guide).
 
 ## Installation
 
-To install the Bruno CLI, use the node package manager of your choice, such as NPM:
+The CLI is not published to npm yet. Run it from a clone of the repository:
 
 ```bash
-npm install -g @usebruno/cli
+npm install --legacy-peer-deps
+npm link --workspace=packages/bruno-cli   # puts `restlab` and `bru` on your PATH
 ```
 
 ## Getting started
@@ -19,43 +20,43 @@ npm install -g @usebruno/cli
 Navigate to the directory where your API collection resides, and then run:
 
 ```bash
-bru run
+restlab run
 ```
 
 This command will run all the requests in your collection. You can also run a single request by specifying its filename:
 
 ```bash
-bru run request.bru
+restlab run request.bru
 ```
 
 Or run all requests in a collection's subfolder:
 
 ```bash
-bru run folder
+restlab run folder
 ```
 
 If you need to use an environment, you can specify it with the `--env` option:
 
 ```bash
-bru run folder --env Local
+restlab run folder --env Local
 ```
 
 If you need to collect the results of your API tests, you can specify the `--output` option:
 
 ```bash
-bru run folder --output results.json
+restlab run folder --output results.json
 ```
 
 If you need to run a set of requests that connect to peers with both publicly and privately signed certificates respectively, you can add private CA certificates via the `--cacert` option. By default, these certificates will be used in addition to the default truststore:
 
 ```bash
-bru run folder --cacert myCustomCA.pem
+restlab run folder --cacert myCustomCA.pem
 ```
 
 If you need to limit the trusted CA to a specified set when validating the request peer, provide them via `--cacert` and in addition use `--ignore-truststore` to disable the default truststore:
 
 ```bash
-bru run request.bru --cacert myCustomCA.pem --ignore-truststore
+restlab run request.bru --cacert myCustomCA.pem --ignore-truststore
 ```
 
 ## Importing Collections
@@ -63,27 +64,27 @@ bru run request.bru --cacert myCustomCA.pem --ignore-truststore
 You can import collections from other formats, such as OpenAPI, using the import command:
 
 ```bash
-bru import openapi --source api.yml --output ~/Desktop/my-collections --collection-name "My API"
+restlab import openapi --source api.yml --output ~/Desktop/my-collections --collection-name "My API"
 ```
 
 You can also use the shorter form with aliases:
 
 ```bash
-bru import openapi -s api.yml -o ~/Desktop/my-collections -n "My API"
+restlab import openapi -s api.yml -o ~/Desktop/my-collections -n "My API"
 ```
 
-This creates the Bruno collection directory `~/Desktop/my-collections/My API`, which can be opened in Bruno.
+This creates the collection directory `~/Desktop/my-collections/My API`, which can be opened in RestLab.
 
 You can also import directly from a URL:
 
 ```bash
-bru import openapi --source https://example.com/api-spec.json --output ~/Desktop --collection-name "Remote API"
+restlab import openapi --source https://example.com/api-spec.json --output ~/Desktop --collection-name "Remote API"
 ```
 
 You can also export the collection as a JSON file:
 
 ```bash
-bru import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
+restlab import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
 ```
 
 Import Options:
@@ -124,13 +125,13 @@ Import Options:
 
 ## Scripting
 
-Bruno cli returns the following exit status codes:
+The CLI returns the following exit status codes:
 
 - `0` -- execution successful
 - `1` -- an assertion, test, or request in the executed collection failed
 - `2` -- the specified output directory does not exist
 - `3` -- the request chain seems to loop endlessly
-- `4` -- bru was called outside of a collection root directory
+- `4` -- the CLI was called outside of a collection root directory
 - `5` -- the specified input file does not exist
 - `6` -- the specified environment does not exist
 - `7` -- the environment override was not a string or object
@@ -144,15 +145,7 @@ Bruno cli returns the following exit status codes:
 
 ## Support
 
-If you encounter any issues or have any feedback or suggestions, please raise them on our [GitHub repository](https://github.com/usebruno/bruno)
-
-Thank you for using Bruno CLI!
-
-## Changelog
-
-<!-- An absolute link is used here because npm treats links differently -->
-
-See [https://github.com/usebruno/bruno/releases](https://github.com/usebruno/bruno/releases)
+Report problems and ideas in the [RestLab repository](https://github.com/diegobarreramilla/restlab/issues).
 
 ## License
 

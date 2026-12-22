@@ -59,13 +59,13 @@ The full guide (project structure, tests, linting, pull requests) is in [contrib
 
 ### Command line
 
-The CLI in `packages/bruno-cli` runs collections from a terminal or CI with the same engine as the app:
+The CLI in `packages/bruno-cli` runs collections from a terminal or CI with the same engine as the app. The command is `restlab`; `bru` still works as an alias:
 
 ```bash
-bru run                      # every request in the collection
-bru run request.bru          # a single request
-bru run folder --env Local   # a folder against an environment
-bru import openapi --source spec.yaml --output ./collection
+restlab run                      # every request in the collection
+restlab run request.bru          # a single request
+restlab run folder --env Local   # a folder against an environment
+restlab import openapi --source spec.yaml --output ./collection
 ```
 
 Package names (`@usebruno/*`), folders and the `.bru` and `.yml` formats keep Bruno's names so that collections stay compatible.

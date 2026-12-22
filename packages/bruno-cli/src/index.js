@@ -5,7 +5,7 @@ const { initializeShellEnv } = require('@usebruno/requests');
 const { CLI_EPILOGUE, CLI_VERSION } = require('./constants');
 
 const printBanner = () => {
-  console.log(chalk.yellow(`Bru CLI ${CLI_VERSION}`));
+  console.log(chalk.yellow(`RestLab CLI ${CLI_VERSION}`));
 };
 
 const run = async () => {
@@ -19,12 +19,14 @@ const run = async () => {
     printBanner();
   }
 
+  // `bru` stays as an alias of `restlab`, so help always names the main command.
   const { argv } = yargs
+    .scriptName('restlab')
     .strict()
     .commandDir('commands')
     .epilogue(CLI_EPILOGUE)
     .usage('Usage: $0 <command> [options]')
-    .demandCommand(1, 'Woof!! Let\'s play with some APIs!!')
+    .demandCommand(1, 'Choose a command: run, import or docs.')
     .help('h')
     .alias('h', 'help');
 };

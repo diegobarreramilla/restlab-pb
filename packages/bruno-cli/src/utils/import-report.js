@@ -53,7 +53,7 @@ const formatPackageReport = (packageReport) => {
     lines.push(`  needs install:        ${needsInstall.join(', ')}   (run inside the collection: npm install --save ${needsInstall.join(' ')})`);
   }
   if (unsupported.length) {
-    lines.push(`  unsupported:          ${unsupported.join(', ')}   (no Bruno equivalent; scripts using it will fail)`);
+    lines.push(`  unsupported:          ${unsupported.join(', ')}   (no RestLab equivalent; scripts using it will fail)`);
   }
   if (devMode.length) {
     lines.push(`  developer mode only:  ${devMode.join(', ')}   (available only with the developer-mode sandbox)`);
