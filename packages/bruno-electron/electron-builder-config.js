@@ -3,9 +3,19 @@ require('dotenv').config({ path: process.env.DOTENV_PATH });
 const isBenchmark = process.env.BRUNO_BENCHMARK === 'true';
 const { APP_NAME } = require('./src/branding');
 
+// Installers are named after RestLab; the workspace package keeps its historical name, `bruno`.
+const ARTIFACT_PREFIX = 'restlab';
+
+// Signing uses RestLab's own certificates, given through the environment. Without them macOS gets an ad-hoc
+// signature (the app runs on the machine that built it) and Windows is left unsigned.
+const macSigningIdentity = process.env.RESTLAB_MAC_SIGNING_IDENTITY || '-';
+const windowsPublisherName = process.env.RESTLAB_WIN_PUBLISHER_NAME;
+
 const config = {
   appId: 'com.restlab.app',
   productName: isBenchmark ? `${APP_NAME} Benchmark` : APP_NAME,
+  // Names the Linux binary, its .desktop file and icon, and the Windows .exe (they would follow the package name, `bruno`).
+  executableName: ARTIFACT_PREFIX,
   extraMetadata: {
     brunoBuild: {
       benchmark: isBenchmark,
@@ -26,7 +36,7 @@ const config = {
   files: ['**/*'],
   afterSign: 'notarize.js',
   mac: {
-    artifactName: '${name}_${version}_${arch}_${os}.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_\${os}.\${ext}`,
     category: 'public.app-category.developer-tools',
     target: [
       {
@@ -44,11 +54,10 @@ const config = {
     ],
     icon: 'resources/icons/mac/icon.icns',
     hardenedRuntime: true,
-    identity: 'Anoop MD (W7LPPWA48L)',
+    identity: macSigningIdentity,
     entitlements: 'resources/entitlements.mac.plist',
     entitlementsInherit: 'resources/entitlements.mac.plist',
     notarize: false,
-    requirements: 'resources/app-requirements.txt',
     protocols: [
       {
         name: APP_NAME,
@@ -59,7 +68,7 @@ const config = {
     ]
   },
   linux: {
-    artifactName: '${name}_${version}_${arch}_${os}.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_\${os}.\${ext}`,
     icon: 'resources/icons/png',
     target: [
       {
@@ -113,7 +122,7 @@ const config = {
     }
   },
   win: {
-    artifactName: '${name}_${version}_${arch}_win.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_win.\${ext}`,
     icon: 'resources/icons/win/icon.ico',
     target: [
       {
@@ -121,9 +130,7 @@ const config = {
         arch: ['x64', 'arm64']
       }
     ],
-    signtoolOptions: {
-      publisherName: 'Bruno Software Inc'
-    }
+    ...(windowsPublisherName ? { signtoolOptions: { publisherName: windowsPublisherName } } : {})
   },
   nsis: {
     include: 'resources/installer.nsh',

@@ -1,10 +1,11 @@
 {
   "version": "1.0.0",
   "name": "bruno",
-  "description": "Opensource API Client for Exploring and Testing APIs",
+  "description": "Local-first API client for exploring and testing APIs",
   "private": true,
   "main": "src/index.js",
-  "author": "Anoop M D <anoop.md1421@gmail.com> (https://helloanoop.com/)",
+  "author": "RestLab contributors (https://github.com/diegobarreramilla/restlab)",
+  "homepage": "https://github.com/diegobarreramilla/restlab",
   "scripts": {
     "clean": "rimraf dist",
     "dev": "electron .",

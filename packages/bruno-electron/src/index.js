@@ -188,7 +188,8 @@ if (useSingleInstance && !gotTheLock) {
 
   if (isLinux) {
     try {
-      execSync('xdg-mime default bruno.desktop x-scheme-handler/restlab');
+      // The .desktop file is named after `executableName` in electron-builder-config.js.
+      execSync('xdg-mime default restlab.desktop x-scheme-handler/restlab');
     } catch (err) {}
   }
 
