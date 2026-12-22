@@ -3,6 +3,11 @@ const path = require('path');
 const { execSync } = require('node:child_process');
 const isDev = require('electron-is-dev');
 const os = require('os');
+const { APP_NAME } = require('./branding');
+const { applyInstalledUserDataPath } = require('./utils/user-data-path');
+
+// Before any require below can create a store under userData
+applyInstalledUserDataPath(require('electron').app, APP_NAME);
 const { initializeShellEnv, waitForShellEnv } = require('./store/shell-env-state');
 const { percentageToZoomLevel } = require('@usebruno/common');
 const { isBenchmarkEnabled } = require('./utils/benchmark');
@@ -83,7 +88,6 @@ const { globalEnvironmentsManager } = require('./store/workspace-environments');
 const { registerStrictNetwork } = require('./app/strict-network');
 const registerNetworkStatusIpc = require('./ipc/network-status');
 const registerApiDocsAssetsIpc = require('./ipc/api-docs-assets');
-const { APP_NAME } = require('./branding');
 const registerGlobalEnvironmentsIpc = require('./ipc/global-environments');
 const registerAppDocumentIpc = require('./ipc/app-document');
 const AppDocuments = require('./app/app-documents');
