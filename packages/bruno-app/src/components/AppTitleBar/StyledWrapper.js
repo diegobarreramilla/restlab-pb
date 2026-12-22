@@ -103,8 +103,11 @@ const Wrapper = styled.div`
     }
   }
 
-  /* Right section */
+  /* Right section: above the centred modules, which reach it in a narrow window, so the window controls
+     and the status notices can always be clicked. */
   .titlebar-right {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: flex-end;

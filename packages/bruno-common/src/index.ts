@@ -59,8 +59,12 @@ export type {
 export * as utils from './utils';
 export * from './constants';
 
-export { findSecretsInCollection } from './secrets';
+export { findSecretsInCollection, findCredentialKindsInText } from './secrets';
 export type { SecretFinding, SecretFindingKind, SecretFindingSeverity, SecretFindingLocation, SecretFindingLocationType, SecretFindingSource } from './secrets';
 
 export { checkCollection } from './collection-check';
 export type { CollectionCheckFinding, CollectionCheckKind, CollectionCheckLocationType, CollectionCheckOptions } from './collection-check';
+export { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName } from './security-probes';
+
+export { findDrift, proposeDriftFix } from './collection-drift';
+export type { DriftFinding, DriftFix, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';

@@ -7,6 +7,7 @@ import filter from 'lodash/filter';
 import find from 'lodash/find';
 import get from 'lodash/get';
 import map from 'lodash/map';
+import pick from 'lodash/pick';
 import set from 'lodash/set';
 import trim from 'lodash/trim';
 import path, { normalizePath, isPathExternalToBasePath } from 'utils/common/path';
@@ -29,13 +30,21 @@ import {
   buildSidebarEntries,
   getVisibleSidebarUidsInOrder,
   generateTransientRequestName,
-  isPutObjectPresignedUrl
+  isPutObjectPresignedUrl,
+  getDefaultRequestPaneTab
 } from 'utils/collections';
 import { uuid, waitForNextTick } from 'utils/common';
 import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVariableName, uniqueVariableName } from 'utils/secret-variables';
 import { addRequestIdHeader } from 'utils/server-logs';
+import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest, findSecurityFolder } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
 import { callIpc } from 'utils/common/ipc';
+import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
+import i18n from 'src/i18n';
+import { collectAgentReportRequest } from 'utils/agent-report';
+import { findCodeDrift, requestWithFix } from 'utils/code-drift';
+import { listComparableSends } from 'utils/response-compare';
+import { splitTypedUrl } from 'utils/openapi-routes';
 import brunoClipboard from 'utils/bruno-clipboard';
 
 import {
@@ -61,6 +70,8 @@ import {
   collectionAddOauth2CredentialsByUrl,
   collectionClearOauth2CredentialsByUrlAndCredentialsId,
   initRunRequestEvent,
+  agentChangeProposed,
+  driftFixApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
   updateActiveConnections,
   saveRequest as _saveRequest,
@@ -92,7 +103,7 @@ import {
 } from './index';
 
 import { each } from 'lodash';
-import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, setSidebarRevealRequest } from 'providers/ReduxStore/slices/tabs';
+import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, setSidebarRevealRequest, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
 import { restoreCollectionTabs } from 'providers/ReduxStore/slices/mock-server/actions';
 import { clearOpenApiSyncTabState } from 'providers/ReduxStore/slices/openapi-sync';
 import { removeCollectionFromWorkspace } from 'providers/ReduxStore/slices/workspaces';
@@ -644,7 +655,9 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
       initRunRequestEvent({
         requestUid,
         itemUid,
-        collectionUid
+        collectionUid,
+        // Only the requests the agent server can send again need one.
+        sentFingerprint: ['http-request', 'graphql-request'].includes(item.type) ? sendFingerprint(collection, item, globalEnvironmentVariables) : null
       })
     );
 
@@ -4065,4 +4078,258 @@ export const cancelMigrateCollectionToYml = (collectionUid) => (dispatch) => {
   const { ipcRenderer } = window;
   dispatch(migrationCancelRequested());
   return ipcRenderer.invoke('renderer:cancel-migrate-collection-to-yml', collectionUid);
+};
+
+/**
+ * Saves a security probe that found something as a request in the collection's Security folder (created if
+ * missing), with an assertion that fails until the server refuses it, and opens it. Rejects with the code of
+ * `buildSecurityProbeRequest` when a saved copy could not repeat the probe.
+ */
+export const saveSecurityProbeRequest = ({ collectionUid, itemUid, mode, otherEnvironmentUid, credentialNames }) => async (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  if (!item) throw new Error('Request not found');
+
+  const built = buildSecurityProbeRequest({ item, collection, mode, otherEnvironmentUid, credentialNames });
+  if (built.error) throw new Error(built.error);
+
+  const folder = findSecurityFolder(collection);
+  // The main process may create the folder under another name (`Security 1`) when one is taken on disk.
+  const folderPathname = folder ? folder.pathname : (await dispatch(newFolder(SECURITY_FOLDER_NAME, SECURITY_FOLDER_NAME, collectionUid, null))).pathname;
+
+  const filename = resolveRequestFilename(sanitizeName(built.name), collection.format);
+  const itemToSave = refreshUidsInItem(transformRequestToSaveToFilesystem({
+    uid: uuid(),
+    type: item.type,
+    name: built.name,
+    seq: (folder?.items?.filter((child) => !isItemAFolder(child)).length ?? 0) + 1,
+    request: built.request,
+    settings: built.settings
+  }));
+  itemToSave.filename = filename;
+  const validatedItem = await itemSchema.validate(itemToSave);
+  const fullPathname = path.join(folderPathname, filename);
+  const result = await window.ipcRenderer.invoke('renderer:new-request', fullPathname, validatedItem);
+  dispatch(insertTaskIntoQueue({ uid: uuid(), type: 'OPEN_REQUEST', collectionUid, itemPathname: result?.pathname || fullPathname }));
+};
+
+/**
+ * The local MCP server asked for the last failed request: answer with what the main process needs to write
+ * its package (the same as «Copy for agent»), or with null when nothing failed. The main process redacts it.
+ */
+export const answerAgentServerLastFailure = (id) => async (dispatch, getState) => {
+  const { collections, globalEnvironments } = getState();
+  try {
+    const found = findLastFailure(collections.collections);
+    if (!found) return await callIpc('renderer:agent-server:answer', { id, answer: null });
+    const answer = await collectAgentReportRequest({ ...found, globalEnvironments });
+    return await callIpc('renderer:agent-server:answer', { id, answer: { ...answer, requestId: found.item.uid } });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not collect the last failed request.' });
+  }
+};
+
+// What the agent gets of a request: where it is, its id, its method and the path of its saved URL. The rest of
+// the URL (the host, which may be a written-out address, and the query, which may hold a key) stays in RestLab;
+// the main process cleans what is sent (`services/agent-drift`).
+const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid, name, folders, method, path: splitTypedUrl(url).path || '/' });
+
+/**
+ * The local MCP server's `get_drift`: for each open collection linked to a project folder, where its saved
+ * requests and the project's routes no longer agree. The routes come from the main process, which keeps what
+ * it read from each project.
+ */
+export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
+  try {
+    // Only collections open in full: one not mounted or still loading has none or some of its requests, and every
+    // route would look new. The projects are read side by side, as the first read of a large one takes a while.
+    const open = getState().collections.collections.filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
+    const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
+    const answer = [];
+    open.forEach((collection, index) => {
+      const project = projects[index];
+      if (!project?.projectPath || !project.spec) return;
+      const current = findCollectionByUid(getState().collections.collections, collection.uid);
+      if (!current) return;
+      const findings = findCodeDrift(project, current.items).map(({ request, ...finding }) => ({
+        ...finding,
+        ...(request && { request: driftRequestForAgent(request) })
+      }));
+      const projectFolder = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
+      answer.push({
+        // Only for the main process, to find the linked project; the agent is not told it.
+        collectionPath: collection.pathname,
+        name: collection.name,
+        projectFolder,
+        source: project.source,
+        ...(project.specFile && { specFile: project.specFile }),
+        ...(project.truncated && { truncated: true }),
+        findings
+      });
+    });
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections: answer } });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not compare the collections with their projects.' });
+  }
+};
+
+const SEND_POLL_MS = 100;
+// Shorter than the main process's wait for this answer (RERUN_TIMEOUT_MS in ipc/agent-server.js), so the
+// agent hears this reason and not that the window did not answer.
+const SEND_WAIT_MS = 4.5 * 60 * 1000;
+
+const findItemNow = (getState, collectionUid, itemUid) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  return item ? { collection, item } : null;
+};
+
+const RERUN_ERRORS = {
+  notFound: 'RestLab has no open HTTP or GraphQL request with that id.',
+  inFlight: 'The request is being sent already. Ask again when it has finished.',
+  changed: 'The request, its folder or collection settings, or the environment changed since it was last sent from RestLab. '
+    + 'RestLab only sends a request again as the user last sent it: ask the user to send it once from RestLab.',
+  notSent: 'The user has not sent this request from RestLab since the app started. RestLab only sends a request again '
+    + 'as the user last sent it: ask the user to send it once from RestLab.',
+  closed: 'The request was closed or deleted in RestLab while it was being sent.',
+  cancelled: 'The send was cancelled in RestLab.',
+  replaced: 'The request was sent again from RestLab before this send finished.',
+  failed: 'RestLab could not send the request.',
+  slow: 'The request did not finish in time.'
+};
+
+/**
+ * The local MCP server's `rerun_request`: sends a request again as the user last sent it (the last failed one
+ * when the agent names none), opens it on screen, waits for the response and its server log lines, says on
+ * screen how the response changed and answers with the package of the new send and the outcome before it.
+ */
+export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  const refuse = (reason) => reply({ error: RERUN_ERRORS[reason] });
+  try {
+    const { collections, globalEnvironments } = getState();
+    const found = requestId ? findAgentRequest(collections.collections, requestId) : findLastFailure(collections.collections);
+    if (!found) return await (requestId ? refuse('notFound') : reply({ answer: null }));
+
+    const { collection, item } = found;
+    if (['queued', 'sending'].includes(item.requestState)) return await refuse('inFlight');
+    if (!item.sentFingerprint) return await refuse('notSent');
+    const globalVariables = getGlobalEnvironmentVariables(globalEnvironments);
+    if (item.sentFingerprint !== sendFingerprint(collection, item, globalVariables)) return await refuse('changed');
+
+    const previousResponse = item.response;
+    const previousRequestUid = item.requestUid;
+    dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item) }));
+
+    // sendRequest resolves with the response, early when the user cancels a prompt, and not at all when the send
+    // fails; the request's own state says when it is over.
+    let settled = false;
+    let sendError = null;
+    dispatch(sendRequest(item, collection.uid))
+      .catch((error) => {
+        sendError = error;
+      })
+      .finally(() => {
+        settled = true;
+      });
+
+    const deadline = Date.now() + SEND_WAIT_MS;
+    let ownUid = null;
+    for (;;) {
+      const current = findItemNow(getState, collection.uid, item.uid);
+      if (!current) return await refuse('closed');
+      const { requestUid } = current.item;
+      if (!ownUid && requestUid && requestUid !== previousRequestUid) ownUid = requestUid;
+      const progress = sendProgress(current.item, ownUid);
+      if (progress === 'cancelled' || progress === 'replaced') return await refuse(progress);
+      if (progress === 'done') {
+        const after = current.item;
+        const notify = isFailure(after.response) ? toast.error : toast.success;
+        notify(i18n.t('AGENT_SERVER.RERUN_DONE', {
+          name: after.name,
+          before: responseOutcome(previousResponse, i18n.t),
+          after: responseOutcome(after.response, i18n.t)
+        }));
+        const report = await collectAgentReportRequest({ collection: current.collection, item: after, globalEnvironments });
+        return await reply({
+          answer: {
+            ...report,
+            input: { ...report.input, previousResponse: previousResponse && pick(previousResponse, ['status', 'statusText', 'error']) },
+            requestId: after.uid
+          }
+        });
+      }
+      if (settled && !ownUid) return await refuse(sendError ? 'failed' : 'cancelled');
+      if (Date.now() > deadline) return await refuse('slow');
+      await new Promise((resolve) => setTimeout(resolve, SEND_POLL_MS));
+    }
+  } catch (error) {
+    return reply({ error: 'RestLab could not send the request again.' });
+  }
+};
+
+/**
+ * The local MCP server's `propose_request_change`: puts the agent's change in the request's unsaved changes,
+ * opens the request and says so on screen. The user reviews it and saves it, or discards it; nothing is
+ * saved or sent here. `change` was checked in the main process.
+ */
+export const answerAgentServerProposal = (id, { requestId, summary, change } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    const found = findAgentRequest(getState().collections.collections, requestId);
+    if (!found) return await reply({ error: RERUN_ERRORS.notFound });
+    const { collection, item } = found;
+    // Each of these would mix the agent's change with something the user has not looked at, or save it unseen.
+    if (getState().app.preferences?.autoSave?.enabled) {
+      return await reply({ error: 'The user has autosave on in RestLab, which would save the change before they review it. Ask them to make it, or to turn autosave off.' });
+    }
+    if (item.draft) return await reply({ error: 'The user has unsaved changes in this request. Ask them to save or discard them first.' });
+    if (['queued', 'sending'].includes(item.requestState)) return await reply({ error: RERUN_ERRORS.inFlight });
+    const isGraphql = item.type === 'graphql-request';
+    if (isGraphql && change.body) return await reply({ error: 'This is a GraphQL request: propose its query or variables with graphql, not body.' });
+    if (!isGraphql && change.graphql) return await reply({ error: 'This is an HTTP request: propose its body with body, not graphql.' });
+
+    dispatch(agentChangeProposed({ collectionUid: collection.uid, itemUid: item.uid, change }));
+    // A fixed tab: a preview tab would be replaced by the next click, leaving the change out of sight.
+    dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item), preview: false }));
+    toast(i18n.t('AGENT_SERVER.PROPOSAL_APPLIED', { name: item.name, summary }), { duration: 10000 });
+    return await reply({ answer: { requestName: item.name } });
+  } catch (error) {
+    return reply({ error: 'RestLab could not put the change in the request.' });
+  }
+};
+
+/**
+ * Puts a fix for a difference with the project's routes (`proposeDriftFix`) in the request's unsaved changes.
+ * Nothing is saved here: the user saves the request, or autosave does if it is on.
+ */
+export const applyDriftFix = (collectionUid, itemUid, fix) => (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  const item = collection && findItemInCollection(collection, itemUid);
+  if (!item || !fix) return false;
+  dispatch(driftFixApplied({ collectionUid, itemUid, ...requestWithFix(item, fix) }));
+  return true;
+};
+
+/**
+ * Sends a request the user has just fixed, to check the fix, and shows the answer against the one it gave
+ * before. With no earlier answer to compare, an answer
+ * that streams, or a send that is cancelled or fails, the response pane stays as it is.
+ */
+export const verifyDriftFix = (collectionUid, itemUid) => async (dispatch, getState) => {
+  const sends = () => listComparableSends(findCollectionByUid(getState().collections.collections, collectionUid)?.timeline, itemUid);
+  const found = findItemNow(getState, collectionUid, itemUid);
+  if (!found) return;
+  const lastSend = sends()[0];
+  try {
+    await dispatch(sendRequest(found.item, collectionUid));
+  } catch (error) {
+    toast.error(error?.message || i18n.t('CODE_DRIFT.SEND_FAILED'));
+    return;
+  }
+  const [newSend] = sends();
+  // The Timeline keeps no body of an answer that streams, and the user wants to see it arrive.
+  if (lastSend && newSend && newSend.requestUid !== lastSend.requestUid && !newSend.response.stream) {
+    dispatch(updateResponsePaneTab({ uid: itemUid, responsePaneTab: 'compare' }));
+  }
 };

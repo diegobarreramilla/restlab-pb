@@ -11,19 +11,19 @@ const formatTime = (time) => {
   return `${date.toLocaleTimeString([], { hour12: false })}.${String(date.getMilliseconds()).padStart(3, '0')}`;
 };
 
-// A code location inside the linked project opens its folder with the file selected; anything else stays text.
+// A code location inside the linked project opens in the system's program for it, or in its folder when that
+// program could run it; anything else stays text.
 const LineText = ({ text, collection }) => {
   const parts = splitCodeLocations(text);
   if (parts.length === 1 && !parts[0].location) return text;
 
-  const reveal = async (location) => {
-    const filePath = await callIpc('renderer:server-logs:locate', { collectionPath: collection.pathname, reportedPath: location.path }).catch(() => null);
-    if (filePath) callIpc('renderer:show-in-folder', filePath);
+  const openLocation = (location) => {
+    callIpc('renderer:server-logs:open-location', { collectionPath: collection.pathname, reportedPath: location.path }).catch(() => null);
   };
 
   return parts.map((part, index) =>
     part.location ? (
-      <button key={index} type="button" className="log-location" onClick={() => reveal(part.location)} data-testid="server-logs-location">
+      <button key={index} type="button" className="log-location" onClick={() => openLocation(part.location)} data-testid="server-logs-location">
         {part.text}
       </button>
     ) : (

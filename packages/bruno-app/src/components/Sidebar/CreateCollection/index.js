@@ -19,10 +19,15 @@ import StyledWrapper from './StyledWrapper';
 import get from 'lodash/get';
 import Button from 'ui/Button';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
+import { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 
-const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initialCollectionName = '' }) => {
+const CreateCollection = ({ onClose }) => {
+  const { t } = useTranslation();
   const inputRef = useRef();
   const dispatch = useDispatch();
+  const [projectPath, setProjectPath] = useState('');
+  const isNameEdited = useRef(false);
   const workspaces = useSelector((state) => state.workspaces?.workspaces || []);
   const workspaceUid = useSelector((state) => state.workspaces?.activeWorkspaceUid);
   const [isEditing, toggleEditing] = useState(false);
@@ -39,8 +44,8 @@ const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initi
   const formik = useFormik({
     enableReinitialize: true,
     initialValues: {
-      collectionName: initialCollectionName,
-      collectionFolderName: initialCollectionName ? sanitizeName(initialCollectionName) : '',
+      collectionName: '',
+      collectionFolderName: '',
       collectionLocation: defaultLocation || '',
       format: DEFAULT_COLLECTION_FORMAT
     },
@@ -63,29 +68,57 @@ const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initi
     }),
     onSubmit: async (values) => {
       try {
-        await dispatch(createCollection(values.collectionName.trim(),
+        const created = await dispatch(createCollection(values.collectionName.trim(),
           values.collectionFolderName,
           values.collectionLocation,
           { format: values.format }));
 
         onClose();
+        if (projectPath && created?.pathname) {
+          // The collection exists either way; only the link is reported if it fails.
+          linkProject(created.pathname, projectPath)
+            .then((answer) => toast(describeProjectRead(answer)))
+            .catch(() => toast.error(t('PROJECT_ROUTES.LINK_FAILED')));
+        }
       } catch (e) {
         toast.error(multiLineMsg('An error occurred while creating the collection', formatIpcError(e)));
       }
     }
   });
 
-  const browse = () => {
+  // Both folder fields: a chosen folder replaces the value, a failed picker empties it.
+  const pickFolder = (setFolder) => {
     dispatch(browseDirectory())
       .then((dirPath) => {
         if (typeof dirPath === 'string') {
-          formik.setFieldValue('collectionLocation', dirPath);
+          setFolder(dirPath);
         }
       })
-      .catch(() => {
-        formik.setFieldValue('collectionLocation', '');
-      });
+      .catch(() => setFolder(''));
   };
+  const browse = () => pickFolder((dirPath) => formik.setFieldValue('collectionLocation', dirPath));
+  const browseProject = () => pickFolder(setProjectPath);
+
+  // The dialog offers the first free «Untitled Collection» in the location; a name typed (or cleared) meanwhile
+  // is kept. The free name depends on the disk when the dialog opens, so it is fetched then, not by the opener.
+  useEffect(() => {
+    if (!defaultLocation || !window.ipcRenderer) return;
+    let isCurrent = true;
+    let selectTimer;
+    window.ipcRenderer.invoke('renderer:find-unique-folder-name', 'Untitled Collection', defaultLocation)
+      .then((name) => {
+        if (!isCurrent || isNameEdited.current || typeof name !== 'string') return;
+        formik.setValues((values) => ({ ...values, collectionName: name, collectionFolderName: sanitizeName(name) }));
+        selectTimer = setTimeout(() => inputRef.current?.select(), 0);
+      })
+      .catch(() => {});
+    return () => {
+      isCurrent = false;
+      clearTimeout(selectTimer);
+    };
+    // Asked once, when the dialog opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -127,6 +160,7 @@ const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initi
                 ref={inputRef}
                 className="block textbox mt-2 w-full"
                 onChange={(e) => {
+                  isNameEdited.current = true;
                   const collectionName = e.target.value;
                   if (!isEditing) {
                     formik.setValues((values) => ({
@@ -242,6 +276,34 @@ const CreateCollection = ({ onClose, defaultLocation: propDefaultLocation, initi
                   ) : null}
                 </div>
               )}
+
+              <div className="mt-4" data-testid="create-collection-project">
+                <label htmlFor="collection-project-folder" className="flex items-center font-medium">
+                  {t('PROJECT_ROUTES.CREATE_LABEL')}
+                  <span className="project-optional">{t('PROJECT_ROUTES.CREATE_OPTIONAL')}</span>
+                </label>
+                <input
+                  id="collection-project-folder"
+                  type="text"
+                  className="block textbox mt-2 w-full cursor-pointer"
+                  readOnly={true}
+                  placeholder={t('PROJECT_ROUTES.CREATE_PLACEHOLDER')}
+                  value={projectPath}
+                  onClick={browseProject}
+                  data-testid="create-collection-project-input"
+                />
+                <div className="mt-1 flex gap-3">
+                  <span className="text-link cursor-pointer hover:underline" onClick={browseProject} data-testid="create-collection-project-browse">
+                    {t('PROJECT_ROUTES.LINK_ACTION')}
+                  </span>
+                  {projectPath ? (
+                    <span className="text-link cursor-pointer hover:underline" onClick={() => setProjectPath('')} data-testid="create-collection-project-clear">
+                      {t('PROJECT_ROUTES.CREATE_CLEAR')}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="project-benefits" data-testid="create-collection-project-benefits">{t('PROJECT_ROUTES.BENEFITS')}</p>
+              </div>
 
               {showAdvancedOptions && (
                 <div className="mt-4">

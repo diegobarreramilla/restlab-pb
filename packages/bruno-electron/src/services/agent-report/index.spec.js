@@ -76,6 +76,15 @@ describe('agent report', () => {
     expect(text).not.toMatch(/\n{3,}/);
   });
 
+  it('says how the response was before a send again, with secrets hidden, and nothing when there was none', () => {
+    const variables = [{ name: 'apiKey', value: 'sk-live-123456', secret: true }];
+    const before = buildAgentReport({ previousResponse: { status: 500, statusText: 'Internal Server Error' }, response: { status: 200, statusText: 'OK' } }).text;
+    expect(before).toMatch(/## Before this send\n500 Internal Server Error\n\n## Response\n200 OK/);
+    const failed = buildAgentReport({ previousResponse: { error: 'refused with key sk-live-123456' }, response: { status: 200 } }, { variables }).text;
+    expect(failed).toContain('## Before this send\nNo response. refused with key <redacted>');
+    expect(buildAgentReport({ response: { status: 200 } }).text).not.toContain('Before this send');
+  });
+
   it('counts nothing hidden when nothing was', () => {
     expect(buildAgentReport({ request: { method: 'GET', url: 'http://localhost/' } }).hidden).toBe(0);
   });

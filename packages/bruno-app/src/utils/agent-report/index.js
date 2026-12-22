@@ -2,6 +2,8 @@ import { buildRoutes, findRoute } from 'utils/openapi-routes';
 import { getEffectiveActiveEnvironmentUid } from 'utils/collections';
 import { explainRequestFailure } from 'utils/request-failures';
 import { visibleServerLogLines } from 'utils/server-logs';
+import { headerValue } from 'utils/response-headers';
+import { callIpc } from 'utils/common/ipc';
 
 // Enough text for the main process to find secrets in and cut at a few thousand characters, without
 // copying a response of many megabytes across.
@@ -32,11 +34,6 @@ const bodyOf = (request) => {
     return { query, variables: variables ? parsedOrRaw(variables) : undefined };
   }
   return request.body[mode] ?? '';
-};
-
-const headerValue = (headers, name) => {
-  const entry = Object.entries(headers || {}).find(([key]) => key.toLowerCase() === name);
-  return entry ? String(entry[1]) : '';
 };
 
 const responseBodyOf = (response) => {
@@ -111,4 +108,17 @@ export const collectVariables = ({ collection, globalEnvironments }) => {
   const globalEnvironment = (globalEnvironments?.globalEnvironments || []).find((env) => env.uid === globalEnvironments.activeGlobalEnvironmentUid);
   const dotEnv = Object.entries(collection.processEnvVariables || {}).map(([name, value]) => ({ name, value }));
   return [...variablesOf(environment?.variables), ...variablesOf(globalEnvironment?.variables), ...variablesOf(dotEnv)];
+};
+
+/**
+ * Everything the main process needs to write the package of one request: shared by «Copy for agent» and the
+ * local MCP server's `get_last_failure`, so both describe a request the same way.
+ */
+export const collectAgentReportRequest = async ({ item, collection, globalEnvironments }) => {
+  const projectRoutes = await callIpc('renderer:project-routes:get', { collectionPath: collection.pathname }).catch(() => null);
+  return {
+    collectionPath: collection.pathname,
+    input: collectAgentReportInput({ item, collection, projectRoutes }),
+    variables: collectVariables({ collection, globalEnvironments })
+  };
 };

@@ -1,4 +1,4 @@
-import React, { forwardRef, useRef } from 'react';
+import React, { forwardRef, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { IconDots, IconDownload, IconEraser, IconBookmark, IconCopy, IconLayoutColumns, IconLayoutRows } from '@tabler/icons';
 import MenuDropdown from 'ui/MenuDropdown';
@@ -10,6 +10,7 @@ import ResponseCopy from '../ResponseCopy/index';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import useAgentReport from 'hooks/useAgentReport';
 import AgentReportModal from 'components/AgentReportModal';
+import SecurityProbeModal from 'components/SecurityProbeModal';
 import { useTranslation } from 'react-i18next';
 import StyledWrapper from './StyledWrapper';
 
@@ -46,6 +47,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
   const { orientation } = useResponseLayoutToggle();
   const getKeybindingDisplayText = useKeybindingDisplayText();
   const agentReport = useAgentReport({ item, collection });
+  const [showsSecurityProbe, setShowsSecurityProbe] = useState(false);
 
   // Refs to access child component imperative handles (click, isDisabled)
   const bookmarkButtonRef = useRef(null);
@@ -75,6 +77,11 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         return agentReport.isBuilding;
       },
       onClick: agentReport.open
+    },
+    {
+      id: 'test-authorization',
+      label: t('SECURITY_PROBES.MENU'),
+      onClick: () => setShowsSecurityProbe(true)
     },
     {
       id: 'download-response',
@@ -123,6 +130,11 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         return agentReport.isBuilding;
       },
       onClick: agentReport.open
+    },
+    {
+      id: 'test-authorization',
+      label: t('SECURITY_PROBES.MENU'),
+      onClick: () => setShowsSecurityProbe(true)
     },
     {
       id: 'save-response',
@@ -193,6 +205,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         <ResponseLayoutToggle ref={layoutToggleButtonRef} />
       </div>
       {agentReport.report ? <AgentReportModal report={agentReport.report} requestName={item.name} onClose={agentReport.close} /> : null}
+      {showsSecurityProbe ? <SecurityProbeModal item={item} collection={collection} onClose={() => setShowsSecurityProbe(false)} /> : null}
     </StyledWrapper>
   );
 };

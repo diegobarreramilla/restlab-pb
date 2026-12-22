@@ -122,7 +122,9 @@ function makeAxiosInstance({
   httpsAgentRequestFields = {},
   interpolationOptions = {},
   followRedirects = true,
-  forwardAuthorizationHeader = true
+  forwardAuthorizationHeader = true,
+  // `false` leaves the cookie jar alone: no cookie of it is sent on a redirect and no Set-Cookie is kept.
+  useCookieJar = true
 } = {}) {
   /** @type {axios.AxiosInstance} */
   const instance = axios.create({
@@ -373,7 +375,7 @@ function makeAxiosInstance({
           error.response.timeline = timeline;
 
           if (!followRedirects) {
-            if (preferencesUtil.shouldStoreCookies()) {
+            if (useCookieJar && preferencesUtil.shouldStoreCookies()) {
               saveCookies(error.config.url, error.response.headers);
             }
 
@@ -416,7 +418,7 @@ function makeAxiosInstance({
             });
           }
 
-          if (preferencesUtil.shouldStoreCookies()) {
+          if (useCookieJar && preferencesUtil.shouldStoreCookies()) {
             saveCookies(error.config.url, error.response.headers);
           }
 
@@ -516,7 +518,7 @@ function makeAxiosInstance({
             }
           }
 
-          if (preferencesUtil.shouldSendCookies()) {
+          if (useCookieJar && preferencesUtil.shouldSendCookies()) {
             const cookieString = getCookieStringForUrl(redirectUrl);
             if (cookieString && typeof cookieString === 'string' && cookieString.length) {
               requestConfig.headers['cookie'] = cookieString;

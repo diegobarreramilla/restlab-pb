@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { callIpc } from 'utils/common/ipc';
-import { collectAgentReportInput, collectVariables } from 'utils/agent-report';
+import { collectAgentReportRequest } from 'utils/agent-report';
 
 /**
  * «Copy for agent» for one HTTP or GraphQL request: `open` asks the main process to write the package of
@@ -22,12 +22,7 @@ const useAgentReport = ({ item, collection }) => {
     buildingRef.current = true;
     setIsBuilding(true);
     try {
-      const projectRoutes = await callIpc('renderer:project-routes:get', { collectionPath: collection.pathname }).catch(() => null);
-      setReport(await callIpc('renderer:agent-report:build', {
-        collectionPath: collection.pathname,
-        input: collectAgentReportInput({ item, collection, projectRoutes }),
-        variables: collectVariables({ collection, globalEnvironments })
-      }));
+      setReport(await callIpc('renderer:agent-report:build', await collectAgentReportRequest({ item, collection, globalEnvironments })));
     } catch (error) {
       toast.error(t('AGENT_REPORT.BUILD_FAILED'));
     } finally {

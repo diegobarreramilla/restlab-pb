@@ -54,7 +54,9 @@ const registerUnsavedDraftsIpc = require('./ipc/unsaved-drafts');
 const registerOpenApiDiscoveryIpc = require('./ipc/openapi-discovery');
 const registerProjectRoutesIpc = require('./ipc/project-routes');
 const registerServerLogsIpc = require('./ipc/server-logs');
+const registerSecurityProbesIpc = require('./ipc/security-probes');
 const registerAgentReportIpc = require('./ipc/agent-report');
+const registerAgentServerIpc = require('./ipc/agent-server');
 const registerSystemMonitorIpc = require('./ipc/system-monitor');
 const registerWorkspaceIpc = require('./ipc/workspace');
 const registerApiSpecIpc = require('./ipc/apiSpec');
@@ -575,7 +577,9 @@ app.on('ready', async () => {
   registerOpenApiDiscoveryIpc();
   registerProjectRoutesIpc();
   registerServerLogsIpc();
+  registerSecurityProbesIpc();
   registerAgentReportIpc();
+  registerAgentServerIpc(mainWindow);
   registerWorkspaceIpc(mainWindow, workspaceWatcher);
   registerApiSpecIpc(mainWindow, apiSpecWatcher);
   registerStrictNetwork();
@@ -632,6 +636,8 @@ app.on('before-quit', (event) => {
     } catch {}
 
     try { await require('./ipc/mount').shutdown({ force: true }); } catch { }
+
+    try { await require('./ipc/agent-server').shutdown(); } catch {}
 
     try { await clearAllRunnerResponses(); } catch {}
 

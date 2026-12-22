@@ -211,13 +211,13 @@ const parseHistory = (output) =>
 const HISTORY_FORMAT = ['%H', '%P', '%s', '%an', '%aI', '%D'].join(FIELD_SEPARATOR);
 
 /**
- * Commits that touched the collection, or one file of it when `filePath` is given. Newest first.
+ * Commits that touched the collection, or one file of it when `filePath` is given. Newest first, at most `limit`.
  * `allBranches` includes every branch, which is what a graph needs; each commit carries its parents, rewritten
  * by git to the nearest commits that also touched the collection, so the lines of the graph stay connected.
  */
-const getHistory = async (collectionPath, { filePath, allBranches = false } = {}) => {
+const getHistory = async (collectionPath, { filePath, allBranches = false, limit = HISTORY_LIMIT } = {}) => {
   const repository = await requireRepository(collectionPath);
-  const args = ['log', `--format=${HISTORY_FORMAT}`, '-n', String(HISTORY_LIMIT)];
+  const args = ['log', `--format=${HISTORY_FORMAT}`, '-n', String(limit)];
   if (filePath) {
     args.push('--follow', '--', repositoryPathOf(repository, resolveFile(repository, filePath)));
   } else {
@@ -232,6 +232,30 @@ const getHistory = async (collectionPath, { filePath, allBranches = false } = {}
   // A repository without commits makes `git log` fail; that is an empty history, not an error.
   const output = await git.getSimpleGitInstanceForPath(repository.gitRootPath).raw(args).catch(() => '');
   return parseHistory(output);
+};
+
+/**
+ * For each file, given relative to the collection, its newest commit and whether it has changes not yet
+ * committed: `{ [file]: { commit, uncommitted } }`, or `null` for a file outside the collection. The
+ * repository is checked once for all of them; one it would not be safe to run git in is refused whole.
+ */
+const getLastCommits = async (collectionPath, files) => {
+  const repository = await requireRepository(collectionPath);
+  const instance = git.getSimpleGitInstanceForPath(repository.gitRootPath);
+  const result = {};
+  for (const file of files) {
+    let repositoryPath;
+    try {
+      repositoryPath = repositoryPathOf(repository, resolveFile(repository, repositoryPathOf(repository, path.resolve(collectionPath, file))));
+    } catch (error) {
+      result[file] = null;
+      continue;
+    }
+    const [commit] = parseHistory(await instance.raw(['log', `--format=${HISTORY_FORMAT}`, '-n', '1', '--follow', '--', repositoryPath]).catch(() => ''));
+    const status = await instance.raw(['status', '--porcelain', '--', repositoryPath]).catch(() => '');
+    result[file] = { commit: commit || null, uncommitted: Boolean(status.trim()) };
+  }
+  return result;
 };
 
 const COMMIT_HASH = /^[0-9a-f]{7,40}$/;
@@ -475,6 +499,7 @@ module.exports = {
   commit,
   checkoutBranch,
   getHistory,
+  getLastCommits,
   getCommitFiles,
   getDiff,
   getBlame,

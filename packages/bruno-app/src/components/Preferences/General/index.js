@@ -16,6 +16,7 @@ import { getRevealInFolderLabel } from 'utils/common/platform';
 import { REPOSITORY_URL } from 'utils/branding';
 import { SettingsGroup, CheckboxSetting, SettingsField } from '../SettingsLayout';
 import StrictNetworkStatus from './StrictNetworkStatus';
+import useAgentServerStatus from 'hooks/useAgentServerStatus';
 
 const General = () => {
   const { t } = useTranslation();
@@ -243,6 +244,7 @@ const General = () => {
     openCollectionFolders.push({ name: collection.name, pathname: collection.pathname });
   });
   const aiEnabled = get(preferences, 'ai.enabled', false);
+  const { status: agentServer } = useAgentServerStatus();
 
   // gate typed field errors on touched so they are not flashed on every keystroke
   const autoSaveIntervalTouched = get(formik.touched, 'autoSave.interval', false);
@@ -410,6 +412,9 @@ const General = () => {
               <li>{t('PRIVACY.CONNECTS_OAUTH2')}</li>
               <li data-testid="privacy-ai-state">
                 {t('PRIVACY.CONNECTS_AI', { state: aiEnabled ? t('PRIVACY.STATE_ON') : t('PRIVACY.STATE_OFF') })}
+              </li>
+              <li data-testid="privacy-agent-server-state">
+                {t('PRIVACY.CONNECTS_AGENT_SERVER', { state: agentServer?.enabled ? t('PRIVACY.SERVER_ON') : t('PRIVACY.SERVER_OFF') })}
               </li>
             </ul>
             <p className="privacy-inventory-note" data-testid="privacy-inventory-note">

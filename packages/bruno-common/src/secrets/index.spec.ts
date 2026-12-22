@@ -1,4 +1,4 @@
-import { findSecretsInCollection } from './index';
+import { findSecretsInCollection, findCredentialKindsInText } from './index';
 
 const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dBjftJeZ4CVPmB92K27uhbUJU1p1r_wW1gFWFOEjXk';
 const GITHUB = `ghp_${'a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8'}`;
@@ -181,5 +181,21 @@ describe('findSecretsInCollection', () => {
     ];
 
     expect(findSecretsInCollection(collection({ items, environments: [{ name: 'dev', variables: [{ name: 'baseUrl', value: 'http://localhost:3000', secret: false, enabled: true }] }] }))).toEqual([]);
+  });
+});
+
+describe('findCredentialKindsInText', () => {
+  it('finds private keys and provider tokens anywhere in a text, and no JWT', () => {
+    expect(findCredentialKindsInText('{"key":"-----BEGIN RSA PRIVATE KEY-----\\nabc"}')).toEqual(['private-key']);
+    expect(findCredentialKindsInText('config: AKIAABCDEFGHIJKLMNOP and more')).toEqual(['provider-token']);
+    expect(findCredentialKindsInText('{"token":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijkl"}')).toEqual([]);
+    expect(findCredentialKindsInText('{"ok":true}')).toEqual([]);
+    expect(findCredentialKindsInText(undefined as unknown as string)).toEqual([]);
+  });
+
+  it('stays fast on a long hostile text', () => {
+    const started = Date.now();
+    findCredentialKindsInText('a.'.repeat(50000) + 'sk-'.repeat(30000) + '-----BEGIN '.repeat(9000));
+    expect(Date.now() - started).toBeLessThan(500);
   });
 });

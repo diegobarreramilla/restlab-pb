@@ -13,10 +13,6 @@ test.describe('Create collection', () => {
     await page.getByTestId('collections-header-add-menu').click();
     await page.locator('.tippy-box .dropdown-item').filter({ hasText: 'Create collection' }).click();
 
-    const inlineCreator = page.locator('.inline-collection-creator');
-    await inlineCreator.waitFor({ state: 'visible', timeout: 5000 });
-    await inlineCreator.locator('.cog-btn').click();
-
     const createCollectionModal = page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' });
     await createCollectionModal.waitFor({ state: 'visible', timeout: 5000 });
 
@@ -35,10 +31,6 @@ test.describe('Create collection', () => {
   test('should show validation error for whitespace-only name in modal and keep modal open', async ({ page }) => {
     await page.getByTestId('collections-header-add-menu').click();
     await page.locator('.tippy-box .dropdown-item').filter({ hasText: 'Create collection' }).click();
-
-    const inlineCreator = page.locator('.inline-collection-creator');
-    await inlineCreator.waitFor({ state: 'visible', timeout: 5000 });
-    await inlineCreator.locator('.cog-btn').click();
 
     const createCollectionModal = page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' });
     await createCollectionModal.waitFor({ state: 'visible', timeout: 5000 });
@@ -90,28 +82,25 @@ test.describe('Create collection', () => {
 });
 
 test.describe('Create Collection through sidebar', () => {
-  test('TC-1054: Verify the Collection created in default with Untitled Collection (n) with gear icon', { tag: '@sanity' }, async ({ launchElectronApp, createTmpDir }) => {
+  test('TC-1054: Create collection opens the full dialog with the next free Untitled Collection name', { tag: '@sanity' }, async ({ launchElectronApp, createTmpDir }) => {
     const wsLocation = await createTmpDir('verify-default-collection');
     const app = await launchElectronApp({ initUserDataPath, templateVars: { wsLocation } });
     const page = await waitForReadyPage(app);
-    const { plusMenu, toast, sidebar } = buildCommonLocators(page);
-    const { inlineCollectionCreator } = sidebar;
+    const { plusMenu, sidebar, createCollectionModal } = buildCommonLocators(page);
 
     for (const defaultName of ['Untitled Collection', 'Untitled Collection - 1', 'Untitled Collection - 2']) {
-      await test.step(`Create collection opens an inline name prefilled with "${defaultName}"`, async () => {
+      await test.step(`Create collection opens the dialog prefilled with "${defaultName}"`, async () => {
         await plusMenu.button().click();
         await plusMenu.createCollection().click();
-        await expect(inlineCollectionCreator.root()).toBeVisible();
-        await expect(inlineCollectionCreator.nameInput()).toHaveValue(defaultName);
-        await expect(inlineCollectionCreator.advancedButton()).toBeVisible();
-        await expect(inlineCollectionCreator.createButton()).toBeVisible();
-        await expect(inlineCollectionCreator.cancelButton()).toBeVisible();
+        await expect(createCollectionModal.root()).toBeVisible();
+        await expect(createCollectionModal.name()).toHaveValue(defaultName);
+        await expect(createCollectionModal.project()).toBeVisible();
       });
 
-      await test.step(`The check icon creates "${defaultName}" and shows it in the sidebar`, async () => {
-        await inlineCollectionCreator.createButton().click();
+      await test.step(`Create adds "${defaultName}" to the sidebar`, async () => {
+        await createCollectionModal.createButton().click();
+        await expect(createCollectionModal.root()).toBeHidden();
         await expect(sidebar.collectionExact(defaultName)).toBeVisible();
-        await expect(inlineCollectionCreator.root()).toBeHidden();
       });
     }
   });
