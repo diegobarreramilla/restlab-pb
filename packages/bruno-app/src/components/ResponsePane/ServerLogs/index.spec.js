@@ -51,21 +51,16 @@ describe('ServerLogs', () => {
     expect(screen.getAllByTestId('server-logs-line')).toHaveLength(2);
   });
 
-  it('opens the folder of a code location the project has, and does nothing for one it lacks', async () => {
-    window.ipcRenderer.invoke.mockImplementation((channel, params) => {
-      if (channel === 'renderer:server-logs:locate') return Promise.resolve(params.reportedPath.includes('users') ? '/home/me/api/src/users.js' : null);
-      return Promise.resolve();
-    });
+  it('opens a code location through the main process', async () => {
+    window.ipcRenderer.invoke.mockResolvedValue(true);
     renderLogs(done({ lines: [{ time: 1, text: '    at getUser (/app/src/users.js:42:7)' }, { time: 2, text: '    at other (/app/src/gone.js:1:1)' }] }));
 
     const [found, missing] = screen.getAllByTestId('server-logs-location');
     fireEvent.click(found);
-    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:show-in-folder', '/home/me/api/src/users.js'));
-    expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:locate', { collectionPath: '/collections/api', reportedPath: '/app/src/users.js' });
+    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:open-location', { collectionPath: '/collections/api', reportedPath: '/app/src/users.js' }));
 
     window.ipcRenderer.invoke.mockClear();
     fireEvent.click(missing);
-    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:locate', expect.anything()));
-    expect(window.ipcRenderer.invoke).not.toHaveBeenCalledWith('renderer:show-in-folder', expect.anything());
+    await waitFor(() => expect(window.ipcRenderer.invoke).toHaveBeenCalledWith('renderer:server-logs:open-location', { collectionPath: '/collections/api', reportedPath: '/app/src/gone.js' }));
   });
 });

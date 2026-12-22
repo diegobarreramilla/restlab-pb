@@ -67,6 +67,7 @@ const renderGeneralPreferences = ({ aiEnabled = false, collections = [] } = {}) 
 };
 
 describe('Preferences — General: Privacy "Where your data lives"', () => {
+  let agentServerEnabled = false;
   let ipcSpy;
   let fetchSpy;
   let xhrOpenSpy;
@@ -102,6 +103,7 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
   };
 
   beforeEach(() => {
+    agentServerEnabled = false;
     jest.clearAllMocks();
 
     stubClipboard();
@@ -109,6 +111,7 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
 
     ipcSpy = jest.fn((channel) => {
       if (channel === 'renderer:get-user-data-path') return Promise.resolve(APP_DATA_PATH);
+      if (channel === 'renderer:agent-server:status') return Promise.resolve({ enabled: agentServerEnabled });
       return Promise.resolve(undefined);
     });
     window.ipcRenderer = { invoke: ipcSpy, send: jest.fn(), on: jest.fn() };
@@ -186,7 +189,7 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
     expect(ipcSpy).not.toHaveBeenCalledWith('renderer:show-in-folder', APP_DATA_PATH);
   });
 
-  it('makes no network request and no outbound call beyond the read-only path IPC', async () => {
+  it('makes no network request and no outbound call beyond the read-only IPC reads', async () => {
     renderGeneralPreferences({ collections: [{ name: 'sample', pathname: COLLECTION_PATH }] });
 
     fireEvent.click(screen.getAllByTestId('privacy-copy-collection')[0]);
@@ -197,7 +200,7 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
 
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(xhrOpenSpy).not.toHaveBeenCalled();
-    expect(ipcSpy).toHaveBeenCalledTimes(1);
+    expect(ipcSpy.mock.calls.map(([channel]) => channel).sort()).toEqual(['renderer:agent-server:status', 'renderer:get-user-data-path']);
     expect(ipcSpy).toHaveBeenCalledWith('renderer:get-user-data-path');
   });
 
@@ -209,6 +212,14 @@ describe('Preferences — General: Privacy "Where your data lives"', () => {
   it('says AI is on when it is enabled in preferences and it is listed', () => {
     const { getByTestId } = renderGeneralPreferences({ aiEnabled: true });
     expect(getByTestId('privacy-ai-state')).toHaveTextContent('Currently: on');
+  });
+
+  it('says whether the local agent server can be called', async () => {
+    renderGeneralPreferences();
+    expect(screen.getByTestId('privacy-agent-server-state')).toHaveTextContent('Currently: off');
+    agentServerEnabled = true;
+    renderGeneralPreferences();
+    await waitFor(() => expect(screen.getAllByTestId('privacy-agent-server-state')[1]).toHaveTextContent('Currently: on'));
   });
 
   it('links to the network inventory in RestLab\'s repository as the complete reference', () => {

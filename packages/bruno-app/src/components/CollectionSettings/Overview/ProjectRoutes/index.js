@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import { IconFolder, IconChevronDown, IconChevronRight } from '@tabler/icons';
 import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
+import ToolHint from 'components/ToolHint';
 import StyledWrapper from './StyledWrapper';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -58,10 +59,19 @@ const ProjectRoutes = ({ collection }) => {
   if (!project.projectPath) {
     return (
       <StyledWrapper data-testid="project-routes">
-        <button type="button" className="project-summary" onClick={chooseFolder} data-testid="project-routes-link">
-          <IconFolder size={16} strokeWidth={1.5} className="flex-shrink-0" />
-          <span className="flex-1">{t('PROJECT_ROUTES.LINK')}</span>
-        </button>
+        <ToolHint
+          text={t('PROJECT_ROUTES.LINK_TOOLTIP')}
+          toolhintId={`project-routes-link-${collection.uid}`}
+          place="right"
+          tooltipStyle={{ maxWidth: '320px', whiteSpace: 'normal' }}
+          tooltipTestId="project-routes-link-tooltip"
+          className="block"
+        >
+          <button type="button" className="project-link" onClick={chooseFolder} data-testid="project-routes-link">
+            <span>{t('PROJECT_ROUTES.LINK')}</span>
+            <span className="project-link-action">{t('PROJECT_ROUTES.LINK_ACTION')}</span>
+          </button>
+        </ToolHint>
       </StyledWrapper>
     );
   }

@@ -122,7 +122,6 @@ const initialState = {
       secrets: { query: '', expanded: false }
     }
   },
-  isCreatingCollection: false,
   isOpeningCollection: false
 };
 
@@ -273,9 +272,6 @@ export const appSlice = createSlice({
       if (!state.envVarSearch[context]?.[tab]) return;
       state.envVarSearch[context][tab].expanded = expanded;
     },
-    setIsCreatingCollection: (state, action) => {
-      state.isCreatingCollection = action.payload;
-    },
     setIsOpeningCollection: (state, action) => {
       state.isOpeningCollection = action.payload;
     }
@@ -326,7 +322,6 @@ export const {
   setClipboard,
   setEnvVarSearchQuery,
   setEnvVarSearchExpanded,
-  setIsCreatingCollection,
   setIsOpeningCollection
 } = appSlice.actions;
 

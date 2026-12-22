@@ -1,11 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import classnames from 'classnames';
 import ResponseErrorsCard from '../ResponseErrorsCard';
 import UnresolvedVariablesInfo from '../UnresolvedVariablesInfo';
 import FailureExplanation from '../FailureExplanation';
-import { dismissFailureExplanation } from 'providers/ReduxStore/slices/collections';
+import SecurityFindings from '../SecurityFindings';
+import { dismissFailureExplanation, dismissSecurityFindings } from 'providers/ReduxStore/slices/collections';
 import { explainRequestFailure } from 'utils/request-failures';
+import { findPassiveSecurityFindings } from 'utils/security-findings';
 import StyledWrapper from './StyledWrapper';
 
 const HTTP_REQUEST_TYPES = ['http-request', 'graphql-request'];
@@ -26,8 +28,12 @@ const ResponseAlertsSection = ({ item, collection, responsePaneErrors, explainsF
   const showsUnresolvedVariables = !isCardFullPane && item.unresolvedVariables?.length > 0;
 
   const failureExplanation = explainsFailingStatus && !isCardFullPane ? explainFailingStatus(item) : null;
+  // Read once per response, since the body can be long. Only the request's own pane shows it.
+  const response = explainsFailingStatus && HTTP_REQUEST_TYPES.includes(item.type) && !item.response?.error ? item.response : null;
+  const allSecurityFindings = useMemo(() => (response ? findPassiveSecurityFindings({ headers: response.headers, body: response.data }) : []), [response]);
+  const securityFindings = isCardFullPane || item.securityFindingsDismissed ? [] : allSecurityFindings;
 
-  if (!showsErrorsCard && !showsUnresolvedVariables && !failureExplanation) return null;
+  if (!showsErrorsCard && !showsUnresolvedVariables && !failureExplanation && !securityFindings.length) return null;
 
   return (
     <StyledWrapper className={classnames({ 'full-pane': isCardFullPane })}>
@@ -43,6 +49,12 @@ const ResponseAlertsSection = ({ item, collection, responsePaneErrors, explainsF
         />
       )}
       {showsUnresolvedVariables && <UnresolvedVariablesInfo item={item} collection={collection} />}
+      {securityFindings.length > 0 && (
+        <SecurityFindings
+          findings={securityFindings}
+          onDismiss={() => dispatch(dismissSecurityFindings({ collectionUid: collection.uid, itemUid: item.uid }))}
+        />
+      )}
       {failureExplanation && (
         <FailureExplanation
           explanation={failureExplanation}

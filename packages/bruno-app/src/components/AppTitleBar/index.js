@@ -25,6 +25,7 @@ import ModuleNav from './ModuleNav';
 import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
+import AgentConnect from './AgentConnect';
 import { isMacOS, isWindowsOS, isLinuxOS } from 'utils/common/platform';
 import classNames from 'classnames';
 import { APP_NAME } from 'utils/branding';
@@ -309,6 +310,7 @@ const AppTitleBar = () => {
         {/* Right section: Action buttons */}
         <div className="titlebar-right">
           <OfflineBadge />
+          <AgentConnect />
           <div className="titlebar-actions">
             {/* Toggle sidebar */}
             <ActionIcon

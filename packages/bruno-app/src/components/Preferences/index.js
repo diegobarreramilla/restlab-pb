@@ -1,6 +1,7 @@
 import classnames from 'classnames';
 import React from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
 import Support from './Support';
 import General from './General';
@@ -10,6 +11,7 @@ import Display from './Display';
 import Keybindings from './Keybindings';
 import Beta from './Beta';
 import AI from './AI';
+import AgentServer from './AgentServer';
 
 import ClientCertSettings from './ClientCertSettings';
 
@@ -24,6 +26,7 @@ const PREFERENCE_TABS = [
   { key: 'clientCert', label: 'Client Certificates' },
   { key: 'keybindings', label: 'Keybindings' },
   { key: 'ai', label: 'AI' },
+  { key: 'agent', labelKey: 'AGENT_SERVER.TAB' },
   { key: 'cache', label: 'Cache' },
   { key: 'support', label: 'Support' },
   { key: 'beta', label: 'Beta' }
@@ -32,6 +35,7 @@ const PREFERENCE_TABS = [
 const NEXT_TAB_KEYS = { ArrowDown: 1, ArrowUp: -1 };
 
 const Preferences = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tab = useSelector((state) => state.app.activePreferencesTab);
 
@@ -85,6 +89,10 @@ const Preferences = () => {
         return <AI />;
       }
 
+      case 'agent': {
+        return <AgentServer />;
+      }
+
       case 'support': {
         return <Support />;
       }
@@ -103,7 +111,7 @@ const Preferences = () => {
     <StyledWrapper className="h-full">
       <div className="flex flex-row gap-2 h-full">
         <div className="flex flex-col items-center tabs tablist" role="tablist" aria-orientation="vertical" onKeyDown={moveFocus}>
-          {PREFERENCE_TABS.map(({ key, label }) => (
+          {PREFERENCE_TABS.map(({ key, label, labelKey }) => (
             <div
               key={key}
               id={`${key}-tab`}
@@ -114,7 +122,7 @@ const Preferences = () => {
               tabIndex={key === tab ? 0 : -1}
               onClick={() => setTab(key)}
             >
-              {label}
+              {labelKey ? t(labelKey) : label}
             </div>
           ))}
         </div>

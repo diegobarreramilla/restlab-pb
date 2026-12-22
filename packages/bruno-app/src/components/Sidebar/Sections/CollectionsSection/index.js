@@ -17,7 +17,7 @@ import {
 
 import { importCollection, importCollectionFromZip } from 'providers/ReduxStore/slices/collections/actions';
 import { sortCollections } from 'providers/ReduxStore/slices/collections/index';
-import { savePreferences, setIsCreatingCollection, setIsOpeningCollection, toggleSidebarSearch } from 'providers/ReduxStore/slices/app';
+import { savePreferences, setIsOpeningCollection, toggleSidebarSearch } from 'providers/ReduxStore/slices/app';
 import { createScratchRequest } from 'providers/ReduxStore/slices/workspaces/actions';
 import { getWorkspaceCollections } from 'utils/collections';
 import { selectCollections, selectCollectionSortOrder, selectActiveWorkspace } from 'src/selectors/collections';
@@ -47,13 +47,11 @@ const CollectionsSection = () => {
 
   const store = useStore();
   const collectionSortOrder = useSelector(selectCollectionSortOrder);
-  const isCreatingCollection = useSelector((state) => state.app.isCreatingCollection);
   const preferences = useSelector((state) => state.app.preferences);
   const [collectionsToClose, setCollectionsToClose] = useState([]);
 
   const [importData, setImportData] = useState(null);
   const [createCollectionModalOpen, setCreateCollectionModalOpen] = useState(false);
-  const [advancedCreateName, setAdvancedCreateName] = useState('');
   const [importCollectionModalOpen, setImportCollectionModalOpen] = useState(false);
   const [importCollectionLocationModalOpen, setImportCollectionLocationModalOpen] = useState(false);
   const [showCloneGitModal, setShowCloneGitModal] = useState(false);
@@ -188,20 +186,13 @@ const CollectionsSection = () => {
     dispatch(createScratchRequest());
   };
 
-  const handleOpenAdvancedCreate = (name) => {
-    dispatch(setIsCreatingCollection(false));
-    setAdvancedCreateName(name || '');
-    setCreateCollectionModalOpen(true);
-  };
-
   const addDropdownItems = [
     {
       id: 'create',
       leftSection: IconPlus,
       label: 'Create collection',
-      onClick: () => {
-        dispatch(setIsCreatingCollection(true));
-      }
+      // The full dialog, so the location, the folder and the project's code can be set at once.
+      onClick: () => setCreateCollectionModalOpen(true)
     },
     {
       id: 'open',
@@ -314,11 +305,7 @@ const CollectionsSection = () => {
       )}
       {createCollectionModalOpen && (
         <CreateCollection
-          onClose={() => {
-            setCreateCollectionModalOpen(false);
-            setAdvancedCreateName('');
-          }}
-          initialCollectionName={advancedCreateName}
+          onClose={() => setCreateCollectionModalOpen(false)}
         />
       )}
       {importCollectionModalOpen && (
@@ -367,10 +354,7 @@ const CollectionsSection = () => {
       >
         <Collections
           showSearch={showSearch}
-          isCreatingCollection={isCreatingCollection}
-          onCreateClick={() => dispatch(setIsCreatingCollection(true))}
-          onDismissCreate={() => dispatch(setIsCreatingCollection(false))}
-          onOpenAdvancedCreate={handleOpenAdvancedCreate}
+          onCreateClick={() => setCreateCollectionModalOpen(true)}
         />
       </SidebarSection>
     </>

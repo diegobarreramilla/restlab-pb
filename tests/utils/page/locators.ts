@@ -7,6 +7,8 @@ import { buildPreferencesLocators } from './preferences';
 import { buildAiPreferencesLocators } from './ai';
 import { buildAiPreviewLocators } from './ai-preview';
 import { buildAgentReportLocators } from './agent-report';
+import { buildAgentConnectLocators, buildAgentServerLocators } from './agent-server';
+import { buildSecurityProbeLocators } from './security-probes';
 import { buildServerLogsLocators } from './server-logs';
 import { buildProjectRoutesLocators } from './project-routes';
 import { buildCodeEditorSearchLocators } from './code-editor-search';
@@ -71,6 +73,9 @@ export const buildCommonLocators = (page: Page) => ({
   ai: buildAiPreferencesLocators(page),
   aiPreview: buildAiPreviewLocators(page),
   agentReport: buildAgentReportLocators(page),
+  agentServer: buildAgentServerLocators(page),
+  agentConnect: buildAgentConnectLocators(page),
+  securityProbe: buildSecurityProbeLocators(page),
   serverLogs: buildServerLogsLocators(page),
   projectRoutes: buildProjectRoutesLocators(page),
   requestSettings: buildRequestSettingsLocators(page),
@@ -359,6 +364,16 @@ export const buildCommonLocators = (page: Page) => ({
     createCollection: () => page.getByTestId('collections-header-add-menu-create'),
     importCollection: () => page.getByTestId('collections-header-add-menu-import'),
     openCollection: () => page.getByTestId('collections-header-add-menu-open')
+  },
+  createCollectionModal: {
+    root: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }),
+    name: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Name'),
+    location: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Location'),
+    project: () => page.getByTestId('create-collection-project'),
+    projectInput: () => page.getByTestId('create-collection-project-input'),
+    projectBrowse: () => page.getByTestId('create-collection-project-browse'),
+    projectBenefits: () => page.getByTestId('create-collection-project-benefits'),
+    createButton: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByRole('button', { name: 'Create', exact: true })
   },
   import: {
     modal: () => page.locator('[data-testid="import-collection-modal"]'),

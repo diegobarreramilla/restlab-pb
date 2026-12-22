@@ -1,0 +1,10 @@
+name: user-b
+variables:
+  - name: host
+    value: http://127.0.0.1:1
+  - name: userId
+    value: "7"
+  - name: token
+    value: token-b
+  - name: testbench
+    value: http://localhost:8081/api/security

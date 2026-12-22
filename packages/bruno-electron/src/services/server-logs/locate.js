@@ -34,4 +34,22 @@ const locateInProject = (projectPath, reportedPath) => {
   return null;
 };
 
-module.exports = { locateInProject };
+// Source files that no common runtime registers to run when opened, on any system. The system's default
+// program opens them; any other file is only shown in its folder, because its default program may run it
+// (Windows Script Host, the Python Launcher on macOS, Lua or Groovy installers).
+const INERT_SOURCE_EXTENSIONS = new Set([
+  '.ts', '.mts', '.cts', '.tsx', '.java', '.kt', '.go', '.rs', '.cs', '.fs', '.swift', '.dart', '.c', '.cc', '.cpp',
+  '.h', '.hpp', '.vue', '.svelte'
+]);
+
+// JavaScript runs on open only on Windows; elsewhere its default program is an editor.
+const JAVASCRIPT_EXTENSIONS = new Set(['.js', '.mjs', '.cjs']);
+
+/** Whether a located file can be opened with the system's default program without running it. */
+const canOpenWithDefaultProgram = (filePath, platform = process.platform) => {
+  const extension = path.extname(String(filePath)).toLowerCase();
+  if (INERT_SOURCE_EXTENSIONS.has(extension)) return true;
+  return platform !== 'win32' && JAVASCRIPT_EXTENSIONS.has(extension);
+};
+
+module.exports = { locateInProject, canOpenWithDefaultProgram };

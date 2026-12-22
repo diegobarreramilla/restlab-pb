@@ -4,7 +4,6 @@ import { Virtuoso } from 'react-virtuoso';
 import StyledWrapper from './StyledWrapper';
 import CreateOrOpenCollection from './CreateOrOpenCollection';
 import CollectionSearch from './CollectionSearch/index';
-import InlineCollectionCreator from './InlineCollectionCreator';
 import SidebarRow from './SidebarRow';
 import { clearSidebarSelection } from 'providers/ReduxStore/slices/collections';
 import { buildSidebarEntries, getSelectionInfo } from 'utils/collections/index';
@@ -18,7 +17,7 @@ import { selectCollections, selectCollectionSortOrder, selectSelectedSidebarUids
 
 const isEmptyQuery = (value) => typeof value === 'string' && value.trim() === '';
 
-const Collections = ({ showSearch, isCreatingCollection, onCreateClick, onDismissCreate, onOpenAdvancedCreate }) => {
+const Collections = ({ showSearch, onCreateClick }) => {
   const [searchText, setSearchText] = useState('');
   const trimmedSearchText = searchText.trim();
   const debouncedSearchText = useDebounce(trimmedSearchText, 300, { shouldSkipDebounce: isEmptyQuery });
@@ -101,14 +100,7 @@ const Collections = ({ showSearch, isCreatingCollection, onCreateClick, onDismis
   if (!sidebarEntries.length) {
     return (
       <StyledWrapper>
-        {isCreatingCollection && (
-          <InlineCollectionCreator
-            onComplete={onDismissCreate}
-            onCancel={onDismissCreate}
-            onOpenAdvanced={onOpenAdvancedCreate}
-          />
-        )}
-        {!isCreatingCollection && <CreateOrOpenCollection onCreateClick={onCreateClick} />}
+        <CreateOrOpenCollection onCreateClick={onCreateClick} />
       </StyledWrapper>
     );
   }
@@ -117,14 +109,6 @@ const Collections = ({ showSearch, isCreatingCollection, onCreateClick, onDismis
     <StyledWrapper data-testid="collections">
       {showSearch && (
         <CollectionSearch searchText={searchText} setSearchText={setSearchText} />
-      )}
-
-      {isCreatingCollection && (
-        <InlineCollectionCreator
-          onComplete={onDismissCreate}
-          onCancel={onDismissCreate}
-          onOpenAdvanced={onOpenAdvancedCreate}
-        />
       )}
 
       <div

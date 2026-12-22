@@ -18,7 +18,9 @@ const getCertsAndProxyConfig = async ({
   runtimeVariables,
   processEnvVars,
   collectionPath,
-  globalEnvironmentVariables
+  globalEnvironmentVariables,
+  // Off for a security probe: a client certificate is the current user's credential.
+  useClientCertificates = true
 }) => {
   /**
    * @see https://github.com/usebruno/bruno/issues/211 set keepAlive to true, this should fix socket hang up errors
@@ -66,8 +68,8 @@ const getCertsAndProxyConfig = async ({
   };
 
   // client certificate config
-  const collectionCerts = get(brunoConfig, 'clientCertificates.certs', []);
-  const globalCerts = preferencesUtil.getGlobalClientCertificates();
+  const collectionCerts = useClientCertificates ? get(brunoConfig, 'clientCertificates.certs', []) : [];
+  const globalCerts = useClientCertificates ? preferencesUtil.getGlobalClientCertificates() : [];
   const clientCertConfig = [...collectionCerts, ...globalCerts];
 
   for (let clientCert of clientCertConfig) {

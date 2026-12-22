@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 
+// Keep the boxed card in step with SecurityFindings/StyledWrapper.js: the two cards sit together in the alerts section.
 const StyledWrapper = styled.div`
   display: flex;
   align-items: flex-start;

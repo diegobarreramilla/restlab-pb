@@ -34,7 +34,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -196,6 +196,22 @@ const useIpcEvents = () => {
           });
         }
       }
+    });
+
+    const removeAgentServerLastFailureListener = ipcRenderer.on('main:agent-server:collect-last-failure', ({ id }) => {
+      dispatch(answerAgentServerLastFailure(id)).catch(() => {});
+    });
+
+    const removeAgentServerDriftListener = ipcRenderer.on('main:agent-server:collect-drift', ({ id }) => {
+      dispatch(answerAgentServerDrift(id)).catch(() => {});
+    });
+
+    const removeAgentServerRerunListener = ipcRenderer.on('main:agent-server:rerun-request', ({ id, requestId }) => {
+      dispatch(answerAgentServerRerun(id, { requestId })).catch(() => {});
+    });
+
+    const removeAgentServerProposalListener = ipcRenderer.on('main:agent-server:propose-change', ({ id, requestId, summary, change }) => {
+      dispatch(answerAgentServerProposal(id, { requestId, summary, change })).catch(() => {});
     });
 
     const removeWorkspaceEnvironmentDeletedListener = ipcRenderer.on('main:workspace-environment-deleted', (workspaceUid, environmentUid) => {
@@ -435,6 +451,10 @@ const useIpcEvents = () => {
       removeWorkspaceEnvironmentAddedListener();
       removeWorkspaceEnvironmentChangedListener();
       removeWorkspaceEnvironmentDeletedListener();
+      removeAgentServerLastFailureListener();
+      removeAgentServerDriftListener();
+      removeAgentServerRerunListener();
+      removeAgentServerProposalListener();
       removeDisplayErrorListener();
       removeScriptEnvUpdateListener();
       removeGlobalEnvironmentVariablesUpdateListener();
