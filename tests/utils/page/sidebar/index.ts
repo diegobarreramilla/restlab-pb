@@ -17,6 +17,8 @@ export const buildSidebarLocators = (page: Page) => {
   const collectionScope = (name: string) => page.locator(`[data-collection-id="${collectionSlug(name)}"]`);
 
   return {
+    /** Where the open collection's routes come from; absent when it has no project and no OpenAPI description */
+    footer: () => page.getByTestId('sidebar-footer'),
     collectionsContainer: () => page.getByTestId('collections'),
     collectionsScroller: () => page.getByTestId('sidebar-collections-scroller'),
     collection: (name?: string) => name ? page.locator('#sidebar-collection-name').filter({ hasText: name }) : page.locator('#sidebar-collection-name'),

@@ -720,5 +720,34 @@
         "LOAD_FAILED": "No se pudo leer la configuración del servidor para el agente",
         "SAVE_FAILED": "No se pudo guardar la configuración del servidor para el agente",
         "INVALID_PORT": "Elige un puerto entre 1024 y 65535"
+    },
+    "TITLE_BAR": {
+        "HOME": "Inicio",
+        "GO_TO": "Ir a…",
+        "APPEARANCE": "Apariencia",
+        "MORE_APPEARANCE": "Más ajustes de apariencia"
+    },
+    "STATUS_BAR": {
+        "BRANCH": "Rama git de esta colección",
+        "ENVIRONMENT": "Entorno activo",
+        "NO_ENVIRONMENT": "Sin entorno",
+        "STRICT_NETWORK": "Red estricta · solo esta máquina",
+        "MOSAICO": "Mosaico",
+        "CLASSIC": "Clásico",
+        "COOKIES": "Cookies",
+        "OPEN_COOKIES": "Abrir las cookies",
+        "DEV_TOOLS": "Herramientas",
+        "OPEN_DEV_TOOLS": "Abrir las herramientas de desarrollo",
+        "OPEN_DEV_TOOLS_ERRORS_one": "Abrir las herramientas de desarrollo ({{count}} error)",
+        "OPEN_DEV_TOOLS_ERRORS_other": "Abrir las herramientas de desarrollo ({{count}} errores)",
+        "PREFERENCES": "Preferencias",
+        "OPEN_PREFERENCES": "Abrir las preferencias"
+    },
+    "SIDEBAR_FOOTER": {
+        "PROJECT_ROUTES_one": "Rutas del proyecto: {{count}} · leídas de {{folder}}",
+        "PROJECT_ROUTES_other": "Rutas del proyecto: {{count}} · leídas de {{folder}}",
+        "OPENAPI_UP_TO_DATE": "Descripción OpenAPI al día",
+        "OPENAPI_CHANGED": "La descripción OpenAPI tiene cambios por revisar",
+        "OPENAPI_ERROR": "No se pudo comprobar la descripción OpenAPI"
     }
 }

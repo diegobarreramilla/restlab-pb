@@ -1,7 +1,7 @@
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Tippy from '@tippyjs/react';
 import { IconCheck, IconSun, IconMoon, IconDeviceDesktop } from '@tabler/icons';
-import ToolHint from 'components/ToolHint';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from 'providers/Theme';
 import StyledWrapper from './StyledWrapper';
 
@@ -13,10 +13,11 @@ const MODE_BUTTONS = [
   { mode: 'system', icon: IconDeviceDesktop, title: 'System' }
 ];
 
-const ThemeDropdown = ({ children }) => {
+// Opens from «Appearance» in the title bar; the rest of the appearance settings live in Preferences.
+const ThemeDropdown = ({ children, onMoreSettings }) => {
+  const { t } = useTranslation();
   // Dropdown state
   const [isOpen, setIsOpen] = useState(false);
-  const [tooltipEnabled, setTooltipEnabled] = useState(true);
 
   // Keyboard navigation state
   const [focusedSection, setFocusedSection] = useState('mode');
@@ -63,7 +64,6 @@ const ThemeDropdown = ({ children }) => {
   };
 
   const handleOpen = () => {
-    setTooltipEnabled(false);
     setIsOpen(true);
     setFocusedSection('mode');
     setFocusedIndex(0);
@@ -72,7 +72,6 @@ const ThemeDropdown = ({ children }) => {
 
   const handleClose = () => {
     setIsOpen(false);
-    setTimeout(() => setTooltipEnabled(true), 100);
   };
 
   const handleMouseEnter = (section, index) => {
@@ -287,27 +286,37 @@ const ThemeDropdown = ({ children }) => {
           {(storedTheme === 'dark' || isSystemMode)
             && renderThemeList(darkThemes, false, themeVariantDark, 'Dark theme')}
         </div>
+
+        <button
+          type="button"
+          className="more-settings"
+          data-testid="appearance-more-settings"
+          onClick={() => {
+            handleClose();
+            onMoreSettings();
+          }}
+        >
+          {t('TITLE_BAR.MORE_APPEARANCE')}
+        </button>
       </div>
     </StyledWrapper>
   );
 
   return (
-    <ToolHint text="Theme" toolhintId="ThemeDropdown" place="top" offset={10} hidden={!tooltipEnabled}>
-      <Tippy
-        content={menuContent}
-        placement="top-start"
-        interactive
-        arrow={false}
-        animation={false}
-        visible={isOpen}
-        onClickOutside={handleClose}
-        appendTo="parent"
-      >
-        <div onClick={() => (isOpen ? handleClose() : handleOpen())}>
-          {children}
-        </div>
-      </Tippy>
-    </ToolHint>
+    <Tippy
+      content={menuContent}
+      placement="bottom-end"
+      interactive
+      arrow={false}
+      animation={false}
+      visible={isOpen}
+      onClickOutside={handleClose}
+      appendTo={() => document.body}
+    >
+      <div onClick={() => (isOpen ? handleClose() : handleOpen())}>
+        {children}
+      </div>
+    </Tippy>
   );
 };
 

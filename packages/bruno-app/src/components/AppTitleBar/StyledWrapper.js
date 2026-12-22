@@ -89,22 +89,94 @@ const Wrapper = styled.div`
     gap: 6px;
     pointer-events: none;
 
+    /* The modules take the room left between both sides instead of floating over them, so a narrow
+       window scrolls the modules rather than hiding the buttons on the right under them. */
     &.modules {
-      top: 0;
+      position: static;
+      transform: none;
+      flex: 1 1 auto;
+      min-width: 0;
       height: 100%;
+      justify-content: center;
+      overflow-x: auto;
+      scrollbar-width: none;
       pointer-events: auto;
-    }
-
-    .bruno-text {
-      font-size: 13px;
-      font-weight: 600;
-      color: ${(props) => props.theme.text};
-      letter-spacing: 0.5px;
     }
   }
 
-  /* Right section: above the centred modules, which reach it in a narrow window, so the window controls
-     and the status notices can always be clicked. */
+  /* The wordmark doubles as the Home button. */
+  .wordmark {
+    height: 26px;
+    margin-right: 8px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    font-family: var(--ui-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--t-text);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 1px solid var(--t-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  .wordmark-accent {
+    color: var(--t-brand);
+  }
+
+  /* «Go to…» and «Appearance»: words in place of icons, with a 1 px rule. */
+  .titlebar-text-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    height: 24px;
+    margin-left: 6px;
+    padding: 0 9px;
+    border: 1px solid var(--t-border-border1);
+    border-radius: 5px;
+    background: transparent;
+    font-size: 12px;
+    color: var(--t-colors-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--t-text);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--t-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  .titlebar-text-button.go-to {
+    padding-right: 5px;
+  }
+
+  .titlebar-shortcut {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: ${(props) => props.theme.dropdown.hoverBg};
+    font-family: var(--ui-mono);
+    font-size: 10.5px;
+    color: var(--t-colors-text-muted);
+  }
+
+  /* A narrow window keeps the words and drops the shortcut. */
+  @media (max-width: 1100px) {
+    .titlebar-shortcut {
+      display: none;
+    }
+  }
+
+  /* Right section: kept above anything that could reach it, so the window controls and the status notices
+     can always be clicked. */
   .titlebar-right {
     position: relative;
     z-index: 1;

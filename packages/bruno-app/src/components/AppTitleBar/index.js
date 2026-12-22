@@ -1,10 +1,11 @@
 import React from 'react';
-import { IconCheck, IconChevronDown, IconFolder, IconHome, IconPin, IconPinned, IconPlus, IconDownload, IconSettings, IconMinus, IconSquare, IconX, IconCopy } from '@tabler/icons';
-import { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
+import { IconCheck, IconChevronDown, IconFolder, IconPin, IconPinned, IconPlus, IconDownload, IconSettings, IconMinus, IconSquare, IconX, IconCopy } from '@tabler/icons';
+import { forwardRef, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { savePreferences, showManageWorkspacePage, toggleSidebarCollapse } from 'providers/ReduxStore/slices/app';
+import { savePreferences, showManageWorkspacePage, toggleSidebarCollapse, updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
 import { setLocalStorageValue, SIDEBAR_COLLAPSED_KEY } from 'utils/common/localStorage';
 import { closeConsole, openConsole } from 'providers/ReduxStore/slices/logs';
 import { createWorkspaceWithUniqueName, openWorkspaceDialog, switchWorkspace } from 'providers/ReduxStore/slices/workspaces/actions';
@@ -12,7 +13,6 @@ import { sortWorkspaces, toggleWorkspacePin } from 'utils/workspaces';
 import { focusTab } from 'providers/ReduxStore/slices/tabs';
 import get from 'lodash/get';
 
-import BrandLogo from 'components/BrandLogo';
 import MenuDropdown from 'ui/MenuDropdown';
 import ActionIcon from 'ui/ActionIcon';
 import IconSidebarToggle from 'components/Icons/IconSidebarToggle';
@@ -26,9 +26,11 @@ import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
 import AgentConnect from './AgentConnect';
+import ThemeDropdown from './ThemeDropdown';
+import { HotkeysContext } from 'providers/Hotkeys';
+import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import { isMacOS, isWindowsOS, isLinuxOS } from 'utils/common/platform';
 import classNames from 'classnames';
-import { APP_NAME } from 'utils/branding';
 
 const getOsClass = () => {
   if (isMacOS()) return 'os-mac';
@@ -45,6 +47,10 @@ export const getWorkspaceDisplayName = (name) => {
 
 const AppTitleBar = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { runCommand } = useContext(HotkeysContext);
+  const shortcutText = useKeybindingDisplayText();
+  const searchShortcut = shortcutText('globalSearch');
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const osClass = getOsClass();
@@ -149,6 +155,11 @@ const AppTitleBar = () => {
     if (scratchCollectionUid) {
       dispatch(focusTab({ uid: `${scratchCollectionUid}-overview` }));
     }
+  };
+
+  const openAppearanceSettings = () => {
+    dispatch(updateActivePreferencesTab({ tab: 'themes' }));
+    runCommand('preferences.open');
   };
 
   const handleWorkspaceSwitch = (workspaceUid) => {
@@ -281,9 +292,9 @@ const AppTitleBar = () => {
         <div className="titlebar-left">
           {showWindowControls && <AppMenu />}
 
-          <ActionIcon onClick={handleHomeClick} label="Home" size="lg" className="home-button">
-            <IconHome size={16} stroke={1.5} />
-          </ActionIcon>
+          <button type="button" onClick={handleHomeClick} aria-label={t('TITLE_BAR.HOME')} title={t('TITLE_BAR.HOME')} className="home-button wordmark">
+            rest<span className="wordmark-accent">lab</span>
+          </button>
 
           {/* Workspace Dropdown */}
           <MenuDropdown
@@ -296,14 +307,9 @@ const AppTitleBar = () => {
           </MenuDropdown>
         </div>
 
-        {hasActiveCollection ? (
+        {hasActiveCollection && (
           <div className="titlebar-center modules">
             <ModuleNav />
-          </div>
-        ) : (
-          <div className="titlebar-center">
-            <BrandLogo width={18} />
-            <span className="bruno-text">{APP_NAME}</span>
           </div>
         )}
 
@@ -311,6 +317,15 @@ const AppTitleBar = () => {
         <div className="titlebar-right">
           <OfflineBadge />
           <AgentConnect />
+          <button type="button" className="titlebar-text-button go-to" onClick={() => runCommand('search.open')} data-testid="titlebar-go-to">
+            {t('TITLE_BAR.GO_TO')}
+            {searchShortcut && <kbd className="titlebar-shortcut">{searchShortcut}</kbd>}
+          </button>
+          <ThemeDropdown onMoreSettings={openAppearanceSettings}>
+            <button type="button" className="titlebar-text-button" data-testid="titlebar-appearance">
+              {t('TITLE_BAR.APPEARANCE')}
+            </button>
+          </ThemeDropdown>
           <div className="titlebar-actions">
             {/* Toggle sidebar */}
             <ActionIcon

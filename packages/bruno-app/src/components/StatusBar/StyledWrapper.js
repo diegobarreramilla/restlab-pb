@@ -3,73 +3,61 @@ import styled from 'styled-components';
 const StyledWrapper = styled.div`
   .status-bar {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 1rem;
-    height: 1.5rem;
+    align-items: stretch;
+    height: 1.625rem;
     background: ${(props) => props.theme.sidebar.bg};
     border-top: 1px solid ${(props) => props.theme.statusBar.border};
     color: ${(props) => props.theme.statusBar.color};
     font-family: var(--ui-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     user-select: none;
     position: relative;
+    overflow: hidden;
   }
 
-  .status-bar-section {
-    display: flex;
+  /* Segments are separated by 1 px rules; the first one on the right also gets a rule on its left. */
+  .segment {
+    display: inline-flex;
     align-items: center;
-    position: relative;
-  }
-
-  .status-bar-group {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .status-bar-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 4px;
-    cursor: pointer;
-    position: relative;
-    outline: none;
-  }
-
-  .console-button-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.25rem;
-    position: relative;
-  }
-
-  .console-label {
+    gap: 6px;
+    padding: 0 12px;
+    border-right: 1px solid ${(props) => props.theme.statusBar.border};
     white-space: nowrap;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &.push {
+      margin-left: auto;
+      border-left: 1px solid ${(props) => props.theme.statusBar.border};
+    }
+
+    &:last-child {
+      border-right: none;
+    }
   }
 
-  .error-count-inline {
-    font-size: 10px;
-    font-weight: 500;
+  .segment-button {
+    border-top: none;
+    border-bottom: none;
+    border-left: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--t-text);
+    }
+
+    &:focus-visible {
+      outline: 1px solid var(--t-brand);
+      outline-offset: -2px;
+    }
+  }
+
+  .error-count {
     color: ${(props) => props.theme.colors.text.danger};
-    background: ${(props) => props.theme.colors.bg.danger}20;
-    padding: 1px 4px;
-    border-radius: 4px;
-  }
-
-  .status-bar-divider {
-    width: 1px;
-    height: 16px;
-    background: ${(props) => props.theme.sidebar.dragbar};
-    opacity: 0.4;
-  }
-
-  .status-bar-version {
-    display: flex;
-    align-items: center;
-    padding: 2px 6px;
   }
 `;
 

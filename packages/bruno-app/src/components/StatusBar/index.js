@@ -1,54 +1,36 @@
-import React, { useState } from 'react';
+import React, { useContext, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import { selectActiveTab } from 'src/selectors/tab';
-import { IconSettings, IconCookie, IconTool, IconSearch, IconPalette, IconBrandGithub } from '@tabler/icons';
-import Mousetrap from 'mousetrap';
-import { getKeyBindingsForActionAllOS } from 'providers/Hotkeys/keyMappings';
-import ToolHint from 'components/ToolHint';
 import Cookies from 'components/Cookies';
 import Portal from 'components/Portal';
-import ThemeDropdown from './ThemeDropdown';
 import { openConsole } from 'providers/ReduxStore/slices/logs';
-import { addTab } from 'providers/ReduxStore/slices/tabs';
+import { HotkeysContext } from 'providers/Hotkeys';
 import { useApp } from 'providers/App';
-import { REPOSITORY_URL } from 'utils/branding';
+import { useTheme } from 'providers/Theme';
+import useGitCurrentBranch from 'hooks/useGitCurrentBranch';
 import StyledWrapper from './StyledWrapper';
 
+// A status bar in segments, like a tiling desktop's bar: what the open collection runs against on the left,
+// the look and the app's own tools on the right. A segment with nothing to say is left out.
 const StatusBar = () => {
   const dispatch = useDispatch();
-  const activeWorkspaceUid = useSelector((state) => state.workspaces.activeWorkspaceUid);
-  const workspaces = useSelector((state) => state.workspaces.workspaces);
+  const { t } = useTranslation();
+  const { runCommand } = useContext(HotkeysContext);
   const activeTab = useSelector(selectActiveTab);
+  const collection = useSelector((state) => state.collections.collections.find((one) => one.uid === activeTab?.collectionUid));
   const logs = useSelector((state) => state.logs.logs);
+  const strictNetwork = useSelector((state) => state.app.preferences?.general?.strictNetwork === true);
+  const mosaico = useSelector((state) => state.app.preferences?.appearance?.mosaico !== false);
   const [cookiesOpen, setCookiesOpen] = useState(false);
   const { version } = useApp();
-
-  const activeWorkspace = workspaces.find((w) => w.uid === activeWorkspaceUid);
+  const { displayedTheme, themeVariantLight, themeVariantDark, themeOptions } = useTheme();
+  const branch = useGitCurrentBranch(collection?.pathname);
 
   const errorCount = logs.filter((log) => log.type === 'error').length;
-
-  const handleConsoleClick = () => {
-    dispatch(openConsole());
-  };
-
-  const handlePreferencesClick = () => {
-    const collectionUid = activeTab?.collectionUid || activeWorkspace?.scratchCollectionUid;
-
-    dispatch(
-      addTab({
-        type: 'preferences',
-        uid: collectionUid ? `${collectionUid}-preferences` : 'preferences',
-        collectionUid: collectionUid
-      })
-    );
-  };
-
-  const openGlobalSearch = () => {
-    const bindings = getKeyBindingsForActionAllOS('globalSearch') || [];
-    bindings.forEach((binding) => {
-      Mousetrap.trigger(binding);
-    });
-  };
+  const themeId = displayedTheme === 'light' ? themeVariantLight : themeVariantDark;
+  const themeName = (themeOptions[displayedTheme] || []).find((option) => option.id === themeId)?.name;
+  const environment = collection?.environments?.find((one) => one.uid === collection.activeEnvironmentUid);
 
   return (
     <StyledWrapper>
@@ -68,99 +50,51 @@ const StatusBar = () => {
       )}
 
       <div className="status-bar">
-        <div className="status-bar-section">
-          <div className="status-bar-group">
-            <ToolHint text="Preferences" toolhintId="Preferences" place="top-start" offset={10}>
-              <button
-                className="status-bar-button preferences-button"
-                data-trigger="preferences"
-                onClick={handlePreferencesClick}
-                tabIndex={0}
-                aria-label="Open Preferences"
-              >
-                <IconSettings size={16} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </ToolHint>
+        {branch && (
+          <span className="segment" data-testid="status-branch" title={t('STATUS_BAR.BRANCH')}>{branch}</span>
+        )}
+        {collection && (
+          <span className="segment" data-testid="status-environment" title={t('STATUS_BAR.ENVIRONMENT')}>
+            {environment ? environment.name : t('STATUS_BAR.NO_ENVIRONMENT')}
+          </span>
+        )}
+        {strictNetwork && (
+          <span className="segment" data-testid="status-strict-network">{t('STATUS_BAR.STRICT_NETWORK')}</span>
+        )}
 
-            <ThemeDropdown>
-              <button
-                className="status-bar-button"
-                data-trigger="theme"
-                tabIndex={0}
-                aria-label="Change Theme"
-              >
-                <IconPalette size={16} strokeWidth={1.5} aria-hidden="true" />
-              </button>
-            </ThemeDropdown>
-
-            {REPOSITORY_URL && (
-              <ToolHint text="Source code" toolhintId="GitHub" place="top" offset={10}>
-                <button
-                  className="status-bar-button"
-                  onClick={() => {
-                    window?.ipcRenderer?.openExternal(REPOSITORY_URL);
-                  }}
-                  tabIndex={0}
-                  aria-label="Open the source code repository"
-                >
-                  <IconBrandGithub size={16} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              </ToolHint>
-            )}
-          </div>
-        </div>
-
-        <div className="status-bar-section">
-          <div className="flex items-center gap-3">
-            <button
-              className="status-bar-button"
-              data-trigger="search"
-              onClick={openGlobalSearch}
-              tabIndex={0}
-              aria-label="Global Search"
-            >
-              <div className="console-button-content">
-                <IconSearch size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span className="console-label">Search</span>
-              </div>
-            </button>
-
-            <button
-              className="status-bar-button"
-              data-trigger="cookies"
-              onClick={() => setCookiesOpen(true)}
-              tabIndex={0}
-              aria-label="Open Cookies"
-            >
-              <div className="console-button-content">
-                <IconCookie size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span className="console-label">Cookies</span>
-              </div>
-            </button>
-
-            <button
-              className={`status-bar-button ${errorCount > 0 ? 'has-errors' : ''}`}
-              data-trigger="dev-tools"
-              onClick={handleConsoleClick}
-              tabIndex={0}
-              aria-label={`Open Dev Tools${errorCount > 0 ? ` (${errorCount} errors)` : ''}`}
-            >
-              <div className="console-button-content">
-                <IconTool size={16} strokeWidth={1.5} aria-hidden="true" />
-                <span className="console-label">Dev Tools</span>
-                {errorCount > 0 && (
-                  <span className="error-count-inline">{errorCount}</span>
-                )}
-              </div>
-            </button>
-
-            <div className="status-bar-divider"></div>
-
-            <div className="status-bar-version">
-              v{version}
-            </div>
-          </div>
-        </div>
+        <span className="segment push" data-testid="status-theme">
+          {themeName ? `${themeName} · ` : ''}
+          {mosaico ? t('STATUS_BAR.MOSAICO') : t('STATUS_BAR.CLASSIC')}
+        </span>
+        <button
+          type="button"
+          className="segment segment-button"
+          data-trigger="cookies"
+          onClick={() => setCookiesOpen(true)}
+          aria-label={t('STATUS_BAR.OPEN_COOKIES')}
+        >
+          {t('STATUS_BAR.COOKIES')}
+        </button>
+        <button
+          type="button"
+          className={`segment segment-button ${errorCount > 0 ? 'has-errors' : ''}`}
+          data-trigger="dev-tools"
+          onClick={() => dispatch(openConsole())}
+          aria-label={errorCount > 0 ? t('STATUS_BAR.OPEN_DEV_TOOLS_ERRORS', { count: errorCount }) : t('STATUS_BAR.OPEN_DEV_TOOLS')}
+        >
+          {t('STATUS_BAR.DEV_TOOLS')}
+          {errorCount > 0 && <span className="error-count">{errorCount}</span>}
+        </button>
+        <button
+          type="button"
+          className="segment segment-button preferences-button"
+          data-trigger="preferences"
+          onClick={() => runCommand('preferences.open')}
+          aria-label={t('STATUS_BAR.OPEN_PREFERENCES')}
+        >
+          {t('STATUS_BAR.PREFERENCES')}
+        </button>
+        <span className="segment" data-testid="status-version">v{version}</span>
       </div>
     </StyledWrapper>
   );

@@ -519,6 +519,26 @@ describe('branches', () => {
   });
 });
 
+describe('the current branch, for the status bar', () => {
+  it('names the branch the collection is on', async () => {
+    const collectionPath = await makeCommittedCollection();
+    await gitCollection.checkoutBranch(fakeWindow, collectionPath, { branchName: 'feature/login', create: true });
+
+    expect(await gitCollection.getCurrentBranch(collectionPath)).toBe('feature/login');
+  });
+
+  it('answers no branch for a plain folder', async () => {
+    expect(await gitCollection.getCurrentBranch(makeTmpDir())).toBeNull();
+  });
+
+  it('answers no branch for a repository that runs its own commands', async () => {
+    const collectionPath = await makeCommittedCollection();
+    runGit(collectionPath, 'config', 'filter.lfs.clean', 'echo');
+
+    expect(await gitCollection.getCurrentBranch(collectionPath)).toBeNull();
+  });
+});
+
 describe('stashes', () => {
   it('puts changes away, brings them back and drops the stash', async () => {
     const collectionPath = await makeCommittedCollection();

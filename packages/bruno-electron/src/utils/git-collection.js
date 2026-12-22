@@ -31,6 +31,23 @@ const locate = (collectionPath) => {
 const untrustedCommandsOf = (repository) =>
   getUntrustedCommands(git.getSimpleGitInstanceForPath(repository.gitRootPath), repository.gitRootPath);
 
+// The branch the status bar shows. Unlike the overview it lists no files and no remotes, so it is cheap enough
+// to ask for whenever the window gets the focus. A repository that runs commands from its own configuration
+// answers no branch until it is trusted, as the overview does.
+const getCurrentBranch = async (collectionPath) => {
+  if (!(await git.getGitVersion())) {
+    return null;
+  }
+  const repository = locate(collectionPath);
+  if (!repository || (await untrustedCommandsOf(repository)).length) {
+    return null;
+  }
+  const branch = await git.getSimpleGitInstanceForPath(repository.gitRootPath)
+    .raw(['symbolic-ref', '--short', '-q', 'HEAD'])
+    .catch(() => '');
+  return branch.trim() || null;
+};
+
 const requireRepository = async (collectionPath) => {
   const repository = locate(collectionPath);
   if (!repository) {
@@ -492,6 +509,7 @@ const dropStash = async (collectionPath, index) => git.dropStash((await requireR
 module.exports = {
   trust,
   getOverview,
+  getCurrentBranch,
   initRepository,
   stage,
   unstage,

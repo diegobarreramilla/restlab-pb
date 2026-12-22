@@ -936,7 +936,7 @@ export const globalCss = css`
   }
 
   /* Currently selected scope in the "Add to" list — matches the selected-item treatment used by
-     the app's other dropdowns (see components/Dropdown, StatusBar/ThemeDropdown). */
+     the app's other dropdowns (see components/Dropdown, AppTitleBar/ThemeDropdown). */
   .var-add-to-option-active {
     background: color-mix(in srgb, var(--t-dropdown-selectedColor) 7%, transparent);
   }

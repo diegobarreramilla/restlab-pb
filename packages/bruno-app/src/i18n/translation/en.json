@@ -720,5 +720,34 @@
         "LOAD_FAILED": "Could not read the agent server settings",
         "SAVE_FAILED": "Could not save the agent server settings",
         "INVALID_PORT": "Choose a port between 1024 and 65535"
+    },
+    "TITLE_BAR": {
+        "HOME": "Home",
+        "GO_TO": "Go to…",
+        "APPEARANCE": "Appearance",
+        "MORE_APPEARANCE": "More appearance settings"
+    },
+    "STATUS_BAR": {
+        "BRANCH": "Git branch of this collection",
+        "ENVIRONMENT": "Active environment",
+        "NO_ENVIRONMENT": "No environment",
+        "STRICT_NETWORK": "Strict network · this machine only",
+        "MOSAICO": "Mosaico",
+        "CLASSIC": "Classic",
+        "COOKIES": "Cookies",
+        "OPEN_COOKIES": "Open Cookies",
+        "DEV_TOOLS": "Dev Tools",
+        "OPEN_DEV_TOOLS": "Open Dev Tools",
+        "OPEN_DEV_TOOLS_ERRORS_one": "Open Dev Tools ({{count}} error)",
+        "OPEN_DEV_TOOLS_ERRORS_other": "Open Dev Tools ({{count}} errors)",
+        "PREFERENCES": "Preferences",
+        "OPEN_PREFERENCES": "Open Preferences"
+    },
+    "SIDEBAR_FOOTER": {
+        "PROJECT_ROUTES_one": "Project routes: {{count}} · read from {{folder}}",
+        "PROJECT_ROUTES_other": "Project routes: {{count}} · read from {{folder}}",
+        "OPENAPI_UP_TO_DATE": "OpenAPI description up to date",
+        "OPENAPI_CHANGED": "OpenAPI description has changes to review",
+        "OPENAPI_ERROR": "OpenAPI description could not be checked"
     }
 }

@@ -20,6 +20,23 @@ const StyledWrapper = styled.div`
     }
   }
 
+  .more-settings {
+    margin: auto -8px -8px;
+    padding: 9px 12px;
+    border: none;
+    border-top: 1px solid ${(props) => props.theme.dropdown.separator};
+    background: transparent;
+    color: ${(props) => props.theme.dropdown.color};
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: ${(props) => props.theme.dropdown.hoverBg};
+    }
+  }
+
   /* Mode section */
   .mode-section {
     padding: 0 8px 12px 8px;

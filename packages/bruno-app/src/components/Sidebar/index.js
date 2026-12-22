@@ -1,4 +1,5 @@
 import { SidebarAccordionProvider } from './SidebarAccordionContext';
+import SidebarFooter from './SidebarFooter';
 import SidebarContent from './SidebarContent';
 import StyledWrapper from './StyledWrapper';
 
@@ -131,6 +132,7 @@ const Sidebar = () => {
                   />
                 </div>
               </div>
+              <SidebarFooter />
             </div>
           </div>
         </aside>
