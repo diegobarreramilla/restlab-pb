@@ -1,0 +1,124 @@
+name: Build Installers
+
+# Builds RestLab's installers on Linux, macOS and Windows.
+# - Run by hand (workflow_dispatch): the installers are kept as workflow artifacts.
+# - Push a tag vX.Y.Z: the same, plus a DRAFT GitHub release with the installers
+#   and a SHA256SUMS file. A draft is visible only to maintainers until someone
+#   publishes it by hand.
+# Signing uses the project's own secrets when they exist (see ROADMAP 8.2 step 5);
+# without them macOS gets an ad-hoc signature and Windows is unsigned.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+          - name: macos
+            os: macos-latest
+          - name: windows
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(node -p "require('./packages/bruno-electron/package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match packages/bruno-electron version ${version}"
+            exit 1
+          fi
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/common/setup-node-deps
+
+      - name: Build the web app
+        run: npm run build:web
+
+      - name: Install rpm tooling
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      # build-electron.js copies the web build into the electron package and runs
+      # the platform's default target (AppImage, dmg/zip or nsis).
+      - name: Build installers
+        shell: bash
+        env:
+          RESTLAB_MAC_SIGNING_IDENTITY: ${{ secrets.RESTLAB_MAC_SIGNING_IDENTITY }}
+          CSC_LINK: ${{ secrets.RESTLAB_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.RESTLAB_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RESTLAB_WIN_PUBLISHER_NAME: ${{ secrets.RESTLAB_WIN_PUBLISHER_NAME }}
+        run: node scripts/build-electron.js --publish never
+
+      - name: Build deb and rpm
+        if: matrix.name == 'linux'
+        run: |
+          npm run dist:deb --workspace=packages/bruno-electron -- --publish never
+          npm run dist:rpm --workspace=packages/bruno-electron -- --publish never
+
+      - name: List installers
+        shell: bash
+        run: ls -la packages/bruno-electron/out/restlab_*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            packages/bruno-electron/out/restlab_*.AppImage
+            packages/bruno-electron/out/restlab_*.deb
+            packages/bruno-electron/out/restlab_*.rpm
+            packages/bruno-electron/out/restlab_*.dmg
+            packages/bruno-electron/out/restlab_*.pkg
+            packages/bruno-electron/out/restlab_*.zip
+            packages/bruno-electron/out/restlab_*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    name: Draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      - name: Checksums
+        working-directory: installers
+        run: sha256sum restlab_* | tee SHA256SUMS
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" installers/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --draft \
+            --title "RestLab ${GITHUB_REF_NAME}" \
+            --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS."

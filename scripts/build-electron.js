@@ -1,7 +1,6 @@
 const os = require('os');
 const fs = require('fs-extra');
-const util = require('util');
-const spawn = util.promisify(require('child_process').spawn);
+const { spawn } = require('child_process');
 const path = require('path');
 
 async function deleteFileIfExists(filePath) {
@@ -48,8 +47,10 @@ async function removeSourceMapFiles(directory) {
 }
 
 async function execCommandWithOutput(command) {
-  return new Promise(async (resolve, reject) => {
-    const childProcess = await spawn(command, {
+  return new Promise((resolve, reject) => {
+    // spawn is not callback-style: a promisified spawn never settled, so the exit
+    // handlers below were never attached and failed builds ended with code 0
+    const childProcess = spawn(command, {
       stdio: 'inherit',
       shell: true
     });
@@ -123,9 +124,13 @@ async function main() {
       osArg = 'linux';
     }
 
-    await execCommandWithOutput(`npm run dist:${osArg} --workspace=packages/bruno-electron`);
+    // Extra arguments go to electron-builder, e.g. `--publish never` in CI
+    const builderArgs = process.argv.slice(2).join(' ');
+    await execCommandWithOutput(`npm run dist:${osArg} --workspace=packages/bruno-electron${builderArgs ? ` -- ${builderArgs}` : ''}`);
   } catch (error) {
     console.error('An error occurred:', error);
+    // A failed build must fail the command, or CI would publish nothing as success
+    process.exitCode = 1;
   }
 }
 
