@@ -20,8 +20,8 @@ export const RESOLUTION_TYPES = {
 };
 
 export const RESOLUTION_OPTIONS = [
-  { value: RESOLUTION_TYPES.CREATE_NEW, label: 'New', title: 'Import as a new environment', testId: 'env-import-create-new-btn' },
-  { value: RESOLUTION_TYPES.REPLACE, label: 'Replace', title: 'Replace existing', testId: 'env-import-replace-btn' }
+  { value: RESOLUTION_TYPES.CREATE_NEW, labelKey: 'ENVIRONMENTS.NEW', titleKey: 'ENVIRONMENTS.IMPORT_AS_A_NEW_ENVIRONMENT', testId: 'env-import-create-new-btn' },
+  { value: RESOLUTION_TYPES.REPLACE, labelKey: 'ENVIRONMENTS.REPLACE', titleKey: 'ENVIRONMENTS.REPLACE_EXISTING', testId: 'env-import-replace-btn' }
 ];
 
 const failedRow = (source, error) => ({

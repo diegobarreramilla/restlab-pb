@@ -89,7 +89,7 @@ const Headers = ({ collection }) => {
       key: 'name',
       name: t('COMMON.NAME'),
       isKeyField: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '20%',
       render: ({ value, onChange }) => (
         <SingleLineEditor
@@ -99,14 +99,14 @@ const Headers = ({ collection }) => {
           onChange={(newValue) => onChange(newValue.replace(/[\r\n]/g, ''))}
           autocomplete={headerAutoCompleteList}
           collection={collection}
-          placeholder={!value ? 'Name' : ''}
+          placeholder={!value ? t('COMMON.NAME') : ''}
         />
       )
     },
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       render: ({ value, onChange }) => (
         <SingleLineEditor
           value={value || ''}
@@ -115,7 +115,7 @@ const Headers = ({ collection }) => {
           onChange={onChange}
           collection={collection}
           autocomplete={MimeTypes}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     },
@@ -132,7 +132,7 @@ const Headers = ({ collection }) => {
     return (
       <StyledWrapper className="h-full w-full">
         <div className="text-xs mb-4 text-muted">
-          Add request headers that will be sent with every request in this collection.
+          {t('COLLECTION_SETTINGS.ADD_REQUEST_HEADERS_THAT_WILL_BE')}
         </div>
         <BulkEditor
           params={headers}
@@ -147,7 +147,7 @@ const Headers = ({ collection }) => {
   return (
     <StyledWrapper className="h-full w-full" ref={wrapperRef}>
       <div className="text-xs mb-4 text-muted">
-        Add request headers that will be sent with every request in this collection.
+        {t('COLLECTION_SETTINGS.ADD_REQUEST_HEADERS_THAT_WILL_BE')}
       </div>
       <EditableTable
         tableId="collection-headers"
@@ -165,12 +165,12 @@ const Headers = ({ collection }) => {
       />
       <div className="flex justify-end mt-2">
         <button className="text-link select-none" data-testid="bulk-edit-toggle" onClick={toggleBulkEditMode}>
-          Bulk Edit
+          {t('COMMON.BULK_EDIT')}
         </button>
       </div>
       <div className="mt-6">
         <Button type="submit" size="sm" onClick={handleSave}>
-          Save
+          {t('COMMON.SAVE')}
         </Button>
       </div>
     </StyledWrapper>

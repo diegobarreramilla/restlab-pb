@@ -96,6 +96,12 @@
     "gql",
     "WebSockets",
     "equals",
-    "notEquals"
+    "notEquals",
+    "RAW",
+    "BRU",
+    "YML",
+    "Esc",
+    "hexdump",
+    "[Buffer Buffer]"
   ]
 }

@@ -5,6 +5,7 @@ import MultiLineEditor from 'components/MultiLineEditor/index';
 import DotEnvErrorMessage from './DotEnvErrorMessage';
 import { MIN_TABLE_HEIGHT } from './utils';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const TableRow = React.memo(({ children, item }) => (
   <tr key={item.uid} data-testid={`dotenv-var-row-${item.name}`}>{children}</tr>
@@ -28,6 +29,7 @@ const DotEnvTableView = ({
   onReset,
   isSaving
 }) => {
+  const { t } = useTranslation();
   const handleTotalHeightChanged = useCallback((h) => {
     onHeightChange(h);
   }, [onHeightChange]);
@@ -59,7 +61,7 @@ const DotEnvTableView = ({
               name={`${index}.name`}
               data-testid="dotenv-var-name-input"
               value={variable.name}
-              placeholder={isLastEmptyRow ? 'Name' : ''}
+              placeholder={isLastEmptyRow ? t('COMMON.NAME') : ''}
               onChange={(e) => onNameChange(index, e)}
               onBlur={() => onNameBlur(index)}
               onKeyDown={(e) => onNameKeyDown(index, e)}
@@ -74,7 +76,7 @@ const DotEnvTableView = ({
                 theme={theme}
                 name={`${index}.value`}
                 value={variable.value}
-                placeholder={isLastEmptyRow ? 'Value' : ''}
+                placeholder={isLastEmptyRow ? t('COMMON.VALUE') : ''}
                 onChange={(newValue) => currentFormik.setFieldValue(`${index}.value`, newValue, true)}
                 onSave={onSave}
                 variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
@@ -86,7 +88,7 @@ const DotEnvTableView = ({
           {!isLastEmptyRow && (
             <button
               type="button"
-              aria-label="Delete variable"
+              aria-label={t('ENVIRONMENTS.DELETE_VARIABLE')}
               onClick={() => onRemoveVar(variable.uid)}
             >
               <IconTrash strokeWidth={1.5} size={18} />
@@ -107,8 +109,8 @@ const DotEnvTableView = ({
         totalListHeightChanged={handleTotalHeightChanged}
         fixedHeaderContent={() => (
           <tr>
-            <td>Name</td>
-            {showValueColumn && <td>Value</td>}
+            <td>{t('COMMON.NAME')}</td>
+            {showValueColumn && <td>{t('COMMON.VALUE')}</td>}
             <td className="delete-col"></td>
           </tr>
         )}
@@ -119,10 +121,10 @@ const DotEnvTableView = ({
       <div className="button-container">
         <div className="flex items-center">
           <button type="button" className="submit" onClick={onSave} disabled={isSaving} data-testid="save-dotenv">
-            {isSaving ? 'Saving...' : 'Save'}
+            {isSaving ? 'Saving...' : t('COMMON.SAVE')}
           </button>
           <button type="button" className="submit reset ml-2" onClick={onReset} disabled={isSaving} data-testid="reset-dotenv">
-            Reset
+            {t('COMMON.RESET')}
           </button>
         </div>
       </div>

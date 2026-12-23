@@ -1,5 +1,6 @@
 import { IconUpload, IconEdit, IconCopy, IconTrash, IconChecks } from '@tabler/icons';
 import { SelectAllShortcutHint, DeleteShortcutHint } from '../ShortcutHints';
+import i18n from 'src/i18n';
 
 /**
  * @param {Object} params
@@ -18,7 +19,7 @@ const buildEnvironmentMenuItems = ({
   const items = [
     {
       id: 'export',
-      label: 'Export',
+      label: i18n.t('ENVIRONMENTS.EXPORT'),
       leftSection: IconUpload,
       onClick: onExport
     },
@@ -29,13 +30,13 @@ const buildEnvironmentMenuItems = ({
     items.push(
       {
         id: 'rename',
-        label: 'Rename',
+        label: i18n.t('COMMON.RENAME'),
         leftSection: IconEdit,
         onClick: onRename
       },
       {
         id: 'duplicate',
-        label: 'Duplicate',
+        label: i18n.t('ENVIRONMENTS.DUPLICATE'),
         leftSection: IconCopy,
         onClick: onDuplicate
       },
@@ -46,7 +47,7 @@ const buildEnvironmentMenuItems = ({
   items.push(
     {
       id: 'select-all',
-      label: isAllSelected ? 'Unselect all' : 'Select all',
+      label: isAllSelected ? i18n.t('ENVIRONMENTS.UNSELECT_ALL') : i18n.t('ENVIRONMENTS.SELECT_ALL'),
       leftSection: IconChecks,
       shortcut: <SelectAllShortcutHint />,
       onClick: onSelectAll
@@ -54,7 +55,7 @@ const buildEnvironmentMenuItems = ({
     { id: 'divider-3', type: 'divider' },
     {
       id: 'delete',
-      label: selectedCount > 1 ? `Delete (${selectedCount})` : 'Delete',
+      label: selectedCount > 1 ? i18n.t('ENVIRONMENTS.DELETE_SELECTED', { count: selectedCount }) : i18n.t('COMMON.DELETE'),
       leftSection: IconTrash,
       className: 'delete-item',
       shortcut: <DeleteShortcutHint />,

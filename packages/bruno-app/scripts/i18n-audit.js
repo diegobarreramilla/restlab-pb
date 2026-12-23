@@ -27,7 +27,8 @@ const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description'
 // Any other camelCase name ending in one of these holds text too: allLabel, diffLeftLabel, emptyMessage
 const TEXT_NAME_SUFFIX = /[a-z](Label|Text|Title|Message|Placeholder|Tooltip|Description|Heading|Hint)$/;
 // …except names that hold data: a response's statusText, a protocol tag
-const DATA_NAMES = new Set(['statusText', 'methodText', 'responseText', 'rawText']);
+// badgeLabel: the script API that sent a timeline entry (sendRequest, runRequest), shown as code
+const DATA_NAMES = new Set(['statusText', 'methodText', 'responseText', 'rawText', 'badgeLabel']);
 const isTextProp = (name) => TEXT_PROPS.has(name) || (TEXT_NAME_SUFFIX.test(name) && !DATA_NAMES.has(name));
 // A table column ({ key, name, width, render }): its name is the header shown to the user
 const COLUMN_KEYS = new Set(['width', 'render', 'accessor', 'sortable', 'isKeyField', 'minWidth', 'renderHeader']);
@@ -45,7 +46,8 @@ const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeEr
 
 const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
 // A single token with URL, path, variable or code punctuation (https://…, {{baseUrl}}, x-api-key) is not prose
-const looksTechnical = (text) => !/\s/.test(text) && /[/.:@{}_=<>\\]/.test(text);
+// …and so is a lowercase kebab-case token (single-file, x-api-key): an identifier, not a word
+const looksTechnical = (text) => !/\s/.test(text) && (/[/.:@{}_=<>\\]/.test(text) || /^[a-z0-9]+(-[a-z0-9]+)+$/.test(text));
 const isText = (value) => {
   const text = String(value).trim().replace(/\s+/g, ' ');
   return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text) && !looksTechnical(text);
@@ -64,6 +66,19 @@ const textBranches = (node) => {
   if (node.type === 'ConditionalExpression') return [...textBranches(node.consequent), ...textBranches(node.alternate)];
   if (node.type === 'LogicalExpression' && (node.operator === '||' || node.operator === '??')) return textBranches(node.right);
   return stringOf(node) ? [node] : [];
+};
+
+const containsJsx = (node) => {
+  let found = false;
+  babel.traverse(babel.types.file(babel.types.program([babel.types.expressionStatement(babel.types.cloneNode(node))])), {
+    JSXElement(path) {
+      found = true; path.stop();
+    },
+    JSXFragment(path) {
+      found = true; path.stop();
+    }
+  });
+  return found;
 };
 
 const isSourceFile = (file) => /\.[jt]sx?$/.test(file)
@@ -92,6 +107,18 @@ const auditFile = (file) => {
   const findings = [];
   const add = (node, kind, text) => findings.push({ line: node.loc.start.line, kind, text: String(text).trim().replace(/\s+/g, ' ').slice(0, 100) });
 
+  // A JSX element as an interpolation value renders as [object Object]: it belongs in `components`
+  const reportJsxValues = (objectNode, scope) => {
+    for (const property of objectNode.properties) {
+      let value = property.value;
+      if (value && value.type === 'Identifier') {
+        const binding = scope.getBinding(value.name);
+        value = binding && binding.path.isVariableDeclarator() ? binding.path.node.init : null;
+      }
+      if (value && containsJsx(value)) add(property, 'jsx-value', property.key ? property.key.name || property.key.value : '…');
+    }
+  };
+
   babel.traverse(ast, {
     JSXText(nodePath) {
       const parent = nodePath.parent.openingElement;
@@ -105,6 +132,11 @@ const auditFile = (file) => {
     },
     JSXAttribute(nodePath) {
       const { name, value } = nodePath.node;
+      const isTransValues = name.name === 'values' && nodePath.parent.name.name === 'Trans';
+      if (isTransValues && value && value.type === 'JSXExpressionContainer' && value.expression.type === 'ObjectExpression') {
+        reportJsxValues(value.expression, nodePath.scope);
+        return;
+      }
       if (!value || !isTextProp(name.name)) return;
       const nodes = value.type === 'JSXExpressionContainer' ? textBranches(value.expression) : textBranches(value);
       nodes.forEach((node) => add(node, `prop:${name.name}`, stringOf(node)));
@@ -144,10 +176,14 @@ const auditFile = (file) => {
       const { test, consequent, alternate } = nodePath.node;
       const comparesToOne = test.type === 'BinaryExpression' && ['===', '!==', '==', '>'].includes(test.operator)
         && [test.left, test.right].some((side) => side.type === 'NumericLiteral' && side.value === 1);
-      if (comparesToOne && (stringOf(consequent) || stringOf(alternate))) add(nodePath.node, 'plural', `${stringOf(consequent) || '…'} / ${stringOf(alternate) || '…'}`);
+      // `single` / `multi` in a className is a CSS class, not a word
+      const inClassName = nodePath.findParent((parent) => parent.isJSXAttribute() && parent.node.name.name === 'className');
+      if (comparesToOne && !inClassName && (stringOf(consequent) || stringOf(alternate))) add(nodePath.node, 'plural', `${stringOf(consequent) || '…'} / ${stringOf(alternate) || '…'}`);
     },
     CallExpression(nodePath) {
       const { callee, arguments: args } = nodePath.node;
+      const isTranslate = (callee.type === 'Identifier' && callee.name === 't') || (callee.type === 'MemberExpression' && callee.property.name === 't');
+      if (isTranslate && args[1] && args[1].type === 'ObjectExpression') reportJsxValues(args[1], nodePath.scope);
       if (callee.type === 'Identifier' && callee.name === 'pluralizeWord') {
         add(nodePath.node, 'plural', `pluralizeWord(${stringOf(args[0]) || '…'})`);
         return;

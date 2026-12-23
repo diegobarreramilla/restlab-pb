@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import MenuDropdown from 'ui/MenuDropdown';
 import { IconDots } from '@tabler/icons';
 import buildEnvironmentMenuItems from '../buildEnvironmentMenuItems';
+import { useTranslation } from 'react-i18next';
 
 const RowActionsMenu = ({ onExport, onRename, onDuplicate, onDelete, onSelectAll, isAllSelected, onOpenChange }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const handleOpenChange = (open) => {
     setIsOpen(open);
@@ -36,7 +38,7 @@ const RowActionsMenu = ({ onExport, onRename, onDuplicate, onDelete, onSelectAll
         <button
           type="button"
           className="env-row-menu-btn"
-          aria-label="More actions"
+          aria-label={t('COMMON.MORE_ACTIONS')}
           data-testid="env-row-menu-btn"
         >
           <IconDots size={16} strokeWidth={1.5} />

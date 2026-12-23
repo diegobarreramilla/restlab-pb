@@ -23,8 +23,10 @@ import ResponseLayoutToggle from '../ResponseLayoutToggle';
 import ResponsiveTabs from 'ui/ResponsiveTabs';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const GrpcResponsePane = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -63,7 +65,7 @@ const GrpcResponsePane = ({ item, collection }) => {
   const allTabs = [
     {
       key: 'response',
-      label: 'Response',
+      label: t('COMMON.RESPONSE'),
       indicator:
         responsesCount > 0 ? (
           <sup data-testid="grpc-tab-response-count" className="ml-1 font-medium">
@@ -73,17 +75,17 @@ const GrpcResponsePane = ({ item, collection }) => {
     },
     {
       key: 'headers',
-      label: 'Metadata',
+      label: t('RESPONSE_PANE.METADATA'),
       indicator: metadataCount > 0 ? <sup className="ml-1 font-medium">{metadataCount}</sup> : null
     },
     {
       key: 'trailers',
-      label: 'Trailers',
+      label: t('RESPONSE_PANE.TRAILERS'),
       indicator: trailersCount > 0 ? <sup className="ml-1 font-medium">{trailersCount}</sup> : null
     },
     {
       key: 'timeline',
-      label: 'Timeline',
+      label: t('RESPONSE_PANE.TIMELINE'),
       indicator: null
     },
     {
@@ -111,7 +113,7 @@ const GrpcResponsePane = ({ item, collection }) => {
         return <GrpcTestResults key={item.uid} item={item} sections={testSections} />;
       }
       default: {
-        return <div>404 | Not found</div>;
+        return <div>{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
   };
@@ -149,11 +151,11 @@ const GrpcResponsePane = ({ item, collection }) => {
   }
 
   if (!activeTabUid) {
-    return <div>Something went wrong</div>;
+    return <div>{t('COMMON.SOMETHING_WENT_WRONG')}</div>;
   }
 
   if (!focusedTab || !focusedTab.uid || !focusedTab.responsePaneTab) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   const rightContent = !isLoading ? (

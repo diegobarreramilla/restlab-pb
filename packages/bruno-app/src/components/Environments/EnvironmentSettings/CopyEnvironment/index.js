@@ -7,8 +7,10 @@ import InheritOption from 'components/Environments/Common/InheritOption';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 
 const CopyEnvironment = ({ collection, environment, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const formik = useFormik({
@@ -19,16 +21,16 @@ const CopyEnvironment = ({ collection, environment, onClose }) => {
     },
     validationSchema: Yup.object({
       name: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(50, 'must be 50 characters or less')
-        .required('name is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(50, t('ENVIRONMENTS.MUST_BE_50_CHARACTERS_OR_LESS'))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER'))
     }),
     onSubmit: (values) => {
       dispatch(copyEnvironment(values.name, environment.uid, collection.uid, { inherit: values.inherit }))
         .then(() => {
           onClose();
         })
-        .catch(() => toast.error('An error occurred while created the environment'));
+        .catch(() => toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_CREATED_THE')));
     }
   });
 
@@ -46,8 +48,8 @@ const CopyEnvironment = ({ collection, environment, onClose }) => {
     <Portal>
       <Modal
         size="sm"
-        title="Copy Environment"
-        confirmText="Copy"
+        title={t('ENVIRONMENTS.COPY_ENVIRONMENT')}
+        confirmText={t('COMMON.COPY')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         dataTestId="copy-environment-modal"
@@ -55,7 +57,7 @@ const CopyEnvironment = ({ collection, environment, onClose }) => {
         <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
           <div>
             <label htmlFor="name" className="block font-medium">
-              New Environment Name
+              {t('ENVIRONMENTS.NEW_ENVIRONMENT_NAME')}
             </label>
             <input
               id="environment-name"

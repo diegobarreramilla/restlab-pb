@@ -8,6 +8,7 @@ import aiPreview from './ai-preview.json';
 import appearance from './appearance.json';
 import codeDrift from './code-drift.json';
 import collectionCheck from './collection-check.json';
+import collectionSettings from './collection-settings.json';
 import commands from './commands.json';
 import common from './common.json';
 import compare from './compare.json';
@@ -28,6 +29,7 @@ import preferences from './preferences.json';
 import privacy from './privacy.json';
 import projectRoutes from './project-routes.json';
 import requestPane from './request-pane.json';
+import responsePane from './response-pane.json';
 import responseTimings from './response-timings.json';
 import routes from './routes.json';
 import secretsCheck from './secrets-check.json';
@@ -52,6 +54,7 @@ export default {
   ...appearance,
   ...codeDrift,
   ...collectionCheck,
+  ...collectionSettings,
   ...commands,
   ...common,
   ...compare,
@@ -72,6 +75,7 @@ export default {
   ...privacy,
   ...projectRoutes,
   ...requestPane,
+  ...responsePane,
   ...responseTimings,
   ...routes,
   ...secretsCheck,

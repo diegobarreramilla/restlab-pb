@@ -3,24 +3,26 @@ import { IconSend } from '@tabler/icons';
 import { useSelector } from 'react-redux';
 import StyledWrapper from './StyledWrapper';
 import { getKeyBindingDisplayTextByOS, getKeyBindingDisplayOS } from 'providers/Hotkeys/keyMappings';
+import { useTranslation } from 'react-i18next';
 
 const KEY_BINDING_ACTIONS = [
-  { label: 'Send Request', action: 'sendRequest' },
-  { label: 'New Request', action: 'newRequest' },
-  { label: 'Edit Environments', action: 'editEnvironment' }
+  { labelKey: 'RESPONSE_PANE.SEND_REQUEST', action: 'sendRequest' },
+  { labelKey: 'COMMON.NEW_REQUEST', action: 'newRequest' },
+  { labelKey: 'RESPONSE_PANE.EDIT_ENVIRONMENTS', action: 'editEnvironment' }
 ];
 
 const Placeholder = () => {
+  const { t } = useTranslation();
   const os = getKeyBindingDisplayOS();
   const preferences = useSelector((state) => state.app.preferences);
   const isVerticalLayout = preferences?.layout?.responsePaneOrientation === 'vertical';
   const keyBindingActions = useMemo(() => {
-    return KEY_BINDING_ACTIONS.map(({ label, action }) => ({
-      label,
+    return KEY_BINDING_ACTIONS.map(({ labelKey, action }) => ({
+      label: t(labelKey),
       action,
       shortcut: getKeyBindingDisplayTextByOS(action, preferences?.keyBindings, os)
     }));
-  }, [preferences?.keyBindings, os]);
+  }, [preferences?.keyBindings, os, t]);
 
   const iconSize = isVerticalLayout ? 80 : 150;
 

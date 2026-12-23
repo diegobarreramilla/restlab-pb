@@ -7,8 +7,10 @@ import { useDispatch } from 'react-redux';
 import Portal from 'components/Portal';
 import Modal from 'components/Modal';
 import { validateName, validateNameError } from 'utils/common/regex';
+import { useTranslation } from 'react-i18next';
 
 const CreateEnvironment = ({ collection, onClose, onEnvironmentCreated }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
 
@@ -23,14 +25,14 @@ const CreateEnvironment = ({ collection, onClose, onEnvironmentCreated }) => {
     },
     validationSchema: Yup.object({
       name: Yup.string()
-        .min(1, 'Must be at least 1 character')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('is-valid-filename', function (value) {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .required('Name is required')
-        .test('duplicate-name', 'Environment already exists', validateEnvironmentName)
+        .required(t('COMMON.NAME_IS_REQUIRED'))
+        .test('duplicate-name', t('ENVIRONMENTS.ENVIRONMENT_ALREADY_EXISTS'), validateEnvironmentName)
     }),
     onSubmit: (values) => {
       dispatch(addEnvironment(values.name, collection.uid))
@@ -41,7 +43,7 @@ const CreateEnvironment = ({ collection, onClose, onEnvironmentCreated }) => {
             onEnvironmentCreated();
           }
         })
-        .catch(() => toast.error('An error occurred while creating the environment'));
+        .catch(() => toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_CREATING_THE')));
     }
   });
 
@@ -59,8 +61,8 @@ const CreateEnvironment = ({ collection, onClose, onEnvironmentCreated }) => {
     <Portal>
       <Modal
         size="md"
-        title="Create Environment"
-        confirmText="Create"
+        title={t('ENVIRONMENTS.CREATE_ENVIRONMENT')}
+        confirmText={t('COMMON.CREATE')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         dataTestId="create-environment-modal"
@@ -68,7 +70,7 @@ const CreateEnvironment = ({ collection, onClose, onEnvironmentCreated }) => {
         <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
           <div>
             <label htmlFor="name" className="block font-medium">
-              Environment Name
+              {t('ENVIRONMENTS.ENVIRONMENT_NAME')}
             </label>
             <div className="flex items-center mt-2">
               <input

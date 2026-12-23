@@ -73,6 +73,7 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   `count === 1 ? … : …` or `pluralizeWord` in code. Each language needs every plural form it uses
   (`_one`/`_other` in English; Spanish adds `_many`, the same text as `_other`), or i18next shows the bare key.
   Counted nouns reused across screens are in `COMMON` (`COMMON.FOLDER_COUNT` → "3 folders").
+  Where zero reads differently ("Export Environments", not "Export 0 Environments"), add `_zero` in every language.
 - Lists are joined by i18next's formatter, `{{items, list}}` ("a, b, and c" / "a, b y c"), never `join(' and ')`.
 - A sentence naming a kind of thing takes the kind as `context`, one key per kind
   (`t('SIDEBAR.ITEM_CLONED', { context: getItemKind(item) })` → `ITEM_CLONED_FOLDER`), so Spanish can agree

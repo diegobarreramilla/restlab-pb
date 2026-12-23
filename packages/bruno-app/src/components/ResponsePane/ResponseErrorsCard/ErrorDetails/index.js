@@ -4,8 +4,10 @@ import CodeSnippet from 'components/CodeSnippet';
 import useJumpToErrorSource from './useJumpToErrorSource';
 import StyledWrapper from './StyledWrapper';
 import { ERROR_DETAILS_HEADINGS } from 'utils/response-pane-errors';
+import { useTranslation } from 'react-i18next';
 
 const ErrorDetails = ({ error, item, collection }) => {
+  const { t } = useTranslation();
   const [isStackTraceOpen, setIsStackTraceOpen] = useState(false);
   const { canJumpToSource, jumpToSource } = useJumpToErrorSource(error, item, collection);
 
@@ -18,7 +20,7 @@ const ErrorDetails = ({ error, item, collection }) => {
         <div className="error-source" data-testid="response-errors-source-label">
           <span className="error-source-label">{source.label}</span>
           {canJumpToSource ? (
-            <button type="button" className="error-file-path navigable" data-testid="response-errors-file-path" onClick={jumpToSource} title={`Open ${location}`}>
+            <button type="button" className="error-file-path navigable" data-testid="response-errors-file-path" onClick={jumpToSource} title={t('RESPONSE_PANE.OPEN', { location })}>
               <span>{location}</span>
               <IconExternalLink size={12} className="flex-shrink-0" />
             </button>
@@ -43,7 +45,7 @@ const ErrorDetails = ({ error, item, collection }) => {
             aria-expanded={isStackTraceOpen}
           >
             {isStackTraceOpen ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
-            <span>{isStackTraceOpen ? 'Hide' : 'Show'} {detailsHeading}</span>
+            <span>{isStackTraceOpen ? t('RESPONSE_PANE.HIDE') : t('RESPONSE_PANE.SHOW')} {detailsHeading}</span>
           </button>
           {isStackTraceOpen && (
             <pre className="error-stack-trace" data-testid="response-errors-stack-trace">{details}</pre>

@@ -1,7 +1,9 @@
 import React from 'react';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const WSResponseHeaders = ({ response }) => {
+  const { t } = useTranslation();
   const formatHeaders = (headers) => {
     if (!headers) return [];
     if (Array.isArray(headers)) return headers;
@@ -15,8 +17,8 @@ const WSResponseHeaders = ({ response }) => {
       <table>
         <thead>
           <tr>
-            <td>Name</td>
-            <td>Value</td>
+            <td>{t('COMMON.NAME')}</td>
+            <td>{t('COMMON.VALUE')}</td>
           </tr>
         </thead>
         <tbody>
@@ -30,7 +32,7 @@ const WSResponseHeaders = ({ response }) => {
           ) : (
             <tr>
               <td colSpan="2" className="text-center py-4 text-gray-500">
-                No headers received
+                {t('RESPONSE_PANE.NO_HEADERS_RECEIVED')}
               </td>
             </tr>
           )}

@@ -7,6 +7,8 @@ import { StyledWrapper, ImportModalHeader, ImportFooterSummary } from './StyledW
 import EnvironmentGroup from '../EnvironmentGroup';
 import { ENV_STATUS } from '../hooks/useEnvironmentImport';
 import InvalidEnvironmentGroup from '../InvalidEnvironmentGroup';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const ReviewStep = ({
   modalTitle,
@@ -20,6 +22,7 @@ const ReviewStep = ({
   resolutions,
   setResolutions
 }) => {
+  const { t } = useTranslation();
   const [searchText, setSearchText] = useState('');
 
   const handleSearchKeyDown = useCallback((e) => {
@@ -88,12 +91,12 @@ const ReviewStep = ({
           <ImportModalHeader>
             <span className="title" id="modal-title">{modalTitle}</span>
             <span className="count">
-              <span data-testid="env-import-total-count">{totalParsedCount}</span> found
+              <Trans i18nKey="ENVIRONMENTS.FOUND" values={{ totalParsedCount }} components={{ c0: <span data-testid="env-import-total-count" /> }} />
             </span>
           </ImportModalHeader>
         )}
-        confirmText={selected.size > 0 ? `Import (${selected.size})` : 'Import'}
-        cancelText="Cancel"
+        confirmText={selected.size > 0 ? t('ENVIRONMENTS.IMPORT', { size: selected.size }) : t('ENVIRONMENTS.IMPORT_2')}
+        cancelText={t('COMMON.CANCEL')}
         handleConfirm={handleConfirmImport}
         handleCancel={onClose}
         dataTestId={modalTestId}
@@ -102,7 +105,7 @@ const ReviewStep = ({
         footerClassName="!py-3"
         footerLeft={(
           <ImportFooterSummary data-testid="env-import-selected-count">
-            <span className="selected-count">{selected.size}/{totalEnvironments}</span> selected
+            <Trans i18nKey="ENVIRONMENTS.SELECTED" values={{ size: selected.size, totalEnvironments }} components={{ c0: <span className="selected-count" /> }} />
           </ImportFooterSummary>
         )}
       >
@@ -116,7 +119,7 @@ const ReviewStep = ({
                       <div className="warning-header">
                         <IconAlertTriangle size={14} strokeWidth={1.5} className="warning-icon" />
                         <span className="warning-message">
-                          <span className="warning-title">{duplicateEnvs.length}</span> already {duplicateEnvs.length > 1 ? 'exist' : 'exists'} with the same name
+                          <Trans i18nKey="ENVIRONMENTS.DUPLICATES_EXIST" count={duplicateEnvs.length} components={{ count: <span className="warning-title" /> }} />
                         </span>
                       </div>
                     )}
@@ -124,7 +127,7 @@ const ReviewStep = ({
                       <div className="warning-header" data-testid="import-invalid-warning">
                         <IconFileAlert size={14} strokeWidth={1.5} className="error-icon" />
                         <span className="warning-message">
-                          <span className="warning-title">{invalidEnvs.length}</span> could not be read and will be skipped
+                          <Trans i18nKey="ENVIRONMENTS.COULD_NOT_BE_READ_AND_WILL" values={{ length: invalidEnvs.length }} components={{ c0: <span className="warning-title" /> }} />
                         </span>
                       </div>
                     )}
@@ -136,7 +139,7 @@ const ReviewStep = ({
                     <SearchInput
                       searchText={searchText}
                       setSearchText={setSearchText}
-                      placeholder="Filter by name"
+                      placeholder={t('ENVIRONMENTS.FILTER_BY_NAME')}
                       className="w-full h-[32px] !px-0"
                       leftIconClassName="!pl-2"
                       data-testid="env-search-input"
@@ -150,7 +153,7 @@ const ReviewStep = ({
 
                 <div className="groups-scroll-area">
                   <EnvironmentGroup
-                    title="New"
+                    title={t('ENVIRONMENTS.NEW')}
                     environments={filteredNew}
                     countTestId="env-import-new-count"
                     selected={selected}
@@ -163,7 +166,7 @@ const ReviewStep = ({
                   />
 
                   <EnvironmentGroup
-                    title="Already exists"
+                    title={t('ENVIRONMENTS.ALREADY_EXISTS')}
                     environments={filteredDuplicates}
                     countTestId="env-import-duplicates-count"
                     selected={selected}
@@ -187,7 +190,7 @@ const ReviewStep = ({
 
                   {searchText && filteredDuplicates.length === 0 && filteredNew.length === 0 && filteredInvalid.length === 0 && (
                     <div className="empty-state" data-testid="env-import-no-matches">
-                      No environments match your filter
+                      {t('ENVIRONMENTS.NO_ENVIRONMENTS_MATCH_YOUR_FILTER')}
                     </div>
                   )}
                 </div>

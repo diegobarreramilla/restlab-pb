@@ -2,8 +2,10 @@ import React from 'react';
 import ReactJson from 'react-json-view';
 import ErrorBanner from 'ui/ErrorBanner';
 import { isHttpUrl } from 'utils/url';
+import { useTranslation } from 'react-i18next';
 
 const JsonPreview = ({ data, displayedTheme, onLinkClick }) => {
+  const { t } = useTranslation();
   // Helper function to validate and parse JSON data
   const validateJsonData = (data) => {
     // If data is already an object or array, use it directly
@@ -30,16 +32,16 @@ const JsonPreview = ({ data, displayedTheme, onLinkClick }) => {
 
   // Show error if parsing failed
   if (jsonData.error) {
-    return <ErrorBanner errors={[{ title: 'Cannot preview as JSON', message: jsonData.error }]} />;
+    return <ErrorBanner errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_JSON'), message: jsonData.error }]} />;
   }
 
   // Validate that data can be rendered as JSON tree
   if (jsonData.data === null || jsonData.data === undefined) {
-    return <ErrorBanner errors={[{ title: 'Cannot preview as JSON', message: 'Data is null or undefined. Expected a valid JSON object or array.' }]} />;
+    return <ErrorBanner errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_JSON'), message: t('RESPONSE_PANE.DATA_IS_NULL_OR_UNDEFINED_EXPECTED') }]} />;
   }
 
   if (typeof jsonData.data !== 'object') {
-    return <ErrorBanner errors={[{ title: 'Cannot preview as JSON', message: 'Data cannot be rendered as a JSON tree. Expected a JSON object or array.' }]} />;
+    return <ErrorBanner errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_JSON'), message: t('RESPONSE_PANE.DATA_CANNOT_BE_RENDERED_AS_A') }]} />;
   }
 
   const handleSelect = (selection) => {

@@ -8,19 +8,23 @@ import {
   IconCircleCheck,
   IconCircleX
 } from '@tabler/icons';
+import { useTranslation } from 'react-i18next';
 
-const ResultIcon = ({ status }) => (
-  <span
-    data-testid={status === 'pass' ? 'test-result-icon-pass' : 'test-result-icon-fail'}
-    className={`inline-flex items-center ${status === 'pass' ? 'test-success' : 'test-failure'}`}
-  >
-    {status === 'pass' ? (
-      <IconCircleCheck size={14} className="mr-1" aria-label="Test passed" />
-    ) : (
-      <IconCircleX size={14} className="mr-1" aria-label="Test failed" />
-    )}
-  </span>
-);
+const ResultIcon = ({ status }) => {
+  const { t } = useTranslation();
+  return (
+    <span
+      data-testid={status === 'pass' ? 'test-result-icon-pass' : 'test-result-icon-fail'}
+      className={`inline-flex items-center ${status === 'pass' ? 'test-success' : 'test-failure'}`}
+    >
+      {status === 'pass' ? (
+        <IconCircleCheck size={14} className="mr-1" aria-label={t('RESPONSE_PANE.TEST_PASSED')} />
+      ) : (
+        <IconCircleX size={14} className="mr-1" aria-label={t('RESPONSE_PANE.TEST_FAILED')} />
+      )}
+    </span>
+  );
+};
 
 const ErrorMessage = ({ error }) => error && (
   <>
@@ -31,17 +35,20 @@ const ErrorMessage = ({ error }) => error && (
   </>
 );
 
-const ResultItem = ({ result, type }) => (
-  <div className="test-result-item" data-testid="test-result-item">
-    <ResultIcon status={result.status} />
-    <span className={result.status === 'pass' ? 'test-success' : 'test-failure'}>
-      {type === 'assertion'
-        ? `${result.lhsExpr}: ${result.rhsExpr}`
-        : result.description}
-    </span>
-    <ErrorMessage error={result.error} />
-  </div>
-);
+const ResultItem = ({ result, type }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="test-result-item" data-testid="test-result-item">
+      <ResultIcon status={result.status} />
+      <span className={result.status === 'pass' ? 'test-success' : 'test-failure'}>
+        {type === 'assertion'
+          ? `${result.lhsExpr}: ${result.rhsExpr}`
+          : result.description}
+      </span>
+      <ErrorMessage error={result.error} />
+    </div>
+  );
+};
 
 const TestSection = ({
   title,
@@ -51,6 +58,7 @@ const TestSection = ({
   type = 'test',
   section
 }) => {
+  const { t } = useTranslation();
   const passedResults = results.filter((result) => result.status === 'pass');
   const failedResults = results.filter((result) => result.status === 'fail');
 
@@ -69,7 +77,7 @@ const TestSection = ({
             : <IconChevronRight size={18} stroke={1.5} />}
         </span>
         <span className="flex-grow">
-          {title} ({results.length}), Passed: {passedResults.length}, Failed: {failedResults.length}
+          {t('RESPONSE_PANE.PASSED_FAILED_2', { title, length: results.length, length2: passedResults.length, length3: failedResults.length })}
         </span>
       </div>
       {isExpanded && (
@@ -86,6 +94,7 @@ const TestSection = ({
 };
 
 const TestResults = ({ item, results, assertionResults, preRequestTestResults, postResponseTestResults }) => {
+  const { t } = useTranslation();
   results = results || [];
   assertionResults = assertionResults || [];
   preRequestTestResults = preRequestTestResults || [];
@@ -119,13 +128,13 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
   };
 
   if (!results.length && !assertionResults.length && !preRequestTestResults.length && !postResponseTestResults.length) {
-    return <div>No tests found</div>;
+    return <div>{t('RESPONSE_PANE.NO_TESTS_FOUND')}</div>;
   }
 
   return (
     <StyledWrapper className="flex flex-col" ref={wrapperRef}>
       <TestSection
-        title="Pre-Request Tests"
+        title={t('RESPONSE_PANE.PRE_REQUEST_TESTS')}
         results={preRequestTestResults}
         isExpanded={expandedSections.preRequest}
         onToggle={() => toggleSection('preRequest')}
@@ -134,7 +143,7 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
       />
 
       <TestSection
-        title="Post-Response Tests"
+        title={t('RESPONSE_PANE.POST_RESPONSE_TESTS')}
         results={postResponseTestResults}
         isExpanded={expandedSections.postResponse}
         onToggle={() => toggleSection('postResponse')}
@@ -143,7 +152,7 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
       />
 
       <TestSection
-        title="Tests"
+        title={t('COMMON.TESTS')}
         results={results}
         isExpanded={expandedSections.tests}
         onToggle={() => toggleSection('tests')}
@@ -152,7 +161,7 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
       />
 
       <TestSection
-        title="Assertions"
+        title={t('RESPONSE_PANE.ASSERTIONS')}
         results={assertionResults}
         isExpanded={expandedSections.assertions}
         onToggle={() => toggleSection('assertions')}

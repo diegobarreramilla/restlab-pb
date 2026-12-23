@@ -1,7 +1,9 @@
 import React from 'react';
 import { IconCircleCheck, IconCircleX } from '@tabler/icons';
+import { useTranslation } from 'react-i18next';
 
 const TestResultsLabel = ({ results, assertionResults, preRequestTestResults, postResponseTestResults }) => {
+  const { t } = useTranslation();
   results = results || [];
   assertionResults = assertionResults || [];
   preRequestTestResults = preRequestTestResults || [];
@@ -28,7 +30,7 @@ const TestResultsLabel = ({ results, assertionResults, preRequestTestResults, po
 
   return (
     <div className="flex items-center">
-      <div>Tests</div>
+      <div>{t('COMMON.TESTS')}</div>
       {totalNumberOfFailedTests ? (
         <sup className="sups some-tests-failed ml-1 font-medium">{totalNumberOfFailedTests}</sup>
       ) : (

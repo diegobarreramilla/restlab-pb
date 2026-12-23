@@ -73,18 +73,18 @@ const VarsTable = ({ collection, vars, varType, initialScroll = 0, isDraft }) =>
       name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '25%'
     },
     {
       key: 'value',
       name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
-          <span>Expr</span>
+          <span>{t('COMMON.EXPR')}</span>
           <InfoTip content="You can write any valid JS Template Literal here" infotipId={`collection-${varType}-var`} />
         </div>
       ),
-      placeholder: varType === 'request' ? 'Value' : 'Expr',
+      placeholder: varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR'),
       render: ({ row, value, onChange, isLastEmptyRow, rowIndex }) => (
         <VarValueCell
           editor={(
@@ -95,7 +95,7 @@ const VarsTable = ({ collection, vars, varType, initialScroll = 0, isDraft }) =>
               onSave={onSave}
               onChange={onChange}
               collection={collection}
-              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? 'Value' : 'Expr') : ''}
+              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR')) : ''}
               variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
             />
           )}

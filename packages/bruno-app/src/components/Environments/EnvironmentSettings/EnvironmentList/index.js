@@ -42,6 +42,7 @@ import classnames from 'classnames';
 import useRecentOrder from 'hooks/useRecentOrder';
 import InlineNameActions from './InlineNameActions';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY_ARRAY = [];
 
@@ -55,6 +56,7 @@ const EnvironmentList = ({
   collection,
   setShowExportModal
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const recentOrder = useRecentOrder(`environments.${collection?.pathname || collection?.uid}`);
   const [justAddedName, setJustAddedName] = useState(null);
@@ -219,9 +221,9 @@ const EnvironmentList = ({
     recentOrder.touch(env.name);
     dispatch(selectEnvironment(env.uid, collection.uid))
       .catch(() => {
-        toast.error('Failed to activate environment');
+        toast.error(t('ENVIRONMENTS.FAILED_TO_ACTIVATE_ENVIRONMENT'));
       });
-  }, [dispatch, collection.uid, recentOrder]);
+  }, [dispatch, collection.uid, recentOrder, t]);
 
   const validateEnvironmentName = (name, excludeUid = null) => {
     if (!name || name.trim() === '') {
@@ -276,7 +278,7 @@ const EnvironmentList = ({
         return true;
       })
       .catch(() => {
-        toast.error('An error occurred while creating the environment');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
         return false;
       });
   };
@@ -348,7 +350,7 @@ const EnvironmentList = ({
         setEnvNameError('');
       })
       .catch(() => {
-        toast.error('An error occurred while renaming the environment');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_RENAMING_THE'));
       });
   };
 
@@ -446,7 +448,7 @@ const EnvironmentList = ({
 
     dispatch(createDotEnvFile(collection.uid, newDotEnvName))
       .then(() => {
-        toast.success(`${newDotEnvName} file created!`);
+        toast.success(t('ENVIRONMENTS.FILE_CREATED', { newDotEnvName }));
         setIsCreatingDotEnvInline(false);
         setNewDotEnvName('.env');
         setDotEnvNameError('');
@@ -455,7 +457,7 @@ const EnvironmentList = ({
         setDotEnvExpanded(true);
       })
       .catch((error) => {
-        toast.error(error.message || 'Failed to create .env file');
+        toast.error(error.message || t('ENVIRONMENTS.FAILED_TO_CREATE_ENV_FILE'));
       });
   };
 
@@ -489,7 +491,7 @@ const EnvironmentList = ({
   const handleDeleteDotEnvFile = (filename) => {
     dispatch(deleteDotEnvFile(collection.uid, filename))
       .then(() => {
-        toast.success(`${filename} file deleted!`);
+        toast.success(t('ENVIRONMENTS.FILE_DELETED', { filename }));
         handleDotEnvModifiedChange(false);
         if (selectedDotEnvFile === filename) {
           const remainingFiles = dotEnvFiles.filter((f) => f.filename !== filename);
@@ -505,7 +507,7 @@ const EnvironmentList = ({
         }
       })
       .catch((error) => {
-        toast.error(error.message || 'Failed to delete .env file');
+        toast.error(error.message || t('ENVIRONMENTS.FAILED_TO_DELETE_ENV_FILE'));
       });
   };
 
@@ -652,13 +654,13 @@ const EnvironmentList = ({
 
     return (
       <div className="empty-state">
-        <div className="title">No Environments</div>
+        <div className="title">{t('ENVIRONMENTS.NO_ENVIRONMENTS')}</div>
         <div className="actions">
           <Button size="sm" color="secondary" onClick={() => handleCreateEnvClick()}>
-            Create Environment
+            {t('ENVIRONMENTS.CREATE_ENVIRONMENT')}
           </Button>
           <Button size="sm" color="secondary" onClick={() => handleImportClick()}>
-            Import Environment
+            {t('ENVIRONMENTS.IMPORT_ENVIRONMENT')}
           </Button>
         </div>
       </div>
@@ -716,7 +718,7 @@ const EnvironmentList = ({
 
           <div className="sections-container">
             <CollapsibleSection
-              title="Environments"
+              title={t('COMMON.ENVIRONMENTS')}
               contentRef={scopeRef}
               contentTabIndex={-1}
               contentTestId="collection-environments-section-content"
@@ -732,7 +734,7 @@ const EnvironmentList = ({
                       if (!environmentsExpanded) setEnvironmentsExpanded(true);
                       handleCreateEnvClick();
                     }}
-                    title="Create environment"
+                    title={t('ENVIRONMENTS.CREATE_ENVIRONMENT_2')}
                     data-testid="create-environment"
                   >
                     <IconPlus size={14} strokeWidth={1.5} />
@@ -744,7 +746,7 @@ const EnvironmentList = ({
                       if (!environmentsExpanded) setEnvironmentsExpanded(true);
                       handleImportClick();
                     }}
-                    title="Import environment"
+                    title={t('ENVIRONMENTS.IMPORT_ENVIRONMENT_2')}
                     data-testid="import-environment-btn"
                   >
                     <IconDownload size={14} strokeWidth={1.5} />
@@ -756,7 +758,7 @@ const EnvironmentList = ({
                       if (!environmentsExpanded) setEnvironmentsExpanded(true);
                       handleExportClick();
                     }}
-                    title="Export environment"
+                    title={t('ENVIRONMENTS.EXPORT_ENVIRONMENT')}
                   >
                     <IconUpload size={14} strokeWidth={1.5} />
                   </button>
@@ -768,7 +770,7 @@ const EnvironmentList = ({
                 <input
                   ref={envListSearchInputRef}
                   type="text"
-                  placeholder="Search environments..."
+                  placeholder={t('ENVIRONMENTS.SEARCH_ENVIRONMENTS')}
                   data-testid="collection-env-search-input"
                   value={searchText}
                   onChange={(e) => handleSearchChange(e.target.value)}
@@ -781,7 +783,7 @@ const EnvironmentList = ({
                 {searchText && (
                   <button
                     className="env-list-search-clear"
-                    title="Clear search"
+                    title={t('ENVIRONMENTS.CLEAR_SEARCH')}
                     onClick={() => handleSearchChange('')}
                     onMouseDown={(e) => e.preventDefault()}
                   >
@@ -828,7 +830,7 @@ const EnvironmentList = ({
                             autoCapitalize="off"
                             spellCheck="false"
                           />
-                          <InlineNameActions confirmLabel="Save" onConfirm={handleSaveRename} onCancel={handleCancelRename} />
+                          <InlineNameActions confirmLabel={t('COMMON.SAVE')} onConfirm={handleSaveRename} onCancel={handleCancelRename} />
                         </div>
                       ) : (
                         <>
@@ -848,7 +850,7 @@ const EnvironmentList = ({
                               />
                             )}
                             {activeEnvironmentUid === env.uid ? (
-                              <div className="activated-checkmark" title="Active environment">
+                              <div className="activated-checkmark" title={t('ENVIRONMENTS.ACTIVE_ENVIRONMENT')}>
                                 <IconCheck size={16} strokeWidth={2} />
                               </div>
                             ) : (
@@ -856,7 +858,7 @@ const EnvironmentList = ({
                                 className="activate-btn"
                                 onClick={(e) => handleActivateEnvironment(e, env)}
                                 data-testid="env-activate-btn"
-                                title="Activate environment"
+                                title={t('ENVIRONMENTS.ACTIVATE_ENVIRONMENT')}
                               >
                                 <IconCheck size={16} strokeWidth={2} />
                               </button>
@@ -878,14 +880,14 @@ const EnvironmentList = ({
                       value={newEnvName}
                       onChange={handleEnvNameChange}
                       onKeyDown={handleEnvNameKeyDown}
-                      placeholder="Environment name..."
+                      placeholder={t('ENVIRONMENTS.ENVIRONMENT_NAME_2')}
                       autoComplete="off"
                       autoCorrect="off"
                       autoCapitalize="off"
                       spellCheck="false"
                     />
                     <InlineNameActions
-                      confirmLabel="Create"
+                      confirmLabel={t('COMMON.CREATE')}
                       onConfirm={handleSaveNewEnv}
                       onCancel={handleCancelCreate}
                       confirmTestId="env-create-save"
@@ -897,7 +899,7 @@ const EnvironmentList = ({
 
                 {filteredEnvironments.length === 0 && !isCreatingInline && (
                   <div className="no-env-file" data-testid="collection-env-empty">
-                    <span>No environments</span>
+                    <span>{t('ENVIRONMENTS.NO_ENVIRONMENTS_2')}</span>
                   </div>
                 )}
 
@@ -912,7 +914,7 @@ const EnvironmentList = ({
                       <span className="create-from-search-label">
                         <IconPlus size={14} strokeWidth={1.5} />
                         <span className="environment-name">
-                          Create <strong>{`"${trimmedSearchText}"`}</strong>
+                          {t('COMMON.CREATE')} <strong>{`"${trimmedSearchText}"`}</strong>
                         </span>
                       </span>
                     </button>
@@ -927,7 +929,7 @@ const EnvironmentList = ({
             </CollapsibleSection>
 
             <CollapsibleSection
-              title=".env Files"
+              title={t('ENVIRONMENTS.ENV_FILES')}
               testId="dotenv-files-section"
               expanded={dotEnvExpanded}
               onToggle={() => setDotEnvExpanded(!dotEnvExpanded)}
@@ -936,7 +938,7 @@ const EnvironmentList = ({
                 <button
                   className="btn-action"
                   onClick={handleCreateDotEnvInlineClick}
-                  title="Create .env file"
+                  title={t('ENVIRONMENTS.CREATE_ENV_FILE')}
                   data-testid="create-dotenv-file"
                 >
                   <IconPlus size={14} strokeWidth={1.5} />
@@ -977,7 +979,7 @@ const EnvironmentList = ({
                         className="inline-action-btn save"
                         onClick={handleSaveNewDotEnv}
                         onMouseDown={(e) => e.preventDefault()}
-                        title="Create"
+                        title={t('COMMON.CREATE')}
                       >
                         <IconCheck size={14} strokeWidth={2} />
                       </button>
@@ -985,7 +987,7 @@ const EnvironmentList = ({
                         className="inline-action-btn cancel"
                         onClick={handleCancelDotEnvCreate}
                         onMouseDown={(e) => e.preventDefault()}
-                        title="Cancel"
+                        title={t('COMMON.CANCEL')}
                       >
                         <IconX size={14} strokeWidth={2} />
                       </button>
@@ -997,7 +999,7 @@ const EnvironmentList = ({
 
                 {dotEnvFiles.length === 0 && !isCreatingDotEnvInline && (
                   <div className="no-env-file">
-                    <span>No .env files</span>
+                    <span>{t('ENVIRONMENTS.NO_ENV_FILES')}</span>
                   </div>
                 )}
               </div>

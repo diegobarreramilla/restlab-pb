@@ -10,10 +10,11 @@ import QueryResultFilter from './QueryResultFilter';
 import QueryResultPreview from './QueryResultPreview';
 import StyledWrapper from './StyledWrapper';
 import useJavaScriptFormatter from 'hooks/useJavaScriptFormatter';
+import i18n from 'src/i18n';
 
 // Raw format options (for byte format types)
 const RAW_FORMAT_OPTIONS = [
-  { id: 'raw', label: 'Raw', type: 'item', codeMirrorMode: 'text/plain' },
+  { id: 'raw', labelKey: 'COMMON.RAW', type: 'item', codeMirrorMode: 'text/plain' },
   { id: 'hex', label: 'Hex', type: 'item', codeMirrorMode: 'text/plain' },
   { id: 'base64', label: 'Base64', type: 'item', codeMirrorMode: 'text/plain' }
 ];
@@ -32,7 +33,7 @@ const PREVIEW_FORMAT_OPTIONS = [
 ];
 
 const formatErrorMessage = (error) => {
-  if (!error) return 'Something went wrong';
+  if (!error) return i18n.t('COMMON.SOMETHING_WENT_WRONG');
 
   const remoteMethodError = 'Error invoking remote method \'send-http-request\':';
 

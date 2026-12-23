@@ -10,8 +10,11 @@ import { get } from 'lodash';
 import toast from 'react-hot-toast';
 import Button from 'ui/Button';
 import { useTheme } from 'providers/Theme';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const ProxySettings = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const initialProxyConfig = {
@@ -37,7 +40,7 @@ const ProxySettings = ({ collection }) => {
 
   const validateHostnameOnChange = (hostname) => {
     if (hostname && hostname.length > 1024) {
-      toast.error('Hostname must be less than 1024 characters');
+      toast.error(t('COLLECTION_SETTINGS.HOSTNAME_MUST_BE_LESS_THAN_1024'));
       return false;
     }
     return true;
@@ -49,11 +52,11 @@ const ProxySettings = ({ collection }) => {
     }
     const portNum = Number(port);
     if (isNaN(portNum)) {
-      toast.error('Port must be a valid number');
+      toast.error(t('COLLECTION_SETTINGS.PORT_MUST_BE_A_VALID_NUMBER'));
       return false;
     }
     if (portNum < 1 || portNum > 65535) {
-      toast.error('Port must be between 1 and 65535');
+      toast.error(t('COLLECTION_SETTINGS.PORT_MUST_BE_BETWEEN_1_AND'));
       return false;
     }
     return true;
@@ -61,7 +64,7 @@ const ProxySettings = ({ collection }) => {
 
   const validateAuthUsernameOnChange = (username) => {
     if (username && username.length > 1024) {
-      toast.error('Username must be less than 1024 characters');
+      toast.error(t('COLLECTION_SETTINGS.USERNAME_MUST_BE_LESS_THAN_1024'));
       return false;
     }
     return true;
@@ -69,7 +72,7 @@ const ProxySettings = ({ collection }) => {
 
   const validateAuthPasswordOnChange = (password) => {
     if (password && password.length > 1024) {
-      toast.error('Password must be less than 1024 characters');
+      toast.error(t('COLLECTION_SETTINGS.PASSWORD_MUST_BE_LESS_THAN_1024'));
       return false;
     }
     return true;
@@ -77,7 +80,7 @@ const ProxySettings = ({ collection }) => {
 
   const validateBypassProxyOnChange = (bypassProxy) => {
     if (bypassProxy && bypassProxy.length > 1024) {
-      toast.error('Bypass proxy must be less than 1024 characters');
+      toast.error(t('COLLECTION_SETTINGS.BYPASS_PROXY_MUST_BE_LESS_THAN'));
       return false;
     }
     return true;
@@ -197,17 +200,17 @@ const ProxySettings = ({ collection }) => {
 
   return (
     <StyledWrapper className="h-full w-full">
-      <div className="text-xs mb-4 text-muted">Configure proxy settings for this collection.</div>
+      <div className="text-xs mb-4 text-muted">{t('COLLECTION_SETTINGS.CONFIGURE_PROXY_SETTINGS_FOR_THIS_COLLECTION')}</div>
       <div className="bruno-form">
         <div className="mb-3 flex items-center">
           <label className="settings-label flex items-center" htmlFor="enabled">
-            Config
+            {t('COLLECTION_SETTINGS.CONFIG')}
             <InfoTip infotipId="request-var">
               <div>
                 <ul>
-                  <li><span style={{ width: '50px', display: 'inline-block' }}>inherit</span> - inherit from global preferences</li>
-                  <li><span style={{ width: '50px', display: 'inline-block' }}>enabled</span> - use collection-specific proxy config</li>
-                  <li><span style={{ width: '50px', display: 'inline-block' }}>disabled</span> - disable proxy for this collection</li>
+                  <li><Trans i18nKey="COLLECTION_SETTINGS.INHERIT_INHERIT_FROM_GLOBAL_PREFERENCES" components={{ c0: <span style={{ width: '50px', display: 'inline-block' }} /> }} /></li>
+                  <li><Trans i18nKey="COLLECTION_SETTINGS.ENABLED_USE_COLLECTION_SPECIFIC_PROXY_CONFIG" components={{ c0: <span style={{ width: '50px', display: 'inline-block' }} /> }} /></li>
+                  <li><Trans i18nKey="COLLECTION_SETTINGS.DISABLED_DISABLE_PROXY_FOR_THIS_COLLECTION" components={{ c0: <span style={{ width: '50px', display: 'inline-block' }} /> }} /></li>
                 </ul>
               </div>
             </InfoTip>
@@ -222,7 +225,7 @@ const ProxySettings = ({ collection }) => {
                 onChange={handleEnabledChange}
                 className="mr-1"
               />
-              inherit
+              {t('COLLECTION_SETTINGS.INHERIT')}
             </label>
             <label className="flex items-center ml-4">
               <input
@@ -233,7 +236,7 @@ const ProxySettings = ({ collection }) => {
                 onChange={handleEnabledChange}
                 className="mr-1"
               />
-              enabled
+              {t('COLLECTION_SETTINGS.ENABLED')}
             </label>
             <label className="flex items-center ml-4">
               <input
@@ -244,7 +247,7 @@ const ProxySettings = ({ collection }) => {
                 onChange={handleEnabledChange}
                 className="mr-1"
               />
-              disabled
+              {t('COLLECTION_SETTINGS.DISABLED')}
             </label>
           </div>
         </div>
@@ -252,7 +255,7 @@ const ProxySettings = ({ collection }) => {
           <>
             <div className="mb-3 flex items-center">
               <label className="settings-label" htmlFor="protocol">
-                Protocol
+                {t('COLLECTION_SETTINGS.PROTOCOL')}
               </label>
               <div className="flex items-center">
                 <label className="flex items-center">
@@ -303,7 +306,7 @@ const ProxySettings = ({ collection }) => {
             </div>
             <div className="mb-3 flex items-center">
               <label className="settings-label">
-                Hostname
+                {t('COLLECTION_SETTINGS.HOSTNAME')}
               </label>
               <div className="single-line-editor-wrapper">
                 <SingleLineEditor
@@ -319,7 +322,7 @@ const ProxySettings = ({ collection }) => {
             </div>
             <div className="mb-3 flex items-center">
               <label className="settings-label" htmlFor="port">
-                Port
+                {t('COMMON.PORT')}
               </label>
               <input
                 id="port"
@@ -337,7 +340,7 @@ const ProxySettings = ({ collection }) => {
             </div>
             <div className="mb-3 flex items-center">
               <label className="settings-label" htmlFor="auth.disabled">
-                Auth
+                {t('COMMON.AUTH')}
               </label>
               <input
                 type="checkbox"
@@ -349,7 +352,7 @@ const ProxySettings = ({ collection }) => {
             <div>
               <div className="mb-3 flex items-center">
                 <label className="settings-label">
-                  Username
+                  {t('COMMON.USERNAME')}
                 </label>
                 <div className="single-line-editor-wrapper">
                   <SingleLineEditor
@@ -365,7 +368,7 @@ const ProxySettings = ({ collection }) => {
               </div>
               <div className="mb-3 flex items-center">
                 <label className="settings-label">
-                  Password
+                  {t('COMMON.PASSWORD')}
                 </label>
                 <div className="single-line-editor-wrapper flex items-center">
                   <SingleLineEditor
@@ -384,7 +387,7 @@ const ProxySettings = ({ collection }) => {
             </div>
             <div className="mb-3 flex items-center">
               <label className="settings-label" htmlFor="bypassProxy">
-                Proxy Bypass
+                {t('COLLECTION_SETTINGS.PROXY_BYPASS')}
               </label>
               <input
                 id="bypassProxy"
@@ -403,7 +406,7 @@ const ProxySettings = ({ collection }) => {
         )}
         <div className="mt-6">
           <Button type="submit" size="sm" onClick={handleSave}>
-            Save
+            {t('COMMON.SAVE')}
           </Button>
         </div>
       </div>

@@ -10,8 +10,10 @@ import { updateCollectionAuth } from 'providers/ReduxStore/slices/collections';
 import { saveCollectionSettings } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
 import { humanizeRequestAPIKeyPlacement } from 'utils/collections';
+import { useTranslation } from 'react-i18next';
 
 const ApiKeyAuth = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const dropdownTippyRef = useRef();
@@ -58,7 +60,7 @@ const ApiKeyAuth = ({ collection }) => {
 
   return (
     <StyledWrapper className="mt-2 w-full">
-      <label className="block mb-1">Key</label>
+      <label className="block mb-1">{t('COMMON.KEY')}</label>
       <div className="single-line-editor-wrapper mb-3">
         <SingleLineEditor
           value={apikeyAuth.key || ''}
@@ -70,7 +72,7 @@ const ApiKeyAuth = ({ collection }) => {
         />
       </div>
 
-      <label className="block mb-1">Value</label>
+      <label className="block mb-1">{t('COMMON.VALUE')}</label>
       <div className="single-line-editor-wrapper mb-3 flex items-center">
         <SingleLineEditor
           value={apikeyAuth.value || ''}
@@ -84,7 +86,7 @@ const ApiKeyAuth = ({ collection }) => {
         <SensitiveFieldWarning fieldName="apikey-value" secretName="value" value={apikeyAuth.value} collection={collection} onReplaceValue={(val) => handleAuthChange('value', val)} />
       </div>
 
-      <label className="block mb-1">Add To</label>
+      <label className="block mb-1">{t('COLLECTION_SETTINGS.ADD_TO')}</label>
       <div className="inline-flex items-center cursor-pointer auth-placement-selector w-fit">
         <Dropdown onCreate={onDropdownCreate} icon={<Icon />} placement="bottom-end">
           <div
@@ -94,7 +96,7 @@ const ApiKeyAuth = ({ collection }) => {
               handleAuthChange('placement', 'header');
             }}
           >
-            Header
+            {t('COMMON.HEADER')}
           </div>
           <div
             className="dropdown-item"
@@ -103,7 +105,7 @@ const ApiKeyAuth = ({ collection }) => {
               handleAuthChange('placement', 'queryparams');
             }}
           >
-            Query Params
+            {t('COLLECTION_SETTINGS.QUERY_PARAMS')}
           </div>
         </Dropdown>
       </div>

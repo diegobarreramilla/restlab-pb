@@ -11,7 +11,7 @@ const InlineNameActions = ({ confirmLabel, onConfirm, onCancel, confirmTestId })
         className="inline-confirm"
         onClick={onConfirm}
         onMouseDown={(e) => e.preventDefault()}
-        title={`${confirmLabel} (Enter)`}
+        title={t('ENVIRONMENTS.ENTER', { confirmLabel })}
         data-testid={confirmTestId}
       >
         {confirmLabel}

@@ -1,8 +1,10 @@
 import React, { memo } from 'react';
 import { ResolutionButton } from '../ReviewStep/StyledWrapper';
 import { RESOLUTION_OPTIONS } from '../utils';
+import { useTranslation } from 'react-i18next';
 
 const EnvironmentRow = ({ env, isSelected, resolution, toggleItemSelection, setItemResolution, showResolutions }) => {
+  const { t } = useTranslation();
   return (
     <div className="env-item" data-testid="env-import-item">
       <label className="env-item-label">
@@ -19,7 +21,7 @@ const EnvironmentRow = ({ env, isSelected, resolution, toggleItemSelection, setI
       </label>
       {showResolutions && (
         <div className="env-actions">
-          {RESOLUTION_OPTIONS.map(({ value, label, title, testId }) => {
+          {RESOLUTION_OPTIONS.map(({ value, labelKey, titleKey, testId }) => {
             const selected = resolution === value;
 
             return (
@@ -28,10 +30,10 @@ const EnvironmentRow = ({ env, isSelected, resolution, toggleItemSelection, setI
                 $selected={selected}
                 aria-pressed={selected}
                 onClick={() => setItemResolution(env.id, value)}
-                title={title}
+                title={t(titleKey)}
                 data-testid={testId}
               >
-                {label}
+                {t(labelKey)}
               </ResolutionButton>
             );
           })}
