@@ -19,17 +19,17 @@ import StyledWrapper from './StyledWrapper';
 import Cache from './Cache/index';
 
 const PREFERENCE_TABS = [
-  { key: 'general', label: 'General' },
-  { key: 'themes', label: 'Themes' },
-  { key: 'display', label: 'Display' },
-  { key: 'proxy', label: 'Proxy' },
-  { key: 'clientCert', label: 'Client Certificates' },
-  { key: 'keybindings', label: 'Keybindings' },
-  { key: 'ai', label: 'AI' },
+  { key: 'general', labelKey: 'PREFERENCES.GENERAL' },
+  { key: 'themes', labelKey: 'PREFERENCES.THEMES' },
+  { key: 'display', labelKey: 'PREFERENCES.DISPLAY' },
+  { key: 'proxy', labelKey: 'COMMON.PROXY' },
+  { key: 'clientCert', labelKey: 'PREFERENCES.CLIENT_CERTIFICATES' },
+  { key: 'keybindings', labelKey: 'PREFERENCES.KEYBINDINGS' },
+  { key: 'ai', labelKey: 'PREFERENCES.AI' },
   { key: 'agent', labelKey: 'AGENT_SERVER.TAB' },
-  { key: 'cache', label: 'Cache' },
-  { key: 'support', label: 'Support' },
-  { key: 'beta', label: 'Beta' }
+  { key: 'cache', labelKey: 'PREFERENCES.CACHE' },
+  { key: 'support', labelKey: 'PREFERENCES.SUPPORT' },
+  { key: 'beta', labelKey: 'COMMON.BETA' }
 ];
 
 const NEXT_TAB_KEYS = { ArrowDown: 1, ArrowUp: -1 };

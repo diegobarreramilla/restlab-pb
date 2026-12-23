@@ -54,11 +54,11 @@ const Support = () => {
 
   return (
     <StyledWrapper className="w-full" data-testid="preferences-support">
-      <div className="section-header">Support</div>
+      <div className="section-header">{t('PREFERENCES.SUPPORT')}</div>
 
       {visibleGroups.length === 0 && (
         <p className="support-empty" data-testid="support-empty">
-          RestLab does not have its own documentation or issue tracker yet. Nothing here sends you to another project.
+          {t('PREFERENCES.RESTLAB_DOES_NOT_HAVE_ITS_OWN')}
         </p>
       )}
 

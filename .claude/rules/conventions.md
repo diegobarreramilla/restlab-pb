@@ -80,7 +80,9 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
 - Option lists defined at module level hold a `labelKey` and are translated where they render, so they follow
   a language switch; never call `t` at module level.
 - Never split one sentence into several keys around an inline element: one key with `<Trans>` components keeps
-  the word order free for each language. Inline markup uses `<Trans>` with named components.
+  the word order free for each language. Inline markup uses `<Trans>` with named components, imported from
+  `src/i18n/Trans` (never from react-i18next): it shows values such as a name holding `<` as text, not markup.
+  A component with its own content (`<code>{'<string>'}</code>`) goes in self-closed: `<c0/>`.
   Never name one after an HTML void element (`link`, `img`, `br`, `input`, `meta`, `source`…): the
   parser closes it at once, so `<link>text</link>` renders an empty `<a>` followed by the bare text.
 - Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface

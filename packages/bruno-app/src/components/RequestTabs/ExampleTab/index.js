@@ -118,7 +118,7 @@ const ExampleTab = ({ tab, collection }) => {
       {showConfirmClose && (
         <ConfirmRequestClose
           name={example.name}
-          type="example"
+          kind="EXAMPLE"
           onCancel={() => setShowConfirmClose(false)}
           onCloseWithoutSave={() => {
             dispatch(deleteRequestDraft({

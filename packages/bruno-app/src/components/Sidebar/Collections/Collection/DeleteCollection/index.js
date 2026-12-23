@@ -6,7 +6,8 @@ import { IconAlertTriangle } from '@tabler/icons';
 import { removeCollectionFromWorkspaceAction } from 'providers/ReduxStore/slices/workspaces/actions';
 import { findCollectionByUid } from 'utils/collections/index';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const DeleteCollection = ({ onClose, collectionUid, workspaceUid }) => {
   const { t } = useTranslation();

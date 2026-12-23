@@ -42,7 +42,7 @@ const MockResponseTab = ({ tab }) => {
       {showConfirmClose ? (
         <ConfirmRequestClose
           name={tabLabel}
-          type="mock response"
+          kind="MOCK_RESPONSE"
           onCancel={() => setShowConfirmClose(false)}
           onCloseWithoutSave={() => {
             setShowConfirmClose(false);

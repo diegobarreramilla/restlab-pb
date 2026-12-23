@@ -3,9 +3,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { closeDisabledMockServerTabs, saveMockResponseEditor } from 'providers/ReduxStore/slices/mock-server/actions';
 import { getUnsavedMockResponses } from 'utils/mock-server/mock-responses/editor';
-import { pluralizeWord } from 'utils/common';
+import { useTranslation } from 'react-i18next';
 
 const useMockServerBetaToggle = (setMockServerEnabled) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const mockResponseEditors = useSelector((state) => state.collections.mockResponseEditors);
   const [isConfirmingDisable, setIsConfirmingDisable] = useState(false);
@@ -30,7 +31,7 @@ const useMockServerBetaToggle = (setMockServerEnabled) => {
         disable();
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to save mock response');
+      toast.error(err.message || t('PREFERENCES.FAILED_TO_SAVE_MOCK_RESPONSE'));
     }
   };
 
@@ -51,7 +52,8 @@ const useMockServerBetaToggle = (setMockServerEnabled) => {
   const confirmDisableProps = isConfirmingDisable
     ? {
         name: unsavedMockResponses.map((response) => response.name).join(', '),
-        type: pluralizeWord('mock response', unsavedMockResponses.length),
+        kind: 'MOCK_RESPONSE',
+        count: unsavedMockResponses.length,
         onCancel: closeConfirmation,
         onCloseWithoutSave: disable,
         onSaveAndClose: saveAndDisable

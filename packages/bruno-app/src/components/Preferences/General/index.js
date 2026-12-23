@@ -4,7 +4,8 @@ import debounce from 'lodash/debounce';
 import isEqual from 'lodash/isEqual';
 import { useFormik } from 'formik';
 import { useSelector, useDispatch } from 'react-redux';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import { browseDirectory, showInFolder } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
@@ -58,10 +59,10 @@ const General = () => {
         return originalValue === '' ? undefined : value;
       })
       .nullable()
-      .test('isNumber', 'Request Timeout must be a number', (value) => {
+      .test('isNumber', t('PREFERENCES.REQUEST_TIMEOUT_MUST_BE_A_NUMBER'), (value) => {
         return value === undefined || !isNaN(value);
       })
-      .test('isValidTimeout', 'Request Timeout must be greater than or equal to 0', (value) => {
+      .test('isValidTimeout', t('PREFERENCES.REQUEST_TIMEOUT_MUST_BE_GREATER_THAN'), (value) => {
         return value === undefined || Number(value) >= 0;
       }),
     autoSave: Yup.object({
@@ -70,13 +71,13 @@ const General = () => {
         .transform((value, originalValue) => {
           return originalValue === '' ? undefined : value;
         })
-        .test('isNumber', 'Save Delay must be a number', (value) => {
+        .test('isNumber', t('PREFERENCES.SAVE_DELAY_MUST_BE_A_NUMBER'), (value) => {
           return value === undefined || !isNaN(value);
         })
-        .test('isValidInterval', 'Save Delay must be at least 500ms', (value) => {
+        .test('isValidInterval', t('PREFERENCES.SAVE_DELAY_MUST_BE_AT_LEAST'), (value) => {
           return value === undefined || Number(value) >= 500;
         })
-        .test('intervalRequired', 'Save Delay is required when Auto Save is enabled', function (value) {
+        .test('intervalRequired', t('PREFERENCES.SAVE_DELAY_IS_REQUIRED_WHEN_AUTO'), function (value) {
           return !(this.parent.enabled && (value === undefined || value === ''));
         })
     }),
@@ -160,8 +161,8 @@ const General = () => {
           migrationBackupRetentionDays: Number(newPreferences.migrationBackupRetentionDays)
         }
       }))
-      .catch((err) => console.log(err) && toast.error('Failed to update preferences'));
-  }, [dispatch, preferences]);
+      .catch((err) => console.log(err) && toast.error(t('PREFERENCES.FAILED_TO_UPDATE_PREFERENCES')));
+  }, [dispatch, preferences, t]);
 
   const handleSaveRef = useRef(handleSave);
   handleSaveRef.current = handleSave;
@@ -213,7 +214,7 @@ const General = () => {
       .catch((error) => {
         // cancelling resolves false, so this is a real failure: keep the existing value
         console.error(error);
-        toast.error('Failed to browse for a default location');
+        toast.error(t('PREFERENCES.FAILED_TO_BROWSE_FOR_A_DEFAULT'));
       });
   };
 
@@ -254,20 +255,20 @@ const General = () => {
 
   return (
     <StyledWrapper className="w-full">
-      <div className="section-header">General Settings</div>
+      <div className="section-header">{t('PREFERENCES.GENERAL_SETTINGS')}</div>
       <form className="bruno-form settings-form" onSubmit={formik.handleSubmit}>
-        <SettingsGroup title="Certificates">
+        <SettingsGroup title={t('PREFERENCES.CERTIFICATES')}>
           <CheckboxSetting
             id="sslVerification"
             name="sslVerification"
-            label="SSL/TLS Certificate Verification"
+            label={t('PREFERENCES.SSL_TLS_CERTIFICATE_VERIFICATION')}
             checked={formik.values.sslVerification}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="customCaCertificateEnabled"
             name="customCaCertificate.enabled"
-            label="Use Custom CA Certificate"
+            label={t('PREFERENCES.USE_CUSTOM_CA_CERTIFICATE')}
             checked={customCaCertificateEnabled}
             onChange={formik.handleChange}
           >
@@ -278,7 +279,7 @@ const General = () => {
                   <button
                     type="button"
                     className="ca-certificate-remove"
-                    aria-label="Remove custom CA certificate"
+                    aria-label={t('PREFERENCES.REMOVE_CUSTOM_CA_CERTIFICATE')}
                     data-testid="general-remove-ca-certificate"
                     disabled={!customCaCertificateEnabled}
                     onClick={deleteCaCertificate}
@@ -296,7 +297,7 @@ const General = () => {
                     onClick={() => inputFileCaCertificateRef.current.click()}
                   >
                     <IconUpload strokeWidth={1.5} size={14} aria-hidden="true" />
-                    Select File
+                    {t('COMMON.SELECT_FILE')}
                   </button>
                   <input
                     id="caCertFilePath"
@@ -313,7 +314,7 @@ const General = () => {
             <CheckboxSetting
               id="keepDefaultCaCertificatesEnabled"
               name="keepDefaultCaCertificates.enabled"
-              label="Keep Default CA Certificates"
+              label={t('PREFERENCES.KEEP_DEFAULT_CA_CERTIFICATES')}
               checked={formik.values.keepDefaultCaCertificates.enabled}
               onChange={formik.handleChange}
               disabled={keepDefaultCaCertificatesDisabled}
@@ -427,40 +428,40 @@ const General = () => {
           </div>
         </SettingsGroup>
 
-        <SettingsGroup title="Cookies & Authorization">
+        <SettingsGroup title={t('PREFERENCES.COOKIES_AUTHORIZATION')}>
           <CheckboxSetting
             id="storeCookies"
             name="storeCookies"
-            label="Store Cookies automatically"
+            label={t('PREFERENCES.STORE_COOKIES_AUTOMATICALLY')}
             checked={formik.values.storeCookies}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="sendCookies"
             name="sendCookies"
-            label="Send Cookies automatically"
+            label={t('PREFERENCES.SEND_COOKIES_AUTOMATICALLY')}
             checked={formik.values.sendCookies}
             onChange={formik.handleChange}
           />
           <CheckboxSetting
             id="oauth2.useSystemBrowser"
             name="oauth2.useSystemBrowser"
-            label="Use System Browser for OAuth2 Authorization"
+            label={t('PREFERENCES.USE_SYSTEM_BROWSER_FOR_OAUTH2_AUTHORIZATION')}
             checked={formik.values.oauth2.useSystemBrowser}
             onChange={formik.handleChange}
           />
         </SettingsGroup>
 
-        <SettingsGroup title="Auto Save">
+        <SettingsGroup title={t('PREFERENCES.AUTO_SAVE')}>
           <CheckboxSetting
             id="autoSaveEnabled"
             name="autoSave.enabled"
-            label="Enable Auto Save"
+            label={t('PREFERENCES.ENABLE_AUTO_SAVE')}
             checked={autoSaveEnabled}
             onChange={formik.handleChange}
           />
           <SettingsField
-            label="Auto Save Delay (ms)"
+            label={t('PREFERENCES.AUTO_SAVE_DELAY_MS')}
             htmlFor="autoSaveInterval"
             disabled={!autoSaveEnabled}
             error={autoSaveError}
@@ -482,8 +483,8 @@ const General = () => {
           </SettingsField>
         </SettingsGroup>
 
-        <SettingsGroup title="Requests">
-          <SettingsField label="Request Timeout (ms)" htmlFor="timeout" error={timeoutError}>
+        <SettingsGroup title={t('COMMON.REQUESTS')}>
+          <SettingsField label={t('PREFERENCES.REQUEST_TIMEOUT_MS')} htmlFor="timeout" error={timeoutError}>
             <input
               id="timeout"
               type="text"
@@ -524,15 +525,15 @@ const General = () => {
         </SettingsGroup>
 
         <SettingsGroup
-          title="Default Location"
-          description="Used as the default location for new workspaces and collections"
+          title={t('PREFERENCES.DEFAULT_LOCATION')}
+          description={t('PREFERENCES.USED_AS_THE_DEFAULT_LOCATION_FOR')}
         >
           <SettingsField error={formik.errors.defaultLocation} className="default-location-field">
             <input
               type="text"
               name="defaultLocation"
               id="defaultLocation"
-              aria-label="Default Location"
+              aria-label={t('PREFERENCES.DEFAULT_LOCATION')}
               data-testid="general-default-location-input"
               className="textbox cursor-pointer default-location-input"
               autoComplete="off"
@@ -543,7 +544,7 @@ const General = () => {
               onChange={formik.handleChange}
               value={formik.values.defaultLocation || ''}
               onClick={browseDefaultLocation}
-              placeholder="Click to browse for default location"
+              placeholder={t('PREFERENCES.CLICK_TO_BROWSE_FOR_DEFAULT_LOCATION')}
             />
             <button
               type="button"
@@ -551,7 +552,7 @@ const General = () => {
               data-testid="general-browse-default-location"
               onClick={browseDefaultLocation}
             >
-              Browse
+              {t('COMMON.BROWSE')}
             </button>
           </SettingsField>
         </SettingsGroup>

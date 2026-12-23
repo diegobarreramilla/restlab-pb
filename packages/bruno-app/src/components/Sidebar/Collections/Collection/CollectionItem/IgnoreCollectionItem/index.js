@@ -4,7 +4,8 @@ import { useSelector, useDispatch } from 'react-redux';
 import { ignoreFolder, closeTabs } from 'providers/ReduxStore/slices/collections/actions';
 import { recursivelyGetAllItemUids } from 'utils/collections';
 import toast from 'react-hot-toast';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const IgnoreCollectionItem = ({ onClose, item, collectionUid }) => {
   const { t } = useTranslation();

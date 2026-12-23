@@ -6,7 +6,8 @@ import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions
 import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 import ToolHint from 'components/ToolHint';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const describeSource = ({ source, routeCount, specFile, frameworks }, t) => {
   if (source === 'file') return t('PROJECT_ROUTES.FROM_FILE', { count: routeCount, file: specFile });

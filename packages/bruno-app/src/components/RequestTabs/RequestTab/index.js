@@ -638,7 +638,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
       {showConfirmClose && (
         <ConfirmRequestClose
           name={item.name}
-          type="request"
+          kind="REQUEST"
           onCancel={() => setShowConfirmClose(false)}
           onCloseWithoutSave={() => {
             isWS && closeWsConnection(item.uid);

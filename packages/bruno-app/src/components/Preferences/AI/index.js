@@ -17,6 +17,7 @@ import CompatEndpointCard from './CompatEndpointCard';
 import AutocompletePane from './AutocompletePane';
 import SecurityPane from './SecurityPane';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const OPENAI_COMPATIBLE_PREFIX = 'openai-compatible:';
 
@@ -66,6 +67,7 @@ const aiPreferencesSchema = Yup.object().shape({
 let lastActiveSubTab = 'config';
 
 const AI = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
   const [status, setStatus] = useState(null);
@@ -163,10 +165,10 @@ const AI = () => {
         .then(() => refreshStatus())
         .catch((err) => {
           console.error('Failed to save AI preferences:', err);
-          toast.error('Failed to save AI preferences');
+          toast.error(t('PREFERENCES.FAILED_TO_SAVE_AI_PREFERENCES'));
           throw err;
         }),
-    [dispatch, preferences, refreshStatus]
+    [dispatch, preferences, refreshStatus, t]
   );
 
   const handleSaveRef = useRef(handleSave);
@@ -311,13 +313,13 @@ const AI = () => {
   return (
     <StyledWrapper className="w-full flex flex-col text-xs self-stretch min-h-0">
       <div className="flex items-center gap-2">
-        <div className="section-header">AI</div>
+        <div className="section-header">{t('PREFERENCES.AI')}</div>
         <StatusBadge status="info" size="xs">
-          Beta
+          {t('COMMON.BETA')}
         </StatusBadge>
       </div>
 
-      <div className="ai-tabs flex items-center" role="tablist" aria-label="AI preferences">
+      <div className="ai-tabs flex items-center" role="tablist" aria-label={t('PREFERENCES.AI_PREFERENCES')}>
         <button
           type="button"
           role="tab"
@@ -327,7 +329,7 @@ const AI = () => {
           data-testid="ai-tab-config"
         >
           <IconSettings size={14} strokeWidth={1.5} />
-          Configuration
+          {t('PREFERENCES.CONFIGURATION')}
         </button>
         <button
           type="button"
@@ -338,7 +340,7 @@ const AI = () => {
           data-testid="ai-tab-autocomplete"
         >
           <IconTerminal2 size={14} strokeWidth={1.5} />
-          Autocomplete
+          {t('PREFERENCES.AUTOCOMPLETE')}
         </button>
         <button
           type="button"
@@ -349,7 +351,7 @@ const AI = () => {
           data-testid="ai-tab-security"
         >
           <IconShieldLock size={14} strokeWidth={1.5} />
-          Security
+          {t('PREFERENCES.SECURITY')}
         </button>
       </div>
 
@@ -365,9 +367,9 @@ const AI = () => {
             <div className="flex flex-col gap-0.5 min-w-0">
               <div className="flex items-center gap-2 text-[13px] font-semibold">
                 <IconSparkles size={15} strokeWidth={1.75} className="ai-master-icon" />
-                <span className="text-[13px] font-semibold">AI Features</span>
+                <span className="text-[13px] font-semibold">{t('PREFERENCES.AI_FEATURES')}</span>
                 <span className="ai-master-summary text-[11px]">
-                  Turn on to configure providers and models. Your keys stay local.
+                  {t('PREFERENCES.TURN_ON_TO_CONFIGURE_PROVIDERS_AND')}
                 </span>
               </div>
             </div>
@@ -380,14 +382,14 @@ const AI = () => {
 
           {!formik.values.enabled && !statusError && (
             <div className="ai-empty-notice px-3.5 py-3 text-xs">
-              Bring your own API key. RestLab talks to the provider directly from this machine, with no server of ours in between. Your key is stored encrypted here and sent only to that provider.
+              {t('PREFERENCES.BRING_YOUR_OWN_API_KEY_RESTLAB')}
             </div>
           )}
 
           {formik.values.enabled && status && (
             <>
               <div className="ai-section-header text-[11px] font-medium uppercase tracking-wider mb-2">
-                Providers
+                {t('PREFERENCES.PROVIDERS')}
               </div>
               <div className="flex flex-col gap-1.5">
                 {providerIds
@@ -421,7 +423,7 @@ const AI = () => {
               </div>
 
               <div className="ai-section-header flex items-center justify-between text-[11px] font-medium uppercase tracking-wider mt-5 mb-2">
-                <span>OpenAI-Compatible Endpoints</span>
+                <span>{t('PREFERENCES.OPENAI_COMPATIBLE_ENDPOINTS')}</span>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
@@ -430,7 +432,7 @@ const AI = () => {
                     data-testid="ai-compat-add-ollama"
                   >
                     <IconPlus size={13} strokeWidth={1.75} />
-                    Use local Ollama
+                    {t('PREFERENCES.USE_LOCAL_OLLAMA')}
                   </button>
                   <button
                     type="button"
@@ -439,14 +441,14 @@ const AI = () => {
                     data-testid="ai-compat-add-endpoint"
                   >
                     <IconPlus size={13} strokeWidth={1.75} />
-                    Add endpoint
+                    {t('PREFERENCES.ADD_ENDPOINT')}
                   </button>
                 </div>
               </div>
 
               {endpoints.length === 0 && (
                 <div className="ai-empty-notice px-3.5 py-3 text-xs">
-                  Run a model on your own machine with Ollama and nothing you send leaves your computer. Or point RestLab at any OpenAI-compatible API, such as LM Studio, vLLM, Together, Groq or OpenRouter.
+                  {t('PREFERENCES.RUN_A_MODEL_ON_YOUR_OWN')}
                 </div>
               )}
 

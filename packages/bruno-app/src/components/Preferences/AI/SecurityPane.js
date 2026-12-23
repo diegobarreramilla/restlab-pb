@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { IconPlus, IconTrash } from '@tabler/icons';
 import ToggleSwitch from 'components/ToggleSwitch';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const BUILT_IN_HEADER_EXAMPLES = [
   'Authorization',
@@ -24,6 +26,7 @@ const CHIP_MAX_LENGTH = 200;
 const CHIP_MAX_COUNT = 200;
 
 const ChipListEditor = ({ list, placeholder, onChange, addTestId, inputTestId, removeTestIdPrefix }) => {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   const values = Array.isArray(list) ? list : [];
   const atCapacity = values.length >= CHIP_MAX_COUNT;
@@ -76,13 +79,13 @@ const ChipListEditor = ({ list, placeholder, onChange, addTestId, inputTestId, r
           data-testid={addTestId}
         >
           <IconPlus size={13} strokeWidth={1.75} />
-          Add
+          {t('PREFERENCES.ADD')}
         </button>
       </div>
 
       {atCapacity && (
         <span className="security-sub text-[10.5px]">
-          Reached the {CHIP_MAX_COUNT}-entry limit. Remove one to add another.
+          {t('PREFERENCES.REACHED_THE_ENTRY_LIMIT_REMOVE_ONE', { CHIP_MAX_COUNT })}
         </span>
       )}
 
@@ -95,7 +98,7 @@ const ChipListEditor = ({ list, placeholder, onChange, addTestId, inputTestId, r
                 type="button"
                 className="security-chip-remove"
                 onClick={() => handleRemove(name)}
-                aria-label={`Remove ${name}`}
+                aria-label={t('PREFERENCES.REMOVE', { name })}
                 data-testid={removeTestIdPrefix ? `${removeTestIdPrefix}-${name}` : undefined}
               >
                 <IconTrash size={11} strokeWidth={1.75} />
@@ -125,11 +128,12 @@ const SecurityPane = ({
   onChangeCustomRedactedHeaders,
   onChangeCustomRedactedVariables
 }) => {
+  const { t } = useTranslation();
   if (!aiEnabled) {
     return (
       <div className="security-tab flex flex-col gap-3">
         <div className="ai-empty-notice px-3.5 py-3 text-xs">
-          Turn on AI in the Configuration tab to configure redaction.
+          {t('PREFERENCES.TURN_ON_AI_IN_THE_CONFIGURATION_2')}
         </div>
       </div>
     );
@@ -138,15 +142,15 @@ const SecurityPane = ({
   return (
     <div className="security-tab flex flex-col gap-3">
       <div className="ai-empty-notice px-3.5 py-3 text-xs">
-        Sensitive data is automatically redacted before context is sent to AI providers. Turn off protections if needed, or add custom headers and variables to redact.
+        {t('PREFERENCES.SENSITIVE_DATA_IS_AUTOMATICALLY_REDACTED_BEFORE')}
       </div>
 
       <div className="security-card">
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Review before sending</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REVIEW_BEFORE_SENDING')}</span>
             <span className="security-sub text-[11px]">
-              Shows exactly what will be sent and waits for your approval each time. You can always open the same preview on demand, with or without this switch.
+              {t('PREFERENCES.SHOWS_EXACTLY_WHAT_WILL_BE_SENT')}
             </span>
           </div>
           <ToggleSwitch
@@ -159,9 +163,9 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Redact sensitive header values</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_HEADER_VALUES')}</span>
             <span className="security-sub text-[11px]">
-              Masks Authorization, cookies, API keys and other credential-bearing headers in the request context.
+              {t('PREFERENCES.MASKS_AUTHORIZATION_COOKIES_API_KEYS_AND')}
             </span>
           </div>
           <ToggleSwitch
@@ -174,9 +178,9 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Redact sensitive body keys</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_BODY_KEYS')}</span>
             <span className="security-sub text-[11px]">
-              Masks values under keys like <code>password</code>, <code>*_token</code>, <code>secret</code> in JSON and GraphQL variables. Structure and non-sensitive fields still pass through.
+              <Trans i18nKey="PREFERENCES.MASKS_VALUES_UNDER_KEYS_LIKE_PASSWORD" components={{ c0: <code />, c1: <code />, c2: <code /> }} />
             </span>
           </div>
           <ToggleSwitch
@@ -189,9 +193,9 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Redact response values</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_RESPONSE_VALUES')}</span>
             <span className="security-sub text-[11px]">
-              Sends the response as a shape only — real values replaced with type placeholders (<code>&lt;string&gt;</code>, <code>&lt;number&gt;</code>). Turn off to send the actual response body.
+              <Trans i18nKey="PREFERENCES.SENDS_THE_RESPONSE_AS_A_SHAPE" components={{ c0: <code>{'<string>'}</code>, c1: <code>{'<number>'}</code> }} />
             </span>
           </div>
           <ToggleSwitch
@@ -204,9 +208,9 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Redact secret variable values</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SECRET_VARIABLE_VALUES')}</span>
             <span className="security-sub text-[11px]">
-              Masks values whose names look like secrets. Variables explicitly marked <em>secret</em> are always redacted regardless of this switch.
+              <Trans i18nKey="PREFERENCES.MASKS_VALUES_WHOSE_NAMES_LOOK_LIKE" components={{ c0: <em /> }} />
             </span>
           </div>
           <ToggleSwitch
@@ -221,9 +225,9 @@ const SecurityPane = ({
       <div className="security-card">
         <div className="security-row flex flex-col gap-2 px-3.5 py-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12.5px] font-semibold">Custom redacted headers</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_HEADERS')}</span>
             <span className="security-sub text-[11px]">
-              Exact, case-insensitive header names to always mask on top of the built-in list.
+              {t('PREFERENCES.EXACT_CASE_INSENSITIVE_HEADER_NAMES_TO')}
             </span>
           </div>
           <ChipListEditor
@@ -238,9 +242,9 @@ const SecurityPane = ({
 
         <div className="security-row flex flex-col gap-2 px-3.5 py-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12.5px] font-semibold">Custom redacted variables</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_VARIABLES')}</span>
             <span className="security-sub text-[11px]">
-              Variable names whose values should always be masked when RestLab lists them for the model — for anything you want redacted besides values already flagged as <em>secret</em>.
+              <Trans i18nKey="PREFERENCES.VARIABLE_NAMES_WHOSE_VALUES_SHOULD_ALWAYS" components={{ c0: <em /> }} />
             </span>
           </div>
           <ChipListEditor
@@ -254,13 +258,13 @@ const SecurityPane = ({
         </div>
 
         <div className="security-row flex flex-col gap-1 px-3.5 py-3">
-          <span className="text-[11px] font-medium security-sub">Already covered by default</span>
+          <span className="text-[11px] font-medium security-sub">{t('PREFERENCES.ALREADY_COVERED_BY_DEFAULT')}</span>
           <div className="security-builtin flex flex-wrap gap-1.5">
             {BUILT_IN_HEADER_EXAMPLES.map((name) => (
               <span key={name} className="security-builtin-chip">{name}</span>
             ))}
             <span className="security-builtin-more text-[10.5px]">
-              plus any name matching <code>token</code>, <code>secret</code>, <code>password</code> or <code>api_key</code>.
+              <Trans i18nKey="PREFERENCES.PLUS_ANY_NAME_MATCHING_TOKEN_SECRET" components={{ c0: <code />, c1: <code />, c2: <code />, c3: <code /> }} />
             </span>
           </div>
         </div>

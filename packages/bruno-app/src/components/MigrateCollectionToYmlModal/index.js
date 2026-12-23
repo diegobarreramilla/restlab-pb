@@ -34,7 +34,7 @@ import Modal from 'components/Modal';
 import Button from 'ui/Button';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import StyledWrapper from './StyledWrapper';
-import { Trans } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const PHASE_LABELS = {
   parsing: 'Converting files',

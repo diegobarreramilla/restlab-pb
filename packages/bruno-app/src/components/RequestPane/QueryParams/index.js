@@ -18,7 +18,8 @@ import BulkEditor from '../../BulkEditor';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { usePaneTabUid } from 'hooks/usePaneTab';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const QueryParams = ({ item, collection }) => {
   const { t } = useTranslation();

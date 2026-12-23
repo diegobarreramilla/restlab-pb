@@ -15,22 +15,23 @@ import ConfirmRequestClose from 'components/RequestTabs/RequestTab/ConfirmReques
 import useMockServerBetaToggle from './useMockServerBetaToggle';
 
 import { BETA_FEATURES as BETA_FEATURE_IDS } from 'utils/beta-features';
+import { useTranslation } from 'react-i18next';
 
 /**
  * UI metadata for the Beta Features section in Preferences — one entry per toggle.
  * The whole tab is data-driven from this array: the form fields, validation schema,
  * initial values and the rendered checkboxes are all generated from it.
  *
- * Each entry has the shape { id, label, description }:
+ * Each entry has the shape { id, labelKey, descriptionKey }, translation keys in every language:
  *   - id          (required) the feature key. MUST be a value from BETA_FEATURES in
  *                 utils/beta-features.js (imported here as BETA_FEATURE_IDS). It is
  *                 used as the preference key (preferences.beta[id]), the form field
  *                 name and the checkbox id, so it must be stable and unique.
- *   - label       (required) short name shown next to the checkbox.
- *   - description (required) one-line explanation shown under the label.
+ *   - labelKey       (required) key of the short name shown next to the checkbox.
+ *   - descriptionKey (required) key of the one-line explanation shown under the label.
  *   - defaultEnabled (optional) value used when the preference has never been saved. Must match the
  *                 default in the electron preferences store, otherwise the toggle lies about the state.
- *   - action      (optional) object with { label, tab } to render a button that navigates to a specific preferences tab. The label is the button text, and the tab is the tab key (e.g. 'ai', 'cache').
+ *   - action      (optional) object with { labelKey, tab } to render a button that navigates to a specific preferences tab. labelKey is the key of the button text, and the tab is the tab key (e.g. 'ai', 'cache').
  *
  * To add a beta feature:
  *   1. Add its key to BETA_FEATURES in utils/beta-features.js (e.g. MY_FEATURE: 'my-feature').
@@ -44,8 +45,8 @@ import { BETA_FEATURES as BETA_FEATURE_IDS } from 'utils/beta-features';
 const ALL_BETA_FEATURES = [
   {
     id: BETA_FEATURE_IDS.MOCK_SERVER,
-    label: 'Mock Server',
-    description: 'Run a local mock server using response examples defined in your collection. Serve mock API responses for frontend development without a real backend.',
+    labelKey: 'PREFERENCES.MOCK_SERVER',
+    descriptionKey: 'PREFERENCES.RUN_A_LOCAL_MOCK_SERVER_USING',
     toggle: true,
     defaultEnabled: true
   }
@@ -59,6 +60,7 @@ export const visibleBetaFeatures = () => {
 };
 
 const Beta = ({ close }) => {
+  const { t } = useTranslation();
   const betaFeatures = useMemo(visibleBetaFeatures, []);
   const preferences = useSelector((state) => state.app.preferences);
   const dispatch = useDispatch();
@@ -118,9 +120,9 @@ const Beta = ({ close }) => {
       .then(() => handleMockServerSaved(wasMockServerEnabled, newBetaPreferences[BETA_FEATURE_IDS.MOCK_SERVER]))
       .catch((err) => {
         console.log(err);
-        toast.error('Failed to update beta preferences');
+        toast.error(t('PREFERENCES.FAILED_TO_UPDATE_BETA_PREFERENCES'));
       });
-  }, [dispatch, preferences, handleMockServerSaved]);
+  }, [dispatch, preferences, handleMockServerSaved, t]);
 
   const handleSaveRef = useRef(handleSave);
   handleSaveRef.current = handleSave;
@@ -165,11 +167,11 @@ const Beta = ({ close }) => {
   return (
     <StyledWrapper>
       {confirmDisableProps ? <ConfirmRequestClose {...confirmDisableProps} /> : null}
-      <div className="section-header">Beta Features</div>
+      <div className="section-header">{t('PREFERENCES.BETA_FEATURES')}</div>
       <form onSubmit={formik.handleSubmit}>
         <div className="mb-6">
           <p className="text-gray-500 dark:text-gray-400 mb-4 text-wrap">
-            Beta features are experimental previews that may change before full release. Try them and share feedback.
+            {t('PREFERENCES.BETA_FEATURES_ARE_EXPERIMENTAL_PREVIEWS_THAT')}
           </p>
         </div>
 
@@ -178,11 +180,11 @@ const Beta = ({ close }) => {
             <div key={feature.id} className="beta-feature-item">
               <div className="beta-feature-header">
                 <span className="beta-feature-title select-none font-medium" id={`${feature.id}-label`}>
-                  {feature.label}
+                  {t(feature.labelKey)}
                 </span>
               </div>
               <div className="beta-feature-description text-xs text-gray-500 dark:text-gray-400 flex">
-                {feature.description}
+                {t(feature.descriptionKey)}
                 {feature.toggle && (
                   <div className="ml-auto">
                     <ToggleSwitch
@@ -202,7 +204,7 @@ const Beta = ({ close }) => {
                       className="beta-feature-link"
                       onClick={() => goToTab(feature.action.tab)}
                     >
-                      <span>{feature.action.label}</span>
+                      <span>{t(feature.action.labelKey)}</span>
                       <IconArrowRight size={14} strokeWidth={1.5} />
                     </button>
                   )}
@@ -214,7 +216,7 @@ const Beta = ({ close }) => {
 
         {!hasAnyBetaFeatures && (
           <div className="no-features-message">
-            <p>No beta features are currently available</p>
+            <p>{t('PREFERENCES.NO_BETA_FEATURES_ARE_CURRENTLY_AVAILABLE')}</p>
           </div>
         )}
       </form>

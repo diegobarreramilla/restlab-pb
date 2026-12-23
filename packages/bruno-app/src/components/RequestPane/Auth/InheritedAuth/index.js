@@ -12,7 +12,8 @@ import { humanizeRequestAuthMode } from 'utils/collections';
 import { SensitiveFieldOwnerContext } from 'components/SensitiveFieldWarning/context';
 import AuthFields from '../AuthFields';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const noop = () => {};
 const noopUpdateAuth = () => ({ type: 'noop' });

@@ -101,9 +101,9 @@ const Themes = () => {
   const handleRemove = (id) => removeTheme(id).catch((error) => toast.error(t('THEMES.REMOVE_FAILED', { reason: error.message })));
 
   const themeModes = [
-    { key: 'light', label: 'Light', icon: IconBrightnessUp },
-    { key: 'dark', label: 'Dark', icon: IconMoon },
-    { key: 'system', label: 'System', icon: IconDeviceDesktop }
+    { key: 'light', label: t('COMMON.LIGHT'), icon: IconBrightnessUp },
+    { key: 'dark', label: t('COMMON.DARK'), icon: IconMoon },
+    { key: 'system', label: t('COMMON.SYSTEM'), icon: IconDeviceDesktop }
   ];
 
   const handleModeChange = (mode) => {
@@ -131,7 +131,7 @@ const Themes = () => {
     <StyledWrapper>
       <div className="flex flex-col gap-4 w-full appearance-container">
         <div>
-          <div className="section-header">Appearance</div>
+          <div className="section-header">{t('COMMON.APPEARANCE')}</div>
         </div>
 
         <AppearanceSettings />

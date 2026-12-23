@@ -5,7 +5,8 @@ import useCollectionCheck from 'hooks/useCollectionCheck';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const MAX_ROWS = 50;
 

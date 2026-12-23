@@ -15,7 +15,8 @@ import toast from 'react-hot-toast';
 import Button from 'ui/Button';
 import Portal from 'ui/Portal';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const MAX_UNSAVED_REQUESTS_TO_SHOW = 5;
 

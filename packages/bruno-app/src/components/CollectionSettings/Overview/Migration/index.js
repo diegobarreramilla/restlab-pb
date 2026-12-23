@@ -8,7 +8,8 @@ import { getRevealInFolderLabel } from 'utils/common/platform';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const Migration = ({ collection }) => {
   const { t } = useTranslation();

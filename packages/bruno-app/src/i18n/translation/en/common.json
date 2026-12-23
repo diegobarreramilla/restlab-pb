@@ -140,6 +140,14 @@
     "ASSERT": "Assert",
     "DOCS": "Docs",
     "APP": "App",
-    "UNKNOWN_ERROR": "Unknown error"
+    "UNKNOWN_ERROR": "Unknown error",
+    "SAVE_AND_CLOSE": "Save and Close",
+    "CLOSE_WITHOUT_SAVING": "Close without saving",
+    "UNSAVED_CHANGES_IN_ITEM_REQUEST_one": "You have unsaved changes in request <name>{{name}}</name>.",
+    "UNSAVED_CHANGES_IN_ITEM_REQUEST_other": "You have unsaved changes in requests <name>{{name}}</name>.",
+    "UNSAVED_CHANGES_IN_ITEM_EXAMPLE_one": "You have unsaved changes in example <name>{{name}}</name>.",
+    "UNSAVED_CHANGES_IN_ITEM_EXAMPLE_other": "You have unsaved changes in examples <name>{{name}}</name>.",
+    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_one": "You have unsaved changes in mock response <name>{{name}}</name>.",
+    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_other": "You have unsaved changes in mock responses <name>{{name}}</name>."
   }
 }

@@ -5,8 +5,10 @@ import { useSelector, useDispatch } from 'react-redux';
 import { savePreferences } from 'providers/ReduxStore/slices/app';
 import StyledWrapper from './StyledWrapper';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 const Font = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
   const isInitialMount = useRef(true);
@@ -34,9 +36,9 @@ const Font = () => {
         }
       })
     ).catch(() => {
-      toast.error('Failed to save preferences');
+      toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES'));
     });
-  }, [dispatch, preferences]);
+  }, [dispatch, preferences, t]);
 
   const handleSaveRef = useRef(handleSave);
   handleSaveRef.current = handleSave;
@@ -63,7 +65,7 @@ const Font = () => {
     <StyledWrapper>
       <div className="flex flex-row gap-2 w-full">
         <div className="w-4/5">
-          <label className="block">Code Editor Font</label>
+          <label className="block">{t('PREFERENCES.CODE_EDITOR_FONT')}</label>
           <input
             type="text"
             className="block textbox mt-2 w-full"
@@ -76,7 +78,7 @@ const Font = () => {
           />
         </div>
         <div className="w-1/5">
-          <label className="block">Font Size</label>
+          <label className="block">{t('PREFERENCES.FONT_SIZE')}</label>
           <input
             type="number"
             className="block textbox mt-2 w-full"
