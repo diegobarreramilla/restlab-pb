@@ -4,6 +4,7 @@ import { addGlobalEnvironment } from 'providers/ReduxStore/slices/global-environ
 import { validateName, validateNameError } from 'utils/common/regex';
 import { VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import { getDataTypeFromValue } from '@usebruno/common/utils';
+import i18n from 'src/i18n';
 
 const NEW_ENVIRONMENT_WAIT_TIMEOUT_MS = 3000;
 
@@ -137,7 +138,7 @@ export const waitForEnvironmentByName = ({ store, collectionUid, name }) => {
 
     const timeoutId = setTimeout(() => {
       unsubscribe();
-      reject(new Error(`Failed to create environment "${name}"`));
+      reject(new Error(i18n.t('ERRORS.FAILED_TO_CREATE_ENVIRONMENT', { name })));
     }, NEW_ENVIRONMENT_WAIT_TIMEOUT_MS);
 
     unsubscribe = store.subscribe(() => {
@@ -166,7 +167,7 @@ export const createEnvironmentForScope = ({ scope, name, collectionUid, store })
 
   if (scope.type === VARIABLE_ADD_SCOPES.GLOBAL) {
     if (isDuplicateEnvironmentName(state.globalEnvironments?.globalEnvironments, trimmedName)) {
-      return Promise.reject(new Error('Environment already exists'));
+      return Promise.reject(new Error(i18n.t('ERRORS.ENVIRONMENT_ALREADY_EXISTS')));
     }
 
     return store.dispatch(addGlobalEnvironment({ name: trimmedName, variables: [] }));
@@ -176,7 +177,7 @@ export const createEnvironmentForScope = ({ scope, name, collectionUid, store })
     const freshCollection = findCollectionByUid(state.collections.collections, collectionUid);
 
     if (isDuplicateEnvironmentName(freshCollection?.environments, trimmedName)) {
-      return Promise.reject(new Error('Environment already exists'));
+      return Promise.reject(new Error(i18n.t('ERRORS.ENVIRONMENT_ALREADY_EXISTS')));
     }
 
     return store
@@ -185,7 +186,7 @@ export const createEnvironmentForScope = ({ scope, name, collectionUid, store })
       .then((newEnvironment) => store.dispatch(selectEnvironment(newEnvironment.uid, collectionUid)));
   }
 
-  return Promise.reject(new Error(`"${scope.label}" does not support creating a new one`));
+  return Promise.reject(new Error(i18n.t('ERRORS.DOES_NOT_SUPPORT_CREATING_A_NEW_ONE', { label: scope.label })));
 };
 
 const enabledNames = (variables) =>

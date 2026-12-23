@@ -6,6 +6,7 @@ const { isDirectory, getCollectionStats, normalizeAndResolvePath } = require('..
 const { generateUidBasedOnHash } = require('../utils/common');
 const { transformBrunoConfigAfterRead } = require('../utils/transformBrunoConfig');
 const { parseCollection } = require('@usebruno/filestore');
+const { t } = require('../i18n');
 
 // Track scratch collection paths (temp directories for workspace scratch requests)
 const scratchCollectionPaths = new Set();
@@ -46,7 +47,7 @@ const readConfigFile = async (pathname) => {
     const jsonData = fs.readFileSync(pathname, 'utf8');
     return JSON.parse(jsonData);
   } catch (err) {
-    return Promise.reject(new Error(`Unable to parse json in bruno.json in ${pathname}`));
+    return Promise.reject(new Error(t('ERRORS.UNABLE_TO_PARSE_JSON_IN_BRUNO_JSON_IN', { pathname })));
   }
 };
 
@@ -70,14 +71,14 @@ const getCollectionConfigFile = async (pathname) => {
       await validateSchema(brunoConfig);
       return brunoConfig;
     } catch (err) {
-      throw new Error(`Unable to parse opencollection.yml: ${err.message}`);
+      throw new Error(t('ERRORS.UNABLE_TO_PARSE_OPENCOLLECTION_YML', { message: err.message }));
     }
   }
 
   // Fall back to bruno.json
   const configFilePath = path.join(pathname, 'bruno.json');
   if (!fs.existsSync(configFilePath)) {
-    throw new Error(`The collection is not valid (neither bruno.json nor opencollection.yml found)`);
+    throw new Error(t('ERRORS.THE_COLLECTION_IS_NOT_VALID_NEITHER_BRUNO_JSON'));
   }
 
   const config = await readConfigFile(configFilePath);

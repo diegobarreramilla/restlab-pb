@@ -18,6 +18,7 @@ const {
 const { describePreview, describeReadResponseTool, SEARCH_VARIABLES_TOOL } = require('./preview');
 const { getPreferences } = require('../../store/preferences');
 const { isBuiltInModelId } = require('./providers');
+const { t } = require('../../i18n');
 
 const getSecurityPrefs = () => get(getPreferences(), 'ai.security', null);
 
@@ -145,10 +146,10 @@ const describeOnDemandTools = (security) => {
 // The same pieces the stream sends, plus the size of each and how many values were hidden in it.
 const previewChatRequest = (payload, { isAiEnabled, security }) => {
   if (!isAiEnabled()) {
-    return { error: 'AI features are disabled. Enable them in Preferences > AI.' };
+    return { error: t('ERRORS.AI_FEATURES_ARE_DISABLED_ENABLE_THEM_IN_PREFERENCES') };
   }
   if (payload?.messages !== undefined && !Array.isArray(payload.messages)) {
-    return { error: 'Invalid request: messages must be an array' };
+    return { error: t('ERRORS.INVALID_REQUEST_MESSAGES_MUST_BE_AN_ARRAY') };
   }
 
   const { sections } = assembleChatRequest(payload, security);
@@ -216,12 +217,12 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
       return;
     }
     if (!Array.isArray(messages)) {
-      send('main:ai-chat-error', { requestId, error: 'Invalid request: messages must be an array' });
+      send('main:ai-chat-error', { requestId, error: t('ERRORS.INVALID_REQUEST_MESSAGES_MUST_BE_AN_ARRAY') });
       return;
     }
 
     if (!isAiEnabled()) {
-      send('main:ai-chat-error', { requestId, error: 'AI features are disabled. Enable them in Preferences > AI.' });
+      send('main:ai-chat-error', { requestId, error: t('ERRORS.AI_FEATURES_ARE_DISABLED_ENABLE_THEM_IN_PREFERENCES') });
       return;
     }
 
@@ -231,7 +232,7 @@ const registerChatIpc = ({ mainWindow, resolveModel, pickDefaultModelId, isAiEna
     if (!effectiveModelId || effectiveModelId === 'auto') {
       effectiveModelId = pickDefaultModelId();
       if (!effectiveModelId) {
-        send('main:ai-chat-error', { requestId, error: 'No AI model available. Configure a provider in Preferences > AI.' });
+        send('main:ai-chat-error', { requestId, error: t('ERRORS.NO_AI_MODEL_AVAILABLE_CONFIGURE_A_PROVIDER_IN') });
         return;
       }
     }

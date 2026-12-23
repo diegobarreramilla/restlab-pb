@@ -8,6 +8,7 @@ const { renameEnvironmentExtendsReferences } = require('../utils/environments');
 const { generateUidBasedOnHash, uuid } = require('../utils/common');
 const { decryptStringSafe } = require('../utils/encryption');
 const EnvironmentSecretsStore = require('./env-secrets');
+const { t } = require('../i18n');
 
 const environmentSecretsStore = new EnvironmentSecretsStore();
 
@@ -86,7 +87,7 @@ class GlobalEnvironmentsManager {
   async getGlobalEnvironments(workspacePath) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const environmentsDir = this.getEnvironmentsDir(workspacePath);
@@ -124,7 +125,7 @@ class GlobalEnvironmentsManager {
   async createGlobalEnvironment(workspacePath, { uid, name, variables, color, extends: inheritedGlobalEnvironmentName }) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const environmentsDir = this.getEnvironmentsDir(workspacePath);
@@ -136,7 +137,7 @@ class GlobalEnvironmentsManager {
       const environmentFilePath = this.getEnvironmentFilePath(workspacePath, name);
 
       if (fs.existsSync(environmentFilePath)) {
-        throw new Error(`Environment "${name}" already exists`);
+        throw new Error(t('ERRORS.ENVIRONMENT_ALREADY_EXISTS_2', { name }));
       }
 
       const environment = {
@@ -170,13 +171,13 @@ class GlobalEnvironmentsManager {
   async saveGlobalEnvironment(workspacePath, { environmentUid, variables, color, extends: inheritedGlobalEnvironmentName }) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const envFile = this.findEnvironmentFileByUid(workspacePath, environmentUid);
 
       if (!envFile) {
-        throw new Error(`Environment file not found for uid: ${environmentUid}`);
+        throw new Error(t('ERRORS.ENVIRONMENT_FILE_NOT_FOUND_FOR_UID', { environmentUid }));
       }
 
       // Serialize concurrent writes per env file. Two rapid scripted
@@ -219,19 +220,19 @@ class GlobalEnvironmentsManager {
   async renameGlobalEnvironment(workspacePath, { environmentUid, name: newName }) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const envFile = this.findEnvironmentFileByUid(workspacePath, environmentUid);
 
       if (!envFile) {
-        throw new Error(`Environment file not found for uid: ${environmentUid}`);
+        throw new Error(t('ERRORS.ENVIRONMENT_FILE_NOT_FOUND_FOR_UID', { environmentUid }));
       }
 
       const newFilePath = this.getEnvironmentFilePath(workspacePath, newName);
 
       if (fs.existsSync(newFilePath) && newFilePath !== envFile.filePath) {
-        throw new Error(`Environment "${newName}" already exists`);
+        throw new Error(t('ERRORS.ENVIRONMENT_ALREADY_EXISTS_2', { name: newName }));
       }
 
       const environment = await this.parseEnvironmentFile(envFile.filePath, workspacePath);
@@ -272,13 +273,13 @@ class GlobalEnvironmentsManager {
   async deleteGlobalEnvironment(workspacePath, { environmentUid }) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const envFile = this.findEnvironmentFileByUid(workspacePath, environmentUid);
 
       if (!envFile) {
-        throw new Error(`Environment file not found for uid: ${environmentUid}`);
+        throw new Error(t('ERRORS.ENVIRONMENT_FILE_NOT_FOUND_FOR_UID', { environmentUid }));
       }
 
       fs.unlinkSync(envFile.filePath);
@@ -292,13 +293,13 @@ class GlobalEnvironmentsManager {
   async updateGlobalEnvironmentColor(workspacePath, environmentUid, color) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const envFile = this.findEnvironmentFileByUid(workspacePath, environmentUid);
 
       if (!envFile) {
-        throw new Error(`Environment file not found for uid: ${environmentUid}`);
+        throw new Error(t('ERRORS.ENVIRONMENT_FILE_NOT_FOUND_FOR_UID', { environmentUid }));
       }
 
       await withFileLock(envFile.filePath, async () => {
@@ -318,13 +319,13 @@ class GlobalEnvironmentsManager {
   async saveGlobalEnvironmentExtends(workspacePath, environmentUid, inheritedGlobalEnvironmentName) {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       const envFile = this.findEnvironmentFileByUid(workspacePath, environmentUid);
 
       if (!envFile) {
-        throw new Error(`Environment file not found for uid: ${environmentUid}`);
+        throw new Error(t('ERRORS.ENVIRONMENT_FILE_NOT_FOUND_FOR_UID', { environmentUid }));
       }
 
       await withFileLock(envFile.filePath, async () => {

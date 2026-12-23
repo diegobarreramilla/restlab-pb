@@ -405,6 +405,9 @@
     "NPM_INSTALL_FAILED": "npm install failed (exit code {{exitCode}}). Try the manual command above.",
     "SORT_Z_A": "Sort Z-A",
     "CLEAR_SORT": "Clear sort",
-    "SORT_A_Z": "Sort A-Z"
+    "SORT_A_Z": "Sort A-Z",
+    "NO_COLLECTIONS_IN_THIS_WORKSPACE": "No collections in this workspace",
+    "NAME_ALREADY_EXISTS_IN_LOCATION": "Name already exists in this location.",
+    "DOCS_TAGS_HINT": "Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders' tags. Manage them in Request › Settings and Folder › Settings"
   }
 }

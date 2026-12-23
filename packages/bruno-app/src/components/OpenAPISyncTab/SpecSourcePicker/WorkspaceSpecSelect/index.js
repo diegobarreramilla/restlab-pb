@@ -4,7 +4,7 @@ import { IconChevronDown } from '@tabler/icons';
 import MenuDropdown from 'ui/MenuDropdown';
 import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import { findApiSpecByPathname, getSpecLabel } from 'utils/api-specs';
-import { FILE_PARSE_ERROR } from 'utils/importers/file-reader';
+import { fileParseError } from 'utils/importers/file-reader';
 import { getOpenApiSpecError } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +18,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
   const valueId = `${idPrefix}-value`;
 
   const handleSelect = (spec) => {
-    const error = isPlainObject(spec.json) ? getOpenApiSpecError(spec.json) : FILE_PARSE_ERROR;
+    const error = isPlainObject(spec.json) ? getOpenApiSpecError(spec.json) : fileParseError();
     onError(error);
     if (!error) onChange(spec.pathname);
   };

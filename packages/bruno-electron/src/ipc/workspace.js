@@ -176,7 +176,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:load-workspace-collections', async (event, workspacePath) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is undefined');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_UNDEFINED'));
       }
 
       validateWorkspacePath(workspacePath);
@@ -189,7 +189,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:load-unopenable-workspace-collections', async (event, workspacePath) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is undefined');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_UNDEFINED'));
       }
 
       validateWorkspacePath(workspacePath);
@@ -202,7 +202,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:reorder-workspace-collections', async (event, workspacePath, collectionPaths) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is undefined');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_UNDEFINED'));
       }
       validateWorkspacePath(workspacePath);
       await reorderWorkspaceCollections(workspacePath, collectionPaths);
@@ -214,13 +214,13 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:load-workspace-apispecs', async (event, workspacePath) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is undefined');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_UNDEFINED'));
       }
 
       const workspaceFilePath = path.join(workspacePath, 'workspace.yml');
 
       if (!fs.existsSync(workspaceFilePath)) {
-        throw new Error('Invalid workspace: workspace.yml not found');
+        throw new Error(t('ERRORS.INVALID_WORKSPACE_WORKSPACE_YML_NOT_FOUND'));
       }
 
       const yamlContent = fs.readFileSync(workspaceFilePath, 'utf8');
@@ -289,7 +289,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:export-workspace', async (event, workspacePath, workspaceName) => {
     try {
       if (!workspacePath || !fs.existsSync(workspacePath)) {
-        throw new Error('Workspace path does not exist');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_DOES_NOT_EXIST'));
       }
 
       const defaultFileName = `${sanitizeName(workspaceName)}.zip`;
@@ -349,11 +349,11 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:import-workspace', async (event, zipFilePath, extractLocation) => {
     try {
       if (!zipFilePath || !fs.existsSync(zipFilePath)) {
-        throw new Error('Zip file does not exist');
+        throw new Error(t('ERRORS.ZIP_FILE_DOES_NOT_EXIST'));
       }
 
       if (!extractLocation || !fs.existsSync(extractLocation)) {
-        throw new Error('Extract location does not exist');
+        throw new Error(t('ERRORS.EXTRACT_LOCATION_DOES_NOT_EXIST'));
       }
 
       const tempDir = path.join(extractLocation, `_bruno_temp_${Date.now()}`);
@@ -375,7 +375,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
 
         const workspaceYmlPath = path.join(workspaceDir, 'workspace.yml');
         if (!fs.existsSync(workspaceYmlPath)) {
-          throw new Error('Invalid workspace: workspace.yml not found in the zip file');
+          throw new Error(t('ERRORS.INVALID_WORKSPACE_WORKSPACE_YML_NOT_FOUND_IN_THE'));
         }
 
         const workspaceConfig = yaml.load(fs.readFileSync(workspaceYmlPath, 'utf8'));
@@ -503,7 +503,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
       const sourceEnv = result.globalEnvironments.find((env) => env.uid === environmentUid);
 
       if (!sourceEnv) {
-        throw new Error('Source environment not found');
+        throw new Error(t('ERRORS.SOURCE_ENVIRONMENT_NOT_FOUND'));
       }
 
       // Create new environment with copied variables
@@ -600,12 +600,12 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
   ipcMain.handle('renderer:connect-collection-to-git', async (event, workspacePath, collectionPath, remoteUrl) => {
     try {
       if (typeof remoteUrl !== 'string' || remoteUrl.trim() === '') {
-        throw new Error('A Git remote URL is required');
+        throw new Error(t('ERRORS.A_GIT_REMOTE_URL_IS_REQUIRED'));
       }
 
       const trimmedUrl = remoteUrl.trim();
       if (!/^(https?:\/\/|git@|ssh:\/\/|git:\/\/).+/.test(trimmedUrl)) {
-        throw new Error('Invalid Git remote URL');
+        throw new Error(t('ERRORS.INVALID_GIT_REMOTE_URL'));
       }
 
       const updatedConfig = await setCollectionGitRemote(workspacePath, collectionPath, trimmedUrl);

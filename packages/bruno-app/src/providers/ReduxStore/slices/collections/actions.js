@@ -124,7 +124,7 @@ import {
   isCollectionItemCollapsed
 } from 'utils/collections/index';
 import { sanitizeName } from 'utils/common/regex';
-import { applyScriptEnvVars, getScriptModifiedKeys, writesCollidingSecrets, DUPLICATE_SECRET_NAMES_ERROR } from 'utils/environments';
+import { applyScriptEnvVars, getScriptModifiedKeys, writesCollidingSecrets, duplicateSecretNamesError, EnvironmentValidationError } from 'utils/environments';
 import { getInvalidVariableNames, invalidVariableNamesError } from 'utils/common/variables';
 import { safeParseJSON, safeStringifyJSON } from 'utils/common/index';
 import { resolveInheritedAuth } from 'utils/auth';
@@ -148,7 +148,7 @@ export const renameCollection = (newName, collectionUid) => (dispatch, getState)
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
     const { ipcRenderer } = window;
     ipcRenderer.invoke('renderer:rename-collection', newName, collection.pathname).then(resolve).catch(reject);
@@ -161,13 +161,13 @@ export const saveRequest = (itemUid, collectionUid, silent = false) => (dispatch
   const tempDirectory = state.collections.tempDirectories?.[collectionUid];
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
     const item = findItemInCollection(collectionCopy, itemUid);
     if (!item) {
-      return reject(new Error('Not able to locate item'));
+      return reject(new Error(i18n.t('ERRORS.NOT_ABLE_TO_LOCATE_ITEM')));
     }
 
     const isTransient = tempDirectory && item.pathname.startsWith(tempDirectory);
@@ -207,7 +207,7 @@ export const saveFile = (content, itemUid, collectionUid, silent = false) => asy
   const tempDirectory = state.collections.tempDirectories?.[collectionUid];
 
   if (!collection) {
-    throw new Error('Collection not found');
+    throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
   }
 
   const collectionCopy = cloneDeep(collection);
@@ -216,7 +216,7 @@ export const saveFile = (content, itemUid, collectionUid, silent = false) => asy
   // Item is not used to save the bru file
   // This is to validate if the bru content is associated with a valid item
   if (!item) {
-    throw new Error('Not able to locate item');
+    throw new Error(i18n.t('ERRORS.NOT_ABLE_TO_LOCATE_ITEM'));
   }
 
   const isTransient = tempDirectory && item.pathname.startsWith(tempDirectory);
@@ -224,7 +224,7 @@ export const saveFile = (content, itemUid, collectionUid, silent = false) => asy
     if (!silent) {
       dispatch(addSaveTransientRequestModal({ item, collection }));
     }
-    throw new Error('Cannot save transient request');
+    throw new Error(i18n.t('ERRORS.CANNOT_SAVE_TRANSIENT_REQUEST'));
   }
 
   const { ipcRenderer } = window;
@@ -298,7 +298,7 @@ export const saveCollectionVersion = (collectionUid, version) => (dispatch, getS
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const updatedVersion = typeof version === 'string' ? version.trim() : '';
@@ -333,11 +333,11 @@ export const saveFolderRoot = (collectionUid, folderUid, silent = false) => (dis
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     if (!folder) {
-      return reject(new Error('Folder not found'));
+      return reject(new Error(i18n.t('ERRORS.FOLDER_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -460,7 +460,7 @@ export const sendCollectionOauth2Request = (collectionUid, itemUid) => (dispatch
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
@@ -500,7 +500,7 @@ export const wsConnectOnly = (item, collectionUid) => (dispatch, getState) => {
 
   return new Promise(async (resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
@@ -618,7 +618,7 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
 
   return new Promise(async (resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     if (item.response?.stream?.running && item.cancelTokenUid) {
@@ -777,7 +777,7 @@ export const runCollectionFolder
 
     return new Promise((resolve, reject) => {
       if (!collection) {
-        return reject(new Error('Collection not found'));
+        return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
       }
 
       const collectionCopy = cloneDeep(collection);
@@ -792,7 +792,7 @@ export const runCollectionFolder
       const folder = findItemInCollection(collectionCopy, folderUid);
 
       if (folderUid && !folder) {
-        return reject(new Error('Folder not found'));
+        return reject(new Error(i18n.t('ERRORS.FOLDER_NOT_FOUND')));
       }
 
       const environment = resolveEnvironmentInheritance({
@@ -835,7 +835,7 @@ export const newFolder = (folderName, directoryName, collectionUid, itemUid) => 
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     // Resolve the parent directory: the collection root, or an existing folder.
@@ -843,7 +843,7 @@ export const newFolder = (folderName, directoryName, collectionUid, itemUid) => 
     if (itemUid) {
       const currentItem = findItemInCollection(collection, itemUid);
       if (!currentItem) {
-        return reject(new Error('unable to find parent folder'));
+        return reject(new Error(i18n.t('ERRORS.UNABLE_TO_FIND_PARENT_FOLDER')));
       }
       parentPathname = currentItem.pathname;
     } else {
@@ -882,13 +882,13 @@ export const renameItem
 
       return new Promise((resolve, reject) => {
         if (!collection) {
-          return reject(new Error('Collection not found'));
+          return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
         }
 
         const collectionCopy = cloneDeep(collection);
         const item = findItemInCollection(collectionCopy, itemUid);
         if (!item) {
-          return reject(new Error('Unable to locate item'));
+          return reject(new Error(i18n.t('ERRORS.UNABLE_TO_LOCATE_ITEM')));
         }
 
         const { ipcRenderer } = window;
@@ -897,7 +897,7 @@ export const renameItem
           return ipcRenderer.invoke('renderer:rename-item-name', { itemPath: item.pathname, newName, collectionPathname: collection.pathname }).catch((err) => {
             toast.error(i18n.t('REDUX_STORE.FAILED_TO_RENAME_THE_ITEM_NAME'));
             console.error(err);
-            throw new Error('Failed to rename the item name');
+            throw new Error(i18n.t('ERRORS.FAILED_TO_RENAME_THE_ITEM_NAME'));
           });
         };
 
@@ -915,7 +915,7 @@ export const renameItem
             .invoke('renderer:rename-item-filename', { oldPath: item.pathname, newPath, newName, newFilename, collectionPathname: collection.pathname })
             .catch((err) => {
               console.error(err);
-              throw new Error('Failed to rename the item');
+              throw new Error(i18n.t('ERRORS.FAILED_TO_RENAME_THE_ITEM'));
             });
         };
 
@@ -942,12 +942,12 @@ export const cloneItem = (newName, newFilename, itemUid, collectionUid) => (disp
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      throw new Error('Collection not found');
+      throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
     }
     const collectionCopy = cloneDeep(collection);
     const item = findItemInCollection(collectionCopy, itemUid);
     if (!item) {
-      throw new Error('Unable to locate item');
+      throw new Error(i18n.t('ERRORS.UNABLE_TO_LOCATE_ITEM'));
     }
 
     if (isItemAFolder(item)) {
@@ -1026,13 +1026,13 @@ export const pasteItem = (targetCollectionUid, targetItemUid = null) => (dispatc
   const clipboardResult = brunoClipboard.read();
 
   if (!clipboardResult.hasData) {
-    return Promise.reject(new Error('No item in clipboard'));
+    return Promise.reject(new Error(i18n.t('ERRORS.NO_ITEM_IN_CLIPBOARD')));
   }
 
   const targetCollection = findCollectionByUid(state.collections.collections, targetCollectionUid);
 
   if (!targetCollection) {
-    return Promise.reject(new Error('Target collection not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.TARGET_COLLECTION_NOT_FOUND')));
   }
 
   return new Promise(async (resolve, reject) => {
@@ -1048,10 +1048,10 @@ export const pasteItem = (targetCollectionUid, targetItemUid = null) => (dispatc
         if (targetItemUid) {
           targetItem = findItemInCollection(targetCollectionCopy, targetItemUid);
           if (!targetItem) {
-            return reject(new Error('Target folder not found'));
+            return reject(new Error(i18n.t('ERRORS.TARGET_FOLDER_NOT_FOUND')));
           }
           if (!isItemAFolder(targetItem)) {
-            return reject(new Error('Target must be a folder or collection'));
+            return reject(new Error(i18n.t('ERRORS.TARGET_MUST_BE_A_FOLDER_OR_COLLECTION')));
           }
           targetParentPathname = targetItem.pathname;
         }
@@ -1115,7 +1115,7 @@ export const deleteItem = (itemUid, collectionUid) => (dispatch, getState) => {
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const item = findItemInCollection(collection, itemUid);
@@ -1142,7 +1142,7 @@ export const deleteItem = (itemUid, collectionUid) => (dispatch, getState) => {
         })
         .catch((error) => reject(error));
     } else {
-      return reject(new Error('Unable to locate item'));
+      return reject(new Error(i18n.t('ERRORS.UNABLE_TO_LOCATE_ITEM')));
     }
   });
 };
@@ -1398,7 +1398,7 @@ export const updateItemsSequences
         const collection = findCollectionByUid(state.collections.collections, collectionUid);
 
         if (!collection) {
-          return reject(new Error('Collection not found'));
+          return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
         }
 
         const { ipcRenderer } = window;
@@ -1447,7 +1447,7 @@ export const newHttpRequest = (options) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     // Get temp directory if isTransient is true
@@ -1580,7 +1580,7 @@ export const newGrpcRequest = (params) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     // Get temp directory if isTransient is true
@@ -1656,7 +1656,7 @@ export const newGrpcRequest = (params) => (dispatch, getState) => {
       const parentItem = itemUid ? findItemInCollection(collection, itemUid) : collection;
 
       if (!parentItem) {
-        return reject(new Error('Parent item not found'));
+        return reject(new Error(i18n.t('ERRORS.PARENT_ITEM_NOT_FOUND')));
       }
 
       const items = filter(parentItem.items, (i) => isItemAFolder(i) || isItemARequest(i));
@@ -1689,7 +1689,7 @@ export const newWsRequest = (params) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     // Get temp directory if isTransient is true
@@ -1764,7 +1764,7 @@ export const newWsRequest = (params) => (dispatch, getState) => {
       const parentItem = itemUid ? findItemInCollection(collection, itemUid) : collection;
 
       if (!parentItem) {
-        return reject(new Error('Parent item not found'));
+        return reject(new Error(i18n.t('ERRORS.PARENT_ITEM_NOT_FOUND')));
       }
 
       const items = filter(parentItem.items, (i) => isItemAFolder(i) || isItemARequest(i));
@@ -1798,25 +1798,25 @@ export const tryResponseExample = ({ itemUid, collectionUid, exampleUid }) => (d
   const state = getState();
   const collection = findCollectionByUid(state.collections.collections, collectionUid);
   if (!collection) {
-    return Promise.reject(new Error('Collection not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
   }
 
   const item = findItemInCollection(collection, itemUid);
   if (!item) {
-    return Promise.reject(new Error('Request not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.REQUEST_NOT_FOUND_2')));
   }
 
   const examples = item.draft ? get(item, 'draft.examples', []) : get(item, 'examples', []);
   const example = find(examples, (e) => e.uid === exampleUid);
   if (!example) {
-    return Promise.reject(new Error('Example not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.EXAMPLE_NOT_FOUND')));
   }
 
   const requestType = example.type || item.type;
 
   const exampleRequest = example.request || {};
   if (!exampleRequest.url) {
-    return Promise.reject(new Error('The example has no request URL to try'));
+    return Promise.reject(new Error(i18n.t('ERRORS.THE_EXAMPLE_HAS_NO_REQUEST_URL_TO_TRY')));
   }
 
   const requestName = generateTransientRequestName(collection);
@@ -1850,7 +1850,7 @@ export const openLinkedRequest = ({ url, collectionUid, requestType }) => (dispa
   const state = getState();
   const collection = findCollectionByUid(state.collections.collections, collectionUid);
   if (!collection || !url) {
-    return Promise.reject(new Error('Collection not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
   }
 
   const requestName = generateTransientRequestName(collection);
@@ -1934,7 +1934,7 @@ export const newApp = (params) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const item = {
@@ -1993,7 +1993,7 @@ export const loadGrpcMethodsFromReflection = (item, collectionUid, url) => async
 
   return new Promise(async (resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const itemCopy = cloneDeep(item);
@@ -2043,7 +2043,7 @@ export const generateGrpcurlCommand = (item, collectionUid) => async (dispatch, 
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const itemCopy = cloneDeep(item);
@@ -2073,7 +2073,7 @@ export const addEnvironment = (name, collectionUid) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -2100,7 +2100,7 @@ export const importEnvironment = ({ name, variables, color, extends: inheritedEn
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const sanitizedName = sanitizeName(name);
@@ -2130,12 +2130,12 @@ export const copyEnvironment = (name, baseEnvUid, collectionUid, { inherit = fal
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const baseEnv = findEnvironmentInCollection(collection, baseEnvUid);
     if (!collection) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     const sanitizedName = sanitizeName(name);
@@ -2168,13 +2168,13 @@ export const renameEnvironment = (newName, environmentUid, collectionUid) => (di
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
     const environment = findEnvironmentInCollection(collectionCopy, environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     const sanitizedName = sanitizeName(newName);
@@ -2195,14 +2195,14 @@ export const deleteEnvironment = (environmentUid, collectionUid) => (dispatch, g
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
 
     const environment = findEnvironmentInCollection(collectionCopy, environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -2218,24 +2218,24 @@ export const saveEnvironment = (variables, environmentUid, collectionUid) => (di
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
     const environment = findEnvironmentInCollection(collectionCopy, environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     // Guarded here rather than only in the editor panes, because cmd+S, autosave and the
     // save-all-drafts hotkey reach this thunk directly and `environmentSchema` accepts any name.
     const invalidNames = getInvalidVariableNames(variables);
     if (invalidNames.length > 0) {
-      return reject(new Error(invalidVariableNamesError(invalidNames)));
+      return reject(new EnvironmentValidationError(invalidVariableNamesError(invalidNames)));
     }
 
     if (writesCollidingSecrets(variables, environment.variables)) {
-      return reject(new Error(DUPLICATE_SECRET_NAMES_ERROR));
+      return reject(new EnvironmentValidationError(duplicateSecretNamesError()));
     }
 
     environment.variables = variables;
@@ -2260,10 +2260,10 @@ export const markEnvironmentVariablesAsSecret = ({ collectionUid, environmentUid
   const collection = findCollectionByUid(getState().collections.collections, collectionUid);
   const environment = collection ? findEnvironmentInCollection(collection, environmentUid) : null;
   if (!environment) {
-    return Promise.reject(new Error('Environment not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
   }
   if (collection.environmentsDraft?.environmentUid === environmentUid) {
-    return Promise.reject(new Error('Save or discard the unsaved changes in this environment first'));
+    return Promise.reject(new Error(i18n.t('ERRORS.SAVE_OR_DISCARD_THE_UNSAVED_CHANGES_IN_THIS')));
   }
 
   const namesToMark = new Set(names);
@@ -2277,32 +2277,32 @@ export const markEnvironmentVariablesAsSecret = ({ collectionUid, environmentUid
 export const moveRequestValueToSecretVariable = ({ collectionUid, itemUid, source }) => async (dispatch, getState) => {
   const collection = findCollectionByUid(getState().collections.collections, collectionUid);
   if (!collection) {
-    throw new Error('Collection not found');
+    throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
   }
 
   const environment = collection.activeEnvironmentUid ? findEnvironmentInCollection(collection, collection.activeEnvironmentUid) : null;
   if (!environment) {
-    throw new Error('Select an environment to store the secret in first');
+    throw new Error(i18n.t('ERRORS.SELECT_AN_ENVIRONMENT_TO_STORE_THE_SECRET_IN'));
   }
   if (collection.environmentsDraft?.environmentUid === environment.uid) {
-    throw new Error('Save or discard the unsaved changes in the environment first');
+    throw new Error(i18n.t('ERRORS.SAVE_OR_DISCARD_THE_UNSAVED_CHANGES_IN_THE'));
   }
 
   const item = findItemInCollection(cloneDeep(collection), itemUid);
   if (!item?.request) {
-    throw new Error('Not able to locate the request');
+    throw new Error(i18n.t('ERRORS.NOT_ABLE_TO_LOCATE_THE_REQUEST'));
   }
   if (item.draft) {
-    throw new Error('Save or discard the unsaved changes in this request first');
+    throw new Error(i18n.t('ERRORS.SAVE_OR_DISCARD_THE_UNSAVED_CHANGES_IN_THIS_2'));
   }
   const tempDirectory = getState().collections.tempDirectories?.[collectionUid];
   if (tempDirectory && item.pathname.startsWith(tempDirectory)) {
-    throw new Error('Save this request to the collection first');
+    throw new Error(i18n.t('ERRORS.SAVE_THIS_REQUEST_TO_THE_COLLECTION_FIRST'));
   }
 
   const currentValue = readSourceValue(item.request, source);
   if (currentValue === null) {
-    throw new Error('The value is not in the request any more');
+    throw new Error(i18n.t('ERRORS.THE_VALUE_IS_NOT_IN_THE_REQUEST_ANY'));
   }
 
   const { prefix, secret } = splitSchemePrefix(currentValue);
@@ -2327,13 +2327,13 @@ export const updateEnvironmentColor = (environmentUid, color, collectionUid) => 
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
     const environment = findEnvironmentInCollection(collectionCopy, environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     environment.color = color;
@@ -2352,12 +2352,12 @@ export const saveEnvironmentExtends = ({ environmentUid, inheritedEnvironmentNam
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const environment = findEnvironmentInCollection(collection, environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -2386,7 +2386,7 @@ const updateVariableInFile = (pathname, variable, scopeType, collectionUid, item
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
@@ -2482,7 +2482,7 @@ const getEnvironmentWithDraftVariables = (state, collection, environmentScope, e
 const updateEnvironmentVariables = ({ collection, environmentScope, environmentUid, update }) => (dispatch, getState) => {
   const { environment, hasDraft, variables } = getEnvironmentWithDraftVariables(getState(), collection, environmentScope, environmentUid);
   if (!environment) {
-    return Promise.reject(new Error('Environment not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
   }
 
   let updatedVariables;
@@ -2513,7 +2513,7 @@ export const addSecretToEnvironment = ({ collectionUid, environmentScope, name, 
     : collection?.activeEnvironmentUid;
 
   if (!environmentUid) {
-    return Promise.reject(new Error('No environment selected'));
+    return Promise.reject(new Error(i18n.t('ERRORS.NO_ENVIRONMENT_SELECTED')));
   }
 
   return dispatch(updateEnvironmentVariables({
@@ -2522,7 +2522,7 @@ export const addSecretToEnvironment = ({ collectionUid, environmentScope, name, 
     environmentUid,
     update: (variables, environment) => {
       if (variables.some((variable) => variable.name === name && variable.secret)) {
-        throw new Error(`"${name}" already exists in ${environment.name}`);
+        throw new Error(i18n.t('ERRORS.ALREADY_EXISTS_IN', { name, environmentName: environment.name }));
       }
       return resolveOrCreateEnabledVariable(variables, name, value, true).updatedVariables;
     }
@@ -2537,7 +2537,7 @@ export const markEnvironmentVariableAsSecret = ({ collectionUid, environmentScop
     environmentUid,
     update: (variables) => {
       if (!variables.some((variable) => variable.uid === variableUid)) {
-        throw new Error('Variable not found');
+        throw new Error(i18n.t('ERRORS.VARIABLE_NOT_FOUND'));
       }
       return variables.map((variable) => (variable.uid === variableUid ? { ...variable, secret: true } : variable));
     }
@@ -2565,7 +2565,7 @@ export const removeVariableFromScope = ({ collectionUid, scope, ownerUid, variab
 export const updateVariableInScope = (variableName, newValue, scopeInfo, collectionUid) => (dispatch, getState) => {
   return new Promise((resolve, reject) => {
     if (!scopeInfo || !variableName) {
-      return reject(new Error('Invalid scope information or variable name'));
+      return reject(new Error(i18n.t('ERRORS.INVALID_SCOPE_INFORMATION_OR_VARIABLE_NAME')));
     }
 
     const state = getState();
@@ -2577,16 +2577,16 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
       // Handle read-only variables early. These reject with the message the user should see — the
       // caller surfaces every rejection from here, so toasting as well would double up.
       if (type === 'process.env') {
-        return reject(new Error('Process environment variables cannot be edited'));
+        return reject(new Error(i18n.t('ERRORS.PROCESS_ENVIRONMENT_VARIABLES_CANNOT_BE_EDITED')));
       }
 
       if (type === 'runtime' || (collection && collection.runtimeVariables && collection.runtimeVariables[variableName])) {
-        return reject(new Error('Runtime variables are set by scripts and cannot be edited'));
+        return reject(new Error(i18n.t('ERRORS.RUNTIME_VARIABLES_ARE_SET_BY_SCRIPTS_AND_CANNOT')));
       }
 
       // Validate collection for non-global scopes
       if (type !== 'global' && !collection) {
-        return reject(new Error('Collection not found'));
+        return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
       }
 
       switch (type) {
@@ -2594,7 +2594,7 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
           const environment = findEnvironmentInCollection(collection, data.environment?.uid);
 
           if (!environment) {
-            return reject(new Error('Environment not found'));
+            return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
           }
 
           const { variable, updatedVariables } = resolveOrCreateEnabledVariable(environment.variables, variableName, newValue, data.secret, data.dataType);
@@ -2693,13 +2693,13 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
           const activeGlobalEnvUid = state.globalEnvironments?.activeGlobalEnvironmentUid;
 
           if (!activeGlobalEnvUid) {
-            return reject(new Error('No active global environment'));
+            return reject(new Error(i18n.t('ERRORS.NO_ACTIVE_GLOBAL_ENVIRONMENT')));
           }
 
           const environment = globalEnvironments.find((env) => env.uid === activeGlobalEnvUid);
 
           if (!environment) {
-            return reject(new Error('Global environment not found'));
+            return reject(new Error(i18n.t('ERRORS.GLOBAL_ENVIRONMENT_NOT_FOUND')));
           }
 
           const { variable, updatedVariables } = resolveOrCreateEnabledVariable(environment.variables, variableName, newValue, data.secret, data.dataType);
@@ -2734,7 +2734,7 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
             .catch(reject);
         }
         default:
-          return reject(new Error(`Unknown scope type: ${type}`));
+          return reject(new Error(i18n.t('ERRORS.UNKNOWN_SCOPE_TYPE', { type })));
       }
     } catch (error) {
       toast.error(i18n.t('REDUX_STORE.FAILED_TO_UPDATE_VARIABLE', { message: error.message }));
@@ -2835,7 +2835,7 @@ export const selectEnvironment = (environmentUid, collectionUid) => (dispatch, g
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     const activeWorkspace = state.workspaces.workspaces.find((w) => w.uid === state.workspaces.activeWorkspaceUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const collectionCopy = cloneDeep(collection);
@@ -2843,7 +2843,7 @@ export const selectEnvironment = (environmentUid, collectionUid) => (dispatch, g
     const environment = environmentUid ? findEnvironmentInCollection(collectionCopy, environmentUid) : null;
 
     if (environmentUid && !environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -2888,7 +2888,7 @@ export const removeCollection = (collectionUid) => (dispatch, getState) => {
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
     const { ipcRenderer } = window;
 
@@ -2947,18 +2947,18 @@ export const moveCollectionToWorkspace = (collectionUid) => (dispatch, getState)
     const state = getState();
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const { workspaces } = state;
     const activeWorkspace = workspaces.workspaces.find((w) => w.uid === workspaces.activeWorkspaceUid);
 
     if (!activeWorkspace || !activeWorkspace.pathname) {
-      return reject(new Error('No active workspace found'));
+      return reject(new Error(i18n.t('ERRORS.NO_ACTIVE_WORKSPACE_FOUND')));
     }
 
     if (!isPathExternalToBasePath(activeWorkspace.pathname, collection.pathname)) {
-      return reject(new Error('Collection is already inside the workspace'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_IS_ALREADY_INSIDE_THE_WORKSPACE')));
     }
 
     const { ipcRenderer } = window;
@@ -2985,7 +2985,7 @@ export const moveCollectionToWorkspace = (collectionUid) => (dispatch, getState)
             (openedPath) => normalizePath(openedPath) === normalizePath(result.newPath)
           );
           if (!reopened) {
-            throw new Error('Collection was moved into the workspace but could not be re-opened. Reload the workspace to access it.');
+            throw new Error(i18n.t('ERRORS.COLLECTION_WAS_MOVED_INTO_THE_WORKSPACE_BUT_COULD'));
           }
         }
         dispatch(ensureActiveTabInCurrentWorkspace());
@@ -3033,7 +3033,7 @@ export const exportCollectionToPostman = (location, fileName, content, overwrite
 export const saveCollectionSettings = (collectionUid, brunoConfig = null, silent = false) => async (dispatch, getState) => {
   const collection = findCollectionByUid(getState().collections.collections, collectionUid);
   if (!collection) {
-    throw new Error('Collection not found');
+    throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
   }
 
   const { ipcRenderer } = window;
@@ -3076,7 +3076,7 @@ export const updateBrunoConfig = (brunoConfig, collectionUid) => (dispatch, getS
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const { ipcRenderer } = window;
@@ -3093,12 +3093,12 @@ export const ignoreFolder = (itemUid, collectionUid) => (dispatch, getState) => 
 
   return new Promise((resolve, reject) => {
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     const item = findItemInCollection(collection, itemUid);
     if (!item) {
-      return reject(new Error('Unable to locate item'));
+      return reject(new Error(i18n.t('ERRORS.UNABLE_TO_LOCATE_ITEM')));
     }
 
     const { ipcRenderer } = window;
@@ -3328,7 +3328,7 @@ export const collectionAddEnvFileEvent = (payload) => (dispatch, getState) => {
     const shouldPersistSelectionFromLastAction = collection?.lastAction?.type === 'ADD_ENVIRONMENT'
       && collection?.lastAction?.payload === environment?.name;
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     environmentSchema
@@ -3720,7 +3720,7 @@ export const openCollectionSettings
 
       return new Promise((resolve, reject) => {
         if (!collection) {
-          return reject(new Error('Collection not found'));
+          return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
         }
 
         dispatch(updateSettingsSelectedTab({
@@ -3745,7 +3745,7 @@ export const saveDotEnvVariables = (collectionUid, variables, filename = '.env')
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
 
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -3762,7 +3762,7 @@ export const saveDotEnvRaw = (collectionUid, content, filename = '.env') => (dis
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
 
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -3779,7 +3779,7 @@ export const createDotEnvFile = (collectionUid, filename = '.env') => (dispatch,
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
 
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -3796,7 +3796,7 @@ export const deleteDotEnvFile = (collectionUid, filename = '.env') => (dispatch,
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
 
     if (!collection) {
-      return reject(new Error('Collection not found'));
+      return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -3987,7 +3987,7 @@ const waitForCollectionInStore = (getState, collectionUid, { timeoutMs = 15000, 
         return resolve(collection);
       }
       if (Date.now() - startedAt >= timeoutMs) {
-        return reject(new Error('Collection did not reopen after migration'));
+        return reject(new Error(i18n.t('ERRORS.COLLECTION_DID_NOT_REOPEN_AFTER_MIGRATION')));
       }
       setTimeout(check, intervalMs);
     };
@@ -4005,7 +4005,7 @@ export const migrateCollectionToYml = (collectionUid) => async (dispatch, getSta
 
   const collection = findCollectionByUid(state.collections.collections, collectionUid);
   if (!collection) {
-    throw new Error('Collection not found');
+    throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
   }
   const collectionPathname = collection.pathname;
   const { workspaces } = state;
@@ -4088,7 +4088,7 @@ export const cancelMigrateCollectionToYml = (collectionUid) => (dispatch) => {
 export const saveSecurityProbeRequest = ({ collectionUid, itemUid, mode, otherEnvironmentUid, credentialNames }) => async (dispatch, getState) => {
   const collection = findCollectionByUid(getState().collections.collections, collectionUid);
   const item = collection && findItemInCollection(collection, itemUid);
-  if (!item) throw new Error('Request not found');
+  if (!item) throw new Error(i18n.t('ERRORS.REQUEST_NOT_FOUND_2'));
 
   const built = buildSecurityProbeRequest({ item, collection, mode, otherEnvironmentUid, credentialNames });
   if (built.error) throw new Error(built.error);

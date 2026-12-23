@@ -4,6 +4,7 @@ const os = require('os');
 const path = require('path');
 const { exec } = require('child_process');
 const { parseRequest } = require('@usebruno/filestore');
+const { t } = require('../i18n');
 
 let collectionPathToGitRootPathMap = new Map();
 
@@ -448,7 +449,7 @@ const checkoutRemoteGitBranch = async (win, { gitRootPath, remoteName, branchNam
           reject(err);
         }
       } else {
-        reject(new Error(`Remote branch ${remoteBranchName} does not exist`));
+        reject(new Error(t('ERRORS.REMOTE_BRANCH_DOES_NOT_EXIST', { remoteBranchName })));
       }
     });
   });
@@ -544,7 +545,7 @@ const canPush = async (gitRootPath) => {
   const remote = await git.listRemote(['--get-url', 'origin']);
 
   if (!remote) {
-    throw new Error('Remote not configured');
+    throw new Error(t('ERRORS.REMOTE_NOT_CONFIGURED'));
   }
 
   const remoteInfo = await git.lsRemote(['--refs', remote]);
@@ -581,7 +582,7 @@ const pushGitChanges = async (win, { gitRootPath, processUid, remote, remoteBran
         const currentBranch = branchSummary.branches[remoteBranch];
 
         if (!currentBranch) {
-          reject(new Error(`Branch ${remoteBranch} does not exist.`));
+          reject(new Error(t('ERRORS.BRANCH_DOES_NOT_EXIST', { remoteBranch })));
           return;
         }
 
@@ -616,7 +617,7 @@ const pushGitChanges = async (win, { gitRootPath, processUid, remote, remoteBran
 const pullGitChanges = async (win, data) => {
   const { gitRootPath, processUid, remote, remoteBranch, strategy } = data;
   if (strategy !== '--no-rebase' && strategy !== '--ff-only') {
-    throw new Error('Invalid strategy');
+    throw new Error(t('ERRORS.INVALID_STRATEGY'));
   }
   return new Promise((resolve, reject) => {
     const git = getSimpleGitInstanceForPath(gitRootPath);
@@ -1038,7 +1039,7 @@ const abortConflictResolution = async (gitRootPath) => {
         }
       });
     } else {
-      reject(new Error('No merge in progress'));
+      reject(new Error(t('ERRORS.NO_MERGE_IN_PROGRESS')));
     }
   });
 };

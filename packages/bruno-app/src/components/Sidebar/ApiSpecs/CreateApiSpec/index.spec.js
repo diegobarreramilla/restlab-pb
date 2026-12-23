@@ -287,7 +287,7 @@ describe('CreateApiSpec — collection source', () => {
     ).not.toBeInTheDocument());
 
     createApiSpecFile.mockImplementation(
-      () => Promise.reject(new Error('path: /home/dev/workspaces/team/apispec/petstore-v2.yaml already exists'))
+      () => Promise.reject(new Error('Error invoking remote method \'renderer:create-api-spec\': AlreadyExistsError: path: /home/dev/workspaces/team/apispec/petstore-v2.yaml already exists'))
     );
     await user.click(screen.getByLabelText('Blank Spec'));
     await user.type(screen.getByLabelText('Name'), 'petstore-v2');

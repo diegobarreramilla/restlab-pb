@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { fetchAndValidateApiSpecFromUrl, getFetchErrorMessage } from 'utils/importers/common';
 import { isHttpUrl } from 'utils/url/index';
 import {
-  INVALID_URL_ERROR,
+  invalidHttpUrlError,
   deriveApiSpecNameFromUrl,
   detectApiSpecExtension,
   getApiSpecRejectionReason
@@ -32,7 +32,7 @@ const useApiSpecUrlSource = () => {
 
     if (!url || !isHttpUrl(url)) {
       setIsFetching(false);
-      setError(INVALID_URL_ERROR);
+      setError(invalidHttpUrlError());
       return null;
     }
 

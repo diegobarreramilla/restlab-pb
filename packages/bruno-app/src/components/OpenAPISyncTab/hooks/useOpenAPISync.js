@@ -365,11 +365,11 @@ const useOpenAPISync = (collection) => {
         ({ specType } = await fetchAndValidateApiSpecFromUrl({ url: newUrl }));
       } catch {
         toast.error(t('OPENAPI_SYNC.THE_URL_DOES_NOT_POINT_TO'));
-        throw new Error('Invalid OpenAPI specification');
+        throw new Error(t('ERRORS.INVALID_OPENAPI_SPECIFICATION'));
       }
       if (specType !== 'openapi') {
         toast.error(t('OPENAPI_SYNC.THE_URL_DOES_NOT_POINT_TO'));
-        throw new Error('Invalid OpenAPI specification');
+        throw new Error(t('ERRORS.INVALID_OPENAPI_SPECIFICATION'));
       }
     }
 

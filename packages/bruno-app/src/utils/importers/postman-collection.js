@@ -1,6 +1,7 @@
 import fileDialog from 'file-dialog';
 import { BrunoError } from 'utils/common/error';
 import { safeParseJSON } from 'utils/common/index';
+import i18n from 'src/i18n';
 
 const readFile = (files) => {
   return new Promise((resolve, reject) => {
@@ -17,7 +18,7 @@ const postmanToBruno = (collection, options = {}) => {
       .then((result) => resolve(result))
       .catch((err) => {
         console.error('Error converting Postman to Bruno via Electron:', err);
-        reject(new BrunoError('Conversion failed'));
+        reject(new BrunoError(i18n.t('ERRORS.CONVERSION_FAILED')));
       });
   });
 };

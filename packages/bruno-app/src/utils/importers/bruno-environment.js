@@ -1,35 +1,36 @@
 import { BrunoError } from 'utils/common/error';
 import { buildEnvVariable, coerceEnvColor } from 'utils/environments';
 import { coerceEnvName, dedupeImportedSecrets, validatedEnvironmentExtendsFrom } from '@usebruno/common/utils';
+import i18n from 'src/i18n';
 
 const validateBrunoEnvironment = (env, filePath, fileName) => {
   if (!env || typeof env !== 'object') {
-    throw new BrunoError('Invalid environment: expected an object');
+    throw new BrunoError(i18n.t('ERRORS.INVALID_ENVIRONMENT_EXPECTED_AN_OBJECT'));
   }
 
   const name = coerceEnvName(env.name);
   if (name === null) {
-    throw new BrunoError('Invalid environment: missing or invalid name');
+    throw new BrunoError(i18n.t('ERRORS.INVALID_ENVIRONMENT_MISSING_OR_INVALID_NAME'));
   }
 
   if (!Array.isArray(env.variables)) {
-    throw new BrunoError('Invalid environment: missing or invalid variables array');
+    throw new BrunoError(i18n.t('ERRORS.INVALID_ENVIRONMENT_MISSING_OR_INVALID_VARIABLES_ARRAY'));
   }
 
   // Validate each variable
   env.variables.forEach((variable, index) => {
     if (!variable || typeof variable !== 'object') {
-      throw new BrunoError(`Invalid variable at index ${index}: expected an object`);
+      throw new BrunoError(i18n.t('ERRORS.INVALID_VARIABLE_AT_INDEX_EXPECTED_AN_OBJECT', { index }));
     }
     if (!variable.name || typeof variable.name !== 'string') {
-      throw new BrunoError(`Invalid variable at index ${index}: missing or invalid name`);
+      throw new BrunoError(i18n.t('ERRORS.INVALID_VARIABLE_AT_INDEX_MISSING_OR_INVALID_NAME', { index }));
     }
   });
 
   const environmentExtendsFrom = validatedEnvironmentExtendsFrom(env.extends);
   const hasExtendsReference = env.extends !== undefined && env.extends !== null && env.extends !== '';
   if (hasExtendsReference && !environmentExtendsFrom) {
-    throw new BrunoError('Invalid environment: extends is not a valid environment name');
+    throw new BrunoError(i18n.t('ERRORS.INVALID_ENVIRONMENT_EXTENDS_IS_NOT_A_VALID_ENVIRONMENT'));
   }
 
   const variables = env.variables.map((envVariable) => buildEnvVariable({ envVariable, withUuid: true }));
@@ -106,14 +107,14 @@ const processFiles = (parsedFiles) => {
 const importBrunoEnvironment = (parsedFiles) => {
   try {
     if (!parsedFiles || parsedFiles.length === 0) {
-      throw new BrunoError('No files provided');
+      throw new BrunoError(i18n.t('ERRORS.NO_FILES_PROVIDED'));
     }
 
     const result = processFiles(parsedFiles);
     return result;
   } catch (err) {
     console.error(err);
-    throw err instanceof BrunoError ? err : new BrunoError('Import Bruno environment failed');
+    throw err instanceof BrunoError ? err : new BrunoError(i18n.t('ERRORS.IMPORT_BRUNO_ENVIRONMENT_FAILED'));
   }
 };
 

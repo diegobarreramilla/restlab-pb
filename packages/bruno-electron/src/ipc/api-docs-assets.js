@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { ipcMain } = require('electron');
+const { t } = require('../i18n');
 
 // The viewer that generated API docs embed. The files ship with the app (bruno-app/public/api-docs),
 // so generating docs never asks a server for them.
@@ -20,7 +21,7 @@ const readApiDocsAssets = (directories = ASSET_DIRECTORIES) => {
       // try the next place
     }
   }
-  throw new Error('The API docs viewer files are missing from this installation.');
+  throw new Error(t('ERRORS.THE_API_DOCS_VIEWER_FILES_ARE_MISSING_FROM'));
 };
 
 const registerApiDocsAssetsIpc = () => {

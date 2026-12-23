@@ -3,8 +3,9 @@ import { uuid } from 'utils/common/index';
 import { environmentSchema } from '@usebruno/schema';
 import { getDataTypeFromValue, parseValueByDataType, resolveEnvironmentInheritance } from '@usebruno/common/utils';
 import { cloneDeep, isEqual } from 'lodash';
-import { applyScriptEnvVars, getScriptModifiedKeys, preserveVariableUids, writesCollidingSecrets, DUPLICATE_SECRET_NAMES_ERROR } from 'utils/environments';
+import { applyScriptEnvVars, getScriptModifiedKeys, preserveVariableUids, writesCollidingSecrets, duplicateSecretNamesError, EnvironmentValidationError } from 'utils/environments';
 import { getInvalidVariableNames, invalidVariableNamesError } from 'utils/common/variables';
+import i18n from 'src/i18n';
 
 const initialState = {
   globalEnvironments: [],
@@ -187,7 +188,7 @@ export const copyGlobalEnvironment = ({ name, environmentUid: baseEnvUid, inheri
     const globalEnvironments = state.globalEnvironments.globalEnvironments;
     const baseEnv = globalEnvironments?.find((env) => env?.uid == baseEnvUid);
     if (!baseEnv) {
-      return reject(new Error('Base environment not found'));
+      return reject(new Error(i18n.t('ERRORS.BASE_ENVIRONMENT_NOT_FOUND')));
     }
     const uid = uuid();
     const inheritedGlobalEnvironmentName = inherit ? baseEnv.name : baseEnv.extends;
@@ -217,7 +218,7 @@ export const renameGlobalEnvironment = ({ name: newName, environmentUid }) => (d
     const globalEnvironments = state.globalEnvironments.globalEnvironments;
     const environment = globalEnvironments?.find((env) => env?.uid == environmentUid);
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
     environmentSchema
       .validate(environment)
@@ -261,18 +262,18 @@ export const saveGlobalEnvironment = ({ variables, environmentUid }) => (dispatc
     }
 
     if (!environment) {
-      return reject(new Error('Environment not found'));
+      return reject(new Error(i18n.t('ERRORS.ENVIRONMENT_NOT_FOUND')));
     }
 
     // Guarded here rather than only in the editor panes, because cmd+S, autosave and the
     // save-all-drafts hotkey reach this thunk directly and `environmentSchema` accepts any name.
     const invalidNames = getInvalidVariableNames(variables);
     if (invalidNames.length > 0) {
-      return reject(new Error(invalidVariableNamesError(invalidNames)));
+      return reject(new EnvironmentValidationError(invalidVariableNamesError(invalidNames)));
     }
 
     if (writesCollidingSecrets(variables, environment.variables)) {
-      return reject(new Error(DUPLICATE_SECRET_NAMES_ERROR));
+      return reject(new EnvironmentValidationError(duplicateSecretNamesError()));
     }
 
     const environmentToSave = { ...environment, variables };

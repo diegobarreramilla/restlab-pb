@@ -182,6 +182,10 @@
     "REQUEST_VARS": "Variables de la solicitud",
     "FOLDER_VARS": "Variables de la carpeta",
     "COLLECTION_VARS": "Variables de la colección",
-    "NAME_EXISTS_IN_SCOPE": "«{{name}}» ya existe en {{scope}}. Usa otro nombre."
+    "NAME_EXISTS_IN_SCOPE": "«{{name}}» ya existe en {{scope}}. Usa otro nombre.",
+    "INVALID_VARIABLE_NAMES": "Nombre(s) de variable no válido(s): {{names}}",
+    "INVALID_VARIABLE_NAME_CHARACTERS": "La variable tiene caracteres no válidos. Solo puede tener letras, números, \"-\", \"_\" y \".\"",
+    "DUPLICATE_SECRET_NAMES": "No se permiten secretos con el mismo nombre",
+    "SECRET_NAMES_MUST_BE_UNIQUE": "Los nombres de los secretos deben ser únicos"
   }
 }

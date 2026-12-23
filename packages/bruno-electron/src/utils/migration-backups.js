@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const fsExtra = require('fs-extra');
+const { t } = require('../i18n');
 
 // Backups of the .bru sources kept after a committed BRU -> YML migration.
 // They live under one root folder with an `index.json` that remembers which collection each
@@ -63,7 +64,7 @@ const findBackup = (rootDir, collectionPathname, { retentionDays = BACKUP_RETENT
 
 const deleteBackup = async (rootDir, backupPath) => {
   if (!isBackupDirOf(rootDir, backupPath)) {
-    throw new Error('Not a migration backup folder');
+    throw new Error(t('ERRORS.NOT_A_MIGRATION_BACKUP_FOLDER'));
   }
   await fsExtra.remove(backupPath);
   writeIndex(rootDir, readIndex(rootDir).filter((entry) => entry.backupPath !== backupPath));

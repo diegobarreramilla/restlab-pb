@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { app } = require('electron');
+const { t } = require('../i18n');
 
 const BRUNO_DIR_NAME = 'bruno';
 
@@ -23,7 +24,7 @@ function resolveDefaultLocation() {
     }
   }
 
-  throw new Error('Failed to create default location');
+  throw new Error(t('ERRORS.FAILED_TO_CREATE_DEFAULT_LOCATION'));
 }
 
 module.exports = { resolveDefaultLocation };

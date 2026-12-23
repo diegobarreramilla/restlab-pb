@@ -1,4 +1,5 @@
 import gitUrlParse from 'git-url-parse';
+import i18n from 'src/i18n';
 
 const isGitUrl = (str) => {
   try {
@@ -26,7 +27,7 @@ export const getRepoNameFromUrl = (url) => {
     const parsedUrl = gitUrlParse(url);
     return parsedUrl.name;
   } catch (error) {
-    throw new Error('Invalid Git URL');
+    throw new Error(i18n.t('ERRORS.INVALID_GIT_URL'));
   }
 };
 

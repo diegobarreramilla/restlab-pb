@@ -4,6 +4,7 @@ const { parseMockServer, stringifyMockServer } = require('@usebruno/filestore');
 const { getMockResponseRouteKey } = require('@usebruno/common').utils;
 const { generateUidBasedOnHash } = require('../../utils/common');
 const { sanitizeName, validateName } = require('../../utils/filesystem');
+const { t } = require('../../i18n');
 
 const DEFAULT_MOCK_SERVER_PORT = 4000;
 const DEFAULT_MOCK_SERVER_NAME = 'Mock Server';
@@ -17,7 +18,7 @@ const ensureDir = (dirPath) => {
 
 const getMocksDirPath = (workspacePath) => {
   if (!workspacePath) {
-    throw new Error('Workspace path is required.');
+    throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED_2'));
   }
 
   return path.join(workspacePath, 'mocks');
@@ -140,7 +141,7 @@ const toInstance = (entry, workspaceUid = null) => {
 
 const resolveMockServerPathname = (workspacePath, mockServerUid) => {
   if (!mockServerUid) {
-    throw new Error('Mock server id is required.');
+    throw new Error(t('ERRORS.MOCK_SERVER_ID_IS_REQUIRED'));
   }
 
   const pathname = listMockServerFilePaths(workspacePath)
@@ -159,7 +160,7 @@ const resolveMockServerPathname = (workspacePath, mockServerUid) => {
 
 const getEntryByLocation = (location) => {
   if (!location?.workspacePath) {
-    throw new Error('Workspace path is required.');
+    throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED_2'));
   }
 
   return readMockServerFile(resolveMockServerPathname(location.workspacePath, location.mockServerUid));
@@ -193,7 +194,7 @@ const getMockServerFromFile = (pathname, workspaceUid) => {
 const resolveSource = (instance, existingSource) => {
   if (instance.sourceType === 'spec') {
     if (!instance.specPath) {
-      throw new Error('API spec path is required.');
+      throw new Error(t('ERRORS.API_SPEC_PATH_IS_REQUIRED_2'));
     }
 
     return { type: 'spec', path: instance.specPath };
@@ -212,7 +213,7 @@ const resolveSource = (instance, existingSource) => {
       return existingSource;
     }
 
-    throw new Error('Collection path is required.');
+    throw new Error(t('ERRORS.COLLECTION_PATH_IS_REQUIRED'));
   }
 
   return null;
@@ -243,17 +244,17 @@ const assertUniqueMockServerName = (workspacePath, name, excludeUid = null) => {
   ));
 
   if (isDuplicate) {
-    throw new Error('A mock server with this name already exists');
+    throw new Error(t('ERRORS.A_MOCK_SERVER_WITH_THIS_NAME_ALREADY_EXISTS'));
   }
 };
 
 const saveMockServer = (workspacePath, instance) => {
   if (!workspacePath) {
-    throw new Error('Workspace path is required.');
+    throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED_2'));
   }
 
   if (!instance?.name?.trim()) {
-    throw new Error('Mock server name is required.');
+    throw new Error(t('ERRORS.MOCK_SERVER_NAME_IS_REQUIRED'));
   }
 
   assertUniqueMockServerName(workspacePath, instance.name, instance.uid || null);
@@ -346,7 +347,7 @@ const saveMockResponse = (location, response) => {
       route.uid !== response?.uid && route.name?.trim().toLowerCase() === normalizedName
     ));
     if (isDuplicate) {
-      throw new Error('A mock response with this name already exists');
+      throw new Error(t('ERRORS.A_MOCK_RESPONSE_WITH_THIS_NAME_ALREADY_EXISTS'));
     }
   }
 
@@ -381,7 +382,7 @@ const deleteMockResponse = (location, responseUid) => {
   const nextRoutes = entry.data.routes.filter((route) => route.uid !== responseUid);
 
   if (nextRoutes.length === entry.data.routes.length) {
-    throw new Error('Mock response not found.');
+    throw new Error(t('ERRORS.MOCK_RESPONSE_NOT_FOUND'));
   }
 
   entry.data.routes = nextRoutes;

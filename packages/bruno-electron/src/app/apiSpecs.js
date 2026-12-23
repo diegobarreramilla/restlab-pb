@@ -70,7 +70,7 @@ const openApiSpec = async (win, watcher, apiSpecPath, options = {}) => {
 
     if (hasWorkspaceFile(options.workspacePath) && !findApiSpecEntry(options.workspacePath, apiSpecPath)) {
       if (!fs.existsSync(apiSpecPath)) {
-        throw new Error(`API spec file not found: ${apiSpecPath}`);
+        throw new Error(t('ERRORS.API_SPEC_FILE_NOT_FOUND_2', { apiSpecPath }));
       }
       const apiSpecContent = parseApiSpecContent(fs.readFileSync(apiSpecPath, 'utf8'), path.extname(apiSpecPath));
       await addApiSpecToWorkspace(options.workspacePath, {

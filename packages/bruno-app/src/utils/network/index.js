@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 export const sendNetworkRequest = async (item, collection, environment, runtimeVariables) => {
   return new Promise((resolve, reject) => {
     if (['http-request', 'graphql-request'].includes(item.type)) {
@@ -253,7 +254,7 @@ export const sendWsRequest = async (item, collection, environment, runtimeVariab
   if (result.success) {
     return {};
   } else {
-    throw new Error(result.error || 'Failed to queue messages');
+    throw new Error(result.error || i18n.t('ERRORS.FAILED_TO_QUEUE_MESSAGES'));
   }
 };
 

@@ -380,12 +380,12 @@ const EnvironmentList = ({
   };
 
   const handleSaveDotEnv = (variables) => {
-    if (!selectedDotEnvFile) return Promise.reject(new Error('No file selected'));
+    if (!selectedDotEnvFile) return Promise.reject(new Error(t('ERRORS.NO_FILE_SELECTED')));
     return dispatch(saveWorkspaceDotEnvVariables(workspace.uid, variables, selectedDotEnvFile));
   };
 
   const handleSaveDotEnvRaw = (content) => {
-    if (!selectedDotEnvFile) return Promise.reject(new Error('No file selected'));
+    if (!selectedDotEnvFile) return Promise.reject(new Error(t('ERRORS.NO_FILE_SELECTED')));
     return dispatch(saveWorkspaceDotEnvRaw(workspace.uid, content, selectedDotEnvFile));
   };
 

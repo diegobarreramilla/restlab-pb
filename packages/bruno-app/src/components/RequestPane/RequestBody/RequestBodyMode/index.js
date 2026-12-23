@@ -77,7 +77,7 @@ const RequestBodyMode = ({ item, collection }) => {
           })
         );
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid JSON format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_JSON_FORMAT')));
       }
     } else if (body?.xml && bodyMode === 'xml') {
       try {
@@ -90,7 +90,7 @@ const RequestBodyMode = ({ item, collection }) => {
           })
         );
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid XML format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_XML_FORMAT')));
       }
     }
   };

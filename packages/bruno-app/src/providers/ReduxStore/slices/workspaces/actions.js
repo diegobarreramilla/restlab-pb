@@ -93,7 +93,7 @@ const transformCollection = async (collection, type) => {
       return convertWsdlToBruno(collection);
     }
     default:
-      throw new Error(`Unsupported collection type: ${type}`);
+      throw new Error(i18n.t('ERRORS.UNSUPPORTED_COLLECTION_TYPE', { type }));
   }
 };
 
@@ -130,12 +130,12 @@ export const confirmWorkspaceCreation = (tempWorkspaceUid, workspaceName) => {
   return async (dispatch, getState) => {
     const tempWorkspace = getState().workspaces.workspaces.find((w) => w.uid === tempWorkspaceUid);
     if (!tempWorkspace) {
-      throw new Error('Temporary workspace not found');
+      throw new Error(i18n.t('ERRORS.TEMPORARY_WORKSPACE_NOT_FOUND'));
     }
 
     const location = tempWorkspace.creationLocation;
     if (!location) {
-      throw new Error('Workspace creation location not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_CREATION_LOCATION_NOT_FOUND'));
     }
 
     const baseFolderName = sanitizeName(workspaceName);
@@ -284,7 +284,7 @@ export const connectCollectionToGit = ({ workspaceUid, collectionPath, remoteUrl
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke(
@@ -307,7 +307,7 @@ export const disconnectCollectionFromGit = ({ workspaceUid, collectionPath }) =>
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke(
@@ -333,7 +333,7 @@ export const removeCollectionFromWorkspaceAction = (workspaceUid, collectionPath
       const workspace = workspacesState.workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const normalizedCollectionPath = normalizePath(collectionPath);
@@ -861,7 +861,7 @@ export const loadWorkspaceCollections = (workspaceUid, force = false) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const hasProcessedCollections = workspace.collections
@@ -1110,11 +1110,11 @@ export const saveWorkspaceDocs = (workspaceUid, docs) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       if (!workspace.pathname) {
-        throw new Error('Workspace path not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:save-workspace-docs', workspace.pathname, docs || '');
@@ -1135,7 +1135,7 @@ export const createCollectionInWorkspace = (collectionName, collectionFolderName
   return async (dispatch, getState) => {
     const currentWorkspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
     if (!currentWorkspace) {
-      throw new Error('Workspace not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
     }
 
     const projectCollectionLocation = path.join(currentWorkspace.pathname, 'collections');
@@ -1153,7 +1153,7 @@ export const renameWorkspaceAction = (workspaceUid, newName) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       try {
@@ -1180,7 +1180,7 @@ export const closeWorkspaceAction = (workspaceUid) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:close-workspace', workspace.pathname);
@@ -1210,7 +1210,7 @@ export const importCollectionInWorkspace = (collection, workspaceUid, collection
     const currentWorkspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!currentWorkspace) {
-      throw new Error('Workspace not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
     }
 
     const location = collectionLocation || path.join(currentWorkspace.pathname, 'collections');
@@ -1233,7 +1233,7 @@ export const loadWorkspaceEnvironments = (workspaceUid) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environments = await ipcRenderer.invoke('renderer:load-workspace-environments', workspace.pathname);
@@ -1255,7 +1255,7 @@ export const createWorkspaceEnvironment = (workspaceUid, environmentName) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environment = await ipcRenderer.invoke('renderer:create-workspace-environment', workspace.pathname, environmentName);
@@ -1274,7 +1274,7 @@ export const deleteWorkspaceEnvironment = (workspaceUid, environmentUid) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:delete-workspace-environment', workspace.pathname, environmentUid);
@@ -1293,7 +1293,7 @@ export const importWorkspaceEnvironment = (workspaceUid, environmentData) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environment = await ipcRenderer.invoke('renderer:import-workspace-environment', workspace.pathname, environmentData);
@@ -1312,7 +1312,7 @@ export const updateWorkspaceEnvironment = (workspaceUid, environmentUid, environ
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:update-workspace-environment', workspace.pathname, environmentUid, environmentData);
@@ -1331,7 +1331,7 @@ export const renameWorkspaceEnvironment = (workspaceUid, environmentUid, newName
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:rename-workspace-environment', workspace.pathname, environmentUid, newName);
@@ -1350,7 +1350,7 @@ export const copyWorkspaceEnvironment = (workspaceUid, environmentUid, newName) 
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const newEnvironment = await ipcRenderer.invoke('renderer:copy-workspace-environment', workspace.pathname, environmentUid, newName);
@@ -1371,11 +1371,11 @@ export const exportWorkspaceAction = (workspaceUid) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       if (!workspace.pathname) {
-        throw new Error('Workspace path not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND'));
       }
 
       const result = await ipcRenderer.invoke('renderer:export-workspace', workspace.pathname, workspace.name);
@@ -1419,11 +1419,11 @@ export const saveWorkspaceDotEnvVariables = (workspaceUid, variables, filename =
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1439,11 +1439,11 @@ export const saveWorkspaceDotEnvRaw = (workspaceUid, content, filename = '.env')
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1459,11 +1459,11 @@ export const createWorkspaceDotEnvFile = (workspaceUid, filename = '.env') => (d
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1479,11 +1479,11 @@ export const deleteWorkspaceDotEnvFile = (workspaceUid, filename = '.env') => (d
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer

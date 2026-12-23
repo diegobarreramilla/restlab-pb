@@ -22,6 +22,7 @@ import cookies from './cookies.json';
 import devtools from './devtools.json';
 import drafts from './drafts.json';
 import environments from './environments.json';
+import errors from './errors.json';
 import failure from './failure.json';
 import folderSettings from './folder-settings.json';
 import git from './git.json';
@@ -88,6 +89,7 @@ export default {
   ...devtools,
   ...drafts,
   ...environments,
+  ...errors,
   ...failure,
   ...folderSettings,
   ...git,

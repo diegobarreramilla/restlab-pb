@@ -25,7 +25,9 @@ const TEXT_PROPS = new Set([
 ]);
 const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description', 'tooltip', 'message', 'heading', 'subtitle', 'emptyText', 'helperText']);
 // Any other camelCase name ending in one of these holds text too: allLabel, diffLeftLabel, emptyMessage
-const TEXT_NAME_SUFFIX = /[a-z](Label|Text|Title|Message|Placeholder|Tooltip|Description|Heading|Hint)$/;
+const TEXT_NAME_SUFFIX = /[a-z](Label|Text|Title|Message|Msg|Placeholder|Tooltip|Description|Heading|Hint)$/;
+// A module constant holding one message: `const FILE_EXISTS_ERROR = 'Name already exists.'`
+const TEXT_CONSTANT_NAME = /^[A-Z][A-Z0-9_]*_(ERROR|MESSAGE|LABEL|TITLE|TEXT|PLACEHOLDER|HINT|WARNING|TOOLTIP|DESCRIPTION)$/;
 // …except names that hold data: a response's statusText, a protocol tag
 // badgeLabel: the script API that sent a timeline entry (sendRequest, runRequest), shown as code
 // issueTitle: the title of an issue filed on the project's tracker, written in English like its body
@@ -43,7 +45,7 @@ const isTextKey = (name) => OBJECT_TEXT_KEYS.has(name) || (TEXT_NAME_SUFFIX.test
 // Text inside these elements is a file name, keyword or command, shown as written
 const LITERAL_TAGS = new Set(['code', 'kbd', 'pre', 'samp']);
 // Helpers whose returned string is shown as a label
-const LABEL_HELPER = /^(humanize[A-Z]|get\w*(Label|Title|Text|Message|Description)$|format\w*(Label|Message|Text)$)/;
+const LABEL_HELPER = /^(humanize[A-Z]|get\w*(Label|Title|Text|Message|Description|Error)$|format\w*(Label|Message|Text)$)/;
 const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeError', 'oneOf', 'notOneOf', 'test', 'email', 'url', 'length']);
 
 const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
@@ -57,7 +59,8 @@ const looksTechnical = (text) => !/\s/.test(text) && !isFieldLabel(text)
     || /^(Ctrl|Alt|Shift|Cmd|Meta)(\+\S+)+$/.test(text));
 const isText = (value) => {
   const text = String(value).trim().replace(/\s+/g, ' ');
-  return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text) && !looksTechnical(text);
+  // Markup kept as a string (`'<svg …>'`) is an icon, not prose
+  return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text) && !looksTechnical(text) && !/^<[a-z]/i.test(text);
 };
 const templateText = (node) => node.quasis.map((quasi) => quasi.value.cooked).join('…');
 const stringOf = (node) => {
@@ -74,6 +77,8 @@ const textBranches = (node) => {
   if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') return textBranches(node.body);
   if (node.type === 'ConditionalExpression') return [...textBranches(node.consequent), ...textBranches(node.alternate)];
   if (node.type === 'LogicalExpression' && (node.operator === '||' || node.operator === '??')) return textBranches(node.right);
+  // A sentence glued to a value: `'Failed to export: ' + message`
+  if (node.type === 'BinaryExpression' && node.operator === '+') return [...textBranches(node.left), ...textBranches(node.right)];
   return stringOf(node) ? [node] : [];
 };
 
@@ -182,7 +187,7 @@ const auditFile = (file) => {
         init.properties.forEach((prop) => prop.value && textBranches(prop.value).forEach((node) => add(node, `map:${id.name}`, stringOf(node))));
         return;
       }
-      if (id.type === 'Identifier' && isTextKey(id.name)) textBranches(init).forEach((node) => add(node, `assign:${id.name}`, stringOf(node)));
+      if (id.type === 'Identifier' && (isTextKey(id.name) || TEXT_CONSTANT_NAME.test(id.name))) textBranches(init).forEach((node) => add(node, `assign:${id.name}`, stringOf(node)));
     },
     // Defaults of props and parameters: `({ allLabel = 'All' })`, `(title = 'Untitled') =>`
     AssignmentPattern(nodePath) {
@@ -208,6 +213,14 @@ const auditFile = (file) => {
       const suffixes = [suffixOf(consequent), suffixOf(alternate)];
       if (comparesToOne && !inClassName && suffixes.includes('') && suffixes.some((value) => value === 's' || value === 'es')) {
         add(nodePath.node, 'plural', `…${suffixes.join(' / …')}`);
+      }
+    },
+    // A thrown message usually reaches a toast: `throw new Error('Please fix validation errors')`
+    NewExpression(nodePath) {
+      const { callee, arguments: args } = nodePath.node;
+      if (callee.type === 'Identifier' && /^(Error|BrunoError|\w+ValidationError)$/.test(callee.name)) {
+        // A message naming code (`useApp must be used within an AppProvider`) is for developers, not users
+        textBranches(args[0]).filter((node) => !/\b[a-z]+[A-Z]\w*\b/.test(stringOf(node))).forEach((node) => add(node, `error:${callee.name}`, stringOf(node)));
       }
     },
     CallExpression(nodePath) {

@@ -73,7 +73,7 @@ const CloneCollection = ({ onClose, collectionUid }) => {
         .then(() => {
           onClose();
         })
-        .catch((e) => toast.error('An error occurred while creating the collection - ' + e));
+        .catch((e) => toast.error(t('ERRORS.CREATE_COLLECTION_FAILED', { error: String(e) })));
     }
   });
 

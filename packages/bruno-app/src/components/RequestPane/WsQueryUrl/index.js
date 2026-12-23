@@ -77,7 +77,7 @@ const WsQueryUrl = ({ item, collection, handleRun }) => {
     try {
       const result = await closeWsConnection(item.uid);
       if (!result?.success) {
-        throw new Error(result?.error || 'Failed to close WebSocket connection');
+        throw new Error(result?.error || t('ERRORS.FAILED_TO_CLOSE_WEBSOCKET_CONNECTION'));
       }
       notify && toast.success(t('REQUEST_PANE.WEBSOCKET_CONNECTION_CLOSED'));
       setConnectionStatus(CONNECTION_STATUS.DISCONNECTED);

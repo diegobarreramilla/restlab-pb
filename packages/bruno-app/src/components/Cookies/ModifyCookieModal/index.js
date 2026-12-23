@@ -137,7 +137,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
         formik.handleSubmit();
       }
     } catch (error) {
-      const errMsg = error.message || 'An error occurred while parsing cookie string';
+      const errMsg = error.message || t('ERRORS.COOKIE_PARSE_FAILED');
       toast.error(errMsg);
     }
   };
@@ -195,7 +195,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
             true
           );
         } catch (error) {
-          const errMsg = error.message || 'An error occurred while parsing cookie string';
+          const errMsg = error.message || t('ERRORS.COOKIE_PARSE_FAILED');
           toast.error(errMsg);
         }
       }

@@ -29,7 +29,7 @@ const themesDirectory = () => path.join(app.getPath('userData'), 'themes');
 
 const assertThemeId = (id) => {
   if (typeof id !== 'string' || !THEME_ID.test(id)) {
-    throw new Error('A theme id is lowercase letters, digits and dashes.');
+    throw new Error(t('ERRORS.A_THEME_ID_IS_LOWERCASE_LETTERS_DIGITS_AND'));
   }
 };
 
@@ -56,7 +56,7 @@ const listUserThemes = (directory) => {
 const saveUserTheme = (directory, id, file) => {
   assertThemeId(id);
   if (!file || typeof file !== 'object' || Array.isArray(file)) {
-    throw new Error('A theme is a JSON object.');
+    throw new Error(t('ERRORS.A_THEME_IS_A_JSON_OBJECT'));
   }
   const text = `${JSON.stringify(file, null, 2)}\n`;
   if (Buffer.byteLength(text) > MAX_THEME_FILE_BYTES) {
@@ -106,7 +106,7 @@ const fetchCatalogJson = async (fileName, { fetchImpl = fetch, isStrictNetworkEn
     throw new Error('STRICT_NETWORK');
   }
   if (!CATALOG_FILE.test(fileName)) {
-    throw new Error('Not a file of the theme catalog.');
+    throw new Error(t('ERRORS.NOT_A_FILE_OF_THE_THEME_CATALOG'));
   }
   const response = await fetchImpl(`${CATALOG_URL}${fileName}`, {
     signal: AbortSignal.timeout(CATALOG_TIMEOUT_MS),

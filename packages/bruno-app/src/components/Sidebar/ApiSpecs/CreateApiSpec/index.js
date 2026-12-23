@@ -15,14 +15,15 @@ import { getWorkspaceCollections } from 'utils/collections';
 import { isHttpUrl } from 'utils/url/index';
 import useDefaultApiSpecLocation from 'hooks/useDefaultApiSpecLocation';
 import SpecLocationField from 'components/Sidebar/ApiSpecs/SpecLocationField';
+import { isIpcErrorOfKind } from 'utils/common/error';
 import StyledWrapper from './StyledWrapper';
 import CollectionSourceFields from './CollectionSourceFields';
 import UrlSourceField from './UrlSourceField';
 import useApiSpecUrlSource from './useApiSpecUrlSource';
 import useCollectionSource from './useCollectionSource';
 import {
-  API_SPEC_NAME_TAKEN_ERROR,
-  INVALID_URL_ERROR,
+  apiSpecNameTakenError,
+  invalidHttpUrlError,
   API_SPEC_SOURCE,
   COLLECTION_SOURCE,
   DEFAULT_API_SPEC_EXTENSION,
@@ -76,7 +77,7 @@ const CreateApiSpec = ({ onClose }) => {
         is: API_SPEC_SOURCE.URL,
         then: Yup.string()
           .required(t('SIDEBAR.SPEC_URL_IS_REQUIRED'))
-          .test('is-valid-url', INVALID_URL_ERROR, (value) => isHttpUrl(String(value || '').trim())),
+          .test('is-valid-url', invalidHttpUrlError(), (value) => isHttpUrl(String(value || '').trim())),
         otherwise: Yup.string()
       }),
       collectionSource: Yup.string().oneOf(Object.values(COLLECTION_SOURCE)),
@@ -106,7 +107,7 @@ const CreateApiSpec = ({ onClose }) => {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .test('is-not-taken', API_SPEC_NAME_TAKEN_ERROR, function (value) {
+        .test('is-not-taken', apiSpecNameTakenError(), function (value) {
           return !isApiSpecNameTaken({
             apiSpecs,
             apiSpecName: value,
@@ -159,9 +160,9 @@ const CreateApiSpec = ({ onClose }) => {
           onClose();
         })
         .catch((err) => {
-          if (err?.message?.includes('already exists')) {
+          if (isIpcErrorOfKind(err, 'AlreadyExists')) {
             formik.setFieldTouched('apiSpecName', true, false);
-            formik.setFieldError('apiSpecName', API_SPEC_NAME_TAKEN_ERROR);
+            formik.setFieldError('apiSpecName', apiSpecNameTakenError());
             return;
           }
           toast.error(err?.message || t('SIDEBAR.FAILED_TO_CREATE_THE_API_SPEC'));

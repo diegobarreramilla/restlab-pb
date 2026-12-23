@@ -1,6 +1,7 @@
 import { BrunoError } from 'utils/common/error';
 import { validateSchema, transformItemsInCollection, updateUidsInCollection, hydrateSeqInCollection } from './common';
 import { transformExampleStatusInCollection } from '@usebruno/common';
+import i18n from 'src/i18n';
 
 const stripExportMetadata = (collection) => {
   delete collection.exportedAt;
@@ -19,7 +20,7 @@ export const processBrunoCollection = async (jsonData) => {
     return collection;
   } catch (err) {
     console.error('Error processing Bruno collection:', err);
-    throw new BrunoError('Import collection failed');
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_COLLECTION_FAILED'));
   }
 };
 

@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 /**
  * Wrapper for ipcRenderer.invoke that handles error cases
  * @param {string} channel - The IPC channel name
@@ -7,7 +8,7 @@
 export const callIpc = (channel, ...args) => {
   const { ipcRenderer } = window;
   if (!ipcRenderer) {
-    return Promise.reject(new Error('IPC Renderer not available'));
+    return Promise.reject(new Error(i18n.t('ERRORS.IPC_RENDERER_NOT_AVAILABLE')));
   }
 
   return ipcRenderer.invoke(channel, ...args);

@@ -145,7 +145,7 @@ const SensitiveWarningPopover = ({
     }
     const target = getMarkAsSecretTarget({ collection, item, scope, variableName });
     if (!target) {
-      return Promise.reject(new Error(`"${variableName}" was not found`));
+      return Promise.reject(new Error(t('ERRORS.WAS_NOT_FOUND', { variableName })));
     }
     return dispatch(markEnvironmentVariableAsSecret(target));
   };
@@ -176,7 +176,7 @@ const SensitiveWarningPopover = ({
   /** Adds the secret to the environment, then points the field to it and deletes the moved var. */
   const saveSecret = ({ name, value: secretValue, targetType }) => {
     if (!movedVariable && !onReplaceValue) {
-      return Promise.reject(new Error('This field cannot be updated'));
+      return Promise.reject(new Error(t('ERRORS.THIS_FIELD_CANNOT_BE_UPDATED')));
     }
 
     const overridingScope = findOverridingVariableScope(name, {

@@ -10,6 +10,7 @@ import {
   isItemARequest,
   sortItemsBySidebarOrder
 } from 'utils/collections';
+import i18n from 'src/i18n';
 
 /**
  * Renderer-side wrapper around the AI IPC channels.
@@ -414,7 +415,7 @@ export const buildAutocompleteContext = ({ item, collection, scriptType }) => {
 export const aiStreamText = (params, handlers = {}) => {
   const { ipcRenderer } = window;
   if (!ipcRenderer) {
-    return { stop: () => {}, done: Promise.reject(new Error('IPC not available')) };
+    return { stop: () => {}, done: Promise.reject(new Error(i18n.t('ERRORS.IPC_NOT_AVAILABLE'))) };
   }
 
   const streamId = params.streamId || `stream-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;

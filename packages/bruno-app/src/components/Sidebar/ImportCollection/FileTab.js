@@ -65,7 +65,7 @@ const FileTab = ({
         return;
       }
 
-      toastError(new Error('The ZIP file is not a valid Bruno collection'));
+      toastError(new Error(t('ERRORS.THE_ZIP_FILE_IS_NOT_A_VALID_BRUNO')));
     } catch (err) {
       toastError(err, 'Import ZIP file failed');
     } finally {
@@ -118,7 +118,7 @@ const FileTab = ({
         // Pass raw filesData to be processed in BulkImportCollectionLocation
         handleSubmit({ filesData, type: 'multiple' });
       } else {
-        throw new Error('No valid collections found in the selected files');
+        throw new Error(t('ERRORS.NO_VALID_COLLECTIONS_FOUND_IN_THE_SELECTED_FILES'));
       }
     } catch (err) {
       toastError(err, 'Import multiple files failed');
@@ -133,7 +133,7 @@ const FileTab = ({
       const data = await convertFileToObject(file);
 
       if (!data) {
-        throw new Error('Failed to parse file content');
+        throw new Error(t('ERRORS.FAILED_TO_PARSE_FILE_CONTENT'));
       }
 
       let type = null;
@@ -151,7 +151,7 @@ const FileTab = ({
       } else if (isBrunoCollection(data)) {
         type = 'bruno';
       } else {
-        throw new Error('Unsupported collection format');
+        throw new Error(t('ERRORS.UNSUPPORTED_COLLECTION_FORMAT'));
       }
 
       if (type === 'openapi') {

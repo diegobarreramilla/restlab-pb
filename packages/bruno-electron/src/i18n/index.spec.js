@@ -1,4 +1,4 @@
-const { t, setLanguage, resolveLanguage, TRANSLATIONS } = require('./index');
+const { t, setLanguage, resolveLanguage, TRANSLATIONS, translatedError } = require('./index');
 
 const flatten = (object, prefix = '') => Object.entries(object).flatMap(([key, value]) => (
   typeof value === 'object' ? flatten(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value]]
@@ -30,6 +30,14 @@ describe('main process translations', () => {
     expect(t('MENU.ABOUT', { appName: 'RestLab' })).toBe('Acerca de RestLab');
     setLanguage('en');
     expect(t('MENU.ABOUT', { appName: 'RestLab' })).toBe('About RestLab');
+  });
+
+  it('names a translated error after its kind, so the renderer can tell it apart without reading it', () => {
+    setLanguage('es');
+    const error = translatedError('AlreadyExists', 'ERRORS.PATH_ALREADY_EXISTS', { targetPathname: '/tmp/a.yaml' });
+    setLanguage('en');
+    expect(error.name).toBe('AlreadyExistsError');
+    expect(String(error)).toBe('AlreadyExistsError: ruta: /tmp/a.yaml ya existe');
   });
 
   it('shows the key when no language has it', () => {

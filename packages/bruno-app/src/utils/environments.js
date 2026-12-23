@@ -2,7 +2,7 @@ import { isEqual } from 'lodash';
 import { parseToRgb } from 'polished';
 import { getDuplicateSecretNames } from '@usebruno/common/utils';
 import { uuid } from './common/index';
-import { INVALID_VARIABLE_NAMES_ERROR_PREFIX } from './common/variables';
+import i18n from 'src/i18n';
 
 export const buildEnvVariable = ({ envVariable: obj, withUuid = false }) => {
   const isSecret = !!obj.secret;
@@ -143,16 +143,23 @@ export const getScriptModifiedKeys = (scriptVars, baseline, { skipKeys = [] } = 
   return out;
 };
 
-export const DUPLICATE_SECRET_NAMES_ERROR = 'Duplicate secret names are not allowed';
-export const DUPLICATE_SECRET_NAME_FIELD_ERROR = 'Secret names must be unique';
+export const duplicateSecretNamesError = () => i18n.t('ENVIRONMENTS.DUPLICATE_SECRET_NAMES');
+export const duplicateSecretNameFieldError = () => i18n.t('ENVIRONMENTS.SECRET_NAMES_MUST_BE_UNIQUE');
 
 /**
  * `saveEnvironment` / `saveGlobalEnvironment` reject either because the variables are unfit to save
  * or because the write itself failed. The former name what the user has to fix, so callers show
- * them verbatim; the latter keep the wording of the flow they came from.
+ * them verbatim; the latter keep the wording of the flow they came from. The message is translated,
+ * so the kind is told by the class, not the text.
  */
-export const isEnvironmentValidationError = (err) =>
-  err?.message === DUPLICATE_SECRET_NAMES_ERROR || !!err?.message?.startsWith(INVALID_VARIABLE_NAMES_ERROR_PREFIX);
+export class EnvironmentValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = 'EnvironmentValidationError';
+  }
+}
+
+export const isEnvironmentValidationError = (err) => err instanceof EnvironmentValidationError;
 
 export const coerceEnvColor = (color) => {
   if (typeof color !== 'string' || color.trim() === '') {

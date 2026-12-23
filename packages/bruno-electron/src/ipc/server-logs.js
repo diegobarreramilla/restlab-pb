@@ -4,10 +4,11 @@ const { createServerLogCollector } = require('../services/server-logs');
 const { listDockerContainers } = require('../services/server-logs/docker');
 const { locateInProject, canOpenWithDefaultProgram } = require('../services/server-logs/locate');
 const { createProjectLinksStore } = require('../services/project-routes/links');
+const { t } = require('../i18n');
 
 const requireCollectionPath = (collectionPath) => {
   if (typeof collectionPath !== 'string' || !collectionPath) {
-    throw new Error('A collection path is required');
+    throw new Error(t('ERRORS.A_COLLECTION_PATH_IS_REQUIRED'));
   }
 };
 

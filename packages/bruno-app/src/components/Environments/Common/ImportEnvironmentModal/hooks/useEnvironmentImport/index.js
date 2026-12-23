@@ -86,7 +86,7 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
               updateImportedNames(environment.name, existingEnv.name);
               importedCount++;
             } else {
-              throw new Error(`Environment ${environment.name} not found for replacement`);
+              throw new Error(t('ERRORS.ENVIRONMENT_NOT_FOUND_FOR_REPLACEMENT', { name: environment.name }));
             }
           } else {
             // copy

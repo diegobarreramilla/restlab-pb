@@ -6,7 +6,7 @@ import TextInput from 'ui/TextInput';
 import MaskedInput from 'ui/MaskedInput';
 import useOnClickOutside from 'hooks/useOnClickOutside';
 import { variableNameRegex } from 'utils/common/regex';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import { VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import { buildAddToScopes, createEnvironmentForScope } from 'utils/variables';
 import VariableScopeList from 'components/VariableScopeList';
@@ -21,7 +21,7 @@ const validateSecretForm = ({ name, value }) => {
   if (!name) {
     errors.name = 'Name cannot be empty';
   } else if (!variableNameRegex.test(name)) {
-    errors.name = INVALID_VARIABLE_NAME_ERROR;
+    errors.name = invalidVariableNameError();
   }
   if (!value) {
     errors.value = 'Value cannot be empty';

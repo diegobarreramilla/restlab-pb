@@ -5,6 +5,7 @@ const { sanitizeName, createDirectory, writeFile, safeWriteFileSync, getCollecti
 const { generateUidBasedOnHash, stringifyJson } = require('./common');
 const { stringifyRequestViaWorker, stringifyCollection, stringifyEnvironment, stringifyFolder, DEFAULT_COLLECTION_FORMAT } = require('@usebruno/filestore');
 const { transformProxyConfig } = require('@usebruno/requests/dist/cjs');
+const { t } = require('../i18n');
 
 /**
  * Recursively find a unique folder name by appending incremental numbers
@@ -31,7 +32,7 @@ async function importCollection(collection, collectionLocation, mainWindow, uniq
   let collectionPath = path.join(collectionLocation, folderName);
 
   if (fs.existsSync(collectionPath)) {
-    throw new Error(`collection: ${collectionPath} already exists`);
+    throw new Error(t('ERRORS.COLLECTION_ALREADY_EXISTS', { collectionPath }));
   }
 
   // Recursive function to parse the collection items and create files/folders
@@ -122,7 +123,7 @@ async function importCollection(collection, collectionLocation, mainWindow, uniq
     const collectionContent = await stringifyCollection(collection.root, brunoConfig, { format });
     await writeFile(path.join(collectionPath, 'collection.bru'), collectionContent);
   } else {
-    throw new Error(`Invalid format: ${format}`);
+    throw new Error(t('ERRORS.INVALID_FORMAT', { format }));
   }
 
   const { size, filesCount } = await getCollectionStats(collectionPath);

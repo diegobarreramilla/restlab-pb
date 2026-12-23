@@ -1,5 +1,6 @@
 const { createOpenAI } = require('@ai-sdk/openai');
 const { createAnthropic } = require('@ai-sdk/anthropic');
+const { t } = require('../../i18n');
 
 const OPENAI_COMPATIBLE_PREFIX = 'openai-compatible:';
 
@@ -100,7 +101,7 @@ const getSdk = ({ providerId, apiKey, baseURL }) => {
     sdk = createOpenAI({ apiKey: effectiveKey, baseURL });
   } else {
     const provider = PROVIDERS[providerId];
-    if (!provider) throw new Error(`Unknown AI provider: ${providerId}`);
+    if (!provider) throw new Error(t('ERRORS.UNKNOWN_AI_PROVIDER', { providerId }));
     sdk = provider.createSdk({ apiKey });
   }
 
@@ -205,21 +206,21 @@ const providerLabel = (providerId, aiPreferences) => {
  */
 const getModel = (modelId, { aiPreferences, getApiKey }) => {
   const def = resolveModelDefinition(modelId, aiPreferences);
-  if (!def) throw new Error(`Unknown model: ${modelId}`);
+  if (!def) throw new Error(t('ERRORS.UNKNOWN_MODEL', { modelId }));
 
   const providerConfig = aiPreferences?.providers?.[def.providerId];
   if (!providerConfig?.enabled) {
-    throw new Error(`${providerLabel(def.providerId, aiPreferences)} is not enabled. Enable it in Preferences > AI.`);
+    throw new Error(t('ERRORS.IS_NOT_ENABLED_ENABLE_IT_IN_PREFERENCES_AI', { provider: providerLabel(def.providerId, aiPreferences) }));
   }
 
   const isCompat = isOpenAiCompatibleProviderId(def.providerId);
   const apiKey = getApiKey(def.providerId);
   if (!apiKey && !isCompat) {
-    throw new Error(`${providerLabel(def.providerId, aiPreferences)} API key is not configured. Add it in Preferences > AI.`);
+    throw new Error(t('ERRORS.API_KEY_IS_NOT_CONFIGURED_ADD_IT_IN', { provider: providerLabel(def.providerId, aiPreferences) }));
   }
 
   if (isCompat && !def.baseURL) {
-    throw new Error(`${providerLabel(def.providerId, aiPreferences)} is missing a Base URL. Set one in Preferences > AI.`);
+    throw new Error(t('ERRORS.IS_MISSING_A_BASE_URL_SET_ONE_IN', { provider: providerLabel(def.providerId, aiPreferences) }));
   }
 
   const sdk = getSdk({ providerId: def.providerId, apiKey, baseURL: def.baseURL });
@@ -266,7 +267,7 @@ const validateApiKeyForProvider = async ({ providerId, apiKey, aiPreferences }) 
   const endpointId = endpointIdFromProviderId(providerId);
   const endpoint = endpointId ? getCompatEndpoint(aiPreferences, endpointId) : null;
   if (!endpoint?.baseURL) {
-    throw new Error('Endpoint Base URL is not configured');
+    throw new Error(t('ERRORS.ENDPOINT_BASE_URL_IS_NOT_CONFIGURED'));
   }
   const url = `${endpoint.baseURL.replace(/\/$/, '')}/models`;
   return fetch(url, {

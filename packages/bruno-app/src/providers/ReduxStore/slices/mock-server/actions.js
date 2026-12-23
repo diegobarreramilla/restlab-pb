@@ -5,17 +5,18 @@ import { resolveMockResponseLocation, getMockResponseNameError, getMockResponseD
 import { findMockServerInstance, isMockServerTab } from 'utils/mock-server/mock-server-instances';
 import { mockResponseFromEditorItem } from 'utils/mock-server/mock-responses/editor';
 import { BETA_FEATURES } from 'utils/beta-features';
+import i18n from 'src/i18n';
 
 export const saveMockResponseEditor = (responseUid) => async (dispatch, getState) => {
   const state = getState();
   const editor = state.collections.mockResponseEditors[responseUid];
   if (!editor) {
-    throw new Error('Mock response draft not found');
+    throw new Error(i18n.t('ERRORS.MOCK_RESPONSE_DRAFT_NOT_FOUND'));
   }
 
   const instance = findMockServerInstance(state, editor.mockServerUid);
   if (!instance) {
-    throw new Error('Mock server not found');
+    throw new Error(i18n.t('ERRORS.MOCK_SERVER_NOT_FOUND'));
   }
 
   const mockResponse = mockResponseFromEditorItem(editor.item, responseUid, editor.rules, editor.savedMockResponse);

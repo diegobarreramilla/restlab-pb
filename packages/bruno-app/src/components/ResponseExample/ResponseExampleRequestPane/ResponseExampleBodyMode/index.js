@@ -65,14 +65,14 @@ const ResponseExampleBodyMode = ({ item, collection, exampleUid, body, bodyMode,
         const prettyBodyJson = prettifyJsonString(body.json);
         onBodyEdit(prettyBodyJson);
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid JSON format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_JSON_FORMAT')));
       }
     } else if (body?.xml && bodyMode === 'xml') {
       try {
         const prettyBodyXML = xmlFormat(body.xml, { collapseContent: true });
         onBodyEdit(prettyBodyXML);
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid XML format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_XML_FORMAT')));
       }
     }
   };

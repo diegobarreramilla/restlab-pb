@@ -4,6 +4,7 @@ import { BrunoError } from 'utils/common/error';
 import { validateSchema, updateUidsInCollection, hydrateSeqInCollection } from './common';
 import { transformExampleStatusInCollection } from '@usebruno/common';
 import { openCollectionToBruno } from '@usebruno/converters';
+import i18n from 'src/i18n';
 
 const addUidsToRoot = (collection) => {
   if (collection.root?.request?.headers) {
@@ -62,7 +63,7 @@ export const processOpenCollection = async (jsonData) => {
     return collection;
   } catch (err) {
     console.error('Error processing OpenCollection:', err);
-    throw new BrunoError('Import OpenCollection failed');
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_OPENCOLLECTION_FAILED'));
   }
 };
 

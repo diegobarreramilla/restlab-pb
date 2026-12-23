@@ -60,7 +60,7 @@ const ShareCollection = ({ onClose, collectionUid }) => {
         toast.success(t('SHARE_COLLECTION.COLLECTION_EXPORTED_SUCCESSFULLY'));
       }
     } catch (error) {
-      toast.error('Failed to export collection: ' + error.message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_COLLECTION', { message: error.message }));
     }
   };
 
@@ -70,7 +70,7 @@ const ShareCollection = ({ onClose, collectionUid }) => {
       exportOpenCollection(transformCollectionToSaveToExportAsFile(collectionCopy));
       toast.success(t('SHARE_COLLECTION.COLLECTION_EXPORTED_SUCCESSFULLY'));
     } catch (error) {
-      toast.error('Failed to export collection: ' + error.message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_COLLECTION', { message: error.message }));
       throw error;
     }
   };

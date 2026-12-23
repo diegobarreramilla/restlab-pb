@@ -120,7 +120,7 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
     try {
       const methodPath = item.draft?.request?.method || item.request?.method;
       if (!methodPath) {
-        toastError(new Error('Method path not found in request'));
+        toastError(new Error(t('ERRORS.METHOD_PATH_NOT_FOUND_IN_REQUEST')));
         return;
       }
 
@@ -159,7 +159,7 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
         }));
         toast.success(t('REQUEST_PANE.SAMPLE_MESSAGE_GENERATED'));
       } else {
-        toastError(new Error(result.error || 'Failed to generate sample message'));
+        toastError(new Error(result.error || t('ERRORS.FAILED_TO_GENERATE_SAMPLE_MESSAGE')));
       }
     } catch (error) {
       console.error('Error generating sample message:', error);
@@ -257,7 +257,7 @@ const GrpcBody = ({ item, collection, handleRun }) => {
         collectionUid: collection.uid
       }));
     } catch (e) {
-      toastError(new Error('Unable to prettify. Invalid JSON format.'));
+      toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_JSON_FORMAT')));
     }
   };
 

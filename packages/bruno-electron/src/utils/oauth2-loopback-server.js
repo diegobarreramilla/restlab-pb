@@ -1,4 +1,5 @@
 const http = require('http');
+const { t } = require('../i18n');
 
 // Default redirect URI for OAuth2 flows. It points at this machine, so the authorization
 // response never passes through a third-party host. The same value is shown as the
@@ -41,7 +42,7 @@ const startOauth2LoopbackServer = ({ callbackUrl, onCallback }) => {
   return new Promise((resolve, reject) => {
     const target = parseLoopbackCallbackUrl(callbackUrl);
     if (!target) {
-      reject(new Error('The callback URL must be an http://127.0.0.1:<port> address to use the local callback server'));
+      reject(new Error(t('ERRORS.THE_CALLBACK_URL_MUST_BE_AN_HTTP_127')));
       return;
     }
 

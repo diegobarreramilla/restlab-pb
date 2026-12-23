@@ -5,6 +5,7 @@ const { aiKeyStore } = require('../../store/ai-keys');
 const { getModel, getAvailableModels, isReasoningModel, isOpenAiReasoningModel } = require('./providers');
 const { buildSystemPrompt, buildUserPrompt, STOP_SEQUENCES, sanitizeSuggestion } = require('./autocomplete-prompts');
 const { createCodeRedactor } = require('./context');
+const { t } = require('../../i18n');
 
 const SUPPORTED_SCRIPT_TYPES = ['tests', 'pre-request', 'post-response'];
 
@@ -124,7 +125,7 @@ const registerAutocompleteIpc = () => {
 
     const modelId = pickAutocompleteModelId();
     if (!modelId) {
-      return { error: 'No AI model available. Configure a provider in Preferences > AI.' };
+      return { error: t('ERRORS.NO_AI_MODEL_AVAILABLE_CONFIGURE_A_PROVIDER_IN') };
     }
 
     const security = getAiPrefs().security || null;

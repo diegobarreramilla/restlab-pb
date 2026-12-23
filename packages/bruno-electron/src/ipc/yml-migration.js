@@ -20,6 +20,7 @@ const { unmount, clearCollectionIndex } = require('./mount');
 const { clearBrunoConfig } = require('../store/bruno-config');
 const { preferencesUtil } = require('../store/preferences');
 const { clearRequestUidsForCollection } = require('../cache/requestUids');
+const { t } = require('../i18n');
 const {
   recordBackup,
   findBackup,
@@ -480,7 +481,7 @@ const migrateCollectionOnDisk = async ({
     }
 
     if (parseErrors.length > 0) {
-      throw new Error(`Migration aborted — ${parseErrors.length} file(s) failed to parse:\n${parseErrors.join('\n')}`);
+      throw new Error(t('ERRORS.MIGRATION_ABORTED_FILE_S_FAILED_TO_PARSE_N', { count: parseErrors.length, files: parseErrors.join('\n') }));
     }
 
     const collisions = conversionPlan
@@ -490,7 +491,7 @@ const migrateCollectionOnDisk = async ({
       collisions.push(ocYmlPath);
     }
     if (collisions.length > 0) {
-      throw new Error(`Migration aborted — target yml file(s) already exist:\n${collisions.join('\n')}`);
+      throw new Error(t('ERRORS.MIGRATION_ABORTED_TARGET_YML_FILE_S_ALREADY_EXIST', { files: collisions.join('\n') }));
     }
 
     // Phase 2: write the converted yml files
@@ -578,7 +579,7 @@ const migrateCollectionToYml = async ({ mainWindow, watcher, collectionPathname,
   let brunoConfig;
   try {
     if (getCollectionFormat(collectionPathname) === 'yml') {
-      throw new Error('Collection is already in YML format');
+      throw new Error(t('ERRORS.COLLECTION_IS_ALREADY_IN_YML_FORMAT'));
     }
     brunoConfig = JSON.parse(fs.readFileSync(brunoJsonPath, 'utf8'));
   } catch (error) {
@@ -683,7 +684,7 @@ const getYmlMigrationBackupInfo = async () => {
 
 const getYmlMigrationBackup = async (collectionPathname) => {
   if (typeof collectionPathname !== 'string' || !collectionPathname) {
-    throw new Error('A collection path is required');
+    throw new Error(t('ERRORS.A_COLLECTION_PATH_IS_REQUIRED'));
   }
   return findBackup(getYmlMigrationBackupRoot(), collectionPathname, { retentionDays: preferencesUtil.getMigrationBackupRetentionDays() });
 };

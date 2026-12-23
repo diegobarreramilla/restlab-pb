@@ -23,14 +23,15 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { BRUNO_VARIABLE_DATATYPES, valueToString, getDuplicateSecretNames } from '@usebruno/common/utils';
 import { variableNameRegex } from 'utils/common/regex';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import toast from 'react-hot-toast';
 import { Tooltip } from 'react-tooltip';
 import { getAllVariables, getGlobalEnvironmentVariables, getGlobalEnvironmentVariablesMasked } from 'utils/collections';
 import {
   stripEnvVarUid,
-  DUPLICATE_SECRET_NAMES_ERROR,
-  DUPLICATE_SECRET_NAME_FIELD_ERROR
+  duplicateSecretNamesError,
+  duplicateSecretNameFieldError,
+  EnvironmentValidationError
 } from 'utils/environments';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
@@ -437,7 +438,7 @@ const EnvironmentVariablesTable = ({
               .required(t('ENVIRONMENTS.NAME_CANNOT_BE_EMPTY'))
               .matches(
                 variableNameRegex,
-                INVALID_VARIABLE_NAME_ERROR
+                invalidVariableNameError()
               )
               .trim()
         }),
@@ -467,10 +468,10 @@ const EnvironmentVariablesTable = ({
         } else if (!variableNameRegex.test(variable.name)) {
           if (!errors[index]) errors[index] = {};
           errors[index].name
-            = INVALID_VARIABLE_NAME_ERROR;
+            = invalidVariableNameError();
         } else if (variable.secret && duplicateSecrets.has(variable.name.trim())) {
           if (!errors[index]) errors[index] = {};
-          errors[index].name = DUPLICATE_SECRET_NAME_FIELD_ERROR;
+          errors[index].name = duplicateSecretNameFieldError();
         }
       });
       return Object.keys(errors).length > 0 ? errors : {};
@@ -712,7 +713,7 @@ const EnvironmentVariablesTable = ({
     }
 
     if (getDuplicateSecretNames(activeCurrent).size > 0) {
-      toast.error(DUPLICATE_SECRET_NAMES_ERROR);
+      toast.error(duplicateSecretNamesError());
       return;
     }
 
@@ -815,17 +816,17 @@ const EnvironmentVariablesTable = ({
     });
 
     if (hasValidationErrors) {
-      return Promise.reject(new Error('Please fix validation errors before saving'));
+      return Promise.reject(new Error(t('ERRORS.PLEASE_FIX_VALIDATION_ERRORS_BEFORE_SAVING')));
     }
 
     if (getDuplicateSecretNames(namedValues).size > 0) {
-      return Promise.reject(new Error(DUPLICATE_SECRET_NAMES_ERROR));
+      return Promise.reject(new EnvironmentValidationError(duplicateSecretNamesError()));
     }
 
     return onSave(cloneDeep(persistedVariables))
       .catch((error) => {
         console.error(error);
-        throw new Error('An error occurred while saving the changes');
+        throw new Error(t('ERRORS.AN_ERROR_OCCURRED_WHILE_SAVING_THE_CHANGES'));
       })
       .then(() => {
         onDraftClear();
@@ -1068,7 +1069,7 @@ const EnvironmentVariablesTable = ({
             const rowError = isLastEmptyRow
               ? null
               : formik.getFieldMeta(`${actualIndex}.name`).error
-                || (isDuplicateSecret ? DUPLICATE_SECRET_NAME_FIELD_ERROR : null);
+                || (isDuplicateSecret ? duplicateSecretNameFieldError() : null);
 
             return (
               <>

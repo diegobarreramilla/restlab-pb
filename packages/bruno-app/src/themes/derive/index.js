@@ -1,6 +1,7 @@
 import { darken, mix, readableColor, rgba } from 'polished';
 import { legibleOn } from 'themes/legibility';
 import { set } from 'lodash';
+import i18n from 'src/i18n';
 
 export const PALETTE_KEYS = [
   'bg', 'bgAlt', 'surface', 'overlay', 'fg', 'fgMuted', 'accent', 'accentAlt',
@@ -27,7 +28,7 @@ const SHADOWS = {
 export const deriveTheme = ({ mode, palette, overrides = {} }) => {
   const missing = PALETTE_KEYS.filter((key) => !palette[key]);
   if (missing.length) {
-    throw new Error(`The theme palette is missing ${missing.join(', ')}`);
+    throw new Error(i18n.t('ERRORS.THE_THEME_PALETTE_IS_MISSING', { value: missing.join(', ') }));
   }
 
   const p = palette;

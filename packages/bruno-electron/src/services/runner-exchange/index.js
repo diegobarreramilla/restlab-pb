@@ -1,6 +1,7 @@
 const { copyFile, writeFile } = require('node:fs/promises');
 const { safeParseJSON, safeStringifyJSON, parseDataFromResponse } = require('../../utils/common');
 const { getStatements, getFiles, withSecureDelete } = require('../sqlite');
+const { t } = require('../../i18n');
 
 const JSON_CONTENT_TYPE = 'application/json';
 const MAX_RENDERABLE_RESPONSE_BYTES = 50 * 1024 * 1024;
@@ -97,7 +98,7 @@ const readRunnerExchange = async (requestUid) => {
 
 const saveRunnerResponseBody = async (requestUid, filePath) => {
   const row = getStatements().execute('get_runner_response', { request_uid: requestUid });
-  if (!row || !row.response_file_id) throw new Error('The stored response could not be found');
+  if (!row || !row.response_file_id) throw new Error(t('ERRORS.THE_STORED_RESPONSE_COULD_NOT_BE_FOUND'));
 
   const location = row.body_file_id ? getFiles().locate(row.body_file_id) : null;
   if (location?.path) {

@@ -52,14 +52,14 @@ const useGraphqlSchema = (endpoint, environment, request, collection) => {
   const loadSchemaFromIntrospection = async () => {
     const response = await fetchGqlSchema(endpoint, environment, request, collection);
     if (!response) {
-      throw new Error('Introspection query failed');
+      throw new Error(t('ERRORS.INTROSPECTION_QUERY_FAILED'));
     }
     if (response.status !== 200) {
       throw new Error(response.statusText);
     }
     const data = response.data?.data;
     if (!data) {
-      throw new Error('No data returned from introspection query');
+      throw new Error(t('ERRORS.NO_DATA_RETURNED_FROM_INTROSPECTION_QUERY'));
     }
     setSchemaSource('introspection');
     return data;

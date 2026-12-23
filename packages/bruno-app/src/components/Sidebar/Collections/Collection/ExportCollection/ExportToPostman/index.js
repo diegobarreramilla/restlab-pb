@@ -11,10 +11,9 @@ import Modal from 'components/Modal';
 import Dropdown from 'components/Dropdown';
 import { browseDirectory, exportCollectionToPostman } from 'providers/ReduxStore/slices/collections/actions';
 import { exportPostmanCollection } from 'utils/exporters/postman-collection';
+import { isIpcErrorOfKind } from 'utils/common/error';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
-
-const FILE_EXISTS_ERROR = 'Name already exists in this location.';
 
 const ExportToPostman = ({ onClose, onExported, collection }) => {
   const { t } = useTranslation();
@@ -49,7 +48,8 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
   });
 
   // a conflicting filename is tracked for showing error
-  const fileExists = formik.errors.fileName === FILE_EXISTS_ERROR;
+  const fileExistsError = t('SIDEBAR.NAME_ALREADY_EXISTS_IN_LOCATION');
+  const fileExists = formik.errors.fileName === fileExistsError;
 
   async function handleExport(values, overwrite) {
     if (isExporting) return;
@@ -64,11 +64,11 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
       const message = error?.message || String(error);
 
       // the filename already exists, surface it as a error message
-      if (!overwrite && message.includes('already exists')) {
-        formik.setFieldError('fileName', FILE_EXISTS_ERROR);
+      if (!overwrite && isIpcErrorOfKind(error, 'AlreadyExists')) {
+        formik.setFieldError('fileName', fileExistsError);
         return;
       }
-      toast.error('Failed to export collection: ' + message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_COLLECTION', { message }));
     } finally {
       setIsExporting(false);
     }

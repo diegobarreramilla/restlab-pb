@@ -170,7 +170,7 @@ const MigrateCollectionToYmlModal = () => {
         toast.success(t('MIGRATION.COLLECTION_BACKUP_EXPORTED'));
       }
     } catch (error) {
-      toast.error('Failed to export backup: ' + error.message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_BACKUP', { message: error.message }));
     } finally {
       setIsExporting(false);
     }

@@ -103,6 +103,14 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   `bruno-electron/src/i18n`, with every key in `translation/en.json` and each other language (its spec checks
   keys and `{{variables}}`). The menu is rebuilt when preferences are saved, so it follows the language. Electron
   does not translate its role labels on Linux and Windows: give each `role` entry its own `label`.
+- Error messages are interface text too. In the main process, a message the user can see goes through `t` under
+  `ERRORS.*`; machine codes the renderer maps to its own text (`STRICT_NETWORK`, `invalid-url`) and messages for
+  an external agent (the MCP server) stay as they are. In bruno-app, `new Error(...)` messages use `ERRORS.*`
+  (`errors.json`) and the audit flags a literal one; a message naming code (`useApp must be used within…`) is for
+  developers and stays English.
+- Never tell errors apart by their text, which is translated. In the renderer, throw a class
+  (`EnvironmentValidationError`) and test `instanceof`. Across IPC only the message survives: the main process
+  throws `translatedError('AlreadyExists', key, values)`, and the renderer checks `isIpcErrorOfKind(err, 'AlreadyExists')`.
 - Adding a language: copy `translation/en/` to `translation/<code>/`, translate it, add it to
   `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`)
   and translations (`bruno-electron/src/i18n/translation/<code>.json`, required in its `index.js`).

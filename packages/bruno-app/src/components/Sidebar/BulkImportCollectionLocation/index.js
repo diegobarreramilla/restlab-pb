@@ -31,6 +31,7 @@ import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
 import get from 'lodash/get';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const STATUS = {
   LOADING: 'loading',
@@ -100,7 +101,7 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
       collection = await processBrunoCollection(rawData);
       break;
     default:
-      throw new Error('Unknown collection format');
+      throw new Error(i18n.t('ERRORS.UNKNOWN_COLLECTION_FORMAT'));
   }
 
   return { collection, issues };

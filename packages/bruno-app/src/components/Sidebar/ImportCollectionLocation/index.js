@@ -29,6 +29,7 @@ import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import { APP_NAME } from 'utils/branding';
 import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 // Extract collection name from raw data
 const getCollectionName = (format, rawData) => {
@@ -109,7 +110,7 @@ const convertCollection = async (format, rawData, { groupingType, collectionForm
         collection = rawData;
         break;
       default:
-        throw new Error('Unknown collection format');
+        throw new Error(i18n.t('ERRORS.UNKNOWN_COLLECTION_FORMAT'));
     }
 
     return { collection, issues, report };

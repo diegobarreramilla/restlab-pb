@@ -422,6 +422,9 @@
     "NPM_INSTALL_FAILED": "npm install falló (código de salida {{exitCode}}). Prueba el comando manual de arriba.",
     "SORT_Z_A": "Ordenar Z-A",
     "CLEAR_SORT": "Quitar orden",
-    "SORT_A_Z": "Ordenar A-Z"
+    "SORT_A_Z": "Ordenar A-Z",
+    "NO_COLLECTIONS_IN_THIS_WORKSPACE": "No hay colecciones en este espacio de trabajo",
+    "NAME_ALREADY_EXISTS_IN_LOCATION": "Ese nombre ya existe en esta ubicación.",
+    "DOCS_TAGS_HINT": "Las etiquetas son marcas en peticiones y carpetas (p. ej. smoke, WIP), y una petición también coincide con las etiquetas de sus carpetas. Gestiónalas en Petición › Ajustes y Carpeta › Ajustes"
   }
 }

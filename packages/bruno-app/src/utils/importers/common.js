@@ -21,7 +21,7 @@ export const validateSchema = async (collections = []) => {
     return await Promise.all(collections.map((collection) => collectionSchema.validate(collection)));
   } catch (err) {
     console.log(err);
-    throw new BrunoError('The Collection file is corrupted');
+    throw new BrunoError(i18n.t('ERRORS.THE_COLLECTION_FILE_IS_CORRUPTED'));
   }
 };
 
@@ -244,7 +244,7 @@ export const fetchAndValidateApiSpecFromUrl = ({ url }) => {
       })
       .catch((err) => {
         console.error(err);
-        reject(new BrunoError('Failed to fetch API specification: ' + err.message));
+        reject(new BrunoError(i18n.t('ERRORS.FAILED_TO_FETCH_API_SPECIFICATION') + err.message));
       });
   });
 };

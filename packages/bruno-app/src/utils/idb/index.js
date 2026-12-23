@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 export const saveCollectionToIdb = (connection, collection) => {
   return new Promise((resolve, reject) => {
     connection
@@ -23,7 +24,7 @@ export const getCollectionsFromIdb = (connection) => {
       })
       .then((collections) => {
         if (!Array.isArray(collections)) {
-          return new Error('IDB Corrupted');
+          return new Error(i18n.t('ERRORS.IDB_CORRUPTED'));
         }
 
         return resolve(collections);

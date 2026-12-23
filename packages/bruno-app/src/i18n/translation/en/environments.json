@@ -175,6 +175,10 @@
     "REQUEST_VARS": "Request Vars",
     "FOLDER_VARS": "Folder Vars",
     "COLLECTION_VARS": "Collection Vars",
-    "NAME_EXISTS_IN_SCOPE": "\"{{name}}\" already exists in {{scope}}. Use a different name."
+    "NAME_EXISTS_IN_SCOPE": "\"{{name}}\" already exists in {{scope}}. Use a different name.",
+    "INVALID_VARIABLE_NAMES": "Invalid variable name(s): {{names}}",
+    "INVALID_VARIABLE_NAME_CHARACTERS": "Variable contains invalid characters. Must only contain alphanumeric characters, \"-\", \"_\", \".\"",
+    "DUPLICATE_SECRET_NAMES": "Duplicate secret names are not allowed",
+    "SECRET_NAMES_MUST_BE_UNIQUE": "Secret names must be unique"
   }
 }

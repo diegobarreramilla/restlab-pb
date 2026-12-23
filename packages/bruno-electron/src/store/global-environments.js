@@ -4,6 +4,7 @@ const { parseValueByDataType, valueToString } = require('@usebruno/common/utils'
 const { encryptStringSafe, decryptStringSafe } = require('../utils/encryption');
 const { environmentSchema } = require('@usebruno/schema');
 const { posixifyPath } = require('../utils/filesystem');
+const { t } = require('../i18n');
 
 class GlobalEnvironmentsStore {
   constructor() {
@@ -132,7 +133,7 @@ class GlobalEnvironmentsStore {
     let globalEnvironments = this.getGlobalEnvironments();
     const existingEnvironment = globalEnvironments.find((env) => env?.name == name);
     if (existingEnvironment) {
-      throw new Error('Environment with the same name already exists');
+      throw new Error(t('ERRORS.ENVIRONMENT_WITH_THE_SAME_NAME_ALREADY_EXISTS'));
     }
     globalEnvironments.push({
       uid,

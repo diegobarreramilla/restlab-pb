@@ -181,7 +181,7 @@ export const saveApiSpecToFile
 
         if (!apiSpec) {
           if (!silent) toast.error(i18n.t('REDUX_STORE.ERROR_SAVING_FILE'));
-          return reject(new Error('API spec not found'));
+          return reject(new Error(i18n.t('ERRORS.API_SPEC_NOT_FOUND')));
         }
 
         ipcRenderer
@@ -236,12 +236,12 @@ const invokeOnWorkspaceApiSpec = (uid, channel, ...args) => (dispatch, getState)
   const state = getState();
   const apiSpec = findApiSpecByUid(state.apiSpec.apiSpecs, uid);
   if (!apiSpec) {
-    return Promise.reject(new Error('API Spec not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.API_SPEC_NOT_FOUND_2')));
   }
 
   const activeWorkspace = getActiveWorkspace(state);
   if (!activeWorkspace?.pathname) {
-    return Promise.reject(new Error('No active workspace'));
+    return Promise.reject(new Error(i18n.t('ERRORS.NO_ACTIVE_WORKSPACE')));
   }
 
   const { ipcRenderer } = window;
@@ -274,7 +274,7 @@ const removeApiSpecOverIpc = (channel) => ({ uid }) => (dispatch, getState) => {
   const state = getState();
   const apiSpec = findApiSpecByUid(state.apiSpec.apiSpecs, uid);
   if (!apiSpec) {
-    return Promise.reject(new Error('API Spec not found'));
+    return Promise.reject(new Error(i18n.t('ERRORS.API_SPEC_NOT_FOUND_2')));
   }
 
   const activeWorkspace = getActiveWorkspace(state);

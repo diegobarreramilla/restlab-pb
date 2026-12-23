@@ -12,6 +12,7 @@ import {
   upsertMockServerInstance
 } from 'providers/ReduxStore/slices/mock-server/index';
 import { APP_NAME } from 'utils/branding';
+import i18n from 'src/i18n';
 
 export const DEFAULT_MOCK_SERVER_PORT = 4000;
 export const MOCK_SERVER_PORT_MIN = 1;
@@ -21,21 +22,21 @@ export const getMockServerPortRangeError = (port) => {
   const trimmedPort = typeof port === 'string' ? port.trim() : port;
 
   if (trimmedPort === '' || trimmedPort === null || trimmedPort === undefined) {
-    return 'Port is required';
+    return i18n.t('ERRORS.PORT_IS_REQUIRED');
   }
 
   const normalizedPort = Number(trimmedPort);
 
   if (!Number.isInteger(normalizedPort)) {
-    return 'Port must be a whole number';
+    return i18n.t('ERRORS.PORT_MUST_BE_A_WHOLE_NUMBER');
   }
 
   if (normalizedPort < MOCK_SERVER_PORT_MIN) {
-    return 'Port must be at least 1';
+    return i18n.t('ERRORS.PORT_MUST_BE_AT_LEAST', { min: MOCK_SERVER_PORT_MIN });
   }
 
   if (normalizedPort > MOCK_SERVER_PORT_MAX) {
-    return 'Port must be 65535 or less';
+    return i18n.t('ERRORS.PORT_MUST_BE_AT_MOST', { max: MOCK_SERVER_PORT_MAX });
   }
 
   return null;
@@ -172,7 +173,7 @@ export const saveMockServerInstance = (instance) => async (dispatch, getState) =
   );
 
   if (!workspacePath) {
-    throw new Error('Workspace path is required.');
+    throw new Error(i18n.t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
   }
 
   const result = await window.ipcRenderer.invoke('renderer:mock-server-save-instance', {
@@ -181,7 +182,7 @@ export const saveMockServerInstance = (instance) => async (dispatch, getState) =
   });
 
   if (!result?.success) {
-    throw new Error(result?.error || 'Failed to save mock server');
+    throw new Error(result?.error || i18n.t('ERRORS.FAILED_TO_SAVE_MOCK_SERVER'));
   }
 
   const savedInstance = result.instance || instance;
@@ -220,7 +221,7 @@ export const deleteMockServerInstance = (mockServerUid) => async (dispatch, getS
     });
 
     if (!result?.success) {
-      throw new Error(result?.error || 'Failed to delete mock server data');
+      throw new Error(result?.error || i18n.t('ERRORS.FAILED_TO_DELETE_MOCK_SERVER_DATA'));
     }
   }
 
@@ -335,7 +336,7 @@ export const resolveMockServerStartPayload = (instance, { collection, apiSpecs, 
   if (instance.sourceType === 'spec') {
     const spec = resolveInstanceSpec(instance, apiSpecs);
     if (!spec?.pathname) {
-      throw new Error('Selected API spec is not available. Open it in the workspace first.');
+      throw new Error(i18n.t('ERRORS.SELECTED_API_SPEC_IS_NOT_AVAILABLE_OPEN_IT'));
     }
 
     return {
@@ -350,7 +351,7 @@ export const resolveMockServerStartPayload = (instance, { collection, apiSpecs, 
   }
 
   if (!collection?.pathname) {
-    throw new Error('Selected collection is not available.');
+    throw new Error(i18n.t('ERRORS.SELECTED_COLLECTION_IS_NOT_AVAILABLE'));
   }
 
   return {
@@ -401,11 +402,11 @@ export const getMockServerNameError = (name) => {
   const value = name == null ? '' : String(name).trim();
 
   if (!value.length) {
-    return 'Name is required';
+    return i18n.t('COMMON.NAME_IS_REQUIRED');
   }
 
   if (value.length > 255) {
-    return 'Must be 255 characters or less';
+    return i18n.t('COMMON.MAX_255_CHARACTERS');
   }
 
   return '';
@@ -445,7 +446,7 @@ export const checkMockServerPortAvailable = async (port, instances, { excludeUid
   });
 
   if (!result?.success) {
-    throw new Error(result?.error || 'Failed to check port availability');
+    throw new Error(result?.error || i18n.t('ERRORS.FAILED_TO_CHECK_PORT_AVAILABILITY'));
   }
 
   return result;
@@ -459,14 +460,14 @@ export const getMockServerPortError = (portCheck, port) => {
   const normalizedPort = Number(port);
 
   if (portCheck.reason === 'system') {
-    return `Port ${normalizedPort} is already in use on this system.`;
+    return i18n.t('ERRORS.PORT_IN_USE_ON_SYSTEM', { port: normalizedPort });
   }
 
   if (portCheck.reason === 'bruno' || portCheck.reason === 'bruno-config') {
-    return `Port ${normalizedPort} is already used by another mock server in ${APP_NAME}.`;
+    return i18n.t('ERRORS.PORT_USED_BY_ANOTHER_MOCK_SERVER', { port: normalizedPort, appName: APP_NAME });
   }
 
-  return 'Port must be between 1 and 65535.';
+  return i18n.t('ERRORS.PORT_MUST_BE_BETWEEN', { min: MOCK_SERVER_PORT_MIN, max: MOCK_SERVER_PORT_MAX });
 };
 
 export const suggestAvailableMockServerPort = async (instances, { excludeUid, startPort } = {}) => {

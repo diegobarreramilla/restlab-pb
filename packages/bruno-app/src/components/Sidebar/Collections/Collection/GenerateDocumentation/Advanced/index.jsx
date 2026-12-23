@@ -8,8 +8,6 @@ import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
 import { useTranslation } from 'react-i18next';
 
-const TAGS_HINT = 'Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders\' tags. Manage them in Request › Settings and Folder › Settings';
-
 const Advanced = ({
   filterByTags,
   onFilterModeChange,
@@ -76,7 +74,7 @@ const Advanced = ({
                   <span
                     className="adv-radio-hint"
                     data-tooltip-id="docs-tags-hint"
-                    data-tooltip-content={TAGS_HINT}
+                    data-tooltip-content={t('SIDEBAR.DOCS_TAGS_HINT')}
                   >
                     <IconInfoCircle size={16} aria-hidden="true" />
                   </span>

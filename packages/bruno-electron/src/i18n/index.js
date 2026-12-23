@@ -35,4 +35,14 @@ const t = (key, values = {}) => {
   return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (match, name) => (name in values ? String(values[name]) : match));
 };
 
-module.exports = { t, setLanguage, getLanguage, resolveLanguage, TRANSLATIONS };
+/**
+ * An error whose message is translated, named after its kind so the renderer can tell cases apart without
+ * reading the text: over IPC it arrives as "<kind>Error: <message>" (see isIpcErrorOfKind in bruno-app).
+ */
+const translatedError = (kind, key, values) => {
+  const error = new Error(t(key, values));
+  error.name = `${kind}Error`;
+  return error;
+};
+
+module.exports = { t, translatedError, setLanguage, getLanguage, resolveLanguage, TRANSLATIONS };

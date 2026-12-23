@@ -227,10 +227,10 @@ const CollectionApp = ({ item, collection }) => {
     async (pathname, options) => {
       const target = findItemInCollectionByPathname(collection, pathname);
       if (!target) {
-        throw new Error(`Request not found: ${pathname}`);
+        throw new Error(t('ERRORS.REQUEST_NOT_FOUND', { pathname }));
       }
       if (!isItemARequest(target)) {
-        throw new Error(`Item is not a request: ${pathname}`);
+        throw new Error(t('ERRORS.ITEM_IS_NOT_A_REQUEST', { pathname }));
       }
 
       const requestUid = uuid();

@@ -6,8 +6,6 @@ import { IconChevronDown } from '@tabler/icons';
 import { COLLECTION_SOURCE, COLLECTION_SOURCE_ITEMS } from '../apiSpecSources';
 import { useTranslation } from 'react-i18next';
 
-const NO_COLLECTIONS_HINT = 'No collections in this workspace';
-
 const CollectionSourceFields = ({
   collectionUid,
   collectionLocation,
@@ -61,7 +59,7 @@ const CollectionSourceFields = ({
         {hasWorkspaceCollections ? null : (
           <Tooltip
             anchorSelect=".segment-no-collections"
-            content={NO_COLLECTIONS_HINT}
+            content={t('SIDEBAR.NO_COLLECTIONS_IN_THIS_WORKSPACE')}
             className="api-spec-hint-tooltip"
             place="top"
             data-testid="api-spec-no-collections"

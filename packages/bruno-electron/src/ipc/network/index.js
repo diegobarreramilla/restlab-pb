@@ -47,6 +47,7 @@ const { getCertsAndProxyConfig, buildCertsAndProxyConfig } = require('./cert-uti
 const { easterEggResponse } = require('../../utils/woof');
 const { createRunnerExchangeEmitters } = require('./runner-exchange');
 const { saveRunnerResponseBody } = require('../../services/runner-exchange');
+const { t } = require('../../i18n');
 const { buildFormUrlEncodedPayload, isFormData, getMediaType, extractBoundaryFromContentType } = require('@usebruno/common').utils;
 
 const ERROR_OCCURRED_WHILE_EXECUTING_REQUEST = 'Error occurred while executing the request!';
@@ -142,7 +143,7 @@ const finishRequestForSending = (request, { envVars, runtimeVariables, processEn
     try {
       request.data.variables = JSON.parse(request.data.variables);
     } catch (err) {
-      throw new Error(`Failed to parse GraphQL variables: ${err.message}`);
+      throw new Error(t('ERRORS.FAILED_TO_PARSE_GRAPHQL_VARIABLES', { message: err.message }));
     }
   }
 
@@ -259,7 +260,7 @@ const configureRequest = async (
     try {
       applyOAuth1ToRequest(request, collectionPath);
     } catch (error) {
-      throw new Error(`OAuth1 signing failed: ${error.message}`);
+      throw new Error(t('ERRORS.OAUTH1_SIGNING_FAILED', { message: error.message }));
     }
   }
 
@@ -1444,7 +1445,7 @@ const registerNetworkIpc = (mainWindow) => {
         oauth2Store.clearSessionIdOfCollection({ collectionUid: uid, url, credentialsId });
         resolve();
       } catch (err) {
-        reject(new Error('Could not clear oauth2 cache'));
+        reject(new Error(t('ERRORS.COULD_NOT_CLEAR_OAUTH2_CACHE')));
       }
     });
   });
@@ -1702,7 +1703,7 @@ const registerNetworkIpc = (mainWindow) => {
           if (item.type === 'grpc-request') {
             mainWindow.webContents.send('main:run-folder-event', {
               type: 'runner-request-skipped',
-              error: 'gRPC requests are skipped in folder/collection runs',
+              error: t('ERRORS.GRPC_REQUESTS_ARE_SKIPPED_IN_FOLDER_COLLECTION_RUNS'),
               responseReceived: {
                 status: 'skipped',
                 statusText: 'gRPC request skipped',
@@ -1724,7 +1725,7 @@ const registerNetworkIpc = (mainWindow) => {
           if (abortController.signal.aborted) {
             mainWindow.webContents.send('main:run-folder-event', {
               type: 'runner-request-skipped',
-              error: 'Runner execution cancelled',
+              error: t('ERRORS.RUNNER_EXECUTION_CANCELLED'),
               responseReceived: {
                 status: 'skipped',
                 statusText: 'Runner execution cancelled',
@@ -1745,7 +1746,7 @@ const registerNetworkIpc = (mainWindow) => {
           if (promptVars.length > 0) {
             mainWindow.webContents.send('main:run-folder-event', {
               type: 'runner-request-skipped',
-              error: 'Request has been skipped due to containing prompt variables',
+              error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_DUE_TO_CONTAINING_PROMPT'),
               responseReceived: {
                 status: 'skipped',
                 statusText: `Prompt variables detected in request. Runner execution is not supported for requests with prompt variables. \n Promps: ${promptVars.join(', ')}`,
@@ -1840,7 +1841,7 @@ const registerNetworkIpc = (mainWindow) => {
             if (preRequestScriptResult?.skipRequest) {
               mainWindow.webContents.send('main:run-folder-event', {
                 type: 'runner-request-skipped',
-                error: 'Request has been skipped from pre-request script',
+                error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_FROM_PRE_REQUEST_SCRIPT'),
                 responseReceived: {
                   status: 'skipped',
                   statusText: 'request skipped via pre-request script',
@@ -2194,7 +2195,7 @@ const registerNetworkIpc = (mainWindow) => {
           if (nextRequestName !== undefined) {
             nJumps++;
             if (nJumps > 10000) {
-              throw new Error('Too many jumps, possible infinite loop');
+              throw new Error(t('ERRORS.TOO_MANY_JUMPS_POSSIBLE_INFINITE_LOOP'));
             }
             if (nextRequestName === null) {
               break;

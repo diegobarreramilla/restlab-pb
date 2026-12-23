@@ -1,6 +1,7 @@
 import { sanitizeName, validateName } from 'utils/common/regex';
 import path, { normalizePath } from 'utils/common/path';
 import { isWindowsOS } from 'utils/common/platform';
+import i18n from 'src/i18n';
 
 export const API_SPEC_SOURCE = {
   BLANK: 'blank',
@@ -18,9 +19,9 @@ export const COLLECTION_SOURCE_ITEMS = [
   { value: COLLECTION_SOURCE.FILESYSTEM, labelKey: 'SIDEBAR.FROM_FILESYSTEM' }
 ];
 
-export const API_SPEC_NAME_TAKEN_ERROR = 'A spec with this name already exists in this location';
+export const apiSpecNameTakenError = () => i18n.t('ERRORS.API_SPEC_NAME_TAKEN');
 
-export const INVALID_URL_ERROR = 'Enter a valid http(s) URL';
+export const invalidHttpUrlError = () => i18n.t('ERRORS.ENTER_A_VALID_HTTP_URL');
 
 export const DEFAULT_API_SPEC_EXTENSION = '.yaml';
 

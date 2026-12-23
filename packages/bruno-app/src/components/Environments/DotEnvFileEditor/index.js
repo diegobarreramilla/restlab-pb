@@ -3,7 +3,7 @@ import { useTheme } from 'providers/Theme';
 import { uuid } from 'utils/common';
 import { useFormik } from 'formik';
 import { variableNameRegex } from 'utils/common/regex';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import toast from 'react-hot-toast';
 import useDeferredLoading from 'hooks/useDeferredLoading';
 
@@ -73,7 +73,7 @@ const DotEnvFileEditor = ({
         } else if (!variableNameRegex.test(variable.name)) {
           if (!errors[index]) errors[index] = {};
           errors[index].name
-            = INVALID_VARIABLE_NAME_ERROR;
+            = invalidVariableNameError();
         }
       });
       return Object.keys(errors).length > 0 ? errors : {};

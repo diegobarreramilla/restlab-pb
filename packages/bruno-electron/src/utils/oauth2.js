@@ -8,6 +8,7 @@ const { safeParseJSON, safeStringifyJSON } = require('./common');
 const { preferencesUtil } = require('../store/preferences');
 const qs = require('qs');
 const { DEFAULT_OAUTH2_CALLBACK_URL } = require('./oauth2-loopback-server');
+const { t } = require('../i18n');
 
 const oauth2Store = new Oauth2Store();
 
@@ -160,7 +161,7 @@ const getOAuth2TokenUsingAuthorizationCode = async ({ request, collectionUid, fo
   // Validate required fields
   if (!authorizationUrl) {
     return {
-      error: 'Authorization URL is required for OAuth2 authorization code flow',
+      error: t('ERRORS.AUTHORIZATION_URL_IS_REQUIRED_FOR_OAUTH2_AUTHORIZATION_CODE'),
       credentials: null,
       url,
       credentialsId
@@ -169,7 +170,7 @@ const getOAuth2TokenUsingAuthorizationCode = async ({ request, collectionUid, fo
 
   if (!url) {
     return {
-      error: 'Access Token URL is required for OAuth2 authorization code flow',
+      error: t('ERRORS.ACCESS_TOKEN_URL_IS_REQUIRED_FOR_OAUTH2_AUTHORIZATION'),
       credentials: null,
       url: authorizationUrl,
       credentialsId
@@ -178,7 +179,7 @@ const getOAuth2TokenUsingAuthorizationCode = async ({ request, collectionUid, fo
 
   if (!effectiveCallbackUrl) {
     return {
-      error: 'Callback URL is required for OAuth2 authorization code flow',
+      error: t('ERRORS.CALLBACK_URL_IS_REQUIRED_FOR_OAUTH2_AUTHORIZATION_CODE'),
       credentials: null,
       url,
       credentialsId
@@ -187,7 +188,7 @@ const getOAuth2TokenUsingAuthorizationCode = async ({ request, collectionUid, fo
 
   if (!clientId) {
     return {
-      error: 'Client ID is required for OAuth2 authorization code flow',
+      error: t('ERRORS.CLIENT_ID_IS_REQUIRED_FOR_OAUTH2_AUTHORIZATION_CODE'),
       credentials: null,
       url,
       credentialsId
@@ -393,7 +394,7 @@ const getOAuth2TokenUsingClientCredentials = async ({ request, collectionUid, fo
   // Validate required fields
   if (!url) {
     return {
-      error: 'Access Token URL is required for OAuth2 client credentials flow',
+      error: t('ERRORS.ACCESS_TOKEN_URL_IS_REQUIRED_FOR_OAUTH2_CLIENT'),
       credentials: null,
       url,
       credentialsId
@@ -402,7 +403,7 @@ const getOAuth2TokenUsingClientCredentials = async ({ request, collectionUid, fo
 
   if (!clientId) {
     return {
-      error: 'Client ID is required for OAuth2 client credentials flow',
+      error: t('ERRORS.CLIENT_ID_IS_REQUIRED_FOR_OAUTH2_CLIENT_CREDENTIALS'),
       credentials: null,
       url,
       credentialsId
@@ -522,7 +523,7 @@ const getOAuth2TokenUsingPasswordCredentials = async ({ request, collectionUid, 
   // Validate required fields
   if (!url) {
     return {
-      error: 'Access Token URL is required for OAuth2 password credentials flow',
+      error: t('ERRORS.ACCESS_TOKEN_URL_IS_REQUIRED_FOR_OAUTH2_PASSWORD'),
       credentials: null,
       url,
       credentialsId
@@ -531,7 +532,7 @@ const getOAuth2TokenUsingPasswordCredentials = async ({ request, collectionUid, 
 
   if (!username) {
     return {
-      error: 'Username is required for OAuth2 password credentials flow',
+      error: t('ERRORS.USERNAME_IS_REQUIRED_FOR_OAUTH2_PASSWORD_CREDENTIALS_FLOW'),
       credentials: null,
       url,
       credentialsId
@@ -540,7 +541,7 @@ const getOAuth2TokenUsingPasswordCredentials = async ({ request, collectionUid, 
 
   if (!password) {
     return {
-      error: 'Password is required for OAuth2 password credentials flow',
+      error: t('ERRORS.PASSWORD_IS_REQUIRED_FOR_OAUTH2_PASSWORD_CREDENTIALS_FLOW'),
       credentials: null,
       url,
       credentialsId
@@ -549,7 +550,7 @@ const getOAuth2TokenUsingPasswordCredentials = async ({ request, collectionUid, 
 
   if (!clientId) {
     return {
-      error: 'Client ID is required for OAuth2 password credentials flow',
+      error: t('ERRORS.CLIENT_ID_IS_REQUIRED_FOR_OAUTH2_PASSWORD_CREDENTIALS'),
       credentials: null,
       url,
       credentialsId
@@ -783,7 +784,7 @@ const getOAuth2TokenUsingImplicitGrant = async ({ request, collectionUid, forceF
   // Validate required fields
   if (!authorizationUrl) {
     return {
-      error: 'Authorization URL is required for OAuth2 implicit flow',
+      error: t('ERRORS.AUTHORIZATION_URL_IS_REQUIRED_FOR_OAUTH2_IMPLICIT_FLOW'),
       credentials: null,
       url: authorizationUrl,
       credentialsId
@@ -792,7 +793,7 @@ const getOAuth2TokenUsingImplicitGrant = async ({ request, collectionUid, forceF
 
   if (!effectiveCallbackUrl) {
     return {
-      error: 'Callback URL is required for OAuth2 implicit flow',
+      error: t('ERRORS.CALLBACK_URL_IS_REQUIRED_FOR_OAUTH2_IMPLICIT_FLOW'),
       credentials: null,
       url: authorizationUrl,
       credentialsId
@@ -892,7 +893,7 @@ const getOAuth2TokenUsingImplicitGrant = async ({ request, collectionUid, forceF
 
     if (!implicitTokens || !implicitTokens.access_token) {
       return {
-        error: 'No access token received from authorization server',
+        error: t('ERRORS.NO_ACCESS_TOKEN_RECEIVED_FROM_AUTHORIZATION_SERVER'),
         credentials: null,
         url: authorizationUrl,
         credentialsId,

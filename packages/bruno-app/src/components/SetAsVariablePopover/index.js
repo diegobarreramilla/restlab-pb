@@ -19,7 +19,7 @@ import { replaceSelectionWithVariable, resolveSelectionValue } from 'utils/codem
 import { variableNameRegex } from 'utils/common/regex';
 import { cursorAnchorStyle } from 'utils/common/cursorAnchor';
 import { SCOPE_LABEL_KEYS, COPY_SUCCESS_TIMEOUT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import i18n from 'src/i18n';
@@ -69,7 +69,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
     item: selection.item
   });
   const overwrites = !!name && !!selectedScope && existingVariableNames.has(name);
-  const nameError = name && !variableNameRegex.test(name) ? INVALID_VARIABLE_NAME_ERROR : null;
+  const nameError = name && !variableNameRegex.test(name) ? invalidVariableNameError() : null;
   const canSave = !!name && !nameError && !!selectedScope && !saving;
 
   const handleSave = () => {

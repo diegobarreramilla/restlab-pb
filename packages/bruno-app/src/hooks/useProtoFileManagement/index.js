@@ -7,6 +7,7 @@ import { browseDirectory } from 'utils/filesystem';
 import { loadGrpcMethodsFromProtoFile } from 'utils/network/index';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import get from 'lodash/get';
+import i18n from 'src/i18n';
 
 /**
  * Custom hook for managing protofile data and collection configuration
@@ -42,7 +43,7 @@ export default function useProtoFileManagement(collection) {
 
   const loadMethodsFromProtoFile = async (filePath, isManualRefresh = false) => {
     if (!filePath) {
-      return { methods: [], error: new Error('No proto file selected') };
+      return { methods: [], error: new Error(i18n.t('ERRORS.NO_PROTO_FILE_SELECTED')) };
     }
 
     const absolutePath = getAbsoluteFilePath(collection.pathname, filePath);
@@ -154,7 +155,7 @@ export default function useProtoFileManagement(collection) {
     const exists = collectionImportPaths.some((ip) => ip.path === importPathObj.path);
 
     if (exists) {
-      return { success: false, error: new Error('Import path already exists') };
+      return { success: false, error: new Error(i18n.t('ERRORS.IMPORT_PATH_ALREADY_EXISTS')) };
     }
 
     try {
@@ -185,7 +186,7 @@ export default function useProtoFileManagement(collection) {
     const exists = collectionImportPaths.some((ip) => ip.path === importPathObj.path);
 
     if (exists) {
-      return { success: false, error: new Error('Import path already exists') };
+      return { success: false, error: new Error(i18n.t('ERRORS.IMPORT_PATH_ALREADY_EXISTS')) };
     }
 
     try {
@@ -254,7 +255,7 @@ export default function useProtoFileManagement(collection) {
       if (filePaths && filePaths.length > 0) {
         return { success: true, filePath: filePaths[0] };
       }
-      return { success: false, error: new Error('No file selected') };
+      return { success: false, error: new Error(i18n.t('ERRORS.NO_FILE_SELECTED')) };
     } catch (error) {
       console.error('Error browsing for proto file:', error);
       return { success: false, error };
@@ -267,7 +268,7 @@ export default function useProtoFileManagement(collection) {
       if (selectedPath) {
         return { success: true, directoryPath: selectedPath };
       }
-      return { success: false, error: new Error('No directory selected') };
+      return { success: false, error: new Error(i18n.t('ERRORS.NO_DIRECTORY_SELECTED')) };
     } catch (error) {
       console.error('Error browsing for import directory:', error);
       return { success: false, error };

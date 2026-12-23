@@ -6,6 +6,7 @@ const { utils: { jsonToDotenv } } = require('@usebruno/common');
 const { globalEnvironmentsStore } = require('../store/global-environments');
 const { generateUniqueName, sanitizeName, writeFile, isValidDotEnvFilename } = require('../utils/filesystem');
 const { readWorkspaceConfig, writeWorkspaceConfig } = require('../utils/workspace-config');
+const { t } = require('../i18n');
 
 /**
  * Migrates activeEnvironmentUid from workspace.yml to the electron store (per-workspace).
@@ -177,11 +178,11 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
   ipcMain.handle('renderer:save-workspace-dotenv-variables', async (event, { workspacePath, variables, filename = '.env' }) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       const dotEnvPath = path.join(workspacePath, filename);
@@ -199,11 +200,11 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
   ipcMain.handle('renderer:save-workspace-dotenv-raw', async (event, { workspacePath, content, filename = '.env' }) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       const dotEnvPath = path.join(workspacePath, filename);
@@ -220,17 +221,17 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
   ipcMain.handle('renderer:create-workspace-dotenv-file', async (event, { workspacePath, filename = '.env' }) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       const dotEnvPath = path.join(workspacePath, filename);
 
       if (fs.existsSync(dotEnvPath)) {
-        throw new Error(`${filename} file already exists`);
+        throw new Error(t('ERRORS.FILE_ALREADY_EXISTS', { filename }));
       }
 
       await writeFile(dotEnvPath, '');
@@ -246,17 +247,17 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
   ipcMain.handle('renderer:delete-workspace-dotenv-file', async (event, { workspacePath, filename = '.env' }) => {
     try {
       if (!workspacePath) {
-        throw new Error('Workspace path is required');
+        throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
       }
 
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       const dotEnvPath = path.join(workspacePath, filename);
 
       if (!fs.existsSync(dotEnvPath)) {
-        throw new Error(`${filename} file does not exist`);
+        throw new Error(t('ERRORS.FILE_DOES_NOT_EXIST', { filename }));
       }
 
       fs.unlinkSync(dotEnvPath);

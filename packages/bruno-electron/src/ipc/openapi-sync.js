@@ -23,6 +23,7 @@ const { getProcessEnvVars } = require('../store/process-env');
 const { getCertsAndProxyConfig } = require('./network/cert-utils');
 const { makeAxiosInstance } = require('./network/axios-instance');
 const jsyaml = require('js-yaml');
+const { t } = require('../i18n');
 
 /**
  * Detect if a string content is YAML (not JSON).
@@ -202,7 +203,7 @@ const fetchSpecFromSource = async ({ collectionUid, collectionPath, sourceUrl, e
   const { activeEnvironmentUid, environments = [], runtimeVariables = {}, globalEnvironmentVariables = {} } = environmentContext;
 
   if (!isValidHttpUrl(sourceUrl) && !isLocalFilePath(sourceUrl)) {
-    return { error: 'Invalid source: only http/https URLs and local file paths are allowed' };
+    return { error: t('ERRORS.INVALID_SOURCE_ONLY_HTTP_HTTPS_URLS_AND_LOCAL') };
   }
 
   let content;
@@ -210,7 +211,7 @@ const fetchSpecFromSource = async ({ collectionUid, collectionPath, sourceUrl, e
   if (isLocalFilePath(sourceUrl)) {
     const resolvedPath = collectionPath ? path.resolve(collectionPath, sourceUrl) : sourceUrl;
     if (!fs.existsSync(resolvedPath)) {
-      return { error: `Spec file not found at: ${sourceUrl}`, errorCode: 'SOURCE_FILE_NOT_FOUND' };
+      return { error: t('ERRORS.SPEC_FILE_NOT_FOUND_AT', { sourceUrl }), errorCode: 'SOURCE_FILE_NOT_FOUND' };
     }
     content = fs.readFileSync(resolvedPath, 'utf8');
   } else {
@@ -248,10 +249,10 @@ const fetchSpecFromSource = async ({ collectionUid, collectionPath, sourceUrl, e
       content = response.data;
     } catch (fetchErr) {
       if (fetchErr.response) {
-        return { error: `Failed to fetch spec: ${fetchErr.response.status} ${fetchErr.response.statusText}` };
+        return { error: t('ERRORS.FAILED_TO_FETCH_SPEC', { status: fetchErr.response.status, statusText: fetchErr.response.statusText }) };
       }
       const reason = fetchErr.code || fetchErr.cause?.code || fetchErr.name || 'unknown';
-      return { error: `Could not reach ${sourceUrl} (${reason})` };
+      return { error: t('ERRORS.COULD_NOT_REACH', { sourceUrl, reason }) };
     }
   }
 
@@ -287,7 +288,7 @@ const loadBrunoConfig = (collectionPath) => {
   if (format === 'yml') {
     const configFilePath = path.join(collectionPath, 'opencollection.yml');
     if (!fs.existsSync(configFilePath)) {
-      throw new Error('opencollection.yml not found');
+      throw new Error(t('ERRORS.OPENCOLLECTION_YML_NOT_FOUND'));
     }
     const content = fs.readFileSync(configFilePath, 'utf8');
     const parsed = parseCollection(content, { format });
@@ -296,7 +297,7 @@ const loadBrunoConfig = (collectionPath) => {
   } else {
     const brunoJsonPath = path.join(collectionPath, 'bruno.json');
     if (!fs.existsSync(brunoJsonPath)) {
-      throw new Error('bruno.json not found');
+      throw new Error(t('ERRORS.BRUNO_JSON_NOT_FOUND'));
     }
     brunoConfig = JSON.parse(fs.readFileSync(brunoJsonPath, 'utf8'));
   }
@@ -1087,7 +1088,7 @@ const loadStoredSpecCollection = (collectionPath, brunoConfig) => {
   const specPath = storedSpecPathFor(collectionPath, brunoConfig);
 
   if (!specPath) {
-    throw new Error('No stored spec file found. Please sync with remote spec first.');
+    throw new Error(t('ERRORS.NO_STORED_SPEC_FILE_FOUND_PLEASE_SYNC_WITH'));
   }
 
   const specRaw = fs.readFileSync(specPath, 'utf8');
@@ -1548,7 +1549,7 @@ const registerOpenAPISyncIpc = (mainWindow) => {
       }
 
       if (!specToUse) {
-        return { error: 'No spec available' };
+        return { error: t('ERRORS.NO_SPEC_AVAILABLE') };
       }
 
       // Convert spec to Bruno collection format
@@ -1980,7 +1981,7 @@ const registerOpenAPISyncIpc = (mainWindow) => {
 
       // Validate sourceUrl — reject protocol-based non-http(s) URLs (e.g. ftp://, file://)
       if (sanitizedConfig.sourceUrl.includes('://') && !isValidHttpUrl(sanitizedConfig.sourceUrl)) {
-        throw new Error('Invalid URL: only http and https URLs are allowed');
+        throw new Error(t('ERRORS.INVALID_URL_ONLY_HTTP_AND_HTTPS_URLS_ARE'));
       }
 
       // Resolve to absolute for consistent internal handling (saveBrunoConfig converts back to relative)
@@ -2040,9 +2041,9 @@ const registerOpenAPISyncIpc = (mainWindow) => {
   ipcMain.handle('renderer:read-openapi-spec', async (event, { collectionPath }) => {
     try {
       const entry = getSpecEntryForUrl(collectionPath);
-      if (!entry) return { error: 'Spec file not found' };
+      if (!entry) return { error: t('ERRORS.SPEC_FILE_NOT_FOUND') };
       const specPath = path.join(getSpecsDir(), entry.filename);
-      if (!fs.existsSync(specPath)) return { error: 'Spec file not found' };
+      if (!fs.existsSync(specPath)) return { error: t('ERRORS.SPEC_FILE_NOT_FOUND') };
       return { content: fs.readFileSync(specPath, 'utf8') };
     } catch (error) {
       return { error: error.message || 'Failed to read spec file' };

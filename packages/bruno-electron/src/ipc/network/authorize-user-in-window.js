@@ -1,6 +1,7 @@
 const { BrowserWindow } = require('electron');
 const { preferencesUtil } = require('../../store/preferences');
 const { getParamFromUrl } = require('../../utils/common');
+const { t } = require('../../i18n');
 
 const matchesCallbackUrl = (url, callbackUrl) => {
   if (!url) return false;
@@ -242,7 +243,7 @@ const authorizeUserInWindow = ({ authorizeUrl, callbackUrl, session, additionalH
           return reject(error);
         }
       } else {
-        return reject(new Error('Authorization window closed'));
+        return reject(new Error(t('ERRORS.AUTHORIZATION_WINDOW_CLOSED')));
       }
     });
 

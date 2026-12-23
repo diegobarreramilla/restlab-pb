@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { walk, defaultClassify, resolveDenylist } = require('./mount');
 const { parseRequest, parseEnvironment, parseCollection } = require('@usebruno/filestore');
+const { t } = require('../i18n');
 
 const resolveConfigFile = (collectionPath) => {
   if (fs.existsSync(path.join(collectionPath, 'opencollection.yml'))) return 'opencollection.yml';
@@ -12,7 +13,7 @@ const resolveConfigFile = (collectionPath) => {
 const readCollectionConfig = async (collectionPath) => {
   const configFile = resolveConfigFile(collectionPath);
   if (!configFile) {
-    throw new Error(`No bruno.json or opencollection.yml found in ${collectionPath}`);
+    throw new Error(t('ERRORS.NO_BRUNO_JSON_OR_OPENCOLLECTION_YML_FOUND_IN', { collectionPath }));
   }
 
   const configPath = path.join(collectionPath, configFile);

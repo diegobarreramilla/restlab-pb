@@ -34,6 +34,7 @@ const {
 } = require('./context');
 const { describePreview, describeReadResponseTool, SEARCH_VARIABLES_TOOL } = require('./preview');
 const registerChatIpc = require('./chat');
+const { t } = require('../../i18n');
 
 const activeStreams = new Map();
 
@@ -52,7 +53,7 @@ const getSecurityPrefs = () => getAiPrefs().security || null;
 // it. The prompt may still be empty: the preview shows what would go out with what is typed so far.
 const previewScriptRequest = (params, { isAiEnabled, security }) => {
   if (!isAiEnabled()) {
-    return { error: 'AI features are disabled. Enable them in Preferences > AI.' };
+    return { error: t('ERRORS.AI_FEATURES_ARE_DISABLED_ENABLE_THEM_IN_PREFERENCES') };
   }
 
   const { scriptType, prompt, currentScript, requestContext, docsContext, variables } = params || {};
@@ -107,7 +108,7 @@ const buildStatus = () => {
 
 const resolveModel = (modelId) => {
   if (!isEnabled()) {
-    throw new Error('AI features are disabled. Enable them in Preferences > AI.');
+    throw new Error(t('ERRORS.AI_FEATURES_ARE_DISABLED_ENABLE_THEM_IN_PREFERENCES'));
   }
   return getModel(modelId, {
     aiPreferences: getAiPrefs(),
@@ -127,7 +128,7 @@ const pickDefaultModelId = () => {
 
 const assertKnownProvider = (providerId) => {
   if (!isKnownProviderId(providerId, getAiPrefs())) {
-    throw new Error(`Unknown AI provider: ${providerId}`);
+    throw new Error(t('ERRORS.UNKNOWN_AI_PROVIDER', { providerId }));
   }
 };
 
@@ -147,7 +148,7 @@ const registerAiIpc = (mainWindow) => {
       if (isOpenAiCompatibleProviderId(providerId)) {
         aiKeyStore.clearKey(providerId);
       } else {
-        throw new Error('API key cannot be empty');
+        throw new Error(t('ERRORS.API_KEY_CANNOT_BE_EMPTY'));
       }
     } else {
       aiKeyStore.setKey(providerId, trimmed);
@@ -175,18 +176,18 @@ const registerAiIpc = (mainWindow) => {
   ipcMain.handle('renderer:ai-test-provider', async (_event, { providerId }) => {
     const aiPrefs = getAiPrefs();
     if (!isKnownProviderId(providerId, aiPrefs)) {
-      return { ok: false, error: `Unknown provider: ${providerId}` };
+      return { ok: false, error: t('ERRORS.UNKNOWN_PROVIDER', { providerId }) };
     }
     const apiKey = aiKeyStore.getKey(providerId);
     // Built-in providers must have a key to test. Compat endpoints can be
     // hit without one (server may or may not require it).
     if (!apiKey && !isOpenAiCompatibleProviderId(providerId)) {
-      return { ok: false, error: 'No API key configured' };
+      return { ok: false, error: t('ERRORS.NO_API_KEY_CONFIGURED') };
     }
 
     const providerEnabled = aiPrefs?.providers?.[providerId]?.enabled;
     if (!providerEnabled) {
-      return { ok: false, error: `${providerLabel(providerId, aiPrefs)} is disabled` };
+      return { ok: false, error: t('ERRORS.IS_DISABLED', { provider: providerLabel(providerId, aiPrefs) }) };
     }
 
     try {
@@ -195,12 +196,12 @@ const registerAiIpc = (mainWindow) => {
         return { ok: true };
       }
       if (res.status === 401 || res.status === 403) {
-        return { ok: false, error: 'Invalid API key' };
+        return { ok: false, error: t('ERRORS.INVALID_API_KEY') };
       }
       if (res.status === 429) {
-        return { ok: false, error: 'Rate limited — try again in a moment' };
+        return { ok: false, error: t('ERRORS.RATE_LIMITED_TRY_AGAIN_IN_A_MOMENT') };
       }
-      return { ok: false, error: `Could not verify key (HTTP ${res.status})` };
+      return { ok: false, error: t('ERRORS.COULD_NOT_VERIFY_KEY_HTTP', { status: res.status }) };
     } catch (err) {
       return { ok: false, error: err.message || 'Could not reach provider. Check your network connection.' };
     }
@@ -248,12 +249,12 @@ const registerAiIpc = (mainWindow) => {
       return { error: `Unknown scriptType: ${scriptType}` };
     }
     if (!prompt || !prompt.trim()) {
-      return { error: 'Prompt is required' };
+      return { error: t('ERRORS.PROMPT_IS_REQUIRED') };
     }
 
     const modelId = requestedModel || pickDefaultModelId();
     if (!modelId) {
-      return { error: 'No AI model available. Configure a provider in Preferences > AI.' };
+      return { error: t('ERRORS.NO_AI_MODEL_AVAILABLE_CONFIGURE_A_PROVIDER_IN') };
     }
 
     let model;
@@ -356,7 +357,7 @@ const registerAiIpc = (mainWindow) => {
 
       const content = stripCodeFences(fullText);
       if (!content || !content.trim()) {
-        return { error: 'No content was generated. Try rephrasing your prompt.' };
+        return { error: t('ERRORS.NO_CONTENT_WAS_GENERATED_TRY_REPHRASING_YOUR_PROMPT') };
       }
       return { content: redactor.restore(content), modelId };
     } catch (err) {

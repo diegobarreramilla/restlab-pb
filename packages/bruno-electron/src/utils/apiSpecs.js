@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('js-yaml');
 const { $RefParser } = require('@apidevtools/json-schema-ref-parser');
+const { t } = require('../i18n');
 
 const REF_PARSER_OPTIONS = {
   resolve: { external: true, http: false },
@@ -34,16 +35,16 @@ const parseAndValidateApiSpec = (content) => {
     spec = yaml.load(content);
   } catch (err) {
     const detail = err.mark ? `${err.reason} (line ${err.mark.line + 1}, column ${err.mark.column + 1}).` : err.message;
-    throw new Error(`API spec is not valid YAML or JSON: ${detail}`);
+    throw new Error(t('ERRORS.API_SPEC_IS_NOT_VALID_YAML_OR_JSON', { detail }));
   }
 
   const version = isPlainObject(spec) ? spec.openapi || spec.swagger : null;
   if (typeof version !== 'string' || !version.trim() || !isPlainObject(spec.info)) {
-    throw new Error('API spec must have an openapi or swagger version and an info object.');
+    throw new Error(t('ERRORS.API_SPEC_MUST_HAVE_AN_OPENAPI_OR_SWAGGER'));
   }
 
   if (!isPlainObject(spec.paths) || !Object.keys(spec.paths).length) {
-    throw new Error('API spec does not define any paths.');
+    throw new Error(t('ERRORS.API_SPEC_DOES_NOT_DEFINE_ANY_PATHS'));
   }
 
   return spec;
