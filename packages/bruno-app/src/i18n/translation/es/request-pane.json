@@ -83,7 +83,7 @@
     "REFRESH_FROM_INTROSPECTION": "Actualizar por introspección",
     "LOAD_FROM_INTROSPECTION": "Cargar por introspección",
     "LOAD_FROM_FILE": "Cargar desde archivo",
-    "PRETTIFY": "Formatear",
+    "PRETTIFY": "Dar formato",
     "HIDE_QUERY_BUILDER": "Ocultar el constructor de consultas",
     "SHOW_QUERY_BUILDER": "Mostrar el constructor de consultas",
     "SCHEMA": "Esquema",

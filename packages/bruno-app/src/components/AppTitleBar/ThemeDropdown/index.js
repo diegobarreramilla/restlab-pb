@@ -8,9 +8,9 @@ import StyledWrapper from './StyledWrapper';
 // Constants
 const MODES = ['light', 'dark', 'system'];
 const MODE_BUTTONS = [
-  { mode: 'light', icon: IconSun, title: 'Light' },
-  { mode: 'dark', icon: IconMoon, title: 'Dark' },
-  { mode: 'system', icon: IconDeviceDesktop, title: 'System' }
+  { mode: 'light', icon: IconSun, titleKey: 'COMMON.LIGHT' },
+  { mode: 'dark', icon: IconMoon, titleKey: 'COMMON.DARK' },
+  { mode: 'system', icon: IconDeviceDesktop, titleKey: 'COMMON.SYSTEM' }
 ];
 
 // Opens from «Appearance» in the title bar; the rest of the appearance settings live in Preferences.
@@ -215,7 +215,7 @@ const ThemeDropdown = ({ children, onMoreSettings }) => {
       <div className="theme-list">
         <div className="theme-list-label">
           {label}
-          {isActiveSystemTheme && <span className="active-badge">Active</span>}
+          {isActiveSystemTheme && <span className="active-badge">{t('TITLE_BAR.ACTIVE')}</span>}
         </div>
         <div className="theme-list-items" role="listbox" aria-label={label}>
           {themes.map((theme, index) => {
@@ -257,7 +257,7 @@ const ThemeDropdown = ({ children, onMoreSettings }) => {
             tabIndex={-1}
             onClick={() => handleModeSelect(btn.mode)}
             onMouseEnter={() => handleMouseEnter('mode', index)}
-            title={btn.title}
+            title={t(btn.titleKey)}
           >
             <Icon size={18} strokeWidth={1.5} />
           </button>
@@ -273,10 +273,10 @@ const ThemeDropdown = ({ children, onMoreSettings }) => {
         ref={menuRef}
         className={`theme-menu ${isSystemMode ? 'two-columns' : ''}`}
         role="dialog"
-        aria-label="Theme selector"
+        aria-label={t('TITLE_BAR.THEME_SELECTOR')}
       >
         <div className="mode-section">
-          <div className="mode-label" id="mode-label">Appearance</div>
+          <div className="mode-label" id="mode-label">{t('COMMON.APPEARANCE')}</div>
           {renderModeButtons()}
         </div>
 

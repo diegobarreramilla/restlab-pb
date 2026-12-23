@@ -5,7 +5,7 @@
     "HIDDEN_IN_PLACES_other": "oculto en {{count}} sitios",
     "HIDDEN_IN_PLACES_many": "oculto en {{count}} sitios",
     "HIDDEN_COUNT_HINT": "Cada sitio donde se retuvo un valor cuenta una vez, aunque sea el mismo valor mostrado dos veces.",
-    "TITLE": "Lo que se enviará",
+    "TITLE": "Qué se enviará",
     "SEND": "Enviar",
     "CANCEL": "Cancelar",
     "ABOUT_TOKENS": "unos {{tokens}} tokens",

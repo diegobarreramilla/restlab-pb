@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useEditorState } from '@tiptap/react';
 import { getMarkRange } from '@tiptap/core';
+import { useTranslation } from 'react-i18next';
 import { HEADING_OPTIONS, buildToolbarActions } from '../../utils/editorToolbarConfig';
 
 const getActiveHeadingId = (editor) => {
@@ -43,7 +44,9 @@ export const useToolbarOverflow = (editor) => {
     }
   }, []);
 
-  const actions = useMemo(() => buildToolbarActions(handleLinkClick), [handleLinkClick]);
+  const { t, i18n } = useTranslation();
+  // Tooltips are read when the actions are built, so a language switch rebuilds them
+  const actions = useMemo(() => buildToolbarActions(handleLinkClick), [handleLinkClick, i18n.language]);
   const [visibleCount, setVisibleCount] = useState(actions.length);
 
   // Trigger a re-render on editor transactions without doing heavy computations
@@ -125,7 +128,7 @@ export const useToolbarOverflow = (editor) => {
     if (!editor) return [];
     return HEADING_OPTIONS.map((option) => ({
       id: option.id,
-      label: option.label,
+      label: t(option.labelKey),
       onClick: () => {
         if (!option.level) {
           editor.chain().focus().setParagraph().run();
@@ -134,7 +137,7 @@ export const useToolbarOverflow = (editor) => {
         }
       }
     }));
-  }, [editor]);
+  }, [editor, t]);
 
   // `actions`/`visibleActions`/`overflowActions` aren't editor-gated at their
   // own definitions above (kept stable so toolbar layout doesn't shift once

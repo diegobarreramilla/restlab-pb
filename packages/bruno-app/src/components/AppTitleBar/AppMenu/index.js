@@ -4,32 +4,34 @@ import MenuDropdown from 'ui/MenuDropdown';
 import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const AppMenu = () => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const { ipcRenderer } = window;
 
   const menuItems = [
     {
       id: 'file',
-      label: 'File',
+      label: t('COMMON.FILE'),
       submenu: [
         {
           id: 'open-collection',
-          label: 'Open Collection',
+          label: t('COMMON.OPEN_COLLECTION'),
           onClick: () => ipcRenderer?.send('renderer:open-collection')
         },
         { type: 'divider', id: 'file-div-1' },
         {
           id: 'preferences',
-          label: 'Preferences',
+          label: t('TITLE_BAR.PREFERENCES'),
           rightSection: <span className="shortcut">Ctrl+,</span>,
           onClick: () => ipcRenderer?.invoke('renderer:open-preferences')
         },
         { type: 'divider', id: 'file-div-2' },
         {
           id: 'quit',
-          label: 'Quit',
+          label: t('TITLE_BAR.QUIT'),
           rightSection: <span className="shortcut">Alt+F4</span>,
           onClick: () => ipcRenderer?.send('renderer:window-close')
         }
@@ -37,43 +39,43 @@ const AppMenu = () => {
     },
     {
       id: 'edit',
-      label: 'Edit',
+      label: t('TITLE_BAR.EDIT'),
       submenu: [
         {
           id: 'undo',
-          label: 'Undo',
+          label: t('TITLE_BAR.UNDO'),
           rightSection: <span className="shortcut">Ctrl+Z</span>,
           onClick: () => document.execCommand('undo')
         },
         {
           id: 'redo',
-          label: 'Redo',
+          label: t('TITLE_BAR.REDO'),
           rightSection: <span className="shortcut">Ctrl+Y</span>,
           onClick: () => document.execCommand('redo')
         },
         { type: 'divider', id: 'edit-div-1' },
         {
           id: 'cut',
-          label: 'Cut',
+          label: t('TITLE_BAR.CUT'),
           rightSection: <span className="shortcut">Ctrl+X</span>,
           onClick: () => document.execCommand('cut')
         },
         {
           id: 'copy',
-          label: 'Copy',
+          label: t('COMMON.COPY'),
           rightSection: <span className="shortcut">Ctrl+C</span>,
           onClick: () => document.execCommand('copy')
         },
         {
           id: 'paste',
-          label: 'Paste',
+          label: t('TITLE_BAR.PASTE'),
           rightSection: <span className="shortcut">Ctrl+V</span>,
           onClick: () => document.execCommand('paste')
         },
         { type: 'divider', id: 'edit-div-2' },
         {
           id: 'select-all',
-          label: 'Select All',
+          label: t('TITLE_BAR.SELECT_ALL'),
           rightSection: <span className="shortcut">Ctrl+A</span>,
           onClick: () => document.execCommand('selectAll')
         }
@@ -81,37 +83,37 @@ const AppMenu = () => {
     },
     {
       id: 'view',
-      label: 'View',
+      label: t('COMMON.VIEW'),
       submenu: [
         {
           id: 'toggle-devtools',
-          label: 'Developer Tools',
+          label: t('TITLE_BAR.DEVELOPER_TOOLS'),
           rightSection: <span className="shortcut">Ctrl+Shift+I</span>,
           onClick: () => ipcRenderer?.invoke('renderer:toggle-devtools')
         },
         { type: 'divider', id: 'view-div-1' },
         {
           id: 'reset-zoom',
-          label: 'Reset Zoom',
+          label: t('TITLE_BAR.RESET_ZOOM'),
           rightSection: <span className="shortcut">Ctrl+0</span>,
           onClick: () => ipcRenderer?.invoke('renderer:reset-zoom')
         },
         {
           id: 'zoom-in',
-          label: 'Zoom In',
+          label: t('TITLE_BAR.ZOOM_IN'),
           rightSection: <span className="shortcut">Ctrl++</span>,
           onClick: () => ipcRenderer?.invoke('renderer:zoom-in')
         },
         {
           id: 'zoom-out',
-          label: 'Zoom Out',
+          label: t('TITLE_BAR.ZOOM_OUT'),
           rightSection: <span className="shortcut">Ctrl+-</span>,
           onClick: () => ipcRenderer?.invoke('renderer:zoom-out')
         },
         { type: 'divider', id: 'view-div-2' },
         {
           id: 'toggle-fullscreen',
-          label: 'Full Screen',
+          label: t('TITLE_BAR.FULL_SCREEN'),
           rightSection: <span className="shortcut">F11</span>,
           onClick: () => ipcRenderer?.invoke('renderer:toggle-fullscreen')
         }
@@ -119,11 +121,11 @@ const AppMenu = () => {
     },
     {
       id: 'help',
-      label: 'Help',
+      label: t('TITLE_BAR.HELP'),
       submenu: [
         {
           id: 'about',
-          label: `About ${APP_NAME}`,
+          label: t('TITLE_BAR.ABOUT', { APP_NAME }),
           onClick: () => ipcRenderer?.invoke('renderer:open-about')
         }
       ]
@@ -139,7 +141,7 @@ const AppMenu = () => {
         showTickMark={false}
         items={menuItems}
       >
-        <ActionIcon label="Menu" size="lg">
+        <ActionIcon label={t('TITLE_BAR.MENU')} size="lg">
           <IconMenu2 size={16} stroke={1.5} />
         </ActionIcon>
       </MenuDropdown>

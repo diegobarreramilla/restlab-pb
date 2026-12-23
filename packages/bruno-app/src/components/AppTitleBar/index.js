@@ -172,7 +172,7 @@ const AppTitleBar = () => {
     try {
       await dispatch(openWorkspaceDialog());
     } catch (error) {
-      toast.error(error.message || 'Failed to open workspace');
+      toast.error(error.message || t('TITLE_BAR.FAILED_TO_OPEN_WORKSPACE'));
     }
   };
 
@@ -186,7 +186,7 @@ const AppTitleBar = () => {
     try {
       await dispatch(createWorkspaceWithUniqueName(defaultLocation));
     } catch (error) {
-      toast.error(error?.message || 'Failed to create workspace');
+      toast.error(error?.message || t('TITLE_BAR.FAILED_TO_CREATE_WORKSPACE'));
     }
   }, [preferences, dispatch]);
 
@@ -235,7 +235,7 @@ const AppTitleBar = () => {
               <ActionIcon
                 className={`pin-btn ${isPinned ? 'pinned' : ''}`}
                 onClick={(e) => handlePinWorkspace(workspace.uid, e)}
-                label={isPinned ? 'Unpin workspace' : 'Pin workspace'}
+                label={isPinned ? t('TITLE_BAR.UNPIN_WORKSPACE') : t('TITLE_BAR.PIN_WORKSPACE')}
                 size="sm"
               >
                 {isPinned ? <IconPinned size={14} stroke={1.5} /> : <IconPin size={14} stroke={1.5} />}
@@ -249,29 +249,29 @@ const AppTitleBar = () => {
 
     // Add label and action items
     items.push(
-      { type: 'label', label: 'Workspaces' },
+      { type: 'label', label: t('TITLE_BAR.WORKSPACES') },
       {
         id: 'create-workspace',
         leftSection: IconPlus,
-        label: 'Create workspace',
+        label: t('TITLE_BAR.CREATE_WORKSPACE'),
         onClick: handleCreateWorkspace
       },
       {
         id: 'open-workspace',
         leftSection: IconFolder,
-        label: 'Open workspace',
+        label: t('TITLE_BAR.OPEN_WORKSPACE'),
         onClick: handleOpenWorkspace
       },
       {
         id: 'import-workspace',
         leftSection: IconDownload,
-        label: 'Import workspace',
+        label: t('TITLE_BAR.IMPORT_WORKSPACE'),
         onClick: handleImportWorkspace
       },
       {
         id: 'manage-workspaces',
         leftSection: IconSettings,
-        label: 'Manage workspaces',
+        label: t('TITLE_BAR.MANAGE_WORKSPACES'),
         onClick: handleManageWorkspaces
       }
     );
@@ -330,7 +330,7 @@ const AppTitleBar = () => {
             {/* Toggle sidebar */}
             <ActionIcon
               onClick={handleToggleSidebar}
-              label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              label={sidebarCollapsed ? t('TITLE_BAR.SHOW_SIDEBAR') : t('TITLE_BAR.HIDE_SIDEBAR')}
               size="lg"
               data-testid="toggle-sidebar-button"
             >
@@ -340,7 +340,7 @@ const AppTitleBar = () => {
             {/* Toggle devtools */}
             <ActionIcon
               onClick={handleToggleDevtools}
-              label={isConsoleOpen ? 'Hide devtools' : 'Show devtools'}
+              label={isConsoleOpen ? t('TITLE_BAR.HIDE_DEVTOOLS') : t('TITLE_BAR.SHOW_DEVTOOLS')}
               size="lg"
               data-testid="toggle-devtools-button"
             >
@@ -355,21 +355,21 @@ const AppTitleBar = () => {
               <button
                 className="window-control-btn minimize"
                 onClick={handleMinimize}
-                aria-label="Minimize"
+                aria-label={t('TITLE_BAR.MINIMIZE')}
               >
                 <IconMinus size={16} stroke={1} />
               </button>
               <button
                 className="window-control-btn maximize"
                 onClick={handleMaximize}
-                aria-label={isMaximized ? 'Restore' : 'Maximize'}
+                aria-label={isMaximized ? t('TITLE_BAR.RESTORE') : t('TITLE_BAR.MAXIMIZE')}
               >
                 {isMaximized ? <IconCopy size={14} stroke={1} /> : <IconSquare size={14} stroke={1} />}
               </button>
               <button
                 className="window-control-btn close"
                 onClick={handleClose}
-                aria-label="Close"
+                aria-label={t('COMMON.CLOSE')}
               >
                 <IconX size={16} stroke={1} />
               </button>

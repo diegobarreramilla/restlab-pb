@@ -27,6 +27,7 @@ import { DEFAULT_HTTP_ITEM_SETTINGS, GRPC_SCRIPT_KEYS, SCRIPT_TYPES } from '@use
 import * as exampleReducers from './exampleReducers';
 import * as mockResponseEditorReducers from './mockResponseEditorReducers';
 import { closeTabs, closeAllCollectionTabs } from 'providers/ReduxStore/slices/tabs';
+import i18n from 'src/i18n';
 
 const FILE_DERIVED_REQUEST_FIELDS = [
   'name',
@@ -687,7 +688,7 @@ export const collectionsSlice = createSlice({
 
             const startTimestamp = item.requestSent.timestamp;
             item.response.duration = startTimestamp ? Date.now() - startTimestamp : item.response.duration;
-            item.response.data = [{ type: 'info', timestamp: Date.now(), seq: seq, message: 'Connection Closed' }].concat(item.response.data);
+            item.response.data = [{ type: 'info', timestamp: Date.now(), seq: seq, message: i18n.t('REDUX_STORE.CONNECTION_CLOSED') }].concat(item.response.data);
           } else {
             item.response = null;
             item.requestUid = null;
@@ -4247,7 +4248,7 @@ export const collectionsSlice = createSlice({
           updatedResponse.statusCode = 0;
           updatedResponse.responses ||= [];
           updatedResponse.responses.push({
-            message: `Connected to ${eventData.url}`,
+            message: i18n.t('REDUX_STORE.CONNECTED_TO', { url: eventData.url }),
             type: 'info',
             timestamp: eventData.timestamp,
             seq: eventData.seq
@@ -4265,7 +4266,7 @@ export const collectionsSlice = createSlice({
 
           updatedResponse.responses.push({
             type: code !== 1000 ? 'info' : 'error',
-            message: reason.trim().length ? ['Closed:', reason.trim()].join(' ') : 'Closed',
+            message: reason.trim().length ? ['Closed:', reason.trim()].join(' ') : i18n.t('REDUX_STORE.CLOSED'),
             timestamp: eventData.timestamp,
             seq: eventData.seq
           });
@@ -4281,7 +4282,7 @@ export const collectionsSlice = createSlice({
 
           updatedResponse.responses.push({
             type: 'error',
-            message: errorDetails || 'WebSocket error occurred',
+            message: errorDetails || i18n.t('REDUX_STORE.WEBSOCKET_ERROR_OCCURRED'),
             timestamp: eventData.timestamp,
             seq: eventData.seq
           });

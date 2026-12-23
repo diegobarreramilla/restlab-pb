@@ -12,12 +12,14 @@ import 'moment-timezone';
 import { Tooltip } from 'react-tooltip';
 import { isEmpty } from 'lodash';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const removeEmptyValues = (obj) => {
   return Object.fromEntries(Object.entries(obj).filter(([_, value]) => value !== null && value !== undefined));
 };
 
 const ModifyCookieModal = ({ onClose, domain, cookie }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [isRawMode, setIsRawMode] = useState(false);
   const [cookieString, setCookieString] = useState('');
@@ -36,9 +38,9 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
       httpOnly: cookie?.httpOnly || false
     },
     validationSchema: Yup.object({
-      key: Yup.string().required('Key is required'),
-      value: Yup.string().required('Value is required'),
-      domain: Yup.string().required('Domain is required'),
+      key: Yup.string().required(t('COOKIES.KEY_IS_REQUIRED')),
+      value: Yup.string().required(t('COOKIES.VALUE_IS_REQUIRED')),
+      domain: Yup.string().required(t('COMMON.DOMAIN_IS_REQUIRED')),
       secure: Yup.boolean(),
       httpOnly: Yup.boolean(),
       expires: Yup.mixed()
@@ -47,7 +49,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
           if (!value || value === '') return null;
           return moment(value).isValid() ? moment(value).toDate() : null;
         })
-        .test('future-date', 'Expiration date must be in the future', (value) => {
+        .test('future-date', t('COOKIES.EXPIRATION_DATE_MUST_BE_IN_THE'), (value) => {
           if (!value) return true;
           return moment(value).isAfter(moment());
         })
@@ -67,27 +69,27 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
     }
   });
 
-  const title = cookie ? 'Modify Cookie' : 'Add Cookie';
+  const title = cookie ? t('COOKIES.MODIFY_COOKIE') : t('COOKIES.ADD_COOKIE');
 
   const handleCookieDispatch = (cookie, domain, modValues, onClose) => {
     if (cookie) {
       dispatch(modifyCookie(domain, cookie, modValues))
         .then(() => {
-          toast.success('Cookie modified successfully');
+          toast.success(t('COOKIES.COOKIE_MODIFIED_SUCCESSFULLY'));
           onClose();
         })
         .catch((err) => {
-          toast.error('An error occurred while modifying cookie');
+          toast.error(t('COOKIES.AN_ERROR_OCCURRED_WHILE_MODIFYING_COOKIE'));
           console.error(err);
         });
     } else {
       dispatch(addCookie(domain, modValues))
         .then(() => {
-          toast.success('Cookie added successfully');
+          toast.success(t('COOKIES.COOKIE_ADDED_SUCCESSFULLY'));
           onClose();
         })
         .catch((err) => {
-          toast.error('An error occurred while adding cookie');
+          toast.error(t('COOKIES.AN_ERROR_OCCURRED_WHILE_ADDING_COOKIE'));
           console.error(err);
         });
     }
@@ -109,7 +111,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
         });
 
         if (!cookieObj) {
-          toast.error('Please enter a valid cookie string');
+          toast.error(t('COOKIES.PLEASE_ENTER_A_VALID_COOKIE_STRING'));
           return;
         }
 
@@ -221,7 +223,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                 setIsRawMode(!isRawMode);
               }}
             />
-            <label className="font-normal mr-4 normal-case">Edit Raw</label>
+            <label className="font-normal mr-4 normal-case">{t('COOKIES.EDIT_RAW')}</label>
           </div>
         </div>
       )}
@@ -231,7 +233,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
           {isRawMode ? (
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <label className="block">Set-Cookie String</label>
+                <label className="block">{t('COOKIES.SET_COOKIE_STRING')}</label>
                 <IconInfoCircle id="cookie-raw-info" size={16} strokeWidth={1.5} className="info-icon" />
                 <Tooltip
                   anchorId="cookie-raw-info"
@@ -243,7 +245,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                 value={cookieString}
                 onChange={(e) => setCookieString(e.target.value)}
                 className="block textbox w-full h-24"
-                placeholder="key=value; key2=value2"
+                placeholder={t('COOKIES.KEY_VALUE_KEY2_VALUE2')}
               />
             </div>
           ) : (
@@ -251,7 +253,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block mb-1">
-                    Domain<span className="required-asterisk">*</span>{' '}
+                    {t('COMMON.DOMAIN')}<span className="required-asterisk">*</span>{' '}
                   </label>
                   <input
                     type="text"
@@ -268,7 +270,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                   )}
                 </div>
                 <div>
-                  <label className="block mb-1">Path</label>
+                  <label className="block mb-1">{t('COMMON.PATH')}</label>
                   <input
                     type="text"
                     name="path"
@@ -283,7 +285,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                 </div>
                 <div>
                   <label className="block mb-1">
-                    Key<span className="required-asterisk">*</span>{' '}
+                    {t('COMMON.KEY')}<span className="required-asterisk">*</span>{' '}
                   </label>
                   <input
                     type="text"
@@ -302,7 +304,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
 
                 <div>
                   <label className="block mb-1">
-                    Value<span className="required-asterisk">*</span>{' '}
+                    {t('COMMON.VALUE')}<span className="required-asterisk">*</span>{' '}
                   </label>
                   <input
                     type="text"
@@ -322,7 +324,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
               {/* Date Picker */}
               <div className="w-full flex items-end">
                 <div>
-                  <label className="block mb-1">Expiration ({moment.tz.guess()})</label>
+                  <label className="block mb-1">{t('COOKIES.EXPIRATION', { guess: moment.tz.guess() })}</label>
                   <input
                     type="datetime-local"
                     name="expires"
@@ -348,7 +350,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                       onChange={formik.handleChange}
                       className="mr-2"
                     />
-                    <span>Secure</span>
+                    <span>{t('COOKIES.SECURE')}</span>
                   </label>
 
                   <label className="flex items-center">
@@ -359,7 +361,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                       onChange={formik.handleChange}
                       className="mr-2"
                     />
-                    <span>HTTP Only</span>
+                    <span>{t('COOKIES.HTTP_ONLY')}</span>
                   </label>
                 </div>
               </div>

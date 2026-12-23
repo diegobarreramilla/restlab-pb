@@ -14,6 +14,8 @@ import RunnerTags from './RunnerTags/index';
 import RunnerFilter from './RunnerFilter';
 import RunConfigurationPanel from './RunConfigurationPanel';
 import Button from 'ui/Button/index';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const TOOLBAR_LEVELS = ['compact', 'tiny'];
 
@@ -48,28 +50,29 @@ const anyTestFailed = (item) => {
 // === Centralized filters definition ===
 const FILTERS = {
   all: {
-    label: 'All',
+    labelKey: 'COMMON.ALL',
     predicate: () => true,
     resultFilter: (results) => results
   },
   passed: {
-    label: 'Passed',
+    labelKey: 'RUNNER_RESULTS.PASSED',
     predicate: (item) => allTestsPassed(item),
     resultFilter: (results) => results?.filter((r) => r.status === 'pass')
   },
   failed: {
-    label: 'Failed',
+    labelKey: 'RUNNER_RESULTS.FAILED',
     predicate: (item) => anyTestFailed(item),
     resultFilter: (results) => results?.filter((r) => ['fail', 'error'].includes(r.status))
   },
   skipped: {
-    label: 'Skipped',
+    labelKey: 'RUNNER_RESULTS.SKIPPED',
     predicate: (item) => item.status === 'skipped',
     resultFilter: (results) => results
   }
 };
 
 export default function RunnerResults({ collection }) {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [selectedItem, setSelectedItem] = useState(null);
   const [delay, setDelay] = useState(null);
@@ -238,9 +241,9 @@ export default function RunnerResults({ collection }) {
     failed: items.filter(anyTestFailed).length,
     skipped: items.filter((i) => i.status === 'skipped').length
   };
-  const filterOptions = Object.entries(FILTERS).map(([key, { label }]) => ({
+  const filterOptions = Object.entries(FILTERS).map(([key, { labelKey }]) => ({
     key,
-    label,
+    label: t(labelKey),
     count: filterCounts[key]
   }));
 
@@ -252,22 +255,22 @@ export default function RunnerResults({ collection }) {
           <div className="w-1/2 pr-4">
             <div className="font-medium mt-6 title flex items-center">
               <IconRun size={20} strokeWidth={1.5} className="mr-2" />
-              Runner
+              {t('RUNNER_RESULTS.RUNNER')}
             </div>
             <div className="mt-2">
-              You have <span className="font-medium text-xs">{totalRequestsInCollection}</span> {totalRequestsInCollection === 1 ? 'request' : 'requests'} in this collection.
+              <Trans i18nKey="RUNNER_RESULTS.REQUESTS_IN_COLLECTION" count={totalRequestsInCollection} components={{ count: <span className="font-medium text-xs" /> }} />
               {isCollectionLoading && (
                 <span className="ml-2 text-muted">
                   (Loading...)
                 </span>
               )}
             </div>
-            {isCollectionLoading ? <div className="my-1 danger">Requests in this collection are still loading.</div> : null}
+            {isCollectionLoading ? <div className="my-1 danger">{t('RUNNER_RESULTS.REQUESTS_IN_THIS_COLLECTION_ARE_STILL')}</div> : null}
 
             {/* Timings */}
-            <div className="runner-section-title mt-6">Timings</div>
+            <div className="runner-section-title mt-6">{t('RUNNER_RESULTS.TIMINGS')}</div>
             <div className="runner-section mt-2">
-              <label>Delay between requests (ms)</label>
+              <label>{t('RUNNER_RESULTS.DELAY_BETWEEN_REQUESTS_MS')}</label>
               <input
                 type="number"
                 className="block textbox w-full mt-2"
@@ -283,7 +286,7 @@ export default function RunnerResults({ collection }) {
             </div>
 
             {/* Filters */}
-            <div className="runner-section-title mt-6">Filters</div>
+            <div className="runner-section-title mt-6">{t('RUNNER_RESULTS.FILTERS')}</div>
             <div className="runner-section mt-2 mb-6">
               {/* Tags for the collection run */}
               <RunnerTags collectionUid={collection.uid} />
@@ -296,11 +299,11 @@ export default function RunnerResults({ collection }) {
                 disabled={selectedRequestItems.length === 0 || isCollectionLoading}
                 onClick={runCollection}
               >
-                Run {selectedRequestItems.length} Request{selectedRequestItems.length !== 1 ? 's' : ''}
+                {t('RUNNER_RESULTS.RUN_REQUESTS', { count: selectedRequestItems.length })}
               </Button>
 
               <Button type="button" variant="ghost" onClick={resetRunner}>
-                Reset
+                {t('COMMON.RESET')}
               </Button>
             </div>
           </div>
@@ -337,11 +340,11 @@ export default function RunnerResults({ collection }) {
               variant="filled"
               color="danger"
               icon={<IconPlayerStop />}
-              title="Cancel Execution"
-              aria-label="Cancel Execution"
+              title={t('RUNNER_RESULTS.CANCEL_EXECUTION')}
+              aria-label={t('RUNNER_RESULTS.CANCEL_EXECUTION')}
               data-testid="runner-cancel-button"
             >
-              Cancel Execution
+              {t('RUNNER_RESULTS.CANCEL_EXECUTION')}
             </Button>
           </div>
         ) : runnerInfo.status === 'ended' ? (
@@ -353,11 +356,11 @@ export default function RunnerResults({ collection }) {
               variant="filled"
               color="secondary"
               icon={<IconRefresh />}
-              title="Run Again"
-              aria-label="Run Again"
+              title={t('RUNNER_RESULTS.RUN_AGAIN')}
+              aria-label={t('RUNNER_RESULTS.RUN_AGAIN')}
               data-testid="runner-run-again-button"
             >
-              Run Again
+              {t('RUNNER_RESULTS.RUN_AGAIN')}
             </Button>
             <Button
               type="button"
@@ -366,11 +369,11 @@ export default function RunnerResults({ collection }) {
               variant="filled"
               color="secondary"
               icon={<IconReload />}
-              title="Reset"
-              aria-label="Reset"
+              title={t('COMMON.RESET')}
+              aria-label={t('COMMON.RESET')}
               data-testid="runner-reset-button"
             >
-              Reset
+              {t('COMMON.RESET')}
             </Button>
           </div>
         ) : null}
@@ -434,7 +437,7 @@ export default function RunnerResults({ collection }) {
                         </span>
                       ) : (
                         <span className="danger text-xs cursor-pointer" onClick={() => setSelectedItem(item)}>
-                          (request failed)
+                          {t('RUNNER_RESULTS.REQUEST_FAILED')}
                         </span>
                       )}
                     </div>
@@ -553,8 +556,8 @@ export default function RunnerResults({ collection }) {
                 <button
                   onClick={() => setSelectedItem(null)}
                   className="p-1 rounded hover-bg-surface transition-colors cursor-pointer flex items-center justify-center"
-                  title="Close"
-                  aria-label="Close response view"
+                  title={t('COMMON.CLOSE')}
+                  aria-label={t('RUNNER_RESULTS.CLOSE_RESPONSE_VIEW')}
                 >
                   <IconX size={16} strokeWidth={1.5} />
                 </button>
@@ -569,7 +572,7 @@ export default function RunnerResults({ collection }) {
                 <IconExternalLink size={64} strokeWidth={1.5} />
               </div>
               <p className="text-subtext1">
-                Click on the status code to view the response
+                {t('RUNNER_RESULTS.CLICK_ON_THE_STATUS_CODE_TO')}
               </p>
             </div>
           </div>

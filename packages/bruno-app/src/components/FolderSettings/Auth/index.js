@@ -22,8 +22,11 @@ import InheritedAuth, { InheritedAuthSourceLabel } from 'components/RequestPane/
 import { getEffectiveAuthSource } from 'utils/auth';
 import AuthMode from '../AuthMode';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const GrantTypeComponentMap = ({ collection, folder, updateFolderAuth }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const save = () => {
@@ -44,11 +47,12 @@ const GrantTypeComponentMap = ({ collection, folder, updateFolderAuth }) => {
     case 'implicit':
       return <OAuth2Implicit save={save} item={folder} request={request} updateAuth={updateFolderAuth} collection={collection} folder={folder} />;
     default:
-      return <div>TBD</div>;
+      return <div>{t('FOLDER_SETTINGS.TBD')}</div>;
   }
 };
 
 const Auth = ({ collection, folder }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const folderRoot = folder?.draft || folder?.root;
   let request = get(folderRoot, 'request', {});
@@ -200,8 +204,7 @@ const Auth = ({ collection, folder }) => {
   return (
     <StyledWrapper className="w-full">
       <div className="text-xs mb-4 text-muted">
-        Configures authentication for the entire folder. This applies to all requests using the{' '}
-        <span className="font-medium">Inherit</span> option in the <span className="font-medium">Auth</span> tab.
+        <Trans i18nKey="FOLDER_SETTINGS.CONFIGURES_AUTHENTICATION_FOR_THE_ENTIRE_FOLDER" components={{ c0: <span className="font-medium" />, c1: <span className="font-medium" /> }} />
       </div>
       <div className="flex flex-col items-start gap-2 mb-4 min-w-0">
         <AuthMode collection={collection} folder={folder} />
@@ -212,7 +215,7 @@ const Auth = ({ collection, folder }) => {
       {getAuthView()}
       <div className="mt-6">
         <Button type="submit" size="sm" onClick={handleSave}>
-          Save
+          {t('COMMON.SAVE')}
         </Button>
       </div>
     </StyledWrapper>

@@ -11,14 +11,15 @@ import {
 } from '@tabler/icons';
 import MenuDropdown from 'ui/MenuDropdown';
 import { EDITOR_MENU_DROPDOWN_PROPS } from '../../utils/editorToolbarUi';
+import { useTranslation } from 'react-i18next';
 
 const TABLE_MENU_GROUPS = [
   {
-    name: 'Table',
+    nameKey: 'RICH_TEXT_EDITOR.TABLE',
     options: [
       {
         id: 'deleteTable',
-        label: 'Delete table',
+        labelKey: 'RICH_TEXT_EDITOR.DELETE_TABLE',
         Icon: IconTrash,
         run: (editor) => editor.chain().focus().deleteTable().run(),
         canRun: (editor) => editor.can().chain().focus().deleteTable().run()
@@ -26,25 +27,25 @@ const TABLE_MENU_GROUPS = [
     ]
   },
   {
-    name: 'Rows',
+    nameKey: 'RICH_TEXT_EDITOR.ROWS',
     options: [
       {
         id: 'addRowBefore',
-        label: 'Add row above',
+        labelKey: 'RICH_TEXT_EDITOR.ADD_ROW_ABOVE',
         Icon: IconRowInsertTop,
         run: (editor) => editor.chain().focus().addRowBefore().run(),
         canRun: (editor) => editor.can().chain().focus().addRowBefore().run()
       },
       {
         id: 'addRowAfter',
-        label: 'Add row below',
+        labelKey: 'RICH_TEXT_EDITOR.ADD_ROW_BELOW',
         Icon: IconRowInsertBottom,
         run: (editor) => editor.chain().focus().addRowAfter().run(),
         canRun: (editor) => editor.can().chain().focus().addRowAfter().run()
       },
       {
         id: 'deleteRow',
-        label: 'Delete row',
+        labelKey: 'RICH_TEXT_EDITOR.DELETE_ROW',
         Icon: IconTrash,
         run: (editor) => editor.chain().focus().deleteRow().run(),
         canRun: (editor) => editor.can().chain().focus().deleteRow().run()
@@ -52,25 +53,25 @@ const TABLE_MENU_GROUPS = [
     ]
   },
   {
-    name: 'Columns',
+    nameKey: 'RICH_TEXT_EDITOR.COLUMNS',
     options: [
       {
         id: 'addColumnBefore',
-        label: 'Add column left',
+        labelKey: 'RICH_TEXT_EDITOR.ADD_COLUMN_LEFT',
         Icon: IconColumnInsertLeft,
         run: (editor) => editor.chain().focus().addColumnBefore().run(),
         canRun: (editor) => editor.can().chain().focus().addColumnBefore().run()
       },
       {
         id: 'addColumnAfter',
-        label: 'Add column right',
+        labelKey: 'RICH_TEXT_EDITOR.ADD_COLUMN_RIGHT',
         Icon: IconColumnInsertRight,
         run: (editor) => editor.chain().focus().addColumnAfter().run(),
         canRun: (editor) => editor.can().chain().focus().addColumnAfter().run()
       },
       {
         id: 'deleteColumn',
-        label: 'Delete column',
+        labelKey: 'RICH_TEXT_EDITOR.DELETE_COLUMN',
         Icon: IconTrash,
         run: (editor) => editor.chain().focus().deleteColumn().run(),
         canRun: (editor) => editor.can().chain().focus().deleteColumn().run()
@@ -80,6 +81,7 @@ const TABLE_MENU_GROUPS = [
 ];
 
 const EditorTableMenu = ({ editor }) => {
+  const { t } = useTranslation();
   useEditorState({
     editor,
     selector: (ctx) => ctx.transactionNumber
@@ -103,10 +105,10 @@ const EditorTableMenu = ({ editor }) => {
   }
 
   const menuItems = TABLE_MENU_GROUPS.map((group) => ({
-    name: group.name,
+    name: t(group.nameKey),
     options: group.options.map((option) => ({
       id: option.id,
-      label: option.label,
+      label: t(option.labelKey),
       leftSection: option.Icon,
       disabled: disabledById[option.id],
       onClick: () => option.run(editor)
@@ -125,11 +127,11 @@ const EditorTableMenu = ({ editor }) => {
       <button
         type="button"
         className="heading-dropdown-trigger is-active"
-        aria-label="Table options"
+        aria-label={t('RICH_TEXT_EDITOR.TABLE_OPTIONS')}
         data-testid="toolbar-table-menu"
       >
         <IconTableOptions size={16} strokeWidth={1.5} />
-        <span>Table</span>
+        <span>{t('RICH_TEXT_EDITOR.TABLE')}</span>
         <IconCaretDown size={14} strokeWidth={1.5} fill="currentColor" />
       </button>
     </MenuDropdown>

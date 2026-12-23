@@ -184,7 +184,7 @@ export const saveRequest = (itemUid, collectionUid, silent = false) => (dispatch
       .then((validatedItem) => ipcRenderer.invoke('renderer:save-request', item.pathname, validatedItem, collection.format))
       .then(() => {
         if (!silent) {
-          toast.success('Request saved successfully');
+          toast.success(i18n.t('REDUX_STORE.REQUEST_SAVED_SUCCESSFULLY'));
         }
         dispatch(
           _saveRequest({
@@ -195,7 +195,7 @@ export const saveRequest = (itemUid, collectionUid, silent = false) => (dispatch
       })
       .then(resolve)
       .catch((err) => {
-        toast.error(err.message || 'Failed to save request!');
+        toast.error(err.message || i18n.t('REDUX_STORE.FAILED_TO_SAVE_REQUEST'));
         reject(err);
       });
   });
@@ -244,11 +244,11 @@ export const saveFile = (content, itemUid, collectionUid, silent = false) => asy
   try {
     await ipcRenderer.invoke('renderer:save-file', item.pathname, content);
     if (!silent) {
-      toast.success('File saved successfully!');
+      toast.success(i18n.t('REDUX_STORE.FILE_SAVED_SUCCESSFULLY'));
     }
   } catch (err) {
     if (!silent) {
-      toast.error('Failed to save file!');
+      toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_FILE'));
     }
     throw err;
   }
@@ -286,7 +286,7 @@ export const saveMultipleRequests = (items) => (dispatch, getState) => {
       })
       .then(resolve)
       .catch((err) => {
-        toast.error('Failed to save requests!');
+        toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_REQUESTS'));
         reject(err);
       });
   });
@@ -316,11 +316,11 @@ export const saveCollectionVersion = (collectionUid, version) => (dispatch, getS
       .invoke('renderer:update-bruno-config', brunoConfigToSave, collection.pathname, collection.root)
       .then(() => {
         dispatch(_updateCollectionVersion({ collectionUid, version: updatedVersion }));
-        toast.success('Collection version updated');
+        toast.success(i18n.t('REDUX_STORE.COLLECTION_VERSION_UPDATED'));
       })
       .then(resolve)
       .catch((err) => {
-        toast.error('Failed to update collection version');
+        toast.error(i18n.t('REDUX_STORE.FAILED_TO_UPDATE_COLLECTION_VERSION'));
         reject(err);
       });
   });
@@ -356,7 +356,7 @@ export const saveFolderRoot = (collectionUid, folderUid, silent = false) => (dis
       .invoke('renderer:save-folder-root', folderData)
       .then(() => {
         if (!silent) {
-          toast.success('Folder Settings saved successfully');
+          toast.success(i18n.t('REDUX_STORE.FOLDER_SETTINGS_SAVED_SUCCESSFULLY'));
         }
         // If there was a draft, save it to root and clear the draft
         if (folder.draft) {
@@ -365,7 +365,7 @@ export const saveFolderRoot = (collectionUid, folderUid, silent = false) => (dis
       })
       .then(resolve)
       .catch((err) => {
-        toast.error('Failed to save folder settings!');
+        toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_FOLDER_SETTINGS'));
         reject(err);
       });
   });
@@ -406,7 +406,7 @@ export const saveMultipleCollections = (collectionDrafts) => async (dispatch, ge
       })
     );
   } catch (err) {
-    toast.error('Failed to save collection settings!');
+    toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_COLLECTION_SETTINGS'));
     throw err;
   }
 };
@@ -447,7 +447,7 @@ export const saveMultipleFolders = (folderDrafts) => (dispatch, getState) => {
     Promise.all(savePromises)
       .then(resolve)
       .catch((err) => {
-        toast.error('Failed to save folder settings!');
+        toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_FOLDER_SETTINGS'));
         reject(err);
       });
   });
@@ -482,7 +482,7 @@ export const sendCollectionOauth2Request = (collectionUid, itemUid) => (dispatch
         if (response?.data?.error) {
           toast.error(response?.data?.error);
         } else {
-          toast.success('Request made successfully');
+          toast.success(i18n.t('REDUX_STORE.REQUEST_MADE_SUCCESSFULLY'));
         }
         return response;
       })
@@ -821,7 +821,7 @@ export const runCollectionFolder
         )
         .then(resolve)
         .catch((err) => {
-          toast.error(get(err, 'error.message') || 'Something went wrong!');
+          toast.error(get(err, 'error.message') || i18n.t('REDUX_STORE.SOMETHING_WENT_WRONG'));
           reject(err);
         });
     });
@@ -868,7 +868,7 @@ export const newFolder = (folderName, directoryName, collectionUid, itemUid) => 
       .invoke('renderer:new-folder', { pathname: fullName, folderData, format: collection.format })
       .then(resolve)
       .catch((error) => {
-        toast.error('Failed to create a new folder!');
+        toast.error(i18n.t('REDUX_STORE.FAILED_TO_CREATE_A_NEW_FOLDER'));
         reject(error);
       });
   });
@@ -895,7 +895,7 @@ export const renameItem
 
         const renameName = async () => {
           return ipcRenderer.invoke('renderer:rename-item-name', { itemPath: item.pathname, newName, collectionPathname: collection.pathname }).catch((err) => {
-            toast.error('Failed to rename the item name');
+            toast.error(i18n.t('REDUX_STORE.FAILED_TO_RENAME_THE_ITEM_NAME'));
             console.error(err);
             throw new Error('Failed to rename the item name');
           });
@@ -929,7 +929,7 @@ export const renameItem
 
         renameOperation()
           .then(() => {
-            toast.success('Item renamed successfully');
+            toast.success(i18n.t('REDUX_STORE.ITEM_RENAMED_SUCCESSFULLY'));
             resolve();
           })
           .catch((err) => reject(err));
@@ -1329,7 +1329,7 @@ export const handleMultipleCollectionItemsDrop
             if (!newPathname) continue;
             if (isPathOrDescendant(targetItemPathname, draggedItemPathname)) continue;
             if (isCrossFormatMove && isItemAFolder(draggedItem)) {
-              toast.error('Moving folders between collections with different formats is not supported');
+              toast.error(i18n.t('REDUX_STORE.MOVING_FOLDERS_BETWEEN_COLLECTIONS_WITH_DIFFERENT'));
               continue;
             }
 
@@ -2603,7 +2603,7 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
           // saveEnvironment's writesCollidingSecrets guard rejects it instead.
           return dispatch(saveEnvironment(updatedVariables, environment.uid, collectionUid))
             .then(() => {
-              toast.success(`Variable "${variableName}" ${variable ? 'updated' : 'created'}`);
+              toast.success(i18n.t(variable ? 'REDUX_STORE.VARIABLE_UPDATED' : 'REDUX_STORE.VARIABLE_CREATED', { name: variableName }));
             })
             .then(resolve)
             .catch(reject);
@@ -2711,7 +2711,7 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
             environmentUid: activeGlobalEnvUid
           }))
             .then(() => {
-              toast.success(`Variable "${variableName}" ${variable ? 'updated' : 'created'}`);
+              toast.success(i18n.t(variable ? 'REDUX_STORE.VARIABLE_UPDATED' : 'REDUX_STORE.VARIABLE_CREATED', { name: variableName }));
             })
             .then(resolve)
             .catch(reject);
@@ -2737,7 +2737,7 @@ export const updateVariableInScope = (variableName, newValue, scopeInfo, collect
           return reject(new Error(`Unknown scope type: ${type}`));
       }
     } catch (error) {
-      toast.error(`Failed to update variable: ${error.message}`);
+      toast.error(i18n.t('REDUX_STORE.FAILED_TO_UPDATE_VARIABLE', { message: error.message }));
       reject(error);
     }
   });
@@ -3060,11 +3060,11 @@ export const saveCollectionSettings = (collectionUid, brunoConfig = null, silent
     }
 
     if (!silent) {
-      toast.success('Collection Settings saved successfully');
+      toast.success(i18n.t('REDUX_STORE.COLLECTION_SETTINGS_SAVED_SUCCESSFULLY'));
     }
     dispatch(saveCollectionDraft({ collectionUid }));
   } catch (err) {
-    toast.error('Failed to save collection settings!');
+    toast.error(i18n.t('REDUX_STORE.FAILED_TO_SAVE_COLLECTION_SETTINGS'));
     throw err;
   }
 };
@@ -3178,7 +3178,7 @@ export const openCollectionEvent = (uid, pathname, brunoConfig, options = {}) =>
 
     if (existingCollection && isAlreadyInWorkspace) {
       if (!options.silent) {
-        toast.success('Collection is already opened');
+        toast.success(i18n.t('REDUX_STORE.COLLECTION_IS_ALREADY_OPENED'));
       }
       resolve();
       return;
@@ -3195,12 +3195,12 @@ export const openCollectionEvent = (uid, pathname, brunoConfig, options = {}) =>
           .invoke('renderer:add-collection-to-workspace', activeWorkspace.pathname, workspaceCollection)
           .then(() => {
             if (!options.silent) {
-              toast.success('Collection added to workspace');
+              toast.success(i18n.t('REDUX_STORE.COLLECTION_ADDED_TO_WORKSPACE'));
             }
           })
           .catch((err) => {
             console.error('Failed to add collection to workspace', err);
-            toast.error('Failed to add collection to workspace');
+            toast.error(i18n.t('REDUX_STORE.FAILED_TO_ADD_COLLECTION_TO_WORKSPACE'));
           });
       }
 
@@ -3262,7 +3262,7 @@ export const openCollectionEvent = (uid, pathname, brunoConfig, options = {}) =>
                 .invoke('renderer:add-collection-to-workspace', currentWorkspace.pathname, workspaceCollection)
                 .catch((err) => {
                   console.error('Failed to add collection to workspace', err);
-                  toast.error('Failed to add collection to workspace');
+                  toast.error(i18n.t('REDUX_STORE.FAILED_TO_ADD_COLLECTION_TO_WORKSPACE'));
                 });
             }
           }
@@ -4054,19 +4054,19 @@ export const migrateCollectionToYml = (collectionUid) => async (dispatch, getSta
       collectionUid,
       type: 'collection-settings'
     }));
-    toast.success('Collection migrated to YML format successfully');
+    toast.success(i18n.t('REDUX_STORE.COLLECTION_MIGRATED_TO_YML_FORMAT_SUCCESSFULLY'));
   } catch (err) {
     const wasCancelled = getState().collectionMigration.status === 'cancelling'
       || /migration cancelled/i.test(err?.message || '');
     if (wasCancelled) {
-      toast('Migration cancelled');
+      toast(i18n.t('REDUX_STORE.MIGRATION_CANCELLED'));
     } else {
-      toast.error(`Migration failed: ${err?.message || 'Unknown error'}`);
+      toast.error(i18n.t('REDUX_STORE.MIGRATION_FAILED', { message: err?.message || i18n.t('COMMON.UNKNOWN_ERROR') }));
     }
     // Main restored the disk and re-opened the original collection; hold the locked
     // modal open until it is back in the store so the sidebar never sits empty.
     await remountReopenedCollection().catch(() => {
-      toast.error('Collection could not be reopened automatically. Please reopen it manually.');
+      toast.error(i18n.t('REDUX_STORE.COLLECTION_COULD_NOT_BE_REOPENED_AUTOMATICALLY'));
     });
     throw err;
   } finally {

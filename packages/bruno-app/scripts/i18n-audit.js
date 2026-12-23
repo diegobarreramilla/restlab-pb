@@ -47,7 +47,10 @@ const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeEr
 const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
 // A single token with URL, path, variable or code punctuation (https://…, {{baseUrl}}, x-api-key) is not prose
 // …and so is a lowercase kebab-case token (single-file, x-api-key): an identifier, not a word
-const looksTechnical = (text) => !/\s/.test(text) && (/[/.:@{}_=<>\\]/.test(text) || /^[a-z0-9]+(-[a-z0-9]+)+$/.test(text));
+// …and a CSS color (#fff, #1e1e1e) is a value, not a word, and a key combination (Ctrl+Shift+I) reads the same everywhere
+const looksTechnical = (text) => !/\s/.test(text)
+  && (/[/.:@{}_=<>\\]/.test(text) || /^[a-z0-9]+(-[a-z0-9]+)+$/.test(text) || /^#[0-9a-f]{3,8}$/i.test(text)
+    || /^(Ctrl|Alt|Shift|Cmd|Meta)(\+\S+)+$/.test(text));
 const isText = (value) => {
   const text = String(value).trim().replace(/\s+/g, ' ');
   return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text) && !looksTechnical(text);
@@ -81,8 +84,13 @@ const containsJsx = (node) => {
   return found;
 };
 
+// Text no user of the app reads: the design-system page renders only in Storybook, and the theme
+// schema's descriptions document the JSON Schema that validates custom themes.
+const NOT_IN_APP = [`themes${path.sep}DesignSystem${path.sep}`, `themes${path.sep}schema${path.sep}`];
+
 const isSourceFile = (file) => /\.[jt]sx?$/.test(file)
   && !/\.(spec|test|stories)\.[jt]sx?$/.test(file)
+  && !NOT_IN_APP.some((dir) => file.includes(dir))
   && !/(^|[\\/])test-?utils(\.[jt]sx?$|[\\/])/i.test(file)
   && !file.includes('__tests__')
   && !file.includes(`${path.sep}i18n${path.sep}`);

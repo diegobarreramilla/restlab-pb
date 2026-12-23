@@ -93,7 +93,7 @@ const Headers = ({ collection, folder }) => {
       key: 'name',
       name: t('COMMON.NAME'),
       isKeyField: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '20%',
       render: ({ value, onChange }) => (
         <SingleLineEditor
@@ -104,14 +104,14 @@ const Headers = ({ collection, folder }) => {
           autocomplete={headerAutoCompleteList}
           collection={collection}
           item={folder}
-          placeholder={!value ? 'Name' : ''}
+          placeholder={!value ? t('COMMON.NAME') : ''}
         />
       )
     },
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       render: ({ value, onChange }) => (
         <SingleLineEditor
           value={value || ''}
@@ -121,7 +121,7 @@ const Headers = ({ collection, folder }) => {
           collection={collection}
           item={folder}
           autocomplete={MimeTypes}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     },
@@ -138,7 +138,7 @@ const Headers = ({ collection, folder }) => {
     return (
       <StyledWrapper className="w-full">
         <div className="text-xs mb-4 text-muted">
-          Request headers that will be sent with every request inside this folder.
+          {t('FOLDER_SETTINGS.REQUEST_HEADERS_THAT_WILL_BE_SENT')}
         </div>
         <BulkEditor
           params={headers}
@@ -153,7 +153,7 @@ const Headers = ({ collection, folder }) => {
   return (
     <StyledWrapper className="w-full" ref={wrapperRef}>
       <div className="text-xs mb-4 text-muted">
-        Request headers that will be sent with every request inside this folder.
+        {t('FOLDER_SETTINGS.REQUEST_HEADERS_THAT_WILL_BE_SENT')}
       </div>
       <EditableTable
         tableId="folder-headers"
@@ -171,12 +171,12 @@ const Headers = ({ collection, folder }) => {
       />
       <div className="flex justify-end mt-2">
         <button className="text-link select-none" data-testid="bulk-edit-toggle" onClick={toggleBulkEditMode}>
-          Bulk Edit
+          {t('COMMON.BULK_EDIT')}
         </button>
       </div>
       <div className="mt-6">
         <Button type="submit" size="sm" onClick={handleSave}>
-          Save
+          {t('COMMON.SAVE')}
         </Button>
       </div>
     </StyledWrapper>

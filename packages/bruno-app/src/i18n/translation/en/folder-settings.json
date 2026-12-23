@@ -1,0 +1,11 @@
+{
+  "FOLDER_SETTINGS": {
+    "TBD": "TBD",
+    "CONFIGURES_AUTHENTICATION_FOR_THE_ENTIRE_FOLDER": "Configures authentication for the entire folder. This applies to all requests using the <c0>Inherit</c0> option in the <c1>Auth</c1> tab.",
+    "REQUEST_HEADERS_THAT_WILL_BE_SENT": "Request headers that will be sent with every request inside this folder.",
+    "PRE_AND_POST_REQUEST_SCRIPTS_THAT": "Pre and post-request scripts that will run before and after any request inside this folder is sent.",
+    "CONFIGURE_SETTINGS_FOR_THIS_FOLDER": "Configure settings for this folder.",
+    "THESE_TESTS_WILL_RUN_ANY_TIME": "These tests will run any time a request in this folder is sent.",
+    "TEST": "Test"
+  }
+}

@@ -42,6 +42,7 @@ import { hydrateMockServerInstances } from 'utils/mock-server/mock-server-instan
 import { hydrateTabs, getActiveTabFromSnapshot, hydrateSnapshotLookups, getCollectionSnapshotFromLookups, isActiveTab, WORKSPACE_TAB_UID_SUFFIX_BY_TYPE } from 'utils/snapshot';
 import toast from 'react-hot-toast';
 import { closeAiSidebar } from '../chat';
+import i18n from 'src/i18n';
 
 const { ipcRenderer } = window;
 let snapshotHydrationTimer = null;
@@ -295,7 +296,7 @@ export const connectCollectionToGit = ({ workspaceUid, collectionPath, remoteUrl
 
       return true;
     } catch (error) {
-      toast.error(error.message || 'Failed to connect Git remote');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_CONNECT_GIT_REMOTE'));
       throw error;
     }
   };
@@ -317,7 +318,7 @@ export const disconnectCollectionFromGit = ({ workspaceUid, collectionPath }) =>
 
       return true;
     } catch (error) {
-      toast.error(error.message || 'Failed to remove Git remote');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_REMOVE_GIT_REMOTE'));
       throw error;
     }
   };
@@ -423,7 +424,7 @@ const loadWorkspaceCollectionsForSwitch = async (dispatch, workspace) => {
 
     if (unopenedCollectionPaths.size > 0) {
       const unopenedCount = unopenedCollectionPaths.size;
-      toast.error(`Failed to open ${unopenedCount} collection${unopenedCount === 1 ? '' : 's'}`);
+      toast.error(i18n.t('REDUX_STORE.FAILED_TO_OPEN_COLLECTIONS', { count: unopenedCount }));
     }
 
     // Load API specs for this workspace
@@ -1145,17 +1146,6 @@ export const createCollectionInWorkspace = (collectionName, collectionFolderName
   };
 };
 
-const handleWorkspaceAction = async (action, workspaceUid, ...args) => {
-  try {
-    await action(workspaceUid, ...args);
-    return true;
-  } catch (error) {
-    const actionName = action.name.replace('renderer:', '').replace('-', ' ');
-    toast.error(error.message || `Failed to ${actionName} workspace`);
-    throw error;
-  }
-};
-
 export const renameWorkspaceAction = (workspaceUid, newName) => {
   return async (dispatch, getState) => {
     try {
@@ -1166,9 +1156,12 @@ export const renameWorkspaceAction = (workspaceUid, newName) => {
         throw new Error('Workspace not found');
       }
 
-      await handleWorkspaceAction((...args) => ipcRenderer.invoke('renderer:rename-workspace', ...args),
-        workspace.pathname,
-        newName);
+      try {
+        await ipcRenderer.invoke('renderer:rename-workspace', workspace.pathname, newName);
+      } catch (error) {
+        toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_RENAME_WORKSPACE'));
+        throw error;
+      }
 
       dispatch(updateWorkspace({
         uid: workspaceUid,
@@ -1206,7 +1199,7 @@ export const closeWorkspaceAction = (workspaceUid) => {
         }
       }
     } catch (error) {
-      toast.error(error.message || 'Failed to close workspace');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_CLOSE_WORKSPACE'));
       throw error;
     }
   };
@@ -1615,7 +1608,7 @@ export const createScratchRequest = () => async (dispatch, getState) => {
   const workspace = state.workspaces.workspaces.find((w) => w.uid === state.workspaces.activeWorkspaceUid);
 
   if (!workspace) {
-    toast.error('Unable to create a quick request');
+    toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
     return null;
   }
 
@@ -1624,14 +1617,14 @@ export const createScratchRequest = () => async (dispatch, getState) => {
   if (!scratchCollection) {
     const mounted = await dispatch(mountScratchCollection(workspace.uid));
     if (!mounted) {
-      toast.error('Unable to create a quick request');
+      toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
       return null;
     }
     scratchCollection = getState().collections.collections.find((c) => c.uid === mounted.uid);
   }
 
   if (!scratchCollection) {
-    toast.error('Unable to create a quick request');
+    toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
     return null;
   }
 
@@ -1652,7 +1645,7 @@ export const createScratchRequest = () => async (dispatch, getState) => {
       })
     );
   } catch (error) {
-    toast.error('An error occurred while creating the request');
+    toast.error(i18n.t('REDUX_STORE.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
     return null;
   }
 

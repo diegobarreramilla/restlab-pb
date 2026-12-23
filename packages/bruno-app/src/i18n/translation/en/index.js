@@ -13,10 +13,12 @@ import collectionSettings from './collection-settings.json';
 import commands from './commands.json';
 import common from './common.json';
 import compare from './compare.json';
+import cookies from './cookies.json';
 import devtools from './devtools.json';
 import drafts from './drafts.json';
 import environments from './environments.json';
 import failure from './failure.json';
+import folderSettings from './folder-settings.json';
 import git from './git.json';
 import importReport from './import-report.json';
 import issueReport from './issue-report.json';
@@ -30,12 +32,15 @@ import palette from './palette.json';
 import preferences from './preferences.json';
 import privacy from './privacy.json';
 import projectRoutes from './project-routes.json';
+import reduxStore from './redux-store.json';
 import requestPane from './request-pane.json';
 import requestTabs from './request-tabs.json';
 import responseExample from './response-example.json';
 import responsePane from './response-pane.json';
 import responseTimings from './response-timings.json';
+import richTextEditor from './rich-text-editor.json';
 import routes from './routes.json';
+import runnerResults from './runner-results.json';
 import saveTransientRequest from './save-transient-request.json';
 import secretsCheck from './secrets-check.json';
 import securityFindings from './security-findings.json';
@@ -65,10 +70,12 @@ export default {
   ...commands,
   ...common,
   ...compare,
+  ...cookies,
   ...devtools,
   ...drafts,
   ...environments,
   ...failure,
+  ...folderSettings,
   ...git,
   ...importReport,
   ...issueReport,
@@ -82,12 +89,15 @@ export default {
   ...preferences,
   ...privacy,
   ...projectRoutes,
+  ...reduxStore,
   ...requestPane,
   ...requestTabs,
   ...responseExample,
   ...responsePane,
   ...responseTimings,
+  ...richTextEditor,
   ...routes,
+  ...runnerResults,
   ...saveTransientRequest,
   ...secretsCheck,
   ...securityFindings,

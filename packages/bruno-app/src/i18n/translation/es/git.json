@@ -14,7 +14,7 @@
     "STASH_HINT": "Apartar los cambios saca de los archivos todo lo pendiente del repositorio hasta que lo recuperes.",
     "STASH_NOTHING_PENDING": "No hay cambios pendientes que apartar.",
     "STASH_APPLY": "Recuperar",
-    "STASH_DROP": "Borrar",
+    "STASH_DROP": "Eliminar",
     "STASH_EMPTY": "No hay nada apartado.",
     "DIFF_LAST_COMMIT": "Último commit",
     "DIFF_YOUR_CHANGES": "Tus cambios",

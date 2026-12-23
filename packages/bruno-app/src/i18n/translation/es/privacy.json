@@ -12,7 +12,7 @@
     "COPY": "Copiar",
     "COPIED": "Copiado",
     "COPY_FAILED": "No se pudo copiar la ruta",
-    "OPEN_FOLDER_FAILED": "No se pudo abrir la carpeta",
+    "OPEN_FOLDER_FAILED": "Error al abrir la carpeta",
     "CONNECTS_TITLE": "Qué puede conectarse",
     "CONNECTS_REQUESTS": "Las peticiones que envías, a los servidores que escribes.",
     "CONNECTS_OAUTH2": "Las peticiones de tokens OAuth2, cuando pides un token: la respuesta se recibe por defecto en una dirección local de esta máquina, como se documenta en el inventario de abajo.",

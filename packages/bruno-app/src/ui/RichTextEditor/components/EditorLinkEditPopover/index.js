@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, forwardRef } from 'react';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const EditorLinkEditPopover = forwardRef(({ isOpen, onClose, onSubmit, initialText, initialUrl }, ref) => {
+  const { t } = useTranslation();
   const [text, setText] = useState(initialText || '');
   const [url, setUrl] = useState(initialUrl || '');
   const urlInputRef = useRef(null);
@@ -75,14 +77,14 @@ const EditorLinkEditPopover = forwardRef(({ isOpen, onClose, onSubmit, initialTe
     >
       <div data-testid="editor-link-popover" className="editor-link-popover-content">
         <div>
-          <label htmlFor="linkText">Text</label>
+          <label htmlFor="linkText">{t('RICH_TEXT_EDITOR.TEXT')}</label>
           <input
             id="linkText"
             type="text"
             className="popover-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Text to display"
+            placeholder={t('RICH_TEXT_EDITOR.TEXT_TO_DISPLAY')}
             autoComplete="off"
             spellCheck="false"
           />
@@ -109,7 +111,7 @@ const EditorLinkEditPopover = forwardRef(({ isOpen, onClose, onSubmit, initialTe
             size="sm"
             onClick={onClose}
           >
-            Cancel
+            {t('COMMON.CANCEL')}
           </Button>
           <Button
             type="button"
@@ -118,7 +120,7 @@ const EditorLinkEditPopover = forwardRef(({ isOpen, onClose, onSubmit, initialTe
             onClick={handleConfirm}
             disabled={!url.trim()}
           >
-            {initialUrl ? 'Save' : 'Insert'}
+            {initialUrl ? t('COMMON.SAVE') : t('RICH_TEXT_EDITOR.INSERT')}
           </Button>
         </div>
       </div>

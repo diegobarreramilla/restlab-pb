@@ -1,0 +1,31 @@
+{
+  "RUNNER_RESULTS": {
+    "TIMELINE": "Timeline",
+    "DESELECT_ALL": "Deselect All",
+    "SELECT_ALL": "Select All",
+    "RESET_SELECTION_AND_ORDER": "Reset selection and order",
+    "LOADING_REQUESTS": "Loading requests...",
+    "NO_REQUESTS_FOUND_IN_THIS_COLLECTION": "No requests found in this collection",
+    "FILTER_BY": "Filter by:",
+    "FILTER_BY_2": "Filter by: {{label}}",
+    "RUNNER": "Runner",
+    "REQUESTS_IN_THIS_COLLECTION_ARE_STILL": "Requests in this collection are still loading.",
+    "TIMINGS": "Timings",
+    "DELAY_BETWEEN_REQUESTS_MS": "Delay between requests (ms)",
+    "FILTERS": "Filters",
+    "CANCEL_EXECUTION": "Cancel Execution",
+    "RUN_AGAIN": "Run Again",
+    "REQUEST_FAILED": "(request failed)",
+    "CLOSE_RESPONSE_VIEW": "Close response view",
+    "CLICK_ON_THE_STATUS_CODE_TO": "Click on the status code to view the response",
+    "PASSED": "Passed",
+    "FAILED": "Failed",
+    "SKIPPED": "Skipped",
+    "REQUESTS_IN_COLLECTION_one": "You have <count>{{count}}</count> request in this collection.",
+    "REQUESTS_IN_COLLECTION_other": "You have <count>{{count}}</count> requests in this collection.",
+    "RUN_REQUESTS_one": "Run {{count}} Request",
+    "RUN_REQUESTS_other": "Run {{count}} Requests",
+    "SELECTED_OF_TOTAL_one": "{{count}} of {{total}} selected",
+    "SELECTED_OF_TOTAL_other": "{{count}} of {{total}} selected"
+  }
+}

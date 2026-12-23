@@ -45,7 +45,7 @@
     "SERVICE_UNAVAILABLE": "El servidor dice que ahora no puede atender peticiones (sobrecargado o en mantenimiento).",
     "REQUEST_MAY_BE_FINE": "Puede que la petición esté bien.",
     "GATEWAY_TIMEOUT": "Una pasarela o un proxy delante del servidor lo esperó y se rindió. La aplicación de detrás va lenta o no responde; puede que la petición esté bien.",
-    "OPEN_PREFERENCES": "Abrir Preferencias",
+    "OPEN_PREFERENCES": "Abrir las preferencias",
     "OPEN_AUTH": "Abrir Auth",
     "OPEN_SETTINGS": "Abrir ajustes",
     "DISMISS": "Cerrar la explicación"

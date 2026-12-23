@@ -103,6 +103,9 @@
     "Esc",
     "hexdump",
     "[Buffer Buffer]",
-    "PID"
+    "PID",
+    "Claude Code",
+    "rest",
+    "lab"
   ]
 }
