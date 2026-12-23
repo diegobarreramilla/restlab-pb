@@ -17,6 +17,15 @@ Una versión obligatoria se busca aunque el usuario haya desactivado las actuali
 
 Los borradores nunca se muestran, y las prerreleases solo a quien ya tiene una. Una versión debe llevar los `latest.yml` y `latest-linux.yml` que sube el workflow: el actualizador descarga los archivos de esa versión exacta y comprueba su SHA-512.
 
+#### La CLI en npm
+
+La CLI (`restlab`, con `bru` como alias) está lista para publicarse pero no se ha publicado: falta elegir su nombre en npm. Usa las versiones de RestLab de los paquetes del monorepo, que se llaman igual que los de Bruno en npm, así que no se publica directamente desde `packages/bruno-cli`. En su lugar:
+
+1. Construye los paquetes compartidos (`npm run setup`).
+2. `npm run pack:cli -- --name <nombre-npm>` escribe `packages/bruno-cli/out-npm/<nombre-npm>-<versión>.tgz`, con los paquetes internos dentro y sus dependencias añadidas a las de la CLI.
+3. Pruébalo en una carpeta limpia: `npm install <archivo>.tgz`, después `npx restlab --version` y `npx restlab run` sobre una colección.
+4. `npm publish <archivo>.tgz` desde la cuenta dueña del nombre.
+
 #### Ensayar una actualización antes de publicarla
 
 `RESTLAB_UPDATE_SERVER` hace que RestLab instalado use un servidor de prueba en lugar de GitHub: lee `<servidor>/releases` (el mismo JSON que la API de versiones de GitHub) y descarga de `<servidor>/download/v<versión>/`. Construye la siguiente versión con `-c.extraMetadata.version=<versión>`, sirve ahí su `latest-linux.yml` y su AppImage, arranca el AppImage actual con la variable y comprueba que la versión nueva se instala al cerrar la app.

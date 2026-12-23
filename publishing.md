@@ -17,6 +17,15 @@ A mandatory release is looked for even when the user turned automatic updates of
 
 Drafts are never listed, and prereleases only for someone already on one. A release must carry the `latest.yml` and `latest-linux.yml` the workflow uploads: the updater downloads that exact release's files and checks their SHA-512.
 
+#### The CLI on npm
+
+The CLI (`restlab`, with `bru` as an alias) is ready to publish but not published: its npm name is still to be chosen. It uses RestLab's own versions of the monorepo packages, which share their names with Bruno's packages on npm, so it is not published from `packages/bruno-cli` directly. Instead:
+
+1. Build the shared packages (`npm run setup`).
+2. `npm run pack:cli -- --name <npm-name>` writes `packages/bruno-cli/out-npm/<npm-name>-<version>.tgz`, with the internal packages inside it and their dependencies added to the CLI's.
+3. Check it in a clean folder: `npm install <file>.tgz`, then `npx restlab --version` and `npx restlab run` on a collection.
+4. `npm publish <file>.tgz` from the account that owns the name.
+
 #### Rehearsing an update before publishing
 
 `RESTLAB_UPDATE_SERVER` points an installed RestLab at a test server instead of GitHub: it reads `<server>/releases` (the same JSON as GitHub's releases API) and downloads from `<server>/download/v<version>/`. Build the next version with `-c.extraMetadata.version=<version>`, serve its `latest-linux.yml` and AppImage there, start the current AppImage with the variable set, and check that the new version installs when the app closes.
