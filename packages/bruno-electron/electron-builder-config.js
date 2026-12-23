@@ -140,9 +140,18 @@ const config = {
       {
         target: 'nsis',
         arch: ['x64', 'arm64']
+      },
+      {
+        target: 'portable',
+        arch: ['x64']
       }
     ],
     ...(windowsPublisherName ? { signtoolOptions: { publisherName: windowsPublisherName } } : {})
+  },
+  // A single .exe that runs without installing; with a restlab-data folder beside it, it keeps its data there
+  // (src/utils/user-data-path.js).
+  portable: {
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_win_portable.\${ext}`
   },
   nsis: {
     include: 'resources/installer.nsh',

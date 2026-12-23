@@ -13,7 +13,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 ## The local-first promise
 
 - **No account and no telemetry.** RestLab measures nothing about you.
-- **No network call you did not start.** The requests you send go to the servers you enter. The only thing that repeats in the background is the OpenAPI sync of a collection, and only when you gave it a URL. AI and looking up a server's routes stay off until you use them.
+- **No network call you did not start, except the update check.** The requests you send go to the servers you enter. Once a day RestLab asks GitHub for the list of its releases, sending nothing about you: security fixes always install when you close the app, and other versions do too unless you turn off *Preferences › Updates › Install updates automatically*. Strict network mode stops the check. Apart from that, the only thing that repeats in the background is the OpenAPI sync of a collection, and only when you gave it a URL. AI and looking up a server's routes stay off until you use them.
 - **Your collections are plain files** (`.bru` or `.yml`) in a folder you choose, ready for Git. Collections made with Bruno open and save without changes.
 
 To check it yourself, open *Preferences › General › Privacy*:
@@ -81,6 +81,10 @@ The app data folder depends on your system. *Preferences › General › Privacy
 - Linux: `~/.config/RestLab`
 - macOS: `~/Library/Application Support/RestLab`
 - Windows: `%APPDATA%\RestLab`
+
+### Portable mode
+
+To carry RestLab on a USB drive, or use it on a computer without leaving anything behind, create a folder named **`restlab-data`** next to the app: beside the `.exe` on Windows (the `…_win_portable.exe` download runs without installing), beside the `.AppImage` file on Linux, or beside `RestLab.app` on macOS. When RestLab starts and finds that folder, it keeps everything there instead of the folders above: preferences, environments, secrets, history and caches. Secrets stay encrypted with the system's keychain, so they only open on the computer that saved them. A portable copy does not install updates by itself; it tells you when there is one.
 
 ## Reporting a problem
 

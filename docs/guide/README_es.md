@@ -15,7 +15,7 @@ Los menús y las opciones se citan como aparecen con la app en inglés. Con la a
 ## La promesa local-first
 
 - **Sin cuenta y sin telemetría.** RestLab no mide nada de ti.
-- **Ninguna llamada de red que no hayas iniciado.** Las peticiones que envías van a los servidores que escribes. Lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
+- **Ninguna llamada de red que no hayas iniciado, salvo la búsqueda de actualizaciones.** Las peticiones que envías van a los servidores que escribes. Una vez al día RestLab pide a GitHub la lista de sus versiones, sin enviar nada sobre ti: las correcciones de seguridad siempre se instalan al cerrar la app, y las demás versiones también salvo que desactives *Preferencias › Actualizaciones › Instalar actualizaciones automáticamente*. El modo estricto de red detiene la búsqueda. Aparte de eso, lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
 - **Tus colecciones son archivos normales** (`.bru` o `.yml`) en una carpeta que eliges tú, listos para Git. Las colecciones hechas con Bruno se abren y se guardan sin cambios.
 
 Para comprobarlo, abre *Preferences › General › Privacy*:
@@ -83,6 +83,10 @@ La carpeta de datos de la app depende del sistema. *Preferences › General › 
 - Linux: `~/.config/RestLab`
 - macOS: `~/Library/Application Support/RestLab`
 - Windows: `%APPDATA%\RestLab`
+
+### Modo portátil
+
+Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`restlab-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `RestLab.app` en macOS. Si RestLab encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
 
 ## Reportar un problema
 
