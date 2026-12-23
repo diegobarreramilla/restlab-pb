@@ -125,6 +125,10 @@ const buildMenuTemplate = () => [
       {
         label: t('MENU.CHECK_FOR_UPDATES'),
         click: () => ipcMain.emit('main:open-preferences', { tab: 'updates' })
+      },
+      {
+        label: t('MENU.COPY_DIAGNOSTIC_INFORMATION'),
+        click: () => ipcMain.emit('main:open-preferences', { tab: 'support' })
       }
     ]
   }

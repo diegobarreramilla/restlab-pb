@@ -27,7 +27,8 @@
     "HELP": "Help",
     "ABOUT": "About {{appName}}",
     "DOCUMENTATION": "Documentation",
-    "CHECK_FOR_UPDATES": "Check for Updates…"
+    "CHECK_FOR_UPDATES": "Check for Updates…",
+    "COPY_DIAGNOSTIC_INFORMATION": "Copy Diagnostic Information…"
   },
   "ABOUT": {
     "BASED_ON_BRUNO": "{{appName}} is based on Bruno."

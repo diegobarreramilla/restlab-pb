@@ -85,6 +85,7 @@ const { registerWsdlIpc } = require('./ipc/wsdl');
 const registerThemesIpc = require('./ipc/themes');
 const registerUpdatesIpc = require('./ipc/updates');
 const { registerAutoUpdate } = require('./app/auto-update');
+const registerDiagnosticsIpc = require('./ipc/diagnostics');
 const collectionWatcher = require('./app/collection-watcher');
 const WorkspaceWatcher = require('./app/workspace-watcher');
 const ApiSpecWatcher = require('./app/apiSpecsWatcher');
@@ -620,6 +621,7 @@ app.on('ready', async () => {
   registerThemesIpc(mainWindow);
   registerUpdatesIpc();
   registerAutoUpdate(mainWindow);
+  registerDiagnosticsIpc();
 
   // Internal delegator
   ipcMain.handle('main:cache-clear', async () => {

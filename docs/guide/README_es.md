@@ -95,6 +95,6 @@ Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.
 - **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
 - **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.
 
-Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Indica la versión de RestLab (*Help › About RestLab*) y tu sistema operativo.
+Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Soporte*) muestra tus versiones de RestLab, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
 
 Para reportar una vulnerabilidad de seguridad no abras un issue público: sigue [security.md](../security/security_es.md).

@@ -7,6 +7,13 @@
     "DISCORD_DESCRIPTION": "Haz preguntas, habla con el equipo",
     "GITHUB_DESCRIPTION": "Código, versiones y discusiones",
     "TWITTER_DESCRIPTION": "Notas de versión y anuncios",
-    "LINKEDIN_DESCRIPTION": "Noticias del proyecto"
+    "LINKEDIN_DESCRIPTION": "Noticias del proyecto",
+    "DIAGNOSTICS": "Información de diagnóstico",
+    "DIAGNOSTICS_DESCRIPTION": "RestLab no recoge nada sobre ti, así que un reporte de error depende de lo que nos cuentes. Este texto lista tus versiones de RestLab, Electron y del sistema y algunos ajustes (activado o desactivado, nunca direcciones, rutas, nombres ni claves). Léelo, cópialo y pégalo en el reporte.",
+    "DIAGNOSTICS_SHOW": "Mostrar información de diagnóstico",
+    "DIAGNOSTICS_COPY": "Copiar",
+    "DIAGNOSTICS_COPIED": "Información de diagnóstico copiada",
+    "DIAGNOSTICS_COPY_FAILED": "No se pudo copiar el texto",
+    "DIAGNOSTICS_FAILED": "No se pudo reunir la información de diagnóstico"
   }
 }

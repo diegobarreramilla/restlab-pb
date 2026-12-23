@@ -27,7 +27,8 @@
     "HELP": "Ayuda",
     "ABOUT": "Acerca de {{appName}}",
     "DOCUMENTATION": "Documentación",
-    "CHECK_FOR_UPDATES": "Buscar actualizaciones…"
+    "CHECK_FOR_UPDATES": "Buscar actualizaciones…",
+    "COPY_DIAGNOSTIC_INFORMATION": "Copiar información de diagnóstico…"
   },
   "ABOUT": {
     "BASED_ON_BRUNO": "{{appName}} está basado en Bruno."

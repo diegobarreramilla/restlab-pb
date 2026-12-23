@@ -93,6 +93,6 @@ Open an issue at **[github.com/diegobarreramilla/restlab/issues](https://github.
 - **The developer console** (the *Dev Tools* button in the status bar): an error's details have a *Report Issue* button, with the message and stack trace filled in.
 - **The import report** for Postman and Insomnia: *Report on GitHub* lists what could not be imported. Checking *Include failed request data* adds those requests too.
 
-Before you send it, read what was filled in and remove anything private: an error message or a request can contain a URL, a header or a token. Say which RestLab version you use (*Help › About RestLab*) and your operating system.
+Before you send it, read what was filled in and remove anything private: an error message or a request can contain a URL, a header or a token. Add the diagnostic information: *Help › Copy Diagnostic Information…* (or *Preferences › Support*) shows your RestLab, Electron and system versions and a few settings, never addresses, paths, names or keys, and copies that text once you have read it.
 
 To report a security vulnerability, do not open a public issue: follow [security.md](../../security.md).
