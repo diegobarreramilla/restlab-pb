@@ -73,6 +73,10 @@ const defaultPreferences = {
     enabled: false,
     interval: 1000
   },
+  // 'vim' turns on Vim key bindings in the code editors (Preferences › Keybindings).
+  editor: {
+    keyMap: 'default'
+  },
   // Optional updates only; mandatory (security) updates are always looked for (app/auto-update.js).
   updates: {
     automatic: true
@@ -215,6 +219,9 @@ const preferencesSchema = Yup.object().shape({
     enabled: Yup.boolean(),
     interval: Yup.number().min(100)
   }),
+  editor: Yup.object({
+    keyMap: Yup.string().oneOf(['default', 'vim'])
+  }).optional(),
   updates: Yup.object({
     automatic: Yup.boolean()
   }).optional(),

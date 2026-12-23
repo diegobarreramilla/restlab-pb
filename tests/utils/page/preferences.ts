@@ -8,6 +8,8 @@ export const buildPreferencesLocators = (page: Page) => ({
   /** Status-bar button that opens the Preferences dialog */
   // By its trigger, not its label: it is found in whatever language the interface is in
   statusBarTrigger: () => page.locator('[data-trigger="preferences"]'),
+  /** The Vim mode switch on the Keybindings tab */
+  vimModeToggle: () => page.getByTestId('vim-mode-toggle'),
   /** A top-level tab inside the Preferences dialog (exact name match) */
   tab: (name: string) => page.getByRole('tab', { name, exact: true }),
   tabByKey: (key: string) => page.locator(`#${key}-tab`),

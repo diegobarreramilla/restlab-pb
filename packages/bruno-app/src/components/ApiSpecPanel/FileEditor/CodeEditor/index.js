@@ -47,7 +47,7 @@ export default class CodeEditor extends React.Component {
       lineWrapping: true,
       tabSize: 2,
       mode: this.props.mode || 'application/text',
-      keyMap: 'sublime',
+      keyMap: this.props.keyMap || 'sublime',
       autoCloseBrackets: true,
       matchBrackets: true,
       showCursorWhenSelecting: true,
@@ -88,6 +88,9 @@ export default class CodeEditor extends React.Component {
   }
 
   componentDidUpdate(prevProps) {
+    if (this.editor && this.props.keyMap !== prevProps.keyMap) {
+      this.editor.setOption('keyMap', this.props.keyMap || 'sublime');
+    }
     this.ignoreChangeEvent = true;
     if (this.props.value !== prevProps.value && this.props.value !== this.cachedValue && this.editor) {
       this.cachedValue = this.props.value;

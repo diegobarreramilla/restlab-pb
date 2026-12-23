@@ -272,6 +272,12 @@ const Keybindings = () => {
   const displayOS = getKeyBindingDisplayOS();
   const keybindingsEnabled = preferences?.keybindingsEnabled !== false;
 
+  const vimMode = preferences?.editor?.keyMap === 'vim';
+  const handleToggleVimMode = () => {
+    dispatch(savePreferences({ ...preferences, editor: { ...preferences?.editor, keyMap: vimMode ? 'default' : 'vim' } }))
+      .catch(() => toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES')));
+  };
+
   const handleToggleKeybindings = () => {
     const updatedPreferences = {
       ...preferences,
@@ -785,6 +791,20 @@ const Keybindings = () => {
             {t('PREFERENCES.RESET_DEFAULT')}
           </button>
         </div>
+      </div>
+
+      <div className="vim-mode" data-testid="vim-mode">
+        <div>
+          <div className="vim-mode-label">{t('PREFERENCES.VIM_MODE')}</div>
+          <div className="vim-mode-hint">{t('PREFERENCES.VIM_MODE_HINT')}</div>
+        </div>
+        <ToggleSwitch
+          isOn={vimMode}
+          handleToggle={handleToggleVimMode}
+          size="2xs"
+          activeColor={theme.primary.solid}
+          data-testid="vim-mode-toggle"
+        />
       </div>
 
       <div className={`tables-container ${!keybindingsEnabled ? 'tables-disabled' : ''}`}>

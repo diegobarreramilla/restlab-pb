@@ -40,6 +40,8 @@ import {
 } from 'utils/common/long-lines';
 import i18n from 'src/i18n';
 
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
+
 const CodeMirror = require('codemirror');
 window.jsonlint = jsonlint;
 window.JSHINT = JSHINT;
@@ -71,7 +73,7 @@ const buildCodeMirrorOptions = ({
       collection: props.collection,
       item: props.item
     } : false,
-    keyMap: 'sublime',
+    keyMap: props.keyMap || 'sublime',
     autoCloseBrackets: !degraded,
     matchBrackets: !degraded,
     showCursorWhenSelecting: true,
@@ -503,6 +505,9 @@ class CodeEditor extends React.Component {
     // user-input changes which could otherwise result in an infinite
     // event loop.
     this.ignoreChangeEvent = true;
+    if (this.editor && this.props.keyMap !== prevProps.keyMap) {
+      this.editor.setOption('keyMap', this.props.keyMap || 'sublime');
+    }
     if (this.props.schema !== prevProps.schema && this.editor && !this.longLineMode) {
       this.editor.options.lint.schema = this.props.schema;
       this.editor.options.hintOptions.schema = this.props.schema;
@@ -742,8 +747,10 @@ class CodeEditor extends React.Component {
 const CodeEditorWithPersistenceScope = React.forwardRef((props, ref) => {
   const persistenceScope = usePersistenceScope();
   const aiPreferences = useSelector((state) => state.app.preferences?.ai);
+  const keyMap = useEditorKeyMap();
   return (
     <CodeEditor
+      keyMap={keyMap}
       {...props}
       persistenceScope={persistenceScope}
       aiPreferences={aiPreferences}

@@ -58,6 +58,7 @@ require('codemirror/addon/search/search');
 require('codemirror/addon/search/searchcursor');
 require('codemirror/addon/display/placeholder');
 require('codemirror/keymap/sublime');
+require('codemirror/keymap/vim');
 
 // GraphQL
 require('codemirror-graphql/hint');

@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useMemo, useRef } from 'react';
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
 import find from 'lodash/find';
 import get from 'lodash/get';
 import classnames from 'classnames';
@@ -51,6 +52,7 @@ const TAB_CONFIG = [
 
 const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handleGqlClickReference }) => {
   const { t } = useTranslation();
+  const editorKeyMap = useEditorKeyMap();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -232,6 +234,7 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
           <div className={`flex flex-col h-full ${REQUEST_BODY_EDITOR_CLASS}`}>
             <div className="flex-1 min-h-0">
               <QueryEditor
+                keyMap={editorKeyMap}
                 ref={queryEditorRef}
                 item={item}
                 collection={collection}

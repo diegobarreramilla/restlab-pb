@@ -207,6 +207,8 @@
     "ENABLED_MODELS_COUNT_many": "{{enabled}}/{{count}} modelos",
     "ONLY_ON_SHORTCUT": "Solo con {{shortcut}}",
     "ADD_A_PROVIDER_API_KEY_IN": "Añade la clave de API de un proveedor en la pestaña Configuración para activar el autocompletado.",
-    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No hay modelos. Activa un modelo en la tarjeta de su proveedor, en Configuración."
+    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No hay modelos. Activa un modelo en la tarjeta de su proveedor, en Configuración.",
+    "VIM_MODE": "Modo Vim en los editores de código",
+    "VIM_MODE_HINT": "Cuerpos, scripts, pruebas, documentación y archivos se abren en el modo normal de Vim; pulsa i para escribir. Los campos de texto no cambian."
   }
 }

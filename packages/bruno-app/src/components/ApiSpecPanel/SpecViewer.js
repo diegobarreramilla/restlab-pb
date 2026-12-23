@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
 import get from 'lodash/get';
 import jsyaml from 'js-yaml';
 import { useTheme } from 'providers/Theme';
@@ -63,6 +64,7 @@ const SpecViewer = ({
   onDraftChange
 }) => {
   const { t } = useTranslation();
+  const editorKeyMap = useEditorKeyMap();
   const { displayedTheme, theme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
 
@@ -134,6 +136,7 @@ const SpecViewer = ({
         style={leftPaneStyle}
       >
         <CodeEditor
+          keyMap={editorKeyMap}
           theme={displayedTheme}
           value={readOnly ? content : editorContent}
           readOnly={readOnly ? 'nocursor' : false}

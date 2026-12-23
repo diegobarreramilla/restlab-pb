@@ -206,6 +206,8 @@
     "ENABLED_MODELS_COUNT_other": "{{enabled}}/{{count}} models",
     "ONLY_ON_SHORTCUT": "Only on {{shortcut}}",
     "ADD_A_PROVIDER_API_KEY_IN": "Add a provider API key in the Configuration tab to enable autocomplete.",
-    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No models are available. Enable a model on its provider card in Configuration."
+    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No models are available. Enable a model on its provider card in Configuration.",
+    "VIM_MODE": "Vim mode in code editors",
+    "VIM_MODE_HINT": "Bodies, scripts, tests, documentation and files open in Vim's normal mode; press i to type. Text fields stay as they are."
   }
 }
