@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import CollapsibleDiffRow from '../CollapsibleDiffRow';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 /**
  * VisualDiffContent - Presentational component for rendering visual diffs
@@ -28,6 +29,7 @@ const VisualDiffContent = ({
   newLabel = 'After',
   hideUnchanged = false
 }) => {
+  const { t } = useTranslation();
   const [collapsedSections, setCollapsedSections] = useState({});
 
   const toggleSection = (sectionKey) => {
@@ -54,7 +56,7 @@ const VisualDiffContent = ({
     return (
       <StyledWrapper>
         <div className="empty-state">
-          No content to display
+          {t('GIT.NO_CONTENT_TO_DISPLAY')}
         </div>
       </StyledWrapper>
     );

@@ -5,8 +5,10 @@ import SingleLineEditor from 'components/SingleLineEditor/index';
 import ToolHint from 'components/ToolHint/index';
 import { useTheme } from 'providers/Theme/index';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSave, handleValidation, collectionFormat, inheritedTags = [] }) => {
+  const { t } = useTranslation();
   const { displayedTheme } = useTheme();
   const isBruFormat = collectionFormat === 'bru';
   const tagNameRegex = isBruFormat ? /^[\p{L}\p{N}_-]+$/u : /^[\p{L}\p{N}_-](?:[\p{L}\p{N}_\s-]*[\p{L}\p{N}_-])?$/u;
@@ -55,7 +57,7 @@ const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSav
       <SingleLineEditor
         className="border border-gray-500/50 px-2"
         value={text}
-        placeholder="e.g. Production ready"
+        placeholder={t('UI.E_G_PRODUCTION_READY')}
         autocomplete={tagsHintList}
         showHintsOnClick={true}
         showHintsFor={[]}
@@ -79,7 +81,7 @@ const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSav
                   <span className="tag-text" title={_tag}>
                     {_tag}
                   </span>
-                  <span className="tag-remove" title="Remove tag" onClick={() => handleRemoveTag(_tag)}>
+                  <span className="tag-remove" title={t('UI.REMOVE_TAG')} onClick={() => handleRemoveTag(_tag)}>
                     <IconX size={12} strokeWidth={2} aria-hidden="true" />
                   </span>
                 </button>
@@ -102,7 +104,7 @@ const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSav
               <IconChevronRight size={14} strokeWidth={2} aria-hidden="true" />
             )}
             <span>
-              {inheritedTags.length} Inherited from parent
+              {t('UI.INHERITED_FROM_PARENT', { count: inheritedTags.length })}
             </span>
           </button>
           {showInheritedTags && (
@@ -110,7 +112,7 @@ const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSav
               {inheritedTags.map(({ tag, folder }, index) => (
                 <li key={`inherited-${tag}`}>
                   <ToolHint
-                    text={`Inherited from folder "${folder.name}"`}
+                    text={t('UI.INHERITED_FROM_FOLDER', { name: folder.name })}
                     toolhintId={`inherited-tag-${folder.uid}-${index}`}
                     className="tag-item inherited"
                     dataTestId="inherited-tag"

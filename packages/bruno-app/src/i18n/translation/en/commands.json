@@ -32,6 +32,7 @@
     "ZOOM_IN": "Zoom in",
     "ZOOM_OUT": "Zoom out",
     "RESET_ZOOM": "Reset zoom",
-    "QUIT": "Quit"
+    "QUIT": "Quit",
+    "FAILED_TO_SAVE_ENVIRONMENT": "Failed to save environment"
   }
 }

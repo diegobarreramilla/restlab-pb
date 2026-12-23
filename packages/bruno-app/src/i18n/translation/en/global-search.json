@@ -1,0 +1,24 @@
+{
+  "GLOBAL_SEARCH": {
+    "GLOBAL_SEARCH": "Global Search",
+    "SEARCH_THROUGH_COLLECTIONS_REQUESTS_FOLDERS_AND": "Search through collections, requests, folders, and documentation. Use arrow keys to navigate results and Enter to select.",
+    "NO_RESULTS_FOUND": "No results found",
+    "SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION": "Search collections, requests, or documentation...",
+    "SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION_2": "Search collections, requests, or documentation",
+    "CLEAR_SEARCH_QUERY": "Clear search query",
+    "SEARCH_RESULTS": "Search results",
+    "NO_RESULTS_FOUND_FOR": "No results found for \"{{query}}\".",
+    "THE_ITEM_MIGHT_NOT_EXIST_YET": "The item might not exist yet, or its collection isn’t mounted. Press <c0>Enter</c0> here (or open it from the sidebar) to mount the collection automatically.",
+    "NO_COLLECTIONS_ARE_CURRENTLY_MOUNTED_OR": "No collections are currently mounted or visible.",
+    "MOUNT_A_COLLECTION_VIA_THE_SIDEBAR": "Mount a collection via the sidebar or this search modal, then try again.",
+    "HTTP_METHOD": "HTTP method {{replace}}",
+    "ITEM_TYPE": "Item type {{typeLabel}}",
+    "KEYBOARD_SHORTCUTS": "Keyboard shortcuts",
+    "USE_UP_AND_DOWN_ARROWS_TO": "Use up and down arrows to navigate",
+    "TO_NAVIGATE": "to navigate",
+    "PRESS_ENTER_TO_SELECT": "Press Enter to select",
+    "TO_SELECT": "to select",
+    "PRESS_ESCAPE_TO_CLOSE": "Press Escape to close",
+    "TO_CLOSE": "to close"
+  }
+}

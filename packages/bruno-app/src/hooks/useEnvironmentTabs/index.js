@@ -1,10 +1,12 @@
 import React, { useMemo } from 'react';
 import { stripEnvVarUid } from 'utils/environments';
+import { useTranslation } from 'react-i18next';
 
 const belongsToTab = (variable, isSecret) => (isSecret ? !!variable.secret : !variable.secret);
 
-const useEnvironmentTabs = ({ environment, draft, inheritedEnvironmentVariables = [] }) =>
-  useMemo(() => {
+const useEnvironmentTabs = ({ environment, draft, inheritedEnvironmentVariables = [] }) => {
+  const { t } = useTranslation();
+  return useMemo(() => {
     const environmentsDraft = draft?.environmentUid === environment?.uid ? draft : null;
 
     const isTabDirty = (isSecret) => {
@@ -35,9 +37,10 @@ const useEnvironmentTabs = ({ environment, draft, inheritedEnvironmentVariables 
     };
 
     return [
-      { key: 'variables', label: 'Variables', indicator: tabIndicator(false) },
-      { key: 'secrets', label: 'Secrets', indicator: tabIndicator(true) }
+      { key: 'variables', label: t('COMMON.VARIABLES'), indicator: tabIndicator(false) },
+      { key: 'secrets', label: t('APP.SECRETS'), indicator: tabIndicator(true) }
     ];
   }, [draft, environment, inheritedEnvironmentVariables]);
+};
 
 export default useEnvironmentTabs;

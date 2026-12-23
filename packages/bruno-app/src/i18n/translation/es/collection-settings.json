@@ -115,6 +115,13 @@
     "REQUESTS_IN_COLLECTION_many": "{{count}} peticiones en la colección",
     "INVALID_COUNT_one": "{{count}} no válido",
     "INVALID_COUNT_other": "{{count}} no válidos",
-    "INVALID_COUNT_many": "{{count}} no válidos"
+    "INVALID_COUNT_many": "{{count}} no válidos",
+    "FAILED_TO_UPDATE_SANDBOX_MODE": "No se pudo cambiar el modo del sandbox",
+    "RECOMMENDED": "Recomendado",
+    "JAVASCRIPT_SANDBOX": "Sandbox de JavaScript",
+    "SAFE_MODE": "Modo seguro",
+    "JAVASCRIPT_CODE_IS_EXECUTED_IN_A": "El código JavaScript se ejecuta en un sandbox seguro y no puede acceder a tus archivos ni ejecutar comandos del sistema.",
+    "DEVELOPER_MODE": "Modo desarrollador",
+    "JAVASCRIPT_CODE_HAS_ACCESS_TO_THE": "El código JavaScript tiene acceso a los archivos, puede ejecutar comandos del sistema y acceder a información sensible."
   }
 }

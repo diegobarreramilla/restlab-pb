@@ -1,0 +1,24 @@
+{
+  "SHARE_COLLECTION": {
+    "COLLECTION_EXPORTED_SUCCESSFULLY": "Colección exportada",
+    "SHARE_COLLECTION": "Compartir colección",
+    "USES_OPENCOLLECTION_AN_OPEN_FORMAT_FOR": "{{APP_NAME}} usa <c0>OpenCollection</c0>, un formato abierto para colecciones de API",
+    "BRUNO_FORMAT": "Formato Bruno",
+    "BRUNO_COLLECTION_ZIP": "Colección Bruno (ZIP)",
+    "RECOMMENDED": "Recomendado",
+    "OPENCOLLECTION_FORMAT_ORGANIZED_AS_FOLDERS_AND": "Formato OpenCollection organizado en carpetas y archivos",
+    "FOLDER_STRUCTURE_WITH_INDIVIDUAL_YML_FILES": "Estructura de carpetas con archivos .yml individuales",
+    "COLLABORATE_WITH_YOUR_TEAM_VIA_PULL": "Colabora con tu equipo mediante pull requests",
+    "EXTRACT_AND_OPEN_DIRECTLY_IN": "Descomprime y abre directamente en {{APP_NAME}}",
+    "BEST_FOR_TEAM_COLLABORATION_VERSION_CONTROL": "Ideal para: trabajo en equipo, control de versiones, publicación",
+    "SINGLE_FILE_YAML": "Un solo archivo (YAML)",
+    "OPENCOLLECTION_FORMAT_BUNDLED_INTO_ONE_YML": "Formato OpenCollection en un único archivo .yml",
+    "EVERYTHING_IN_A_SINGLE_YAML_FILE": "Todo en un único archivo YAML",
+    "PASTE_IN_A_GIST_OR_ATTACH": "Pégalo en un gist o adjúntalo a una incidencia",
+    "BEST_FOR_QUICK_SHARING_AS_A": "Ideal para: compartir rápido en un solo archivo",
+    "OTHER_FORMAT": "Otro formato",
+    "EXPORT_FOR_POSTMAN": "Exportar para Postman",
+    "PROCEED": "Continuar",
+    "REQUEST_TYPES_NOT_EXPORTED": "Nota: las peticiones {{types, list}} de esta colección no se exportarán"
+  }
+}

@@ -15,7 +15,7 @@ export const createDescriptionColumn = ({
 }) => ({
   key: 'description',
   name: i18n.t('COMMON.DESCRIPTION'),
-  placeholder: 'Description',
+  placeholder: i18n.t('COMMON.DESCRIPTION'),
   width: '25%',
   readOnly,
   render: ({ row, value, onChange, rowIndex, isLastEmptyRow }) => (
@@ -29,7 +29,7 @@ export const createDescriptionColumn = ({
           ? (newValue) => onDescriptionChange(newValue, { row, onChange })
           : onChange
       }
-      placeholder={(isLastEmptyRow && !value) ? 'Description' : ''}
+      placeholder={(isLastEmptyRow && !value) ? i18n.t('COMMON.DESCRIPTION') : ''}
       {...(onRun ? { onRun } : {})}
       {...(collection ? { collection } : {})}
       {...(item ? { item } : {})}

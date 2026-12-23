@@ -7,6 +7,7 @@ import CodeEditor from 'components/CodeEditor';
 import { toDisplayString } from '@usebruno/common/utils';
 import { JSON_MODE } from '../constants';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const SECTION_LABELS = {
   runtime: 'Runtime',
@@ -21,6 +22,7 @@ const VariableDetailsDrawer = ({
   environmentUid,
   onClose
 }) => {
+  const { t } = useTranslation();
   const { displayedTheme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
   const editorValue = toDisplayString(value, '');
@@ -39,7 +41,7 @@ const VariableDetailsDrawer = ({
           type="button"
           className="close-button"
           onClick={onClose}
-          title="Close"
+          title={t('COMMON.CLOSE')}
           data-testid="variable-details-close"
         >
           <IconX size={16} strokeWidth={1.5} />

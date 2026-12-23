@@ -1,6 +1,7 @@
 import React from 'react';
 import IconAlertTriangleFilled from '../Icons/IconAlertTriangleFilled';
 import StyledWrapper from './StyledWrapper';
+import Trans from 'src/i18n/Trans';
 
 const DeprecationWarning = ({ featureName, learnMoreUrl }) => {
   return (
@@ -8,10 +9,9 @@ const DeprecationWarning = ({ featureName, learnMoreUrl }) => {
       <div className="deprecation-warning">
         <IconAlertTriangleFilled className="warning-icon" size={16} />
         <span className="warning-text">
-          {featureName} will be removed in <strong>v3.0.0</strong>. They are deprecated and will no longer be supported. {learnMoreUrl && (
+          <Trans i18nKey="APP.WILL_BE_REMOVED_IN_V3_0" values={{ featureName }} components={{ c0: <strong /> }} /> {learnMoreUrl && (
             <>
-              Learn more in{' '}
-              <a href={learnMoreUrl} target="_blank" rel="noreferrer">this post</a>.
+              <Trans i18nKey="APP.LEARN_MORE_IN_THIS_POST" components={{ c0: <a href={learnMoreUrl} target="_blank" rel="noreferrer" /> }} />
             </>
           )}
         </span>

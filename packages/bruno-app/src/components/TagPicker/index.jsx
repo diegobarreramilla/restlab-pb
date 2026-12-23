@@ -2,6 +2,7 @@ import React, { useId, useState, useRef, useCallback, useLayoutEffect, useEffect
 import { createPortal } from 'react-dom';
 import { IconX, IconTag } from '@tabler/icons';
 import { StyledWrapper, Menu } from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const TAG_NAME_REGEX = /^[\p{L}\p{N}_-](?:[\p{L}\p{N}_\s-]*[\p{L}\p{N}_-])?$/u;
 
@@ -14,6 +15,7 @@ const TagPicker = ({
   ariaLabel,
   placeholder = 'e.g., smoke, regression'
 }) => {
+  const { t } = useTranslation();
   const baseId = useId();
   const menuId = `${baseId}-listbox`;
   const optionId = (index) => `${baseId}-option-${index}`;
@@ -186,7 +188,7 @@ const TagPicker = ({
                 type="button"
                 className="tag-picker-remove"
                 data-testid="tag-picker-remove"
-                aria-label={`Remove ${tag}`}
+                aria-label={t('UI.REMOVE', { tag })}
                 onClick={() => handleRemoveTag(tag)}
               >
                 <IconX size={12} strokeWidth={1.5} aria-hidden="true" />

@@ -43,6 +43,7 @@ import { useReconcileSavedEnvironment } from './useReconcileSavedEnvironment';
 import InheritedVariableRow from './InheritedVariableRow';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const MIN_H = 35 * 2;
 const MIN_COLUMN_WIDTH = 80;
@@ -150,6 +151,7 @@ const EnvVarValueCell = ({
   handleSave,
   renderSensitiveWarning
 }) => {
+  const { t } = useTranslation();
   const editorRef = useRef(null);
   const [compact, setCompact] = useState(true);
 
@@ -182,7 +184,7 @@ const EnvVarValueCell = ({
             collection={collection}
             name={`${actualIndex}.value`}
             value={valueToString(variable.value, 2)}
-            placeholder={variable.value == null || (typeof variable.value === 'string' && variable.value.trim() === '') ? 'Value' : ''}
+            placeholder={variable.value == null || (typeof variable.value === 'string' && variable.value.trim() === '') ? t('COMMON.VALUE') : ''}
             isSecret={showAsSecret}
             hideSecretEye={showAsSecret}
             onMaskChange={setMasked}
@@ -257,6 +259,7 @@ const EnvironmentVariablesTable = ({
   searchQuery = '',
   variableType = 'variables'
 }) => {
+  const { t } = useTranslation();
   const isSecretTab = variableType === 'secrets';
   const { storedTheme } = useTheme();
   const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
@@ -431,7 +434,7 @@ const EnvironmentVariablesTable = ({
           then: (schema) => schema.optional(),
           otherwise: (schema) =>
             schema
-              .required('Name cannot be empty')
+              .required(t('ENVIRONMENTS.NAME_CANNOT_BE_EMPTY'))
               .matches(
                 variableNameRegex,
                 INVALID_VARIABLE_NAME_ERROR
@@ -689,7 +692,7 @@ const EnvironmentVariablesTable = ({
 
     const hasChanges = JSON.stringify(activeCurrent.map(stripEnvVarUid)) !== JSON.stringify(activeSaved.map(stripEnvVarUid));
     if (!hasChanges) {
-      toast.error('No changes to save');
+      toast.error(t('ENVIRONMENTS.NO_CHANGES_TO_SAVE'));
       return;
     }
 
@@ -704,7 +707,7 @@ const EnvironmentVariablesTable = ({
     });
 
     if (hasValidationErrors) {
-      toast.error('Please fix validation errors before saving');
+      toast.error(t('ENVIRONMENTS.PLEASE_FIX_VALIDATION_ERRORS_BEFORE_SAVING'));
       return;
     }
 
@@ -718,7 +721,7 @@ const EnvironmentVariablesTable = ({
 
     onSave(cloneDeep(persistedVariables))
       .then(() => {
-        toast.success('Changes saved successfully');
+        toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY'));
 
         // Preserve unsaved edits on the other tab across the post-save reinit via the
         // draft: keep it if the other tab is still dirty, clear it otherwise.
@@ -752,7 +755,7 @@ const EnvironmentVariablesTable = ({
       })
       .catch((error) => {
         console.error(error);
-        toast.error('An error occurred while saving the changes');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_SAVING_THE'));
       });
   }, [formik.values, environment.variables, onSave, onDraftChange, onDraftClear, setIsModified, isSecretTab, buildSortOrder, sortMode]);
 
@@ -855,12 +858,12 @@ const EnvironmentVariablesTable = ({
     const hasChanges
       = JSON.stringify(persistedVariables.map(stripEnvVarUid)) !== JSON.stringify(savedValues.map(stripEnvVarUid));
     if (!hasChanges) {
-      toast.error('No changes to save');
+      toast.error(t('ENVIRONMENTS.NO_CHANGES_TO_SAVE'));
       return;
     }
 
     validateAndSaveVariables(namedValues)
-      .then(() => toast.success('Changes saved successfully'))
+      .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
       .catch((error) => toast.error(error.message));
   }, [formik.values, environment.variables, validateAndSaveVariables]);
 
@@ -950,13 +953,13 @@ const EnvironmentVariablesTable = ({
     return matching.map((variable) => ({ type: ROW_INHERITED_VARIABLE, variable }));
   }, [inheritedEnvironmentVariables, searchQuery]);
 
-  const tabLabel = isSecretTab ? 'Secrets' : 'Variables';
+  const tabLabel = isSecretTab ? t('ENVIRONMENTS.SECRETS') : t('COMMON.VARIABLES');
   const variableRows = inheritedEnvironmentVariables.length
     ? [
         {
           type: ROW_SECTION_HEADER,
           section: 'inherited',
-          label: `Inherited ${tabLabel}`,
+          label: isSecretTab ? t('ENVIRONMENTS.INHERITED_SECRETS') : t('ENVIRONMENTS.INHERITED_VARIABLES'),
           count: inheritedVariableRows.length
         },
         ...(collapsedSections.inherited ? [] : inheritedVariableRows),
@@ -978,7 +981,7 @@ const EnvironmentVariablesTable = ({
     >
       {isSearchActive && displayedVariables.length === 0 && inheritedVariableRows.length === 0 ? (
         <div className="no-results" data-testid="env-vars-no-results">
-          No results found for &ldquo;{searchQuery.trim()}&rdquo;
+          {t('ENVIRONMENTS.NO_RESULTS_FOUND_FOR', { trim: searchQuery.trim() })}
         </div>
       ) : (
         <TableVirtuoso
@@ -1000,7 +1003,7 @@ const EnvironmentVariablesTable = ({
                 className="sortable-header"
                 onClick={cycleSortMode}
               >
-                <ColumnSortHeader label="Name" SortIcon={SortIcon} sortLabel={sortLabel} />
+                <ColumnSortHeader label={t('COMMON.NAME')} SortIcon={SortIcon} sortLabel={sortLabel} />
                 <div
                   data-testid="env-vars-resize-handle-name"
                   className={`resize-handle ${resizingIdx === 0 ? 'resizing' : ''}`}
@@ -1009,7 +1012,7 @@ const EnvironmentVariablesTable = ({
                 />
               </td>
               <td data-testid="env-vars-header-value" style={{ width: columnWidths.value }}>
-                Value
+                {t('COMMON.VALUE')}
                 <div
                   data-testid="env-vars-resize-handle-value"
                   className={`resize-handle ${resizingIdx === 1 ? 'resizing' : ''}`}
@@ -1017,7 +1020,7 @@ const EnvironmentVariablesTable = ({
                   onMouseDown={(e) => handleResizeStart(e, 1)}
                 />
               </td>
-              <td data-testid="env-vars-header-description" style={{ width: columnWidths.description }}>Description</td>
+              <td data-testid="env-vars-header-description" style={{ width: columnWidths.description }}>{t('COMMON.DESCRIPTION')}</td>
               <td className="actions-column"></td>
             </tr>
           )}
@@ -1105,7 +1108,7 @@ const EnvironmentVariablesTable = ({
                         name={`${actualIndex}.name`}
                         data-testid="env-var-name-input"
                         value={variable.name}
-                        placeholder={!variable.name || (typeof variable.name === 'string' && variable.name.trim() === '') ? 'Name' : ''}
+                        placeholder={!variable.name || (typeof variable.name === 'string' && variable.name.trim() === '') ? t('COMMON.NAME') : ''}
                         onChange={(e) => handleNameChange(actualIndex, e)}
                         onFocus={() => handleRowFocus(variable.uid)}
                         onBlur={() => {
@@ -1142,7 +1145,7 @@ const EnvironmentVariablesTable = ({
                     collection={_collection}
                     name={`${actualIndex}.description`}
                     value={variable.description ?? ''}
-                    placeholder={isLastEmptyRow && (!variable.description || (typeof variable.description === 'string' && variable.description.trim() === '')) ? 'Description' : ''}
+                    placeholder={isLastEmptyRow && (!variable.description || (typeof variable.description === 'string' && variable.description.trim() === '')) ? t('COMMON.DESCRIPTION') : ''}
                     onChange={(newValue) => {
                       formik.setFieldValue(`${actualIndex}.description`, newValue, false);
                       if (isLastRow) {
@@ -1180,10 +1183,10 @@ const EnvironmentVariablesTable = ({
       <div className="button-container">
         <div className="flex items-center">
           <button type="button" className="submit" onClick={handleSave} data-testid="save-env">
-            Save
+            {t('COMMON.SAVE')}
           </button>
           <button type="button" className="submit reset ml-2" onClick={handleReset} data-testid="reset-env">
-            Reset
+            {t('COMMON.RESET')}
           </button>
         </div>
       </div>

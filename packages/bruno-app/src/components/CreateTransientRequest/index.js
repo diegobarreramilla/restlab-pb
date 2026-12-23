@@ -10,8 +10,10 @@ import { generateTransientRequestName } from 'utils/collections';
 import { get } from 'lodash';
 import { formatIpcError } from 'utils/common/error';
 import { PRESET_REQUEST_TYPES as REQUEST_TYPE } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const CreateTransientRequest = ({ collectionUid }) => {
+  const { t } = useTranslation();
   const [dropdownVisible, setDropdownVisible] = useState(false);
   const dropdownTippyRef = useRef();
   const dispatch = useDispatch();
@@ -56,7 +58,7 @@ const CreateTransientRequest = ({ collectionUid }) => {
         itemUid: null,
         isTransient: true
       })
-    ).catch((err) => toast.error(formatIpcError(err) || 'An error occurred while adding the request'));
+    ).catch((err) => toast.error(formatIpcError(err) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, collectionPresets.requestUrl]);
 
   const handleCreateGraphQLRequest = useCallback(() => {
@@ -83,7 +85,7 @@ const CreateTransientRequest = ({ collectionUid }) => {
           }
         }
       })
-    ).catch((err) => toast.error(formatIpcError(err) || 'An error occurred while adding the request'));
+    ).catch((err) => toast.error(formatIpcError(err) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, collectionPresets.requestUrl]);
 
   const handleCreateWebSocketRequest = useCallback(() => {
@@ -102,7 +104,7 @@ const CreateTransientRequest = ({ collectionUid }) => {
         itemUid: null,
         isTransient: true
       })
-    ).catch((err) => toast.error(formatIpcError(err) || 'An error occurred while adding the request'));
+    ).catch((err) => toast.error(formatIpcError(err) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, collectionPresets.requestUrl]);
 
   const handleCreateGrpcRequest = useCallback(() => {
@@ -120,7 +122,7 @@ const CreateTransientRequest = ({ collectionUid }) => {
         itemUid: null,
         isTransient: true
       })
-    ).catch((err) => toast.error(formatIpcError(err) || 'An error occurred while adding the request'));
+    ).catch((err) => toast.error(formatIpcError(err) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, collectionPresets.requestUrl]);
 
   const handleItemClick = (type) => {
@@ -160,7 +162,7 @@ const CreateTransientRequest = ({ collectionUid }) => {
     <ActionIcon
       onClick={handleLeftClick}
       onContextMenu={handleRightClick}
-      aria-label="New Transient Request"
+      aria-label={t('REQUEST_PANE.NEW_TRANSIENT_REQUEST')}
       size="lg"
       style={{ marginBottom: '3px' }}
     >

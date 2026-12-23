@@ -8,6 +8,7 @@ import IconAlertTriangleFilled from 'components/Icons/IconAlertTriangleFilled';
 import useMissingFileCheck from 'hooks/useMissingFileCheck';
 import useTooltipId from 'hooks/useTooltipId';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 /**
  * FilePickerEditor component for selecting files
@@ -32,6 +33,7 @@ const FilePickerEditor = ({
   label,
   icon: CustomIcon
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const warningTooltipId = useTooltipId('file-picker-warning');
 
@@ -75,7 +77,7 @@ const FilePickerEditor = ({
     return filenames.length + ' file(s) selected';
   };
 
-  const defaultLabel = isSingleFilePicker ? 'Select File' : 'Select Files';
+  const defaultLabel = isSingleFilePicker ? t('COMMON.SELECT_FILE') : t('REQUEST_PANE.SELECT_FILES');
   const displayLabel = label || defaultLabel;
   const IconComponent = CustomIcon || IconUpload;
 
@@ -121,7 +123,7 @@ const FilePickerEditor = ({
             <button
               className="clear-btn"
               onClick={clear}
-              title="Remove file"
+              title={t('COMMON.REMOVE_FILE')}
               type="button"
             >
               <IconX size={16} />
@@ -135,7 +137,7 @@ const FilePickerEditor = ({
             >
               <div className="warning-tooltip" data-testid="file-picker-warning-tooltip">
                 <IconAlertTriangleFilled size={14} />
-                <span>The file above is not in the given directory, please upload it again.</span>
+                <span>{t('REQUEST_PANE.THE_FILE_ABOVE_IS_NOT_IN')}</span>
               </div>
             </Tooltip>
           )}

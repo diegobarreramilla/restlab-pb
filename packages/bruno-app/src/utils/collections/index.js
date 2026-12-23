@@ -2547,7 +2547,9 @@ const SCOPE_CONFIG = [
   {
     type: VARIABLE_ADD_SCOPES.GLOBAL,
     label: ({ activeGlobalEnvironmentName }) => (
-      activeGlobalEnvironmentName ? `Global Environment (${activeGlobalEnvironmentName})` : 'Global Environment'
+      activeGlobalEnvironmentName
+        ? i18n.t('APP.GLOBAL_ENVIRONMENT_NAMED', { name: activeGlobalEnvironmentName })
+        : i18n.t('APP.GLOBAL_ENVIRONMENT')
     ),
     supportsSecret: true,
     enabled: ({ activeGlobalEnvironmentUid }) => !!activeGlobalEnvironmentUid
@@ -2555,7 +2557,9 @@ const SCOPE_CONFIG = [
   {
     type: VARIABLE_ADD_SCOPES.ENVIRONMENT,
     label: ({ activeEnvironmentName }) => (
-      activeEnvironmentName ? `Collection Environment (${activeEnvironmentName})` : 'Collection Environment'
+      activeEnvironmentName
+        ? i18n.t('APP.COLLECTION_ENVIRONMENT_NAMED', { name: activeEnvironmentName })
+        : i18n.t('APP.COLLECTION_ENVIRONMENT')
     ),
     supportsSecret: true,
     isAvailable: ({ hasCollection }) => hasCollection,
@@ -2563,21 +2567,23 @@ const SCOPE_CONFIG = [
   },
   {
     type: VARIABLE_ADD_SCOPES.COLLECTION,
-    label: 'Collection Variable',
+    label: () => i18n.t('APP.COLLECTION_VARIABLE'),
     supportsSecret: false,
     isAvailable: ({ hasCollection }) => hasCollection,
     enabled: () => true
   },
   {
     type: VARIABLE_ADD_SCOPES.REQUEST,
-    label: 'Request Variable',
+    label: () => i18n.t('APP.REQUEST_VARIABLE'),
     supportsSecret: false,
     isAvailable: ({ item }) => item && isItemARequest(item),
     enabled: () => true
   },
   {
     type: VARIABLE_ADD_SCOPES.FOLDER,
-    label: ({ parentFolder, isSelfFolder }) => (isSelfFolder ? 'Folder' : `Parent Folder (${parentFolder?.name || ''})`),
+    label: ({ parentFolder, isSelfFolder }) => (
+      isSelfFolder ? i18n.t('APP.FOLDER') : i18n.t('APP.PARENT_FOLDER_NAMED', { name: parentFolder?.name || '' })
+    ),
     supportsSecret: false,
     // Only the request/folder's direct containing folder is added. unless we're already in
     // that folder's own settings, in which case the folder itself is the target.

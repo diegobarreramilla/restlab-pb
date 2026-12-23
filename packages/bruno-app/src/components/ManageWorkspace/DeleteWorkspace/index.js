@@ -5,8 +5,11 @@ import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import { IconFolder } from '@tabler/icons';
 import { closeWorkspaceAction } from 'providers/ReduxStore/slices/workspaces/actions';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const DeleteWorkspace = ({ onClose, workspace }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -18,7 +21,7 @@ const DeleteWorkspace = ({ onClose, workspace }) => {
       await dispatch(closeWorkspaceAction(workspace.uid));
       onClose();
     } catch (error) {
-      toast.error(error?.message || 'An error occurred while removing the workspace');
+      toast.error(error?.message || t('WORKSPACES.AN_ERROR_OCCURRED_WHILE_REMOVING_THE'));
       setIsDeleting(false);
     }
   };
@@ -27,8 +30,8 @@ const DeleteWorkspace = ({ onClose, workspace }) => {
     <Portal>
       <Modal
         size="sm"
-        title="Remove Workspace"
-        confirmText={isDeleting ? 'Removing...' : 'Remove'}
+        title={t('WORKSPACES.REMOVE_WORKSPACE')}
+        confirmText={isDeleting ? 'Removing...' : t('COMMON.REMOVE')}
         handleConfirm={onConfirm}
         handleCancel={onClose}
         confirmDisabled={isDeleting}
@@ -43,10 +46,10 @@ const DeleteWorkspace = ({ onClose, workspace }) => {
           <div className="break-words text-xs mt-1">{workspace.pathname}</div>
         )}
         <div className="mt-4">
-          Are you sure you want to remove workspace <span className="font-semibold">{workspace?.name}</span>?
+          <Trans i18nKey="WORKSPACES.ARE_YOU_SURE_YOU_WANT_TO" values={{ name: workspace?.name }} components={{ c0: <span className="font-semibold" /> }} />
         </div>
         <div className="mt-4">
-          The workspace will still be available in the file system and can be re-opened later.
+          {t('WORKSPACES.THE_WORKSPACE_WILL_STILL_BE_AVAILABLE')}
         </div>
       </Modal>
     </Portal>

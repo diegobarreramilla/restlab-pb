@@ -2,8 +2,10 @@ import React from 'react';
 import { IconAppWindow } from '@tabler/icons';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const EmptyAppState = ({ title = 'No app yet', hint, onAddCode }) => {
+  const { t } = useTranslation();
   return (
     <StyledWrapper data-testid="empty-app-state">
       <div className="empty-app-inner">
@@ -19,7 +21,7 @@ const EmptyAppState = ({ title = 'No app yet', hint, onAddCode }) => {
               onClick={onAddCode}
               data-testid="empty-app-add-code"
             >
-              Add app code
+              {t('APP.ADD_APP_CODE')}
             </Button>
           </div>
         ) : null}

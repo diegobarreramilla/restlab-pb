@@ -6,8 +6,10 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useDispatch } from 'react-redux';
 import { renameWorkspaceAction } from 'providers/ReduxStore/slices/workspaces/actions';
+import { useTranslation } from 'react-i18next';
 
 const RenameWorkspace = ({ onClose, workspace }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
 
@@ -19,9 +21,9 @@ const RenameWorkspace = ({ onClose, workspace }) => {
     validationSchema: Yup.object({
       name: Yup.string()
         .trim()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
-        .required('name is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER'))
     }),
     onSubmit: (values) => {
       const name = values.name.trim();
@@ -34,7 +36,7 @@ const RenameWorkspace = ({ onClose, workspace }) => {
           onClose();
         })
         .catch((error) => {
-          toast.error(error?.message || 'An error occurred while renaming the workspace');
+          toast.error(error?.message || t('WORKSPACES.AN_ERROR_OCCURRED_WHILE_RENAMING_THE'));
         });
     }
   });
@@ -54,8 +56,8 @@ const RenameWorkspace = ({ onClose, workspace }) => {
     <Portal>
       <Modal
         size="md"
-        title="Rename Workspace"
-        confirmText="Rename"
+        title={t('WORKSPACES.RENAME_WORKSPACE')}
+        confirmText={t('COMMON.RENAME')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         dataTestId="rename-workspace-modal"
@@ -63,7 +65,7 @@ const RenameWorkspace = ({ onClose, workspace }) => {
         <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
           <div>
             <label htmlFor="workspace-name" className="block font-semibold">
-              Workspace Name
+              {t('WORKSPACES.WORKSPACE_NAME')}
             </label>
             <input
               id="workspace-name"

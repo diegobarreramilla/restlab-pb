@@ -21,6 +21,7 @@ import { cursorAnchorStyle } from 'utils/common/cursorAnchor';
 import { SCOPE_LABEL, COPY_SUCCESS_TIMEOUT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const summariseValue = (text) => {
   const lineCount = (text.match(/\n/g) || []).length + 1;
@@ -34,6 +35,7 @@ const pickDefaultScope = (scopes) => {
 };
 
 const SetAsVariablePopover = ({ selection, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const store = useStore();
   const collections = useSelector((state) => state.collections.collections);
@@ -90,8 +92,8 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
         const replaced = replaceSelectionWithVariable(selection, name, scopeType);
         toast.success(
           replaced || !selection.editable
-            ? `Variable "${name}" saved`
-            : `Variable "${name}" saved (selection changed, text not replaced)`
+            ? t('REQUEST_PANE.VARIABLE_SAVED', { name })
+            : t('REQUEST_PANE.VARIABLE_SAVED_SELECTION_CHANGED_TEXT_NOT', { name })
         );
         onClose();
       })
@@ -147,7 +149,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
             autoFocus
             autoComplete="off"
             spellCheck={false}
-            placeholder="Variable name"
+            placeholder={t('REQUEST_PANE.VARIABLE_NAME')}
             className="var-set-name-input"
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -157,8 +159,8 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
             type="button"
             disabled={!name}
             className={`var-set-copy-button ${copied ? 'is-copied' : ''}`}
-            title={copied ? 'Copied' : 'Copy name'}
-            aria-label={copied ? 'Copied' : 'Copy name'}
+            title={copied ? t('REQUEST_PANE.COPIED') : t('REQUEST_PANE.COPY_NAME')}
+            aria-label={copied ? t('REQUEST_PANE.COPIED') : t('REQUEST_PANE.COPY_NAME')}
             onClick={() => copyToClipboard(name)}
             data-testid="set-as-variable-copy"
           >
@@ -174,7 +176,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
 
         {!nameError && overwrites ? (
           <div className="var-set-warning" data-testid="set-as-variable-overwrite-warning">
-            {`Replaces the existing "${name}" in ${selectedScope.label}`}
+            {t('REQUEST_PANE.REPLACES_THE_EXISTING_IN', { name, label: selectedScope.label })}
           </div>
         ) : null}
 
@@ -186,7 +188,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
             onClick={() => setScopeListOpen((open) => !open)}
             data-testid="set-as-variable-add-to-toggle"
           >
-            Add to
+            {t('REQUEST_PANE.ADD_TO_2')}
             <IconChevronDown
               size={12}
               strokeWidth={1.5}
@@ -203,7 +205,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
                 onChange={(event) => setSecret(event.target.checked)}
                 data-testid="set-as-variable-secret"
               />
-              Secret
+              {t('REQUEST_PANE.SECRET')}
             </label>
           ) : null}
         </div>
@@ -223,10 +225,10 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
 
         <div className="var-set-footer">
           <Button size="sm" variant="ghost" color="secondary" onClick={onClose} data-testid="set-as-variable-cancel">
-            Cancel
+            {t('COMMON.CANCEL')}
           </Button>
           <Button size="sm" disabled={!canSave} onClick={handleSave} data-testid="set-as-variable-save">
-            {overwrites ? 'Overwrite' : 'Set Variable'}
+            {overwrites ? t('REQUEST_PANE.OVERWRITE') : t('REQUEST_PANE.SET_VARIABLE')}
           </Button>
         </div>
       </StyledWrapper>

@@ -3,7 +3,7 @@ import { APP_NAME } from 'utils/branding';
 
 export const KEY_BINDING_SECTIONS = [
   {
-    heading: 'Tabs',
+    headingKey: 'APP.TABS',
     bindings: {
       closeTab: { mac: 'command+bind+w', windows: 'ctrl+bind+w', name: 'Close Tab' }, // D
       closeAllTabs: { mac: 'command+bind+shift+bind+w', windows: 'ctrl+bind+shift+bind+w', name: 'Close All Tabs' }, // D
@@ -27,7 +27,7 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Sidebar',
+    headingKey: 'APP.SIDEBAR',
     bindings: {
       sidebarSearch: { mac: 'command+bind+f', windows: 'ctrl+bind+f', name: 'Search Sidebar' }, // D
       copyItem: { mac: 'command+bind+c', windows: 'ctrl+bind+c', name: 'Copy Item' }, // D
@@ -38,7 +38,7 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Requests',
+    headingKey: 'COMMON.REQUESTS',
     bindings: {
       sendRequest: { mac: 'command+bind+enter', windows: 'ctrl+bind+enter', name: 'Send Request' }, // D
       changeLayout: { mac: 'command+bind+j', windows: 'ctrl+bind+j', name: 'Change Orientation' }, // D
@@ -46,13 +46,13 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Editor',
+    headingKey: 'APP.EDITOR',
     bindings: {
       triggerAutocomplete: { mac: 'alt+bind+space', windows: 'ctrl+bind+space', name: 'Trigger Autocomplete' }
     }
   },
   {
-    heading: 'Collections & Environment',
+    headingKey: 'APP.COLLECTIONS_ENVIRONMENT',
     bindings: {
       importCollection: { mac: 'command+bind+o', windows: 'ctrl+bind+o', name: 'Import Collection' }, // D
       editEnvironment: { mac: 'command+bind+e', windows: 'ctrl+bind+e', name: 'Edit Environment' }, // D
@@ -60,7 +60,7 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Modules',
+    headingKey: 'APP.MODULES',
     bindings: {
       showModule1: { mac: 'alt+bind+1', windows: 'alt+bind+1', name: 'Show Requests' },
       showModule2: { mac: 'alt+bind+2', windows: 'alt+bind+2', name: 'Show Environments' },
@@ -72,13 +72,13 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Search',
+    headingKey: 'COMMON.SEARCH',
     bindings: {
       globalSearch: { mac: 'command+bind+k', windows: 'ctrl+bind+k', name: 'Global Search' } // D
     }
   },
   {
-    heading: 'View',
+    headingKey: 'COMMON.VIEW',
     bindings: {
       zoomIn: { mac: 'command+bind+=', windows: 'ctrl+bind+=', name: 'Zoom In' },
       zoomOut: { mac: 'command+bind+-', windows: 'ctrl+bind+-', name: 'Zoom Out' },
@@ -92,13 +92,13 @@ export const KEY_BINDING_SECTIONS = [
     }
   },
   {
-    heading: 'Developer Tool',
+    headingKey: 'APP.DEVELOPER_TOOL',
     bindings: {
       openTerminal: { mac: 'command+bind+t', windows: 'ctrl+bind+t', name: 'Open in Terminal' } // D
     }
   },
   {
-    heading: 'Others',
+    headingKey: 'APP.OTHERS',
     bindings: {
       openPreferences: { mac: 'command+bind+,', windows: 'ctrl+bind+,', name: 'Open Preferences' }, // D
       closeBruno: { mac: 'command+bind+q', windows: 'ctrl+bind+shift+bind+q', name: `Close ${APP_NAME}` } // D

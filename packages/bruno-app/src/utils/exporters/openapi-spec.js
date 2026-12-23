@@ -2,6 +2,7 @@ import jsyaml from 'js-yaml';
 import { interpolate } from '@usebruno/common';
 import { parseQueryParams } from '@usebruno/common/utils';
 import { isValidUrl, splitOnFirst } from 'utils/url/index';
+import i18n from 'src/i18n';
 const xml2js = require('xml2js');
 
 const placeholderRegex = /\{\{([^}]+)\}\}/g;
@@ -123,7 +124,7 @@ export const exportApiSpec = ({ variables, items, name, environments }) => {
   // Add collection-level baseUrl if present
   const collectionBaseUrl = variables?.baseUrl || '';
   if (collectionBaseUrl) {
-    baseUrlSources.push({ baseUrl: collectionBaseUrl, description: 'Base Server', vars: variables });
+    baseUrlSources.push({ baseUrl: collectionBaseUrl, description: i18n.t('APP.BASE_SERVER'), vars: variables });
   }
 
   // Add each environment that defines its own baseUrl
@@ -579,7 +580,7 @@ export const exportApiSpec = ({ variables, items, name, environments }) => {
             components.securitySchemes[componentId] = {
               type: 'digest',
               scheme: 'digest',
-              description: 'Digest Authentication'
+              description: i18n.t('APP.DIGEST_AUTHENTICATION')
             };
             pathBody['security'] = {
               [componentId]: []

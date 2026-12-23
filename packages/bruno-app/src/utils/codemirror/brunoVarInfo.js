@@ -31,6 +31,7 @@ import { SCOPE_LABEL, COPY_SUCCESS_TIMEOUT } from 'utils/common/constants';
 import { SCOPE_ICON } from 'utils/codemirror/scopeIcons';
 import { createAddToScopeSwitcher } from 'utils/codemirror/addToScopeSwitcher';
 import { goToVariableDefinition } from 'utils/codemirror/goToVariableDefinition';
+import i18n from 'src/i18n';
 
 let CodeMirror;
 const SERVER_RENDERED = typeof window === 'undefined' || global['PREVENT_CODEMIRROR_RENDER'] === true;
@@ -680,7 +681,7 @@ export const renderVarInfo = (token, options) => {
         })
         .catch((err) => {
           console.error('Failed to update variable:', err);
-          toast.error(err?.message || 'Failed to update variable');
+          toast.error(err?.message || i18n.t('APP.FAILED_TO_UPDATE_VARIABLE'));
         });
     });
 
@@ -1175,7 +1176,7 @@ if (!SERVER_RENDERED) {
         const valueContainer = popup.querySelector('.var-value-container');
         if (valueContainer && typeof valueContainer._persistNewVariable === 'function') {
           valueContainer._persistNewVariable().catch((err) => {
-            toast.error(err?.message || 'Failed to save variable');
+            toast.error(err?.message || i18n.t('APP.FAILED_TO_SAVE_VARIABLE'));
           });
         }
 

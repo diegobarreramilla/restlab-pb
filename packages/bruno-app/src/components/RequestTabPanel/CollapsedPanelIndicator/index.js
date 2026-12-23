@@ -1,6 +1,7 @@
 import React, { useRef, useCallback } from 'react';
 import { IconChevronDown, IconChevronUp } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const CollapsedPanelIndicator = ({
   panelType, // 'request' or 'response'
@@ -9,8 +10,9 @@ const CollapsedPanelIndicator = ({
   onDragStart,
   dragThresholdPx
 }) => {
+  const { t } = useTranslation();
   const dragThresholdSq = dragThresholdPx * dragThresholdPx; // to use in distance check
-  const label = panelType === 'request' ? 'Request' : 'Response';
+  const label = panelType === 'request' ? t('COMMON.REQUEST') : t('COMMON.RESPONSE');
 
   const ChevronIcon = panelType === 'request' ? IconChevronDown : IconChevronUp;
 
@@ -66,8 +68,8 @@ const CollapsedPanelIndicator = ({
       role="button"
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      aria-label={`Expand ${label} pane`}
-      title={`Click to expand ${label} pane, or drag to resize`}
+      aria-label={t('REQUEST_PANE.EXPAND_PANE', { context: panelType.toUpperCase() })}
+      title={t('REQUEST_PANE.CLICK_TO_EXPAND_PANE_OR_DRAG', { context: panelType.toUpperCase() })}
     >
       <div className="indicator-content">
         <ChevronIcon size={14} strokeWidth={2} className="expand-icon" />

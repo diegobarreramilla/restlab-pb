@@ -1,7 +1,9 @@
 import { IconLoader2, IconFile } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const RequestIsLoading = ({ item }) => {
+  const { t } = useTranslation();
   return (
     <StyledWrapper>
       <div className="flex flex-col p-4">
@@ -9,7 +11,7 @@ const RequestIsLoading = ({ item }) => {
           <div>
             <div className="font-medium flex items-center gap-2 pb-4">
               <IconFile size={16} strokeWidth={1.5} className="text-gray-400" />
-              File Info
+              {t('REQUEST_PANE.FILE_INFO')}
             </div>
             <div className="hr" />
 
@@ -30,7 +32,7 @@ const RequestIsLoading = ({ item }) => {
             <div className="flex items-center mt-1 pb-4">
               <span className="w-12 mr-2 text-muted">Size:</span>
               <div>
-                {item?.size?.toFixed?.(2)} MB
+                {`${item?.size?.toFixed?.(2)} MB`}
               </div>
             </div>
 

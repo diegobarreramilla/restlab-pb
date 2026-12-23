@@ -12,6 +12,8 @@ import { buildAddToScopes, createEnvironmentForScope } from 'utils/variables';
 import VariableScopeList from 'components/VariableScopeList';
 import StyledWrapper from './StyledWrapper';
 import { findCollectionByUid } from 'utils/collections';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 /** Returns an error per field; empty object means valid. */
 const validateSecretForm = ({ name, value }) => {
@@ -32,6 +34,7 @@ const isEnvironmentTarget = (scope) => (
 );
 
 const SecretVariableForm = ({ collection, sourceLabel, defaultName, defaultValue, onSave, onClose }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState(defaultName);
   const [value, setValue] = useState(defaultValue);
   const [selectedTargetType, setSelectedTargetType] = useState(null);
@@ -94,20 +97,20 @@ const SecretVariableForm = ({ collection, sourceLabel, defaultName, defaultValue
     <StyledWrapper
       ref={formRef}
       role="dialog"
-      aria-label="Save as a secret variable"
+      aria-label={t('ENVIRONMENTS.SAVE_AS_A_SECRET_VARIABLE')}
       data-testid="secret-variable-form"
     >
       <div className="flex items-baseline justify-between gap-2">
-        <div className="form-title">Save as a secret variable</div>
+        <div className="form-title">{t('ENVIRONMENTS.SAVE_AS_A_SECRET_VARIABLE')}</div>
         <div className="flex items-center gap-2">
           {sourceLabel && (
             <div className="source-badge" data-testid="secret-variable-source">
-              from <span className="source-badge-label">{sourceLabel}</span>
+              <Trans i18nKey="ENVIRONMENTS.FROM" values={{ sourceLabel }} components={{ c0: <span className="source-badge-label" /> }} />
             </div>
           )}
           <ActionIcon
             size="xs"
-            aria-label="Close"
+            aria-label={t('COMMON.CLOSE')}
             data-testid="secret-variable-close"
             disabled={isSaving}
             onClick={(event) => {
@@ -122,7 +125,7 @@ const SecretVariableForm = ({ collection, sourceLabel, defaultName, defaultValue
 
       <TextInput
         id="secret-variable-name"
-        label="Name"
+        label={t('COMMON.NAME')}
         value={name}
         error={errors.name}
         autoFocus={!sourceLabel}
@@ -133,7 +136,7 @@ const SecretVariableForm = ({ collection, sourceLabel, defaultName, defaultValue
 
       <MaskedInput
         id="secret-variable-value"
-        label="Value"
+        label={t('COMMON.VALUE')}
         value={value}
         error={errors.value}
         autoFocus={!!sourceLabel}
@@ -142,7 +145,7 @@ const SecretVariableForm = ({ collection, sourceLabel, defaultName, defaultValue
         onKeyDown={handleKeyDown}
       />
 
-      <div className="save-to-title">Save to</div>
+      <div className="save-to-title">{t('ENVIRONMENTS.SAVE_TO')}</div>
       <div className="save-to-list">
         <VariableScopeList
           scopes={targets}

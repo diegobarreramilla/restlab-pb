@@ -25,6 +25,7 @@ import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
 import { isEnvironmentValidationError } from 'utils/environments';
 import { BETA_FEATURES } from 'utils/beta-features';
 import { resolveMockServerInstance, openMockServerDashboard } from 'utils/mock-server/mock-server-instances';
+import i18n from 'src/i18n';
 
 // Every action the app offers from the keyboard, the command palette or the module bar is a command here, so a
 // shortcut, a palette entry and a button always do the same thing. A command reads the store when it runs, not
@@ -141,7 +142,7 @@ const saveAllTabs = ({ getState, dispatch }) => {
     const { environmentUid, variables } = collection.environmentsDraft;
     if (findEnvironmentInCollection(collection, environmentUid) && variables) {
       dispatch(saveEnvironment(variables, environmentUid, collectionUid)).catch((err) =>
-        toast.error(isEnvironmentValidationError(err) ? err.message : 'Failed to save environment')
+        toast.error(isEnvironmentValidationError(err) ? err.message : i18n.t('COMMANDS.FAILED_TO_SAVE_ENVIRONMENT'))
       );
     }
   }

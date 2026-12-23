@@ -160,6 +160,7 @@
     "ERROR": "Error",
     "EXAMPLE": "Example",
     "UNNAMED": "Unnamed",
-    "ADVANCED": "Advanced"
+    "ADVANCED": "Advanced",
+    "SAVE_ALL": "Save All"
   }
 }

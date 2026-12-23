@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import get from 'lodash/get';
 import isEqual from 'lodash/isEqual';
+import { useTranslation } from 'react-i18next';
 
 const AUTH_TYPE_LABELS = {
   awsv4: 'AWS Signature v4',
@@ -52,6 +53,7 @@ const AUTH_FIELD_LABELS = {
 };
 
 const VisualDiffAuth = ({ oldData, newData, showSide }) => {
+  const { t } = useTranslation();
   const oldAuth = get(oldData, 'request.auth', {});
   const newAuth = get(newData, 'request.auth', {});
 
@@ -136,8 +138,8 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
             <thead>
               <tr>
                 <th style={{ width: '30px' }}></th>
-                <th style={{ width: '40%' }}>Field</th>
-                <th>Value</th>
+                <th style={{ width: '40%' }}>{t('GIT.FIELD')}</th>
+                <th>{t('COMMON.VALUE')}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,7 +151,7 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
                     </span>
                   )}
                 </td>
-                <td className="key-cell">Auth Mode</td>
+                <td className="key-cell">{t('GIT.AUTH_MODE')}</td>
                 <td className="value-cell">{AUTH_TYPE_LABELS[currentMode] || currentMode}</td>
               </tr>
             </tbody>
@@ -170,8 +172,8 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
             <thead>
               <tr>
                 <th style={{ width: '30px' }}></th>
-                <th style={{ width: '40%' }}>Field</th>
-                <th>Value</th>
+                <th style={{ width: '40%' }}>{t('GIT.FIELD')}</th>
+                <th>{t('COMMON.VALUE')}</th>
               </tr>
             </thead>
             <tbody>

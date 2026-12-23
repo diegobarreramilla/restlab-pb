@@ -1,0 +1,24 @@
+{
+  "GLOBAL_SEARCH": {
+    "GLOBAL_SEARCH": "Búsqueda global",
+    "SEARCH_THROUGH_COLLECTIONS_REQUESTS_FOLDERS_AND": "Busca en colecciones, peticiones, carpetas y documentación. Usa las flechas para moverte por los resultados e Intro para elegir.",
+    "NO_RESULTS_FOUND": "No hay resultados",
+    "SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION": "Buscar colecciones, peticiones o documentación...",
+    "SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION_2": "Buscar colecciones, peticiones o documentación",
+    "CLEAR_SEARCH_QUERY": "Borrar la búsqueda",
+    "SEARCH_RESULTS": "Resultados de la búsqueda",
+    "NO_RESULTS_FOUND_FOR": "No hay resultados para «{{query}}».",
+    "THE_ITEM_MIGHT_NOT_EXIST_YET": "Puede que el elemento aún no exista o que su colección no esté montada. Pulsa <c0>Intro</c0> aquí (o ábrelo desde el panel lateral) para montar la colección automáticamente.",
+    "NO_COLLECTIONS_ARE_CURRENTLY_MOUNTED_OR": "No hay ninguna colección montada o visible.",
+    "MOUNT_A_COLLECTION_VIA_THE_SIDEBAR": "Monta una colección desde el panel lateral o desde esta búsqueda y vuelve a intentarlo.",
+    "HTTP_METHOD": "Método HTTP {{replace}}",
+    "ITEM_TYPE": "Tipo de elemento {{typeLabel}}",
+    "KEYBOARD_SHORTCUTS": "Atajos de teclado",
+    "USE_UP_AND_DOWN_ARROWS_TO": "Usa las flechas arriba y abajo para moverte",
+    "TO_NAVIGATE": "para moverte",
+    "PRESS_ENTER_TO_SELECT": "Pulsa Intro para elegir",
+    "TO_SELECT": "para elegir",
+    "PRESS_ESCAPE_TO_CLOSE": "Pulsa Escape para cerrar",
+    "TO_CLOSE": "para cerrar"
+  }
+}

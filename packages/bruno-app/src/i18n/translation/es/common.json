@@ -175,6 +175,7 @@
     "ERROR": "Error",
     "EXAMPLE": "Ejemplo",
     "UNNAMED": "Sin nombre",
-    "ADVANCED": "Avanzado"
+    "ADVANCED": "Avanzado",
+    "SAVE_ALL": "Guardar todo"
   }
 }

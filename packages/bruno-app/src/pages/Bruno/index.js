@@ -20,6 +20,7 @@ import SaveTransientRequestContainer from 'components/SaveTransientRequest/Conta
 import SaveTransientRequest from 'components/SaveTransientRequest';
 import { APP_NAME } from 'utils/branding';
 import { lazyScreen } from 'utils/lazy-screen';
+import { useTranslation } from 'react-i18next';
 
 const AiChatSidebar = lazyScreen(() => import('components/AiChatSidebar'));
 const AiChatPopout = lazyScreen(() => import('components/AiChatSidebar/Popout'));
@@ -44,6 +45,7 @@ const TransientRequestModalsRenderer = ({ modals }) => {
 };
 
 export default function Main() {
+  const { t } = useTranslation();
   const isDragging = useSelector((state) => state.app.isDragging);
   const showManageWorkspacePage = useSelector((state) => state.app.showManageWorkspacePage);
   const isConsoleOpen = useSelector((state) => state.logs.isConsoleOpen);
@@ -101,7 +103,7 @@ export default function Main() {
           <div className="fixed bottom-0 left-0 right-0 z-10 bg-amber-100 border border-amber-400 text-amber-700 px-4 py-3" role="alert">
             <strong className="font-bold">WARNING:</strong>
             <div>
-              It looks like {APP_NAME} was launched as the Intel (x64) build under Rosetta on your Apple Silicon Mac. This can cause reduced performance and unexpected behavior.
+              {t('APP.IT_LOOKS_LIKE_WAS_LAUNCHED_AS', { APP_NAME })}
             </div>
             <button className="absolute right-2 top-0 text-xl" onClick={() => setShowRosettaBanner(!showRosettaBanner)}>
               &times;

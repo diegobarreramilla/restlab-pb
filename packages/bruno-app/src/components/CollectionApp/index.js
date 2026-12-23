@@ -35,6 +35,7 @@ import {
   useAppWebview,
   useAppDocumentUrl
 } from '../AppView/webview-bridge';
+import { useTranslation } from 'react-i18next';
 
 /*
  * Standalone collection-/folder-level app — a file (.bru/.yml) of type 'app'
@@ -170,6 +171,7 @@ const listRequestSummaries = (collection) =>
     }));
 
 const CollectionApp = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { displayedTheme, theme, themeVariantLight, themeVariantDark } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
@@ -252,7 +254,7 @@ const CollectionApp = ({ item, collection }) => {
       if (result?.error) {
         const errorMessage = typeof result.error === 'string'
           ? result.error
-          : result.error?.message || 'Request failed';
+          : result.error?.message || t('COLLECTION_APPS.REQUEST_FAILED');
         throw new Error(errorMessage);
       }
 
@@ -347,7 +349,7 @@ const CollectionApp = ({ item, collection }) => {
   return (
     <StyledWrapper data-testid="collection-app">
       <div className="app-toolbar">
-        <span>App - {item.name}</span>
+        <span>{t('COLLECTION_APPS.APP', { name: item.name })}</span>
         <div className="flex items-center gap-2">
           {view === 'code' && (
             <AIAssist
@@ -365,7 +367,7 @@ const CollectionApp = ({ item, collection }) => {
               className={classnames('view-btn', { active: view === 'code' })}
               onClick={() => setView('code')}
             >
-              Code
+              {t('COLLECTION_APPS.CODE')}
             </button>
             <button
               type="button"
@@ -373,7 +375,7 @@ const CollectionApp = ({ item, collection }) => {
               className={classnames('view-btn', { active: view === 'preview' })}
               onClick={() => setView('preview')}
             >
-              Preview
+              {t('COMMON.PREVIEW')}
             </button>
           </div>
         </div>

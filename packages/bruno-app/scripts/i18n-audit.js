@@ -37,6 +37,7 @@ const isColumn = (objectNode) => {
   const names = propertyNames(objectNode);
   return names.includes('key') && names.some((name) => COLUMN_KEYS.has(name));
 };
+const TEXT_MAP_NAME = /(^|_)(LABELS?|TITLES?|MESSAGES?|PLACEHOLDERS?|TOOLTIPS?)(_(BY_\w+|MAP|OVERRIDES))?$/;
 const isTextKey = (name) => OBJECT_TEXT_KEYS.has(name) || (TEXT_NAME_SUFFIX.test(name) && !DATA_NAMES.has(name));
 // Text inside these elements is a file name, keyword or command, shown as written
 const LITERAL_TAGS = new Set(['code', 'kbd', 'pre', 'samp']);
@@ -66,6 +67,8 @@ const stringOf = (node) => {
 // The literal texts a value can end up as: itself, either branch of `a ? b : c`, the fallback of `a || b`
 const textBranches = (node) => {
   if (!node) return [];
+  // A label computed per use: `label: ({ name }) => (name ? `Folder (${name})` : 'Folder')`
+  if (node.type === 'ArrowFunctionExpression' && node.body.type !== 'BlockStatement') return textBranches(node.body);
   if (node.type === 'ConditionalExpression') return [...textBranches(node.consequent), ...textBranches(node.alternate)];
   if (node.type === 'LogicalExpression' && (node.operator === '||' || node.operator === '??')) return textBranches(node.right);
   return stringOf(node) ? [node] : [];
@@ -156,6 +159,11 @@ const auditFile = (file) => {
         textBranches(value).forEach((node) => add(node, 'column:name', stringOf(node)));
         return;
       }
+      // A menu group's name is shown as its heading: `{ name: 'Other', options: [...] }`
+      if (keyName === 'name' && nodePath.parent.properties.some((prop) => prop.key?.name === 'options' && prop.value?.type === 'ArrayExpression')) {
+        textBranches(value).forEach((node) => add(node, 'group:name', stringOf(node)));
+        return;
+      }
       if (!isTextKey(keyName)) return;
       textBranches(value).forEach((node) => add(node, `option:${keyName}`, stringOf(node)));
     },
@@ -166,6 +174,11 @@ const auditFile = (file) => {
     },
     VariableDeclarator(nodePath) {
       const { id, init } = nodePath.node;
+      // A lookup of labels by value: `const LABEL_BY_MODE = { asc: 'Sorted A-Z' }`, `CONTENT_TYPE_LABELS`
+      if (id.type === 'Identifier' && TEXT_MAP_NAME.test(id.name) && init?.type === 'ObjectExpression') {
+        init.properties.forEach((prop) => prop.value && textBranches(prop.value).forEach((node) => add(node, `map:${id.name}`, stringOf(node))));
+        return;
+      }
       if (id.type === 'Identifier' && isTextKey(id.name)) textBranches(init).forEach((node) => add(node, `assign:${id.name}`, stringOf(node)));
     },
     // Defaults of props and parameters: `({ allLabel = 'All' })`, `(title = 'Untitled') =>`

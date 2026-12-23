@@ -141,6 +141,16 @@
     "STAGED_OUTSIDE_one": "{{count}} file staged elsewhere in this repository will be part of the commit too.",
     "STAGED_OUTSIDE_other": "{{count}} files staged elsewhere in this repository will be part of the commit too.",
     "COMMIT_SECRETS_one": "{{count}} value looks like a secret stored in plain text in this collection. Review it in the Overview tab before committing.",
-    "COMMIT_SECRETS_other": "{{count}} values look like a secret stored in plain text in this collection. Review them in the Overview tab before committing."
+    "COMMIT_SECRETS_other": "{{count}} values look like a secret stored in plain text in this collection. Review them in the Overview tab before committing.",
+    "GIT_NOT_FOUND": "Git Not Found",
+    "GIT_WAS_NOT_DETECTED_ON_YOUR": "Git was not detected on your system. You need to install Git to proceed.",
+    "YOU_CAN_DOWNLOAD_GIT_FOR_HERE": "You can download Git for <c0>{{osName}}</c0> here:",
+    "DOWNLOAD_GIT_FOR": "Download Git for {{osName}}",
+    "FIELD": "Field",
+    "AUTH_MODE": "Auth Mode",
+    "FILE_PATH": "File Path",
+    "CONTENT_TYPE": "Content Type",
+    "BODY_MODE": "Body Mode",
+    "NO_CONTENT_TO_DISPLAY": "No content to display"
   }
 }

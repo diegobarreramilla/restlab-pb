@@ -4,10 +4,15 @@
 import agentConnect from './agent-connect.json';
 import agentReport from './agent-report.json';
 import agentServer from './agent-server.json';
+import aiAssist from './ai-assist.json';
 import aiChatSidebar from './ai-chat-sidebar.json';
 import aiPreview from './ai-preview.json';
+import apiSpec from './api-spec.json';
+import app from './app.json';
 import appearance from './appearance.json';
 import codeDrift from './code-drift.json';
+import codeEditor from './code-editor.json';
+import collectionApps from './collection-apps.json';
 import collectionCheck from './collection-check.json';
 import collectionSettings from './collection-settings.json';
 import commands from './commands.json';
@@ -20,6 +25,7 @@ import environments from './environments.json';
 import failure from './failure.json';
 import folderSettings from './folder-settings.json';
 import git from './git.json';
+import globalSearch from './global-search.json';
 import importReport from './import-report.json';
 import issueReport from './issue-report.json';
 import migration from './migration.json';
@@ -46,6 +52,7 @@ import secretsCheck from './secrets-check.json';
 import securityFindings from './security-findings.json';
 import securityProbes from './security-probes.json';
 import serverLogs from './server-logs.json';
+import shareCollection from './share-collection.json';
 import sidebar from './sidebar.json';
 import sidebarFooter from './sidebar-footer.json';
 import statusBar from './status-bar.json';
@@ -54,17 +61,24 @@ import support from './support.json';
 import themeImport from './theme-import.json';
 import themes from './themes.json';
 import titleBar from './title-bar.json';
+import ui from './ui.json';
 import welcome from './welcome.json';
 import workspaceHome from './workspace-home.json';
+import workspaces from './workspaces.json';
 
 export default {
   ...agentConnect,
   ...agentReport,
   ...agentServer,
+  ...aiAssist,
   ...aiChatSidebar,
   ...aiPreview,
+  ...apiSpec,
+  ...app,
   ...appearance,
   ...codeDrift,
+  ...codeEditor,
+  ...collectionApps,
   ...collectionCheck,
   ...collectionSettings,
   ...commands,
@@ -77,6 +91,7 @@ export default {
   ...failure,
   ...folderSettings,
   ...git,
+  ...globalSearch,
   ...importReport,
   ...issueReport,
   ...migration,
@@ -103,6 +118,7 @@ export default {
   ...securityFindings,
   ...securityProbes,
   ...serverLogs,
+  ...shareCollection,
   ...sidebar,
   ...sidebarFooter,
   ...statusBar,
@@ -111,6 +127,8 @@ export default {
   ...themeImport,
   ...themes,
   ...titleBar,
+  ...ui,
   ...welcome,
-  ...workspaceHome
+  ...workspaceHome,
+  ...workspaces
 };

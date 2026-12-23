@@ -32,6 +32,7 @@
     "ZOOM_IN": "Acercar",
     "ZOOM_OUT": "Alejar",
     "RESET_ZOOM": "Restablecer el zoom",
-    "QUIT": "Salir"
+    "QUIT": "Salir",
+    "FAILED_TO_SAVE_ENVIRONMENT": "No se pudo guardar el entorno"
   }
 }

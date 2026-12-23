@@ -293,7 +293,7 @@ test.describe('Open Collection - selection flow', () => {
     await expect(modal).toBeVisible();
 
     // Skipped-paths warning is shown for the invalid collection.
-    await expect(modal.getByText(/were skipped because their config could not be read/)).toBeVisible();
+    await expect(modal.getByText(/(was|were) skipped because (its|their) config could not be read/)).toBeVisible();
 
     // The valid collection is still listed and selectable.
     await expect(buildCommonLocators(page).openCollectionPicker.count()).toHaveText('1');

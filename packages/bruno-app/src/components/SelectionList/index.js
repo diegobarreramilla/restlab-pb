@@ -4,6 +4,8 @@ import { search } from 'fast-fuzzy';
 import StyledWrapper from './StyledWrapper';
 import { SELECTION_LIST_MAX_WIDTH } from './constants';
 import SelectionFooter from 'components/SelectionFooter';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 export { IMPORT_COLLECTION_SELECTION_WIDTH } from './constants';
 
@@ -27,6 +29,7 @@ const SelectionList = ({
   showSelectedCount = false,
   dataTestId
 }) => {
+  const { t } = useTranslation();
   const [searchText, setSearchText] = useState('');
   const selectAllRef = useRef(null);
   const trimmedSearchText = searchText.trim();
@@ -96,7 +99,7 @@ const SelectionList = ({
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder={searchPlaceholder || `Search ${title}`}
+              placeholder={searchPlaceholder || t('UI.SEARCH', { title })}
             />
           </label>
           <label className="selection-toggle" data-testid="selection-select-all-toggle">
@@ -107,7 +110,7 @@ const SelectionList = ({
               checked={allSelected}
               onChange={handleSelectAll}
             />
-            Select all
+            {t('UI.SELECT_ALL')}
           </label>
         </div>
         <ul className="selection-list scrollbar-hover" data-testid="selection-list">
@@ -146,7 +149,7 @@ const SelectionList = ({
       </div>
       {showSelectedCount && (
         <SelectionFooter className="selection-selected-count">
-          <span>{selectedItems.length}</span> of {items.length} selected
+          <Trans i18nKey="UI.SELECTED_OF_TOTAL" count={selectedItems.length} values={{ total: items.length }} components={{ count: <span /> }} />
         </SelectionFooter>
       )}
     </StyledWrapper>

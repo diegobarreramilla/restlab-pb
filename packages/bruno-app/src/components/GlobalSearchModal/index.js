@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { MODULES, PALETTE_COMMANDS, isCommandAvailable } from 'src/commands';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import StyledWrapper from './StyledWrapper';
+import Trans from 'src/i18n/Trans';
 
 const COMMAND_PREFIX = '>';
 
@@ -397,15 +398,15 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
         aria-describedby="search-modal-description"
       >
         <div className="command-k-modal" onClick={(e) => e.stopPropagation()}>
-          <h1 id="search-modal-title" className="sr-only">Global Search</h1>
+          <h1 id="search-modal-title" className="sr-only">{t('GLOBAL_SEARCH.GLOBAL_SEARCH')}</h1>
           <p id="search-modal-description" className="sr-only">
-            Search through collections, requests, folders, and documentation. Use arrow keys to navigate results and Enter to select.
+            {t('GLOBAL_SEARCH.SEARCH_THROUGH_COLLECTIONS_REQUESTS_FOLDERS_AND')}
           </p>
           <div aria-live="polite" aria-atomic="true" className="sr-only">
             {results.length > 0 && query
               ? `${results.length} result${results.length === 1 ? '' : 's'} found`
               : query && results.length === 0
-                ? 'No results found'
+                ? t('GLOBAL_SEARCH.NO_RESULTS_FOUND')
                 : ''}
           </div>
           <div className="command-k-header">
@@ -414,7 +415,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search collections, requests, or documentation..."
+                placeholder={t('GLOBAL_SEARCH.SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION')}
                 value={query}
                 onChange={handleQueryChange}
                 onKeyDown={handleKeyNavigation}
@@ -423,7 +424,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck="false"
-                aria-label="Search collections, requests, or documentation"
+                aria-label={t('GLOBAL_SEARCH.SEARCH_COLLECTIONS_REQUESTS_OR_DOCUMENTATION_2')}
                 aria-expanded={results.length > 0}
                 aria-controls="search-results"
                 aria-activedescendant={results.length > 0 ? `search-result-${selectedIndex}` : undefined}
@@ -435,7 +436,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
                 <button
                   onClick={clearSearch}
                   className="clear-button"
-                  aria-label="Clear search query"
+                  aria-label={t('GLOBAL_SEARCH.CLEAR_SEARCH_QUERY')}
                   type="button"
                 >
                   <IconX size={16} aria-hidden="true" />
@@ -449,7 +450,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
             ref={resultsRef}
             id="search-results"
             role="listbox"
-            aria-label="Search results"
+            aria-label={t('GLOBAL_SEARCH.SEARCH_RESULTS')}
           >
             {results.length === 0 && isCommandQuery(query) ? (
               <div className="no-results">
@@ -458,20 +459,20 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
             ) : results.length === 0 && query ? (
               <div className="no-results">
                 <p>
-                  No results found for "{query}".
+                  {t('GLOBAL_SEARCH.NO_RESULTS_FOUND_FOR', { query })}
                   <br />
                   <span className="block mt-2">
-                    The item might not exist yet, or its collection isn’t mounted. Press <strong>Enter</strong> here (or open it from the sidebar) to mount the collection automatically.
+                    <Trans i18nKey="GLOBAL_SEARCH.THE_ITEM_MIGHT_NOT_EXIST_YET" components={{ c0: <strong /> }} />
                   </span>
                 </p>
               </div>
             ) : results.length === 0 ? (
               <div className="empty-state">
                 <p>
-                  No collections are currently mounted or visible.
+                  {t('GLOBAL_SEARCH.NO_COLLECTIONS_ARE_CURRENTLY_MOUNTED_OR')}
                   <br />
                   <span className="block mt-2">
-                    Mount a collection via the sidebar or this search modal, then try again.
+                    {t('GLOBAL_SEARCH.MOUNT_A_COLLECTION_VIA_THE_SIDEBAR')}
                   </span>
                 </p>
               </div>
@@ -532,13 +533,13 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
                         {result.type === SEARCH_TYPES.REQUEST && result.method && (
                           <span
                             className={`method-badge ${result.method.toLowerCase()}`}
-                            aria-label={`HTTP method ${result.method.toUpperCase().replace(/-/g, ' ')}`}
+                            aria-label={t('GLOBAL_SEARCH.HTTP_METHOD', { replace: result.method.toUpperCase().replace(/-/g, ' ') })}
                           >
                             {result.method.toUpperCase().replace(/-/g, ' ')}
                           </span>
                         )}
                         {typeLabel && (
-                          <div className="result-type" aria-label={`Item type ${typeLabel}`}>
+                          <div className="result-type" aria-label={t('GLOBAL_SEARCH.ITEM_TYPE', { typeLabel })}>
                             {typeLabel}
                           </div>
                         )}
@@ -551,19 +552,19 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
           </div>
 
           <div className="command-k-footer">
-            <div className="keyboard-hints" role="region" aria-label="Keyboard shortcuts">
-              <span aria-label="Use up and down arrows to navigate">
+            <div className="keyboard-hints" role="region" aria-label={t('GLOBAL_SEARCH.KEYBOARD_SHORTCUTS')}>
+              <span aria-label={t('GLOBAL_SEARCH.USE_UP_AND_DOWN_ARROWS_TO')}>
                 <span className="keycap" aria-hidden="true">↑</span>
                 <span className="keycap" aria-hidden="true">↓</span>
-                <span className="hint-label">to navigate</span>
+                <span className="hint-label">{t('GLOBAL_SEARCH.TO_NAVIGATE')}</span>
               </span>
-              <span aria-label="Press Enter to select">
+              <span aria-label={t('GLOBAL_SEARCH.PRESS_ENTER_TO_SELECT')}>
                 <span className="keycap" aria-hidden="true">↵</span>
-                <span className="hint-label">to select</span>
+                <span className="hint-label">{t('GLOBAL_SEARCH.TO_SELECT')}</span>
               </span>
-              <span aria-label="Press Escape to close">
+              <span aria-label={t('GLOBAL_SEARCH.PRESS_ESCAPE_TO_CLOSE')}>
                 <span className="keycap" aria-hidden="true">esc</span>
-                <span className="hint-label">to close</span>
+                <span className="hint-label">{t('GLOBAL_SEARCH.TO_CLOSE')}</span>
               </span>
               <span>
                 <span className="keycap" aria-hidden="true">{COMMAND_PREFIX}</span>

@@ -110,6 +110,13 @@
     "REQUESTS_IN_COLLECTION_one": "{{count}} request in collection",
     "REQUESTS_IN_COLLECTION_other": "{{count}} requests in collection",
     "INVALID_COUNT_one": "{{count}} invalid",
-    "INVALID_COUNT_other": "{{count}} invalid"
+    "INVALID_COUNT_other": "{{count}} invalid",
+    "FAILED_TO_UPDATE_SANDBOX_MODE": "Failed to update sandbox mode",
+    "RECOMMENDED": "Recommended",
+    "JAVASCRIPT_SANDBOX": "JavaScript Sandbox",
+    "SAFE_MODE": "Safe Mode",
+    "JAVASCRIPT_CODE_IS_EXECUTED_IN_A": "JavaScript code is executed in a secure sandbox and cannot access your filesystem or execute system commands.",
+    "DEVELOPER_MODE": "Developer Mode",
+    "JAVASCRIPT_CODE_HAS_ACCESS_TO_THE": "JavaScript code has access to the filesystem, can execute system commands and access sensitive information."
   }
 }

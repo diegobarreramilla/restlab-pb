@@ -11,7 +11,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
   const { t } = useTranslation();
   const [includeItems, setIncludeItems] = useState(false);
   const hasSourceItems = issues.some((i) => i.sourceItem);
-  const sourceLabel = report?.format ? getImportReportSourceLabel(report.format) : 'Collection';
+  const sourceLabel = report?.format ? getImportReportSourceLabel(report.format) : t('COMMON.COLLECTION');
 
   const issuesSummary = issues.map((i) => `[${i.severity.toUpperCase()}] ${i.path} — ${i.message}`).join('\n');
 
@@ -57,15 +57,15 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
   };
 
   const isUrlTooLong = useMemo(() => {
-    return Boolean(ISSUES_URL) && isIssueUrlTooLong({ title: `${sourceLabel} import: ${summary}`, body: buildIssueBody(), labels: 'bug' });
+    return Boolean(ISSUES_URL) && isIssueUrlTooLong({ title: t('APP.IMPORT', { sourceLabel, summary }), body: buildIssueBody(), labels: 'bug' });
   }, [issues, summary, includeItems]);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(issuesSummary);
-      toast.success('Copied to clipboard', { duration: 2000 });
+      toast.success(t('APP.COPIED_TO_CLIPBOARD'), { duration: 2000 });
     } catch (err) {
-      toast.error('Failed to copy to clipboard', { duration: 3000 });
+      toast.error(t('COMMON.FAILED_TO_COPY_TO_CLIPBOARD'), { duration: 3000 });
     }
   };
 
@@ -88,7 +88,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
     }
   };
 
-  const handleReport = () => openIssueReport({ title: `${sourceLabel} import: ${summary}`, body: buildIssueBody(), labels: 'bug' });
+  const handleReport = () => openIssueReport({ title: t('APP.IMPORT', { sourceLabel, summary }), body: buildIssueBody(), labels: 'bug' });
 
   return (
     <StyledWrapper
@@ -103,16 +103,16 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
         <button
           type="button"
           className="toast-close"
-          aria-label="Close toast"
+          aria-label={t('APP.CLOSE_TOAST')}
           data-testid="import-issues-toast-close"
           onClick={() => toast.dismiss(toastInstance.id)}
         >
           <IconX size={14} />
         </button>
         <div className="toast-title" data-testid="import-issues-toast-title">
-          {report ? `${formatImportedCount(report)}: ${summary}` : `Imported with issues: ${summary}`}
+          {report ? `${formatImportedCount(report)}: ${summary}` : t('APP.IMPORTED_WITH_ISSUES', { summary })}
         </div>
-        <div className="toast-hint">Open DevTools console to see which items failed and why.</div>
+        <div className="toast-hint">{t('APP.OPEN_DEVTOOLS_CONSOLE_TO_SEE_WHICH')}</div>
         {hasSourceItems && (
           <label className="toast-checkbox">
             <input
@@ -122,27 +122,27 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
               data-testid="import-issues-include-items-checkbox"
             />
             <div className="toast-checkbox-text">
-              <span className="toast-checkbox-label">Include failed request data</span>
-              <span className="toast-checkbox-desc">Attaches the raw Postman request items that failed. May contain API keys, tokens, or internal URLs.</span>
+              <span className="toast-checkbox-label">{t('APP.INCLUDE_FAILED_REQUEST_DATA')}</span>
+              <span className="toast-checkbox-desc">{t('APP.ATTACHES_THE_RAW_POSTMAN_REQUEST_ITEMS')}</span>
             </div>
           </label>
         )}
         {isUrlTooLong && (
           <div className="toast-warning" data-testid="import-issues-url-too-long-warning">
             <IconAlertCircle size={14} className="toast-warning-icon" />
-            <span>Issue details are too long to embed in the URL. Clicking &quot;Report issue&quot; will copy them to your clipboard — paste it once the issue page opens.</span>
+            <span>{t('APP.ISSUE_DETAILS_ARE_TOO_LONG_TO')}</span>
           </div>
         )}
         <div className="toast-actions">
           {ISSUES_URL && (
             <button className="toast-btn" onClick={handleReport} data-testid="import-issues-report-btn">
               <IconBrandGithub size={13} />
-              Report issue
+              {t('APP.REPORT_ISSUE')}
             </button>
           )}
           <button className="toast-btn" onClick={handleCopy} data-testid="import-issues-copy-btn">
             <IconCopy size={13} />
-            Copy Issues
+            {t('APP.COPY_ISSUES')}
           </button>
           {report && (
             <button className="toast-btn" onClick={handleSaveReport} data-testid="import-issues-save-report-btn">

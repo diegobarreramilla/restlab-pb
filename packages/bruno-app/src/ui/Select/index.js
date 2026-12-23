@@ -3,6 +3,7 @@ import Dropdown from 'components/Dropdown';
 import { IconCaretDown, IconX, IconLoader2 } from '@tabler/icons';
 import InputWrapper from 'ui/InputWrapper';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const NAVIGATION_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End', 'Escape'];
 const ACTION_KEYS = ['Enter'];
@@ -83,6 +84,7 @@ const Select = ({
   className,
   'data-testid': testId
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
   const [searchValue, setSearchValue] = useState('');
@@ -247,7 +249,7 @@ const Select = ({
           type="button"
           className="select-section select-right-section select-clear"
           onClick={handleClear}
-          aria-label="Clear selection"
+          aria-label={t('UI.CLEAR_SELECTION')}
         >
           <IconX size={14} strokeWidth={2} />
         </button>

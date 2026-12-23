@@ -1,0 +1,9 @@
+{
+  "API_SPEC": {
+    "GENERATING_PREVIEW": "Generating preview…",
+    "LOADING_API_SPEC": "Loading API spec...",
+    "LOADING_SPEC": "Loading spec...",
+    "NO_SPEC_FILE_FOUND_SYNC_YOUR": "No spec file found. Sync your collection first.",
+    "SHOWING_SPEC_FILE_FROM": "Showing spec file from {{sourceUrl}}."
+  }
+}

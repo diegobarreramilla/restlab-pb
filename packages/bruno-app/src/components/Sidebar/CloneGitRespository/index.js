@@ -408,7 +408,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
               )}
               {isScanCompleted() && (
                 <div className="w-full min-w-0 flex flex-col gap-3">
-                  <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
+                  <SkippedPathsWarning paths={skippedCollectionPaths} />
                   {collectionPaths.length === 0 && (
                     <div className="scan-warning flex items-start gap-2">
                       <IconAlertCircle className="scan-warning-icon" size={18} strokeWidth={1.5} />

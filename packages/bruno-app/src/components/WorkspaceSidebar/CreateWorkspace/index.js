@@ -14,8 +14,10 @@ import { formatIpcError } from 'utils/common/error';
 import { sanitizeName, validateName, validateNameError } from 'utils/common/regex';
 import get from 'lodash/get';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const CreateWorkspace = ({ onClose }) => {
+  const { t } = useTranslation();
   const inputRef = useRef();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
@@ -34,18 +36,18 @@ const CreateWorkspace = ({ onClose }) => {
     validationSchema: Yup.object({
       workspaceName: Yup.string()
         .trim()
-        .min(1, 'Workspace name can\'t be empty')
-        .max(255, 'Must be 255 characters or less')
-        .required('Workspace name is required'),
+        .min(1, t('WORKSPACES.WORKSPACE_NAME_CAN_T_BE_EMPTY'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
+        .required(t('WORKSPACES.WORKSPACE_NAME_IS_REQUIRED')),
       workspaceFolderName: Yup.string()
-        .min(1, 'Must be at least 1 character')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('is-valid-folder-name', function (value) {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .required('Folder name is required'),
-      workspaceLocation: Yup.string().min(1, 'Location is required').required('Location is required')
+        .required(t('COMMON.FOLDER_NAME_IS_REQUIRED')),
+      workspaceLocation: Yup.string().min(1, t('COMMON.LOCATION_IS_REQUIRED')).required(t('COMMON.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       if (isSubmitting) return;
@@ -54,7 +56,7 @@ const CreateWorkspace = ({ onClose }) => {
         setIsSubmitting(true);
 
         await dispatch(createWorkspaceAction(values.workspaceName.trim(), values.workspaceFolderName, values.workspaceLocation));
-        toast.success('Workspace created!');
+        toast.success(t('WORKSPACES.WORKSPACE_CREATED'));
         onClose();
       } catch (error) {
         toast.error(multiLineMsg('An error occurred while creating the workspace', formatIpcError(error)));
@@ -86,9 +88,9 @@ const CreateWorkspace = ({ onClose }) => {
   return (
     <Modal
       size="md"
-      title="Create Workspace"
-      description="Give your new workspace a name and choose its type to get started."
-      confirmText={isSubmitting ? 'Creating...' : 'Create Workspace'}
+      title={t('WORKSPACES.CREATE_WORKSPACE')}
+      description={t('WORKSPACES.GIVE_YOUR_NEW_WORKSPACE_A_NAME')}
+      confirmText={isSubmitting ? 'Creating...' : t('WORKSPACES.CREATE_WORKSPACE')}
       handleConfirm={formik.handleSubmit}
       handleCancel={onClose}
       style="new"
@@ -98,7 +100,7 @@ const CreateWorkspace = ({ onClose }) => {
         <form className="bruno-form" onSubmit={formik.handleSubmit}>
           <div className="mb-4">
             <label htmlFor="workspaceName" className="block font-semibold mb-2">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <input
               id="workspace-name"
@@ -134,13 +136,13 @@ const CreateWorkspace = ({ onClose }) => {
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
                 <label htmlFor="workspaceFolderName" className="flex items-center font-semibold">
-                  Folder Name
+                  {t('COMMON.FOLDER_NAME')}
                   <Help width="300">
                     <p>
-                      The name of the folder used to store the workspace.
+                      {t('WORKSPACES.THE_NAME_OF_THE_FOLDER_USED')}
                     </p>
                     <p className="mt-2">
-                      You can choose a folder name different from your workspace's name or one compatible with filesystem rules.
+                      {t('WORKSPACES.YOU_CAN_CHOOSE_A_FOLDER_NAME')}
                     </p>
                   </Help>
                 </label>
@@ -184,13 +186,13 @@ const CreateWorkspace = ({ onClose }) => {
 
           <div className="mb-4">
             <label htmlFor="workspaceLocation" className="font-semibold mb-2 flex items-center">
-              Location
+              {t('COMMON.LOCATION')}
               <Help>
                 <p>
-                  {APP_NAME} stores your workspaces on your computer's filesystem.
+                  {t('WORKSPACES.STORES_YOUR_WORKSPACES_ON_YOUR_COMPUTER', { APP_NAME })}
                 </p>
                 <p className="mt-2">
-                  Choose the location where you want to store this workspace.
+                  {t('WORKSPACES.CHOOSE_THE_LOCATION_WHERE_YOU_WANT')}
                 </p>
               </Help>
             </label>
@@ -215,7 +217,7 @@ const CreateWorkspace = ({ onClose }) => {
                 className="text-link cursor-pointer hover:underline"
                 onClick={browse}
               >
-                Browse
+                {t('COMMON.BROWSE')}
               </span>
             </div>
           </div>

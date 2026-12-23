@@ -1,0 +1,9 @@
+{
+  "API_SPEC": {
+    "GENERATING_PREVIEW": "Generando la vista previa…",
+    "LOADING_API_SPEC": "Cargando la especificación de API...",
+    "LOADING_SPEC": "Cargando la especificación...",
+    "NO_SPEC_FILE_FOUND_SYNC_YOUR": "No hay archivo de especificación. Sincroniza primero tu colección.",
+    "SHOWING_SPEC_FILE_FROM": "Mostrando el archivo de especificación de {{sourceUrl}}."
+  }
+}

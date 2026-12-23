@@ -3,7 +3,7 @@ import { IconChevronDown, IconChevronRight, IconExternalLink } from '@tabler/ico
 import CodeSnippet from 'components/CodeSnippet';
 import useJumpToErrorSource from './useJumpToErrorSource';
 import StyledWrapper from './StyledWrapper';
-import { ERROR_DETAILS_HEADINGS } from 'utils/response-pane-errors';
+import { ERROR_DETAILS_HEADING_KEYS } from 'utils/response-pane-errors';
 import { useTranslation } from 'react-i18next';
 
 const ErrorDetails = ({ error, item, collection }) => {
@@ -12,7 +12,7 @@ const ErrorDetails = ({ error, item, collection }) => {
   const { canJumpToSource, jumpToSource } = useJumpToErrorSource(error, item, collection);
 
   const { kind, source, location, lines, details } = error;
-  const detailsHeading = ERROR_DETAILS_HEADINGS[kind].toLowerCase();
+  const detailsHeading = t(ERROR_DETAILS_HEADING_KEYS[kind]).toLowerCase();
 
   return (
     <StyledWrapper className="error-details">

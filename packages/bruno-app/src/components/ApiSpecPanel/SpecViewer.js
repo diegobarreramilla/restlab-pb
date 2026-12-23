@@ -9,6 +9,7 @@ import CodeEditor from './FileEditor/CodeEditor/index';
 import Swagger from './Renderers/Swagger';
 import { useDragResize } from 'hooks/useDragResize';
 import { SPEC_PREVIEW_ERRORS } from './constants';
+import { useTranslation } from 'react-i18next';
 
 const PREVIEW_TIMEOUT_MS = 15000;
 
@@ -61,6 +62,7 @@ const SpecViewer = ({
   draftContent,
   onDraftChange
 }) => {
+  const { t } = useTranslation();
   const { displayedTheme, theme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
 
@@ -180,7 +182,7 @@ const SpecViewer = ({
               >
                 <div className="flex items-center justify-center gap-2 opacity-70">
                   <IconLoader2 size={20} className="animate-spin" />
-                  <span>Generating preview…</span>
+                  <span>{t('API_SPEC.GENERATING_PREVIEW')}</span>
                 </div>
               </div>
             )}

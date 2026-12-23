@@ -7,7 +7,6 @@ import sortBy from 'lodash/sortBy';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { findCollectionByUid, flattenItems, isItemARequest, hasRequestChanges, findEnvironmentInCollection } from 'utils/collections';
-import { pluralizeWord } from 'utils/common';
 import { getInvalidVariableNames } from 'utils/common/variables';
 import { isEnvironmentValidationError } from 'utils/environments';
 import { completeQuitFlow } from 'providers/ReduxStore/slices/app';
@@ -24,8 +23,11 @@ import Modal from 'components/Modal';
 import StyledWrapper from './StyledWrapper';
 import Button from 'ui/Button';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [] }) => {
+  const { t } = useTranslation();
   const collections = useSelector((state) => state.collections.collections);
   const tabs = useSelector((state) => state.tabs.tabs);
   const globalEnvironments = useSelector((state) => state.globalEnvironments.globalEnvironments);
@@ -251,8 +253,8 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
 
         if (failedApiSpecs.length > 0) {
           hasSkippedApiSpecs = true;
-          const failedNames = failedApiSpecs.map((draft) => draft.name).join(', ');
-          toast.error(`Failed to save ${pluralizeWord('API spec', failedApiSpecs.length)}: ${failedNames}`);
+          const failedNames = failedApiSpecs.map((draft) => draft.name);
+          toast.error(t('APP.FAILED_TO_SAVE_API_SPECS', { names: failedNames, count: failedNames.length }));
         }
       }
 
@@ -292,7 +294,7 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
         const invalidNames = getInvalidVariableNames(draft.variables);
         if (invalidNames.length > 0) {
           hasSkippedEnvs = true;
-          toast.error(`Cannot save environment "${draft.name}": invalid variable name(s) — ${invalidNames.join(', ')}`);
+          toast.error(t('APP.CANNOT_SAVE_ENVIRONMENT_INVALID_NAMES', { name: draft.name, names: invalidNames, count: invalidNames.length }));
           continue;
         }
 
@@ -308,8 +310,8 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
           hasSkippedEnvs = true;
           toast.error(
             isEnvironmentValidationError(err)
-              ? `Cannot save environment "${draft.name}": ${err.message}`
-              : `Failed to save environment "${draft.name}"`
+              ? t('APP.CANNOT_SAVE_ENVIRONMENT', { name: draft.name, message: err.message })
+              : t('APP.FAILED_TO_SAVE_ENVIRONMENT', { name: draft.name })
           );
         }
       }
@@ -336,9 +338,9 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
   return (
     <Modal
       size="md"
-      title="Unsaved changes"
-      confirmText="Save and Close"
-      cancelText="Close without saving"
+      title={t('COMMON.UNSAVED_CHANGES')}
+      confirmText={t('COMMON.SAVE_AND_CLOSE')}
+      cancelText={t('COMMON.CLOSE_WITHOUT_SAVING')}
       handleCancel={onClose}
       disableEscapeKey={true}
       disableCloseOnOutsideClick={true}
@@ -348,11 +350,10 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
       <StyledWrapper>
         <div className="flex items-center">
           <IconAlertTriangle size={32} strokeWidth={1.5} className="text-yellow-600" />
-          <h1 className="ml-2 text-lg font-medium">Hold on..</h1>
+          <h1 className="ml-2 text-lg font-medium">{t('COMMON.HOLD_ON')}</h1>
         </div>
         <p className="mt-4">
-          Do you want to save the changes you made to the following{' '}
-          <span className="font-medium">{totalDraftsCount}</span> {pluralizeWord('item', totalDraftsCount)}?
+          <Trans i18nKey="APP.SAVE_CHANGES_TO_ITEMS" count={totalDraftsCount} components={{ count: <span className="font-medium" /> }} />
         </p>
 
         <ul className="unsaved-items-list mt-4" data-testid="unsaved-items-list">
@@ -400,8 +401,8 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
                   <button
                     type="button"
                     className="unsaved-item-go-to-tab ml-1 shrink-0 invisible group-hover:visible"
-                    title="Inspect tab"
-                    aria-label="Inspect tab"
+                    title={t('APP.INSPECT_TAB')}
+                    aria-label={t('APP.INSPECT_TAB')}
                     onClick={(e) => goToTab(e, item.tabUid)}
                   >
                     <IconExternalLink size={16} strokeWidth={1.5} />
@@ -415,15 +416,15 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
         <div className="flex justify-between mt-6">
           <div>
             <Button color="danger" onClick={closeWithoutSave}>
-              Don't Save
+              {t('COMMON.DONT_SAVE')}
             </Button>
           </div>
           <div className="flex gap-2">
             <Button color="secondary" variant="ghost" onClick={onClose}>
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
             <Button onClick={closeWithSave}>
-              {totalDraftsCount > 1 ? 'Save All' : 'Save'}
+              {totalDraftsCount > 1 ? t('COMMON.SAVE_ALL') : t('COMMON.SAVE')}
             </Button>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { IconChevronsRight } from '@tabler/icons';
 import MenuDropdown from 'ui/MenuDropdown';
 import useTabsOverflow from './useTabsOverflow';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const TabsContext = createContext();
 
@@ -24,6 +25,7 @@ export const Tabs = ({ value, onValueChange, children, className = '' }) => {
 };
 
 export const TabsList = ({ children, className = '', dataTestId = 'tabs-list' }) => {
+  const { t } = useTranslation();
   const { value, onValueChange } = useContext(TabsContext);
   const menuDropdownRef = useRef(null);
 
@@ -88,7 +90,7 @@ export const TabsList = ({ children, className = '', dataTestId = 'tabs-list' })
             type="button"
             className="tab-trigger tabs-overflow-trigger"
             data-testid="tabs-overflow-trigger"
-            aria-label="More tabs"
+            aria-label={t('APP.MORE_TABS')}
           >
             {overflowIcon}
           </button>

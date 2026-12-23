@@ -20,6 +20,7 @@ import {
 import SecretVariableForm from './SecretVariableForm';
 import WarningMessage from './WarningMessage';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const HOVER_CLOSE_DELAY_MS = 150;
 const POPOVER_Z_INDEX = 15;
@@ -94,6 +95,7 @@ const SensitiveWarningPopover = ({
   onReplaceValue,
   onMarkAsSecret
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const closeTimerRef = useRef(null);
   const popoverRef = useRef(null);
@@ -159,7 +161,7 @@ const SensitiveWarningPopover = ({
       const moved = findVariableToMove({ collection, item, variableName, variableUid, value });
       if (!moved) {
         close();
-        toast.error(`"${variableName}" was not found`);
+        toast.error(t('ENVIRONMENTS.WAS_NOT_FOUND', { variableName }));
         return;
       }
       setSecretFormState({ name: variableName, value: replaceWithVariableValues(moved.value, { collection, item }), movedVariable: moved });
@@ -167,7 +169,7 @@ const SensitiveWarningPopover = ({
     }
     close();
     markAsSecret()
-      .then(() => toast.success(`"${variableName}" is moved to Secrets`))
+      .then(() => toast.success(t('ENVIRONMENTS.IS_MOVED_TO_SECRETS', { variableName })))
       .catch((error) => toast.error(error.message));
   };
 
@@ -203,7 +205,7 @@ const SensitiveWarningPopover = ({
           variableUid: movedVariable.uid
         }));
       })
-      .then(() => toast.success(`Secret "${name}" created`));
+      .then(() => toast.success(t('ENVIRONMENTS.SECRET_CREATED', { name })));
   };
 
   const popoverContent = secretFormState ? (

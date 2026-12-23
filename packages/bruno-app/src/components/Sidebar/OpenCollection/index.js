@@ -182,7 +182,7 @@ const OpenCollectionModal = ({ onClose }) => {
             {t('SIDEBAR.THESE_COLLECTIONS_WERE_FOUND_INSIDE_YOUR')}
           </p>
           <div className="w-full min-w-0 flex flex-col gap-3">
-            <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
+            <SkippedPathsWarning paths={skippedCollectionPaths} />
             <SelectionList
               title={t('COMMON.COLLECTIONS')}
               searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
