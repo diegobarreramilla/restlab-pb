@@ -12,6 +12,7 @@ const { defaultWorkspaceManager } = require('../store/default-workspace');
 const { globalEnvironmentsManager } = require('../store/workspace-environments');
 const { globalEnvironmentsStore } = require('../store/global-environments');
 const { resolveLastOpenedWorkspacePaths } = require('../utils/workspace-startup');
+const { t } = require('../i18n');
 
 const {
   createWorkspaceConfig,
@@ -136,8 +137,8 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
     try {
       const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
         properties: ['openDirectory'],
-        title: 'Open Workspace',
-        buttonLabel: 'Open Workspace'
+        title: t('DIALOG.OPEN_WORKSPACE'),
+        buttonLabel: t('DIALOG.OPEN_WORKSPACE')
       });
 
       if (canceled || filePaths.length === 0) {
@@ -293,9 +294,9 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
 
       const defaultFileName = `${sanitizeName(workspaceName)}.zip`;
       const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-        title: 'Export Workspace',
+        title: t('DIALOG.EXPORT_WORKSPACE'),
         defaultPath: defaultFileName,
-        filters: [{ name: 'Zip Files', extensions: ['zip'] }]
+        filters: [{ name: t('DIALOG.ZIP_FILES'), extensions: ['zip'] }]
       });
 
       if (canceled || !filePath) {

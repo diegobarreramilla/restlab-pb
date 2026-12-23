@@ -110,7 +110,7 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
             <BrandLogo width={48} />
           </div>
           <h1 className="welcome-heading">
-            {step === 1 ? `Welcome to ${APP_NAME}` : step === 4 ? 'Ready to go!' : `Set up ${APP_NAME}`}
+            {step === 1 ? t('WELCOME.WELCOME_TO_APP', { appName: APP_NAME }) : step === 4 ? t('WELCOME.READY_TO_GO') : t('WELCOME.SET_UP_APP', { appName: APP_NAME })}
           </h1>
           {step === 1 && (
             <p className="welcome-tagline">
@@ -129,7 +129,7 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
                 key={i}
                 className={`dot ${i + 1 === step ? 'active' : ''} ${i + 1 < step ? 'completed' : ''}`}
                 onClick={() => goTo(i + 1)}
-                aria-label={`Go to step ${i + 1}`}
+                aria-label={t('WELCOME.GO_TO_STEP', { step: i + 1 })}
                 aria-current={i + 1 === step ? 'step' : undefined}
               />
             ))}
@@ -146,7 +146,7 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
             )}
             {!isLastStep && (
               <Button type="button" onClick={() => goTo(step + 1)}>
-                {step === 1 ? 'Get Started' : 'Next'}
+                {step === 1 ? t('WELCOME.GET_STARTED') : t('COMMON.NEXT')}
               </Button>
             )}
             {isLastStep && (

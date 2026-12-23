@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect } from 'react';
 
 const TruncatedText = ({
@@ -6,13 +7,14 @@ const TruncatedText = ({
   className = '',
   textClassName = '',
   buttonClassName = '',
-  viewMoreText = 'View More',
-  viewLessText = 'View Less',
+  viewMoreText,
+  viewLessText,
   showButton = true,
   onToggle = null,
   children,
   dataTestId = ''
 }) => {
+  const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const [shouldTruncate, setShouldTruncate] = useState(false);
   const textRef = useRef(null);
@@ -95,9 +97,9 @@ const TruncatedText = ({
           className={buttonClassName}
           style={defaultButtonStyles}
           onClick={handleToggle}
-          aria-label={isExpanded ? viewLessText : viewMoreText}
+          aria-label={isExpanded ? (viewLessText ?? t('COMMON.VIEW_LESS')) : (viewMoreText ?? t('COMMON.VIEW_MORE'))}
         >
-          {isExpanded ? viewLessText : viewMoreText}
+          {isExpanded ? (viewLessText ?? t('COMMON.VIEW_LESS')) : (viewMoreText ?? t('COMMON.VIEW_MORE'))}
         </button>
       )}
     </div>

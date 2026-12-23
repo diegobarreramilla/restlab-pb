@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const { ipcMain, dialog } = require('electron');
+const { t } = require('../i18n');
 
 const MAX_REPORT_LENGTH = 5 * 1024 * 1024;
 
@@ -17,9 +18,9 @@ const saveImportReport = async (mainWindow, { defaultFileName, content } = {}) =
   const fileName = typeof defaultFileName === 'string' && defaultFileName ? defaultFileName : 'import-report.txt';
 
   const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-    title: 'Save import report',
+    title: t('DIALOG.SAVE_IMPORT_REPORT'),
     defaultPath: fileName,
-    filters: [{ name: 'Text files', extensions: ['txt'] }]
+    filters: [{ name: t('DIALOG.TEXT_FILES'), extensions: ['txt'] }]
   });
 
   if (canceled || !filePath) {

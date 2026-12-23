@@ -37,6 +37,11 @@
     "FILESYSTEM_ONLY_DESC": "Las colecciones son archivos normales en tu disco. Sin sincronización en la nube ni formatos cerrados.",
     "GIT_FRIENDLY_DESC": "Cada petición es un archivo legible. Haz commits, ramas, revisiones y colabora con las herramientas que ya conoces.",
     "PRIVACY_FOCUSED_DESC": "Sin cuenta, sin inicio de sesión, sin telemetría. Nada sale de tu equipo salvo que envíes una petición o actives una función opcional.",
-    "FAST_AND_LIGHTWEIGHT_DESC": "Hecha para ser ágil. Sin entornos pesados: una herramienta rápida y centrada en explorar y probar APIs."
+    "FAST_AND_LIGHTWEIGHT_DESC": "Hecha para ser ágil. Sin entornos pesados: una herramienta rápida y centrada en explorar y probar APIs.",
+    "GO_TO_STEP": "Ir al paso {{step}}",
+    "READY_TO_GO": "¡Todo listo!",
+    "SET_UP_APP": "Configura {{appName}}",
+    "WELCOME_TO_APP": "Te damos la bienvenida a {{appName}}",
+    "GET_STARTED": "Empezar"
   }
 }

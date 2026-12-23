@@ -4,22 +4,22 @@ import isEqual from 'lodash/isEqual';
 import { computeLineDiffForOld, computeLineDiffForNew } from './utils/diffUtils';
 import { useTranslation } from 'react-i18next';
 
-const BODY_TYPE_LABELS = {
-  json: 'JSON',
-  text: 'Text',
-  xml: 'XML',
-  sparql: 'SPARQL',
-  graphql: 'GraphQL',
-  formUrlEncoded: 'Form URL Encoded',
-  multipartForm: 'Multipart Form',
-  file: 'File',
-  grpc: 'gRPC',
-  ws: 'WebSocket'
+const BODY_TYPE_LABEL_KEYS = {
+  json: 'GIT.JSON',
+  text: 'GIT.TEXT',
+  xml: 'GIT.XML',
+  sparql: 'GIT.SPARQL',
+  graphql: 'GIT.GRAPHQL',
+  formUrlEncoded: 'GIT.FORM_URL_ENCODED',
+  multipartForm: 'GIT.MULTIPART_FORM',
+  file: 'COMMON.FILE',
+  grpc: 'GIT.GRPC',
+  ws: 'GIT.WEBSOCKET'
 };
 
 const TEXT_BODY_TYPES = ['json', 'text', 'xml', 'sparql'];
 const FORM_BODY_TYPES = ['formUrlEncoded', 'multipartForm'];
-const ALL_BODY_TYPES = Object.keys(BODY_TYPE_LABELS);
+const ALL_BODY_TYPES = Object.keys(BODY_TYPE_LABEL_KEYS);
 
 const VisualDiffBody = ({ oldData, newData, showSide }) => {
   const { t } = useTranslation();
@@ -192,7 +192,7 @@ const VisualDiffBody = ({ oldData, newData, showSide }) => {
       return (
         <div key={index}>
           <div className="diff-section-header">
-            <span>{typeLabel}: {msg.name || `Message ${index + 1}`}{msg.type ? ` (${msg.type})` : ''}</span>
+            <span>{typeLabel}: {msg.name || t('GIT.MESSAGE_NUMBER', { number: index + 1 })}{msg.type ? ` (${msg.type})` : ''}</span>
             {msgStatus !== 'unchanged' && (
               <span className={`status-badge ${msgStatus}`}>
                 {msgStatus === 'added' ? 'A' : msgStatus === 'deleted' ? 'D' : 'M'}
@@ -320,7 +320,7 @@ const VisualDiffBody = ({ oldData, newData, showSide }) => {
                   )}
                 </td>
                 <td className="key-cell">{t('GIT.BODY_MODE')}</td>
-                <td className="value-cell">{BODY_TYPE_LABELS[currentMode] || currentMode}</td>
+                <td className="value-cell">{(BODY_TYPE_LABEL_KEYS[currentMode] ? t(BODY_TYPE_LABEL_KEYS[currentMode]) : currentMode)}</td>
               </tr>
             </tbody>
           </table>
@@ -337,7 +337,7 @@ const VisualDiffBody = ({ oldData, newData, showSide }) => {
         return (
           <div key={type} className="diff-section">
             <div className="diff-section-header">
-              <span>{BODY_TYPE_LABELS[type] || type}</span>
+              <span>{(BODY_TYPE_LABEL_KEYS[type] ? t(BODY_TYPE_LABEL_KEYS[type]) : type)}</span>
               {hasChanges && (
                 <span className={`status-badge ${otherVal === undefined ? (showSide === 'old' ? 'deleted' : 'added') : 'modified'}`}>
                   {otherVal === undefined ? (showSide === 'old' ? 'D' : 'A') : 'M'}

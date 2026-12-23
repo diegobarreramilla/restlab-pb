@@ -26,7 +26,7 @@ const ErrorInfoTab = ({ error }) => {
   };
 
   const handleReportIssue = () => {
-    const title = `Bug: ${error.message.substring(0, 50)}${error.message.length > 50 ? '...' : ''}`;
+    const issueTitle = `Bug: ${error.message.substring(0, 50)}${error.message.length > 50 ? '...' : ''}`;
 
     const body = `## Bug Report
 
@@ -68,7 +68,7 @@ ${error.args ? error.args.map((arg, index) => {
 
 `;
 
-    openIssueReport({ title, body });
+    openIssueReport({ title: issueTitle, body });
   };
 
   return (
@@ -77,26 +77,26 @@ ${error.args ? error.args.map((arg, index) => {
         <h4>{t('DEVTOOLS.ERROR_INFORMATION')}</h4>
         <div className="info-grid">
           <div className="info-item">
-            <label>Message:</label>
+            <label>{t('COMMON.MESSAGE')}:</label>
             <span className="error-message-full">{error.message || t('DEVTOOLS.NO_MESSAGE_AVAILABLE')}</span>
           </div>
 
           {error.filename && (
             <div className="info-item">
-              <label>File:</label>
+              <label>{t('COMMON.FILE')}:</label>
               <span className="file-path">{error.filename}</span>
             </div>
           )}
 
           {error.lineno && (
             <div className="info-item">
-              <label>Line:</label>
+              <label>{t('COMMON.LINE')}:</label>
               <span>{error.lineno}{error.colno ? `:${error.colno}` : ''}</span>
             </div>
           )}
 
           <div className="info-item">
-            <label>Timestamp:</label>
+            <label>{t('COMMON.TIMESTAMP')}:</label>
             <span>{formatTimestamp(error.timestamp)}</span>
           </div>
         </div>

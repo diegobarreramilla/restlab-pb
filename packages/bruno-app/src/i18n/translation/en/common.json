@@ -161,6 +161,14 @@
     "EXAMPLE": "Example",
     "UNNAMED": "Unnamed",
     "ADVANCED": "Advanced",
-    "SAVE_ALL": "Save All"
+    "SAVE_ALL": "Save All",
+    "FILE_COUNT_one": "{{count}} file",
+    "FILE_COUNT_other": "{{count}} files",
+    "LINE_COUNT_one": "{{count}} line",
+    "LINE_COUNT_other": "{{count}} lines",
+    "NEXT": "Next",
+    "OR": "or",
+    "LINE": "Line",
+    "SIZE": "Size"
   }
 }

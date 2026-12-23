@@ -1,3 +1,4 @@
+import Trans from 'src/i18n/Trans';
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFormik } from 'formik';
@@ -187,14 +188,18 @@ const ImportWorkspace = ({ onClose }) => {
                   accept=".zip,application/zip,application/x-zip-compressed"
                 />
                 <p className="text-gray-600 dark:text-gray-300 mb-2">
-                  Drop workspace zip file here or{' '}
-                  <button
-                    type="button"
-                    className="text-blue-500 underline cursor-pointer"
-                    onClick={handleBrowseFiles}
-                  >
-                    {t('WORKSPACES.CHOOSE_A_FILE')}
-                  </button>
+                  <Trans
+                    i18nKey="WORKSPACES.DROP_ZIP_OR_CHOOSE"
+                    components={{
+                      choose: (
+                        <button
+                          type="button"
+                          className="text-blue-500 underline cursor-pointer"
+                          onClick={handleBrowseFiles}
+                        />
+                      )
+                    }}
+                  />
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t('WORKSPACES.SUPPORTS_EXPORTED_BRUNO_WORKSPACE_ZIP_FILES')}

@@ -24,7 +24,7 @@ const SelectionList = ({
   visibleRows = 8,
   rowHeight = 40,
   rowGap = 4,
-  emptyMessage = 'No items found',
+  emptyMessage,
   maxWidth = SELECTION_LIST_MAX_WIDTH,
   showSelectedCount = false,
   dataTestId
@@ -116,13 +116,13 @@ const SelectionList = ({
         <ul className="selection-list scrollbar-hover" data-testid="selection-list">
           {items.length === 0 && (
             <li className="selection-empty">
-              <span className="selection-empty-message">{emptyMessage}</span>
+              <span className="selection-empty-message">{emptyMessage ?? t('UI.NO_ITEMS_FOUND')}</span>
             </li>
           )}
           {showFilteredEmptyState && (
             <li className="selection-empty">
               <span className="selection-empty-message">
-                {`No matching ${typeof title === 'string' ? title.toLowerCase() : 'items'} found`}
+                {typeof title === 'string' ? t('UI.NO_MATCHING_NAMED_FOUND', { name: title.toLowerCase() }) : t('UI.NO_MATCHING_ITEMS_FOUND')}
               </span>
             </li>
           )}

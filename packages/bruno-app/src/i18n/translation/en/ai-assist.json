@@ -51,6 +51,13 @@
     "PROMPT_REQUEST_LIST": "List all requests from bru.ctx.listRequests() with their method and url, and a Run button next to each that calls bru.ctx.runRequest(pathname)",
     "PROMPT_DASHBOARD": "Build a small dashboard that runs every request from bru.ctx.listRequests() on load and shows status code, response time, and a pass/fail dot for each",
     "PROMPT_FORM_RUNNER": "Render a form, and on submit call bru.ctx.runRequest(pathname, { runtimeVariables }) for a chosen request and display the response",
-    "PROMPT_VARIABLES_PANEL": "Show bru.ctx.variables.resolved in a table and allow editing values via bru.ctx.variables.runtime.set(name, value); react to bru.ctx.onVariablesChange"
+    "PROMPT_VARIABLES_PANEL": "Show bru.ctx.variables.resolved in a table and allow editing values via bru.ctx.variables.runtime.set(name, value); react to bru.ctx.onVariablesChange",
+    "GENERATE_TESTS": "Generate Tests",
+    "GENERATE_PRE_REQUEST_SCRIPT": "Generate Pre-Request Script",
+    "GENERATE_POST_RESPONSE_SCRIPT": "Generate Post-Response Script",
+    "GENERATE_DOCUMENTATION": "Generate Documentation",
+    "GENERATE_APP": "Generate App",
+    "PREVIEW_REPLACES_CURRENT_DOCUMENTATION": "Preview · replaces current documentation",
+    "PREVIEW_REPLACES_CURRENT_APP": "Preview · replaces current app"
   }
 }

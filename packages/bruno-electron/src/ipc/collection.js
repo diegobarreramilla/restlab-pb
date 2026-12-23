@@ -30,6 +30,7 @@ const { getWsClient } = require('../ipc/network/ws-event-handlers');
 const { hasSubDirectories } = require('../utils/filesystem');
 const { readCollectionForApiSpec } = require('../utils/collection-reader');
 const { transformProxyConfig } = require('@usebruno/requests');
+const { t } = require('../i18n');
 
 const {
   DEFAULT_GITIGNORE,
@@ -2586,9 +2587,9 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       const defaultFileName = `${sanitizeName(collectionName)}.zip`;
       const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-        title: 'Export Collection as ZIP',
+        title: t('DIALOG.EXPORT_COLLECTION_AS_ZIP'),
         defaultPath: defaultFileName,
-        filters: [{ name: 'Zip Files', extensions: ['zip'] }]
+        filters: [{ name: t('DIALOG.ZIP_FILES'), extensions: ['zip'] }]
       });
 
       if (canceled || !filePath) {

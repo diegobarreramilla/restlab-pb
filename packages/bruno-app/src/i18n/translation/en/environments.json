@@ -168,6 +168,13 @@
     "SCOPE_ENVIRONMENT_NAME_GLOBAL": "Global Environment name",
     "SCOPE_ENVIRONMENT_NAME_ENVIRONMENT": "Collection Environment name",
     "SCOPE_NO_ENVIRONMENT_SELECTED_GLOBAL": "No Global Environment selected",
-    "SCOPE_NO_ENVIRONMENT_SELECTED_ENVIRONMENT": "No Collection Environment selected"
+    "SCOPE_NO_ENVIRONMENT_SELECTED_ENVIRONMENT": "No Collection Environment selected",
+    "SAVE_AS_SECRET_VARIABLE": "Save as secret variable",
+    "MARK_AS_SECRET": "Mark as secret",
+    "MOVE_TO_ENVIRONMENT": "Move to environment",
+    "REQUEST_VARS": "Request Vars",
+    "FOLDER_VARS": "Folder Vars",
+    "COLLECTION_VARS": "Collection Vars",
+    "NAME_EXISTS_IN_SCOPE": "\"{{name}}\" already exists in {{scope}}. Use a different name."
   }
 }

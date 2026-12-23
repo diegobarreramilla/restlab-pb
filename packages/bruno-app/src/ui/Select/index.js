@@ -71,7 +71,7 @@ const Select = ({
   label,
   description,
   searchable = false,
-  nothingFoundMessage = 'No options found',
+  nothingFoundMessage,
   clearable = false,
   allowDeselect = true,
   maxDropdownHeight = 250,
@@ -326,7 +326,7 @@ const Select = ({
   // Option rendering — shared between searchable and non-searchable
   const renderOptions = () => {
     if (filteredOptions.length === 0) {
-      return <div className="select-nothing-found">{nothingFoundMessage}</div>;
+      return <div className="select-nothing-found">{nothingFoundMessage ?? t('UI.NO_OPTIONS_FOUND')}</div>;
     }
     return filteredOptions.map((option, index) => {
       const isSelected = option.value === value;

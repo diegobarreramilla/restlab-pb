@@ -25,8 +25,8 @@ const VisualDiffContent = ({
   newData,
   sections,
   sectionHasChanges,
-  oldLabel = 'Before',
-  newLabel = 'After',
+  oldLabel,
+  newLabel,
   hideUnchanged = false
 }) => {
   const { t } = useTranslation();
@@ -67,8 +67,8 @@ const VisualDiffContent = ({
 
       <div className="visual-diff-content">
         <div className="diff-header-row">
-          <div className="diff-header-pane old">{oldLabel}</div>
-          <div className="diff-header-pane new">{newLabel}</div>
+          <div className="diff-header-pane old">{oldLabel ?? t('GIT.BEFORE')}</div>
+          <div className="diff-header-pane new">{newLabel ?? t('GIT.AFTER')}</div>
         </div>
 
         <div className="diff-sections">

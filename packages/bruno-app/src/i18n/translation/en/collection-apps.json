@@ -6,6 +6,7 @@
     "APP_FAILED_TO_LOAD": "App failed to load",
     "LOADING_APP": "Loading app…",
     "APP": "App - {{name}}",
-    "CODE": "Code"
+    "CODE": "Code",
+    "NO_APP_YET": "No app yet"
   }
 }

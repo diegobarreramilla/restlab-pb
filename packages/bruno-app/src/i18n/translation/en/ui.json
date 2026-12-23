@@ -19,6 +19,11 @@
     "SELECTED_OF_TOTAL_one": "<count>{{count}}</count> of {{total}} selected",
     "SELECTED_OF_TOTAL_other": "<count>{{count}}</count> of {{total}} selected",
     "INHERITED_FROM_PARENT_one": "{{count}} Inherited from parent",
-    "INHERITED_FROM_PARENT_other": "{{count}} Inherited from parent"
+    "INHERITED_FROM_PARENT_other": "{{count}} Inherited from parent",
+    "NO_ITEMS_FOUND": "No items found",
+    "NO_MATCHING_ITEMS_FOUND": "No matching items found",
+    "NO_MATCHING_NAMED_FOUND": "No matching {{name}} found",
+    "NO_OPTIONS_FOUND": "No options found",
+    "TAG_PLACEHOLDER_EXAMPLE": "e.g., smoke, regression"
   }
 }

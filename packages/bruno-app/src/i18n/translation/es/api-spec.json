@@ -4,6 +4,13 @@
     "LOADING_API_SPEC": "Cargando la especificación de API...",
     "LOADING_SPEC": "Cargando la especificación...",
     "NO_SPEC_FILE_FOUND_SYNC_YOUR": "No hay archivo de especificación. Sincroniza primero tu colección.",
-    "SHOWING_SPEC_FILE_FROM": "Mostrando el archivo de especificación de {{sourceUrl}}."
+    "SHOWING_SPEC_FILE_FROM": "Mostrando el archivo de especificación de {{sourceUrl}}.",
+    "BODY_FILE_UPLOAD": "La subida de archivos",
+    "BODY_BINARY_FILE_UPLOAD": "La subida de archivos binarios",
+    "BODY_MULTIPART_FORM_DATA": "El formulario multiparte",
+    "BODY_BINARY_DATA": "Los datos binarios",
+    "BODY_STREAMING_UPLOAD": "La subida en streaming",
+    "BODY_THIS_TYPE": "Este tipo de cuerpo",
+    "UNSUPPORTED_SWAGGER_BODY": "{{bodyType}} desde el panel Try-it-out de Swagger aún no es compatible con {{appName}}. Cuerpos admitidos: JSON, formularios URL-encoded y texto plano. Crea una solicitud en {{appName}} para probar este endpoint."
   }
 }

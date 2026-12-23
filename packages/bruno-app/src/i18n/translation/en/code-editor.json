@@ -15,6 +15,7 @@
     "REPLACE_ALL": "Replace all",
     "STATUS": "{{size}} · {{mode}} mode",
     "STATUS_DEGRADED": "{{size}} · {{mode}} mode · editor features turned off for performance",
-    "FORM_MODE": "form"
+    "FORM_MODE": "form",
+    "CODE_EDITOR": "Code Editor"
   }
 }

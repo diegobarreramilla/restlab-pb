@@ -93,9 +93,9 @@ const SpecDiffModal = ({ specDrift, onClose }) => {
           <div className="spec-diff-header-left">
             <div className="spec-diff-badges">
               <div>{t('OPENAPI_SYNC.ENDPOINT_CHANGES')}</div>
-              {modifiedCount > 0 && <StatusBadge status="warning">Updated: {modifiedCount}</StatusBadge>}
-              {addedCount > 0 && <StatusBadge status="success">Added: {addedCount}</StatusBadge>}
-              {removedCount > 0 && <StatusBadge status="danger">Removed: {removedCount}</StatusBadge>}
+              {modifiedCount > 0 && <StatusBadge status="warning">{t('OPENAPI_SYNC.UPDATED')}: {modifiedCount}</StatusBadge>}
+              {addedCount > 0 && <StatusBadge status="success">{t('OPENAPI_SYNC.ADDED')}: {addedCount}</StatusBadge>}
+              {removedCount > 0 && <StatusBadge status="danger">{t('OPENAPI_SYNC.REMOVED')}: {removedCount}</StatusBadge>}
               {versionLabel && <StatusBadge>{versionLabel}</StatusBadge>}
             </div>
 

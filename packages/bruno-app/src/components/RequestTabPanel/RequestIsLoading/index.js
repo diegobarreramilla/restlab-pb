@@ -16,21 +16,21 @@ const RequestIsLoading = ({ item }) => {
             <div className="hr" />
 
             <div className="flex items-center mt-2">
-              <span className="w-12 mr-2 text-muted">Name:</span>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.NAME')}:</span>
               <div>
                 {item?.name}
               </div>
             </div>
 
             <div className="flex items-center mt-1">
-              <span className="w-12 mr-2 text-muted">Path:</span>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.PATH')}:</span>
               <div className="break-all">
                 {item?.pathname}
               </div>
             </div>
 
             <div className="flex items-center mt-1 pb-4">
-              <span className="w-12 mr-2 text-muted">Size:</span>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.SIZE')}:</span>
               <div>
                 {`${item?.size?.toFixed?.(2)} MB`}
               </div>

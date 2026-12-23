@@ -69,12 +69,14 @@ const buildContextParts = (contentType, allContent, requestContext, variables, s
     parts.push({
       id: 'active-content',
       title: activeLabel,
+      contentType,
       text: `Current ${activeLabel} (active tab — snapshot only; use read_content('${contentType}') to get the latest version before writing):\n\`\`\`\n${redactor.redact(activeContent)}\n\`\`\``
     });
   } else {
     parts.push({
       id: 'active-content',
       title: activeLabel,
+      contentType,
       text: `The ${activeLabel} (active tab) is currently empty. Use read_content('${contentType}') before writing new content.`
     });
   }
@@ -113,6 +115,7 @@ const assembleChatRequest = (payload, security) => {
       id: `message-${index}`,
       kind: 'conversation',
       title: m.role === 'user' ? 'Your message' : 'Earlier reply',
+      role: m.role,
       text: m.content
     }))
   ];

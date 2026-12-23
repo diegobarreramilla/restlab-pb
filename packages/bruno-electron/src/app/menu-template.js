@@ -4,37 +4,40 @@ const { BrowserWindow } = require('electron');
 const { version } = require('../../package.json');
 const aboutBruno = require('./about-bruno');
 const { APP_NAME, DOCS_URL } = require('../branding');
+const { t } = require('../i18n');
 
-const template = [
+// Built on each call, so a change of language rebuilds the menu in it. Electron does not translate the
+// labels of its roles on Linux and Windows, so each role names its own.
+const buildMenuTemplate = () => [
   {
-    label: 'Collection',
+    label: t('MENU.COLLECTION'),
     submenu: [
       {
-        label: 'Open Collection',
+        label: t('MENU.OPEN_COLLECTION'),
         click() {
           ipcMain.emit('menu:open-collection');
         }
       },
       {
-        label: 'Open Recent',
+        label: t('MENU.OPEN_RECENT'),
         role: 'recentdocuments',
         visible: os.platform() == 'darwin',
         submenu: [
           {
-            label: 'Clear Recent',
+            label: t('MENU.CLEAR_RECENT'),
             role: 'clearrecentdocuments'
           }
         ]
       },
       { type: 'separator' },
       {
-        label: 'Quit',
+        label: t('MENU.QUIT'),
         click() {
           ipcMain.emit('main:start-quit-flow');
         }
       },
       {
-        label: 'Force Quit',
+        label: t('MENU.FORCE_QUIT'),
         click() {
           process.exit();
         }
@@ -42,27 +45,27 @@ const template = [
     ]
   },
   {
-    label: 'Edit',
+    label: t('MENU.EDIT'),
     submenu: [
-      { role: 'undo' },
-      { role: 'redo' },
+      { role: 'undo', label: t('MENU.UNDO') },
+      { role: 'redo', label: t('MENU.REDO') },
       { type: 'separator' },
-      { role: 'cut' },
-      { role: 'copy' },
-      { role: 'paste' },
-      { role: 'selectAll' },
+      { role: 'cut', label: t('MENU.CUT') },
+      { role: 'copy', label: t('MENU.COPY') },
+      { role: 'paste', label: t('MENU.PASTE') },
+      { role: 'selectAll', label: t('MENU.SELECT_ALL') },
       { type: 'separator' },
-      { role: 'hide' },
-      { role: 'hideOthers' }
+      { role: 'hide', label: t('MENU.HIDE', { appName: APP_NAME }) },
+      { role: 'hideOthers', label: t('MENU.HIDE_OTHERS') }
     ]
   },
   {
-    label: 'View',
+    label: t('MENU.VIEW'),
     submenu: [
-      { role: 'toggledevtools' },
+      { role: 'toggledevtools', label: t('MENU.TOGGLE_DEVELOPER_TOOLS') },
       { type: 'separator' },
       {
-        label: 'Actual Size',
+        label: t('MENU.ACTUAL_SIZE'),
         accelerator: 'CommandOrControl+0',
         registerAccelerator: false,
         click() {
@@ -70,7 +73,7 @@ const template = [
         }
       },
       {
-        label: 'Zoom In',
+        label: t('MENU.ZOOM_IN'),
         accelerator: 'CommandOrControl+Plus',
         registerAccelerator: false,
         click() {
@@ -78,7 +81,7 @@ const template = [
         }
       },
       {
-        label: 'Zoom Out',
+        label: t('MENU.ZOOM_OUT'),
         accelerator: 'CommandOrControl+-',
         registerAccelerator: false,
         click() {
@@ -86,18 +89,23 @@ const template = [
         }
       },
       { type: 'separator' },
-      { role: 'togglefullscreen' }
+      { role: 'togglefullscreen', label: t('MENU.TOGGLE_FULL_SCREEN') }
     ]
   },
   {
     role: 'window',
-    submenu: [{ role: 'minimize' }, { role: 'close', accelerator: 'CommandOrControl+Shift+Q' }]
+    label: t('MENU.WINDOW'),
+    submenu: [
+      { role: 'minimize', label: t('MENU.MINIMIZE') },
+      { role: 'close', label: t('MENU.CLOSE'), accelerator: 'CommandOrControl+Shift+Q' }
+    ]
   },
   {
     role: 'help',
+    label: t('MENU.HELP'),
     submenu: [
       {
-        label: `About ${APP_NAME}`,
+        label: t('MENU.ABOUT', { appName: APP_NAME }),
         click: () => {
           const aboutWindow = new BrowserWindow({
             width: 350,
@@ -111,11 +119,11 @@ const template = [
         }
       },
       {
-        label: 'Documentation',
+        label: t('MENU.DOCUMENTATION'),
         click: () => shell.openExternal(DOCS_URL)
       }
     ]
   }
 ];
 
-module.exports = template;
+module.exports = buildMenuTemplate;

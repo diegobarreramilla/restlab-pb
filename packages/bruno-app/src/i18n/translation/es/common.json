@@ -176,6 +176,16 @@
     "EXAMPLE": "Ejemplo",
     "UNNAMED": "Sin nombre",
     "ADVANCED": "Avanzado",
-    "SAVE_ALL": "Guardar todo"
+    "SAVE_ALL": "Guardar todo",
+    "FILE_COUNT_one": "{{count}} archivo",
+    "FILE_COUNT_other": "{{count}} archivos",
+    "FILE_COUNT_many": "{{count}} archivos",
+    "LINE_COUNT_one": "{{count}} línea",
+    "LINE_COUNT_other": "{{count}} líneas",
+    "LINE_COUNT_many": "{{count}} líneas",
+    "NEXT": "Siguiente",
+    "OR": "o",
+    "LINE": "Línea",
+    "SIZE": "Tamaño"
   }
 }

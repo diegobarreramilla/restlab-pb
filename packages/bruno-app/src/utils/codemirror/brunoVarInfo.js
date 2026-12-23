@@ -27,7 +27,7 @@ import { defineCodeMirrorBrunoVariablesMode } from 'utils/common/codemirror';
 import { MaskedEditor } from 'utils/common/masked-editor';
 import { setupAutoComplete } from 'utils/codemirror/autocomplete';
 import { variableNameRegex } from 'utils/common/regex';
-import { SCOPE_LABEL, COPY_SUCCESS_TIMEOUT } from 'utils/common/constants';
+import { SCOPE_LABEL_KEYS, COPY_SUCCESS_TIMEOUT } from 'utils/common/constants';
 import { SCOPE_ICON } from 'utils/codemirror/scopeIcons';
 import { createAddToScopeSwitcher } from 'utils/codemirror/addToScopeSwitcher';
 import { goToVariableDefinition } from 'utils/codemirror/goToVariableDefinition';
@@ -93,14 +93,17 @@ const EYE_OFF_ICON_SVG = `
   </svg>
 `;
 
-// Labels for states only the popover has (everything else comes from the shared SCOPE_LABEL).
-const POPOVER_ONLY_SCOPE_LABEL = {
-  undefined: 'Undefined',
-  unresolved: 'New',
-  pathParam: 'Path Param'
+// Labels for states only the popover has (everything else comes from the shared SCOPE_LABEL_KEYS).
+const POPOVER_ONLY_SCOPE_LABEL_KEYS = {
+  undefined: 'APP.UNDEFINED',
+  unresolved: 'APP.NEW',
+  pathParam: 'APP.PATH_PARAM'
 };
 
-const getScopeLabel = (scopeType) => SCOPE_LABEL[scopeType] || POPOVER_ONLY_SCOPE_LABEL[scopeType] || scopeType;
+const getScopeLabel = (scopeType) => {
+  const key = SCOPE_LABEL_KEYS[scopeType] || POPOVER_ONLY_SCOPE_LABEL_KEYS[scopeType];
+  return key ? i18n.t(key) : scopeType;
+};
 
 const setScopeBadgeContent = (scopeBadge, scopeType, label) => {
   scopeBadge.innerHTML = '';

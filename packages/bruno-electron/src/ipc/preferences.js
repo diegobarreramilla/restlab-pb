@@ -71,6 +71,8 @@ const registerPreferencesIpc = (mainWindow) => {
     try {
       const wasMockServerEnabled = mockServer.isMockServerEnabled();
       await savePreferences(preferences);
+      // The application menu follows the language preference
+      ipcMain.emit('main:preferences-saved');
       if (wasMockServerEnabled && !mockServer.isMockServerEnabled()) {
         await mockServer.stopAll().catch((error) => console.error('Failed to stop mock servers', error));
       }

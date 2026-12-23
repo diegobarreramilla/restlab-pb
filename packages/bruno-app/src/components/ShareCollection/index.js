@@ -221,7 +221,7 @@ const ShareCollection = ({ onClose, collectionUid }) => {
             <div className="flex items-center mt-4 p-3 rounded" style={{ backgroundColor: 'rgba(251, 191, 36, 0.1)' }} data-testid="export-secrets-notice">
               <IconAlertTriangle size={16} className="mr-2 flex-shrink-0" style={{ color: '#f59e0b' }} />
               <span className="text-sm" style={{ color: '#f59e0b' }}>
-                {secretFindings.length === 1 ? '1 value looks' : `${secretFindings.length} values look`} like a secret stored in plain text and will be included. You can review {secretFindings.length === 1 ? 'it' : 'them'} in the collection overview.
+                {t('SHARE_COLLECTION.PLAINTEXT_SECRETS_INCLUDED', { count: secretFindings.length })}
               </span>
             </div>
           )}

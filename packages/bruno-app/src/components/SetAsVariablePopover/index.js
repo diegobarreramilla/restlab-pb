@@ -18,14 +18,15 @@ import {
 import { replaceSelectionWithVariable, resolveSelectionValue } from 'utils/codemirror/selection';
 import { variableNameRegex } from 'utils/common/regex';
 import { cursorAnchorStyle } from 'utils/common/cursorAnchor';
-import { SCOPE_LABEL, COPY_SUCCESS_TIMEOUT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
+import { SCOPE_LABEL_KEYS, COPY_SUCCESS_TIMEOUT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const summariseValue = (text) => {
   const lineCount = (text.match(/\n/g) || []).length + 1;
-  return lineCount > 1 ? `${text.split('\n')[0]} … (${lineCount} lines)` : text;
+  return lineCount > 1 ? `${text.split('\n')[0]} … (${i18n.t('COMMON.LINE_COUNT', { count: lineCount })})` : text;
 };
 
 const pickDefaultScope = (scopes) => {
@@ -137,7 +138,7 @@ const SetAsVariablePopover = ({ selection, onClose }) => {
           {selectedScope ? (
             <span className="var-scope-badge" data-testid="set-as-variable-scope-badge">
               <VariableScopeIcon scopeType={selectedScope.type} />
-              {SCOPE_LABEL[selectedScope.type]}
+              {t(SCOPE_LABEL_KEYS[selectedScope.type])}
             </span>
           ) : null}
         </div>

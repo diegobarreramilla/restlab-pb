@@ -404,7 +404,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
           </p>
           <div aria-live="polite" aria-atomic="true" className="sr-only">
             {results.length > 0 && query
-              ? `${results.length} result${results.length === 1 ? '' : 's'} found`
+              ? t('GLOBAL_SEARCH.RESULTS_FOUND', { count: results.length })
               : query && results.length === 0
                 ? t('GLOBAL_SEARCH.NO_RESULTS_FOUND')
                 : ''}

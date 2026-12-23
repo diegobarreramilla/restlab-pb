@@ -13,7 +13,7 @@ const TagPicker = ({
   handleRemoveTag,
   handleValidation,
   ariaLabel,
-  placeholder = 'e.g., smoke, regression'
+  placeholder
 }) => {
   const { t } = useTranslation();
   const baseId = useId();
@@ -123,7 +123,7 @@ const TagPicker = ({
           type="text"
           className="tag-picker-input"
           value={text}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('UI.TAG_PLACEHOLDER_EXAMPLE')}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onFocus={() => setIsOpen(true)}

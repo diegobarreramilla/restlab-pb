@@ -271,10 +271,10 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
 
   const getConfirmText = () =>
     !steps.length
-      ? 'Clone'
+      ? t('GIT.CLONE')
       : steps.some((step) => !step.completed || step.error || (isScanCompleted() && !collectionPaths?.length))
-        ? 'Close'
-        : 'Open';
+        ? t('COMMON.CLOSE')
+        : t('COMMON.OPEN');
 
   if (!gitVersion) {
     return <GitNotFoundModal onClose={onClose} />;

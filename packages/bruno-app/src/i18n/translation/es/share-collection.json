@@ -19,6 +19,9 @@
     "OTHER_FORMAT": "Otro formato",
     "EXPORT_FOR_POSTMAN": "Exportar para Postman",
     "PROCEED": "Continuar",
-    "REQUEST_TYPES_NOT_EXPORTED": "Nota: las peticiones {{types, list}} de esta colección no se exportarán"
+    "REQUEST_TYPES_NOT_EXPORTED": "Nota: las peticiones {{types, list}} de esta colección no se exportarán",
+    "PLAINTEXT_SECRETS_INCLUDED_one": "1 valor parece un secreto guardado en texto plano y se incluirá. Puedes revisarlo en el resumen de la colección.",
+    "PLAINTEXT_SECRETS_INCLUDED_other": "{{count}} valores parecen secretos guardados en texto plano y se incluirán. Puedes revisarlos en el resumen de la colección.",
+    "PLAINTEXT_SECRETS_INCLUDED_many": "{{count}} valores parecen secretos guardados en texto plano y se incluirán. Puedes revisarlos en el resumen de la colección."
   }
 }

@@ -29,10 +29,10 @@
     "IMPORT_WORKSPACE": "Import Workspace",
     "IMPORT": "Import",
     "WORKSPACE_FILE": "Workspace File",
-    "CHOOSE_A_FILE": "choose a file",
     "SUPPORTS_EXPORTED_BRUNO_WORKSPACE_ZIP_FILES": "Supports exported Bruno workspace zip files",
     "EXTRACT_LOCATION": "Extract Location",
     "CHOOSE_THE_LOCATION_WHERE_YOU_WANT_2": "Choose the location where you want to extract this workspace.",
-    "THE_WORKSPACE_FOLDER_WILL_BE_CREATED": "The workspace folder will be created at this location."
+    "THE_WORKSPACE_FOLDER_WILL_BE_CREATED": "The workspace folder will be created at this location.",
+    "DROP_ZIP_OR_CHOOSE": "Drop workspace zip file here or <choose>choose a file</choose>"
   }
 }

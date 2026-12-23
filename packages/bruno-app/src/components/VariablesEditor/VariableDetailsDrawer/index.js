@@ -9,9 +9,9 @@ import { JSON_MODE } from '../constants';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 
-const SECTION_LABELS = {
-  runtime: 'Runtime',
-  environment: 'Environment'
+const SECTION_LABEL_KEYS = {
+  runtime: 'APP.RUNTIME',
+  environment: 'APP.ENVIRONMENT'
 };
 
 const VariableDetailsDrawer = ({
@@ -35,7 +35,7 @@ const VariableDetailsDrawer = ({
       <div className="panel-header">
         <div className="panel-title">
           <span className="var-name" title={name} data-testid="variable-details-name">{name}</span>
-          <span className="section-badge" data-testid="variable-details-section">({SECTION_LABELS[section]})</span>
+          <span className="section-badge" data-testid="variable-details-section">({t(SECTION_LABEL_KEYS[section])})</span>
         </div>
         <button
           type="button"

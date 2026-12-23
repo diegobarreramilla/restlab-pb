@@ -15,6 +15,7 @@
     "REPLACE_ALL": "Reemplazar todo",
     "STATUS": "{{size}} · modo {{mode}}",
     "STATUS_DEGRADED": "{{size}} · modo {{mode}} · funciones del editor desactivadas por rendimiento",
-    "FORM_MODE": "formulario"
+    "FORM_MODE": "formulario",
+    "CODE_EDITOR": "Editor de código"
   }
 }

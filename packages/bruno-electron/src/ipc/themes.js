@@ -4,6 +4,7 @@ const path = require('path');
 const { app, dialog, ipcMain } = require('electron');
 const { REPOSITORY_URL } = require('../branding');
 const { preferencesUtil } = require('../store/preferences');
+const { t } = require('../i18n');
 
 /**
  * Themes the user added, one `restlab-theme.json` each in `<userData>/themes/<id>.json`. The renderer turns
@@ -161,7 +162,7 @@ const registerThemesIpc = (mainWindow) => {
   ipcMain.handle('renderer:themes:pick-file', async () => {
     const { canceled, filePaths } = await dialog.showOpenDialog(mainWindow, {
       properties: ['openFile'],
-      filters: [{ name: 'Themes', extensions: ['json', 'yaml', 'yml', 'toml'] }]
+      filters: [{ name: t('DIALOG.THEMES'), extensions: ['json', 'yaml', 'yml', 'toml'] }]
     });
     return canceled || !filePaths.length ? null : readPickedThemeFile(filePaths[0]);
   });

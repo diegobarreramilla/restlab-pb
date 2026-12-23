@@ -93,7 +93,7 @@ const MatchTracePanel = ({ entry }) => {
           {entry.matched
             ? (
                 <span className="match-trace-result match-trace-result-success">
-                  Matched: {trace.selectedResponseName || getMatchedMockResponseName(entry)}
+                  {t('MOCK_SERVER.MATCHED')}: {trace.selectedResponseName || getMatchedMockResponseName(entry)}
                 </span>
               )
             : <span className="match-trace-result match-trace-result-fail">{t(failureLabelKey || 'MOCK_SERVER.NO_MATCH')}</span>}

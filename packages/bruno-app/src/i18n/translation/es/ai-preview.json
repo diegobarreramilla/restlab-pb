@@ -18,6 +18,20 @@
     "SECTION_HIDDEN_other": "{{count}} ocultos",
     "SECTION_HIDDEN_many": "{{count}} ocultos",
     "ON_DEMAND": "El asistente también puede pedir",
-    "PREPARE_FAILED": "No se pudo preparar la vista previa"
+    "PREPARE_FAILED": "No se pudo preparar la vista previa",
+    "SECTION_INSTRUCTIONS": "Instrucciones para el asistente",
+    "SECTION_NOTICE": "Aviso",
+    "SECTION_REQUEST": "La solicitud",
+    "SECTION_VARIABLES": "Nombres de variables",
+    "SECTION_REQUESTS": "Solicitudes de esta colección",
+    "SECTION_OTHER_CONTENT": "Otro contenido de esta solicitud",
+    "SECTION_ACTIVE_CONTENT": "Código",
+    "SECTION_ACTIVE_CONTENT_APP": "Código de la aplicación",
+    "SECTION_ACTIVE_CONTENT_TESTS": "Código de pruebas",
+    "SECTION_ACTIVE_CONTENT_PRE_REQUEST": "Script previo a la solicitud",
+    "SECTION_ACTIVE_CONTENT_POST_RESPONSE": "Script posterior a la respuesta",
+    "SECTION_ACTIVE_CONTENT_DOCS": "Documentación",
+    "SECTION_MESSAGE_USER": "Tu mensaje",
+    "SECTION_MESSAGE_ASSISTANT": "Respuesta anterior"
   }
 }

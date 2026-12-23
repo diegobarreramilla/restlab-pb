@@ -49,19 +49,19 @@ const SUGGESTIONS = {
   ]
 };
 
-const TITLES = {
-  'tests': 'Generate Tests',
-  'pre-request': 'Generate Pre-Request Script',
-  'post-response': 'Generate Post-Response Script',
-  'docs': 'Generate Documentation',
-  'app-request': 'Generate App',
-  'app-collection': 'Generate App'
+const TITLE_KEYS = {
+  'tests': 'AI_ASSIST.GENERATE_TESTS',
+  'pre-request': 'AI_ASSIST.GENERATE_PRE_REQUEST_SCRIPT',
+  'post-response': 'AI_ASSIST.GENERATE_POST_RESPONSE_SCRIPT',
+  'docs': 'AI_ASSIST.GENERATE_DOCUMENTATION',
+  'app-request': 'AI_ASSIST.GENERATE_APP',
+  'app-collection': 'AI_ASSIST.GENERATE_APP'
 };
 
-const PREVIEW_LABELS = {
-  'docs': 'Preview · replaces current documentation',
-  'app-request': 'Preview · replaces current app',
-  'app-collection': 'Preview · replaces current app'
+const PREVIEW_LABEL_KEYS = {
+  'docs': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_DOCUMENTATION',
+  'app-request': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_APP',
+  'app-collection': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_APP'
 };
 
 const isValidType = (t) => SUGGESTIONS[t] !== undefined;
@@ -120,8 +120,8 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
   }, [isOpen, previewState, closePreview]);
 
   const suggestions = useMemo(() => SUGGESTIONS[scriptType] || [], [scriptType]);
-  const title = TITLES[scriptType] || t('AI_ASSIST.GENERATE_WITH_AI');
-  const previewLabel = PREVIEW_LABELS[scriptType] || t('AI_ASSIST.PREVIEW_REPLACES_CURRENT_SCRIPT');
+  const title = t(TITLE_KEYS[scriptType] ?? 'AI_ASSIST.GENERATE_WITH_AI');
+  const previewLabel = t(PREVIEW_LABEL_KEYS[scriptType] ?? 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_SCRIPT');
 
   const close = useCallback(() => {
     tippyRef.current?.hide();

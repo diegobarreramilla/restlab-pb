@@ -1,0 +1,46 @@
+{
+  "MENU": {
+    "COLLECTION": "Colección",
+    "OPEN_COLLECTION": "Abrir colección",
+    "OPEN_RECENT": "Abrir reciente",
+    "CLEAR_RECENT": "Borrar recientes",
+    "QUIT": "Salir",
+    "FORCE_QUIT": "Forzar salida",
+    "EDIT": "Edición",
+    "UNDO": "Deshacer",
+    "REDO": "Rehacer",
+    "CUT": "Cortar",
+    "COPY": "Copiar",
+    "PASTE": "Pegar",
+    "SELECT_ALL": "Seleccionar todo",
+    "HIDE": "Ocultar {{appName}}",
+    "HIDE_OTHERS": "Ocultar otras",
+    "VIEW": "Ver",
+    "TOGGLE_DEVELOPER_TOOLS": "Herramientas de desarrollo",
+    "ACTUAL_SIZE": "Tamaño real",
+    "ZOOM_IN": "Ampliar",
+    "ZOOM_OUT": "Reducir",
+    "TOGGLE_FULL_SCREEN": "Pantalla completa",
+    "WINDOW": "Ventana",
+    "MINIMIZE": "Minimizar",
+    "CLOSE": "Cerrar",
+    "HELP": "Ayuda",
+    "ABOUT": "Acerca de {{appName}}",
+    "DOCUMENTATION": "Documentación"
+  },
+  "ABOUT": {
+    "BASED_ON_BRUNO": "{{appName}} está basado en Bruno."
+  },
+  "DIALOG": {
+    "OPEN_WORKSPACE": "Abrir espacio de trabajo",
+    "EXPORT_WORKSPACE": "Exportar espacio de trabajo",
+    "EXPORT_COLLECTION_AS_ZIP": "Exportar colección como ZIP",
+    "SAVE_OPENAPI_FILE": "Guardar archivo OpenAPI",
+    "SAVE_IMPORT_REPORT": "Guardar informe de importación",
+    "ZIP_FILES": "Archivos zip",
+    "TEXT_FILES": "Archivos de texto",
+    "PAC_FILES": "Archivos PAC",
+    "OPENAPI_SPEC": "Especificación OpenAPI",
+    "THEMES": "Temas"
+  }
+}

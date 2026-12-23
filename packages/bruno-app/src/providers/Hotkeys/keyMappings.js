@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { isLinuxOS, isMacOS } from 'utils/common/platform';
 import { APP_NAME } from 'utils/branding';
 
@@ -160,20 +161,20 @@ export const formatSingleKeyForDisplay = (key, os) => {
   if (key.length === 1) return key.toUpperCase();
 
   const SPECIAL_LABELS = {
-    enter: os === 'mac' ? '↩' : 'Enter',
-    backspace: os === 'mac' ? '⌫' : 'Backspace',
+    enter: os === 'mac' ? '↩' : i18n.t('APP.KEY_ENTER'),
+    backspace: os === 'mac' ? '⌫' : i18n.t('APP.KEY_BACKSPACE'),
     tab: os === 'mac' ? '⇥' : 'Tab',
-    delete: os === 'mac' ? '⌦' : 'Delete',
+    delete: os === 'mac' ? '⌦' : i18n.t('APP.KEY_DELETE'),
     esc: os === 'mac' ? '⎋' : 'Esc',
-    space: os === 'mac' ? '␣' : 'Space',
+    space: os === 'mac' ? '␣' : i18n.t('APP.KEY_SPACE'),
     arrowup: '↑',
     arrowdown: '↓',
     arrowleft: '←',
     arrowright: '→',
-    pageup: 'PageUp',
-    pagedown: 'PageDown',
-    home: 'Home',
-    end: 'End'
+    pageup: i18n.t('APP.KEY_PAGE_UP'),
+    pagedown: i18n.t('APP.KEY_PAGE_DOWN'),
+    home: i18n.t('APP.KEY_HOME'),
+    end: i18n.t('APP.KEY_END')
   };
 
   return SPECIAL_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);

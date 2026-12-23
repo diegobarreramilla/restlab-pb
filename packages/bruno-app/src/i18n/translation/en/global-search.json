@@ -19,6 +19,8 @@
     "PRESS_ENTER_TO_SELECT": "Press Enter to select",
     "TO_SELECT": "to select",
     "PRESS_ESCAPE_TO_CLOSE": "Press Escape to close",
-    "TO_CLOSE": "to close"
+    "TO_CLOSE": "to close",
+    "RESULTS_FOUND_one": "{{count}} result found",
+    "RESULTS_FOUND_other": "{{count}} results found"
   }
 }

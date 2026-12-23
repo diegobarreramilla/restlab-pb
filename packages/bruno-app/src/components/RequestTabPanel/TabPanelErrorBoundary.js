@@ -7,6 +7,7 @@ import { selectTabByUid } from 'src/selectors/tab';
 import Button from 'ui/Button';
 import { useTheme } from 'providers/Theme';
 import { APP_NAME } from 'utils/branding';
+import i18n from 'src/i18n';
 
 class TabPanelErrorBoundaryInner extends React.Component {
   constructor(props) {
@@ -32,15 +33,14 @@ class TabPanelErrorBoundaryInner extends React.Component {
       return (
         <div className="h-full flex flex-col items-center justify-center gap-3 px-6 text-center">
           <IconAlertTriangle size={36} strokeWidth={1.5} style={{ color: theme?.status?.warning?.text }} />
-          <h2 className="text-lg font-medium">Something went wrong</h2>
+          <h2 className="text-lg font-medium">{i18n.t('APP.TAB_SOMETHING_WENT_WRONG')}</h2>
           {isClosable ? (
             <p className="text-sm opacity-70 max-w-md">
-              This tab encountered an unexpected error. Close it and try reopening the request. If the
-              error repeats, the request file may be corrupt.
+              {i18n.t('APP.TAB_UNEXPECTED_ERROR')}
             </p>
           ) : (
             <p className="text-sm opacity-70 max-w-md">
-              This panel encountered an unexpected error. Restart {APP_NAME} to recover.
+              {i18n.t('APP.PANEL_UNEXPECTED_ERROR', { appName: APP_NAME })}
             </p>
           )}
           {errorMessage && (
@@ -48,7 +48,7 @@ class TabPanelErrorBoundaryInner extends React.Component {
           )}
           {isClosable && (
             <Button size="md" data-testid="tab-panel-error-boundary-close-tab" color="primary" onClick={onClose}>
-              Close Tab
+              {i18n.t('APP.CLOSE_TAB')}
             </Button>
           )}
         </div>

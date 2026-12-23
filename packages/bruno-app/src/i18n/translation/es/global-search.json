@@ -19,6 +19,9 @@
     "PRESS_ENTER_TO_SELECT": "Pulsa Intro para elegir",
     "TO_SELECT": "para elegir",
     "PRESS_ESCAPE_TO_CLOSE": "Pulsa Escape para cerrar",
-    "TO_CLOSE": "para cerrar"
+    "TO_CLOSE": "para cerrar",
+    "RESULTS_FOUND_one": "{{count}} resultado encontrado",
+    "RESULTS_FOUND_other": "{{count}} resultados encontrados",
+    "RESULTS_FOUND_many": "{{count}} resultados encontrados"
   }
 }

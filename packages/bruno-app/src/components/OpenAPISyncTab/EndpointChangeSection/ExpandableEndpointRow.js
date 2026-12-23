@@ -170,7 +170,7 @@ const ExpandableEndpointRow = ({ endpoint, decision, onDecisionChange, collectio
           )}
           {error && !diffData && (
             <div className="diff-error">
-              Error: {error}
+              {t('COMMON.ERROR')}: {error}
             </div>
           )}
           {diffData && !error && (

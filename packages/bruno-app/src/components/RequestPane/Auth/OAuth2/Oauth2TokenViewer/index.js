@@ -173,7 +173,7 @@ const Oauth2TokenViewer = ({ collection, item, url, credentialsId, handleRun }) 
                   ) : null}
                   {creds?.scope ? (
                     <div className="flex items-center space-x-1 min-w-0">
-                      <span className="font-medium flex-shrink-0">Scope:</span>
+                      <span className="font-medium flex-shrink-0">{t('REQUEST_PANE.SCOPE')}:</span>
                       <span className="text-gray-600 dark:text-gray-300 truncate" title={creds.scope}>
                         {creds.scope}
                       </span>

@@ -4,6 +4,13 @@
     "LOADING_API_SPEC": "Loading API spec...",
     "LOADING_SPEC": "Loading spec...",
     "NO_SPEC_FILE_FOUND_SYNC_YOUR": "No spec file found. Sync your collection first.",
-    "SHOWING_SPEC_FILE_FROM": "Showing spec file from {{sourceUrl}}."
+    "SHOWING_SPEC_FILE_FROM": "Showing spec file from {{sourceUrl}}.",
+    "BODY_FILE_UPLOAD": "File upload",
+    "BODY_BINARY_FILE_UPLOAD": "Binary file upload",
+    "BODY_MULTIPART_FORM_DATA": "Multipart form data",
+    "BODY_BINARY_DATA": "Binary data",
+    "BODY_STREAMING_UPLOAD": "Streaming upload",
+    "BODY_THIS_TYPE": "This request body type",
+    "UNSUPPORTED_SWAGGER_BODY": "{{bodyType}} via the Swagger Try-it-out panel isn't supported in {{appName}} yet. Supported body types: JSON, URL-encoded forms, plain text. Create a {{appName}} request to test this endpoint."
   }
 }

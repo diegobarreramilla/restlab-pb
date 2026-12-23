@@ -1,6 +1,7 @@
 import LinkifyIt from 'linkify-it';
 import { isMacOS } from 'utils/common/platform';
 import { debounce } from 'lodash';
+import i18n from 'src/i18n';
 
 const URL_TERMINATORS = /[\s"<>\\`]/;
 const VALID_URL_CHARS = /^[a-zA-Z0-9\-._~:/?#\[\]@!$&'()*+,;=%]/;
@@ -248,8 +249,8 @@ function setupLinkAware(editor, options = {}) {
   const linkHoverClass = 'hovered-link';
   const onLinkClick = options?.onLinkClick;
   const linkHint = typeof onLinkClick === 'function'
-    ? (isMacOS() ? 'Click to open as request · Cmd+Click to open externally' : 'Click to open as request · Ctrl+Click to open externally')
-    : isMacOS() ? 'Hold Cmd and click to open link' : 'Hold Ctrl and click to open link';
+    ? i18n.t('APP.LINK_HINT_OPEN_AS_REQUEST', { key: isMacOS() ? 'Cmd' : 'Ctrl' })
+    : i18n.t('APP.LINK_HINT_OPEN', { key: isMacOS() ? 'Cmd' : 'Ctrl' });
 
   // Helper function to check if Cmd/Ctrl is pressed
   const isCmdOrCtrlPressed = (event) => (isMacOS() ? event.metaKey : event.ctrlKey);

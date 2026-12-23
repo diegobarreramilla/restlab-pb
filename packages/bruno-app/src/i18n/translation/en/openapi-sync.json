@@ -205,6 +205,9 @@
     "CHANGE_POSITION_one": "{{position}} of {{count}} change",
     "CHANGE_POSITION_other": "{{position}} of {{count}} changes",
     "EVERY_MINUTES_one": "Every {{count}} min",
-    "EVERY_MINUTES_other": "Every {{count}} min"
+    "EVERY_MINUTES_other": "Every {{count}} min",
+    "UPDATED": "Updated",
+    "ADDED": "Added",
+    "REMOVED": "Removed"
   }
 }

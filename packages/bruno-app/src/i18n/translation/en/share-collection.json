@@ -19,6 +19,8 @@
     "OTHER_FORMAT": "Other Format",
     "EXPORT_FOR_POSTMAN": "Export for Postman",
     "PROCEED": "Proceed",
-    "REQUEST_TYPES_NOT_EXPORTED": "Note: {{types, list}} requests in this collection will not be exported"
+    "REQUEST_TYPES_NOT_EXPORTED": "Note: {{types, list}} requests in this collection will not be exported",
+    "PLAINTEXT_SECRETS_INCLUDED_one": "1 value looks like a secret stored in plain text and will be included. You can review it in the collection overview.",
+    "PLAINTEXT_SECRETS_INCLUDED_other": "{{count}} values look like a secret stored in plain text and will be included. You can review them in the collection overview."
   }
 }

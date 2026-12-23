@@ -4,6 +4,7 @@ const { dialog, ipcMain } = require('electron');
 const { normalizeAndResolvePath } = require('../utils/filesystem');
 const { generateUidBasedOnHash } = require('../utils/common');
 const { parseApiSpecContent, resolveExternalApiSpecRefs, getApiSpecDisplayName } = require('../utils/apiSpecs');
+const { t } = require('../i18n');
 const {
   addApiSpecToWorkspace,
   findApiSpecEntry,
@@ -46,7 +47,7 @@ const broadcastWorkspaceConfig = (win, workspacePath, config) => {
 const openApiSpecDialog = async (win, watcher, options = {}) => {
   const { filePaths } = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'createFile'],
-    filters: [{ name: 'OpenAPI Spec', extensions: ['yaml', 'yml', 'json'] }]
+    filters: [{ name: t('DIALOG.OPENAPI_SPEC'), extensions: ['yaml', 'yml', 'json'] }]
   });
 
   if (filePaths && filePaths[0]) {

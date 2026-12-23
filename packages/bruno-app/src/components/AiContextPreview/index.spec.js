@@ -13,8 +13,8 @@ import AiContextPreview, { formatTokens, describeHidden } from './index';
 const preview = {
   sections: [
     { id: 'instructions', kind: 'instructions', title: 'Instructions to the assistant', text: 'You help with API requests.', characters: 27, hidden: 0 },
-    { id: 'active-content', kind: 'context', title: 'Test Code', text: 'const apiKey = \'<redacted:1>\';\nconst page = 2;', characters: 1234, hidden: 1 },
-    { id: 'message-0', kind: 'conversation', title: 'Your message', text: 'add a status test', characters: 17, hidden: 0 }
+    { id: 'active-content', kind: 'context', title: 'Test Code', contentType: 'tests', text: 'const apiKey = \'<redacted:1>\';\nconst page = 2;', characters: 1234, hidden: 1 },
+    { id: 'message-0', kind: 'conversation', title: 'Your message', role: 'user', text: 'add a status test', characters: 17, hidden: 0 }
   ],
   onDemand: [{ name: 'read_response', summary: 'Reads the structure of the last response, never the values.' }],
   totals: { characters: 1278, approximateTokens: 320, hidden: 1 }

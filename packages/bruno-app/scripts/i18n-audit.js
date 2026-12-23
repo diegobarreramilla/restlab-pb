@@ -28,7 +28,8 @@ const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description'
 const TEXT_NAME_SUFFIX = /[a-z](Label|Text|Title|Message|Placeholder|Tooltip|Description|Heading|Hint)$/;
 // …except names that hold data: a response's statusText, a protocol tag
 // badgeLabel: the script API that sent a timeline entry (sendRequest, runRequest), shown as code
-const DATA_NAMES = new Set(['statusText', 'methodText', 'responseText', 'rawText', 'badgeLabel']);
+// issueTitle: the title of an issue filed on the project's tracker, written in English like its body
+const DATA_NAMES = new Set(['statusText', 'methodText', 'responseText', 'rawText', 'badgeLabel', 'issueTitle']);
 const isTextProp = (name) => TEXT_PROPS.has(name) || (TEXT_NAME_SUFFIX.test(name) && !DATA_NAMES.has(name));
 // A table column ({ key, name, width, render }): its name is the header shown to the user
 const COLUMN_KEYS = new Set(['width', 'render', 'accessor', 'sortable', 'isKeyField', 'minWidth', 'renderHeader']);
@@ -49,7 +50,9 @@ const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8'
 // A single token with URL, path, variable or code punctuation (https://…, {{baseUrl}}, x-api-key) is not prose
 // …and so is a lowercase kebab-case token (single-file, x-api-key): an identifier, not a word
 // …and a CSS color (#fff, #1e1e1e) is a value, not a word, and a key combination (Ctrl+Shift+I) reads the same everywhere
-const looksTechnical = (text) => !/\s/.test(text)
+// A plain word ending in a colon (`Size:`) is a field label, not a path or a key
+const isFieldLabel = (text) => /^[A-Z][a-z]+:$/.test(text);
+const looksTechnical = (text) => !/\s/.test(text) && !isFieldLabel(text)
   && (/[/.:@{}_=<>\\]/.test(text) || /^[a-z0-9]+(-[a-z0-9]+)+$/.test(text) || /^#[0-9a-f]{3,8}$/i.test(text)
     || /^(Ctrl|Alt|Shift|Cmd|Meta)(\+\S+)+$/.test(text));
 const isText = (value) => {
@@ -200,6 +203,12 @@ const auditFile = (file) => {
       // `single` / `multi` in a className is a CSS class, not a word
       const inClassName = nodePath.findParent((parent) => parent.isJSXAttribute() && parent.node.name.name === 'className');
       if (comparesToOne && !inClassName && (stringOf(consequent) || stringOf(alternate))) add(nodePath.node, 'plural', `${stringOf(consequent) || '…'} / ${stringOf(alternate) || '…'}`);
+      // A bare suffix (`${n > 1 ? 's' : ''}`) builds the same English plural one letter at a time
+      const suffixOf = (node) => (node.type === 'StringLiteral' ? node.value : null);
+      const suffixes = [suffixOf(consequent), suffixOf(alternate)];
+      if (comparesToOne && !inClassName && suffixes.includes('') && suffixes.some((value) => value === 's' || value === 'es')) {
+        add(nodePath.node, 'plural', `…${suffixes.join(' / …')}`);
+      }
     },
     CallExpression(nodePath) {
       const { callee, arguments: args } = nodePath.node;

@@ -99,8 +99,13 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   straight into the source to `src/i18n/hardcoded-text-baseline.json`: it may only go down. After translating,
   run `node packages/bruno-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every
   language (protocols, formats, products) go in `src/i18n/untranslatable.json`, nothing a translator could reword.
+- Text the main process shows itself (application menu, native file dialogs, About window) uses `t` from
+  `bruno-electron/src/i18n`, with every key in `translation/en.json` and each other language (its spec checks
+  keys and `{{variables}}`). The menu is rebuilt when preferences are saved, so it follows the language. Electron
+  does not translate its role labels on Linux and Windows: give each `role` entry its own `label`.
 - Adding a language: copy `translation/en/` to `translation/<code>/`, translate it, add it to
-  `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`).
+  `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`)
+  and translations (`bruno-electron/src/i18n/translation/<code>.json`, required in its `index.js`).
 
 ## Beyond comments
 

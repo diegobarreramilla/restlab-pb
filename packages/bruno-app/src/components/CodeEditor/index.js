@@ -38,6 +38,7 @@ import {
   changeIntroducesLongLine,
   hasLongLine
 } from 'utils/common/long-lines';
+import i18n from 'src/i18n';
 
 const CodeMirror = require('codemirror');
 window.jsonlint = jsonlint;
@@ -659,7 +660,7 @@ class CodeEditor extends React.Component {
     return (
       <StyledWrapper
         className={`h-full w-full flex flex-col ${this.props.readOnly ? 'read-only' : ''} ${this.state.searchBarVisible ? 'search-bar-visible' : ''}`}
-        aria-label="Code Editor"
+        aria-label={i18n.t('CODE_EDITOR.CODE_EDITOR')}
         data-testid={this.props.testId}
         font={this.props.font}
         fontSize={this.props.fontSize}

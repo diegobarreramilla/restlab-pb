@@ -12,6 +12,7 @@ import { isOpenApiSpec } from './openapi-collection';
 import { isPostmanCollection } from './postman-collection';
 import { isInsomniaCollection } from './insomnia-collection';
 import { valueToString } from '@usebruno/common/utils';
+import i18n from 'src/i18n';
 
 export const validateSchema = async (collections = []) => {
   collections = Array.isArray(collections) ? collections : [collections];
@@ -255,29 +256,29 @@ export const getFetchErrorMessage = (error, url) => {
   try {
     host = new URL(url).host;
   } catch (parseError) {
-    host = 'that URL';
+    host = i18n.t('APP.THAT_URL');
   }
 
   if (raw.includes('ECONNREFUSED')) {
-    return `Nothing is listening at ${host}. Check the URL, or start the server.`;
+    return i18n.t('APP.FETCH_REFUSED', { host });
   }
 
   if (raw.includes('ENOTFOUND') || raw.includes('EAI_AGAIN')) {
-    return `Could not find ${host}. Check the address for a typo.`;
+    return i18n.t('APP.FETCH_NOT_FOUND', { host });
   }
 
   if (raw.includes('ETIMEDOUT') || raw.includes('ECONNABORTED') || raw.includes('timeout')) {
-    return `${host} took too long to respond.`;
+    return i18n.t('APP.FETCH_TIMEOUT', { host });
   }
 
   if (raw.includes('CERT') || raw.includes('self signed') || raw.includes('DEPTH_ZERO')) {
-    return `The certificate for ${host} could not be verified.`;
+    return i18n.t('APP.FETCH_CERTIFICATE', { host });
   }
 
   const status = raw.match(/status code (\d{3})/);
   if (status) {
-    return `${host} responded with ${status[1]}.`;
+    return i18n.t('APP.FETCH_STATUS', { host, status: status[1] });
   }
 
-  return `Could not fetch a specification from ${host}.`;
+  return i18n.t('APP.FETCH_FAILED', { host });
 };

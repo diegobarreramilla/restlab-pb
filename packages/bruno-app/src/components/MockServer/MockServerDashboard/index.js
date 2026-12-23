@@ -323,7 +323,7 @@ const MockServerDashboard = ({ instance, collection }) => {
             data-testid="mock-server-title-input"
           />
           <div className="source-label" data-testid="mock-server-source-label">
-            Source: {sourceLabel}
+            {t('COMMON.SOURCE')}: {sourceLabel}
           </div>
         </div>
         <ActionIcon

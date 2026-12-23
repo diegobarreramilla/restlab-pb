@@ -6,6 +6,7 @@
     "APP_FAILED_TO_LOAD": "La app no se pudo cargar",
     "LOADING_APP": "Cargando la app…",
     "APP": "App - {{name}}",
-    "CODE": "Código"
+    "CODE": "Código",
+    "NO_APP_YET": "Aún no hay aplicación"
   }
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { IconChevronDown, IconCheck } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
@@ -9,10 +10,11 @@ import StyledWrapper from './StyledWrapper';
  * @param {Array} options - Array of { value, label, icon? } objects
  * @param {string|null} value - Currently selected value (null for "all"/default)
  * @param {function} onChange - Called with the new value when selection changes
- * @param {string} [allLabel='All'] - Label for the "clear filter" option
+ * @param {string} [allLabel] - defaults to the translated "All"; - Label for the "clear filter" option
  * @param {string} [placement='left'] - Menu alignment: 'left' or 'right'
  */
-const FilterDropdown = ({ label, options, value, onChange, allLabel = 'All', placement = 'left', testId }) => {
+const FilterDropdown = ({ label, options, value, onChange, allLabel, placement = 'left', testId }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
@@ -88,7 +90,7 @@ const FilterDropdown = ({ label, options, value, onChange, allLabel = 'All', pla
             onClick={() => handleSelect(null)}
             onKeyDown={(e) => handleOptionKeyDown(e, null)}
           >
-            <span className="filter-option-label">{allLabel}</span>
+            <span className="filter-option-label">{allLabel ?? t('COMMON.ALL')}</span>
             <IconCheck
               size={14}
               strokeWidth={2}

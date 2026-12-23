@@ -15,6 +15,20 @@
     "SECTION_HIDDEN_one": "{{count}} hidden",
     "SECTION_HIDDEN_other": "{{count}} hidden",
     "ON_DEMAND": "The assistant may also ask for",
-    "PREPARE_FAILED": "Could not prepare the preview"
+    "PREPARE_FAILED": "Could not prepare the preview",
+    "SECTION_INSTRUCTIONS": "Instructions to the assistant",
+    "SECTION_NOTICE": "Notice",
+    "SECTION_REQUEST": "The request",
+    "SECTION_VARIABLES": "Variable names",
+    "SECTION_REQUESTS": "Requests in this collection",
+    "SECTION_OTHER_CONTENT": "Other content in this request",
+    "SECTION_ACTIVE_CONTENT": "Code",
+    "SECTION_ACTIVE_CONTENT_APP": "App Code",
+    "SECTION_ACTIVE_CONTENT_TESTS": "Test Code",
+    "SECTION_ACTIVE_CONTENT_PRE_REQUEST": "Pre-Request Script",
+    "SECTION_ACTIVE_CONTENT_POST_RESPONSE": "Post-Response Script",
+    "SECTION_ACTIVE_CONTENT_DOCS": "Documentation",
+    "SECTION_MESSAGE_USER": "Your message",
+    "SECTION_MESSAGE_ASSISTANT": "Earlier reply"
   }
 }

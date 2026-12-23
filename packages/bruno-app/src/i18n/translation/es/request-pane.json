@@ -311,6 +311,9 @@
     "LOADING_REQUEST": "Cargando la petición...",
     "MORE_COUNT_one": "+{{count}} más",
     "MORE_COUNT_other": "+{{count}} más",
-    "MORE_COUNT_many": "+{{count}} más"
+    "MORE_COUNT_many": "+{{count}} más",
+    "MORE_FILES_one": "{{count}} archivo más",
+    "MORE_FILES_other": "{{count}} archivos más",
+    "MORE_FILES_many": "{{count}} archivos más"
   }
 }

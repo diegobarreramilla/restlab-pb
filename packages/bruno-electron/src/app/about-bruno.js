@@ -1,13 +1,14 @@
 const { APP_NAME, logoMarkSvg } = require('../branding');
+const { t, getLanguage } = require('../i18n');
 
 module.exports = function aboutBruno({ version }) {
   return `
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="${getLanguage()}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, minimum-scale=1.0, initial-scale=1, user-scalable=yes">
-        <title>About ${APP_NAME}</title>
+        <title>${t('MENU.ABOUT', { appName: APP_NAME })}</title>
         <style>
             body {
                 font-family: Arial, sans-serif;
@@ -42,7 +43,7 @@ module.exports = function aboutBruno({ version }) {
       </div>
       <h2 class="title">${APP_NAME} ${version}</h2>
       <footer class="footer">
-          <div>${APP_NAME} is based on Bruno.</div>
+          <div>${t('ABOUT.BASED_ON_BRUNO', { appName: APP_NAME })}</div>
           <div>MIT License. Copyright &copy; 2022 Anoop M D, Anusree P S and Contributors.</div>
       </footer>
     </body>

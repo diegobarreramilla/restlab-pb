@@ -1,0 +1,46 @@
+{
+  "MENU": {
+    "COLLECTION": "Collection",
+    "OPEN_COLLECTION": "Open Collection",
+    "OPEN_RECENT": "Open Recent",
+    "CLEAR_RECENT": "Clear Recent",
+    "QUIT": "Quit",
+    "FORCE_QUIT": "Force Quit",
+    "EDIT": "Edit",
+    "UNDO": "Undo",
+    "REDO": "Redo",
+    "CUT": "Cut",
+    "COPY": "Copy",
+    "PASTE": "Paste",
+    "SELECT_ALL": "Select All",
+    "HIDE": "Hide {{appName}}",
+    "HIDE_OTHERS": "Hide Others",
+    "VIEW": "View",
+    "TOGGLE_DEVELOPER_TOOLS": "Toggle Developer Tools",
+    "ACTUAL_SIZE": "Actual Size",
+    "ZOOM_IN": "Zoom In",
+    "ZOOM_OUT": "Zoom Out",
+    "TOGGLE_FULL_SCREEN": "Toggle Full Screen",
+    "WINDOW": "Window",
+    "MINIMIZE": "Minimize",
+    "CLOSE": "Close",
+    "HELP": "Help",
+    "ABOUT": "About {{appName}}",
+    "DOCUMENTATION": "Documentation"
+  },
+  "ABOUT": {
+    "BASED_ON_BRUNO": "{{appName}} is based on Bruno."
+  },
+  "DIALOG": {
+    "OPEN_WORKSPACE": "Open Workspace",
+    "EXPORT_WORKSPACE": "Export Workspace",
+    "EXPORT_COLLECTION_AS_ZIP": "Export Collection as ZIP",
+    "SAVE_OPENAPI_FILE": "Save OpenAPI file",
+    "SAVE_IMPORT_REPORT": "Save import report",
+    "ZIP_FILES": "Zip Files",
+    "TEXT_FILES": "Text files",
+    "PAC_FILES": "PAC Files",
+    "OPENAPI_SPEC": "OpenAPI Spec",
+    "THEMES": "Themes"
+  }
+}

@@ -209,7 +209,7 @@ const Performance = () => {
         <div className="performance-header">
           <div className="performance-selector-wrapper">
             <label htmlFor="process-selector" className="performance-selector-label">
-              View:
+              {t('COMMON.VIEW')}:
             </label>
             <div className="performance-selector">
               <select

@@ -22,7 +22,7 @@ const InheritsFrom = ({ environment, environments, inheritedEnvironmentName, onC
   const items = useMemo(
     () => [
       {
-        name: 'Inherit variables from',
+        name: t('ENVIRONMENTS.INHERIT_VARIABLES_FROM'),
         options: [
           {
             id: NO_INHERITANCE_ID,

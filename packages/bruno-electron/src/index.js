@@ -50,7 +50,8 @@ if (isBenchmarkEnabled()) {
   app.commandLine.appendSwitch('enable-precise-memory-info');
 }
 
-const menuTemplate = require('./app/menu-template');
+const buildMenuTemplate = require('./app/menu-template');
+const { setLanguage } = require('./i18n');
 const { openCollection } = require('./app/collections');
 const registerNetworkIpc = require('./ipc/network');
 const registerCollectionsIpc = require('./ipc/collection');
@@ -132,7 +133,11 @@ const contentSecurityPolicy = [
 
 setContentSecurityPolicy(contentSecurityPolicy.join(';') + ';');
 
-const menu = Menu.buildFromTemplate(menuTemplate);
+// The menu speaks the language the window does: the preference, or the system's when RestLab has it.
+const refreshApplicationMenu = () => {
+  setLanguage(getPreferences().display?.language, app.getLocale());
+  Menu.setApplicationMenu(Menu.buildFromTemplate(buildMenuTemplate()));
+};
 const isMac = process.platform === 'darwin';
 const isWindows = process.platform === 'win32';
 const isLinux = process.platform === 'linux';
@@ -267,7 +272,8 @@ app.on('ready', async () => {
       });
     });
 
-  Menu.setApplicationMenu(menu);
+  refreshApplicationMenu();
+  ipcMain.on('main:preferences-saved', refreshApplicationMenu);
   const { maximized, x, y, width, height } = loadWindowState();
   const WindowStateStore = require('./store/window-state');
   const windowStateStore = new WindowStateStore();

@@ -76,7 +76,7 @@ const ChangeCollectionVersion = ({ collectionUid, onClose }) => {
       >
         <StyledWrapper className="w-[560px]">
           <div className="subheader" data-testid="change-version-collection">
-            Collection: <span className="collection-name">{collection.name}</span>
+            {t('COMMON.COLLECTION')}: <span className="collection-name">{collection.name}</span>
           </div>
 
           <div className="version-card">

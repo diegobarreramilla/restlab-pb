@@ -29,10 +29,10 @@
     "IMPORT_WORKSPACE": "Importar espacio de trabajo",
     "IMPORT": "Importar",
     "WORKSPACE_FILE": "Archivo del espacio de trabajo",
-    "CHOOSE_A_FILE": "elige un archivo",
     "SUPPORTS_EXPORTED_BRUNO_WORKSPACE_ZIP_FILES": "Admite archivos zip de espacios de trabajo exportados",
     "EXTRACT_LOCATION": "Ubicación de extracción",
     "CHOOSE_THE_LOCATION_WHERE_YOU_WANT_2": "Elige dónde quieres extraer este espacio de trabajo.",
-    "THE_WORKSPACE_FOLDER_WILL_BE_CREATED": "La carpeta del espacio de trabajo se creará en esta ubicación."
+    "THE_WORKSPACE_FOLDER_WILL_BE_CREATED": "La carpeta del espacio de trabajo se creará en esta ubicación.",
+    "DROP_ZIP_OR_CHOOSE": "Suelta aquí el archivo zip del espacio de trabajo o <choose>elige un archivo</choose>"
   }
 }

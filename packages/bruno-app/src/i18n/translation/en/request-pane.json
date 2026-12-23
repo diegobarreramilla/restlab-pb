@@ -308,6 +308,8 @@
     "LOADING_NAMED": "Loading \"{{name}}\"...",
     "LOADING_REQUEST": "Loading request...",
     "MORE_COUNT_one": "+{{count}} more",
-    "MORE_COUNT_other": "+{{count}} more"
+    "MORE_COUNT_other": "+{{count}} more",
+    "MORE_FILES_one": "{{count}} more file",
+    "MORE_FILES_other": "{{count}} more files"
   }
 }

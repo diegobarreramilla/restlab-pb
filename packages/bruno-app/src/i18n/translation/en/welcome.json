@@ -37,6 +37,11 @@
     "FILESYSTEM_ONLY_DESC": "Collections are plain files on your disk. No cloud sync, no proprietary lock-in.",
     "GIT_FRIENDLY_DESC": "Every request is a readable file. Commit, branch, review, and collaborate using the tools you already know.",
     "PRIVACY_FOCUSED_DESC": "No account, no login, no telemetry. Nothing leaves your machine unless you send a request or turn on an optional feature.",
-    "FAST_AND_LIGHTWEIGHT_DESC": "Built to be snappy. No bloated runtimes, just a fast, focused tool for exploring and testing APIs."
+    "FAST_AND_LIGHTWEIGHT_DESC": "Built to be snappy. No bloated runtimes, just a fast, focused tool for exploring and testing APIs.",
+    "GO_TO_STEP": "Go to step {{step}}",
+    "READY_TO_GO": "Ready to go!",
+    "SET_UP_APP": "Set up {{appName}}",
+    "WELCOME_TO_APP": "Welcome to {{appName}}",
+    "GET_STARTED": "Get Started"
   }
 }

@@ -21,6 +21,11 @@
     "SELECTED_OF_TOTAL_many": "<count>{{count}}</count> de {{total}} seleccionados",
     "INHERITED_FROM_PARENT_one": "{{count}} heredada del nivel superior",
     "INHERITED_FROM_PARENT_other": "{{count}} heredadas del nivel superior",
-    "INHERITED_FROM_PARENT_many": "{{count}} heredadas del nivel superior"
+    "INHERITED_FROM_PARENT_many": "{{count}} heredadas del nivel superior",
+    "NO_ITEMS_FOUND": "No se encontraron elementos",
+    "NO_MATCHING_ITEMS_FOUND": "Ningún elemento coincide",
+    "NO_MATCHING_NAMED_FOUND": "Ningún resultado coincide en {{name}}",
+    "NO_OPTIONS_FOUND": "No se encontraron opciones",
+    "TAG_PLACEHOLDER_EXAMPLE": "p. ej., smoke, regression"
   }
 }
