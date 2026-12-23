@@ -1,6 +1,7 @@
 {
   "ISSUE_REPORT": {
     "DETAILS_COPIED": "Datos del issue copiados: pégalos en el cuerpo del issue",
-    "COPY_FAILED": "No se pudo copiar al portapapeles"
+    "COPY_FAILED": "No se pudo copiar al portapapeles",
+    "REDACTION_FAILED": "No se pudo preparar el reporte, así que no se abrió nada. Inténtalo de nuevo."
   }
 }

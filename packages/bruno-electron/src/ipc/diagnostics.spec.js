@@ -2,7 +2,7 @@ jest.mock('electron', () => ({ app: {}, ipcMain: { handle: jest.fn() } }));
 jest.mock('electron-store', () => jest.fn());
 jest.mock('../store/preferences', () => ({ getPreferences: jest.fn() }));
 
-const { buildDiagnostics } = require('./diagnostics');
+const { buildDiagnostics, redactReportText } = require('./diagnostics');
 
 const base = {
   versions: { app: '1.0.0', electron: '43.8.4', chrome: '140.0', node: '24.1.0' },
@@ -43,5 +43,18 @@ describe('buildDiagnostics', () => {
   it('names portable copies and development runs', () => {
     expect(buildDiagnostics({ ...base, portable: true, preferences: {} })).toContain('Install: portable');
     expect(buildDiagnostics({ ...base, packaged: false, preferences: {} })).toContain('Install: development');
+  });
+});
+
+describe('redactReportText', () => {
+  it('masks credentials in an error report and keeps the rest', () => {
+    const { title, body } = redactReportText({
+      title: 'Bug: 401 with token=sk_live_abcdefghijklmnop',
+      body: 'GET https://api.example.com/x?api_key=abc123def456\nAuthorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl\n[0]: Error: boom'
+    });
+    expect(title).not.toContain('sk_live_abcdefghijklmnop');
+    expect(body).not.toContain('abc123def456');
+    expect(body).not.toContain('eyJhbGciOiJIUzI1NiJ9');
+    expect(body).toContain('[0]: Error: boom');
   });
 });

@@ -3,8 +3,11 @@ const { app, ipcMain } = require('electron');
 const { get } = require('lodash');
 const { getPreferences } = require('../store/preferences');
 const { isPortable } = require('../utils/user-data-path');
+const { redactFreeText, DEFAULT_POLICY } = require('../utils/redaction');
 
 /**
+ * What goes into a bug report.
+ *
  * Help › Copy Diagnostic Information: a text to paste into a bug report. RestLab collects nothing by itself, so
  * this is how a report gets the facts that matter. Only the fields listed here go in, never a value the user
  * typed (no paths, hosts, names, keys or URLs); the user sees the whole text before copying it.
@@ -58,9 +61,17 @@ const getDiagnostics = () => buildDiagnostics({
   preferences: getPreferences()
 });
 
+/** A bug report's title and body with credential-shaped values masked, before it goes to GitHub or the clipboard. */
+const redactReportText = ({ title, body } = {}) => ({
+  title: redactFreeText(String(title ?? ''), DEFAULT_POLICY),
+  body: body == null ? body : redactFreeText(String(body), DEFAULT_POLICY)
+});
+
 const registerDiagnosticsIpc = () => {
   ipcMain.handle('renderer:diagnostics:get', () => getDiagnostics());
+  ipcMain.handle('renderer:redact-report-text', (event, report) => redactReportText(report));
 };
 
 module.exports = registerDiagnosticsIpc;
 module.exports.buildDiagnostics = buildDiagnostics;
+module.exports.redactReportText = redactReportText;

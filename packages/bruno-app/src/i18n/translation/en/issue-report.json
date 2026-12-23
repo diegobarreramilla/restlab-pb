@@ -1,6 +1,7 @@
 {
   "ISSUE_REPORT": {
     "DETAILS_COPIED": "Issue details copied — paste them into the issue body",
-    "COPY_FAILED": "Failed to copy to clipboard"
+    "COPY_FAILED": "Failed to copy to clipboard",
+    "REDACTION_FAILED": "The report could not be prepared, so nothing was opened. Try again."
   }
 }

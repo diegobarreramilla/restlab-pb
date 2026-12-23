@@ -274,6 +274,7 @@
     "WORKSPACE_PATH_IS_REQUIRED_2": "La ruta del espacio de trabajo es obligatoria.",
     "WORKSPACE_PATH_IS_UNDEFINED": "Falta la ruta del espacio de trabajo",
     "ZIP_FILE_DOES_NOT_EXIST": "El archivo ZIP no existe",
-    "ZIP_FILE_DOES_NOT_EXIST_2": "El archivo ZIP no existe"
+    "ZIP_FILE_DOES_NOT_EXIST_2": "El archivo ZIP no existe",
+    "AUTHORIZATION_URL_NOT_WEB": "La URL de autorización debe empezar por http:// o https://, así que no se abrió."
   }
 }

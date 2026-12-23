@@ -6,6 +6,7 @@ const net = require('net');
 const { BrowserWindow } = require('electron');
 const { v4: uuidv4 } = require('uuid');
 const { preferencesUtil } = require('../../store/preferences');
+const { staysOnThisMachine } = require('../strict-network');
 const { buildRouteMapFromMockResponses, countRouteResponses } = require('./mock-response-routes');
 const { buildRequestContext, evaluateResponseCandidates } = require('./mock-rule-matcher');
 const { APP_NAME } = require('../../branding');
@@ -479,9 +480,13 @@ const handleRequest = (mockServerUid, req, res) => {
   }
 };
 
+// Only pages served from this machine (a front end in development on localhost) may read the simulated
+// responses from a browser; with `*`, any website the user visits could read them while the server runs.
+const allowedCorsOrigin = (origin) => (/^https?:\/\//i.test(origin || '') && staysOnThisMachine(origin) ? origin : false);
+
 const applyMockMiddleware = (app) => {
   app.use(cors((req, callback) => callback(null, {
-    origin: '*',
+    origin: allowedCorsOrigin(req.headers.origin),
     methods: req.headers['access-control-request-method'] || DEFAULT_CORS_METHODS,
     preflightContinue: true
   })));
@@ -764,5 +769,6 @@ module.exports = {
   checkPortAvailable,
   getRunningMockServerUids,
   reloadRoutesFromStore,
-  tryMockRequest
+  tryMockRequest,
+  allowedCorsOrigin
 };

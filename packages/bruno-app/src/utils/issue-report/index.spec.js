@@ -2,6 +2,9 @@ import toast from 'react-hot-toast';
 import { ISSUES_URL } from 'utils/branding';
 import { buildNewIssueUrl, isIssueUrlTooLong, openIssueReport } from './index';
 
+jest.mock('utils/common/ipc', () => ({ callIpc: jest.fn() }));
+const { callIpc } = jest.requireMock('utils/common/ipc');
+
 jest.mock('react-hot-toast', () => ({
   __esModule: true,
   default: { success: jest.fn(), error: jest.fn() }
@@ -14,6 +17,7 @@ describe('issue report', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    callIpc.mockImplementation((channel, report) => Promise.resolve(report));
     window.open = jest.fn();
     writeText = jest.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
@@ -63,5 +67,21 @@ describe('issue report', () => {
 
     expect(toast.error).toHaveBeenCalledWith('Failed to copy to clipboard', { duration: 3000 });
     expect(window.open).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends the report through the main process\'s redaction before opening it', async () => {
+    callIpc.mockResolvedValue({ title: 'Bug', body: 'token=<redacted>' });
+    await openIssueReport({ title: 'Bug', body: 'token=abc123secret' });
+
+    expect(callIpc).toHaveBeenCalledWith('renderer:redact-report-text', { title: 'Bug', body: 'token=abc123secret' });
+    expect(readParams(window.open.mock.calls[0][0]).get('body')).toBe('token=<redacted>');
+  });
+
+  it('opens nothing when the redaction is not available', async () => {
+    callIpc.mockRejectedValue(new Error('no ipc'));
+    await openIssueReport({ title: 'Bug', body: 'token=abc123secret' });
+
+    expect(window.open).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalled();
   });
 });
