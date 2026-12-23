@@ -6,7 +6,7 @@
 
 Design: `docs/superpowers/specs/2026-11-07-restlab-v1-design.md` · Plan: `docs/superpowers/plans/2026-11-07-restlab-v1-plan.md` · Research: `reports/Debilidades de Bruno Postman Insomnia.md`.
 
-- **Product promise:** local-first. No account, no telemetry, no network call the user did not start. Any new outbound request must be user-initiated or behind an opt-in preference that defaults to **off**.
+- **Product promise:** local-first. No account, no telemetry, no network call the user did not start, with one stated exception: once a day the app reads the list of RestLab releases to find updates (nothing about the user sent; mandatory security updates are always looked for, optional ones follow `updates.automatic`; strict network mode stops it — `src/app/auto-update.js`, decided by the owner on 2026-12-22). Any other new outbound request must be user-initiated or behind an opt-in preference that defaults to **off**.
 - **AI is optional and on demand.** Off by default, no UI visible when off, bring-your-own-key, secrets redacted before sending, never runs in the background.
 - **The app must be worth using without AI.** Do not add features that nag, interrupt, or advertise paid tiers.
 - **Backward compatibility:** collections on disk must keep loading (see `.claude/rules/dsl-changes.md`).

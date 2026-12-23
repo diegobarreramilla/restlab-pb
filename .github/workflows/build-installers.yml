@@ -71,11 +71,15 @@ jobs:
           RESTLAB_WIN_PUBLISHER_NAME: ${{ secrets.RESTLAB_WIN_PUBLISHER_NAME }}
         run: node scripts/build-electron.js --publish never
 
+      # Each electron-builder run rewrites latest-linux.yml for the packages it built; the updater needs the
+      # AppImage's, so it is kept aside while deb and rpm build.
       - name: Build deb and rpm
         if: matrix.name == 'linux'
         run: |
+          cp packages/bruno-electron/out/latest-linux.yml "${RUNNER_TEMP}/latest-linux.yml"
           npm run dist:deb --workspace=packages/bruno-electron -- --publish never
           npm run dist:rpm --workspace=packages/bruno-electron -- --publish never
+          cp "${RUNNER_TEMP}/latest-linux.yml" packages/bruno-electron/out/latest-linux.yml
 
       - name: List installers
         shell: bash
@@ -92,6 +96,9 @@ jobs:
             packages/bruno-electron/out/restlab_*.pkg
             packages/bruno-electron/out/restlab_*.zip
             packages/bruno-electron/out/restlab_*.exe
+            packages/bruno-electron/out/restlab_*.blockmap
+            packages/bruno-electron/out/latest.yml
+            packages/bruno-electron/out/latest-linux.yml
           if-no-files-found: error
           retention-days: 14
 
@@ -103,15 +110,25 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Checkout first: it cleans the workspace, which would delete the downloaded installers.
+      - uses: actions/checkout@v4
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/common/setup-node-deps
+
       - uses: actions/download-artifact@v4
         with:
           pattern: installers-*
           path: installers
           merge-multiple: true
 
+      # The list of components shipped in the app (CycloneDX), for anyone who wants to check what they install.
+      - name: Software bill of materials
+        run: npx --yes @cyclonedx/cyclonedx-npm@7 --ignore-npm-errors --omit dev --workspace packages/bruno-electron --output-format JSON --output-file installers/restlab_${GITHUB_REF_NAME#v}_sbom.cdx.json
+
       - name: Checksums
         working-directory: installers
-        run: sha256sum restlab_* | tee SHA256SUMS
+        run: sha256sum restlab_* latest*.yml | tee SHA256SUMS
 
       - name: Create the draft release
         env:
@@ -125,4 +142,4 @@ jobs:
             --draft \
             "${prerelease[@]}" \
             --title "RestLab ${GITHUB_REF_NAME}" \
-            --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS."
+            --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS; the components inside are listed in the SBOM (CycloneDX)."

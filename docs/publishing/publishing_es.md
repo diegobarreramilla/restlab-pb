@@ -8,11 +8,17 @@ Hasta entonces, no publiques compilaciones de RestLab en gestores de paquetes ni
 
 #### Notas de versión que lee RestLab
 
-Preferencias › Actualizaciones (y Ayuda › Buscar actualizaciones…) muestra las versiones más nuevas que la instalada, con sus notas, cuando el usuario lo pide. Dos comentarios HTML en las notas de una versión, que GitHub no muestra, cambian lo que dice:
+Una vez al día, RestLab instalado lee la lista de versiones (`src/app/auto-update.js`); Preferencias › Actualizaciones (y Ayuda › Buscar actualizaciones…) también la muestra cuando el usuario lo pide. Dos comentarios HTML en las notas de una versión, que GitHub no muestra, la hacen **obligatoria**:
 
 - `<!-- restlab:security -->` marca la versión como corrección de seguridad.
 - `<!-- restlab:minimum-version 1.0.3 -->` avisa a quien tenga una versión anterior a la 1.0.3 de que debe actualizar. Úsalo para una corrección demasiado importante como para saltársela.
 
-Los borradores nunca se muestran, y las prerreleases solo a quien ya tiene una.
+Una versión obligatoria se busca aunque el usuario haya desactivado las actualizaciones automáticas, y no se puede posponer ni saltar: el instalador de Windows y el AppImage la descargan y la instalan al cerrar la app; macOS (sin firma), `.deb` y las copias portátiles muestran un aviso con la descarga. Cualquier otra versión es opcional: se instala igual solo mientras *Instalar actualizaciones automáticamente* está activado, y el usuario puede posponerla una semana o saltarla. El modo estricto de red detiene toda búsqueda.
+
+Los borradores nunca se muestran, y las prerreleases solo a quien ya tiene una. Una versión debe llevar los `latest.yml` y `latest-linux.yml` que sube el workflow: el actualizador descarga los archivos de esa versión exacta y comprueba su SHA-512.
+
+#### Ensayar una actualización antes de publicarla
+
+`RESTLAB_UPDATE_SERVER` hace que RestLab instalado use un servidor de prueba en lugar de GitHub: lee `<servidor>/releases` (el mismo JSON que la API de versiones de GitHub) y descarga de `<servidor>/download/v<versión>/`. Construye la siguiente versión con `-c.extraMetadata.version=<versión>`, sirve ahí su `latest-linux.yml` y su AppImage, arranca el AppImage actual con la variable y comprueba que la versión nueva se instala al cerrar la app.
 
 Nunca publiques RestLab, ni una compilación suya, con el nombre o el logo de **Bruno**: son marcas de sus dueños. La política de distribución de Bruno está en su repositorio.

@@ -2,21 +2,30 @@ import '@testing-library/jest-dom';
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import themes from 'themes/index';
 import Updates from './index';
 
 jest.mock('utils/common/ipc', () => ({ callIpc: jest.fn() }));
+jest.mock('providers/ReduxStore/slices/app', () => ({ savePreferences: jest.fn(() => () => Promise.resolve()) }));
 jest.mock('components/MarkDown', () => ({ content }) => <div data-testid="release-notes">{content}</div>);
 
 const { callIpc } = jest.requireMock('utils/common/ipc');
+const { savePreferences } = jest.requireMock('providers/ReduxStore/slices/app');
 
 const RELEASE = { version: '1.1.0', name: 'RestLab 1.1.0', publishedAt: '2027-01-10T10:00:00Z', notes: '## Fixed', url: 'https://github.com/diegobarreramilla/restlab/releases/tag/v1.1.0', security: false };
 
-const renderPane = () => render(
-  <ThemeProvider theme={themes.light}>
-    <Updates />
-  </ThemeProvider>
-);
+const renderPane = ({ updateStatus = null, automatic = true } = {}) => {
+  const store = configureStore({ reducer: { app: () => ({ preferences: { updates: { automatic } }, updateStatus }) } });
+  return render(
+    <Provider store={store}>
+      <ThemeProvider theme={themes.light}>
+        <Updates />
+      </ThemeProvider>
+    </Provider>
+  );
+};
 
 describe('Updates preferences', () => {
   beforeEach(() => {
@@ -68,5 +77,48 @@ describe('Updates preferences', () => {
     renderPane();
     fireEvent.click(screen.getByTestId('updates-check'));
     expect(await screen.findByTestId('updates-error')).toHaveTextContent('Strict network mode is on');
+  });
+
+  it('turns automatic updates off and on', () => {
+    renderPane({ automatic: true });
+    const box = screen.getByTestId('updates-automatic');
+    expect(box).toBeChecked();
+    fireEvent.click(box);
+    expect(savePreferences).toHaveBeenCalledWith({ updates: { automatic: false } });
+  });
+
+  it('offers to install a downloaded update now, or to postpone or skip it', () => {
+    renderPane({ updateStatus: { state: 'ready', inPlace: true, update: { version: '1.1.0', mandatory: false } } });
+    expect(screen.getByTestId('updates-current')).toHaveTextContent('Version 1.1.0 is ready');
+    fireEvent.click(screen.getByTestId('updates-install-now'));
+    expect(callIpc).toHaveBeenCalledWith('renderer:updates:install-now');
+    fireEvent.click(screen.getByTestId('updates-postpone'));
+    expect(callIpc).toHaveBeenCalledWith('renderer:updates:postpone');
+    fireEvent.click(screen.getByTestId('updates-skip'));
+    expect(callIpc).toHaveBeenCalledWith('renderer:updates:skip');
+  });
+
+  it('gives no way to postpone or skip a security update', () => {
+    callIpc.mockResolvedValue(true);
+    renderPane({ updateStatus: { state: 'ready', inPlace: true, update: { version: '1.0.1', mandatory: true } } });
+    expect(screen.getByTestId('updates-install-now')).toBeInTheDocument();
+    expect(screen.queryByTestId('updates-postpone')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('updates-skip')).not.toBeInTheDocument();
+  });
+
+  it('sends to the download page a security update this copy cannot install', () => {
+    renderPane({ updateStatus: { state: 'available', inPlace: false, update: { version: '1.0.1', mandatory: true, url: RELEASE.url } } });
+    fireEvent.click(screen.getByTestId('updates-open-download'));
+    expect(window.ipcRenderer.openExternal).toHaveBeenCalledWith(RELEASE.url);
+  });
+
+  it('downloads and installs a version chosen by hand where the app can replace itself', async () => {
+    callIpc.mockResolvedValue({ currentVersion: '1.0.0', mustUpdate: false, releases: [RELEASE] });
+    renderPane({ updateStatus: { state: 'idle', inPlace: true, update: null } });
+    fireEvent.click(screen.getByTestId('updates-check'));
+    const button = await screen.findByTestId('updates-download');
+    expect(button).toHaveTextContent('Download and install 1.1.0');
+    fireEvent.click(button);
+    expect(callIpc).toHaveBeenCalledWith('renderer:updates:download', '1.1.0');
   });
 });

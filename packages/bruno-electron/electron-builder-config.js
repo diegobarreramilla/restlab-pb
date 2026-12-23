@@ -1,7 +1,7 @@
 require('dotenv').config({ path: process.env.DOTENV_PATH });
 
 const isBenchmark = process.env.BRUNO_BENCHMARK === 'true';
-const { APP_NAME } = require('./src/branding');
+const { APP_NAME, REPOSITORY_URL } = require('./src/branding');
 
 // Installers are named after RestLab; the workspace package keeps its historical name, `bruno`.
 const ARTIFACT_PREFIX = 'restlab';
@@ -35,6 +35,14 @@ const config = {
   ],
   files: ['**/*'],
   afterSign: 'notarize.js',
+  // Writes latest.yml / latest-linux.yml (version, file names and SHA-512) beside the installers. The app's
+  // updater (src/app/auto-update.js) reads them from the release it chose to install; nothing is uploaded here.
+  publish: [
+    {
+      provider: 'generic',
+      url: `${REPOSITORY_URL}/releases/latest/download`
+    }
+  ],
   mac: {
     artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_\${os}.\${ext}`,
     category: 'public.app-category.developer-tools',

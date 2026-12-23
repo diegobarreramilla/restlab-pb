@@ -26,6 +26,7 @@ import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
 import AgentConnect from './AgentConnect';
+import UpdateNotice from './UpdateNotice';
 import ThemeDropdown from './ThemeDropdown';
 import { HotkeysContext } from 'providers/Hotkeys';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
@@ -316,6 +317,7 @@ const AppTitleBar = () => {
         {/* Right section: Action buttons */}
         <div className="titlebar-right">
           <OfflineBadge />
+          <UpdateNotice />
           <AgentConnect />
           <button type="button" className="titlebar-text-button go-to" onClick={() => runCommand('search.open')} data-testid="titlebar-go-to">
             {t('TITLE_BAR.GO_TO')}

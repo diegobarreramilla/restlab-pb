@@ -73,6 +73,10 @@ const defaultPreferences = {
     enabled: false,
     interval: 1000
   },
+  // Optional updates only; mandatory (security) updates are always looked for (app/auto-update.js).
+  updates: {
+    automatic: true
+  },
   display: {
     zoomPercentage: 100,
     language: 'system'
@@ -211,6 +215,9 @@ const preferencesSchema = Yup.object().shape({
     enabled: Yup.boolean(),
     interval: Yup.number().min(100)
   }),
+  updates: Yup.object({
+    automatic: Yup.boolean()
+  }).optional(),
   display: Yup.object({
     zoomPercentage: Yup.number().min(50).max(150),
     // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
@@ -498,6 +505,9 @@ const preferencesUtil = {
   },
   isStrictNetworkEnabled: () => {
     return get(getPreferences(), 'general.strictNetwork', false);
+  },
+  getUpdateSettings: () => {
+    return { automatic: get(getPreferences(), 'updates.automatic', true) };
   },
   getZoomPercentage: () => {
     return get(getPreferences(), 'display.zoomPercentage', 100);

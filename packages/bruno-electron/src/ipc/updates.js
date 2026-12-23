@@ -14,6 +14,19 @@ const { preferencesUtil } = require('../store/preferences');
  */
 
 const RELEASES_URL = `${REPOSITORY_URL.replace('https://github.com/', 'https://api.github.com/repos/')}/releases?per_page=30`;
+
+/**
+ * Where releases are read and downloaded from. RESTLAB_UPDATE_SERVER points both at a test server
+ * (`<server>/releases`, `<server>/download/v<version>/`) to rehearse an update before publishing it
+ * (docs/publishing.md); without it, RestLab's GitHub releases.
+ */
+const getReleaseSource = (env = process.env) => {
+  const server = env.RESTLAB_UPDATE_SERVER ? env.RESTLAB_UPDATE_SERVER.replace(/\/+$/, '') : null;
+  return {
+    releasesUrl: server ? `${server}/releases` : RELEASES_URL,
+    downloadUrl: (version) => (server ? `${server}/download/v${version}` : `${REPOSITORY_URL}/releases/download/v${version}`)
+  };
+};
 const TIMEOUT_MS = 15000;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const MAX_NOTES_LENGTH = 20000;
@@ -92,11 +105,11 @@ const summarizeReleases = (entries, currentVersion) => {
   };
 };
 
-const checkForUpdates = async ({ fetchImpl = fetch, isStrictNetworkEnabled, currentVersion }) => {
+const checkForUpdates = async ({ fetchImpl = fetch, isStrictNetworkEnabled, currentVersion, releasesUrl = getReleaseSource().releasesUrl }) => {
   if (isStrictNetworkEnabled()) throw new Error('STRICT_NETWORK');
   let response;
   try {
-    response = await fetchImpl(RELEASES_URL, {
+    response = await fetchImpl(releasesUrl, {
       headers: { Accept: 'application/vnd.github+json' },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       redirect: 'error'
@@ -119,3 +132,4 @@ module.exports = registerUpdatesIpc;
 module.exports.checkForUpdates = checkForUpdates;
 module.exports.summarizeReleases = summarizeReleases;
 module.exports.RELEASES_URL = RELEASES_URL;
+module.exports.getReleaseSource = getReleaseSource;

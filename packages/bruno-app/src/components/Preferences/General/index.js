@@ -245,6 +245,9 @@ const General = () => {
     openCollectionFolders.push({ name: collection.name, pathname: collection.pathname });
   });
   const aiEnabled = get(preferences, 'ai.enabled', false);
+  const updatesState = get(preferences, 'general.strictNetwork', false)
+    ? t('PRIVACY.STATE_OFF')
+    : get(preferences, 'updates.automatic', true) ? t('PRIVACY.UPDATES_ALL') : t('PRIVACY.UPDATES_SECURITY_ONLY');
   const { status: agentServer } = useAgentServerStatus();
 
   // gate typed field errors on touched so they are not flashed on every keystroke
@@ -414,6 +417,7 @@ const General = () => {
               <li data-testid="privacy-ai-state">
                 {t('PRIVACY.CONNECTS_AI', { state: aiEnabled ? t('PRIVACY.STATE_ON') : t('PRIVACY.STATE_OFF') })}
               </li>
+              <li data-testid="privacy-updates-state">{t('PRIVACY.CONNECTS_UPDATES', { state: updatesState })}</li>
               <li data-testid="privacy-agent-server-state">
                 {t('PRIVACY.CONNECTS_AGENT_SERVER', { state: agentServer?.enabled ? t('PRIVACY.SERVER_ON') : t('PRIVACY.SERVER_OFF') })}
               </li>

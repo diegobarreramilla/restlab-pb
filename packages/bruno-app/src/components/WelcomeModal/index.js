@@ -10,12 +10,13 @@ import { savePreferences } from 'providers/ReduxStore/slices/app';
 import WelcomeStep from './WelcomeStep';
 import ThemeStep from './ThemeStep';
 import StorageStep from './StorageStep';
+import UpdatesStep from './UpdatesStep';
 import GetStartedStep from './GetStartedStep';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
 import { useTranslation } from 'react-i18next';
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpenCollection, onStartRequest }) => {
   const { t } = useTranslation();
@@ -33,6 +34,8 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
 
   const [step, setStep] = useState(1);
   const [collectionLocation, setCollectionLocation] = useState(defaultLocation);
+  // Asked once, on by default; mandatory (security) updates do not depend on it.
+  const [automaticUpdates, setAutomaticUpdates] = useState(get(preferences, 'updates.automatic', true));
 
   const handleBrowse = () => {
     dispatch(browseDirectory())
@@ -45,19 +48,25 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
   };
 
   const persistPreferences = () => {
-    if (collectionLocation && collectionLocation !== defaultLocation) {
-      const updatedPreferences = {
-        ...preferences,
-        general: {
-          ...preferences.general,
-          defaultLocation: collectionLocation
-        }
-      };
-      return dispatch(savePreferences(updatedPreferences)).catch(() => {
-        toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES'));
-      });
+    const locationChanged = collectionLocation && collectionLocation !== defaultLocation;
+    const updatesChanged = automaticUpdates !== get(preferences, 'updates.automatic', true);
+    if (!locationChanged && !updatesChanged) {
+      return Promise.resolve();
     }
-    return Promise.resolve();
+    const updatedPreferences = {
+      ...preferences,
+      general: {
+        ...preferences.general,
+        ...(locationChanged ? { defaultLocation: collectionLocation } : {})
+      },
+      updates: {
+        ...preferences.updates,
+        automatic: automaticUpdates
+      }
+    };
+    return dispatch(savePreferences(updatedPreferences)).catch(() => {
+      toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES'));
+    });
   };
 
   const handleSaveAndDismiss = () => {
@@ -91,6 +100,7 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
       collectionLocation={collectionLocation}
       onBrowse={handleBrowse}
     />,
+    <UpdatesStep key="updates" automaticUpdates={automaticUpdates} onChange={setAutomaticUpdates} />,
     <GetStartedStep
       key="getstarted"
       onCreateCollection={handleActionAndDismiss(onCreateCollection)}
@@ -110,7 +120,7 @@ const WelcomeModal = ({ onDismiss, onImportCollection, onCreateCollection, onOpe
             <BrandLogo width={48} />
           </div>
           <h1 className="welcome-heading">
-            {step === 1 ? t('WELCOME.WELCOME_TO_APP', { appName: APP_NAME }) : step === 4 ? t('WELCOME.READY_TO_GO') : t('WELCOME.SET_UP_APP', { appName: APP_NAME })}
+            {step === 1 ? t('WELCOME.WELCOME_TO_APP', { appName: APP_NAME }) : isLastStep ? t('WELCOME.READY_TO_GO') : t('WELCOME.SET_UP_APP', { appName: APP_NAME })}
           </h1>
           {step === 1 && (
             <p className="welcome-tagline">

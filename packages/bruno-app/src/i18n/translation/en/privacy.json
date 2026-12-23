@@ -1,9 +1,9 @@
 {
   "PRIVACY": {
     "TITLE": "Privacy",
-    "DESCRIPTION": "RestLab keeps everything on your machine and sends nothing you did not start.",
+    "DESCRIPTION": "RestLab keeps everything on your machine and sends nothing you did not start, except a daily check for updates that sends nothing about you.",
     "STRICT_NETWORK_LABEL": "Strict network mode",
-    "STRICT_NETWORK_DESCRIPTION": "RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync) are paused. The requests you send, token requests and git keep working.",
+    "STRICT_NETWORK_DESCRIPTION": "RestLab's windows cannot load anything from another machine, and background checks (OpenAPI sync and updates, security updates included) are paused. The requests you send, token requests and git keep working.",
     "DATA_LIVES_TITLE": "Where your data lives",
     "APP_DATA_FOLDER": "App data folder",
     "APP_DATA_FOLDER_HINT": "Preferences, global environments, sessions and other app data",
@@ -23,6 +23,9 @@
     "STATE_ON": "on",
     "STATE_OFF": "off",
     "INVENTORY_IN_REPOSITORY": "Complete list of every outbound connection: <code>docs/privacy/network-inventory.md</code> in the RestLab repository.",
-    "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <inventory>network inventory</inventory>."
+    "INVENTORY_WITH_LINK": "Complete list of every outbound connection: <inventory>network inventory</inventory>.",
+    "CONNECTS_UPDATES": "GitHub, once a day, for the list of RestLab releases; nothing about you is sent. Security updates are always looked for; other versions only with automatic updates on (Preferences › Updates). Currently: {{state}}.",
+    "UPDATES_ALL": "all versions",
+    "UPDATES_SECURITY_ONLY": "security updates only"
   }
 }

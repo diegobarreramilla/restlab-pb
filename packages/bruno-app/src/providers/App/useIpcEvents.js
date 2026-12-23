@@ -4,7 +4,8 @@ import {
   updatePreferences,
   setGitVersion,
   setIsOpeningCollection,
-  updateActivePreferencesTab
+  updateActivePreferencesTab,
+  updateStatusChanged
 } from 'providers/ReduxStore/slices/app';
 import {
   updateServerStatus,
@@ -359,6 +360,14 @@ const useIpcEvents = () => {
       dispatch(updatePreferences(val));
     });
 
+    const removeUpdateStatusListener = ipcRenderer.on('main:update-status', (val) => {
+      dispatch(updateStatusChanged(val));
+    });
+    // A status reported before this window listened (a reload, a check that finished early).
+    Promise.resolve(ipcRenderer.invoke('renderer:updates:status'))
+      .then((val) => val && dispatch(updateStatusChanged(val)))
+      .catch(() => {});
+
     const removeCookieUpdateListener = ipcRenderer.on('main:cookies-update', (val) => {
       dispatch(updateCookies(val));
     });
@@ -441,6 +450,7 @@ const useIpcEvents = () => {
     });
 
     return () => {
+      removeUpdateStatusListener();
       removeCollectionTreeLoadedListener();
       removeCollectionLoadingStateV2Listener();
       removeBrunoConfigUpdateV2Listener();

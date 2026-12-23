@@ -24,6 +24,18 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.colors.text.danger};
   }
 
+  .updates-current {
+    border: 1px solid ${(props) => props.theme.border.border1};
+    border-radius: ${(props) => props.theme.border.radius.md};
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    line-height: 1.45;
+
+    &.mandatory {
+      border-color: ${(props) => props.theme.colors.text.danger};
+    }
+  }
+
   .updates-must-update {
     border: 1px solid ${(props) => props.theme.colors.text.danger};
     border-radius: ${(props) => props.theme.border.radius.md};

@@ -69,3 +69,19 @@ describe('checkForUpdates', () => {
     await expect(checkForUpdates(options(jest.fn().mockResolvedValue(jsonResponse({}, 503))))).rejects.toThrow('UPDATES_UNAVAILABLE (503)');
   });
 });
+
+describe('getReleaseSource', () => {
+  const { getReleaseSource, RELEASES_URL } = require('./updates');
+
+  it('reads RestLab\'s GitHub releases by default', () => {
+    const source = getReleaseSource({});
+    expect(source.releasesUrl).toBe(RELEASES_URL);
+    expect(source.downloadUrl('1.2.0')).toBe('https://github.com/diegobarreramilla/restlab/releases/download/v1.2.0');
+  });
+
+  it('points both at a test server', () => {
+    const source = getReleaseSource({ RESTLAB_UPDATE_SERVER: 'http://127.0.0.1:8099/' });
+    expect(source.releasesUrl).toBe('http://127.0.0.1:8099/releases');
+    expect(source.downloadUrl('1.2.0')).toBe('http://127.0.0.1:8099/download/v1.2.0');
+  });
+});

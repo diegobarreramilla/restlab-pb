@@ -2,7 +2,7 @@
 
 Fecha: 2026-11-07 · Parte del hito M1 (local-first) del plan de la v1.
 
-**Regla:** RestLab no envía nada por la red que el usuario no haya iniciado o activado. Toda llamada nueva debe caer en una de las categorías 1 a 3 de abajo.
+**Regla:** RestLab no envía nada por la red que el usuario no haya iniciado o activado, con una excepción decidida por el dueño el 2026-12-22: la búsqueda diaria de actualizaciones (categoría 2). Toda llamada nueva debe caer en una de las categorías 1 a 3 de abajo.
 
 Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo uso de `fetch`, `axios`, `node-fetch`, `http(s).request`, `WebSocket`, `XMLHttpRequest` y `sendBeacon`, y se revisó el origen de cada hallazgo. No se probó la app en ejecución con la red bloqueada (pendiente).
 
@@ -24,6 +24,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 
 | Qué | Dónde | Comportamiento |
 |---|---|---|
+| Actualizaciones automáticas (2026-12-23) | `bruno-electron/src/app/auto-update.js` (usa `checkForUpdates` de `ipc/updates.js`) | Solo en la app instalada. A los 30 s del arranque y cada hora comprueba si pasó un día desde la última búsqueda; si pasó, el mismo GET de la lista de versiones (`api.github.com/repos/diegobarreramilla/restlab/releases`), sin datos del usuario. Las **obligatorias** (marca `restlab:security` o versión mínima mayor que la instalada) se buscan siempre y se repite la búsqueda en cada arranque hasta instalarlas; las **opcionales**, solo con `updates.automatic` (preguntado en la bienvenida, activado por defecto). Si la app puede reemplazarse (instalador de Windows, AppImage), descarga con `electron-updater` los archivos de esa versión desde `github.com/diegobarreramilla/restlab/releases/download/v<versión>/` (`latest.yml` o `latest-linux.yml`, comprobando su SHA-512) y la instala al cerrar. En macOS, `.deb` y copias portátiles solo avisa. Sin conexión no dice nada y lo reintenta a la hora. **El modo estricto la detiene por completo** |
 | Sincronización con OpenAPI | `bruno-app/src/providers/App/useOpenAPISyncPolling.js`, `bruno-electron/src/ipc/openapi-sync.js` (`checkOpenApiUpdates`) | Si una colección tiene `sourceUrl` y `autoCheck` no es `false`, consulta esa URL a los 10 s del arranque y cada 5 min, y reintenta una vez al volver la conexión. **Desde el 2026-12-12 (S2)** solo consulta sola una URL que esta máquina ya usó: conectada o sincronizada aquí (entrada en `userData/specs/metadata.json`) o comparada a mano en la pestaña OpenAPI Sync (`userData/specs/auto-check.json`). La URL que trae una colección clonada o descomprimida no se consulta hasta que el usuario la use. Un archivo local no usa la red y no se limita |
 
 **Decisión sobre `autoCheck` (2026-11-08), corregida el 2026-12-12:** la premisa de que la URL siempre la pegó el usuario no se cumplía con colecciones compartidas (S2). Desde esa fecha el sondeo exige que esta máquina haya usado la URL antes, como dice la fila de arriba, y la premisa vuelve a ser cierta. Texto original: se deja como está. El sondeo no existe sin una `sourceUrl` que el usuario haya pegado y guardado en la configuración de la colección, y el destino es exactamente esa URL; es la función que el usuario pidió al configurar la sincronización, no una conexión de la app consigo misma. El interruptor `autoCheck` permite apagarlo por colección. Convertirlo en opt-in (apagado hasta que el usuario active un interruptor aparte) sería un cambio de producto separado, no un requisito de privacidad: no hay destino oculto ni dato que el usuario no haya aportado. Si en el futuro se añade una fuente por defecto o un servidor del proyecto, esta decisión deja de aplicar y el sondeo tendría que pasar a la categoría 3.
@@ -60,7 +61,7 @@ La dirección de retorno por defecto es `http://127.0.0.1:47831/oauth2/callback`
 Interruptor en Preferencias > General > Privacy (`general.strictNetwork`, apagado por defecto). Con él activo:
 
 - **Las ventanas de la app no pueden cargar nada de otra máquina.** Un filtro en el proceso principal (`bruno-electron/src/app/strict-network.js`, `webRequest.onBeforeRequest`) cancela toda petición `http`, `https`, `ws`, `wss` o `ftp` de la sesión principal y de la sesión de las apps incrustadas cuyo destino no sea esta máquina (`localhost`, `*.localhost`, `127.x.x.x`, `::1`). Cubre, por ejemplo, una imagen remota en la documentación, los recursos de una respuesta HTML vista como página o una llamada desde una app incrustada.
-- **Se pausan las comprobaciones en segundo plano:** el sondeo de OpenAPI sync (categoría 2), aunque su propio interruptor esté activo. «Check now» sigue funcionando porque lo pulsa el usuario.
+- **Se pausan las comprobaciones en segundo plano:** el sondeo de OpenAPI sync y la búsqueda de actualizaciones (categoría 2), aunque sus interruptores estén activos; también las actualizaciones de seguridad. «Check now» sigue funcionando porque lo pulsa el usuario.
 - **Cada intento bloqueado se cuenta** y Privacy muestra cuántos y a qué direcciones desde que arrancó la app. Lo normal es cero.
 
 **Lo que no bloquea, a propósito:** las peticiones que el usuario envía, las peticiones de token OAuth2 (la ventana integrada usa su propia sesión), git y los proveedores de IA si el usuario los activó. Todas salen del proceso principal por acción del usuario. Límite conocido: el modo no es un cortafuegos; no cubre lo que haga un script del usuario ni un proceso externo como `git`.
@@ -69,7 +70,7 @@ Pruebas: `strict-network.spec.js` (qué direcciones pasan y cuáles no, y el con
 
 ## Comprobado y sin hallazgos
 
-- No hay actualizador automático (`autoUpdater`, `electron-updater`).
+- `electron-updater` solo se usa desde `app/auto-update.js` (categoría 2), con `autoDownload` apagado y la dirección de la versión elegida; no busca por su cuenta.
 - La interfaz no carga fuentes, scripts ni imágenes externas por sí sola. Los enlaces solo se abren al hacer clic.
 - La pestaña de changelog (`useChangelogOnUpdate`) es local y no usa la red.
 
