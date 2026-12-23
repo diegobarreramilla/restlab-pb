@@ -21,7 +21,8 @@ const defaultPreferences = {
     onboarding: {
       hasLaunchedBefore: true,
       hasSeenWelcomeModal: true,
-      lastSeenVersion: version
+      lastSeenVersion: version,
+      importCardDismissed: true
     },
     ai: {
       enabled: false

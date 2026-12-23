@@ -61,7 +61,9 @@ const defaultPreferences = {
   onboarding: {
     hasLaunchedBefore: false,
     hasSeenWelcomeModal: true,
-    lastSeenVersion: null
+    lastSeenVersion: null,
+    // The home screen's "Coming from Postman, Insomnia or Bruno?" card, set aside after an import or when closed.
+    importCardDismissed: false
   },
   general: {
     defaultLocation: '',
@@ -206,7 +208,8 @@ const preferencesSchema = Yup.object().shape({
   onboarding: Yup.object({
     hasLaunchedBefore: Yup.boolean(),
     hasSeenWelcomeModal: Yup.boolean(),
-    lastSeenVersion: Yup.string().nullable()
+    lastSeenVersion: Yup.string().nullable(),
+    importCardDismissed: Yup.boolean()
   }),
   general: Yup.object({
     defaultLocation: Yup.string().max(1024).nullable(),

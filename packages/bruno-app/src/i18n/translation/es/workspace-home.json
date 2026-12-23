@@ -86,6 +86,10 @@
     "QUICK_ACTIONS": "Acciones rápidas",
     "UPDATE_GIT_REMOTE": "Actualizar remoto de Git",
     "UPDATE": "Actualizar",
-    "CONNECT": "Conectar"
+    "CONNECT": "Conectar",
+    "COMING_FROM_TITLE": "¿Vienes de Postman, Insomnia o Bruno?",
+    "COMING_FROM_DESCRIPTION": "Trae tus colecciones de Postman o Insomnia en un minuto; RestLab te dice lo que no pudo traer. Una carpeta de colección de Bruno se abre tal cual con Abrir colección.",
+    "COMING_FROM_IMPORT": "Importar",
+    "COMING_FROM_DISMISS": "No volver a mostrar"
   }
 }

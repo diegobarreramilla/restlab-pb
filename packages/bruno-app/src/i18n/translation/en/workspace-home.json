@@ -86,6 +86,10 @@
     "QUICK_ACTIONS": "Quick Actions",
     "UPDATE_GIT_REMOTE": "Update Git Remote",
     "UPDATE": "Update",
-    "CONNECT": "Connect"
+    "CONNECT": "Connect",
+    "COMING_FROM_TITLE": "Coming from Postman, Insomnia or Bruno?",
+    "COMING_FROM_DESCRIPTION": "Bring your Postman or Insomnia collections over in a minute; RestLab tells you anything it could not carry over. A Bruno collection folder opens as it is with Open Collection.",
+    "COMING_FROM_IMPORT": "Import",
+    "COMING_FROM_DISMISS": "Don't show again"
   }
 }

@@ -14,6 +14,7 @@ import PostmanPackageReport from 'components/Sidebar/PostmanPackageReport';
 import usePostmanPackagePrompt from 'hooks/usePostmanPackagePrompt';
 import Button from 'ui/Button';
 import CollectionsList from './CollectionsList';
+import ComingFromCard, { dismissComingFromCard } from './ComingFromCard';
 import WorkspaceDocs from '../WorkspaceDocs';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
@@ -86,6 +87,7 @@ const WorkspaceOverview = ({ workspace }) => {
         setImportCollectionLocationModalOpen(false);
         setImportData(null);
         handleImportResolved(convertedCollection, importedItem);
+        dispatch(dismissComingFromCard()).catch(() => {});
       });
   };
 
@@ -161,6 +163,8 @@ const WorkspaceOverview = ({ workspace }) => {
               </Button>
             </div>
           </div>
+
+          <ComingFromCard onImport={handleImportCollection} />
 
           <div className="stats-row">
             <div className="stat-item">
