@@ -40,6 +40,7 @@ import {
   blockMockServerDelayKeys
 } from 'utils/mock-server/mock-server-instances';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const resolveSelectedSpecUid = (editingInstance, apiSpecs) => {
   if (!editingInstance?.specPath) {
@@ -170,6 +171,7 @@ const CreateMockServerModal = ({
   defaultSourceType = 'collection',
   defaultApiSpecUid = null
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const [showAdvancedPort, setShowAdvancedPort] = useState(Boolean(editingInstance));
@@ -243,14 +245,14 @@ const CreateMockServerModal = ({
   const validationSchema = useMemo(() => Yup.object({
     name: Yup.string()
       .trim()
-      .min(1, 'Must be at least 1 character')
-      .max(255, 'Must be 255 characters or less')
+      .min(1, t('COMMON.MIN_1_CHARACTER'))
+      .max(255, t('COMMON.MAX_255_CHARACTERS'))
       .test('is-valid-name', function (value) {
         const error = getMockServerNameError(value);
         return error ? this.createError({ message: error }) : true;
       })
-      .required('Name is required')
-      .test('duplicate-name', 'A mock server with this name already exists', (value) => {
+      .required(t('COMMON.NAME_IS_REQUIRED'))
+      .test('duplicate-name', t('MOCK_SERVER.A_MOCK_SERVER_WITH_THIS_NAME'), (value) => {
         const normalized = value?.trim().toLowerCase();
         return !existingInstances.some((instance) => (
           instance.name.trim().toLowerCase() === normalized && instance.uid !== editingInstance?.uid
@@ -259,12 +261,12 @@ const CreateMockServerModal = ({
     sourceType: Yup.string().oneOf(['collection', 'spec', 'manual']),
     collectionUid: Yup.string().when('sourceType', {
       is: 'collection',
-      then: (schema) => schema.required('Collection is required'),
+      then: (schema) => schema.required(t('MOCK_SERVER.COLLECTION_IS_REQUIRED')),
       otherwise: (schema) => schema.notRequired()
     }),
     specUid: Yup.string().when('sourceType', {
       is: 'spec',
-      then: (schema) => schema.required('API spec is required'),
+      then: (schema) => schema.required(t('MOCK_SERVER.API_SPEC_IS_REQUIRED')),
       otherwise: (schema) => schema.notRequired()
     }),
     port: Yup.mixed().test('port-range', function (value) {
@@ -275,9 +277,9 @@ const CreateMockServerModal = ({
       const error = getMockServerPortRangeError(value);
       return error ? this.createError({ message: error }) : true;
     }),
-    globalDelay: Yup.number().min(0, 'Delay cannot be negative'),
+    globalDelay: Yup.number().min(0, t('MOCK_SERVER.DELAY_CANNOT_BE_NEGATIVE')),
     syncOnCreate: Yup.boolean()
-  }), [requiresPortField, existingInstances, editingInstance?.uid]);
+  }), [requiresPortField, existingInstances, editingInstance?.uid, t]);
 
   const formik = useFormik({
     // No enableReinitialize: workspace data streams in async and reinit would rewrite
@@ -298,7 +300,7 @@ const CreateMockServerModal = ({
     validationSchema,
     onSubmit: async (values, { setFieldError, setFieldTouched }) => {
       if (!activeWorkspaceUid) {
-        toast.error('No active workspace found');
+        toast.error(t('MOCK_SERVER.NO_ACTIVE_WORKSPACE_FOUND'));
         return;
       }
 
@@ -416,13 +418,13 @@ const CreateMockServerModal = ({
         }
 
         if (syncError) {
-          toast.error(syncError.message || 'Mock server created, but syncing responses failed');
+          toast.error(syncError.message || t('MOCK_SERVER.MOCK_SERVER_CREATED_BUT_SYNCING_RESPONSES'));
         } else {
-          toast.success(isEditing ? 'Mock server settings saved' : 'Mock server created');
+          toast.success(isEditing ? t('MOCK_SERVER.MOCK_SERVER_SETTINGS_SAVED') : t('MOCK_SERVER.MOCK_SERVER_CREATED'));
         }
         onClose();
       } catch {
-        toast.error('Failed to save mock server');
+        toast.error(t('MOCK_SERVER.FAILED_TO_SAVE_MOCK_SERVER'));
       }
     }
   });
@@ -511,8 +513,8 @@ const CreateMockServerModal = ({
     <Portal>
       <Modal
         size="md"
-        title={isEditing ? 'Mock Server Settings' : 'Create Mock Server'}
-        confirmText={isEditing ? 'Save' : 'Create'}
+        title={isEditing ? t('MOCK_SERVER.MOCK_SERVER_SETTINGS') : t('MOCK_SERVER.CREATE_MOCK_SERVER')}
+        confirmText={isEditing ? t('COMMON.SAVE') : t('COMMON.CREATE')}
         confirmDisabled={isLinkedCollectionLoading}
         handleConfirm={handleConfirm}
         handleCancel={handleCancel}
@@ -525,7 +527,7 @@ const CreateMockServerModal = ({
             onClick={handleDelete}
             data-testid="mock-server-delete-btn"
           >
-            Delete
+            {t('COMMON.DELETE')}
           </Button>
         ) : null}
       >
@@ -535,7 +537,7 @@ const CreateMockServerModal = ({
         >
           <div>
             <label htmlFor="mock-server-name" className="block font-medium">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <input
               id="mock-server-name"
@@ -559,11 +561,11 @@ const CreateMockServerModal = ({
           </div>
 
           <div className="mt-4">
-            <label className="block font-medium mb-2">Source</label>
+            <label className="block font-medium mb-2">{t('MOCK_SERVER.SOURCE')}</label>
             <div className="flex items-center gap-4 flex-wrap">
               <SourceRadio
                 value="collection"
-                label="Collection"
+                label={t('COMMON.COLLECTION')}
                 checked={formik.values.sourceType === 'collection'}
                 disabled={!hasCollectionOptions}
                 onChange={formik.handleChange}
@@ -572,7 +574,7 @@ const CreateMockServerModal = ({
               />
               <SourceRadio
                 value="spec"
-                label="API Spec"
+                label={t('MOCK_SERVER.API_SPEC')}
                 checked={formik.values.sourceType === 'spec'}
                 disabled={!hasSpecOptions}
                 onChange={formik.handleChange}
@@ -581,7 +583,7 @@ const CreateMockServerModal = ({
               />
               <SourceRadio
                 value="manual"
-                label="Standalone"
+                label={t('MOCK_SERVER.STANDALONE')}
                 checked={formik.values.sourceType === 'manual'}
                 onChange={formik.handleChange}
                 dataTestId="mock-server-source-manual"
@@ -593,7 +595,7 @@ const CreateMockServerModal = ({
           {formik.values.sourceType === 'collection' ? (
             <div className="mt-4">
               <label htmlFor="mock-server-collection" className="block font-medium">
-                Collection
+                {t('COMMON.COLLECTION')}
               </label>
               {hasCollectionOptions ? (
                 <select
@@ -606,20 +608,20 @@ const CreateMockServerModal = ({
                   }}
                   data-testid="mock-server-collection-select"
                 >
-                  <option value="">Select a collection</option>
+                  <option value="">{t('MOCK_SERVER.SELECT_A_COLLECTION')}</option>
                   {collectionSelectOptions.map((collection) => (
                     <option key={collection.uid} value={collection.uid}>{collection.name}</option>
                   ))}
                 </select>
               ) : (
-                <div className="text-xs mt-2 opacity-70">Open a collection in this workspace to link it here.</div>
+                <div className="text-xs mt-2 opacity-70">{t('MOCK_SERVER.OPEN_A_COLLECTION_IN_THIS_WORKSPACE')}</div>
               )}
               {formik.touched.collectionUid && formik.errors.collectionUid ? (
                 <div className="text-red-500 mt-1">{formik.errors.collectionUid}</div>
               ) : null}
               {isLinkedCollectionLoading ? (
                 <div className="text-xs mt-2 opacity-70" data-testid="mock-server-collection-loading">
-                  Loading collection…
+                  {t('MOCK_SERVER.LOADING_COLLECTION')}
                 </div>
               ) : null}
             </div>
@@ -628,7 +630,7 @@ const CreateMockServerModal = ({
           {formik.values.sourceType === 'spec' ? (
             <div className="mt-4">
               <label htmlFor="mock-server-spec" className="block font-medium">
-                API Spec
+                {t('MOCK_SERVER.API_SPEC')}
               </label>
               {hasSpecOptions ? (
                 <select
@@ -641,13 +643,13 @@ const CreateMockServerModal = ({
                   }}
                   data-testid="mock-server-spec-select"
                 >
-                  <option value="">Select an API spec</option>
+                  <option value="">{t('MOCK_SERVER.SELECT_AN_API_SPEC')}</option>
                   {specSelectOptions.map((spec) => (
                     <option key={spec.uid} value={spec.uid}>{spec.name}</option>
                   ))}
                 </select>
               ) : (
-                <div className="text-xs mt-2 opacity-70">Open an API spec in this workspace to link it here.</div>
+                <div className="text-xs mt-2 opacity-70">{t('MOCK_SERVER.OPEN_AN_API_SPEC_IN_THIS')}</div>
               )}
               {formik.touched.specUid && formik.errors.specUid ? (
                 <div className="text-red-500 mt-1">{formik.errors.specUid}</div>
@@ -657,7 +659,7 @@ const CreateMockServerModal = ({
 
           {formik.values.sourceType === 'manual' ? (
             <div className="mt-4 text-xs opacity-70">
-              A standalone mock server has no source. Add responses manually from the dashboard.
+              {t('MOCK_SERVER.A_STANDALONE_MOCK_SERVER_HAS_NO')}
             </div>
           ) : null}
 
@@ -673,8 +675,8 @@ const CreateMockServerModal = ({
                 />
                 <span className="font-medium">
                   {formik.values.sourceType === 'spec'
-                    ? 'Sync mock responses with API spec'
-                    : 'Sync mock responses with collection examples'}
+                    ? t('MOCK_SERVER.SYNC_MOCK_RESPONSES_WITH_API_SPEC')
+                    : t('MOCK_SERVER.SYNC_MOCK_RESPONSES_WITH_COLLECTION_EXAMPLES')}
                 </span>
               </label>
             </div>
@@ -687,14 +689,14 @@ const CreateMockServerModal = ({
               onClick={() => setShowAdvancedPort((value) => !value)}
               data-testid="mock-server-advanced-settings-toggle"
             >
-              Advanced settings
+              {t('MOCK_SERVER.ADVANCED_SETTINGS')}
               <IconCaretDown className={`ml-1 ${showAdvancedPort ? 'rotate-180' : ''}`} size={14} strokeWidth={2} />
             </button>
             {showAdvancedPort ? (
               <>
                 <div className="mt-4">
                   <label htmlFor="mock-server-port" className="block font-medium">
-                    Port
+                    {t('COMMON.PORT')}
                   </label>
                   <input
                     id="mock-server-port"
@@ -741,7 +743,7 @@ const CreateMockServerModal = ({
 
                 <div className="mt-4">
                   <label htmlFor="mock-server-delay" className="block font-medium">
-                    Response delay (ms)
+                    {t('MOCK_SERVER.RESPONSE_DELAY_MS')}
                   </label>
                   <input
                     id="mock-server-delay"
@@ -763,7 +765,7 @@ const CreateMockServerModal = ({
               </>
             ) : (
               <div className="text-xs mt-2 opacity-70">
-                {APP_NAME} will pick the next available port automatically.
+                {t('MOCK_SERVER.WILL_PICK_THE_NEXT_AVAILABLE_PORT', { APP_NAME })}
               </div>
             )}
           </div>

@@ -19,8 +19,8 @@ import { saveCollectionSecurityConfig } from 'providers/ReduxStore/slices/collec
 import { findCollectionByPathname } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
-import { useTranslation } from 'react-i18next';
 import i18n from 'src/i18n';
+import { useTranslation } from 'react-i18next';
 
 const PackageList = ({ items }) => (
   <ul className="pkg-list">
@@ -58,14 +58,14 @@ const renderPackageExamples = (names = []) => {
 const getInstallFailureMessage = (result) => {
   switch (result?.errorCode) {
     case 'NPM_NOT_FOUND':
-      return 'npm was not found on your PATH. Install Node.js/npm, then retry or run the command manually.';
+      return i18n.t('SIDEBAR.NPM_NOT_FOUND');
     case 'TIMEOUT':
-      return 'npm install timed out. Try running the command manually in a terminal.';
+      return i18n.t('SIDEBAR.NPM_INSTALL_TIMED_OUT');
     case 'SPAWN_FAILED':
     case 'SPAWN_ERROR':
-      return 'Could not start npm install. Try running the command manually.';
+      return i18n.t('SIDEBAR.NPM_INSTALL_NOT_STARTED');
     default:
-      return `npm install failed (exit code ${result?.exitCode}). Try the manual command above.`;
+      return i18n.t('SIDEBAR.NPM_INSTALL_FAILED', { exitCode: result?.exitCode });
   }
 };
 

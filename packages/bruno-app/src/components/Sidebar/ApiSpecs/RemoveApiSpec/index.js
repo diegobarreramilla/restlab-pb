@@ -24,7 +24,7 @@ const RemoveApiSpec = ({ onClose, apiSpec }) => {
       confirmText={t('COMMON.REMOVE')}
       question="Are you sure you want to remove the following API Spec from this workspace?"
       note="The file stays on disk at the above location and can be opened again later."
-      unsavedChangesMessage="You have unsaved changes in this spec. Removing it from the workspace will discard them."
+      unsavedChangesMessage={t('SIDEBAR.YOU_HAVE_UNSAVED_CHANGES_IN_THIS_3')}
       dataTestId="remove-api-spec-modal"
       onConfirm={onConfirm}
       onClose={onClose}

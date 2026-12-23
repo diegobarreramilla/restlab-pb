@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import EditableTable from 'components/EditableTable';
 import VariableValue from '../VariableValue';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const VariablesTable = ({
   rows,
@@ -16,10 +17,11 @@ const VariablesTable = ({
   onColumnWidthsChange,
   testId
 }) => {
+  const { t } = useTranslation();
   const columns = useMemo(() => [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
       readOnly: true,
@@ -27,7 +29,7 @@ const VariablesTable = ({
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       width: '65%',
       render: ({ row }) => (
         <VariableValue
@@ -51,8 +53,7 @@ const VariablesTable = ({
     environmentUid,
     isSecretRevealed,
     onToggleSecretReveal,
-    onOpenObject
-  ]);
+    onOpenObject, t]);
 
   const sortStorageKey = section === 'environment'
     ? `variables-sort-environment::${environmentUid}`

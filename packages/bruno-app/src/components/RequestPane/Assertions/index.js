@@ -108,14 +108,14 @@ const Assertions = ({ item, collection }) => {
   const columns = [
     {
       key: 'name',
-      name: 'Expr',
+      name: t('COMMON.EXPR'),
       isKeyField: true,
       placeholder: t('COMMON.EXPR'),
       width: '20%'
     },
     {
       key: 'operator',
-      name: 'Operator',
+      name: t('COMMON.OPERATOR'),
       width: '120px',
       getValue: (row) => parseAssertionOperator(row.value).operator,
       render: ({ row, rowIndex, isLastEmptyRow }) => {
@@ -153,7 +153,7 @@ const Assertions = ({ item, collection }) => {
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       width: '30%',
       render: ({ row, value, onChange }) => {
         const { operator, value: assertionValue } = parseAssertionOperator(value);

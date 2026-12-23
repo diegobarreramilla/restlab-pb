@@ -165,7 +165,7 @@ const WSRequestPane = ({ item, collection, handleRun }) => {
         );
       }
       case 'headers': {
-        return <RequestHeaders item={item} collection={collection} addHeaderText="Add Headers" />;
+        return <RequestHeaders item={item} collection={collection} addHeaderText={t('REQUEST_PANE.ADD_HEADERS')} />;
       }
       case 'settings': {
         return <WSSettingsPane item={item} collection={collection} />;

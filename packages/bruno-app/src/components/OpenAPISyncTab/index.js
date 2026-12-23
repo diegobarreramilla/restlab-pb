@@ -14,8 +14,10 @@ import ConnectionSettingsModal from './ConnectionSettingsModal';
 import DisconnectSyncModal from './DisconnectSyncModal';
 import OverviewSection from './OverviewSection';
 import useOpenAPISync from './hooks/useOpenAPISync';
+import { useTranslation } from 'react-i18next';
 
 const OpenAPISyncTab = ({ collection }) => {
+  const { t } = useTranslation();
   const {
     sourceUrl, setSourceUrl,
     isLoading,
@@ -70,18 +72,18 @@ const OpenAPISyncTab = ({ collection }) => {
   })();
 
   const syncTabs = useMemo(() => [
-    { key: 'overview', label: 'Overview' },
+    { key: 'overview', label: t('COMMON.OVERVIEW') },
     {
       key: 'collection-changes',
-      label: 'Collection Changes',
+      label: t('OPENAPI_SYNC.COLLECTION_CHANGES'),
       indicator: collectionChangesCount > 0 ? <span className="tab-count">{collectionChangesCount}</span> : null
     },
     {
       key: 'spec-updates',
-      label: 'Spec Updates',
+      label: t('OPENAPI_SYNC.SPEC_UPDATES'),
       indicator: specUpdatesCount > 0 ? <span className="tab-count">{specUpdatesCount}</span> : null
     }
-  ], [collectionChangesCount, specUpdatesCount]);
+  ], [collectionChangesCount, specUpdatesCount, t]);
 
   return (
     <StyledWrapper className="flex flex-col h-full relative px-4 pt-4 overflow-auto">

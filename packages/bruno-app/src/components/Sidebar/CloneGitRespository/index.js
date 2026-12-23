@@ -370,7 +370,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                   rightSection={branchListing.loading ? undefined : <IconChevronDown size={12} strokeWidth={2} />}
                   disabled={!branchListing.branches.length}
                   placeholder={branchListing.loading ? t('SIDEBAR.LOADING_BRANCHES') : t('SIDEBAR.REPOSITORY_DEFAULT')}
-                  nothingFoundMessage="No branches match your search"
+                  nothingFoundMessage={t('SIDEBAR.NO_BRANCHES_MATCH_YOUR_SEARCH')}
                   data-testid="clone-git-repository-branch-select"
                 />
                 {branchListing.failed && (
@@ -418,7 +418,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                   {collectionPaths.length > 0 && (
                     <SelectionList
                       title={t('COMMON.COLLECTIONS')}
-                      searchPlaceholder="Search Collections"
+                      searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
                       items={collectionPaths}
                       selectedItems={selectedCollectionPaths}
                       onSelectAll={handleSelectAllCollections}

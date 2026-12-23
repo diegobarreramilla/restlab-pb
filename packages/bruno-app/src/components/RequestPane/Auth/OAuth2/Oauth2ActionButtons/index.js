@@ -78,7 +78,7 @@ const Oauth2ActionButtons = ({ item, request, collection, url: accessTokenUrl, c
 
       // Check if the result contains error or if access_token is missing
       if (!result || !result.access_token) {
-        const errorMessage = result?.error || 'No access token received from authorization server';
+        const errorMessage = result?.error || t('REQUEST_PANE.NO_ACCESS_TOKEN_RECEIVED_FROM_AUTHORIZATION');
         console.error(errorMessage);
         toast.error(errorMessage);
         showOauth2Error(errorMessage);
@@ -93,7 +93,7 @@ const Oauth2ActionButtons = ({ item, request, collection, url: accessTokenUrl, c
       if (error?.message && error.message.includes('cancelled by user')) {
         return;
       }
-      const errorMessage = formatIpcError(error) || 'An error occurred while fetching token!';
+      const errorMessage = formatIpcError(error) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_FETCHING_TOKEN');
       toast.error(errorMessage);
       showOauth2Error(errorMessage);
     } finally {
@@ -119,7 +119,7 @@ const Oauth2ActionButtons = ({ item, request, collection, url: accessTokenUrl, c
 
       // Check if the result contains error or if access_token is missing
       if (!result || !result.access_token) {
-        const errorMessage = result?.error || 'No access token received from authorization server';
+        const errorMessage = result?.error || t('REQUEST_PANE.NO_ACCESS_TOKEN_RECEIVED_FROM_AUTHORIZATION');
         console.error(errorMessage);
         toast.error(errorMessage);
         return;
@@ -129,7 +129,7 @@ const Oauth2ActionButtons = ({ item, request, collection, url: accessTokenUrl, c
     } catch (error) {
       console.error(error);
       toggleRefreshingToken(false);
-      const errorMessage = formatIpcError(error) || 'An error occurred while refreshing token!';
+      const errorMessage = formatIpcError(error) || t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_REFRESHING_TOKEN');
       toast.error(errorMessage);
     }
   };

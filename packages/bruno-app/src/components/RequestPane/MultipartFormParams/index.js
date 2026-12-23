@@ -187,14 +187,14 @@ const MultipartFormParams = ({ item, collection }) => {
   const columns = [
     {
       key: 'name',
-      name: 'Key',
+      name: t('COMMON.KEY'),
       isKeyField: true,
       placeholder: t('COMMON.KEY'),
       width: '20%'
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: t('COMMON.VALUE'),
       width: '35%',
       render: ({ row, value, onChange }) => {

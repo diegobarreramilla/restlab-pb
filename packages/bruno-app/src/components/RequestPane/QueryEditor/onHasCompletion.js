@@ -6,6 +6,7 @@
  */
 import escapeHTML from 'escape-html';
 import MD from 'markdown-it';
+import i18n from 'src/i18n';
 import { openLinksExternally } from 'utils/markdown/openLinksExternally';
 
 import { GraphQLNonNull, GraphQLList } from 'graphql';
@@ -57,7 +58,7 @@ export default function onHasCompletion(_cm, data, onHintInformationRender) {
     }
 
     // Now that the UI has been set up, add info to information.
-    const description = ctx.description ? md.render(ctx.description) : 'Self descriptive.';
+    const description = ctx.description ? md.render(ctx.description) : i18n.t('REQUEST_PANE.SELF_DESCRIPTIVE');
     const type = ctx.type ? '<span className="infoType">' + renderType(ctx.type) + '</span>' : '';
 
     information.innerHTML

@@ -26,9 +26,10 @@ const EnvironmentSelectionList = ({
   selectedUids = [],
   onToggle,
   onToggleAll,
-  title = 'Environments'
+  title
 }) => {
   const { t } = useTranslation();
+  const heading = title ?? t('COMMON.ENVIRONMENTS');
   // O(1) membership checks regardless of how many environments are rendered.
   const selectedSet = useMemo(() => new Set(selectedUids), [selectedUids]);
 
@@ -80,7 +81,7 @@ const EnvironmentSelectionList = ({
         <div className="env-section-heading">
           <h4 className="env-section-title" data-testid="env-section-title">
             <IconDatabase className="env-section-icon" size={16} strokeWidth={1.33} aria-hidden="true" />
-            {title}
+            {heading}
           </h4>
           <span className="env-section-count" data-testid="env-selected-count">
             ({selectedCount}/{environments.length} {' '}{t('SIDEBAR.SELECTED')}
@@ -101,7 +102,7 @@ const EnvironmentSelectionList = ({
       <Virtuoso
         className="env-list"
         role="group"
-        aria-label={title}
+        aria-label={heading}
         style={{ height: visibleRows * ENV_ROW_HEIGHT }}
         data={environments}
         computeItemKey={computeItemKey}

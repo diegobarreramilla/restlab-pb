@@ -50,7 +50,7 @@ const CollectionSourceFields = ({
     <>
       <div className="collection-source-control">
         <SegmentedControl
-          ariaLabel="Collection source"
+          ariaLabel={t('SIDEBAR.COLLECTION_SOURCE')}
           name="collectionSource"
           value={isWorkspaceSource ? COLLECTION_SOURCE.WORKSPACE : COLLECTION_SOURCE.FILESYSTEM}
           onChange={onSelectSource}

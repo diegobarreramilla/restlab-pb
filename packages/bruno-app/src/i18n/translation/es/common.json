@@ -163,6 +163,18 @@
     "UNSAVED_CHANGES_IN_ITEM_EXAMPLE_many": "Tienes cambios sin guardar en los ejemplos <name>{{name}}</name>.",
     "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_one": "Tienes cambios sin guardar en la respuesta simulada <name>{{name}}</name>.",
     "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_other": "Tienes cambios sin guardar en las respuestas simuladas <name>{{name}}</name>.",
-    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_many": "Tienes cambios sin guardar en las respuestas simuladas <name>{{name}}</name>."
+    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_many": "Tienes cambios sin guardar en las respuestas simuladas <name>{{name}}</name>.",
+    "DISABLED": "Desactivado",
+    "VIEW_MORE": "Ver más",
+    "VIEW_LESS": "Ver menos",
+    "OPERATOR": "Operador",
+    "METHOD": "Método",
+    "STATUS": "Estado",
+    "SELECTED": "Seleccionado",
+    "SOURCE": "Origen",
+    "ERROR": "Error",
+    "EXAMPLE": "Ejemplo",
+    "UNNAMED": "Sin nombre",
+    "ADVANCED": "Avanzado"
   }
 }

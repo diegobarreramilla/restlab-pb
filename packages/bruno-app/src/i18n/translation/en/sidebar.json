@@ -390,6 +390,21 @@
     "COLLAPSE_SELECTED": "Collapse Selected",
     "IGNORE_FOLDER_EXPLAINED": "Ignoring <strong>{{name}}</strong> will hide it from this {{format}} collection by adding it to the <strong>ignore</strong> list in <strong>{{file}}</strong>. The folder and its files are not deleted. To restore it later, remove the entry from the <strong>ignore</strong> list in <strong>{{file}}</strong>.",
     "STILL_AVAILABLE_ON_DISK_one": "It will still be available in the filesystem at the above location and can be re-opened later.",
-    "STILL_AVAILABLE_ON_DISK_other": "They will still be available in the filesystem at the above location and can be re-opened later."
+    "STILL_AVAILABLE_ON_DISK_other": "They will still be available in the filesystem at the above location and can be re-opened later.",
+    "COLLECTION_SOURCE": "Collection source",
+    "YOU_HAVE_UNSAVED_CHANGES_IN_THIS_2": "You have unsaved changes in this spec. Deleting it will discard them.",
+    "YOU_HAVE_UNSAVED_CHANGES_IN_THIS_3": "You have unsaved changes in this spec. Removing it from the workspace will discard them.",
+    "SEARCH_COLLECTIONS": "Search Collections",
+    "SEARCH_ENVIRONMENTS": "Search Environments",
+    "NO_ENVIRONMENTS_FOUND": "No environments found",
+    "NO_BRANCHES_MATCH_YOUR_SEARCH": "No branches match your search",
+    "GENERATE_CODE_FOR_EXAMPLE": "Generate Code - {{name}}",
+    "NPM_NOT_FOUND": "npm was not found on your PATH. Install Node.js/npm, then retry or run the command manually.",
+    "NPM_INSTALL_TIMED_OUT": "npm install timed out. Try running the command manually in a terminal.",
+    "NPM_INSTALL_NOT_STARTED": "Could not start npm install. Try running the command manually.",
+    "NPM_INSTALL_FAILED": "npm install failed (exit code {{exitCode}}). Try the manual command above.",
+    "SORT_Z_A": "Sort Z-A",
+    "CLEAR_SORT": "Clear sort",
+    "SORT_A_Z": "Sort A-Z"
   }
 }

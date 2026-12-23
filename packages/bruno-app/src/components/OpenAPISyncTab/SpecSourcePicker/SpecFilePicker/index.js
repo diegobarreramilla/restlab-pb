@@ -2,8 +2,10 @@ import { useRef } from 'react';
 import { parseFileAsJsonOrYaml } from 'utils/importers/file-reader';
 import { getOpenApiSpecError } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const SpecFilePicker = ({ value, onChange, onError }) => {
+  const { t } = useTranslation();
   const fileInputRef = useRef(null);
   const latestPickRef = useRef(0);
 
@@ -48,7 +50,7 @@ const SpecFilePicker = ({ value, onChange, onError }) => {
         onClick={() => fileInputRef.current.click()}
         data-testid="spec-source-file-button"
       >
-        {value ? value.split(/[\\/]/).pop() : 'Select File'}
+        {value ? value.split(/[\\/]/).pop() : t('COMMON.SELECT_FILE')}
       </button>
     </StyledWrapper>
   );

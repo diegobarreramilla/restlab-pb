@@ -6,6 +6,7 @@ import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import SpecSourcePicker from 'components/OpenAPISyncTab/SpecSourcePicker';
 import { isSpecSourceReady } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const FEATURES = [
   'Detect new, modified, and removed endpoints',
@@ -21,6 +22,7 @@ const SOURCE_HINTS = {
 };
 
 const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, onConnect }) => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState('workspace');
   const workspaceSpecs = useWorkspaceApiSpecs();
 
@@ -40,9 +42,9 @@ const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, 
     <StyledWrapper>
       <div className="setup-header">
         <OpenAPISyncIcon size={56} className="setup-icon" data-testid="openapi-connect-icon" />
-        <h2 className="setup-title">Connect to OpenAPI Spec</h2>
+        <h2 className="setup-title">{t('OPENAPI_SYNC.CONNECT_TO_OPENAPI_SPEC')}</h2>
         <p className="setup-description">
-          Keep your collection synchronized with an OpenAPI specification. Changes in the spec will be detected automatically.
+          {t('OPENAPI_SYNC.KEEP_YOUR_COLLECTION_SYNCHRONIZED_WITH_AN')}
         </p>
       </div>
 
@@ -67,7 +69,7 @@ const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, 
               disabled={!isSpecSourceReady(mode, sourceUrl, workspaceSpecs)}
               loading={isLoading}
             >
-              Connect
+              {t('OPENAPI_SYNC.CONNECT')}
             </Button>
           )}
         />

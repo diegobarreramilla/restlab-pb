@@ -148,6 +148,18 @@
     "UNSAVED_CHANGES_IN_ITEM_EXAMPLE_one": "You have unsaved changes in example <name>{{name}}</name>.",
     "UNSAVED_CHANGES_IN_ITEM_EXAMPLE_other": "You have unsaved changes in examples <name>{{name}}</name>.",
     "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_one": "You have unsaved changes in mock response <name>{{name}}</name>.",
-    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_other": "You have unsaved changes in mock responses <name>{{name}}</name>."
+    "UNSAVED_CHANGES_IN_ITEM_MOCK_RESPONSE_other": "You have unsaved changes in mock responses <name>{{name}}</name>.",
+    "DISABLED": "Disabled",
+    "VIEW_MORE": "View More",
+    "VIEW_LESS": "View Less",
+    "OPERATOR": "Operator",
+    "METHOD": "Method",
+    "STATUS": "Status",
+    "SELECTED": "Selected",
+    "SOURCE": "Source",
+    "ERROR": "Error",
+    "EXAMPLE": "Example",
+    "UNNAMED": "Unnamed",
+    "ADVANCED": "Advanced"
   }
 }

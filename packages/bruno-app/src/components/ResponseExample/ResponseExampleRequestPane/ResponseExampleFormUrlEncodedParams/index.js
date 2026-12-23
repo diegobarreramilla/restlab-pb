@@ -9,8 +9,10 @@ import MultiLineEditor from 'components/MultiLineEditor';
 import StyledWrapper from './StyledWrapper';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleFormUrlEncodedParams = ({ item, collection, exampleUid, editMode = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -59,7 +61,7 @@ const ResponseExampleFormUrlEncodedParams = ({ item, collection, exampleUid, edi
   const columns = [
     {
       key: 'name',
-      name: 'Key',
+      name: t('COMMON.KEY'),
       isKeyField: true,
       placeholder: 'Key',
       width: '40%',
@@ -67,7 +69,7 @@ const ResponseExampleFormUrlEncodedParams = ({ item, collection, exampleUid, edi
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: 'Value',
       width: '60%',
       readOnly: !editMode,

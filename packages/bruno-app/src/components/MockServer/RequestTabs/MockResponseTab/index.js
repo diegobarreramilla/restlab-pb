@@ -8,11 +8,13 @@ import { hasUnsavedMockResponseChanges } from 'utils/mock-server/mock-responses/
 import ConfirmRequestClose from 'components/RequestTabs/RequestTab/ConfirmRequestClose';
 import GradientCloseButton from '../../../RequestTabs/RequestTab/GradientCloseButton';
 import StyledWrapper from '../../../RequestTabs/RequestTab/StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const MockResponseTab = ({ tab }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [showConfirmClose, setShowConfirmClose] = useState(false);
-  const tabLabel = tab.responseName || tab.tabName || 'Mock Response';
+  const tabLabel = tab.responseName || tab.tabName || t('MOCK_SERVER.MOCK_RESPONSE');
   const editor = useSelector((state) => state.collections.mockResponseEditors[tab.uid]);
   const hasChanges = hasUnsavedMockResponseChanges(editor, tab.uid);
 
@@ -33,7 +35,7 @@ const MockResponseTab = ({ tab }) => {
       setShowConfirmClose(false);
       closeTab();
     } catch (err) {
-      toast.error(err.message || 'Failed to save mock response');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_SAVE_MOCK_RESPONSE'));
     }
   };
 

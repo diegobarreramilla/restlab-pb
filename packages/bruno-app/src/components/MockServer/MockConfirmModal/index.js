@@ -4,7 +4,7 @@ import Modal from 'components/Modal';
 const MockConfirmModal = ({
   title,
   confirmText,
-  cancelText = 'Cancel',
+  cancelText,
   onConfirm,
   onClose,
   confirmDisabled = false,

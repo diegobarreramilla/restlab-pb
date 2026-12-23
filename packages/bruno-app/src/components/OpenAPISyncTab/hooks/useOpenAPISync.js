@@ -16,8 +16,10 @@ import { isHttpUrl } from 'utils/url/index';
 import { flattenItems } from 'utils/collections/index';
 import { formatIpcError } from 'utils/common/error';
 import { countEndpoints } from '../utils';
+import { useTranslation } from 'react-i18next';
 
 const useOpenAPISync = (collection) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const openApiSyncConfig = collection?.brunoConfig?.openapi?.[0];
 
@@ -291,7 +293,7 @@ const useOpenAPISync = (collection) => {
         }
       }
 
-      toast.success('OpenAPI sync connected');
+      toast.success(t('OPENAPI_SYNC.OPENAPI_SYNC_CONNECTED'));
     } catch (err) {
       console.error('Error connecting OpenAPI sync:', err);
       setError(formatIpcError(err) || 'Failed to connect');
@@ -319,10 +321,10 @@ const useOpenAPISync = (collection) => {
         dispatch(closeTabs({ tabUids: [specTab.uid] }));
       }
 
-      toast.success('OpenAPI sync disconnected');
+      toast.success(t('OPENAPI_SYNC.OPENAPI_SYNC_DISCONNECTED'));
     } catch (err) {
       console.error('Error disconnecting sync:', err);
-      toast.error('Failed to disconnect sync');
+      toast.error(t('OPENAPI_SYNC.FAILED_TO_DISCONNECT_SYNC'));
     }
   };
 
@@ -362,11 +364,11 @@ const useOpenAPISync = (collection) => {
       try {
         ({ specType } = await fetchAndValidateApiSpecFromUrl({ url: newUrl }));
       } catch {
-        toast.error('The URL does not point to a valid OpenAPI 3.x specification');
+        toast.error(t('OPENAPI_SYNC.THE_URL_DOES_NOT_POINT_TO'));
         throw new Error('Invalid OpenAPI specification');
       }
       if (specType !== 'openapi') {
-        toast.error('The URL does not point to a valid OpenAPI 3.x specification');
+        toast.error(t('OPENAPI_SYNC.THE_URL_DOES_NOT_POINT_TO'));
         throw new Error('Invalid OpenAPI specification');
       }
     }
@@ -384,12 +386,12 @@ const useOpenAPISync = (collection) => {
       });
       setSourceUrl(newUrl);
       setFileNotFound(false);
-      toast.success('Settings saved');
+      toast.success(t('OPENAPI_SYNC.SETTINGS_SAVED'));
       // Re-check with new settings — pass newUrl directly to avoid stale closure
       await checkForUpdates({ sourceUrlOverride: newUrl });
     } catch (err) {
       console.error('Error saving settings:', err);
-      toast.error('Failed to save settings');
+      toast.error(t('OPENAPI_SYNC.FAILED_TO_SAVE_SETTINGS'));
     }
   };
 

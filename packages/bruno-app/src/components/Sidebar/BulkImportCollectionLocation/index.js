@@ -792,7 +792,7 @@ export const BulkImportCollectionLocation = ({
                     <SelectionList
                       dataTestId="selection-section-collections"
                       title={t('COMMON.COLLECTIONS')}
-                      searchPlaceholder="Search Collections"
+                      searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
                       items={sortedCollections}
                       selectedItems={selectedCollections}
                       onSelectAll={handleSelectAllCollections}
@@ -803,7 +803,7 @@ export const BulkImportCollectionLocation = ({
                       visibleRows={5}
                       rowHeight={isMultipleImport ? 60 : 30}
                       rowGap={4}
-                      emptyMessage="No collections found"
+                      emptyMessage={t('SIDEBAR.NO_COLLECTIONS_FOUND_2')}
                       showSelectedCount={true}
                     />
                   </div>
@@ -814,7 +814,7 @@ export const BulkImportCollectionLocation = ({
                         <SelectionList
                           dataTestId="selection-section-environments"
                           title={t('COMMON.ENVIRONMENTS')}
-                          searchPlaceholder="Search Environments"
+                          searchPlaceholder={t('SIDEBAR.SEARCH_ENVIRONMENTS')}
                           items={sortedEnvironments}
                           selectedItems={selectedEnvironments}
                           onSelectAll={handleSelectAllEnvironments}
@@ -824,7 +824,7 @@ export const BulkImportCollectionLocation = ({
                           visibleRows={4}
                           rowHeight={30}
                           rowGap={4}
-                          emptyMessage="No environments found"
+                          emptyMessage={t('SIDEBAR.NO_ENVIRONMENTS_FOUND')}
                           showSelectedCount={true}
                         />
                       </div>

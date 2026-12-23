@@ -24,6 +24,19 @@ const TEXT_PROPS = new Set([
   'tooltipContent', 'confirmLabel', 'cancelLabel'
 ]);
 const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description', 'tooltip', 'message', 'heading', 'subtitle', 'emptyText', 'helperText']);
+// Any other camelCase name ending in one of these holds text too: allLabel, diffLeftLabel, emptyMessage
+const TEXT_NAME_SUFFIX = /[a-z](Label|Text|Title|Message|Placeholder|Tooltip|Description|Heading|Hint)$/;
+// …except names that hold data: a response's statusText, a protocol tag
+const DATA_NAMES = new Set(['statusText', 'methodText', 'responseText', 'rawText']);
+const isTextProp = (name) => TEXT_PROPS.has(name) || (TEXT_NAME_SUFFIX.test(name) && !DATA_NAMES.has(name));
+// A table column ({ key, name, width, render }): its name is the header shown to the user
+const COLUMN_KEYS = new Set(['width', 'render', 'accessor', 'sortable', 'isKeyField', 'minWidth', 'renderHeader']);
+const propertyNames = (objectNode) => objectNode.properties.map((property) => property.key && (property.key.name || property.key.value));
+const isColumn = (objectNode) => {
+  const names = propertyNames(objectNode);
+  return names.includes('key') && names.some((name) => COLUMN_KEYS.has(name));
+};
+const isTextKey = (name) => OBJECT_TEXT_KEYS.has(name) || (TEXT_NAME_SUFFIX.test(name) && !DATA_NAMES.has(name));
 // Text inside these elements is a file name, keyword or command, shown as written
 const LITERAL_TAGS = new Set(['code', 'kbd', 'pre', 'samp']);
 // Helpers whose returned string is shown as a label
@@ -55,6 +68,7 @@ const textBranches = (node) => {
 
 const isSourceFile = (file) => /\.[jt]sx?$/.test(file)
   && !/\.(spec|test|stories)\.[jt]sx?$/.test(file)
+  && !/(^|[\\/])test-?utils(\.[jt]sx?$|[\\/])/i.test(file)
   && !file.includes('__tests__')
   && !file.includes(`${path.sep}i18n${path.sep}`);
 
@@ -91,20 +105,33 @@ const auditFile = (file) => {
     },
     JSXAttribute(nodePath) {
       const { name, value } = nodePath.node;
-      if (!value || !TEXT_PROPS.has(name.name)) return;
+      if (!value || !isTextProp(name.name)) return;
       const nodes = value.type === 'JSXExpressionContainer' ? textBranches(value.expression) : textBranches(value);
       nodes.forEach((node) => add(node, `prop:${name.name}`, stringOf(node)));
     },
     ObjectProperty(nodePath) {
       const { key, value } = nodePath.node;
       const keyName = key.type === 'Identifier' ? key.name : key.type === 'StringLiteral' ? key.value : null;
-      if (!OBJECT_TEXT_KEYS.has(keyName)) return;
+      if (keyName === 'name' && isColumn(nodePath.parent)) {
+        textBranches(value).forEach((node) => add(node, 'column:name', stringOf(node)));
+        return;
+      }
+      if (!isTextKey(keyName)) return;
       textBranches(value).forEach((node) => add(node, `option:${keyName}`, stringOf(node)));
     },
     // Labels built in helpers: `label = 'No Auth'`, or `return 'Password Credentials'` in humanizeX / getXLabel
     AssignmentExpression(nodePath) {
       const { left, right } = nodePath.node;
-      if (left.type === 'Identifier' && OBJECT_TEXT_KEYS.has(left.name)) textBranches(right).forEach((node) => add(node, `assign:${left.name}`, stringOf(node)));
+      if (left.type === 'Identifier' && isTextKey(left.name)) textBranches(right).forEach((node) => add(node, `assign:${left.name}`, stringOf(node)));
+    },
+    VariableDeclarator(nodePath) {
+      const { id, init } = nodePath.node;
+      if (id.type === 'Identifier' && isTextKey(id.name)) textBranches(init).forEach((node) => add(node, `assign:${id.name}`, stringOf(node)));
+    },
+    // Defaults of props and parameters: `({ allLabel = 'All' })`, `(title = 'Untitled') =>`
+    AssignmentPattern(nodePath) {
+      const { left, right } = nodePath.node;
+      if (left.type === 'Identifier' && isTextKey(left.name)) textBranches(right).forEach((node) => add(node, `default:${left.name}`, stringOf(node)));
     },
     ReturnStatement(nodePath) {
       const fn = nodePath.getFunctionParent();

@@ -407,6 +407,21 @@
     "IGNORE_FOLDER_EXPLAINED": "Al ignorar <strong>{{name}}</strong>, se ocultará de esta colección {{format}} porque se añade a la lista <strong>ignore</strong> de <strong>{{file}}</strong>. La carpeta y sus archivos no se eliminan. Para recuperarla más adelante, quita la entrada de la lista <strong>ignore</strong> de <strong>{{file}}</strong>.",
     "STILL_AVAILABLE_ON_DISK_one": "Seguirá disponible en el sistema de archivos, en la ubicación de arriba, y podrás volver a abrirla más adelante.",
     "STILL_AVAILABLE_ON_DISK_other": "Seguirán disponibles en el sistema de archivos, en la ubicación de arriba, y podrás volver a abrirlas más adelante.",
-    "STILL_AVAILABLE_ON_DISK_many": "Seguirán disponibles en el sistema de archivos, en la ubicación de arriba, y podrás volver a abrirlas más adelante."
+    "STILL_AVAILABLE_ON_DISK_many": "Seguirán disponibles en el sistema de archivos, en la ubicación de arriba, y podrás volver a abrirlas más adelante.",
+    "COLLECTION_SOURCE": "Origen de la colección",
+    "YOU_HAVE_UNSAVED_CHANGES_IN_THIS_2": "Tienes cambios sin guardar en esta especificación. Al eliminarla se descartarán.",
+    "YOU_HAVE_UNSAVED_CHANGES_IN_THIS_3": "Tienes cambios sin guardar en esta especificación. Al quitarla del espacio de trabajo se descartarán.",
+    "SEARCH_COLLECTIONS": "Buscar colecciones",
+    "SEARCH_ENVIRONMENTS": "Buscar entornos",
+    "NO_ENVIRONMENTS_FOUND": "No se encontraron entornos",
+    "NO_BRANCHES_MATCH_YOUR_SEARCH": "Ninguna rama coincide con tu búsqueda",
+    "GENERATE_CODE_FOR_EXAMPLE": "Generar código - {{name}}",
+    "NPM_NOT_FOUND": "No se encontró npm en tu PATH. Instala Node.js/npm y vuelve a intentarlo, o ejecuta el comando a mano.",
+    "NPM_INSTALL_TIMED_OUT": "npm install tardó demasiado. Prueba a ejecutar el comando a mano en una terminal.",
+    "NPM_INSTALL_NOT_STARTED": "No se pudo iniciar npm install. Prueba a ejecutar el comando a mano.",
+    "NPM_INSTALL_FAILED": "npm install falló (código de salida {{exitCode}}). Prueba el comando manual de arriba.",
+    "SORT_Z_A": "Ordenar Z-A",
+    "CLEAR_SORT": "Quitar orden",
+    "SORT_A_Z": "Ordenar A-Z"
   }
 }

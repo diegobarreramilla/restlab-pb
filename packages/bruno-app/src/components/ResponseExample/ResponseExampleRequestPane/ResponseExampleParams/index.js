@@ -10,8 +10,10 @@ import BulkEditor from 'components/BulkEditor';
 import InfoTip from 'components/InfoTip';
 import StyledWrapper from './StyledWrapper';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -113,7 +115,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
   const queryColumns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       placeholder: 'Name',
       width: '40%',
@@ -135,7 +137,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: 'Value',
       width: '60%',
       readOnly: !editMode,
@@ -159,13 +161,13 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
   const pathColumns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       readOnly: true,
       width: '40%'
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: 'Value',
       width: '60%',
       readOnly: !editMode,

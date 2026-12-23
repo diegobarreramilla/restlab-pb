@@ -13,6 +13,7 @@ import { SensitiveFieldOwnerContext } from 'components/SensitiveFieldWarning/con
 import AuthFields from '../AuthFields';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 import Trans from 'src/i18n/Trans';
 
 const noop = () => {};
@@ -34,9 +35,9 @@ export const isInheritedAuthSupported = (inheritedSource, supportedModes) => {
 const getUnsupportedInheritedAuthMessage = (inheritedMode, protocolLabel) => {
   const modeLabel = humanizeRequestAuthMode(inheritedMode);
   if (protocolLabel) {
-    return `${modeLabel} is not supported by ${protocolLabel}. Using no auth instead.`;
+    return i18n.t('REQUEST_PANE.AUTH_MODE_NOT_SUPPORTED_BY', { modeLabel, protocolLabel });
   }
-  return `${modeLabel} is not supported. Using no auth instead.`;
+  return i18n.t('REQUEST_PANE.AUTH_MODE_NOT_SUPPORTED', { modeLabel });
 };
 
 export const InheritedAuthSourceLabel = ({ collection, inheritedSource, supportedModes, protocolLabel, unsupportedMessage }) => {

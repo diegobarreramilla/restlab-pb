@@ -78,7 +78,7 @@ const AuthMode = ({ item, collection }) => {
           <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>
         </span>
       ),
-      ariaLabel: 'Akamai EdgeGrid (Beta)',
+      ariaLabel: t('REQUEST_PANE.AKAMAI_EDGEGRID_BETA'),
       onClick: () => onModeChange('akamai-edgegrid')
     },
     {

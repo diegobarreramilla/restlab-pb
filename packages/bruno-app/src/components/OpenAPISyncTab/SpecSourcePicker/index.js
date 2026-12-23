@@ -3,28 +3,30 @@ import Tab from 'components/Tab';
 import WorkspaceSpecSelect from './WorkspaceSpecSelect';
 import SpecFilePicker from './SpecFilePicker';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const SOURCE_TABS = [
-  { key: 'workspace', label: 'Workspace' },
+  { key: 'workspace', labelKey: 'OPENAPI_SYNC.WORKSPACE' },
   { key: 'url', label: 'URL' },
-  { key: 'file', label: 'File' }
+  { key: 'file', labelKey: 'COMMON.FILE' }
 ];
 
 const SpecSourcePicker = ({ variant, mode, onModeChange, value, onChange, onError, action }) => {
+  const { t } = useTranslation();
   const idPrefix = useId();
   const panelId = `${idPrefix}-panel`;
   const tabId = (key) => `${idPrefix}-tab-${key}`;
 
   return (
     <StyledWrapper className={variant}>
-      <div className="tabs" role="tablist" aria-label="Spec source">
+      <div className="tabs" role="tablist" aria-label={t('OPENAPI_SYNC.SPEC_SOURCE_2')}>
         {SOURCE_TABS.map((tab) => (
           <Tab
             key={tab.key}
             id={tabId(tab.key)}
             aria-controls={panelId}
             name={tab.key}
-            label={tab.label}
+            label={tab.labelKey ? t(tab.labelKey) : tab.label}
             isActive={mode === tab.key}
             onClick={onModeChange}
           />
@@ -41,7 +43,7 @@ const SpecSourcePicker = ({ variant, mode, onModeChange, value, onChange, onErro
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://api.example.com/openapi.json"
-            aria-label="OpenAPI spec URL"
+            aria-label={t('OPENAPI_SYNC.OPENAPI_SPEC_URL')}
             data-testid="spec-source-url-input"
           />
         )}

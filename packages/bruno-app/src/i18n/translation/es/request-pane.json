@@ -256,6 +256,18 @@
     "QUERY_BUILDER_CRASHED": "Algo salió mal",
     "QUERY_BUILDER_CRASHED_HINT": "El constructor de consultas tuvo un error inesperado. Vuelve a cargar el esquema o usa el editor a mano.",
     "GRAPHQL_PRETTIFY_FAILED": "Error al formatear la consulta GraphQL",
-    "QUERY_EDITOR": "Editor de consultas"
+    "QUERY_EDITOR": "Editor de consultas",
+    "NO_ACCESS_TOKEN_RECEIVED_FROM_AUTHORIZATION": "El servidor de autorización no devolvió ningún token de acceso",
+    "AN_ERROR_OCCURRED_WHILE_FETCHING_TOKEN": "¡Hubo un error al obtener el token!",
+    "AN_ERROR_OCCURRED_WHILE_REFRESHING_TOKEN": "¡Hubo un error al renovar el token!",
+    "ADD_METADATA": "Añadir metadatos",
+    "INPUT_REQUIRED": "Dato obligatorio",
+    "ADD_HEADERS": "Añadir cabeceras",
+    "AUTH_MODE_NOT_SUPPORTED_BY": "{{protocolLabel}} no admite {{modeLabel}}. Se usará sin autenticación.",
+    "AUTH_MODE_NOT_SUPPORTED": "{{modeLabel}} no está admitido. Se usará sin autenticación.",
+    "FOLDER_NAMED": "la carpeta «{{name}}»",
+    "COLLECTION_NAMED": "la colección «{{name}}»",
+    "SELF_DESCRIPTIVE": "Se describe por sí mismo.",
+    "AKAMAI_EDGEGRID_BETA": "Akamai EdgeGrid (beta)"
   }
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import MultiLineEditor from 'components/MultiLineEditor';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import i18n from 'src/i18n';
 
 export const createDescriptionColumn = ({
   theme,
@@ -13,7 +14,7 @@ export const createDescriptionColumn = ({
   readOnly
 }) => ({
   key: 'description',
-  name: 'Description',
+  name: i18n.t('COMMON.DESCRIPTION'),
   placeholder: 'Description',
   width: '25%',
   readOnly,

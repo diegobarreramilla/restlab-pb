@@ -19,8 +19,10 @@ import importReport from './import-report.json';
 import issueReport from './issue-report.json';
 import migration from './migration.json';
 import migrationBackups from './migration-backups.json';
+import mockServer from './mock-server.json';
 import modules from './modules.json';
 import offline from './offline.json';
+import openapiSync from './openapi-sync.json';
 import palette from './palette.json';
 import preferences from './preferences.json';
 import privacy from './privacy.json';
@@ -61,8 +63,10 @@ export default {
   ...issueReport,
   ...migration,
   ...migrationBackups,
+  ...mockServer,
   ...modules,
   ...offline,
+  ...openapiSync,
   ...palette,
   ...preferences,
   ...privacy,

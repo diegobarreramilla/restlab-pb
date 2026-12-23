@@ -7,8 +7,10 @@ import { findApiSpecByPathname, getSpecLabel } from 'utils/api-specs';
 import { FILE_PARSE_ERROR } from 'utils/importers/file-reader';
 import { getOpenApiSpecError } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
+  const { t } = useTranslation();
   const workspaceSpecs = useWorkspaceApiSpecs();
   const selectedSpec = findApiSpecByPathname(workspaceSpecs, value);
   const idPrefix = useId();
@@ -37,7 +39,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
   if (!workspaceSpecs.length) {
     return (
       <StyledWrapper>
-        <span id={labelId} className="sr-only">API spec</span>
+        <span id={labelId} className="sr-only">{t('OPENAPI_SYNC.API_SPEC')}</span>
         {renderTrigger('No API specs in this workspace', { disabled: true, isPlaceholder: true })}
       </StyledWrapper>
     );
@@ -51,7 +53,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
 
   return (
     <StyledWrapper>
-      <span id={labelId} className="sr-only">API spec</span>
+      <span id={labelId} className="sr-only">{t('OPENAPI_SYNC.API_SPEC')}</span>
       <MenuDropdown
         items={items}
         selectedItemId={selectedSpec?.uid}

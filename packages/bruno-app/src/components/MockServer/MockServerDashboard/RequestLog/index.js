@@ -11,6 +11,7 @@ import MethodBadge from 'ui/MethodBadge';
 import StatusBadge from 'ui/StatusBadge';
 import StyledWrapper from './StyledWrapper';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const getStatusBucket = (statusCode) => {
   if (statusCode >= 200 && statusCode < 300) return '2xx';
@@ -65,21 +66,15 @@ const getMatchedMockResponseName = (entry) => (
   || null
 );
 
-const getFailureLabel = (failureReason) => {
-  if (failureReason === 'no_route') {
-    return 'No route matched this request';
-  }
-
-  if (failureReason === 'no_rule_match') {
-    return 'Route matched, but no response rules passed';
-  }
-
-  return null;
+const FAILURE_LABEL_KEYS = {
+  no_route: 'MOCK_SERVER.NO_ROUTE_MATCHED',
+  no_rule_match: 'MOCK_SERVER.NO_RESPONSE_RULE_PASSED'
 };
 
 const MatchTracePanel = ({ entry }) => {
+  const { t } = useTranslation();
   const trace = entry?.matchTrace;
-  const failureLabel = trace ? getFailureLabel(trace.failureReason) : null;
+  const failureLabelKey = trace && FAILURE_LABEL_KEYS[trace.failureReason];
   const routeLabel = trace ? (trace.routeKey || `${entry.method} ${entry.path}`) : null;
 
   return (
@@ -89,7 +84,7 @@ const MatchTracePanel = ({ entry }) => {
       ) : null}
 
       {!trace && !entry?.error ? (
-        <div className="match-trace-empty">No match trace for this entry.</div>
+        <div className="match-trace-empty">{t('MOCK_SERVER.NO_MATCH_TRACE_FOR_THIS_ENTRY')}</div>
       ) : null}
 
       {trace ? (
@@ -101,13 +96,13 @@ const MatchTracePanel = ({ entry }) => {
                   Matched: {trace.selectedResponseName || getMatchedMockResponseName(entry)}
                 </span>
               )
-            : <span className="match-trace-result match-trace-result-fail">{failureLabel || 'No match'}</span>}
+            : <span className="match-trace-result match-trace-result-fail">{t(failureLabelKey || 'MOCK_SERVER.NO_MATCH')}</span>}
         </div>
       ) : null}
 
       {trace?.availableRoutes?.length ? (
         <div className="match-trace-section">
-          <div className="match-trace-section-title">Available routes</div>
+          <div className="match-trace-section-title">{t('MOCK_SERVER.AVAILABLE_ROUTES')}</div>
           <ul className="match-trace-list">
             {trace.availableRoutes.map((route) => (
               <li key={route} title={route}>{route}</li>
@@ -118,7 +113,7 @@ const MatchTracePanel = ({ entry }) => {
 
       {trace?.candidates?.length ? (
         <div className="match-trace-section">
-          <div className="match-trace-section-title">Responses considered</div>
+          <div className="match-trace-section-title">{t('MOCK_SERVER.RESPONSES_CONSIDERED')}</div>
           {trace.candidates.map((candidate) => {
             const candidateKey = candidate.responseUid || candidate.responseName;
 
@@ -129,10 +124,10 @@ const MatchTracePanel = ({ entry }) => {
               >
                 <div className="match-trace-candidate-header">
                   <span className="match-trace-candidate-name">{candidate.responseName}</span>
-                  {candidate.isFallback ? <StatusBadge size="sm">fallback</StatusBadge> : null}
-                  {candidate.selected ? <StatusBadge status="success" size="sm">selected</StatusBadge> : null}
+                  {candidate.isFallback ? <StatusBadge size="sm">{t('MOCK_SERVER.FALLBACK')}</StatusBadge> : null}
+                  {candidate.selected ? <StatusBadge status="success" size="sm">{t('MOCK_SERVER.SELECTED')}</StatusBadge> : null}
                   {candidate.matched && !candidate.selected ? (
-                    <StatusBadge status="warning" size="sm">matched, not selected</StatusBadge>
+                    <StatusBadge status="warning" size="sm">{t('MOCK_SERVER.MATCHED_NOT_SELECTED')}</StatusBadge>
                   ) : null}
                 </div>
 
@@ -149,11 +144,11 @@ const MatchTracePanel = ({ entry }) => {
                             status={condition.pass ? 'success' : 'danger'}
                             size="xs"
                           >
-                            {condition.pass ? 'pass' : 'fail'}
+                            {condition.pass ? t('MOCK_SERVER.PASS') : t('MOCK_SERVER.FAIL')}
                           </StatusBadge>
                           <span className="match-trace-condition-text" title={conditionText}>{conditionText}</span>
                           {!condition.pass ? (
-                            <span className="match-trace-actual" title={actualValue}>got {actualValue}</span>
+                            <span className="match-trace-actual" title={actualValue}>{t('MOCK_SERVER.GOT', { actualValue })}</span>
                           ) : null}
                         </li>
                       );
@@ -163,7 +158,7 @@ const MatchTracePanel = ({ entry }) => {
 
                 {!candidate.matched && candidate.ruleOperator && candidate.conditions?.length ? (
                   <div className="match-trace-operator">
-                    Rule group: {candidate.ruleOperator}
+                    {t('MOCK_SERVER.RULE_GROUP', { ruleOperator: candidate.ruleOperator })}
                   </div>
                 ) : null}
               </div>
@@ -178,18 +173,19 @@ const MatchTracePanel = ({ entry }) => {
 const LOG_ROW_TESTID_PREFIX = 'mock-server-log-row-';
 
 const MATCH_FILTER_OPTIONS = [
-  { value: 'matched', label: 'Matched' },
-  { value: 'unmatched', label: 'Unmatched' }
+  { value: 'matched', labelKey: 'MOCK_SERVER.MATCHED' },
+  { value: 'unmatched', labelKey: 'MOCK_SERVER.UNMATCHED' }
 ];
 
 const STATUS_FILTER_OPTIONS = [
-  { value: '2xx', label: '2xx Success' },
-  { value: '3xx', label: '3xx Redirect' },
-  { value: '4xx', label: '4xx Client Error' },
-  { value: '5xx', label: '5xx Server Error' }
+  { value: '2xx', labelKey: 'MOCK_SERVER.N2XX_SUCCESS' },
+  { value: '3xx', labelKey: 'MOCK_SERVER.N3XX_REDIRECT' },
+  { value: '4xx', labelKey: 'MOCK_SERVER.N4XX_CLIENT_ERROR' },
+  { value: '5xx', labelKey: 'MOCK_SERVER.N5XX_SERVER_ERROR' }
 ];
 
 const RequestLog = ({ mockServerUid, location }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const logs = useSelector((state) => state.mockServer.requestLogs[mockServerUid]) || [];
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -271,7 +267,7 @@ const RequestLog = ({ mockServerUid, location }) => {
   const columns = [
     {
       key: 'timestamp',
-      name: 'Time',
+      name: t('MOCK_SERVER.TIME'),
       width: '13%',
       render: ({ value }) => {
         const label = formatTimestamp(value);
@@ -281,29 +277,29 @@ const RequestLog = ({ mockServerUid, location }) => {
     },
     {
       key: 'method',
-      name: 'Method',
+      name: t('COMMON.METHOD'),
       width: '9%',
       render: ({ value }) => <MethodBadge method={value} className="method-badge" />
     },
     {
       key: 'path',
-      name: 'Path',
+      name: t('COMMON.PATH'),
       render: ({ value }) => <span className="log-path truncate-cell" title={value}>{value}</span>
     },
     {
       key: 'mockResponse',
-      name: 'Mock Response',
+      name: t('MOCK_SERVER.MOCK_RESPONSE'),
       width: '18%',
       getValue: getMatchedMockResponseName,
       render: ({ value, row }) => (
         row.matched
           ? <span className="truncate-cell" title={value || undefined}>{value || '-'}</span>
-          : <span className="no-match-label">No Match</span>
+          : <span className="no-match-label">{t('MOCK_SERVER.NO_MATCH_2')}</span>
       )
     },
     {
       key: 'statusCode',
-      name: 'Status',
+      name: t('COMMON.STATUS'),
       width: '8%',
       render: ({ value, row }) => (
         <span className={`status-code truncate-cell ${getStatusClass(value, row.matched)}`} title={String(value)}>{value}</span>
@@ -311,7 +307,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     },
     {
       key: 'delay',
-      name: 'Delay',
+      name: t('MOCK_SERVER.DELAY'),
       width: '8%',
       render: ({ value }) => {
         const label = value > 0 ? `${value}ms` : '-';
@@ -321,9 +317,9 @@ const RequestLog = ({ mockServerUid, location }) => {
     },
     {
       key: 'duration',
-      name: 'Duration',
+      name: t('MOCK_SERVER.DURATION'),
       width: '9%',
-      render: ({ value }) => <span className="truncate-cell" title={`${value}ms`}>{value}ms</span>
+      render: ({ value }) => <span className="truncate-cell" title={`${value}ms`}>{`${value}ms`}</span>
     }
   ];
 
@@ -331,7 +327,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     return (
       <StyledWrapper className="h-full w-full">
         <div className="text-xs text-muted empty-state">
-          No requests logged yet. Send requests to the mock server to see them here.
+          {t('MOCK_SERVER.NO_REQUESTS_LOGGED_YET_SEND_REQUESTS')}
         </div>
       </StyledWrapper>
     );
@@ -341,23 +337,23 @@ const RequestLog = ({ mockServerUid, location }) => {
     <StyledWrapper className="h-full w-full">
       <div className="flex items-center gap-2 mb-4">
         <FilterDropdown
-          label="Match"
-          options={MATCH_FILTER_OPTIONS}
+          label={t('MOCK_SERVER.MATCH')}
+          options={MATCH_FILTER_OPTIONS.map((option) => ({ ...option, label: t(option.labelKey) }))}
           value={matchFilter}
           onChange={setMatchFilter}
-          allLabel="All Requests"
+          allLabel={t('MOCK_SERVER.ALL_REQUESTS')}
           testId="mock-server-match-filter"
         />
         <FilterDropdown
-          label="Status"
-          options={STATUS_FILTER_OPTIONS}
+          label={t('MOCK_SERVER.STATUS')}
+          options={STATUS_FILTER_OPTIONS.map((option) => ({ ...option, label: t(option.labelKey) }))}
           value={statusFilter}
           onChange={setStatusFilter}
-          allLabel="All Status"
+          allLabel={t('MOCK_SERVER.ALL_STATUSES')}
           testId="mock-server-status-filter"
         />
         <div className="flex-grow" />
-        <span className="text-xs text-muted" data-testid="mock-server-log-count">{logs.length} requests</span>
+        <span className="text-xs text-muted" data-testid="mock-server-log-count">{t('MOCK_SERVER.REQUESTS', { count: logs.length })}</span>
         <Button
           variant="ghost"
           color="secondary"
@@ -366,7 +362,7 @@ const RequestLog = ({ mockServerUid, location }) => {
           onClick={handleClear}
           data-testid="mock-server-log-clear"
         >
-          Clear
+          {t('MOCK_SERVER.CLEAR')}
         </Button>
       </div>
 

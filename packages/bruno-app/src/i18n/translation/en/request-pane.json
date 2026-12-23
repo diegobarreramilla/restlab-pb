@@ -254,6 +254,18 @@
     "QUERY_BUILDER_CRASHED": "Something went wrong",
     "QUERY_BUILDER_CRASHED_HINT": "The Query Builder encountered an unexpected error. Try reloading the schema or manually using the editor.",
     "GRAPHQL_PRETTIFY_FAILED": "Error occurred while prettifying GraphQL query",
-    "QUERY_EDITOR": "Query Editor"
+    "QUERY_EDITOR": "Query Editor",
+    "NO_ACCESS_TOKEN_RECEIVED_FROM_AUTHORIZATION": "No access token received from authorization server",
+    "AN_ERROR_OCCURRED_WHILE_FETCHING_TOKEN": "An error occurred while fetching token!",
+    "AN_ERROR_OCCURRED_WHILE_REFRESHING_TOKEN": "An error occurred while refreshing token!",
+    "ADD_METADATA": "Add Metadata",
+    "INPUT_REQUIRED": "Input Required",
+    "ADD_HEADERS": "Add Headers",
+    "AUTH_MODE_NOT_SUPPORTED_BY": "{{modeLabel}} is not supported by {{protocolLabel}}. Using no auth instead.",
+    "AUTH_MODE_NOT_SUPPORTED": "{{modeLabel}} is not supported. Using no auth instead.",
+    "FOLDER_NAMED": "folder “{{name}}”",
+    "COLLECTION_NAMED": "collection “{{name}}”",
+    "SELF_DESCRIPTIVE": "Self descriptive.",
+    "AKAMAI_EDGEGRID_BETA": "Akamai EdgeGrid (Beta)"
   }
 }

@@ -83,7 +83,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
       placeholder: t('COMMON.NAME'),
@@ -91,7 +91,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
     },
     {
       key: 'value',
-      name: varType === 'request' ? 'Value' : (
+      name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
           <span>{t('COMMON.EXPR')}</span>
           <InfoTip className="tooltip-mod" content="You can write any valid JS expression here" infotipId={`request-${varType}-var`} />

@@ -362,10 +362,10 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
 
   const renderInheritedHeaderAction = useCallback((row) => {
     if (row.rowType === ROW_TYPE.INHERITED) {
-      const sourceName = row.source.name || 'Unnamed';
+      const sourceName = row.source.name || t('COMMON.UNNAMED');
       const sourceLabel = row.source.type === 'folder'
-        ? `folder “${sourceName}”`
-        : `collection “${sourceName}”`;
+        ? t('REQUEST_PANE.FOLDER_NAMED', { name: sourceName })
+        : t('REQUEST_PANE.COLLECTION_NAMED', { name: sourceName });
 
       return (
         <HeaderHint
@@ -444,7 +444,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       placeholder: t('COMMON.NAME'),
       width: '20%',
@@ -474,7 +474,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: t('COMMON.VALUE'),
       render: ({ row, value, onChange }) => {
         if (row.rowType === ROW_TYPE.INHERITED || row.rowType === ROW_TYPE.DEFAULT) {

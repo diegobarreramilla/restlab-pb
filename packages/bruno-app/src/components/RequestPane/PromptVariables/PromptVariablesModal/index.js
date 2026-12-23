@@ -5,7 +5,7 @@ import StyledWrapper from './StyledWrapper';
 import { IconAlertTriangle } from '@tabler/icons';
 import { useTranslation } from 'react-i18next';
 
-export default function PromptVariablesModal({ title = 'Input Required', prompts, onSubmit, onCancel }) {
+export default function PromptVariablesModal({ title, prompts, onSubmit, onCancel }) {
   const { t } = useTranslation();
   const [values, setValues] = useState({});
 
@@ -21,7 +21,7 @@ export default function PromptVariablesModal({ title = 'Input Required', prompts
     <Portal>
       <Modal
         size="lg"
-        title={title}
+        title={title ?? t('REQUEST_PANE.INPUT_REQUIRED')}
         confirmText={t('REQUEST_PANE.CONTINUE')}
         cancelText={t('COMMON.CANCEL')}
         handleConfirm={() => onSubmit(values)}

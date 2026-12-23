@@ -16,11 +16,13 @@ import MultipartFileChipsCell from 'components/MultipartFileChipsCell';
 import StyledWrapper from './StyledWrapper';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const fileBasename = (filePath) =>
   filePath ? path.basename(normalizePath(String(filePath))) : '';
 
 const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, editMode = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -180,7 +182,7 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
   const columns = [
     {
       key: 'name',
-      name: 'Key',
+      name: t('COMMON.KEY'),
       isKeyField: true,
       placeholder: 'Key',
       width: '30%',
@@ -188,7 +190,7 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
     },
     {
       key: 'value',
-      name: 'Value',
+      name: t('COMMON.VALUE'),
       placeholder: 'Value',
       width: '40%',
       readOnly: !editMode,

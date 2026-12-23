@@ -185,7 +185,7 @@ const OpenCollectionModal = ({ onClose }) => {
             <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
             <SelectionList
               title={t('COMMON.COLLECTIONS')}
-              searchPlaceholder="Search Collections"
+              searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
               items={collectionPaths}
               selectedItems={selectedCollectionPaths}
               onSelectAll={handleSelectAllCollections}

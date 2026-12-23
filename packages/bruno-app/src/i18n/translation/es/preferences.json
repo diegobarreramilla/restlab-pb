@@ -205,6 +205,8 @@
     "ENABLED_MODELS_COUNT_one": "{{enabled}}/{{count}} modelo",
     "ENABLED_MODELS_COUNT_other": "{{enabled}}/{{count}} modelos",
     "ENABLED_MODELS_COUNT_many": "{{enabled}}/{{count}} modelos",
-    "ONLY_ON_SHORTCUT": "Solo con {{shortcut}}"
+    "ONLY_ON_SHORTCUT": "Solo con {{shortcut}}",
+    "ADD_A_PROVIDER_API_KEY_IN": "Añade la clave de API de un proveedor en la pestaña Configuración para activar el autocompletado.",
+    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No hay modelos. Activa un modelo en la tarjeta de su proveedor, en Configuración."
   }
 }

@@ -62,9 +62,9 @@ const AutocompletePane = ({
   // get suggestions yet.
   let blockerMessage = null;
   if (!hasConfiguredProvider) {
-    blockerMessage = 'Add a provider API key in the Configuration tab to enable autocomplete.';
+    blockerMessage = t('PREFERENCES.ADD_A_PROVIDER_API_KEY_IN');
   } else if (!hasUsableModel) {
-    blockerMessage = 'No models are available. Enable a model on its provider card in Configuration.';
+    blockerMessage = t('PREFERENCES.NO_MODELS_ARE_AVAILABLE_ENABLE_A');
   }
 
   return (

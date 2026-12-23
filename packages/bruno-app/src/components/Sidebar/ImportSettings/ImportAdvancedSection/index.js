@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { IconChevronRight } from '@tabler/icons';
 import { stopEnterFromConfirmingModal } from 'utils/common';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
-const ImportAdvancedSection = ({ title = 'Advanced', children }) => {
+const ImportAdvancedSection = ({ title, children }) => {
+  const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -17,7 +19,7 @@ const ImportAdvancedSection = ({ title = 'Advanced', children }) => {
         data-testid="import-advanced-section-toggle"
       >
         <IconChevronRight className="advanced-chevron" size={16} strokeWidth={1.5} aria-hidden="true" />
-        <span className="font-medium">{title}</span>
+        <span className="font-medium">{title ?? t('COMMON.ADVANCED')}</span>
       </button>
       <div key={expanded ? 'open' : 'closed'} className="advanced-content flex flex-col gap-4">{children}</div>
     </StyledWrapper>

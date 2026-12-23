@@ -3,11 +3,13 @@ import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import { clearCollectionUpdate } from 'providers/ReduxStore/slices/openapi-sync';
 import { formatIpcError } from 'utils/common/error';
+import { useTranslation } from 'react-i18next';
 
 const useSyncFlow = ({
   collection, specDrift, remoteDrift, collectionDrift,
   setError, checkForUpdates
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [pendingSyncMode, setPendingSyncMode] = useState(null);
@@ -79,9 +81,9 @@ const useSyncFlow = ({
 
       dispatch(clearCollectionUpdate({ collectionUid: collection.uid }));
       toast.success(
-        mode === 'spec-only' ? 'Spec updated successfully'
-          : mode === 'reset' ? 'Collection reset to spec successfully'
-            : 'Collection synced successfully'
+        mode === 'spec-only' ? t('OPENAPI_SYNC.SPEC_UPDATED_SUCCESSFULLY')
+          : mode === 'reset' ? t('OPENAPI_SYNC.COLLECTION_RESET_TO_SPEC_SUCCESSFULLY')
+            : t('OPENAPI_SYNC.COLLECTION_SYNCED_SUCCESSFULLY')
       );
 
       // Re-check to show "up to date" state
@@ -143,17 +145,17 @@ const useSyncFlow = ({
     const groups = [];
     const actuallyAdded = (remoteDrift.missing || []).filter((ep) => specAddedIds.has(ep.id));
     if (actuallyAdded.length > 0) {
-      groups.push({ label: 'New endpoints to add', type: 'add', endpoints: actuallyAdded });
+      groups.push({ label: t('OPENAPI_SYNC.NEW_ENDPOINTS_TO_ADD'), type: 'add', endpoints: actuallyAdded });
     }
     if (remoteDrift.modified?.length > 0) {
-      groups.push({ label: 'Endpoints to update', type: 'update', endpoints: remoteDrift.modified });
+      groups.push({ label: t('OPENAPI_SYNC.ENDPOINTS_TO_UPDATE'), type: 'update', endpoints: remoteDrift.modified });
     }
     const actuallyRemoved = (remoteDrift.localOnly || []).filter((ep) => specRemovedIds.has(ep.id));
     if (actuallyRemoved.length > 0) {
-      groups.push({ label: 'Endpoints to delete', type: 'remove', endpoints: actuallyRemoved });
+      groups.push({ label: t('OPENAPI_SYNC.ENDPOINTS_TO_DELETE'), type: 'remove', endpoints: actuallyRemoved });
     }
     return groups;
-  }, [remoteDrift, specAddedIds, specRemovedIds]);
+  }, [remoteDrift, specAddedIds, specRemovedIds, t]);
 
   return {
     isSyncing, showConfirmModal, confirmGroups,

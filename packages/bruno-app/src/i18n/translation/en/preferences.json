@@ -204,6 +204,8 @@
     "ENDPOINT": "Endpoint",
     "ENABLED_MODELS_COUNT_one": "{{enabled}}/{{count}} model",
     "ENABLED_MODELS_COUNT_other": "{{enabled}}/{{count}} models",
-    "ONLY_ON_SHORTCUT": "Only on {{shortcut}}"
+    "ONLY_ON_SHORTCUT": "Only on {{shortcut}}",
+    "ADD_A_PROVIDER_API_KEY_IN": "Add a provider API key in the Configuration tab to enable autocomplete.",
+    "NO_MODELS_ARE_AVAILABLE_ENABLE_A": "No models are available. Enable a model on its provider card in Configuration."
   }
 }

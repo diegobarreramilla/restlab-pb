@@ -19,8 +19,10 @@ import { findUsedVarsRowUids, plainVariableUsageWarning } from 'utils/sensitive-
 import { setFolderVars, moveFolderVar } from 'providers/ReduxStore/slices/collections/index';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDraft }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -75,7 +77,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
       placeholder: 'Name',
@@ -83,7 +85,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
     },
     {
       key: 'value',
-      name: varType === 'request' ? 'Value' : (
+      name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
           <span>Expr</span>
           <InfoTip content="You can write any valid JS expression here" infotipId={`folder-${varType}-var`} />

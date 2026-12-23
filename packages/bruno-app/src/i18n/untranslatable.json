@@ -89,6 +89,13 @@
     "ignore",
     "true",
     "utf8",
-    "yml"
+    "yml",
+    "ms",
+    "grpc",
+    "ws",
+    "gql",
+    "WebSockets",
+    "equals",
+    "notEquals"
   ]
 }

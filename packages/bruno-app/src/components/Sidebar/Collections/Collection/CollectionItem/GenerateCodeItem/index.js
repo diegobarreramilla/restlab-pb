@@ -110,8 +110,9 @@ const GenerateCodeItem = ({ collectionUid, item, onClose, isExample = false, exa
     }
   };
 
-  // Update modal title based on mode
-  const modalTitle = isExample ? `Generate Code - ${get(item, 'draft.examples', []).find((e) => e.uid === exampleUid)?.name || 'Example'}` : 'Generate Code';
+  const modalTitle = isExample
+    ? t('SIDEBAR.GENERATE_CODE_FOR_EXAMPLE', { name: get(item, 'draft.examples', []).find((e) => e.uid === exampleUid)?.name || t('COMMON.EXAMPLE') })
+    : t('COMMON.GENERATE_CODE');
 
   return (
     <Modal size="lg" title={modalTitle} handleCancel={onClose} hideFooter={true}>

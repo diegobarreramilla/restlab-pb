@@ -91,6 +91,9 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
 - `src/i18n/index.spec.js` fails when a key is missing in one language or the two disagree on
   `{{variables}}` or tags. The e2e suite pins English (`display.language: 'en'` in `playwright/index.ts`).
 - Words used across screens (Cancel, Save, Name, Delete…) live in `COMMON`; reuse them instead of a new key.
+- Interface text is more than JSX text: table column headers (`name` in `{ key, name, width }`), any prop or
+  variable named `…Label`, `…Text`, `…Title`, `…Message`, `…Placeholder`, and a prop's default value. A default
+  can't call `t`: leave the prop undefined and fall back where it renders (`title ?? t('COMMON.ADVANCED')`).
 - `src/i18n/hardcoded-text.spec.js` runs `scripts/i18n-audit.js` and holds each file's count of text written
   straight into the source to `src/i18n/hardcoded-text-baseline.json`: it may only go down. After translating,
   run `node packages/bruno-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every

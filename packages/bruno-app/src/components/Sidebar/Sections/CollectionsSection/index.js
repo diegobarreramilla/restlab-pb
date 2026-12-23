@@ -164,11 +164,11 @@ const CollectionsSection = () => {
   const getSortLabel = () => {
     switch (collectionSortOrder) {
       case 'alphabetical':
-        return 'Sort Z-A';
+        return t('SIDEBAR.SORT_Z_A');
       case 'reverseAlphabetical':
-        return 'Clear sort';
+        return t('SIDEBAR.CLEAR_SORT');
       default:
-        return 'Sort A-Z';
+        return t('SIDEBAR.SORT_A_Z');
     }
   };
 
