@@ -7,6 +7,7 @@ import { useTheme } from 'providers/Theme';
 import { clearTerminalCwdRequest } from 'providers/ReduxStore/slices/logs';
 import StyledWrapper from './StyledWrapper';
 import SessionList from './SessionList';
+import { useTranslation } from 'react-i18next';
 import '@xterm/xterm/css/xterm.css';
 
 // Build xterm.js theme from app theme
@@ -216,6 +217,7 @@ const fitTerminal = (activeSessionId, container) => {
 };
 
 const TerminalTab = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const terminalCwdRequest = useSelector((state) => state.logs.terminalCwdRequest);
   const terminalRef = useRef(null);
@@ -436,7 +438,7 @@ const TerminalTab = () => {
         {/* Left Sidebar */}
         <div className="terminal-sessions-sidebar">
           <div className="terminal-sessions-header">
-            <span>Sessions</span>
+            <span>{t('DEVTOOLS.SESSIONS')}</span>
             <IconPlus
               size={16}
               style={{ cursor: 'pointer', color: '#888' }}
@@ -444,14 +446,14 @@ const TerminalTab = () => {
                 e.stopPropagation();
                 createNewSession();
               }}
-              title="New Terminal Session"
+              title={t('DEVTOOLS.NEW_TERMINAL_SESSION')}
             />
           </div>
           <div className="terminal-sessions-list">
             {isLoading ? (
-              <div style={{ padding: '12px', color: '#888', fontSize: '13px' }}>Loading sessions...</div>
+              <div style={{ padding: '12px', color: '#888', fontSize: '13px' }}>{t('DEVTOOLS.LOADING_SESSIONS')}</div>
             ) : sessions.length === 0 ? (
-              <div style={{ padding: '12px', color: '#888', fontSize: '13px' }}>No active sessions</div>
+              <div style={{ padding: '12px', color: '#888', fontSize: '13px' }}>{t('DEVTOOLS.NO_ACTIVE_SESSIONS')}</div>
             ) : (
               <SessionList
                 sessions={sessions}
@@ -468,7 +470,7 @@ const TerminalTab = () => {
           {!activeSessionId && window.ipcRenderer && (
             <div className="terminal-loading">
               <IconTerminal2 size={24} strokeWidth={1.5} />
-              <span>No terminal session selected</span>
+              <span>{t('DEVTOOLS.NO_TERMINAL_SESSION_SELECTED')}</span>
             </div>
           )}
           <div

@@ -135,7 +135,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
       key: 'filePath',
       name: t('COMMON.FILE'),
       isKeyField: true,
-      placeholder: 'File',
+      placeholder: t('COMMON.FILE'),
       width: '30%',
       readOnly: !editMode,
       render: ({ row, value, onChange }) => (
@@ -152,7 +152,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
     {
       key: 'contentType',
       name: 'Content-Type',
-      placeholder: 'Auto',
+      placeholder: t('COMMON.AUTO'),
       width: '20%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -160,7 +160,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
           className="flex items-center justify-center"
           onSave={() => {}}
           theme={storedTheme}
-          placeholder={!value ? 'Auto' : ''}
+          placeholder={!value ? t('COMMON.AUTO') : ''}
           value={value || ''}
           onChange={onChange}
           onRun={() => {}}

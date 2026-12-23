@@ -102,6 +102,7 @@
     "YML",
     "Esc",
     "hexdump",
-    "[Buffer Buffer]"
+    "[Buffer Buffer]",
+    "PID"
   ]
 }

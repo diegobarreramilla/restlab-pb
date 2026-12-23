@@ -14,8 +14,10 @@ import { APP_NAME, ISSUES_URL } from 'utils/branding';
 import { openIssueReport } from 'utils/issue-report';
 import platformLib from 'platform';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const ErrorInfoTab = ({ error }) => {
+  const { t } = useTranslation();
   const { version } = useApp();
 
   const formatTimestamp = (timestamp) => {
@@ -72,11 +74,11 @@ ${error.args ? error.args.map((arg, index) => {
   return (
     <div className="tab-content">
       <div className="section">
-        <h4>Error Information</h4>
+        <h4>{t('DEVTOOLS.ERROR_INFORMATION')}</h4>
         <div className="info-grid">
           <div className="info-item">
             <label>Message:</label>
-            <span className="error-message-full">{error.message || 'No message available'}</span>
+            <span className="error-message-full">{error.message || t('DEVTOOLS.NO_MESSAGE_AVAILABLE')}</span>
           </div>
 
           {error.filename && (
@@ -102,16 +104,16 @@ ${error.args ? error.args.map((arg, index) => {
 
       {ISSUES_URL && (
         <div className="section">
-          <h4>Report Issue</h4>
+          <h4>{t('DEVTOOLS.REPORT_ISSUE')}</h4>
           <div className="report-section">
-            <p>Found a bug? Help us improve {APP_NAME} by reporting this error.</p>
+            <p>{t('DEVTOOLS.FOUND_A_BUG_HELP_US_IMPROVE', { APP_NAME })}</p>
             <button
               className="report-button"
               onClick={handleReportIssue}
-              title="Report this error"
+              title={t('DEVTOOLS.REPORT_THIS_ERROR')}
             >
               <IconBrandGithub size={16} strokeWidth={1.5} />
-              <span>Report Issue</span>
+              <span>{t('DEVTOOLS.REPORT_ISSUE')}</span>
             </button>
           </div>
         </div>
@@ -121,6 +123,7 @@ ${error.args ? error.args.map((arg, index) => {
 };
 
 const StackTraceTab = ({ error }) => {
+  const { t } = useTranslation();
   const formatStackTrace = (stack) => {
     if (!stack) return 'Stack trace not available';
 
@@ -134,7 +137,7 @@ const StackTraceTab = ({ error }) => {
   return (
     <div className="tab-content">
       <div className="section">
-        <h4>Stack Trace</h4>
+        <h4>{t('DEVTOOLS.STACK_TRACE')}</h4>
         <div className="stack-trace-container">
           <pre className="stack-trace">
             {formatStackTrace(error.stack)}
@@ -146,6 +149,7 @@ const StackTraceTab = ({ error }) => {
 };
 
 const ArgumentsTab = ({ error }) => {
+  const { t } = useTranslation();
   const formatArguments = (args) => {
     if (!args || args.length === 0) return 'No arguments available';
 
@@ -170,7 +174,7 @@ const ArgumentsTab = ({ error }) => {
   return (
     <div className="tab-content">
       <div className="section">
-        <h4>Arguments</h4>
+        <h4>{t('DEVTOOLS.ARGUMENTS')}</h4>
         <div className="arguments-container">
           <pre className="arguments">
             {formatArguments(error.args)}
@@ -182,6 +186,7 @@ const ArgumentsTab = ({ error }) => {
 };
 
 const ErrorDetailsPanel = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { selectedError } = useSelector((state) => state.logs);
   const [activeTab, setActiveTab] = useState('info');
@@ -215,14 +220,14 @@ const ErrorDetailsPanel = () => {
       <div className="panel-header">
         <div className="panel-title">
           <IconBug size={16} strokeWidth={1.5} />
-          <span>Error Details</span>
+          <span>{t('DEVTOOLS.ERROR_DETAILS')}</span>
           <span className="error-time">({formatTime(selectedError.timestamp)})</span>
         </div>
 
         <button
           className="close-button"
           onClick={handleClose}
-          title="Close details panel"
+          title={t('DEVTOOLS.CLOSE_DETAILS_PANEL')}
         >
           <IconX size={16} strokeWidth={1.5} />
         </button>
@@ -234,7 +239,7 @@ const ErrorDetailsPanel = () => {
           onClick={() => setActiveTab('info')}
         >
           <IconFileText size={14} strokeWidth={1.5} />
-          Info
+          {t('DEVTOOLS.INFO')}
         </button>
 
         <button
@@ -242,7 +247,7 @@ const ErrorDetailsPanel = () => {
           onClick={() => setActiveTab('stack')}
         >
           <IconStack size={14} strokeWidth={1.5} />
-          Stack
+          {t('DEVTOOLS.STACK')}
         </button>
 
         <button
@@ -250,7 +255,7 @@ const ErrorDetailsPanel = () => {
           onClick={() => setActiveTab('args')}
         >
           <IconCode size={14} strokeWidth={1.5} />
-          Args
+          {t('DEVTOOLS.ARGS')}
         </button>
       </div>
 

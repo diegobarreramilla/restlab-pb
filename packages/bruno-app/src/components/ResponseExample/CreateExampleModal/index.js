@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import Modal from 'components/Modal';
 import Portal from 'components/Portal';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
-const CreateExampleModal = ({ isOpen, onClose, onSave, title = 'Create Response Example', initialName = '', confirmText = 'Create Example' }) => {
+const CreateExampleModal = ({ isOpen, onClose, onSave, title, initialName = '', confirmText }) => {
+  const { t } = useTranslation();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [nameError, setNameError] = useState('');
@@ -51,18 +54,18 @@ const CreateExampleModal = ({ isOpen, onClose, onSave, title = 'Create Response 
     <Portal>
       <Modal
         size="md"
-        title={title}
+        title={title ?? t('RESPONSE_EXAMPLE.CREATE_RESPONSE_EXAMPLE')}
         handleCancel={handleClose}
         handleConfirm={handleConfirm}
-        confirmText={confirmText}
-        cancelText="Cancel"
+        confirmText={confirmText ?? t('RESPONSE_EXAMPLE.CREATE_EXAMPLE')}
+        cancelText={t('COMMON.CANCEL')}
         isOpen={isOpen}
         dataTestId="create-example-modal"
       >
         <div className="space-y-4">
           <div>
             <label htmlFor="exampleName" className="block font-medium">
-              Example Name<span className="text-red-600">*</span>
+              <Trans i18nKey="RESPONSE_EXAMPLE.EXAMPLE_NAME" components={{ c0: <span className="text-red-600" /> }} />
             </label>
             <input
               id="exampleName"
@@ -83,7 +86,7 @@ const CreateExampleModal = ({ isOpen, onClose, onSave, title = 'Create Response 
 
           <div>
             <label htmlFor="exampleDescription" className="block font-medium">
-              Description
+              {t('COMMON.DESCRIPTION')}
             </label>
             <textarea
               id="exampleDescription"

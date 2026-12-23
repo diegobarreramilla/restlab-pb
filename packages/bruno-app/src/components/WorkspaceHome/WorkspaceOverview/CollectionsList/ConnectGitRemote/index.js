@@ -6,8 +6,11 @@ import toast from 'react-hot-toast';
 import Modal from 'components/Modal';
 import { isGitRepositoryUrl } from 'utils/git';
 import { connectCollectionToGit } from 'providers/ReduxStore/slices/workspaces/actions';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const ConnectGitRemote = ({ collectionPath, collectionName, initialUrl = '', onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const activeWorkspaceUid = useSelector((state) => state.workspaces.activeWorkspaceUid);
@@ -20,8 +23,8 @@ const ConnectGitRemote = ({ collectionPath, collectionName, initialUrl = '', onC
     validationSchema: Yup.object({
       remoteUrl: Yup.string()
         .trim()
-        .required('Git remote URL is required')
-        .test('is-git-url', 'Enter a valid Git URL', (value) => isGitRepositoryUrl(value))
+        .required(t('WORKSPACE_HOME.GIT_REMOTE_URL_IS_REQUIRED'))
+        .test('is-git-url', t('WORKSPACE_HOME.ENTER_A_VALID_GIT_URL'), (value) => isGitRepositoryUrl(value))
     }),
     onSubmit: (values) => {
       dispatch(
@@ -32,7 +35,7 @@ const ConnectGitRemote = ({ collectionPath, collectionName, initialUrl = '', onC
         })
       )
         .then(() => {
-          toast.success('Git remote connected');
+          toast.success(t('WORKSPACE_HOME.GIT_REMOTE_CONNECTED'));
           onClose();
         })
         .catch(() => {
@@ -45,8 +48,8 @@ const ConnectGitRemote = ({ collectionPath, collectionName, initialUrl = '', onC
     inputRef.current?.focus();
   }, []);
 
-  const title = initialUrl ? 'Update Git Remote' : 'Connect to Git';
-  const confirmText = initialUrl ? 'Update' : 'Connect';
+  const title = initialUrl ? t('WORKSPACE_HOME.UPDATE_GIT_REMOTE') : t('WORKSPACE_HOME.CONNECT_TO_GIT');
+  const confirmText = initialUrl ? t('WORKSPACE_HOME.UPDATE') : t('WORKSPACE_HOME.CONNECT');
 
   return (
     <Modal size="md" title={title} confirmText={confirmText} handleConfirm={() => formik.handleSubmit()} handleCancel={onClose}>
@@ -54,21 +57,16 @@ const ConnectGitRemote = ({ collectionPath, collectionName, initialUrl = '', onC
         {collectionName ? (
           <div className="text-sm text-muted mb-3 leading-relaxed break-words space-y-2">
             <p className="m-0">
-              Linking{' '}
-              <span className="font-medium text-inherit break-words" title={collectionName}>
-                {collectionName}
-              </span>{' '}
-              to a remote Git repository.
+              <Trans i18nKey="WORKSPACE_HOME.LINKING_TO_A_REMOTE_GIT_REPOSITORY" values={{ collectionName }} components={{ c0: <span className="font-medium text-inherit break-words" title={collectionName} /> }} />
             </p>
             <p className="m-0">
-              The URL is saved in <span className="font-mono">workspace.yml</span> only. Your collection files on disk are not
-              modified.
+              <Trans i18nKey="WORKSPACE_HOME.THE_URL_IS_SAVED_IN_WORKSPACE" components={{ c0: <span className="font-mono" /> }} />
             </p>
           </div>
         ) : null}
         <div>
           <label htmlFor="remoteUrl" className="block font-medium">
-            Git Remote URL
+            {t('WORKSPACE_HOME.GIT_REMOTE_URL')}
           </label>
           <input
             id="remoteUrl"

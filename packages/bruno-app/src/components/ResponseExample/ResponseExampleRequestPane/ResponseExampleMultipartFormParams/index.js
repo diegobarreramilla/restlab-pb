@@ -82,9 +82,9 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
         }
 
         if (skipped.length === 1) {
-          toast(`"${fileBasename(skipped[0])}" is already added`);
+          toast(t('RESPONSE_EXAMPLE.IS_ALREADY_ADDED', { fileBasename: fileBasename(skipped[0]) }));
         } else if (skipped.length > 1) {
-          toast(`${skipped.length} files are already added — skipped`);
+          toast(t('RESPONSE_EXAMPLE.FILES_ALREADY_ADDED_SKIPPED', { count: skipped.length }));
         }
 
         const autoContentType = getMultipartAutoContentType(merged);
@@ -184,14 +184,14 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
       key: 'name',
       name: t('COMMON.KEY'),
       isKeyField: true,
-      placeholder: 'Key',
+      placeholder: t('COMMON.KEY'),
       width: '30%',
       readOnly: !editMode
     },
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       width: '40%',
       readOnly: !editMode,
       render: ({ row, value, onChange }) => {
@@ -220,14 +220,14 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
                 collection={collection}
                 item={item}
                 readOnly={!editMode}
-                placeholder={!value ? 'Value' : ''}
+                placeholder={!value ? t('COMMON.VALUE') : ''}
                 variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
               />
             </div>
             <button
               className="upload-btn ml-1"
               onClick={() => handleBrowseFiles(row, onChange)}
-              title="Select File"
+              title={t('COMMON.SELECT_FILE')}
             >
               <IconUpload size={16} />
             </button>
@@ -238,14 +238,14 @@ const ResponseExampleMultipartFormParams = ({ item, collection, exampleUid, edit
     {
       key: 'contentType',
       name: 'Content-Type',
-      placeholder: 'Auto',
+      placeholder: t('COMMON.AUTO'),
       width: '30%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
         <SingleLineEditor
           onSave={() => {}}
           theme={storedTheme}
-          placeholder={!value ? 'Auto' : ''}
+          placeholder={!value ? t('COMMON.AUTO') : ''}
           value={value || ''}
           onChange={onChange}
           onRun={() => {}}

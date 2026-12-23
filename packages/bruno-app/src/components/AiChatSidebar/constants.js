@@ -1,54 +1,54 @@
 export const PROCESSING_STAGES = [
-  { id: 'sending', label: 'Sending request', icon: 'send' },
-  { id: 'thinking', label: 'AI is thinking', icon: 'sparkles' },
-  { id: 'generating', label: 'Generating response', icon: 'wand' },
-  { id: 'applying', label: 'Preparing changes', icon: 'code' }
+  { id: 'sending', labelKey: 'AI_CHAT_SIDEBAR.SENDING_REQUEST', icon: 'send' },
+  { id: 'thinking', labelKey: 'AI_CHAT_SIDEBAR.AI_IS_THINKING', icon: 'sparkles' },
+  { id: 'generating', labelKey: 'AI_CHAT_SIDEBAR.GENERATING_RESPONSE', icon: 'wand' },
+  { id: 'applying', labelKey: 'AI_CHAT_SIDEBAR.PREPARING_CHANGES', icon: 'code' }
 ];
 
-export const CONTENT_TYPE_LABELS = {
-  'app': 'App',
-  'tests': 'Tests',
-  'pre-request': 'Script',
-  'post-response': 'Script',
-  'docs': 'Docs'
+export const CONTENT_TYPE_LABEL_KEYS = {
+  'app': 'COMMON.APP',
+  'tests': 'COMMON.TESTS',
+  'pre-request': 'AI_CHAT_SIDEBAR.SCRIPT',
+  'post-response': 'AI_CHAT_SIDEBAR.SCRIPT',
+  'docs': 'COMMON.DOCS'
 };
 
 export const SUGGESTIONS_BY_TYPE = {
   'app': [
-    { label: 'Create a form for this request', prompt: 'Create a simple form to send this request' },
-    { label: 'Add a loading spinner', prompt: 'Add a loading spinner while the request is pending' },
-    { label: 'Show response in a table', prompt: 'Display the response data in a table' },
-    { label: 'Add error handling', prompt: 'Add error handling with user-friendly messages' }
+    { labelKey: 'AI_CHAT_SIDEBAR.CREATE_A_FORM_FOR_THIS_REQUEST', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_CREATE_A_FORM_FOR_THIS_REQUEST' },
+    { labelKey: 'AI_CHAT_SIDEBAR.ADD_A_LOADING_SPINNER', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_ADD_A_LOADING_SPINNER' },
+    { labelKey: 'AI_CHAT_SIDEBAR.SHOW_RESPONSE_IN_A_TABLE', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_SHOW_RESPONSE_IN_A_TABLE' },
+    { labelKey: 'AI_CHAT_SIDEBAR.ADD_ERROR_HANDLING', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_ADD_ERROR_HANDLING' }
   ],
   'tests': [
-    { label: 'Generate basic tests', prompt: 'Generate tests for status code, response body, and headers' },
-    { label: 'Test response structure', prompt: 'Write tests to validate the response body structure and data types' },
-    { label: 'Test error cases', prompt: 'Write tests for common error scenarios' },
-    { label: 'Test response time', prompt: 'Add a test to verify response time is acceptable' }
+    { labelKey: 'AI_CHAT_SIDEBAR.GENERATE_BASIC_TESTS', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_GENERATE_BASIC_TESTS' },
+    { labelKey: 'AI_CHAT_SIDEBAR.TEST_RESPONSE_STRUCTURE', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_TEST_RESPONSE_STRUCTURE' },
+    { labelKey: 'AI_CHAT_SIDEBAR.TEST_ERROR_CASES', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_TEST_ERROR_CASES' },
+    { labelKey: 'AI_CHAT_SIDEBAR.TEST_RESPONSE_TIME', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_TEST_RESPONSE_TIME' }
   ],
   'pre-request': [
-    { label: 'Add authentication', prompt: 'Add authorization header from environment variable' },
-    { label: 'Set dynamic variables', prompt: 'Set dynamic request variables like timestamp or unique ID' },
-    { label: 'Conditional logic', prompt: 'Add conditional logic to modify the request based on environment' }
+    { labelKey: 'AI_CHAT_SIDEBAR.ADD_AUTHENTICATION', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_ADD_AUTHENTICATION' },
+    { labelKey: 'AI_CHAT_SIDEBAR.SET_DYNAMIC_VARIABLES', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_SET_DYNAMIC_VARIABLES' },
+    { labelKey: 'AI_CHAT_SIDEBAR.CONDITIONAL_LOGIC', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_CONDITIONAL_LOGIC' }
   ],
   'post-response': [
-    { label: 'Extract to variables', prompt: 'Extract data from response and save to environment variables' },
-    { label: 'Store auth token', prompt: 'Extract auth token from response and save for future requests' },
-    { label: 'Log response', prompt: 'Log response status and body for debugging' },
-    { label: 'Transform response', prompt: 'Transform and process the response data' }
+    { labelKey: 'AI_CHAT_SIDEBAR.EXTRACT_TO_VARIABLES', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_EXTRACT_TO_VARIABLES' },
+    { labelKey: 'AI_CHAT_SIDEBAR.STORE_AUTH_TOKEN', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_STORE_AUTH_TOKEN' },
+    { labelKey: 'AI_CHAT_SIDEBAR.LOG_RESPONSE', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_LOG_RESPONSE' },
+    { labelKey: 'AI_CHAT_SIDEBAR.TRANSFORM_RESPONSE', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_TRANSFORM_RESPONSE' }
   ],
   'docs': [
-    { label: 'Generate full docs', prompt: 'Generate comprehensive API documentation for this endpoint' },
-    { label: 'Document parameters', prompt: 'Document all request parameters, headers, and body' },
-    { label: 'Add examples', prompt: 'Add request and response examples' },
-    { label: 'Document errors', prompt: 'Document common error responses and status codes' }
+    { labelKey: 'AI_CHAT_SIDEBAR.GENERATE_FULL_DOCS', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_GENERATE_FULL_DOCS' },
+    { labelKey: 'AI_CHAT_SIDEBAR.DOCUMENT_PARAMETERS', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_DOCUMENT_PARAMETERS' },
+    { labelKey: 'AI_CHAT_SIDEBAR.ADD_EXAMPLES', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_ADD_EXAMPLES' },
+    { labelKey: 'AI_CHAT_SIDEBAR.DOCUMENT_ERRORS', promptKey: 'AI_CHAT_SIDEBAR.PROMPT_DOCUMENT_ERRORS' }
   ]
 };
 
-export const PLACEHOLDER_BY_TYPE = {
-  'tests': { empty: 'Describe the tests you want...', filled: 'Ask to modify or add tests...' },
-  'pre-request': { empty: 'Describe the script you want...', filled: 'Ask to modify the script...' },
-  'post-response': { empty: 'Describe the script you want...', filled: 'Ask to modify the script...' },
-  'docs': { empty: 'Describe the documentation...', filled: 'Ask to update the docs...' },
-  'app': { empty: 'Describe the app you want to create...', filled: 'Ask to modify your app...' }
+export const PLACEHOLDER_KEYS_BY_TYPE = {
+  'tests': { empty: 'AI_CHAT_SIDEBAR.DESCRIBE_TESTS', filled: 'AI_CHAT_SIDEBAR.ASK_TO_CHANGE_TESTS' },
+  'pre-request': { empty: 'AI_CHAT_SIDEBAR.DESCRIBE_SCRIPT', filled: 'AI_CHAT_SIDEBAR.ASK_TO_CHANGE_SCRIPT' },
+  'post-response': { empty: 'AI_CHAT_SIDEBAR.DESCRIBE_SCRIPT', filled: 'AI_CHAT_SIDEBAR.ASK_TO_CHANGE_SCRIPT' },
+  'docs': { empty: 'AI_CHAT_SIDEBAR.DESCRIBE_DOCS', filled: 'AI_CHAT_SIDEBAR.ASK_TO_CHANGE_DOCS' },
+  'app': { empty: 'AI_CHAT_SIDEBAR.DESCRIBE_APP', filled: 'AI_CHAT_SIDEBAR.ASK_TO_CHANGE_APP' }
 };

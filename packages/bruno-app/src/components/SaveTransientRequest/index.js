@@ -25,8 +25,11 @@ import { uuid } from 'utils/common';
 import { formatIpcError } from 'utils/common/error';
 import get from 'lodash/get';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOpen = false, onClose, closeAfterSave = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const latestCollection = useSelector((state) =>
@@ -203,7 +206,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
 
       const trimmedName = requestName.trim();
       if (!trimmedName || trimmedName.length === 0) {
-        toast.error('Request name is required');
+        toast.error(t('SAVE_TRANSIENT_REQUEST.REQUEST_NAME_IS_REQUIRED'));
         return;
       }
 
@@ -227,7 +230,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
           );
           baseItem = { ...latestItem, ...parsed, uid: latestItem.uid, pathname: latestItem.pathname };
         } catch (err) {
-          toast.error(formatIpcError(err) || 'Invalid request content - fix it in file mode before saving');
+          toast.error(formatIpcError(err) || t('SAVE_TRANSIENT_REQUEST.INVALID_REQUEST_CONTENT_FIX_IT_IN'));
           return;
         }
       } else {
@@ -281,10 +284,10 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
         }
       });
 
-      toast.success('Request saved successfully');
+      toast.success(t('SAVE_TRANSIENT_REQUEST.REQUEST_SAVED_SUCCESSFULLY'));
       handleClose();
     } catch (err) {
-      toast.error(formatIpcError(err) || 'Failed to save request');
+      toast.error(formatIpcError(err) || t('SAVE_TRANSIENT_REQUEST.FAILED_TO_SAVE_REQUEST'));
       console.error('Error saving request:', err);
     }
   };
@@ -316,7 +319,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
     const trimmedFolderName = newFolderName.trim();
 
     if (!trimmedFolderName) {
-      toast.error('Folder name is required');
+      toast.error(t('COMMON.FOLDER_NAME_IS_REQUIRED'));
       return;
     }
 
@@ -335,7 +338,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
       setPendingFolderNavigation(directoryName);
       handleCancelNewFolder();
     } catch (err) {
-      const errorMessage = err?.message || 'An error occurred while adding the folder';
+      const errorMessage = err?.message || t('SAVE_TRANSIENT_REQUEST.AN_ERROR_OCCURRED_WHILE_ADDING_THE');
       toast.error(errorMessage);
     }
   };
@@ -362,7 +365,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
   const handleCreateNewCollection = async () => {
     const trimmedName = newCollection.name.trim();
     if (!trimmedName) {
-      toast.error('Collection name is required');
+      toast.error(t('SAVE_TRANSIENT_REQUEST.COLLECTION_NAME_IS_REQUIRED'));
       return;
     }
     if (!validateName(trimmedName)) {
@@ -370,7 +373,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
       return;
     }
     if (!newCollection.location) {
-      toast.error('Location is required');
+      toast.error(t('COMMON.LOCATION_IS_REQUIRED'));
       return;
     }
     try {
@@ -379,7 +382,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
       handleCancelNewCollection();
     } catch (err) {
       setPathsBeforeNewCollection(null);
-      toast.error(err?.message || 'An error occurred while creating the collection');
+      toast.error(err?.message || t('SAVE_TRANSIENT_REQUEST.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
     }
   };
 
@@ -403,18 +406,18 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
     <StyledWrapper>
       <Modal
         size="sm"
-        title={isSelectingCollection ? 'Select Collection' : 'Save Request'}
+        title={isSelectingCollection ? t('SAVE_TRANSIENT_REQUEST.SELECT_COLLECTION') : t('SAVE_TRANSIENT_REQUEST.SAVE_REQUEST')}
         handleCancel={handleCancel}
         handleConfirm={handleConfirm}
-        confirmText="Save"
-        cancelText="Cancel"
+        confirmText={t('COMMON.SAVE')}
+        cancelText={t('COMMON.CANCEL')}
         hideFooter={true}
         dataTestId="save-transient-request-modal"
       >
         <div className="save-request-form">
           <div className="form-section">
             <label htmlFor="request-name" className="form-label">
-              Request name
+              {t('SAVE_TRANSIENT_REQUEST.REQUEST_NAME')}
             </label>
             <input
               id="request-name"
@@ -434,7 +437,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
 
           <div className="collections-section">
             <div className="collections-label">
-              {isSelectingCollection ? 'Select a collection to save to' : 'Save to Collections'}
+              {isSelectingCollection ? t('SAVE_TRANSIENT_REQUEST.SELECT_A_COLLECTION_TO_SAVE_TO') : t('SAVE_TRANSIENT_REQUEST.SAVE_TO_COLLECTIONS')}
             </div>
 
             {isScratchCollection && (
@@ -448,7 +451,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                     reset();
                   } : undefined}
                 >
-                  Collections
+                  {t('COMMON.COLLECTIONS')}
                 </span>
                 {!isSelectingCollection && (
                   <>
@@ -486,13 +489,13 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                       <li className="new-collection-item">
                         <div className="new-collection-field">
                           <label className="new-collection-label">
-                            Collection name
+                            {t('SAVE_TRANSIENT_REQUEST.COLLECTION_NAME')}
                           </label>
                           <input
                             autoFocus
                             type="text"
                             className="new-collection-input"
-                            placeholder="Enter collection name"
+                            placeholder={t('SAVE_TRANSIENT_REQUEST.ENTER_COLLECTION_NAME')}
                             value={newCollection.name}
                             onChange={(e) => setNewCollection((prev) => ({ ...prev, name: e.target.value }))}
                             onKeyDown={(e) => {
@@ -510,13 +513,13 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
 
                         <div className="new-collection-field">
                           <label className="new-collection-label flex items-center">
-                            Location
+                            {t('COMMON.LOCATION')}
                             <Help width={250} placement="top">
                               <p>
-                                {APP_NAME} stores your collections on your computer's filesystem.
+                                {t('SAVE_TRANSIENT_REQUEST.STORES_YOUR_COLLECTIONS_ON_YOUR_COMPUTER', { APP_NAME })}
                               </p>
                               <p className="mt-2">
-                                Choose the location where you want to store this collection.
+                                {t('SAVE_TRANSIENT_REQUEST.CHOOSE_THE_LOCATION_WHERE_YOU_WANT')}
                               </p>
                             </Help>
                           </label>
@@ -524,7 +527,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             <input
                               type="text"
                               className="new-collection-input cursor-pointer"
-                              placeholder="Select location"
+                              placeholder={t('SAVE_TRANSIENT_REQUEST.SELECT_LOCATION')}
                               value={newCollection.location}
                               readOnly
                               onClick={handleBrowseCollectionLocation}
@@ -537,23 +540,23 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                               rounded="sm"
                               onClick={handleBrowseCollectionLocation}
                             >
-                              Browse
+                              {t('COMMON.BROWSE')}
                             </Button>
                           </div>
                         </div>
 
                         <div className="new-collection-field">
                           <label className="new-collection-label flex items-center">
-                            File Format
+                            {t('SAVE_TRANSIENT_REQUEST.FILE_FORMAT')}
                             <Help width={300} placement="top">
                               <p>
-                                Choose the file format for storing requests in this collection.
+                                {t('SAVE_TRANSIENT_REQUEST.CHOOSE_THE_FILE_FORMAT_FOR_STORING')}
                               </p>
                               <p className="mt-2">
-                                <strong>OpenCollection (YAML):</strong> Industry-standard YAML format (.yml files)
+                                <Trans i18nKey="SAVE_TRANSIENT_REQUEST.OPENCOLLECTION_YAML_INDUSTRY_STANDARD_YAML_FORMAT" components={{ c0: <strong /> }} />
                               </p>
                               <p className="mt-1">
-                                <strong>BRU:</strong> Bruno's native file format (.bru files)
+                                <Trans i18nKey="SAVE_TRANSIENT_REQUEST.BRU_BRUNO_S_NATIVE_FILE_FORMAT" components={{ c0: <strong /> }} />
                               </p>
                             </Help>
                           </label>
@@ -562,8 +565,8 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             value={newCollection.format}
                             onChange={(e) => setNewCollection((prev) => ({ ...prev, format: e.target.value }))}
                           >
-                            <option value="yml">OpenCollection (YAML)</option>
-                            <option value="bru">BRU Format (.bru)</option>
+                            <option value="yml">{t('SAVE_TRANSIENT_REQUEST.OPENCOLLECTION_YAML')}</option>
+                            <option value="bru">{t('SAVE_TRANSIENT_REQUEST.BRU_FORMAT_BRU')}</option>
                           </select>
                         </div>
 
@@ -575,7 +578,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             size="sm"
                             onClick={handleCancelNewCollection}
                           >
-                            Cancel
+                            {t('COMMON.CANCEL')}
                           </Button>
                           <Button
                             type="button"
@@ -583,7 +586,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             size="sm"
                             onClick={handleCreateNewCollection}
                           >
-                            Create
+                            {t('COMMON.CREATE')}
                           </Button>
                         </div>
                       </li>
@@ -591,8 +594,8 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                   </ul>
                 ) : (
                   <div className="collection-empty-state">
-                    <p>No Collections Yet</p>
-                    <p className="collection-empty-state-subtitle">Collections help you organize your requests. Create your first one to save this request.</p>
+                    <p>{t('SAVE_TRANSIENT_REQUEST.NO_COLLECTIONS_YET')}</p>
+                    <p className="collection-empty-state-subtitle">{t('SAVE_TRANSIENT_REQUEST.COLLECTIONS_HELP_YOU_ORGANIZE_YOUR_REQUESTS')}</p>
                     <Button
                       type="button"
                       color="primary"
@@ -601,7 +604,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                       onClick={handleShowNewCollection}
                       className="mt-4"
                     >
-                      New collection
+                      {t('SAVE_TRANSIENT_REQUEST.NEW_COLLECTION')}
                     </Button>
                   </div>
                 )}
@@ -625,7 +628,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                   <SearchInput
                     searchText={searchText}
                     setSearchText={setSearchText}
-                    placeholder="Search for folder"
+                    placeholder={t('SAVE_TRANSIENT_REQUEST.SEARCH_FOR_FOLDER')}
                     autoFocus={false}
                   />
                 </div>
@@ -651,7 +654,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                           <div className="new-folder-header">
                             <IconFolder size={16} strokeWidth={1.5} />
                             <label className="new-folder-header-label">
-                              {showFilesystemName ? 'New Folder name (in bruno)' : 'New Folder name'}
+                              {showFilesystemName ? t('SAVE_TRANSIENT_REQUEST.NEW_FOLDER_NAME_IN_BRUNO') : t('SAVE_TRANSIENT_REQUEST.NEW_FOLDER_NAME')}
                             </label>
                           </div>
                           <div className="new-folder-input-row">
@@ -659,7 +662,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                               autoFocus
                               type="text"
                               className="new-folder-input"
-                              placeholder="Untitled new folder"
+                              placeholder={t('SAVE_TRANSIENT_REQUEST.UNTITLED_NEW_FOLDER')}
                               value={newFolderName}
                               onChange={(e) => handleNewFolderNameChange(e.target.value)}
                               onKeyDown={(e) => {
@@ -678,7 +681,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                                 type="button"
                                 className="new-folder-action-btn"
                                 onClick={handleCancelNewFolder}
-                                title="Cancel"
+                                title={t('COMMON.CANCEL')}
                               >
                                 <IconX size={16} strokeWidth={1.5} />
                               </button>
@@ -686,7 +689,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                                 type="button"
                                 className="new-folder-action-btn"
                                 onClick={handleCreateNewFolder}
-                                title="Create folder"
+                                title={t('SAVE_TRANSIENT_REQUEST.CREATE_FOLDER')}
                               >
                                 <IconCheck size={16} strokeWidth={1.5} />
                               </button>
@@ -697,10 +700,10 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             <div className="new-folder-filesystem-wrapper">
                               <div className="flex items-center justify-between">
                                 <label className="new-folder-filesystem-label flex items-center font-medium">
-                                  Folder Name <small className="font-normal text-muted ml-1">(on filesystem)</small>
+                                  <Trans i18nKey="SAVE_TRANSIENT_REQUEST.FOLDER_NAME_ON_FILESYSTEM" components={{ c0: <small className="font-normal text-muted ml-1" /> }} />
                                   <Help width={300} placement="top">
                                     <p>
-                                      You can choose to save the folder as a different name on your file system versus what is displayed in the app.
+                                      {t('SAVE_TRANSIENT_REQUEST.YOU_CAN_CHOOSE_TO_SAVE_THE')}
                                     </p>
                                   </Help>
                                 </label>
@@ -725,7 +728,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                                   <input
                                     type="text"
                                     className="block textbox mt-2 w-full"
-                                    placeholder="Folder Name"
+                                    placeholder={t('COMMON.FOLDER_NAME')}
                                     value={newFolderDirectoryName}
                                     autoComplete="off"
                                     autoCorrect="off"
@@ -767,12 +770,12 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                             {showFilesystemName ? (
                               <>
                                 <IconEyeOff size={16} strokeWidth={1.5} />
-                                <span>Hide filesystem name</span>
+                                <span>{t('SAVE_TRANSIENT_REQUEST.HIDE_FILESYSTEM_NAME')}</span>
                               </>
                             ) : (
                               <>
                                 <IconEye size={16} strokeWidth={1.5} />
-                                <span>Show filesystem name</span>
+                                <span>{t('SAVE_TRANSIENT_REQUEST.SHOW_FILESYSTEM_NAME')}</span>
                               </>
                             )}
                           </button>
@@ -783,7 +786,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                     <div className="folder-empty-state">
                       <div className="flex flex-col items-center">
                         <span>
-                          {searchText.trim() ? 'No folders found' : 'No folders available' }
+                          {searchText.trim() ? t('SAVE_TRANSIENT_REQUEST.NO_FOLDERS_FOUND') : t('SAVE_TRANSIENT_REQUEST.NO_FOLDERS_AVAILABLE') }
                         </span>
                         <Button
                           type="button"
@@ -792,7 +795,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                           icon={<IconFolder size={16} strokeWidth={1.5} />}
                           onClick={handleShowNewFolder}
                         >
-                          New Folder
+                          {t('SAVE_TRANSIENT_REQUEST.NEW_FOLDER')}
                         </Button>
                       </div>
                     </div>
@@ -813,7 +816,7 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                 icon={<IconFolder size={16} strokeWidth={1.5} />}
                 onClick={handleShowNewFolder}
               >
-                New Folder
+                {t('SAVE_TRANSIENT_REQUEST.NEW_FOLDER')}
               </Button>
             )}
             {isSelectingCollection && !newCollection.show && availableCollections.length > 0 && (
@@ -824,17 +827,17 @@ const SaveTransientRequest = ({ item: itemProp, collection: collectionProp, isOp
                 icon={<IconFolder size={16} strokeWidth={1.5} />}
                 onClick={handleShowNewCollection}
               >
-                New collection
+                {t('SAVE_TRANSIENT_REQUEST.NEW_COLLECTION')}
               </Button>
             )}
           </div>
           <div className="footer-right">
             <Button type="button" color="secondary" variant="ghost" onClick={handleCancel}>
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
             {!isSelectingCollection && (
               <Button type="button" color="primary" onClick={handleConfirm} data-testid="save-transient-request-submit">
-                Save
+                {t('COMMON.SAVE')}
               </Button>
             )}
           </div>

@@ -48,6 +48,7 @@ import StyledWrapper from './StyledWrapper';
 import { useTheme } from 'providers/Theme';
 import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
 import { useHotkeys } from 'providers/Hotkeys';
+import { useTranslation } from 'react-i18next';
 
 const readDismissedCollections = () => {
   try {
@@ -61,6 +62,7 @@ const readDismissedCollections = () => {
 };
 
 const CollectionHeader = ({ collection, isScratchCollection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const activeTabUid = useSelector(selectActiveTabUid);
   const focusedTab = useSelector(selectActiveTab);
@@ -261,19 +263,19 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   // Collection action handlers
   // Build overflow menu items for the "..." dropdown
   const overflowMenuItems = [
-    { id: 'variables', label: 'Variables', leftSection: IconEye, onClick: () => runCommand('collection.variables') },
+    { id: 'variables', label: t('COMMON.VARIABLES'), leftSection: IconEye, onClick: () => runCommand('collection.variables') },
     // File mode is exposed via the Request/App/File view-mode toggle when the active
     // request has apps enabled; keep it in the overflow as a fallback everywhere else.
     ...(!appAvailable
-      ? [{ id: 'file-mode', label: collection.fileMode ? 'Switch to Code Mode' : 'Switch to File Mode', leftSection: collection.fileMode ? IconFileOff : IconFileCode, onClick: () => runCommand('collection.toggleFileMode') }]
+      ? [{ id: 'file-mode', label: collection.fileMode ? t('REQUEST_TABS.SWITCH_TO_CODE_MODE') : t('REQUEST_TABS.SWITCH_TO_FILE_MODE'), leftSection: collection.fileMode ? IconFileOff : IconFileCode, onClick: () => runCommand('collection.toggleFileMode') }]
       : []),
     ...(!hasOpenApiSyncConfigured
       ? [{ id: 'openapi-sync', label: 'OpenAPI', leftSection: OpenAPISyncIcon, onClick: () => runCommand('modules.specification') }]
       : []),
     ...(isMockServerEnabled
-      ? [{ id: 'mock-server', label: 'Mock Server', leftSection: IconServer2, onClick: () => runCommand('modules.simulator') }]
+      ? [{ id: 'mock-server', label: t('REQUEST_TABS.MOCK_SERVER'), leftSection: IconServer2, onClick: () => runCommand('modules.simulator') }]
       : []),
-    { id: 'collection-settings', label: 'Collection Settings', leftSection: IconSettings, onClick: () => runCommand('collection.settings') }
+    { id: 'collection-settings', label: t('REQUEST_TABS.COLLECTION_SETTINGS'), leftSection: IconSettings, onClick: () => runCommand('collection.settings') }
   ];
 
   // Workspace action handlers (only used when isScratchCollection is true)
@@ -287,7 +289,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   const handleCloseWorkspaceClick = () => {
     workspaceActionsRef.current?.hide();
     if (currentWorkspace?.type === 'default') {
-      toast.error('Cannot close the default workspace');
+      toast.error(t('REQUEST_TABS.CANNOT_CLOSE_THE_DEFAULT_WORKSPACE'));
       return;
     }
     setCloseWorkspaceModalOpen(true);
@@ -298,7 +300,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
     const pathname = currentWorkspace?.pathname;
     if (pathname) {
       dispatch(showInFolder(pathname)).catch(() => {
-        toast.error('Error opening the folder');
+        toast.error(t('COMMON.ERROR_OPENING_THE_FOLDER'));
       });
     }
   };
@@ -311,11 +313,11 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
     dispatch(exportWorkspaceAction(uid))
       .then((result) => {
         if (!result?.canceled) {
-          toast.success('Workspace exported successfully');
+          toast.success(t('REQUEST_TABS.WORKSPACE_EXPORTED_SUCCESSFULLY'));
         }
       })
       .catch((error) => {
-        toast.error(error?.message || 'Error exporting workspace');
+        toast.error(error?.message || t('REQUEST_TABS.ERROR_EXPORTING_WORKSPACE'));
       });
   };
 
@@ -367,10 +369,10 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
           setIsRenamingWorkspace(false);
           setWorkspaceNameInput('');
           setWorkspaceNameError('');
-          toast.success('Workspace created!');
+          toast.success(t('REQUEST_TABS.WORKSPACE_CREATED'));
         })
         .catch((err) => {
-          toast.error(err?.message || 'An error occurred while creating the workspace');
+          toast.error(err?.message || t('REQUEST_TABS.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
         })
         .finally(() => {
           isSavingRef.current = false;
@@ -378,13 +380,13 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
     } else {
       dispatch(renameWorkspaceAction(uid, workspaceNameInput))
         .then(() => {
-          toast.success('Workspace renamed!');
+          toast.success(t('REQUEST_TABS.WORKSPACE_RENAMED'));
           setIsRenamingWorkspace(false);
           setWorkspaceNameInput('');
           setWorkspaceNameError('');
         })
         .catch((err) => {
-          toast.error(err?.message || 'An error occurred while renaming the workspace');
+          toast.error(err?.message || t('REQUEST_TABS.AN_ERROR_OCCURRED_WHILE_RENAMING_THE'));
           setWorkspaceNameError(err?.message || 'Failed to rename workspace');
         })
         .finally(() => {
@@ -487,7 +489,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                     className="cog-btn"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={handleOpenAdvancedCreate}
-                    title="Advanced options"
+                    title={t('REQUEST_TABS.ADVANCED_OPTIONS')}
                   >
                     <IconSettings size={13} strokeWidth={1.5} />
                   </button>
@@ -498,7 +500,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                   className="inline-action-btn save"
                   onClick={handleSaveWorkspaceRename}
                   onMouseDown={(e) => e.preventDefault()}
-                  title={currentWorkspace?.isCreating ? 'Create' : 'Save'}
+                  title={currentWorkspace?.isCreating ? t('COMMON.CREATE') : t('COMMON.SAVE')}
                 >
                   <IconCheck size={14} strokeWidth={2} />
                 </button>
@@ -506,7 +508,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                   className="inline-action-btn cancel"
                   onClick={handleCancelWorkspaceRename}
                   onMouseDown={(e) => e.preventDefault()}
-                  title="Cancel"
+                  title={t('COMMON.CANCEL')}
                 >
                   <IconX size={14} strokeWidth={2} />
                 </button>
@@ -532,7 +534,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 <div className="max-w-124 overflow-hidden">
                   {currentWorkspace && (
                     <>
-                      <div className="label-item">Workspace</div>
+                      <div className="label-item">{t('REQUEST_TABS.WORKSPACE')}</div>
                       <div
                         className={classNames('dropdown-item', {
                           'dropdown-item-active': isScratchCollection
@@ -543,7 +545,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                           <IconCategory size={16} strokeWidth={1.5} />
                         </div>
                         <span className="dropdown-label collection-header-dropdown-label">
-                          {currentWorkspace.name || 'Untitled Workspace'}
+                          {currentWorkspace.name || t('REQUEST_TABS.UNTITLED_WORKSPACE')}
                         </span>
                         {workspaceTabCount > 0 && (
                           <span className="dropdown-tab-count">{workspaceTabCount}</span>
@@ -555,7 +557,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                   {mountedCollections.length > 0 && (
                     <>
                       <div className="dropdown-separator" />
-                      <div className="label-item">Collections</div>
+                      <div className="label-item">{t('COMMON.COLLECTIONS')}</div>
                       {mountedCollections.map((col) => {
                         const colTabCount = getTabCount(col.uid);
                         return (
@@ -569,7 +571,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                             <div className="dropdown-icon">
                               <IconBox size={16} strokeWidth={1.5} />
                             </div>
-                            <span className="dropdown-label collection-header-dropdown-label">{col.name || 'Untitled Collection'}</span>
+                            <span className="dropdown-label collection-header-dropdown-label">{col.name || t('REQUEST_TABS.UNTITLED_COLLECTION')}</span>
                             {colTabCount > 0 && (
                               <span className="dropdown-tab-count">{colTabCount}</span>
                             )}
@@ -595,7 +597,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 <div className="dropdown-icon">
                   <IconEdit size={16} strokeWidth={1.5} />
                 </div>
-                <span>Rename</span>
+                <span>{t('COMMON.RENAME')}</span>
               </div>
               <div className="dropdown-item" onClick={handleShowInFolder}>
                 <div className="dropdown-icon">
@@ -607,13 +609,13 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 <div className="dropdown-icon">
                   <IconUpload size={16} strokeWidth={1.5} />
                 </div>
-                <span>Export</span>
+                <span>{t('REQUEST_TABS.EXPORT')}</span>
               </div>
               <div className="dropdown-item" onClick={handleCloseWorkspaceClick}>
                 <div className="dropdown-icon">
                   <IconX size={16} strokeWidth={1.5} />
                 </div>
-                <span>Close</span>
+                <span>{t('COMMON.CLOSE')}</span>
               </div>
             </Dropdown>
           )}
@@ -624,11 +626,11 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
             <>
               {appAvailable && (
                 <div className="mode-toggle" data-testid="view-mode-toggle">
-                  <ToolHint text="Request" toolhintId="ViewModeRequestToolhintId" place="bottom">
+                  <ToolHint text={t('COMMON.REQUEST')} toolhintId="ViewModeRequestToolhintId" place="bottom">
                     <button
                       type="button"
                       data-testid="view-mode-request"
-                      aria-label="Request view"
+                      aria-label={t('REQUEST_TABS.REQUEST_VIEW')}
                       className={`mode-btn ${!appEnabled && !collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
                         if (collection.fileMode) runCommand('collection.toggleFileMode');
@@ -638,11 +640,11 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                       <IconCode size={16} strokeWidth={1.5} />
                     </button>
                   </ToolHint>
-                  <ToolHint text="App" toolhintId="ViewModeAppToolhintId" place="bottom">
+                  <ToolHint text={t('COMMON.APP')} toolhintId="ViewModeAppToolhintId" place="bottom">
                     <button
                       type="button"
                       data-testid="view-mode-app"
-                      aria-label="App view"
+                      aria-label={t('REQUEST_TABS.APP_VIEW')}
                       className={`mode-btn ${appEnabled && !collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
                         if (collection.fileMode) runCommand('collection.toggleFileMode');
@@ -652,11 +654,11 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                       <IconAppWindow size={16} strokeWidth={1.5} />
                     </button>
                   </ToolHint>
-                  <ToolHint text="File" toolhintId="ViewModeFileToolhintId" place="bottom">
+                  <ToolHint text={t('COMMON.FILE')} toolhintId="ViewModeFileToolhintId" place="bottom">
                     <button
                       type="button"
                       data-testid="view-mode-file"
-                      aria-label="File view"
+                      aria-label={t('REQUEST_TABS.FILE_VIEW')}
                       className={`mode-btn ${collection.fileMode ? 'active' : ''}`}
                       onClick={() => {
                         if (appEnabled) handleToggleAppMode(false);
@@ -669,10 +671,10 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 </div>
               )}
               {isAiEnabled && (
-                <ToolHint text="AI Assistant" toolhintId="AiAssistantToolhintId" place="bottom">
+                <ToolHint text={t('REQUEST_TABS.AI_ASSISTANT')} toolhintId="AiAssistantToolhintId" place="bottom">
                   <ActionIcon
                     onClick={() => dispatch(toggleAiSidebar())}
-                    aria-label="AI Assistant"
+                    aria-label={t('REQUEST_TABS.AI_ASSISTANT')}
                     size="sm"
                     data-testid="ai-assistant"
                     className={isAiSidebarOpen ? 'active' : ''}
@@ -685,7 +687,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 <div
                   className="migrate-yml-pill"
                   data-testid="migrate-yml-pill"
-                  title="Migrate this collection to YML"
+                  title={t('REQUEST_TABS.MIGRATE_THIS_COLLECTION_TO_YML')}
                 >
                   <button
                     type="button"
@@ -693,13 +695,13 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                     onClick={openMigrateToYmlModal}
                   >
                     <IconTransform size={13} strokeWidth={1.5} />
-                    <span className="pill-label">Migrate to YML</span>
+                    <span className="pill-label">{t('REQUEST_TABS.MIGRATE_TO_YML')}</span>
                   </button>
                   <button
                     type="button"
                     className="pill-dismiss"
                     onClick={dismissMigratePill}
-                    aria-label="Dismiss"
+                    aria-label={t('REQUEST_TABS.DISMISS')}
                     data-testid="migrate-yml-pill-dismiss"
                   >
                     <IconX size={12} strokeWidth={2} />
@@ -709,7 +711,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
               {/* OpenAPI Sync - standalone only when configured and beta enabled */}
               {hasOpenApiSyncConfigured && (
                 <ToolHint
-                  text={hasOpenApiError ? 'OpenAPI Error' : hasOpenApiUpdates ? 'OpenAPI Updates Available' : 'OpenAPI'}
+                  text={hasOpenApiError ? t('REQUEST_TABS.OPENAPI_ERROR') : hasOpenApiUpdates ? t('REQUEST_TABS.OPENAPI_UPDATES_AVAILABLE') : 'OpenAPI'}
                   toolhintId="OpenApiSyncToolhintId"
                   place="bottom"
                 >
@@ -722,8 +724,8 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                 </ToolHint>
               )}
               {/* Runner - always visible */}
-              <ToolHint text="Runner" toolhintId="RunnerToolhintId" place="bottom">
-                <ActionIcon onClick={() => runCommand('modules.runner')} aria-label="Runner" size="sm" data-testid="runner">
+              <ToolHint text={t('REQUEST_TABS.RUNNER')} toolhintId="RunnerToolhintId" place="bottom">
+                <ActionIcon onClick={() => runCommand('modules.runner')} aria-label={t('REQUEST_TABS.RUNNER')} size="sm" data-testid="runner">
                   <IconRun size={16} strokeWidth={1.5} />
                 </ActionIcon>
               </ToolHint>
@@ -731,7 +733,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
               <JsSandboxMode collection={collection} />
               {/* Overflow menu */}
               <MenuDropdown items={overflowMenuItems} placement="bottom-end" data-testid="more-actions">
-                <ActionIcon label="More actions" size="sm" style={{ border: `1px solid ${theme.border.border1}`, borderRadius: theme.border.radius.base, width: 24, marginRight: 4, marginLeft: 4 }}>
+                <ActionIcon label={t('COMMON.MORE_ACTIONS')} size="sm" style={{ border: `1px solid ${theme.border.border1}`, borderRadius: theme.border.radius.base, width: 24, marginRight: 4, marginLeft: 4 }}>
                   <IconDots size={16} strokeWidth={1.5} />
                 </ActionIcon>
               </MenuDropdown>

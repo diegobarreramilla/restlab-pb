@@ -13,15 +13,16 @@ import { useResizableColumns } from 'hooks/useResizableColumns';
 import { formatDuration } from 'utils/common';
 import StyledWrapper from './StyledWrapper';
 import { sortRequests } from './utils';
+import { useTranslation } from 'react-i18next';
 
 const COLUMNS = [
-  { key: 'method', label: 'Method', width: 80, align: 'left' },
-  { key: 'status', label: 'Status', width: 70, align: 'left' },
-  { key: 'domain', label: 'Domain', width: 180, align: 'left' },
-  { key: 'path', label: 'Path', width: 300, align: 'left' },
-  { key: 'time', label: 'Time', width: 110, align: 'left' },
-  { key: 'duration', label: 'Duration', width: 100, align: 'right' },
-  { key: 'size', label: 'Size', width: 80, align: 'right' }
+  { key: 'method', labelKey: 'COMMON.METHOD', width: 80, align: 'left' },
+  { key: 'status', labelKey: 'COMMON.STATUS', width: 70, align: 'left' },
+  { key: 'domain', labelKey: 'COMMON.DOMAIN', width: 180, align: 'left' },
+  { key: 'path', labelKey: 'COMMON.PATH', width: 300, align: 'left' },
+  { key: 'time', labelKey: 'DEVTOOLS.TIME', width: 110, align: 'left' },
+  { key: 'duration', labelKey: 'DEVTOOLS.DURATION', width: 100, align: 'right' },
+  { key: 'size', labelKey: 'DEVTOOLS.SIZE', width: 80, align: 'right' }
 ];
 
 const MethodBadge = ({ method }) => {
@@ -128,6 +129,7 @@ const RequestRow = ({ request, isSelected, onClick, gridTemplateColumns }) => {
 };
 
 const NetworkTab = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [sortConfig, setSortConfig] = usePersistedState({ key: 'devtools-network-sort', default: { key: null, direction: null } });
   const [savedColWidths, setSavedColWidths] = usePersistedState({ key: 'devtools-network-col-widths', default: null });
@@ -194,8 +196,8 @@ const NetworkTab = () => {
         {filteredRequests.length === 0 ? (
           <div className="network-empty">
             <IconNetwork size={48} strokeWidth={1} />
-            <p>No network requests</p>
-            <span>Requests will appear here as you make API calls</span>
+            <p>{t('DEVTOOLS.NO_NETWORK_REQUESTS')}</p>
+            <span>{t('DEVTOOLS.REQUESTS_WILL_APPEAR_HERE_AS_YOU')}</span>
           </div>
         ) : (
           <div className={`requests-container${resizingIdx !== null ? ' is-resizing' : ''}`}>

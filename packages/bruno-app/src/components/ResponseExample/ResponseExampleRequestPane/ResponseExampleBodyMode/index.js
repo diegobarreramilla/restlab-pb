@@ -7,8 +7,10 @@ import { toastError } from 'utils/common/error';
 import useKeybinding from 'hooks/useKeybinding';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
 import { prettifyJsonString } from 'utils/common/index';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleBodyMode = ({ item, collection, exampleUid, body, bodyMode, onBodyEdit, editMode = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const onModeChange = (value) => {
@@ -88,7 +90,7 @@ const ResponseExampleBodyMode = ({ item, collection, exampleUid, body, bodyMode,
           className="btn-action text-link mr-2 py-1 px-2 text-xs"
           onClick={onPrettify}
         >
-          Prettify
+          {t('RESPONSE_EXAMPLE.PRETTIFY')}
         </button>
       )}
       <BodyModeSelector

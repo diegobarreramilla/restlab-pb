@@ -11,6 +11,7 @@ import InfoTip from 'components/InfoTip';
 import StyledWrapper from './StyledWrapper';
 import { usePaneTabUid } from 'hooks/usePaneTab';
 import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
   const { t } = useTranslation();
@@ -117,7 +118,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
       key: 'name',
       name: t('COMMON.NAME'),
       isKeyField: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '40%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -131,14 +132,14 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
           item={item}
           variablesAutocomplete={true}
           readOnly={!editMode}
-          placeholder={!value ? 'Name' : ''}
+          placeholder={!value ? t('COMMON.NAME') : ''}
         />
       )
     },
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       width: '60%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -152,7 +153,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
           item={item}
           variablesAutocomplete={true}
           readOnly={!editMode}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     }
@@ -168,7 +169,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       width: '60%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -182,7 +183,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
           item={item}
           variablesAutocomplete={true}
           readOnly={!editMode}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     }
@@ -201,7 +202,7 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
 
   return (
     <StyledWrapper className="w-full mt-4">
-      <div className="mb-3 title text-xs font-bold">Query parameters</div>
+      <div className="mb-3 title text-xs font-bold">{t('RESPONSE_EXAMPLE.QUERY_PARAMETERS')}</div>
       <EditableTable
         tableId="example-query-params"
         columns={queryColumns}
@@ -222,19 +223,17 @@ const ResponseExampleParams = ({ editMode, item, collection, exampleUid }) => {
             className="btn-action text-link select-none"
             onClick={toggleBulkEditMode}
           >
-            Bulk Edit
+            {t('COMMON.BULK_EDIT')}
           </button>
         </div>
       )}
       {pathParams && pathParams.length > 0 && (
         <>
           <div className="mb-3 title text-xs font-bold flex items-stretch mt-4">
-            <span>Path parameters</span>
+            <span>{t('RESPONSE_EXAMPLE.PATH_PARAMETERS')}</span>
             <InfoTip infotipId="path-param-InfoTip">
               <div>
-                Path variables are automatically added whenever the
-                <code className="font-mono mx-2">:name</code>
-                template is used in the URL. <br /> For example:
+                <Trans i18nKey="RESPONSE_EXAMPLE.PATH_VARIABLES_ARE_AUTOMATICALLY_ADDED_WHENEVER" components={{ c0: <code className="font-mono mx-2" /> }} /> <br /> {t('RESPONSE_EXAMPLE.FOR_EXAMPLE')}
                 <code className="font-mono mx-2">
                   https://example.com/v1/users/<span>:id</span>
                 </code>

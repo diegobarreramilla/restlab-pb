@@ -4,6 +4,7 @@
 import agentConnect from './agent-connect.json';
 import agentReport from './agent-report.json';
 import agentServer from './agent-server.json';
+import aiChatSidebar from './ai-chat-sidebar.json';
 import aiPreview from './ai-preview.json';
 import appearance from './appearance.json';
 import codeDrift from './code-drift.json';
@@ -12,6 +13,7 @@ import collectionSettings from './collection-settings.json';
 import commands from './commands.json';
 import common from './common.json';
 import compare from './compare.json';
+import devtools from './devtools.json';
 import drafts from './drafts.json';
 import environments from './environments.json';
 import failure from './failure.json';
@@ -29,9 +31,12 @@ import preferences from './preferences.json';
 import privacy from './privacy.json';
 import projectRoutes from './project-routes.json';
 import requestPane from './request-pane.json';
+import requestTabs from './request-tabs.json';
+import responseExample from './response-example.json';
 import responsePane from './response-pane.json';
 import responseTimings from './response-timings.json';
 import routes from './routes.json';
+import saveTransientRequest from './save-transient-request.json';
 import secretsCheck from './secrets-check.json';
 import securityFindings from './security-findings.json';
 import securityProbes from './security-probes.json';
@@ -45,11 +50,13 @@ import themeImport from './theme-import.json';
 import themes from './themes.json';
 import titleBar from './title-bar.json';
 import welcome from './welcome.json';
+import workspaceHome from './workspace-home.json';
 
 export default {
   ...agentConnect,
   ...agentReport,
   ...agentServer,
+  ...aiChatSidebar,
   ...aiPreview,
   ...appearance,
   ...codeDrift,
@@ -58,6 +65,7 @@ export default {
   ...commands,
   ...common,
   ...compare,
+  ...devtools,
   ...drafts,
   ...environments,
   ...failure,
@@ -75,9 +83,12 @@ export default {
   ...privacy,
   ...projectRoutes,
   ...requestPane,
+  ...requestTabs,
+  ...responseExample,
   ...responsePane,
   ...responseTimings,
   ...routes,
+  ...saveTransientRequest,
   ...secretsCheck,
   ...securityFindings,
   ...securityProbes,
@@ -90,5 +101,6 @@ export default {
   ...themeImport,
   ...themes,
   ...titleBar,
-  ...welcome
+  ...welcome,
+  ...workspaceHome
 };

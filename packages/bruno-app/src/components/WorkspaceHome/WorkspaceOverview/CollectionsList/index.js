@@ -27,8 +27,10 @@ import StatusBadge from 'ui/StatusBadge';
 import ConnectGitRemote from './ConnectGitRemote';
 import RemoveGitRemote from './RemoveGitRemote';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const CollectionsList = ({ workspace }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { collections } = useSelector((state) => state.collections);
   const dropdownRefs = useRef({});
@@ -135,15 +137,15 @@ const CollectionsList = ({ workspace }) => {
     }
 
     if (collection.failedToOpen) {
-      toast.error(`Collection "${collection.name}" could not be opened`);
+      toast.error(t('WORKSPACE_HOME.COLLECTION_COULD_NOT_BE_OPENED', { name: collection.name }));
       return;
     }
 
     if (collection.isLoaded === false) {
       if (collection.isGitBacked) {
-        toast.error(`Collection "${collection.name}" needs to be cloned first`);
+        toast.error(t('WORKSPACE_HOME.COLLECTION_NEEDS_TO_BE_CLONED_FIRST', { name: collection.name }));
       } else {
-        toast.error(`Collection "${collection.name}" does not exist on disk`);
+        toast.error(t('WORKSPACE_HOME.COLLECTION_DOES_NOT_EXIST_ON_DISK', { name: collection.name }));
       }
       return;
     }
@@ -168,7 +170,7 @@ const CollectionsList = ({ workspace }) => {
   const handleRenameCollection = (collection) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.isLoaded === false) {
-      toast.error('Cannot rename collections that are not cloned yet');
+      toast.error(t('WORKSPACE_HOME.CANNOT_RENAME_COLLECTIONS_THAT_ARE_NOT'));
       return;
     }
     setSelectedCollectionUid(collection.uid);
@@ -178,7 +180,7 @@ const CollectionsList = ({ workspace }) => {
   const handleShareCollection = (collection) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.isLoaded === false) {
-      toast.error('Please clone this collection first before sharing it');
+      toast.error(t('WORKSPACE_HOME.PLEASE_CLONE_THIS_COLLECTION_FIRST_BEFORE'));
       return;
     }
 
@@ -198,12 +200,12 @@ const CollectionsList = ({ workspace }) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.failedToOpen || collection.notFoundLocally) {
       dispatch(removeCollectionFromWorkspaceAction(workspace.uid, collection.pathname))
-        .then(() => toast.success('Collection removed from workspace'))
-        .catch(() => toast.error('An error occurred while removing the collection'));
+        .then(() => toast.success(t('WORKSPACE_HOME.COLLECTION_REMOVED_FROM_WORKSPACE')))
+        .catch(() => toast.error(t('WORKSPACE_HOME.AN_ERROR_OCCURRED_WHILE_REMOVING_THE')));
       return;
     }
     if (collection.isLoaded === false) {
-      toast.error('Cannot remove collections that are not loaded');
+      toast.error(t('WORKSPACE_HOME.CANNOT_REMOVE_COLLECTIONS_THAT_ARE_NOT'));
       return;
     }
     setSelectedCollectionUid(collection.uid);
@@ -213,7 +215,7 @@ const CollectionsList = ({ workspace }) => {
   const handleDeleteCollection = (collection) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.isLoaded === false) {
-      toast.error('Cannot delete collections that are not loaded');
+      toast.error(t('WORKSPACE_HOME.CANNOT_DELETE_COLLECTIONS_THAT_ARE_NOT'));
       return;
     }
     setSelectedCollectionUid(collection.uid);
@@ -224,14 +226,14 @@ const CollectionsList = ({ workspace }) => {
     dropdownRefs.current[collection.uid]?.hide();
     dispatch(showInFolder(collection.pathname)).catch((error) => {
       console.error('Error opening the folder', error);
-      toast.error('Error opening the folder');
+      toast.error(t('COMMON.ERROR_OPENING_THE_FOLDER'));
     });
   };
 
   const handleConnectGit = (collection) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.isLoaded === false) {
-      toast.error('Cannot connect a Git remote to a collection that is not present locally');
+      toast.error(t('WORKSPACE_HOME.CANNOT_CONNECT_A_GIT_REMOTE_TO'));
       return;
     }
     setGitTarget({
@@ -257,9 +259,9 @@ const CollectionsList = ({ workspace }) => {
     if (!collection.gitRemoteUrl) return;
     try {
       await navigator.clipboard.writeText(collection.gitRemoteUrl);
-      toast.success('Git URL copied');
+      toast.success(t('WORKSPACE_HOME.GIT_URL_COPIED'));
     } catch (e) {
-      toast.error('Failed to copy URL');
+      toast.error(t('COMMON.FAILED_TO_COPY_URL'));
     }
   };
 
@@ -334,8 +336,8 @@ const CollectionsList = ({ workspace }) => {
         {workspaceCollections.length === 0 ? (
           <div className="empty-state">
             <IconBox size={32} strokeWidth={1.5} className="empty-icon" />
-            <h3 className="empty-title">No collections yet</h3>
-            <p className="empty-description">Create your first collection or open an existing one to get started.</p>
+            <h3 className="empty-title">{t('WORKSPACE_HOME.NO_COLLECTIONS_YET')}</h3>
+            <p className="empty-description">{t('WORKSPACE_HOME.CREATE_YOUR_FIRST_COLLECTION_OR_OPEN')}</p>
           </div>
         ) : (
           workspaceCollections.map((collection, index) => (
@@ -360,10 +362,10 @@ const CollectionsList = ({ workspace }) => {
                     </StatusBadge>
                   )}
                   {collection.failedToOpen && (
-                    <StatusBadge status="danger" size="xs">Failed to open</StatusBadge>
+                    <StatusBadge status="danger" size="xs">{t('WORKSPACE_HOME.FAILED_TO_OPEN')}</StatusBadge>
                   )}
                   {isNotCloned(collection) && (
-                    <StatusBadge status="warning" size="xs">Not cloned</StatusBadge>
+                    <StatusBadge status="warning" size="xs">{t('WORKSPACE_HOME.NOT_CLONED')}</StatusBadge>
                   )}
                 </div>
                 <div className="collection-path">{collection.pathname}</div>
@@ -392,7 +394,7 @@ const CollectionsList = ({ workspace }) => {
                           }}
                         >
                           <IconEdit size={16} strokeWidth={1.5} />
-                          <span>Rename</span>
+                          <span>{t('COMMON.RENAME')}</span>
                         </div>
                         <div
                           className="dropdown-item"
@@ -402,7 +404,7 @@ const CollectionsList = ({ workspace }) => {
                           }}
                         >
                           <IconShare size={16} strokeWidth={1.5} />
-                          <span>Share</span>
+                          <span>{t('COMMON.SHARE')}</span>
                         </div>
                         <div
                           className="dropdown-item"
@@ -429,7 +431,7 @@ const CollectionsList = ({ workspace }) => {
                                 }}
                               >
                                 <IconCopy size={16} strokeWidth={1.5} />
-                                <span>Copy Git URL</span>
+                                <span>{t('WORKSPACE_HOME.COPY_GIT_URL')}</span>
                               </div>
                             )}
                             {!collection.isGitBacked && collection.isLoaded !== false && (
@@ -441,7 +443,7 @@ const CollectionsList = ({ workspace }) => {
                                 }}
                               >
                                 <IconBrandGit size={16} strokeWidth={1.5} />
-                                <span>Connect to Git</span>
+                                <span>{t('WORKSPACE_HOME.CONNECT_TO_GIT')}</span>
                               </div>
                             )}
                             {collection.isGitBacked && (
@@ -453,7 +455,7 @@ const CollectionsList = ({ workspace }) => {
                                 }}
                               >
                                 <IconUnlink size={16} strokeWidth={1.5} />
-                                <span>Remove Git Remote</span>
+                                <span>{t('WORKSPACE_HOME.REMOVE_GIT_REMOTE')}</span>
                               </div>
                             )}
                           </>
@@ -468,7 +470,7 @@ const CollectionsList = ({ workspace }) => {
                       }}
                     >
                       <IconX size={16} strokeWidth={1.5} />
-                      <span>Remove</span>
+                      <span>{t('COMMON.REMOVE')}</span>
                     </div>
                     {!collection.failedToOpen && !isNotCloned(collection) && (
                       <div
@@ -479,7 +481,7 @@ const CollectionsList = ({ workspace }) => {
                         }}
                       >
                         <IconTrash size={16} strokeWidth={1.5} />
-                        <span>Delete</span>
+                        <span>{t('COMMON.DELETE')}</span>
                       </div>
                     )}
                   </div>

@@ -16,8 +16,10 @@ import Button from 'ui/Button';
 import CollectionsList from './CollectionsList';
 import WorkspaceDocs from '../WorkspaceDocs';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const WorkspaceOverview = ({ workspace }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { globalEnvironments } = useSelector((state) => state.globalEnvironments);
 
@@ -35,7 +37,7 @@ const WorkspaceOverview = ({ workspace }) => {
 
   const handleCreateCollection = async () => {
     if (!workspace?.pathname) {
-      toast.error('Workspace path not found');
+      toast.error(t('WORKSPACE_HOME.WORKSPACE_PATH_NOT_FOUND'));
       return;
     }
 
@@ -45,7 +47,7 @@ const WorkspaceOverview = ({ workspace }) => {
       setCreateCollectionModalOpen(true);
     } catch (error) {
       console.error('Error ensuring collections folder exists:', error);
-      toast.error('Error preparing workspace for collection creation');
+      toast.error(t('WORKSPACE_HOME.ERROR_PREPARING_WORKSPACE_FOR_COLLECTION_CREATION'));
     }
   };
 
@@ -144,9 +146,9 @@ const WorkspaceOverview = ({ workspace }) => {
                 <IconBolt size={20} stroke={1.5} />
               </div>
               <div className="quick-request-copy">
-                <div className="quick-request-title">Quick request</div>
+                <div className="quick-request-title">{t('WORKSPACE_HOME.QUICK_REQUEST')}</div>
                 <div className="quick-request-desc">
-                  Send a request without creating a collection. Save it to a collection later if you want to keep it.
+                  {t('WORKSPACE_HOME.SEND_A_REQUEST_WITHOUT_CREATING_A')}
                 </div>
               </div>
               <Button
@@ -155,7 +157,7 @@ const WorkspaceOverview = ({ workspace }) => {
                 data-testid="quick-request-button"
                 onClick={handleQuickRequest}
               >
-                New quick request
+                {t('WORKSPACE_HOME.NEW_QUICK_REQUEST')}
               </Button>
             </div>
           </div>
@@ -163,16 +165,16 @@ const WorkspaceOverview = ({ workspace }) => {
           <div className="stats-row">
             <div className="stat-item">
               <span className="stat-value">{workspaceCollectionsCount}</span>
-              <span className="stat-label">Collections</span>
+              <span className="stat-label">{t('COMMON.COLLECTIONS')}</span>
             </div>
             <div className="stat-item">
               <span className="stat-value">{workspaceEnvironmentsCount}</span>
-              <span className="stat-label">Environments</span>
+              <span className="stat-label">{t('COMMON.ENVIRONMENTS')}</span>
             </div>
           </div>
 
           <div className="quick-actions-section">
-            <div className="section-title">Quick Actions</div>
+            <div className="section-title">{t('WORKSPACE_HOME.QUICK_ACTIONS')}</div>
             <div className="quick-actions-buttons">
               <Button
                 color="light"
@@ -180,7 +182,7 @@ const WorkspaceOverview = ({ workspace }) => {
                 icon={<IconPlus size={14} strokeWidth={1.5} />}
                 onClick={handleCreateCollection}
               >
-                Create Collection
+                {t('COMMON.CREATE_COLLECTION')}
               </Button>
               <Button
                 color="light"
@@ -188,7 +190,7 @@ const WorkspaceOverview = ({ workspace }) => {
                 icon={<IconFolder size={14} strokeWidth={1.5} />}
                 onClick={handleOpenCollection}
               >
-                Open Collection
+                {t('COMMON.OPEN_COLLECTION')}
               </Button>
               <Button
                 color="light"
@@ -196,13 +198,13 @@ const WorkspaceOverview = ({ workspace }) => {
                 icon={<IconDownload size={14} strokeWidth={1.5} />}
                 onClick={handleImportCollection}
               >
-                Import Collection
+                {t('COMMON.IMPORT_COLLECTION')}
               </Button>
             </div>
           </div>
 
           <div className="collections-section">
-            <div className="section-title">Collections</div>
+            <div className="section-title">{t('COMMON.COLLECTIONS')}</div>
             <CollectionsList workspace={workspace} />
           </div>
         </div>

@@ -6,8 +6,10 @@ import {
   clearDebugErrors
 } from 'providers/ReduxStore/slices/logs';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const ErrorRow = ({ error, isSelected, onClick }) => {
+  const { t } = useTranslation();
   const formatTime = (timestamp) => {
     const date = new Date(timestamp);
     return date.toLocaleTimeString('en-US', {
@@ -20,7 +22,7 @@ const ErrorRow = ({ error, isSelected, onClick }) => {
   };
 
   const getShortMessage = (message, maxLength = 80) => {
-    if (!message) return 'Unknown error';
+    if (!message) return t('COMMON.UNKNOWN_ERROR');
     return message.length > maxLength ? message.substring(0, maxLength) + '...' : message;
   };
 
@@ -58,6 +60,7 @@ const ErrorRow = ({ error, isSelected, onClick }) => {
 };
 
 const DebugTab = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { debugErrors, selectedError } = useSelector((state) => state.logs);
 
@@ -75,15 +78,15 @@ const DebugTab = () => {
         {debugErrors.length === 0 ? (
           <div className="debug-empty">
             <IconBug size={48} strokeWidth={1} />
-            <p>No errors</p>
-            <span>console.error() calls will appear here</span>
+            <p>{t('DEVTOOLS.NO_ERRORS')}</p>
+            <span>{t('DEVTOOLS.CONSOLE_ERROR_CALLS_WILL_APPEAR_HERE')}</span>
           </div>
         ) : (
           <div className="errors-container">
             <div className="errors-header">
-              <div>Message</div>
-              <div>Location</div>
-              <div className="text-right">Time</div>
+              <div>{t('COMMON.MESSAGE')}</div>
+              <div>{t('COMMON.LOCATION')}</div>
+              <div className="text-right">{t('DEVTOOLS.TIME')}</div>
             </div>
 
             <div className="errors-list">

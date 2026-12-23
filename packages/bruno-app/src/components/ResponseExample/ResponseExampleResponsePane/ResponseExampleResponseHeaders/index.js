@@ -131,7 +131,7 @@ const ResponseExampleResponseHeaders = ({ editMode, item, collection, exampleUid
       key: 'name',
       name: t('COMMON.KEY'),
       isKeyField: true,
-      placeholder: 'Key',
+      placeholder: t('COMMON.KEY'),
       width: '40%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -144,14 +144,14 @@ const ResponseExampleResponseHeaders = ({ editMode, item, collection, exampleUid
           onRun={() => {}}
           collection={collection}
           readOnly={!editMode}
-          placeholder={!value ? 'Key' : ''}
+          placeholder={!value ? t('COMMON.KEY') : ''}
         />
       )
     },
     {
       key: 'value',
       name: t('COMMON.VALUE'),
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       width: '60%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -166,7 +166,7 @@ const ResponseExampleResponseHeaders = ({ editMode, item, collection, exampleUid
           collection={collection}
           item={item}
           readOnly={!editMode}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     }
@@ -200,7 +200,7 @@ const ResponseExampleResponseHeaders = ({ editMode, item, collection, exampleUid
             className="btn-action text-link select-none"
             onClick={toggleBulkEditMode}
           >
-            Bulk Edit
+            {t('COMMON.BULK_EDIT')}
           </button>
         </div>
       )}

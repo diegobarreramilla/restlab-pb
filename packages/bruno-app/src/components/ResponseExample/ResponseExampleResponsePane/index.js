@@ -13,6 +13,7 @@ import MockResponseTryResult from 'components/MockServer/MockResponse/MockRespon
 import StyledWrapper from './StyledWrapper';
 import HeightBoundContainer from 'ui/HeightBoundContainer';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleResponsePane = ({
   item,
@@ -20,9 +21,10 @@ const ResponseExampleResponsePane = ({
   editMode,
   exampleUid,
   onSave,
-  expectedResponseLabel = 'Response',
+  expectedResponseLabel,
   tryResult = null
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -76,7 +78,7 @@ const ResponseExampleResponsePane = ({
         );
       }
       default: {
-        return <div>404 | Not found</div>;
+        return <div>{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
   };
@@ -84,16 +86,16 @@ const ResponseExampleResponsePane = ({
   const tabConfig = [
     {
       name: 'response',
-      label: expectedResponseLabel
+      label: expectedResponseLabel ?? t('COMMON.RESPONSE')
     },
     {
       name: 'headers',
-      label: 'Headers',
+      label: t('COMMON.HEADERS'),
       count: (exampleData?.response?.headers || []).length
     },
     ...(tryResult ? [{
       name: 'try-result',
-      label: 'Try Result'
+      label: t('RESPONSE_EXAMPLE.TRY_RESULT')
     }] : [])
   ];
 
