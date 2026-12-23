@@ -70,10 +70,13 @@
     "XML",
     "YAML",
     "base64",
+    "bru",
     "cURL",
     "curl",
     "gRPC",
     "gzip",
-    "utf8"
+    "ignore",
+    "utf8",
+    "yml"
   ]
 }

@@ -17,6 +17,7 @@
     "MORE": "Puerto y token en Preferencias › Agente",
     "WAITING_LINE_one": "Escuchando en {{url}}. Ningún agente ha llamado en el último minuto.",
     "WAITING_LINE_other": "Escuchando en {{url}}. Ningún agente ha llamado en los últimos {{count}} minutos.",
+    "WAITING_LINE_many": "Escuchando en {{url}}. Ningún agente ha llamado en los últimos {{count}} minutos.",
     "ARIA_DETAIL": "MCP: {{detail}}"
   }
 }

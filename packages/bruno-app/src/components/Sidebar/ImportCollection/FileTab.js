@@ -9,6 +9,7 @@ import { isBrunoCollection } from 'utils/importers/bruno-collection';
 import { isOpenCollection } from 'utils/importers/opencollection';
 import { parseFileText } from 'utils/importers/file-reader';
 import { useTheme } from 'providers/Theme';
+import { useTranslation } from 'react-i18next';
 
 const convertFileToObject = async (file) => parseFileText(await file.text(), file);
 
@@ -17,6 +18,7 @@ const FileTab = ({
   handleSubmit,
   setErrorMessage
 }) => {
+  const { t } = useTranslation();
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
   const { theme } = useTheme();
@@ -250,18 +252,18 @@ const FileTab = ({
             accept={acceptedFileTypes.join(',')}
           />
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-            Drop file(s) to import or{' '}
+            {t('SIDEBAR.DROP_FILE_S_TO_IMPORT_OR')}{' '}
             <button
               className="underline cursor-pointer"
               data-testid="choose-files-button"
               onClick={handleBrowseFiles}
               style={{ color: theme.textLink }}
             >
-              choose file(s)
+              {t('SIDEBAR.CHOOSE_FILE_S')}
             </button>
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Supports Bruno, OpenCollection, Postman, Insomnia, OpenAPI 3.x / Swagger 2.0, WSDL, and ZIP formats
+            {t('SIDEBAR.SUPPORTS_BRUNO_OPENCOLLECTION_POSTMAN_INSOMNIA_OPENAPI')}
           </p>
         </div>
       </div>

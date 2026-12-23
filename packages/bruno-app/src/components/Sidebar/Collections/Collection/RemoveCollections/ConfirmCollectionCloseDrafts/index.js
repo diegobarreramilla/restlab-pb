@@ -9,17 +9,18 @@ import {
 } from 'providers/ReduxStore/slices/collections/actions';
 import { clearSidebarSelection, deleteRequestDraft } from 'providers/ReduxStore/slices/collections';
 import { findCollectionByUid, getCollectionDrafts } from 'utils/collections/index';
-import { pluralizeWord } from 'utils/common';
 import { IconAlertTriangle, IconDeviceFloppy } from '@tabler/icons';
 import Modal from 'components/Modal';
 import toast from 'react-hot-toast';
 import Button from 'ui/Button';
 import Portal from 'ui/Portal';
 import StyledWrapper from './StyledWrapper';
+import { Trans, useTranslation } from 'react-i18next';
 
 const MAX_UNSAVED_REQUESTS_TO_SHOW = 5;
 
 const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const allCollections = useSelector((state) => state.collections.collections || []);
 
@@ -48,12 +49,12 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
         removedCount++;
       } catch (error) {
         console.error(`Error closing collection ${c.name}:`, error);
-        toast.error(error?.message || `Error removing collection ${c.name}`);
+        toast.error(error?.message || t('SIDEBAR.ERROR_REMOVING_COLLECTION', { name: c.name }));
       }
     }
 
     if (removedCount > 0) {
-      toast.success(`${removedCount} ${pluralizeWord('Collection', removedCount)} removed from workspace`);
+      toast.success(t('SIDEBAR.COLLECTIONS_REMOVED_COUNT', { count: removedCount }));
     }
 
     if (removedCount === activeCollections.length) {
@@ -64,7 +65,7 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
 
   const handleSaveAll = async () => {
     if (currentTransientDrafts.length > 0) {
-      toast.error('Please save or discard transient requests first');
+      toast.error(t('SIDEBAR.PLEASE_SAVE_OR_DISCARD_TRANSIENT_REQUESTS'));
       return;
     }
 
@@ -80,7 +81,7 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
 
       await handleRemoveCollections();
     } catch (err) {
-      toast.error('Failed to save drafts!');
+      toast.error(t('SIDEBAR.FAILED_TO_SAVE_DRAFTS'));
     }
   };
 
@@ -112,9 +113,9 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
       <StyledWrapper>
         <Modal
           size="md"
-          title={`Remove ${pluralizeWord('Collection', activeCollections.length)}`}
-          confirmText="Save and Remove"
-          cancelText="Remove without saving"
+          title={t('SIDEBAR.REMOVE_COLLECTIONS', { count: activeCollections.length })}
+          confirmText={t('SIDEBAR.SAVE_AND_REMOVE')}
+          cancelText={t('SIDEBAR.REMOVE_WITHOUT_SAVING')}
           handleCancel={onClose}
           disableEscapeKey={true}
           disableCloseOnOutsideClick={true}
@@ -123,18 +124,17 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
         >
           <div className="flex items-center">
             <IconAlertTriangle size={32} strokeWidth={1.5} className="warning-text" />
-            <h1 className="ml-2 text-lg font-medium">Hold on..</h1>
+            <h1 className="ml-2 text-lg font-medium">{t('COMMON.HOLD_ON')}</h1>
           </div>
           <p className="mt-4">
-            You have unsaved changes in <span className="font-medium">{allDraftsCount}</span>{' '}
-            {pluralizeWord('item', allDraftsCount)}.
+            <Trans i18nKey="COMMON.UNSAVED_CHANGES_IN_ITEMS" count={allDraftsCount} components={{ count: <span className="font-medium" /> }} />
           </p>
 
           {/* Regular (saved) requests with changes */}
           {currentRequestDrafts.length > 0 && (
             <div className="mt-4">
               <p className="text-sm font-medium mb-2">
-                Saved {pluralizeWord('Request', currentRequestDrafts.length)} ({currentRequestDrafts.length})
+                {t('COMMON.SAVED_REQUESTS', { count: currentRequestDrafts.length })}
               </p>
               <ul className="ml-2">
                 {currentRequestDrafts.slice(0, MAX_UNSAVED_REQUESTS_TO_SHOW).map((item) => {
@@ -147,8 +147,7 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
               </ul>
               {currentRequestDrafts.length > MAX_UNSAVED_REQUESTS_TO_SHOW && (
                 <p className="ml-2 mt-1 text-xs draft-list-item">
-                  ...{currentRequestDrafts.length - MAX_UNSAVED_REQUESTS_TO_SHOW} additional{' '}
-                  {pluralizeWord('request', currentRequestDrafts.length - MAX_UNSAVED_REQUESTS_TO_SHOW)} not shown
+                  {t('COMMON.MORE_REQUESTS_NOT_SHOWN', { count: currentRequestDrafts.length - MAX_UNSAVED_REQUESTS_TO_SHOW })}
                 </p>
               )}
             </div>
@@ -158,13 +157,15 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
           {otherDraftsCount > 0 && (
             <div className="mt-4">
               <p className="text-sm font-medium mb-2">
-                Other Changes ({otherDraftsCount})
+                {t('SIDEBAR.OTHER_CHANGES', { otherDraftsCount })}
               </p>
               <p className="ml-2 text-xs text-muted">
-                {currentFolderDrafts.length > 0 && `${currentFolderDrafts.length} ${pluralizeWord('folder', currentFolderDrafts.length)}`}
-                {currentFolderDrafts.length > 0 && currentCollectionDrafts.length > 0 && ' and '}
-                {currentCollectionDrafts.length > 0 && `${currentCollectionDrafts.length} ${pluralizeWord('collection', currentCollectionDrafts.length)}`}
-                {' '}with unsaved changes will also be saved.
+                {t('SIDEBAR.OTHER_DRAFTS_ALSO_SAVED', {
+                  types: [
+                    currentFolderDrafts.length > 0 && t('COMMON.FOLDER_COUNT', { count: currentFolderDrafts.length }),
+                    currentCollectionDrafts.length > 0 && t('COMMON.COLLECTION_COUNT', { count: currentCollectionDrafts.length })
+                  ].filter(Boolean)
+                })}
               </p>
             </div>
           )}
@@ -173,10 +174,10 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
           {currentTransientDrafts.length > 0 && (
             <div className="mt-4">
               <p className="text-sm font-medium mb-2">
-                Transient {pluralizeWord('Request', currentTransientDrafts.length)} ({currentTransientDrafts.length})
+                {t('COMMON.TRANSIENT_REQUESTS', { count: currentTransientDrafts.length })}
               </p>
               <p className="text-xs transient-hint mb-3">
-                These requests need to be saved individually before closing the collection.
+                {t('SIDEBAR.THESE_REQUESTS_NEED_TO_BE_SAVED_2')}
               </p>
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {currentTransientDrafts.map((item) => {
@@ -193,7 +194,7 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
                         onClick={() => handleSaveTransient(item)}
                         icon={<IconDeviceFloppy size={14} strokeWidth={1.5} />}
                       >
-                        Save
+                        {t('COMMON.SAVE')}
                       </Button>
                     </div>
                   );
@@ -205,19 +206,19 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
           <div className="flex justify-between mt-6">
             <div>
               <Button color="danger" onClick={handleDiscardAll}>
-                Discard All and Remove
+                {t('SIDEBAR.DISCARD_ALL_AND_REMOVE')}
               </Button>
             </div>
             <div>
               <Button className="mr-2" color="secondary" variant="ghost" onClick={onClose}>
-                Cancel
+                {t('COMMON.CANCEL')}
               </Button>
               <Button
                 onClick={handleSaveAll}
                 disabled={currentTransientDrafts.length > 0}
-                title={currentTransientDrafts.length > 0 ? 'Please save or discard transient requests first' : ''}
+                title={currentTransientDrafts.length > 0 ? t('SIDEBAR.PLEASE_SAVE_OR_DISCARD_TRANSIENT_REQUESTS') : ''}
               >
-                {allDraftsCount > 1 ? 'Save All and Remove' : 'Save and Remove'}
+                {allDraftsCount > 1 ? t('SIDEBAR.SAVE_ALL_AND_REMOVE') : t('SIDEBAR.SAVE_AND_REMOVE')}
               </Button>
             </div>
           </div>

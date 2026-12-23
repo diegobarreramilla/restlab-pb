@@ -5,8 +5,10 @@ import { updateSettingsSelectedTab } from 'providers/ReduxStore/slices/collectio
 import { REQUESTS_NOT_LOADED_ID } from 'components/CollectionSettings/Overview/RequestsNotLoaded';
 import CountBadge from 'ui/CountBadge';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const InvalidFilesBadge = ({ count, collectionUid, rowUid }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   if (!count) {
@@ -41,10 +43,10 @@ const InvalidFilesBadge = ({ count, collectionUid, rowUid }) => {
           opacity={1}
         >
           <span data-testid="invalid-files-tooltip">
-            You have {count} invalid {count === 1 ? 'file' : 'files'}.
+            {t('SIDEBAR.YOU_HAVE_INVALID', { count })}{' '} {count === 1 ? t('SIDEBAR.FILE') : t('SIDEBAR.FILES')}.
             {' '}
             <button type="button" className="text-link hover:underline" onClick={handleSeeHere} data-testid="invalid-files-see-here">
-              See here
+              {t('SIDEBAR.SEE_HERE')}
             </button>
           </span>
         </Tooltip>

@@ -19,6 +19,8 @@ import { saveCollectionSecurityConfig } from 'providers/ReduxStore/slices/collec
 import { findCollectionByPathname } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const PackageList = ({ items }) => (
   <ul className="pkg-list">
@@ -45,7 +47,7 @@ const renderPackageExamples = (names = []) => {
       <Fragment key={name}>
         {separator}
         <code>{name}</code>
-        {idx === shown.length - 1 && remainder > 0 ? ` and ${remainder} more` : ''}
+        {idx === shown.length - 1 && remainder > 0 ? i18n.t('SIDEBAR.AND_MORE', { remainder }) : ''}
       </Fragment>
     );
   });
@@ -68,6 +70,7 @@ const getInstallFailureMessage = (result) => {
 };
 
 const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const collections = useSelector((state) => state.collections.collections);
   const collection = useMemo(
@@ -108,7 +111,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
 
   const handleInstall = async () => {
     if (!collectionPath) {
-      toast.error('Cannot install: collection path not available.');
+      toast.error(t('SIDEBAR.CANNOT_INSTALL_COLLECTION_PATH_NOT_AVAILABLE'));
       return;
     }
     if (needsInstall.length === 0) return;
@@ -123,16 +126,14 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
       );
       setInstallResult(result);
       if (result.success) {
-        toast.success(
-          `Installed ${needsInstall.length} package${needsInstall.length === 1 ? '' : 's'}`
-        );
+        toast.success(t('SIDEBAR.PACKAGES_INSTALLED', { count: needsInstall.length }));
       } else {
-        toast.error('npm install failed. See details below.');
+        toast.error(t('SIDEBAR.NPM_INSTALL_FAILED_SEE_DETAILS_BELOW'));
       }
     } catch (err) {
       console.error('Install failed:', err);
       setInstallResult({ success: false, stderr: err?.message || String(err), exitCode: -1 });
-      toast.error('Failed to start npm install');
+      toast.error(t('SIDEBAR.FAILED_TO_START_NPM_INSTALL'));
     } finally {
       setInstalling(false);
     }
@@ -140,15 +141,15 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
 
   const handleSwitchToDeveloperMode = () => {
     if (!collection?.uid) {
-      toast.error('Could not locate the imported collection to switch modes.');
+      toast.error(t('SIDEBAR.COULD_NOT_LOCATE_THE_IMPORTED_COLLECTION'));
       return;
     }
     setSwitchingMode(true);
     dispatch(saveCollectionSecurityConfig(collection.uid, { jsSandboxMode: 'developer' }))
-      .then(() => toast.success('Developer Mode enabled'))
+      .then(() => toast.success(t('SIDEBAR.DEVELOPER_MODE_ENABLED')))
       .catch((err) => {
         console.error(err);
-        toast.error('Failed to switch sandbox mode');
+        toast.error(t('SIDEBAR.FAILED_TO_SWITCH_SANDBOX_MODE'));
       })
       .finally(() => setSwitchingMode(false));
   };
@@ -159,27 +160,27 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.error('Could not copy to clipboard');
+      toast.error(t('SIDEBAR.COULD_NOT_COPY_TO_CLIPBOARD'));
     }
   };
 
   const isDismissAction = installDone || needsInstall.length === 0;
   const confirmText = installDone
-    ? 'Done'
+    ? t('COMMON.DONE')
     : installing
-      ? 'Installing…'
+      ? t('SIDEBAR.INSTALLING')
       : needsInstall.length > 0
-        ? `Install ${needsInstall.length} package${needsInstall.length === 1 ? '' : 's'}`
-        : 'Done';
+        ? t('SIDEBAR.INSTALL_PACKAGES_COUNT', { count: needsInstall.length })
+        : t('COMMON.DONE');
   const handleConfirm = isDismissAction ? onClose : handleInstall;
 
   return (
     <StyledWrapper>
       <Modal
         size="md"
-        title="Install packages"
+        title={t('SIDEBAR.INSTALL_PACKAGES')}
         confirmText={confirmText}
-        cancelText="Skip"
+        cancelText={t('SIDEBAR.SKIP')}
         hideCancel={installDone || (needsInstall.length === 0 && !installFailed)}
         confirmDisabled={installing}
         confirmButtonColor={isDismissAction ? 'secondary' : 'primary'}
@@ -191,13 +192,12 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
         {needsInstall.length > 0 && (
           <div className="pkg-section">
             <div className="pkg-section-head">
-              <span className="pkg-section-title">Packages used in scripts</span>
+              <span className="pkg-section-title">{t('SIDEBAR.PACKAGES_USED_IN_SCRIPTS')}</span>
               <span className="pkg-section-count">{needsInstall.length}</span>
             </div>
             {!installing && !installDone && (
               <p className="pkg-section-help">
-                These npm packages are referenced by scripts in your imported collection but aren't
-                installed in this collection's folder.
+                {t('SIDEBAR.THESE_NPM_PACKAGES_ARE_REFERENCED_BY')}
               </p>
             )}
             <PackageList items={needsInstall} />
@@ -206,7 +206,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
               <div className="pkg-cmd-block">
                 <div className="pkg-cmd-label">
                   <IconTerminal2 size={12} strokeWidth={1.75} />
-                  <span>Or install manually</span>
+                  <span>{t('SIDEBAR.OR_INSTALL_MANUALLY')}</span>
                 </div>
                 <div className="pkg-cmd-row">
                   <code className="pkg-cmd-code">{installCommand}</code>
@@ -214,7 +214,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
                     type="button"
                     className="pkg-cmd-copy"
                     onClick={handleCopyCommand}
-                    aria-label="Copy command"
+                    aria-label={t('SIDEBAR.COPY_COMMAND')}
                   >
                     {copied ? <IconCheck size={14} strokeWidth={1.75} /> : <IconCopy size={14} strokeWidth={1.5} />}
                   </button>
@@ -225,7 +225,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
             {installing && (
               <div className="pkg-inline-status pkg-inline-info">
                 <IconLoader2 size={14} strokeWidth={1.75} className="pkg-spin" />
-                <span>Installing {needsInstall.length} package{needsInstall.length === 1 ? '' : 's'}…</span>
+                <span>{t('SIDEBAR.INSTALLING_PACKAGES', { count: needsInstall.length })}</span>
               </div>
             )}
 
@@ -233,8 +233,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
               <div className="pkg-inline-status pkg-inline-success">
                 <IconCircleCheck size={14} strokeWidth={1.75} />
                 <span>
-                  Installed {(installResult.installed || needsInstall).length} package
-                  {(installResult.installed || needsInstall).length === 1 ? '' : 's'} into this collection.
+                  {t('SIDEBAR.PACKAGES_INSTALLED_HERE', { count: (installResult.installed || needsInstall).length })}
                 </span>
               </div>
             )}
@@ -245,16 +244,16 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
           <div className="pkg-section pkg-devmode">
             <div className="pkg-devmode-head">
               <IconAlertTriangle size={18} strokeWidth={1.75} />
-              <span className="pkg-devmode-title">Scripts use libraries that need Developer Mode</span>
+              <span className="pkg-devmode-title">{t('SIDEBAR.SCRIPTS_USE_LIBRARIES_THAT_NEED_DEVELOPER')}</span>
             </div>
             <p className="pkg-devmode-desc">
-              Your imported scripts call {renderPackageExamples(devMode)}
-              {', '}which need <strong>Developer Mode</strong> to run.
+              {t('SIDEBAR.YOUR_IMPORTED_SCRIPTS_CALL')}{' '} {renderPackageExamples(devMode)}
+              {', '}{t('SIDEBAR.WHICH_NEED')}{' '} <strong>{t('SIDEBAR.DEVELOPER_MODE')}</strong> {' '}{t('SIDEBAR.TO_RUN')}
             </p>
             <PackageList items={devMode} />
             <div className="pkg-devmode-trust">
               <IconShieldLock size={15} strokeWidth={1.75} />
-              <span>Only enable Developer Mode for collections you trust.</span>
+              <span>{t('SIDEBAR.ONLY_ENABLE_DEVELOPER_MODE_FOR_COLLECTIONS')}</span>
             </div>
             <Button
               color="primary"
@@ -264,7 +263,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
               onClick={handleSwitchToDeveloperMode}
               data-testid="switch-to-developer-mode"
             >
-              Switch to Developer Mode
+              {t('SIDEBAR.SWITCH_TO_DEVELOPER_MODE')}
             </Button>
           </div>
         )}
@@ -273,12 +272,11 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
           <div className="pkg-section pkg-section-danger">
             <div className="pkg-section-head">
               <IconBan size={14} strokeWidth={1.75} />
-              <span className="pkg-section-title">Not supported in {APP_NAME}</span>
+              <span className="pkg-section-title">{t('SIDEBAR.NOT_SUPPORTED_IN')} {APP_NAME}</span>
               <span className="pkg-section-count">{unsupported.length}</span>
             </div>
             <p className="pkg-section-help">
-              Postman-specific packages without a {APP_NAME} equivalent. Scripts that call these will
-              fail at runtime.
+              {t('SIDEBAR.POSTMAN_SPECIFIC_PACKAGES_WITHOUT_A_EQUIVALENT', { APP_NAME })}
             </p>
             <PackageList items={unsupported} />
           </div>
@@ -289,23 +287,22 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
             <div className="pkg-status pkg-status-success">
               <IconCircleCheck size={14} strokeWidth={1.75} />
               <span>
-                This collection runs in <strong>Developer Mode</strong> - your scripts can use these
-                packages right away.
+                {t('SIDEBAR.THIS_COLLECTION_RUNS_IN')}{' '} <strong>{t('SIDEBAR.DEVELOPER_MODE')}</strong> {' '}{t('SIDEBAR.YOUR_SCRIPTS_CAN_USE_THESE_PACKAGES')}
               </span>
             </div>
           ) : (
             <div className="pkg-section pkg-devmode">
               <div className="pkg-devmode-head">
                 <IconAlertTriangle size={18} strokeWidth={1.75} />
-                <span className="pkg-devmode-title">External modules require Developer Mode</span>
+                <span className="pkg-devmode-title">{t('SIDEBAR.EXTERNAL_MODULES_REQUIRE_DEVELOPER_MODE')}</span>
               </div>
               <p className="pkg-devmode-desc">
-                Custom npm packages (such as {renderPackageExamples(installResult.installed || needsInstall)})
-                {' '}are installed, but this collection is currently running in <strong>Safe Mode</strong>.
+                {t('SIDEBAR.CUSTOM_NPM_PACKAGES_SUCH_AS')}{' '} {renderPackageExamples(installResult.installed || needsInstall)})
+                {' '}{t('SIDEBAR.ARE_INSTALLED_BUT_THIS_COLLECTION_IS')}{' '} <strong>{t('SIDEBAR.SAFE_MODE')}</strong>.
               </p>
               <div className="pkg-devmode-trust">
                 <IconShieldLock size={15} strokeWidth={1.75} />
-                <span>Only enable Developer Mode for collections you trust.</span>
+                <span>{t('SIDEBAR.ONLY_ENABLE_DEVELOPER_MODE_FOR_COLLECTIONS')}</span>
               </div>
               <Button
                 color="primary"
@@ -315,7 +312,7 @@ const PostmanPackageReport = ({ report, collectionPath, onClose }) => {
                 onClick={handleSwitchToDeveloperMode}
                 data-testid="switch-to-developer-mode"
               >
-                Switch to Developer Mode
+                {t('SIDEBAR.SWITCH_TO_DEVELOPER_MODE')}
               </Button>
             </div>
           )

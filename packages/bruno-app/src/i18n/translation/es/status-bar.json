@@ -12,6 +12,7 @@
     "OPEN_DEV_TOOLS": "Abrir las herramientas de desarrollo",
     "OPEN_DEV_TOOLS_ERRORS_one": "Abrir las herramientas de desarrollo ({{count}} error)",
     "OPEN_DEV_TOOLS_ERRORS_other": "Abrir las herramientas de desarrollo ({{count}} errores)",
+    "OPEN_DEV_TOOLS_ERRORS_many": "Abrir las herramientas de desarrollo ({{count}} errores)",
     "PREFERENCES": "Preferencias",
     "OPEN_PREFERENCES": "Abrir las preferencias"
   }

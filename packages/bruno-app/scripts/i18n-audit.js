@@ -2,7 +2,7 @@
 /**
  * Finds interface text written straight into bruno-app's source instead of going through i18n:
  * JSX text, text props (title, placeholder, aria-label…), labels in option lists, toast messages
- * and form validation messages. src/i18n/hardcoded-text.spec.js holds the count per file to a
+ * form validation messages, and English plurals built in code (pluralizeWord, `n === 1 ? 'x' : 'xs'`). src/i18n/hardcoded-text.spec.js holds the count per file to a
  * baseline that can only go down.
  *
  *   node scripts/i18n-audit.js                   report by folder
@@ -24,12 +24,16 @@ const TEXT_PROPS = new Set([
   'tooltipContent', 'confirmLabel', 'cancelLabel'
 ]);
 const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description', 'tooltip', 'message', 'heading', 'subtitle', 'emptyText', 'helperText']);
+// Text inside these elements is a file name, keyword or command, shown as written
+const LITERAL_TAGS = new Set(['code', 'kbd', 'pre', 'samp']);
 const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeError', 'oneOf', 'notOneOf', 'test', 'email', 'url', 'length']);
 
 const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
+// A single token with URL, path, variable or code punctuation (https://…, {{baseUrl}}, x-api-key) is not prose
+const looksTechnical = (text) => !/\s/.test(text) && /[/.:@{}_=<>\\]/.test(text);
 const isText = (value) => {
   const text = String(value).trim().replace(/\s+/g, ' ');
-  return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text);
+  return /[A-Za-z]{2,}/.test(text) && !untranslatable.has(text) && !looksTechnical(text);
 };
 const templateText = (node) => node.quasis.map((quasi) => quasi.value.cooked).join('…');
 const stringOf = (node) => {
@@ -37,6 +41,14 @@ const stringOf = (node) => {
   if (node.type === 'StringLiteral') return isText(node.value) ? node.value : null;
   if (node.type === 'TemplateLiteral') return node.quasis.some((quasi) => isText(quasi.value.cooked)) ? templateText(node) : null;
   return null;
+};
+
+// The literal texts a value can end up as: itself, either branch of `a ? b : c`, the fallback of `a || b`
+const textBranches = (node) => {
+  if (!node) return [];
+  if (node.type === 'ConditionalExpression') return [...textBranches(node.consequent), ...textBranches(node.alternate)];
+  if (node.type === 'LogicalExpression' && (node.operator === '||' || node.operator === '??')) return textBranches(node.right);
+  return stringOf(node) ? [node] : [];
 };
 
 const isSourceFile = (file) => /\.[jt]sx?$/.test(file)
@@ -66,33 +78,43 @@ const auditFile = (file) => {
 
   babel.traverse(ast, {
     JSXText(nodePath) {
+      const parent = nodePath.parent.openingElement;
+      if (parent && LITERAL_TAGS.has(parent.name.name)) return;
       if (isText(nodePath.node.value)) add(nodePath.node, 'jsx-text', nodePath.node.value);
     },
     JSXExpressionContainer(nodePath) {
       const parentType = nodePath.parent.type;
       if (parentType !== 'JSXElement' && parentType !== 'JSXFragment') return;
-      const text = stringOf(nodePath.node.expression);
-      if (text) add(nodePath.node, 'jsx-text', text);
+      textBranches(nodePath.node.expression).forEach((node) => add(node, 'jsx-text', stringOf(node)));
     },
     JSXAttribute(nodePath) {
       const { name, value } = nodePath.node;
       if (!value || !TEXT_PROPS.has(name.name)) return;
-      const text = value.type === 'JSXExpressionContainer' ? stringOf(value.expression) : stringOf(value);
-      if (text) add(value, `prop:${name.name}`, text);
+      const nodes = value.type === 'JSXExpressionContainer' ? textBranches(value.expression) : textBranches(value);
+      nodes.forEach((node) => add(node, `prop:${name.name}`, stringOf(node)));
     },
     ObjectProperty(nodePath) {
       const { key, value } = nodePath.node;
       const keyName = key.type === 'Identifier' ? key.name : key.type === 'StringLiteral' ? key.value : null;
       if (!OBJECT_TEXT_KEYS.has(keyName)) return;
-      const text = stringOf(value);
-      if (text) add(value, `option:${keyName}`, text);
+      textBranches(value).forEach((node) => add(node, `option:${keyName}`, stringOf(node)));
+    },
+    // English plurals built in code (`n === 1 ? 'item' : 'items'`) instead of i18next's _one/_other keys
+    ConditionalExpression(nodePath) {
+      const { test, consequent, alternate } = nodePath.node;
+      const comparesToOne = test.type === 'BinaryExpression' && ['===', '!==', '==', '>'].includes(test.operator)
+        && [test.left, test.right].some((side) => side.type === 'NumericLiteral' && side.value === 1);
+      if (comparesToOne && (stringOf(consequent) || stringOf(alternate))) add(nodePath.node, 'plural', `${stringOf(consequent) || '…'} / ${stringOf(alternate) || '…'}`);
     },
     CallExpression(nodePath) {
       const { callee, arguments: args } = nodePath.node;
+      if (callee.type === 'Identifier' && callee.name === 'pluralizeWord') {
+        add(nodePath.node, 'plural', `pluralizeWord(${stringOf(args[0]) || '…'})`);
+        return;
+      }
       const isToast = (callee.type === 'MemberExpression' && callee.object.name === 'toast') || (callee.type === 'Identifier' && callee.name === 'toast');
       if (isToast) {
-        const text = stringOf(args[0]);
-        if (text) add(nodePath.node, 'toast', text);
+        textBranches(args[0]).forEach((node) => add(node, 'toast', stringOf(node)));
         return;
       }
       const isValidation = callee.type === 'MemberExpression' && callee.property && VALIDATION_METHODS.has(callee.property.name);

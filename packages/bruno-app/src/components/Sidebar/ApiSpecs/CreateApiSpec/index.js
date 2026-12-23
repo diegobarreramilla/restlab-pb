@@ -28,12 +28,14 @@ import {
   DEFAULT_API_SPEC_EXTENSION,
   isApiSpecNameTaken
 } from './apiSpecSources';
+import { useTranslation } from 'react-i18next';
 
 const CreateApiSpec = ({ onClose }) => {
+  const { t } = useTranslation();
   const sourceRadios = [
-    { id: 'api-spec-source-blank', value: API_SPEC_SOURCE.BLANK, label: 'Blank Spec' },
-    { id: 'api-spec-source-collection', value: API_SPEC_SOURCE.COLLECTION, label: 'Bruno Collection' },
-    { id: 'api-spec-source-url', value: API_SPEC_SOURCE.URL, label: 'Spec URL' }
+    { id: 'api-spec-source-blank', value: API_SPEC_SOURCE.BLANK, label: t('SIDEBAR.BLANK_SPEC') },
+    { id: 'api-spec-source-collection', value: API_SPEC_SOURCE.COLLECTION, label: t('SIDEBAR.BRUNO_COLLECTION') },
+    { id: 'api-spec-source-url', value: API_SPEC_SOURCE.URL, label: t('SIDEBAR.SPEC_URL') }
   ];
 
   const inputRef = useRef();
@@ -73,7 +75,7 @@ const CreateApiSpec = ({ onClose }) => {
       specUrl: Yup.string().when('importFrom', {
         is: API_SPEC_SOURCE.URL,
         then: Yup.string()
-          .required('Spec URL is required')
+          .required(t('SIDEBAR.SPEC_URL_IS_REQUIRED'))
           .test('is-valid-url', INVALID_URL_ERROR, (value) => isHttpUrl(String(value || '').trim())),
         otherwise: Yup.string()
       }),
@@ -85,7 +87,7 @@ const CreateApiSpec = ({ onClose }) => {
           && collectionSource === COLLECTION_SOURCE.WORKSPACE
           && workspaceCollections.length > 0
         ),
-        then: Yup.string().required('Collection is required'),
+        then: Yup.string().required(t('SIDEBAR.COLLECTION_IS_REQUIRED')),
         otherwise: Yup.string()
       }),
       collectionLocation: Yup.string().when(['importFrom', 'collectionSource'], {
@@ -93,13 +95,13 @@ const CreateApiSpec = ({ onClose }) => {
           importFrom === API_SPEC_SOURCE.COLLECTION
           && (collectionSource === COLLECTION_SOURCE.FILESYSTEM || workspaceCollections.length === 0)
         ),
-        then: Yup.string().required('Collection location is required'),
+        then: Yup.string().required(t('SIDEBAR.COLLECTION_LOCATION_IS_REQUIRED')),
         otherwise: Yup.string()
       }),
       environment: Yup.string(),
       apiSpecName: Yup.string()
-        .min(1, 'Must be at least 1 character')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('is-valid-filename', function (value) {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
@@ -111,8 +113,8 @@ const CreateApiSpec = ({ onClose }) => {
             apiSpecLocation: this.parent.apiSpecLocation
           });
         })
-        .required('Name is required'),
-      apiSpecLocation: Yup.string().min(1, 'location is required').required('location is required')
+        .required(t('COMMON.NAME_IS_REQUIRED')),
+      apiSpecLocation: Yup.string().min(1, t('SIDEBAR.LOCATION_IS_REQUIRED')).required(t('SIDEBAR.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       let specContent = '';
@@ -130,7 +132,7 @@ const CreateApiSpec = ({ onClose }) => {
       let exportWarnings = [];
       if (values.importFrom === API_SPEC_SOURCE.COLLECTION) {
         if (!collectionSource.collectionData?.configFile) {
-          toast.error('Could not load that collection. Pick a folder that contains a bruno.json or opencollection.yml.');
+          toast.error(t('SIDEBAR.COULD_NOT_LOAD_THAT_COLLECTION_PICK'));
           return;
         }
 
@@ -140,7 +142,7 @@ const CreateApiSpec = ({ onClose }) => {
           exportWarnings = exported.warnings;
         } catch (error) {
           console.error('Failed to build the API spec from the collection:', error);
-          toast.error('Could not build an API spec from that collection');
+          toast.error(t('SIDEBAR.COULD_NOT_BUILD_AN_API_SPEC'));
           return;
         }
       }
@@ -150,7 +152,7 @@ const CreateApiSpec = ({ onClose }) => {
       dispatch(createApiSpecFile(filename, values.apiSpecLocation, specContent))
         .then(() => {
           dispatch(openApiSpecTab({ pathname: path.join(values.apiSpecLocation, filename), filename }));
-          toast.success('ApiSpec created');
+          toast.success(t('SIDEBAR.APISPEC_CREATED'));
           if (exportWarnings.length) {
             toast(buildExportWarningsMessage(exportWarnings), { icon: '⚠️' });
           }
@@ -162,7 +164,7 @@ const CreateApiSpec = ({ onClose }) => {
             formik.setFieldError('apiSpecName', API_SPEC_NAME_TAKEN_ERROR);
             return;
           }
-          toast.error(err?.message || 'Failed to create the API spec');
+          toast.error(err?.message || t('SIDEBAR.FAILED_TO_CREATE_THE_API_SPEC'));
         });
     }
   });
@@ -314,8 +316,8 @@ const CreateApiSpec = ({ onClose }) => {
       <StyledWrapper>
         <Modal
           size="md"
-          title="Create API Spec"
-          confirmText="Create"
+          title={t('SIDEBAR.CREATE_API_SPEC')}
+          confirmText={t('COMMON.CREATE')}
           confirmDisabled={
             urlSource.isFetching
             || (formik.values.importFrom === API_SPEC_SOURCE.COLLECTION && collectionSource.isLoading)
@@ -324,7 +326,7 @@ const CreateApiSpec = ({ onClose }) => {
           handleCancel={onClose}
         >
           <form className="bruno-form w-[500px] max-w-full" onSubmit={formik.handleSubmit}>
-            <label className="block font-semibold mb-2">Source</label>
+            <label className="block font-semibold mb-2">{t('SIDEBAR.SOURCE')}</label>
             <div className="flex items-center gap-4">
               {sourceRadios.map(({ id, value, label }) => (
                 <div key={id} className="flex items-center">
@@ -378,7 +380,7 @@ const CreateApiSpec = ({ onClose }) => {
               htmlFor="api-spec-name"
               className={`flex items-center font-semibold ${formik.values.importFrom === API_SPEC_SOURCE.BLANK ? 'mt-3' : 'mt-5'}`}
             >
-              Name
+              {t('COMMON.NAME')}
             </label>
             <div className="relative">
               <input

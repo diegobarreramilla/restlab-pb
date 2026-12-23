@@ -19,6 +19,7 @@ import { transformCollectionToSaveToExportAsFile, findCollectionByUid, areItemsL
 import { brunoToOpenCollection } from '@usebruno/converters';
 import { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } from '@usebruno/common';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const FEATURES = [
   'Standalone HTML file - no server required',
@@ -26,20 +27,24 @@ const FEATURES = [
   'Host on any static file server'
 ];
 
-const CollectionNotFound = ({ onClose }) => (
-  <Portal>
-    <Modal size="md" title="Generate Documentation" confirmText="Close" handleConfirm={onClose} hideCancel>
-      <StyledWrapper>
-        <div className="flex items-center gap-2 text-warning">
-          <IconAlertTriangle size={16} className="shrink-0" />
-          <span>Collection not found. It may have been deleted or is no longer available.</span>
-        </div>
-      </StyledWrapper>
-    </Modal>
-  </Portal>
-);
+const CollectionNotFound = ({ onClose }) => {
+  const { t } = useTranslation();
+  return (
+    <Portal>
+      <Modal size="md" title={t('SIDEBAR.GENERATE_DOCUMENTATION')} confirmText={t('COMMON.CLOSE')} handleConfirm={onClose} hideCancel>
+        <StyledWrapper>
+          <div className="flex items-center gap-2 text-warning">
+            <IconAlertTriangle size={16} className="shrink-0" />
+            <span>{t('SIDEBAR.COLLECTION_NOT_FOUND_IT_MAY_HAVE')}</span>
+          </div>
+        </StyledWrapper>
+      </Modal>
+    </Portal>
+  );
+};
 
 const GenerateDocumentation = ({ onClose, collectionUid }) => {
+  const { t } = useTranslation();
   const { version } = useApp();
   const collection = useSelector((state) =>
     findCollectionByUid(state.collections.collections, collectionUid)
@@ -131,13 +136,13 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
       const fileName = getApiDocsFileName(collection.name);
       FileSaver.saveAs(new Blob([htmlContent], { type: 'text/html' }), fileName);
 
-      toast.success('Documentation generated successfully');
+      toast.success(t('SIDEBAR.DOCUMENTATION_GENERATED_SUCCESSFULLY'));
       onClose();
     } catch (error) {
       console.error('Error generating documentation:', error);
-      toast.error('Failed to generate documentation');
+      toast.error(t('SIDEBAR.FAILED_TO_GENERATE_DOCUMENTATION'));
     }
-  }, [collection, version, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl]);
+  }, [collection, version, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl, t]);
 
   if (!collection) {
     return <CollectionNotFound onClose={onClose} />;
@@ -147,9 +152,9 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
     <Portal>
       <Modal
         size="md"
-        title="Generate Documentation"
-        confirmText={isLoading ? 'Loading...' : 'Generate'}
-        cancelText="Cancel"
+        title={t('SIDEBAR.GENERATE_DOCUMENTATION')}
+        confirmText={isLoading ? 'Loading...' : t('SIDEBAR.GENERATE')}
+        cancelText={t('COMMON.CANCEL')}
         handleConfirm={isLoading ? undefined : handleGenerate}
         handleCancel={onClose}
         confirmDisabled={isLoading || (includeGitLink && !gitUrlLoaded)}
@@ -158,16 +163,16 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
           {isLoading ? (
             <div className="flex items-center justify-center gap-3 py-8">
               <IconLoader2 size={20} className="animate-spin" aria-hidden="true" />
-              <span>Loading collection...</span>
+              <span>{t('SIDEBAR.LOADING_COLLECTION')}</span>
             </div>
           ) : (
             <div className="content">
               <h3 className="title flex items-center gap-2 mt-2 font-medium">
                 <IconBook size={18} aria-hidden="true" />
-                <span>Interactive API Documentation</span>
+                <span>{t('SIDEBAR.INTERACTIVE_API_DOCUMENTATION')}</span>
               </h3>
               <p className="description mb-4">
-                Generate a standalone HTML file that can be hosted anywhere or shared with your team.
+                {t('SIDEBAR.GENERATE_A_STANDALONE_HTML_FILE_THAT')}
               </p>
 
               <ul className="features flex flex-col list-none gap-2 p-0 mb-4">
@@ -186,7 +191,7 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
                     <div className="card-divider" />
                     <div className="env-section">
                       <EnvironmentSelectionList
-                        title="Environments To Include"
+                        title={t('SIDEBAR.ENVIRONMENTS_TO_INCLUDE')}
                         environments={environments}
                         selectedUids={selectedEnvUids}
                         onToggle={toggleEnv}
@@ -210,7 +215,7 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
               </div>
 
               <p className="note m-0">
-                The generated file is self-contained: it opens in any browser without an internet connection.
+                {t('SIDEBAR.THE_GENERATED_FILE_IS_SELF_CONTAINED')}
               </p>
             </div>
           )}

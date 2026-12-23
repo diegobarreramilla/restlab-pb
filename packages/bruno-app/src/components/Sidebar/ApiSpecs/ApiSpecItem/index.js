@@ -18,8 +18,10 @@ import RemoveApiSpec from 'components/Sidebar/ApiSpecs/RemoveApiSpec';
 import DeleteApiSpec from 'components/Sidebar/ApiSpecs/DeleteApiSpec';
 import GenerateCollectionFromSpec from 'components/Sidebar/ApiSpecs/GenerateCollectionFromSpec';
 import { getApiSpecMenuItems } from './getApiSpecMenuItems';
+import { useTranslation } from 'react-i18next';
 
 const ApiSpecItem = ({ apiSpec }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { dropdownContainerRef } = useSidebarAccordion();
   const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
@@ -58,13 +60,13 @@ const ApiSpecItem = ({ apiSpec }) => {
   const handleReveal = () => {
     dispatch(showInFolder(brunoPath.normalize(apiSpec.pathname))).catch((error) => {
       console.error('Error revealing the API spec', error);
-      toast.error('Error revealing the API spec');
+      toast.error(t('SIDEBAR.ERROR_REVEALING_THE_API_SPEC'));
     });
   };
 
   const handleGenerateCollection = () => {
     if (!isOpenApiSpec(apiSpec.resolvedJson || apiSpec.json)) {
-      toast.error('This file is not a valid OpenAPI document');
+      toast.error(t('SIDEBAR.THIS_FILE_IS_NOT_A_VALID'));
       return;
     }
     setGenerateCollectionModal(true);

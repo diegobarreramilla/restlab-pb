@@ -5,6 +5,7 @@ import ImportCollectionLocation from 'components/Sidebar/ImportCollectionLocatio
 import { importCollection } from 'providers/ReduxStore/slices/collections/actions';
 import { toastError } from 'utils/common/error';
 import { isDirectory } from 'utils/filesystem';
+import i18n from 'src/i18n';
 
 // renderer:import-collection resolves even when it imported nothing, so a failure
 // arrives here as an undefined item rather than a rejection.
@@ -12,8 +13,8 @@ const reportFailedImport = async (collectionLocation) => {
   const locationExists = await isDirectory(collectionLocation);
   toast.error(
     locationExists
-      ? 'Failed to generate collection'
-      : `Failed to generate collection: ${collectionLocation} is not an existing folder`
+      ? i18n.t('SIDEBAR.FAILED_TO_GENERATE_COLLECTION')
+      : i18n.t('SIDEBAR.FAILED_TO_GENERATE_COLLECTION_IS_NOT', { collectionLocation })
   );
 };
 

@@ -39,7 +39,7 @@ import RunCollectionItem from '../RunCollectionItem';
 import GenerateCodeItem from '../GenerateCodeItem';
 import { isItemARequest, isItemAFolder } from 'utils/tabs';
 import { doesRequestMatchSearchText, doesFolderHaveItemsMatchSearchText } from 'utils/collections/search';
-import { getDefaultRequestPaneTab, getItemTypeLabel } from 'utils/collections';
+import { getDefaultRequestPaneTab, getItemKind } from 'utils/collections';
 import toast from 'react-hot-toast';
 import StyledWrapper from './StyledWrapper';
 import NetworkError from 'components/ResponsePane/NetworkError/index';
@@ -73,6 +73,7 @@ import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
 import { clearSidebarSelection } from 'providers/ReduxStore/slices/collections/index';
+import { useTranslation } from 'react-i18next';
 
 const CollectionItemRow = ({
   item,
@@ -86,6 +87,7 @@ const CollectionItemRow = ({
   multiDragCollections,
   multiDragItems: multiDragItemsForSelection
 }) => {
+  const { t } = useTranslation();
   const { dropdownContainerRef } = useSidebarAccordion();
   const tabSelectorInput = useMemo(
     () => ({ itemUid: item.uid, itemPathname: item.pathname, collectionUid }),
@@ -418,26 +420,26 @@ const CollectionItemRow = ({
         {
           id: 'new-request',
           leftSection: IconFilePlus,
-          label: 'New Request',
+          label: t('COMMON.NEW_REQUEST'),
           shortcut: getKeybindingDisplayText('newRequest'),
           onClick: () => setNewRequestModalOpen(true)
         },
         {
           id: 'new-folder',
           leftSection: IconFolderPlus,
-          label: 'New Folder',
+          label: t('SIDEBAR.NEW_FOLDER'),
           onClick: () => setNewFolderModalOpen(true)
         },
         {
           id: 'new-app',
           leftSection: IconAppWindow,
-          label: 'New App',
+          label: t('SIDEBAR.NEW_APP'),
           onClick: () => setNewAppModalOpen(true)
         },
         {
           id: 'run',
           leftSection: IconPlayerPlay,
-          label: 'Run',
+          label: t('SIDEBAR.RUN'),
           onClick: () => setRunCollectionModalOpen(true)
         }
       );
@@ -447,7 +449,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'clone',
         leftSection: IconCopy,
-        label: 'Clone',
+        label: t('SIDEBAR.CLONE'),
         shortcut: getKeybindingDisplayText('cloneItem'),
         onClick: handleCloneItem
       });
@@ -456,7 +458,7 @@ const CollectionItemRow = ({
     items.push({
       id: 'copy',
       leftSection: IconCopy,
-      label: 'Copy',
+      label: t('COMMON.COPY'),
       shortcut: getKeybindingDisplayText('copyItem'),
       onClick: handleCopyItem
     });
@@ -465,7 +467,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'paste',
         leftSection: IconClipboard,
-        label: 'Paste',
+        label: t('SIDEBAR.PASTE'),
         shortcut: getKeybindingDisplayText('pasteItem'),
         onClick: handlePasteItem
       });
@@ -475,7 +477,7 @@ const CollectionItemRow = ({
       {
         id: 'rename',
         leftSection: IconEdit,
-        label: 'Rename',
+        label: t('COMMON.RENAME'),
         shortcut: getKeybindingDisplayText('renameItem'),
         onClick: () => setRenameItemModalOpen(true)
       }
@@ -484,7 +486,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'run',
         leftSection: IconPlayerPlay,
-        label: 'Run',
+        label: t('SIDEBAR.RUN'),
         onClick: () => {
           handleRun();
         }
@@ -495,7 +497,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'generate-code',
         leftSection: IconCode,
-        label: 'Generate Code',
+        label: t('COMMON.GENERATE_CODE'),
         onClick: handleGenerateCode
       });
     }
@@ -504,7 +506,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'create-example',
         leftSection: ExampleIcon,
-        label: 'Create Example',
+        label: t('SIDEBAR.CREATE_EXAMPLE'),
         onClick: () => setCreateExampleModalOpen(true)
       });
     }
@@ -522,7 +524,7 @@ const CollectionItemRow = ({
       items.push({
         id: 'ignore',
         leftSection: IconEyeOff,
-        label: 'Ignore',
+        label: t('SIDEBAR.IGNORE'),
         onClick: () => setIgnoreItemModalOpen(true)
       });
     }
@@ -532,7 +534,7 @@ const CollectionItemRow = ({
     items.push({
       id: 'info',
       leftSection: IconInfoCircle,
-      label: 'Info',
+      label: t('SIDEBAR.INFO'),
       onClick: () => setItemInfoModalOpen(true)
     });
 
@@ -541,13 +543,13 @@ const CollectionItemRow = ({
         {
           id: 'settings',
           leftSection: IconSettings,
-          label: 'Settings',
+          label: t('COMMON.SETTINGS'),
           onClick: viewFolderSettings
         },
         {
           id: 'open-terminal',
           leftSection: IconTerminal2,
-          label: 'Open in Terminal',
+          label: t('SIDEBAR.OPEN_IN_TERMINAL'),
           shortcut: getKeybindingDisplayText('openTerminal'),
           onClick: async () => {
             const folderCwd = item.pathname || collectionPathname;
@@ -560,7 +562,7 @@ const CollectionItemRow = ({
     items.push({
       id: 'delete',
       leftSection: IconTrash,
-      label: 'Delete',
+      label: t('COMMON.DELETE'),
       className: 'delete-item',
       onClick: () => setDeleteItemModalOpen(true)
     });
@@ -579,7 +581,7 @@ const CollectionItemRow = ({
   const handleShowInFolder = () => {
     dispatch(showInFolder(item.pathname)).catch((error) => {
       console.error('Error opening the folder', error);
-      toast.error('Error opening the folder');
+      toast.error(t('COMMON.ERROR_OPENING_THE_FOLDER'));
     });
   };
 
@@ -624,7 +626,7 @@ const CollectionItemRow = ({
       openInEditMode: true
     }));
 
-    toast.success(`Example "${name}" created successfully`);
+    toast.success(t('SIDEBAR.EXAMPLE_CREATED_SUCCESSFULLY', { name }));
     setCreateExampleModalOpen(false);
   };
 
@@ -635,7 +637,7 @@ const CollectionItemRow = ({
     ) {
       setGenerateCodeItemModalOpen(true);
     } else {
-      toast.error('URL is required');
+      toast.error(t('SIDEBAR.URL_IS_REQUIRED'));
     }
   };
 
@@ -658,7 +660,7 @@ const CollectionItemRow = ({
 
   const handleCopyItem = () => {
     dispatch(copyRequest(item));
-    toast.success(`${getItemTypeLabel(item)} copied`);
+    toast.success(t('SIDEBAR.ITEM_COPIED', { context: getItemKind(item) }));
   };
 
   // One-click clone: display name takes the next free copy slot among siblings; the filesystem
@@ -667,8 +669,8 @@ const CollectionItemRow = ({
     if (!isCloneable) return;
     const newName = getCloneDisplayName(selectCollectionByUid(store.getState(), collectionUid), item);
     dispatch(cloneItem(newName, sanitizeName(newName), item.uid, collectionUid))
-      .then(() => toast.success(`${getItemTypeLabel(item)} cloned!`))
-      .catch((err) => toast.error(formatIpcError(err) || `An error occurred while cloning the ${getItemTypeLabel(item).toLowerCase()}`));
+      .then(() => toast.success(t('SIDEBAR.ITEM_CLONED', { context: getItemKind(item) })))
+      .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.ITEM_CLONE_FAILED', { context: getItemKind(item) })));
   };
 
   const handlePasteItem = () => {
@@ -682,10 +684,10 @@ const CollectionItemRow = ({
 
     dispatch(pasteItem(collectionUid, targetFolderUid))
       .then(() => {
-        toast.success('Item pasted successfully');
+        toast.success(t('SIDEBAR.ITEM_PASTED_SUCCESSFULLY'));
       })
       .catch((err) => {
-        toast.error(formatIpcError(err) || 'An error occurred while pasting the item');
+        toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_PASTING_THE'));
       });
   };
 
@@ -748,7 +750,7 @@ const CollectionItemRow = ({
         isOpen={createExampleModalOpen}
         onClose={() => setCreateExampleModalOpen(false)}
         onSave={handleCreateExample}
-        title="Create Response Example"
+        title={t('SIDEBAR.CREATE_RESPONSE_EXAMPLE')}
         initialName={getInitialExampleName(item)}
       />
       <div

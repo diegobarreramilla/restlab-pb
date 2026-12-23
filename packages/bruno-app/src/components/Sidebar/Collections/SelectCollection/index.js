@@ -4,13 +4,15 @@ import { IconFiles } from '@tabler/icons';
 import { useSelector } from 'react-redux';
 import StyledWrapper from './StyledWrapper';
 import { selectCollections } from 'src/selectors/collections';
+import { useTranslation } from 'react-i18next';
 
 const SelectCollection = ({ onClose, onSelect, title }) => {
+  const { t } = useTranslation();
   const collections = useSelector(selectCollections);
 
   return (
     <StyledWrapper>
-      <Modal size="sm" title={title || 'Select Collection'} hideFooter={true} handleCancel={onClose}>
+      <Modal size="sm" title={title || t('SIDEBAR.SELECT_COLLECTION')} hideFooter={true} handleCancel={onClose}>
         <ul className="mb-2">
           {collections && collections.length ? (
             collections.map((c) => (
@@ -19,7 +21,7 @@ const SelectCollection = ({ onClose, onSelect, title }) => {
               </div>
             ))
           ) : (
-            <div>No collections found</div>
+            <div>{t('SIDEBAR.NO_COLLECTIONS_FOUND_2')}</div>
           )}
         </ul>
       </Modal>

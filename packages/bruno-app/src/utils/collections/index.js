@@ -935,11 +935,18 @@ export const isItemAFolder = (item) => {
   return !item.hasOwnProperty('request') && item.type === 'folder';
 };
 
-export const getItemTypeLabel = (item) => {
+/**
+ * The kind of a sidebar item, used as the i18next `context` of sentences that name it
+ * (SIDEBAR.ITEM_CLONED_FOLDER, SIDEBAR.ITEM_CLONED_REQUEST…), so each language can agree
+ * gender and number with the word instead of pasting a translated noun into a sentence.
+ *
+ * @returns {'FOLDER' | 'APP' | 'REQUEST'}
+ */
+export const getItemKind = (item) => {
   if (isItemAFolder(item)) {
-    return 'Folder';
+    return 'FOLDER';
   }
-  return item?.type === 'app' ? 'App' : 'Request';
+  return item?.type === 'app' ? 'APP' : 'REQUEST';
 };
 
 /**

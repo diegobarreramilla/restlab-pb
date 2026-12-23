@@ -28,6 +28,7 @@ import ImportOptionsMenu from 'components/Sidebar/ImportSettings/ImportOptionsMe
 import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 // Extract collection name from raw data
 const getCollectionName = (format, rawData) => {
@@ -120,6 +121,7 @@ const convertCollection = async (format, rawData, { groupingType, collectionForm
 };
 
 const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sourceUrl, filePath, rawContent }) => {
+  const { t } = useTranslation();
   const inputRef = useRef();
   const dispatch = useDispatch();
   const [groupingType, setGroupingType] = useState('tags');
@@ -155,9 +157,9 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
     },
     validationSchema: Yup.object({
       collectionLocation: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(500, 'must be 500 characters or less')
-        .required('Location is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(500, t('SIDEBAR.MUST_BE_500_CHARACTERS_OR_LESS'))
+        .required(t('COMMON.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       const { collection: convertedCollection, issues, report } = await convertCollection(format, rawData, { groupingType, collectionFormat, authPlacement, requestNameSource, preserveScripts, filePath, sourceUrl });
@@ -230,8 +232,8 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
     <Portal>
       <Modal
         size="md"
-        title="Import Collection"
-        confirmText="Import"
+        title={t('COMMON.IMPORT_COLLECTION')}
+        confirmText={t('SIDEBAR.IMPORT')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         dataTestId="import-collection-location-modal"
@@ -244,16 +246,16 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
         <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
           <div>
             <label htmlFor="collectionName" className="block font-medium">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <div className="mt-2">{collectionName}</div>
 
             <>
               <label htmlFor="collectionLocation" className="font-medium mt-4 flex items-center">
-                Location
+                {t('COMMON.LOCATION')}
                 <Help>
-                  <p>{APP_NAME} stores your collections on your computer's filesystem.</p>
-                  <p className="mt-2">Choose the location where you want to store this collection.</p>
+                  <p>{APP_NAME} {' '}{t('SIDEBAR.STORES_YOUR_COLLECTIONS_ON_YOUR_COMPUTER')}</p>
+                  <p className="mt-2">{t('SIDEBAR.CHOOSE_THE_LOCATION_WHERE_YOU_WANT')}</p>
                 </Help>
               </label>
               <input
@@ -282,21 +284,21 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
                 className="text-link cursor-pointer hover:underline"
                 onClick={browse}
               >
-                Browse
+                {t('COMMON.BROWSE')}
               </span>
             </div>
 
             {showFileFormat && !isZipImport && (
               <div className="mt-4">
                 <label htmlFor="format" className="flex items-center font-medium">
-                  File Format
+                  {t('SIDEBAR.FILE_FORMAT')}
                   <Help width="300">
-                    <p>Choose the file format for storing requests in this collection.</p>
+                    <p>{t('SIDEBAR.CHOOSE_THE_FILE_FORMAT_FOR_STORING')}</p>
                     <p className="mt-2">
-                      <strong>OpenCollection (YAML):</strong> Industry-standard YAML format (.yml files)
+                      <strong>{t('SIDEBAR.OPENCOLLECTION_YAML')}</strong> {' '}{t('SIDEBAR.INDUSTRY_STANDARD_YAML_FORMAT_YML_FILES')}
                     </p>
                     <p className="mt-1">
-                      <strong>BRU:</strong> Bruno's native file format (.bru files)
+                      <strong>BRU:</strong> {' '}{t('SIDEBAR.BRUNO_S_NATIVE_FILE_FORMAT_BRU')}
                     </p>
                   </Help>
                 </label>
@@ -307,8 +309,8 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
                   value={collectionFormat}
                   onChange={(e) => setCollectionFormat(e.target.value)}
                 >
-                  <option value="yml">OpenCollection (YAML)</option>
-                  <option value="bru">BRU Format (.bru)</option>
+                  <option value="yml">{t('SIDEBAR.OPENCOLLECTION_YAML_2')}</option>
+                  <option value="bru">{t('SIDEBAR.BRU_FORMAT_BRU')}</option>
                 </select>
               </div>
             )}
@@ -333,7 +335,7 @@ const ImportCollectionLocation = ({ onClose, handleSubmit, rawData, format, sour
           )}
           {isPostman && (
             <ImportAdvancedSection>
-              <ImportSettingRow label="Preserve scripts" description="Import Postman scripts without translating them." isSwitch>
+              <ImportSettingRow label={t('SIDEBAR.PRESERVE_SCRIPTS')} description={t('SIDEBAR.IMPORT_POSTMAN_SCRIPTS_WITHOUT_TRANSLATING_THEM')} isSwitch>
                 <ToggleSwitch
                   isOn={preserveScripts}
                   handleToggle={() => setPreserveScripts(!preserveScripts)}

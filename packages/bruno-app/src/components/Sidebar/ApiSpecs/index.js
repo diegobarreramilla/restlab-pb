@@ -7,25 +7,27 @@ import ApiSpecItem from './ApiSpecItem';
 import StyledWrapper from './StyledWrapper';
 import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 const LinkStyle = styled.span`
   color: ${(props) => props.theme['text-link']};
 `;
 
 const ApiSpecs = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { theme } = useTheme();
   const apiSpecs = useWorkspaceApiSpecs();
 
   const handleOpenApiSpec = () => {
     dispatch(openApiSpec()).catch(
-      (err) => console.log(err) && toast.error('An error occurred while opening the API spec')
+      (err) => console.log(err) && toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_OPENING_THE'))
     );
   };
 
   const OpenLink = () => (
     <LinkStyle className="underline text-link cursor-pointer" theme={theme} onClick={() => handleOpenApiSpec()}>
-      Open
+      {t('COMMON.OPEN')}
     </LinkStyle>
   );
 
@@ -33,9 +35,9 @@ const ApiSpecs = () => {
     return (
       <StyledWrapper>
         <div className="text-xs text-center placeholder py-4">
-          <div>No API Specs found.</div>
+          <div>{t('SIDEBAR.NO_API_SPECS_FOUND')}</div>
           <div className="mt-2">
-            <OpenLink /> API Spec.
+            <OpenLink /> {' '}{t('SIDEBAR.API_SPEC')}
           </div>
         </div>
       </StyledWrapper>

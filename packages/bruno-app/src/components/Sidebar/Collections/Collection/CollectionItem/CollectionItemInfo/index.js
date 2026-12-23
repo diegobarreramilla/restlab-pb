@@ -1,17 +1,19 @@
 import React from 'react';
 import Modal from 'components/Modal';
 import Help from 'components/Help';
-import { getItemTypeLabel } from 'utils/collections';
+import { getItemKind } from 'utils/collections';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const CollectionItemInfo = ({ item, onClose }) => {
+  const { t } = useTranslation();
   const { name, filename, type } = item;
-  const itemTypeLabel = getItemTypeLabel(item);
+  const itemKind = getItemKind(item);
 
   return (
     <Modal
       size="md"
-      title="Info"
+      title={t('SIDEBAR.INFO')}
       handleCancel={onClose}
       hideCancel={true}
       hideFooter={true}
@@ -21,7 +23,7 @@ const CollectionItemInfo = ({ item, onClose }) => {
           <tbody>
             <tr className="">
               <td className="py-2 px-2 text-left text-muted ">
-                {itemTypeLabel} Name
+                {t('SIDEBAR.ITEM_NAME', { context: itemKind })}
               </td>
               <td className="py-2 px-2 text-nowrap truncate max-w-[500px]" title={name}>
                 <span className="mr-2">:</span>{name}
@@ -29,18 +31,18 @@ const CollectionItemInfo = ({ item, onClose }) => {
             </tr>
             <tr className="">
               <td className="py-2 px-2 text-left text-muted flex items-center">
-                {type == 'folder' ? 'Folder Name' : 'File Name'}
-                <small className="font-normal text-muted ml-1">(on filesystem)</small>
+                {type == 'folder' ? t('COMMON.FOLDER_NAME') : t('SIDEBAR.FILE_NAME')}
+                <small className="font-normal text-muted ml-1">{t('SIDEBAR.ON_FILESYSTEM')}</small>
                 {type == 'folder' ? (
                   <Help width="300">
                     <p>
-                      The name of the folder on your filesystem.
+                      {t('SIDEBAR.THE_NAME_OF_THE_FOLDER_ON')}
                     </p>
                   </Help>
                 ) : (
                   <Help width="300">
                     <p>
-                      {APP_NAME} saves each request as a file in your collection's folder.
+                      {APP_NAME} {' '}{t('SIDEBAR.SAVES_EACH_REQUEST_AS_A_FILE')}
                     </p>
                   </Help>
                 )}

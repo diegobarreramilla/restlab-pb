@@ -69,8 +69,18 @@ goes through react-i18next (`useTranslation` in components, `i18n.t` from `src/i
 middleware), with the key added in **every** language: `src/i18n/translation/<language>/<section>.json`, one
 file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that language's `index.js`.
 
-- Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's `_one`/`_other` suffixes
-  with `count`, never `count === 1 ? … : …` in code. Inline markup uses `<Trans>` with named components.
+- Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's suffixes with `count`, never
+  `count === 1 ? … : …` or `pluralizeWord` in code. Each language needs every plural form it uses
+  (`_one`/`_other` in English; Spanish adds `_many`, the same text as `_other`), or i18next shows the bare key.
+  Counted nouns reused across screens are in `COMMON` (`COMMON.FOLDER_COUNT` → "3 folders").
+- Lists are joined by i18next's formatter, `{{items, list}}` ("a, b, and c" / "a, b y c"), never `join(' and ')`.
+- A sentence naming a kind of thing takes the kind as `context`, one key per kind
+  (`t('SIDEBAR.ITEM_CLONED', { context: getItemKind(item) })` → `ITEM_CLONED_FOLDER`), so Spanish can agree
+  gender ("Carpeta clonada"); never paste a translated noun into a sentence.
+- Option lists defined at module level hold a `labelKey` and are translated where they render, so they follow
+  a language switch; never call `t` at module level.
+- Never split one sentence into several keys around an inline element: one key with `<Trans>` components keeps
+  the word order free for each language. Inline markup uses `<Trans>` with named components.
   Never name one after an HTML void element (`link`, `img`, `br`, `input`, `meta`, `source`…): the
   parser closes it at once, so `<link>text</link>` renders an empty `<a>` followed by the bare text.
 - Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface

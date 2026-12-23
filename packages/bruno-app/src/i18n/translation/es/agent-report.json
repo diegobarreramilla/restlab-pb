@@ -7,6 +7,7 @@
     "HIDDEN_NONE": "No se encontraron valores secretos.",
     "HIDDEN_one": "Se ocultaron valores secretos en {{count}} lugar.",
     "HIDDEN_other": "Se ocultaron valores secretos en {{count}} lugares.",
+    "HIDDEN_many": "Se ocultaron valores secretos en {{count}} lugares.",
     "COPY": "Copiar",
     "SAVE": "Guardar como archivo",
     "CLOSE": "Cerrar",

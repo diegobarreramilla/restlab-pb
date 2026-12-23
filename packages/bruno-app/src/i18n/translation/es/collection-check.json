@@ -7,6 +7,7 @@
     "COLLECTION_SETTINGS": "Ajustes de la colección",
     "SUMMARY_one": "{{count}} cosa que revisar en esta colección",
     "SUMMARY_other": "{{count}} cosas que revisar en esta colección",
+    "SUMMARY_many": "{{count}} cosas que revisar en esta colección",
     "MORE": "y {{count}} más"
   }
 }

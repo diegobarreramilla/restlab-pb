@@ -12,11 +12,13 @@ import { areItemsLoading } from 'utils/collections';
 import RunnerTags from 'components/RunnerResults/RunnerTags/index';
 import { getEffectiveTagsForItem, getRequestItemsForCollectionRun } from 'utils/collections/index';
 import Button from 'ui/Button';
+import { useTranslation } from 'react-i18next';
 
 // stable reference, so an unset runnerTags doesn't invalidate the run counts on every render
 const NO_RUNNER_TAGS = { include: [], exclude: [] };
 
 const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [delay, setDelay] = useState('');
 
@@ -73,26 +75,26 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
 
   return (
     <StyledWrapper>
-      <Modal size="md" title="Collection Runner" hideFooter={true} handleCancel={onClose}>
+      <Modal size="md" title={t('SIDEBAR.COLLECTION_RUNNER')} hideFooter={true} handleCancel={onClose}>
         <div>
           <div className="mb-1" data-testid="folder-run-count">
-            <span className="font-medium">Run</span>
-            <span className="ml-1 text-xs">({requestCounts.folderRun} requests)</span>
+            <span className="font-medium">{t('SIDEBAR.RUN')}</span>
+            <span className="ml-1 text-xs">({requestCounts.folderRun} {' '}{t('SIDEBAR.REQUESTS')}</span>
           </div>
-          <div className="mb-3 description">This will only run the requests in this folder.</div>
+          <div className="mb-3 description">{t('SIDEBAR.THIS_WILL_ONLY_RUN_THE_REQUESTS')}</div>
           <div className="mb-1" data-testid="folder-recursive-run-count">
-            <span className="font-medium">Recursive Run</span>
-            <span className="ml-1 text-xs">({requestCounts.recursiveRun} requests)</span>
+            <span className="font-medium">{t('SIDEBAR.RECURSIVE_RUN')}</span>
+            <span className="ml-1 text-xs">({requestCounts.recursiveRun} {' '}{t('SIDEBAR.REQUESTS')}</span>
           </div>
-          <div className={`description ${isFolderLoading ? 'mb-2' : 'mb-6'}`}>This will run all the requests in this folder and all its subfolders.</div>
-          {isFolderLoading ? <div className="mb-8 warning">Requests in this folder are still loading.</div> : null}
-          {isCollectionRunInProgress ? <div className="mb-6 warning">A Collection Run is already in progress.</div> : null}
+          <div className={`description ${isFolderLoading ? 'mb-2' : 'mb-6'}`}>{t('SIDEBAR.THIS_WILL_RUN_ALL_THE_REQUESTS')}</div>
+          {isFolderLoading ? <div className="mb-8 warning">{t('SIDEBAR.REQUESTS_IN_THIS_FOLDER_ARE_STILL')}</div> : null}
+          {isCollectionRunInProgress ? <div className="mb-6 warning">{t('SIDEBAR.A_COLLECTION_RUN_IS_ALREADY_IN')}</div> : null}
 
           <hr className="divider" />
 
           {/* Timings */}
           <div className="flex flex-col items-start gap-2 mb-8">
-            <label htmlFor="runner-delay" className="block text-sm">Delay between requests (ms)</label>
+            <label htmlFor="runner-delay" className="block text-sm">{t('SIDEBAR.DELAY_BETWEEN_REQUESTS_MS')}</label>
             <input
               id="runner-delay"
               type="number"
@@ -112,22 +114,22 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
 
           <div className="flex justify-end bruno-modal-footer">
             <Button type="button" color="secondary" variant="ghost" onClick={onClose} className="mr-3">
-              Cancel
+              {t('COMMON.CANCEL')}
             </Button>
             {
               isCollectionRunInProgress
                 ? (
                     <Button type="submit" onClick={handleViewRunner}>
-                      View Run
+                      {t('SIDEBAR.VIEW_RUN')}
                     </Button>
                   )
                 : (
                     <>
                       <Button type="submit" disabled={shouldDisableRecursiveFolderRun} onClick={() => onSubmit(true)} className="mr-3">
-                        Recursive Run
+                        {t('SIDEBAR.RECURSIVE_RUN')}
                       </Button>
                       <Button type="submit" disabled={shouldDisableFolderRun} onClick={() => onSubmit(false)}>
-                        Run
+                        {t('SIDEBAR.RUN')}
                       </Button>
                     </>
                   )

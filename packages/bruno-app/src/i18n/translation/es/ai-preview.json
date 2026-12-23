@@ -3,6 +3,7 @@
     "NOTHING_HIDDEN": "nada oculto",
     "HIDDEN_IN_PLACES_one": "oculto en {{count}} sitio",
     "HIDDEN_IN_PLACES_other": "oculto en {{count}} sitios",
+    "HIDDEN_IN_PLACES_many": "oculto en {{count}} sitios",
     "HIDDEN_COUNT_HINT": "Cada sitio donde se retuvo un valor cuenta una vez, aunque sea el mismo valor mostrado dos veces.",
     "TITLE": "Lo que se enviará",
     "SEND": "Enviar",
@@ -12,8 +13,10 @@
     "PREPARING": "Preparando la vista previa…",
     "CHARACTERS_one": "{{formatted}} carácter",
     "CHARACTERS_other": "{{formatted}} caracteres",
+    "CHARACTERS_many": "{{formatted}} caracteres",
     "SECTION_HIDDEN_one": "{{count}} oculto",
     "SECTION_HIDDEN_other": "{{count}} ocultos",
+    "SECTION_HIDDEN_many": "{{count}} ocultos",
     "ON_DEMAND": "El asistente también puede pedir",
     "PREPARE_FAILED": "No se pudo preparar la vista previa"
   }

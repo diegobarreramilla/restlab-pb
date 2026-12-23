@@ -38,8 +38,10 @@ import SidebarSection from 'components/Sidebar/SidebarSection';
 import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
 import useKeybinding from 'hooks/useKeybinding';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
+import { useTranslation } from 'react-i18next';
 
 const CollectionsSection = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const showSearch = useSelector((state) => state.app.showSidebarSearch);
 
@@ -81,7 +83,7 @@ const CollectionsSection = () => {
       }
     };
     dispatch(savePreferences(updatedPreferences)).catch(() => {
-      toast.error('Failed to save preferences');
+      toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES'));
     });
   };
 
@@ -190,14 +192,14 @@ const CollectionsSection = () => {
     {
       id: 'create',
       leftSection: IconPlus,
-      label: 'Create collection',
+      label: t('SIDEBAR.CREATE_COLLECTION'),
       // The full dialog, so the location, the folder and the project's code can be set at once.
       onClick: () => setCreateCollectionModalOpen(true)
     },
     {
       id: 'open',
       leftSection: IconFolder,
-      label: 'Open collection',
+      label: t('SIDEBAR.OPEN_COLLECTION'),
       onClick: () => {
         handleOpenCollection();
       }
@@ -205,7 +207,7 @@ const CollectionsSection = () => {
     {
       id: 'import',
       leftSection: IconDownload,
-      label: 'Import collection',
+      label: t('SIDEBAR.IMPORT_COLLECTION'),
       shortcut: getKeybindingDisplayText('importCollection'),
       onClick: () => {
         setImportCollectionModalOpen(true);
@@ -225,7 +227,7 @@ const CollectionsSection = () => {
     {
       id: 'close-all',
       leftSection: IconSquareX,
-      label: 'Close all',
+      label: t('SIDEBAR.CLOSE_ALL'),
       onClick: () => {
         selectAllCollectionsToClose();
       }
@@ -233,7 +235,7 @@ const CollectionsSection = () => {
     {
       id: 'open-in-terminal',
       leftSection: IconTerminal2,
-      label: 'Open in Terminal',
+      label: t('SIDEBAR.OPEN_IN_TERMINAL'),
       onClick: () => {
         openDevtoolsAndSwitchToTerminal(dispatch, activeWorkspace?.pathname);
       }
@@ -244,7 +246,7 @@ const CollectionsSection = () => {
     <>
       <ActionIcon
         onClick={handleToggleSearch}
-        label="Search requests"
+        label={t('SIDEBAR.SEARCH_REQUESTS_2')}
         data-testid="sidebar-search-toggle"
       >
         <IconSearch size={14} stroke={1.5} aria-hidden="true" />
@@ -256,7 +258,7 @@ const CollectionsSection = () => {
         placement="bottom-end"
       >
         <ActionIcon
-          label="Add new collection"
+          label={t('SIDEBAR.ADD_NEW_COLLECTION')}
         >
           <IconPlus size={14} stroke={1.5} aria-hidden="true" />
         </ActionIcon>
@@ -268,7 +270,7 @@ const CollectionsSection = () => {
         placement="bottom-end"
       >
         <ActionIcon
-          label="More actions"
+          label={t('COMMON.MORE_ACTIONS')}
         >
           <IconDotsVertical size={14} stroke={1.5} aria-hidden="true" />
         </ActionIcon>
@@ -349,7 +351,7 @@ const CollectionsSection = () => {
       )}
       <SidebarSection
         id="collections"
-        title="Collections"
+        title={t('COMMON.COLLECTIONS')}
         actions={sectionActions}
       >
         <Collections

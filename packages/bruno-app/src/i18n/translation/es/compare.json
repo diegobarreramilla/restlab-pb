@@ -11,6 +11,7 @@
     "BODY_SAME": "El cuerpo es igual en ambas.",
     "UNCHANGED_LINES_one": "{{count}} línea sin cambios",
     "UNCHANGED_LINES_other": "{{count}} líneas sin cambios",
+    "UNCHANGED_LINES_many": "{{count}} líneas sin cambios",
     "EMPTY": "Envía esta petición al menos dos veces para comparar sus respuestas.",
     "COMPARE": "Comparar",
     "WITH": "con",

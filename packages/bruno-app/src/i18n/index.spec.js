@@ -37,8 +37,11 @@ describe('translations', () => {
   const english = new Map(flatten(en));
   const spanish = new Map(flatten(es));
 
+  // Plural forms differ by language (Spanish adds _many), so a plural key counts once whatever its forms
+  const textKeys = (map) => [...new Set([...map.keys()].map((key) => key.replace(/_(zero|one|two|few|many|other)$/, '_PLURAL')))].sort();
+
   it('has every text in both languages', () => {
-    expect([...spanish.keys()].sort()).toEqual([...english.keys()].sort());
+    expect(textKeys(spanish)).toEqual(textKeys(english));
   });
 
   it('keeps the same variables and markup in both languages', () => {
@@ -74,6 +77,21 @@ describe('translation files', () => {
     });
   });
 
+  it('gives every plural key all the plural forms its language uses', () => {
+    // Spanish also has `many` (1000000 archivos): without that form i18next shows the bare key
+    SUPPORTED_LANGUAGES.forEach(({ code }) => {
+      const categories = new Intl.PluralRules(code).resolvedOptions().pluralCategories;
+      const missing = [];
+      Object.entries(translations[code]).forEach(([section, keys]) => {
+        const pluralBases = new Set(Object.keys(keys).filter((key) => /_(one|other)$/.test(key)).map((key) => key.replace(/_(one|other)$/, '')));
+        pluralBases.forEach((base) => categories.forEach((category) => {
+          if (!(`${base}_${category}` in keys)) missing.push(`${section}.${base}_${category}`);
+        }));
+      });
+      expect({ code, missing }).toEqual({ code, missing: [] });
+    });
+  });
+
   it('keeps one section per file, named after it, so no file overwrites another', () => {
     SUPPORTED_LANGUAGES.forEach(({ code }) => {
       jsonFiles(code).forEach((name) => {
@@ -97,5 +115,6 @@ describe('switching language', () => {
     await i18n.changeLanguage('es');
     expect(i18n.t('GIT.COMMIT_FILES', { count: 1 })).toBe('Hacer commit de 1 archivo');
     expect(i18n.t('GIT.COMMIT_FILES', { count: 3 })).toBe('Hacer commit de 3 archivos');
+    expect(i18n.t('GIT.COMMIT_FILES', { count: 1000000 })).toBe('Hacer commit de 1000000 archivos');
   });
 });

@@ -5,7 +5,7 @@ import * as Yup from 'yup';
 import Modal from 'components/Modal';
 import { useDispatch, useSelector } from 'react-redux';
 import { isItemAFolder } from 'utils/tabs';
-import { getCloneDisplayName, getItemTypeLabel } from 'utils/collections';
+import { getCloneDisplayName, getItemKind } from 'utils/collections';
 import { cloneItem } from 'providers/ReduxStore/slices/collections/actions';
 import { IconArrowBackUp, IconEdit, IconCaretDown } from '@tabler/icons';
 import { sanitizeName, validateName, validateNameError } from 'utils/common/regex';
@@ -16,15 +16,17 @@ import Dropdown from 'components/Dropdown';
 import StyledWrapper from './StyledWrapper';
 import Button from 'ui/Button';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const collection = useSelector((state) => state.collections.collections?.find((c) => c.uid === collectionUid));
   const isFolder = isItemAFolder(item);
   const inputRef = useRef();
   const [isEditing, toggleEditing] = useState(false);
   const itemType = item?.type;
-  const itemTypeLabel = getItemTypeLabel(item);
+  const itemKind = getItemKind(item);
   const cloneName = getCloneDisplayName(collection, item);
   const [showFilesystemName, toggleShowFilesystemName] = useState(false);
 
@@ -39,27 +41,27 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
     },
     validationSchema: Yup.object({
       name: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
-        .required('name is required'),
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER')),
       filename: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
-        .required('name is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER'))
         .test('is-valid-name', function (value) {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .test('not-reserved', `The file names "collection" and "folder" are reserved in bruno`, (value) => !['collection', 'folder'].includes(value))
+        .test('not-reserved', t('SIDEBAR.THE_FILE_NAMES_COLLECTION_AND_FOLDER'), (value) => !['collection', 'folder'].includes(value))
     }),
     onSubmit: (values) => {
       dispatch(cloneItem(values.name, values.filename, item.uid, collectionUid))
         .then(() => {
-          toast.success(`${itemTypeLabel} cloned!`);
+          toast.success(t('SIDEBAR.ITEM_CLONED', { context: itemKind }));
           onClose();
         })
         .catch((err) => {
-          toast.error(err ? err.message : `An error occurred while cloning the ${itemTypeLabel.toLowerCase()}`);
+          toast.error(err ? err.message : t('SIDEBAR.ITEM_CLONE_FAILED', { context: itemKind }));
         });
     }
   });
@@ -77,7 +79,7 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
           className="btn-advanced"
           type="button"
         >
-          Options
+          {t('SIDEBAR.OPTIONS')}
         </button>
         <IconCaretDown className="caret ml-1" size={14} strokeWidth={2} />
       </div>
@@ -89,20 +91,20 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
       <StyledWrapper>
         <Modal
           size="md"
-          title={`Clone ${itemTypeLabel}`}
+          title={t('SIDEBAR.CLONE_ITEM', { context: itemKind })}
           handleCancel={onClose}
           hideFooter
         >
           <form className="bruno-form" onSubmit={formik.handleSubmit}>
             <div>
               <label htmlFor="name" className="block font-medium">
-                {itemTypeLabel} Name
+                {t('SIDEBAR.ITEM_NAME', { context: itemKind })}
               </label>
               <input
                 id="collection-item-name"
                 type="text"
                 name="name"
-                placeholder="Enter Item name"
+                placeholder={t('SIDEBAR.ENTER_ITEM_NAME')}
                 ref={inputRef}
                 className="block textbox mt-2 w-full"
                 autoComplete="off"
@@ -122,20 +124,20 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
               <div className="mt-4">
                 <div className="flex items-center justify-between">
                   <label htmlFor="filename" className="flex items-center font-medium">
-                    {isFolder ? 'Folder' : 'File'} Name <small className="font-normal text-muted ml-1">(on filesystem)</small>
+                    {isFolder ? t('SIDEBAR.FOLDER') : t('COMMON.FILE')} {' '}{t('COMMON.NAME')}{' '} <small className="font-normal text-muted ml-1">{t('SIDEBAR.ON_FILESYSTEM')}</small>
                     { isFolder ? (
                       <Help width="300">
                         <p>
-                          You can choose to save the folder as a different name on your file system versus what is displayed in the app.
+                          {t('SIDEBAR.YOU_CAN_CHOOSE_TO_SAVE_THE')}
                         </p>
                       </Help>
                     ) : (
                       <Help width="300">
                         <p>
-                          {APP_NAME} saves each request as a file in your collection's folder.
+                          {APP_NAME} {' '}{t('SIDEBAR.SAVES_EACH_REQUEST_AS_A_FILE')}
                         </p>
                         <p className="mt-2">
-                          You can choose a file name different from your request's name or one compatible with filesystem rules.
+                          {t('SIDEBAR.YOU_CAN_CHOOSE_A_FILE_NAME')}
                         </p>
                       </Help>
                     )}
@@ -162,7 +164,7 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
                       id="file-name"
                       type="text"
                       name="filename"
-                      placeholder={isFolder ? 'Folder Name' : 'File Name'}
+                      placeholder={isFolder ? t('COMMON.FOLDER_NAME') : t('SIDEBAR.FILE_NAME')}
                       className="!pr-10 block textbox mt-2 w-full"
                       autoComplete="off"
                       autoCorrect="off"
@@ -197,16 +199,16 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
                       toggleShowFilesystemName(!showFilesystemName);
                     }}
                   >
-                    {showFilesystemName ? 'Hide Filesystem Name' : 'Show Filesystem Name'}
+                    {showFilesystemName ? t('SIDEBAR.HIDE_FILESYSTEM_NAME') : t('SIDEBAR.SHOW_FILESYSTEM_NAME')}
                   </div>
                 </Dropdown>
               </div>
               <div className="flex justify-end">
                 <Button type="button" color="secondary" variant="ghost" onClick={onClose} className="mr-2">
-                  Cancel
+                  {t('COMMON.CANCEL')}
                 </Button>
                 <Button type="submit" data-testid="clone-item-button">
-                  Clone
+                  {t('SIDEBAR.CLONE')}
                 </Button>
               </div>
             </div>

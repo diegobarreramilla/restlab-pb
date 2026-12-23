@@ -5,13 +5,10 @@ import { deleteApiSpec } from 'providers/ReduxStore/slices/apiSpec';
 import { countCollectionsSyncingFromSpec } from 'utils/api-specs';
 import { formatIpcError } from 'utils/common/error';
 import ConfirmApiSpecAction from 'components/Sidebar/ApiSpecs/ConfirmApiSpecAction';
-
-const formatConnectedCollectionsMessage = (count) =>
-  count === 1
-    ? '1 collection syncs from this spec. Deleting it will stop that collection from getting updates.'
-    : `${count} collections sync from this spec. Deleting it will stop them from getting updates.`;
+import { useTranslation } from 'react-i18next';
 
 const DeleteApiSpec = ({ onClose, apiSpec }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const connectedCollectionsCount = useSelector((state) => {
     const activeWorkspace = state.workspaces.workspaces.find((w) => w.uid === state.workspaces.activeWorkspaceUid);
@@ -22,23 +19,23 @@ const DeleteApiSpec = ({ onClose, apiSpec }) => {
     dispatch(deleteApiSpec({ uid: apiSpec.uid }))
       .then((result) => {
         if (result?.workspaceUpdated === false) {
-          toast('API Spec deleted, but workspace.yml could not be updated', { icon: '⚠️' });
+          toast(t('SIDEBAR.API_SPEC_DELETED_BUT_WORKSPACE_YML'), { icon: '⚠️' });
         } else {
-          toast.success('API Spec deleted');
+          toast.success(t('SIDEBAR.API_SPEC_DELETED'));
         }
         onClose();
       })
-      .catch((err) => toast.error(formatIpcError(err) || 'An error occurred while deleting the API Spec'));
+      .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_DELETING_THE')));
 
   const warnings = connectedCollectionsCount > 0
-    ? [{ testId: 'api-spec-connected-collections-warning', message: formatConnectedCollectionsMessage(connectedCollectionsCount) }]
+    ? [{ testId: 'api-spec-connected-collections-warning', message: t('SIDEBAR.SPEC_DELETE_STOPS_SYNC', { count: connectedCollectionsCount }) }]
     : [];
 
   return (
     <ConfirmApiSpecAction
       apiSpec={apiSpec}
-      title="Delete API Spec"
-      confirmText="Delete"
+      title={t('SIDEBAR.DELETE_API_SPEC')}
+      confirmText={t('COMMON.DELETE')}
       question="Are you sure you want to delete the following API Spec?"
       note="The file will be permanently deleted from disk at the above location. This cannot be undone."
       unsavedChangesMessage="You have unsaved changes in this spec. Deleting it will discard them."

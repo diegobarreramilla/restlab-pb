@@ -19,6 +19,7 @@
     "OTHER": "El servidor respondió {{status}}. Eso no muestra un problema.",
     "BYTES_one": "{{count}} byte",
     "BYTES_other": "{{count}} bytes",
+    "BYTES_many": "{{count}} bytes",
     "SAVE": "Guardar como petición en Security",
     "SAVED": "Guardada en la carpeta Security.",
     "ERROR_HOST_NOT_DECLARED": "{{host}} no está en este equipo. Prueba solo servidores tuyos.",

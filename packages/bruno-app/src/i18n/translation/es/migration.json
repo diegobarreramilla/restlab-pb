@@ -5,6 +5,7 @@
     "BACKUP_LOCATION": "Dónde está la copia",
     "BACKUP_KEPT_DAYS_one": "Antes del cambio se guarda aquí una copia de cada archivo <code>.bru</code>, que se borra sola pasado {{count}} día.",
     "BACKUP_KEPT_DAYS_other": "Antes del cambio se guarda aquí una copia de cada archivo <code>.bru</code>, que se borra sola pasados {{count}} días.",
+    "BACKUP_KEPT_DAYS_many": "Antes del cambio se guarda aquí una copia de cada archivo <code>.bru</code>, que se borra sola pasados {{count}} días.",
     "BACKUP_KEPT": "Antes del cambio se guarda aquí una copia de cada archivo <code>.bru</code>.",
     "CONVERT": "Convertir a YML",
     "DELETE_FAILED": "No se pudo borrar la copia",
@@ -12,12 +13,14 @@
     "MIGRATED_DESCRIPTION": "Esta colección está guardada en formato YML. Los archivos <code>.bru</code> originales se guardaron como copia.",
     "DELETED_ON_one": "Se borra sola el {{date}} ({{count}} día después de la migración).",
     "DELETED_ON_other": "Se borra sola el {{date}} ({{count}} días después de la migración).",
+    "DELETED_ON_many": "Se borra sola el {{date}} ({{count}} días después de la migración).",
     "COPY_PATH": "Copiar la ruta",
     "DELETE_CONFIRM": "¿Borrar la copia del todo?",
     "DELETE": "Borrar",
     "DELETE_BACKUP": "Borrar la copia",
     "MODAL_BACKUP_DAYS_one": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasado {{count}} día.",
     "MODAL_BACKUP_DAYS_other": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasados {{count}} días.",
+    "MODAL_BACKUP_DAYS_many": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>, y la borra sola pasados {{count}} días.",
     "MODAL_BACKUP": "Una migración confirmada también guarda una copia de los archivos <code>.bru</code> en <path>{{path}}</path>."
   }
 }

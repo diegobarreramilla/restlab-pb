@@ -6,6 +6,7 @@ import RadioButton from 'components/RadioButton';
 import IncludeExcludeTags from 'components/IncludeExcludeTags';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const TAGS_HINT = 'Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders\' tags. Manage them in Request › Settings and Folder › Settings';
 
@@ -19,6 +20,7 @@ const Advanced = ({
   onGitLinkToggle,
   hasGitUrl
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const requestsLabelId = useId();
   const requestsModeName = useId();
@@ -35,7 +37,7 @@ const Advanced = ({
         data-testid="docs-advanced-toggle"
       >
         <IconChevronRight className="advanced-chevron" size={16} strokeWidth={1.36} aria-hidden="true" />
-        <span className="advanced-label">Advanced</span>
+        <span className="advanced-label">{t('SIDEBAR.ADVANCED')}</span>
       </button>
 
       <div className={`advanced-collapse ${open ? 'open' : ''}`} aria-hidden={!open} inert={!open}>
@@ -44,7 +46,7 @@ const Advanced = ({
             <section className="adv-section">
               <div className="adv-label" id={requestsLabelId}>
                 <IconListCheck size={14} className="adv-label-icon" aria-hidden="true" />
-                <span>Requests to include</span>
+                <span>{t('SIDEBAR.REQUESTS_TO_INCLUDE')}</span>
               </div>
 
               <div className="adv-radio-group" role="radiogroup" aria-labelledby={requestsLabelId}>
@@ -57,7 +59,7 @@ const Advanced = ({
                     dataTestId="docs-requests-all"
                   />
                   <label htmlFor={allRequestsId} className="adv-radio-label">
-                    All requests
+                    {t('SIDEBAR.ALL_REQUESTS')}
                   </label>
                 </div>
                 <div className="adv-radio">
@@ -69,7 +71,7 @@ const Advanced = ({
                     dataTestId="docs-requests-filter"
                   />
                   <label htmlFor={filterByTagsId} className="adv-radio-label">
-                    Filter by Tags
+                    {t('SIDEBAR.FILTER_BY_TAGS')}
                   </label>
                   <span
                     className="adv-radio-hint"
@@ -99,14 +101,14 @@ const Advanced = ({
                 <div className="adv-row">
                   <div className="adv-label mb-0">
                     <IconGitBranch size={16} className="adv-label-icon" aria-hidden="true" />
-                    <span>Include Git repo URL</span>
+                    <span>{t('SIDEBAR.INCLUDE_GIT_REPO_URL')}</span>
                   </div>
                   <label className="adv-toggle" data-testid="docs-git-link-toggle">
-                    <span className="toggle-label">Show</span>
+                    <span className="toggle-label">{t('SIDEBAR.SHOW')}</span>
                     <ToggleSwitch isOn={includeGitLink} handleToggle={onGitLinkToggle} size="xs" />
                   </label>
                 </div>
-                <p className="adv-desc">Adds the repository link so readers can clone your collection in {APP_NAME}.</p>
+                <p className="adv-desc">{t('SIDEBAR.ADDS_THE_REPOSITORY_LINK_SO_READERS', { APP_NAME })}</p>
               </section>
             )}
           </div>

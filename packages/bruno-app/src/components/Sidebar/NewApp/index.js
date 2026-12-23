@@ -7,8 +7,10 @@ import Modal from 'components/Modal';
 import Portal from 'components/Portal';
 import { newApp } from 'providers/ReduxStore/slices/collections/actions';
 import { sanitizeName, validateName, validateNameError } from 'utils/common/regex';
+import { useTranslation } from 'react-i18next';
 
 const NewApp = ({ collectionUid, item, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const submitLockRef = useRef(false);
 
@@ -22,10 +24,10 @@ const NewApp = ({ collectionUid, item, onClose }) => {
     validationSchema: Yup.object({
       appName: Yup.string()
         .trim()
-        .min(1, 'App name is required')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('SIDEBAR.APP_NAME_IS_REQUIRED'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('valid-name', validateNameError, (value) => validateName(value || ''))
-        .required('App name is required')
+        .required(t('SIDEBAR.APP_NAME_IS_REQUIRED'))
     }),
     onSubmit: (values) => {
       const name = values.appName.trim();
@@ -38,10 +40,10 @@ const NewApp = ({ collectionUid, item, onClose }) => {
         })
       )
         .then(() => {
-          toast.success('App created');
+          toast.success(t('SIDEBAR.APP_CREATED'));
           onClose();
         })
-        .catch((err) => toast.error(err?.message || 'Failed to create app'))
+        .catch((err) => toast.error(err?.message || t('SIDEBAR.FAILED_TO_CREATE_APP')))
         .finally(() => { submitLockRef.current = false; });
     }
   });
@@ -57,8 +59,8 @@ const NewApp = ({ collectionUid, item, onClose }) => {
     <Portal>
       <Modal
         size="md"
-        title="New App"
-        confirmText="Create"
+        title={t('SIDEBAR.NEW_APP')}
+        confirmText={t('COMMON.CREATE')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         disableEscapeKey={false}
@@ -71,7 +73,7 @@ const NewApp = ({ collectionUid, item, onClose }) => {
           data-testid="new-app-form"
         >
           <label htmlFor="appName" className="block font-semibold">
-            Name
+            {t('COMMON.NAME')}
           </label>
           <input
             id="appName"
@@ -89,7 +91,7 @@ const NewApp = ({ collectionUid, item, onClose }) => {
             <div className="text-red-500 text-xs mt-2">{formik.errors.appName}</div>
           ) : (
             <div className="text-xs mt-2 opacity-70">
-              Creates a standalone app file in {item ? 'this folder' : `collection "${collection?.name || ''}"`}.
+              {item ? t('SIDEBAR.CREATES_APP_IN_FOLDER') : t('SIDEBAR.CREATES_APP_IN_COLLECTION', { name: collection?.name || '' })}
             </div>
           )}
         </form>

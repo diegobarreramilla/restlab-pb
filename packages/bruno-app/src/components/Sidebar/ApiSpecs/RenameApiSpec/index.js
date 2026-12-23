@@ -6,8 +6,10 @@ import { useDispatch } from 'react-redux';
 import Modal from 'components/Modal';
 import { renameApiSpec } from 'providers/ReduxStore/slices/apiSpec';
 import { formatIpcError } from 'utils/common/error';
+import { useTranslation } from 'react-i18next';
 
 const RenameApiSpec = ({ apiSpec, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const formik = useFormik({
@@ -15,22 +17,22 @@ const RenameApiSpec = ({ apiSpec, onClose }) => {
       name: apiSpec.name || ''
     },
     validationSchema: Yup.object({
-      name: Yup.string().trim().required('name is required')
+      name: Yup.string().trim().required(t('COMMON.NAME_IS_REQUIRED_LOWER'))
     }),
     onSubmit: (values) =>
       dispatch(renameApiSpec({ uid: apiSpec.uid, newName: values.name.trim() }))
         .then(() => {
-          toast.success('API Spec renamed');
+          toast.success(t('SIDEBAR.API_SPEC_RENAMED'));
           onClose();
         })
-        .catch((err) => toast.error(formatIpcError(err) || 'An error occurred while renaming the API Spec'))
+        .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_RENAMING_THE')))
   });
 
   return (
     <Modal
       size="sm"
-      title="Rename API Spec"
-      confirmText="Rename"
+      title={t('SIDEBAR.RENAME_API_SPEC')}
+      confirmText={t('COMMON.RENAME')}
       confirmDisabled={formik.isSubmitting}
       handleConfirm={formik.handleSubmit}
       handleCancel={onClose}
@@ -38,7 +40,7 @@ const RenameApiSpec = ({ apiSpec, onClose }) => {
     >
       <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="api-spec-name" className="block font-semibold">
-          Name
+          {t('COMMON.NAME')}
         </label>
         <input
           id="api-spec-name"

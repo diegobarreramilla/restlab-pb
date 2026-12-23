@@ -15,8 +15,10 @@ import { IconArrowBackUp, IconEdit } from '@tabler/icons';
 import { findCollectionByUid, getWorkspaceCollections } from 'utils/collections/index';
 import { nextCopyName } from '@usebruno/common/utils';
 import get from 'lodash/get';
+import { useTranslation } from 'react-i18next';
 
 const CloneCollection = ({ onClose, collectionUid }) => {
+  const { t } = useTranslation();
   const inputRef = useRef();
   const dispatch = useDispatch();
   const [isEditing, toggleEditing] = useState(false);
@@ -46,18 +48,18 @@ const CloneCollection = ({ onClose, collectionUid }) => {
     },
     validationSchema: Yup.object({
       collectionName: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
-        .required('collection name is required'),
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
+        .required(t('SIDEBAR.COLLECTION_NAME_IS_REQUIRED')),
       collectionFolderName: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
         .test('is-valid-collection-name', function (value) {
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .required('folder name is required'),
-      collectionLocation: Yup.string().min(1, 'location is required').required('location is required')
+        .required(t('SIDEBAR.FOLDER_NAME_IS_REQUIRED')),
+      collectionLocation: Yup.string().min(1, t('SIDEBAR.LOCATION_IS_REQUIRED')).required(t('SIDEBAR.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: (values) => {
       dispatch(
@@ -98,11 +100,11 @@ const CloneCollection = ({ onClose, collectionUid }) => {
   const onSubmit = () => formik.handleSubmit();
 
   return (
-    <Modal size="md" title="Clone Collection" confirmText="Create" handleConfirm={onSubmit} handleCancel={onClose}>
+    <Modal size="md" title={t('SIDEBAR.CLONE_COLLECTION')} confirmText={t('COMMON.CREATE')} handleConfirm={onSubmit} handleCancel={onClose}>
       <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
         <div>
           <label htmlFor="collection-name" className="flex items-center font-medium">
-            Name
+            {t('COMMON.NAME')}
           </label>
           <input
             id="collection-name"
@@ -125,7 +127,7 @@ const CloneCollection = ({ onClose, collectionUid }) => {
           ) : null}
 
           <label htmlFor="collection-location" className="block font-medium mt-3">
-            Location
+            {t('COMMON.LOCATION')}
           </label>
           <input
             id="collection-location"
@@ -148,20 +150,20 @@ const CloneCollection = ({ onClose, collectionUid }) => {
               className="text-link cursor-pointer hover:underline"
               onClick={browse}
             >
-              Browse
+              {t('COMMON.BROWSE')}
             </span>
           </div>
 
           <div className="mt-4">
             <div className="flex items-center justify-between">
               <label htmlFor="filename" className="flex items-center font-medium">
-                Folder Name
+                {t('COMMON.FOLDER_NAME')}
                 <Help width="300">
                   <p>
-                    The name of the folder used to store the collection.
+                    {t('SIDEBAR.THE_NAME_OF_THE_FOLDER_USED')}
                   </p>
                   <p className="mt-2">
-                    You can choose a folder name different from your collection's name or one compatible with filesystem rules.
+                    {t('SIDEBAR.YOU_CAN_CHOOSE_A_FOLDER_NAME')}
                   </p>
                 </Help>
               </label>

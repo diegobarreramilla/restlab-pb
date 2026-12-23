@@ -18,6 +18,7 @@
     "EMPTY": "El servidor no escribió nada mientras respondía esta petición.",
     "ONLY_THIS_REQUEST_one": "Solo la {{count}} línea que menciona esta petición",
     "ONLY_THIS_REQUEST_other": "Solo las {{count}} líneas que mencionan esta petición",
+    "ONLY_THIS_REQUEST_many": "Solo las {{count}} líneas que mencionan esta petición",
     "BY_TIME": "Líneas escritas mientras se respondía esta petición. Pueden aparecer otras peticiones atendidas a la vez.",
     "TRUNCATED": "Solo se muestran las líneas más recientes.",
     "ERROR_INVALID_SOURCE": "La fuente de logs no es válida. Vuelve a elegirla en el resumen de la colección.",
