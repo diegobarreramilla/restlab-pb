@@ -14,6 +14,7 @@ import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const unaryOperators = [
   'isEmpty',
@@ -58,6 +59,7 @@ const parseAssertionOperator = (str = '') => {
 const isUnaryOperator = (operator) => unaryOperators.includes(operator);
 
 const Assertions = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const wrapperRef = useRef(null);
@@ -108,7 +110,7 @@ const Assertions = ({ item, collection }) => {
       key: 'name',
       name: 'Expr',
       isKeyField: true,
-      placeholder: 'Expr',
+      placeholder: t('COMMON.EXPR'),
       width: '20%'
     },
     {
@@ -169,7 +171,7 @@ const Assertions = ({ item, collection }) => {
             onRun={handleRun}
             collection={collection}
             item={item}
-            placeholder={!value ? 'Value' : ''}
+            placeholder={!value ? t('COMMON.VALUE') : ''}
             variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
           />
         );

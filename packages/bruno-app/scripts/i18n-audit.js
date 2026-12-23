@@ -26,6 +26,8 @@ const TEXT_PROPS = new Set([
 const OBJECT_TEXT_KEYS = new Set(['label', 'title', 'placeholder', 'description', 'tooltip', 'message', 'heading', 'subtitle', 'emptyText', 'helperText']);
 // Text inside these elements is a file name, keyword or command, shown as written
 const LITERAL_TAGS = new Set(['code', 'kbd', 'pre', 'samp']);
+// Helpers whose returned string is shown as a label
+const LABEL_HELPER = /^(humanize[A-Z]|get\w*(Label|Title|Text|Message|Description)$|format\w*(Label|Message|Text)$)/;
 const VALIDATION_METHODS = new Set(['required', 'min', 'max', 'matches', 'typeError', 'oneOf', 'notOneOf', 'test', 'email', 'url', 'length']);
 
 const untranslatable = new Set(JSON.parse(fs.readFileSync(UNTRANSLATABLE, 'utf8')).strings);
@@ -98,6 +100,17 @@ const auditFile = (file) => {
       const keyName = key.type === 'Identifier' ? key.name : key.type === 'StringLiteral' ? key.value : null;
       if (!OBJECT_TEXT_KEYS.has(keyName)) return;
       textBranches(value).forEach((node) => add(node, `option:${keyName}`, stringOf(node)));
+    },
+    // Labels built in helpers: `label = 'No Auth'`, or `return 'Password Credentials'` in humanizeX / getXLabel
+    AssignmentExpression(nodePath) {
+      const { left, right } = nodePath.node;
+      if (left.type === 'Identifier' && OBJECT_TEXT_KEYS.has(left.name)) textBranches(right).forEach((node) => add(node, `assign:${left.name}`, stringOf(node)));
+    },
+    ReturnStatement(nodePath) {
+      const fn = nodePath.getFunctionParent();
+      if (!fn) return;
+      const name = fn.node.id ? fn.node.id.name : fn.parentPath.isVariableDeclarator() && fn.parent.id.type === 'Identifier' ? fn.parent.id.name : '';
+      if (LABEL_HELPER.test(name)) textBranches(nodePath.node.argument).forEach((node) => add(node, `return:${name}`, stringOf(node)));
     },
     // English plurals built in code (`n === 1 ? 'item' : 'items'`) instead of i18next's _one/_other keys
     ConditionalExpression(nodePath) {

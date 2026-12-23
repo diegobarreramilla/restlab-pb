@@ -19,6 +19,7 @@ import {
   doesCollectionHaveItemsMatchingSearchText
 } from 'utils/collections/search';
 import { nextCopyName, resolveEnvironmentInheritance, toVariablesMap } from '@usebruno/common/utils';
+import i18n from 'src/i18n';
 
 const replaceTabsWithSpaces = (str, numSpaces = 2) => {
   if (!str || !str.length || !isString(str)) {
@@ -994,127 +995,54 @@ export const sortItemsBySidebarOrder = (items = []) => {
   );
 };
 
-export const humanizeRequestBodyMode = (mode) => {
-  let label = 'No Body';
-  switch (mode) {
-    case 'json': {
-      label = 'JSON';
-      break;
-    }
-    case 'text': {
-      label = 'TEXT';
-      break;
-    }
-    case 'xml': {
-      label = 'XML';
-      break;
-    }
-    case 'sparql': {
-      label = 'SPARQL';
-      break;
-    }
-    case 'file': {
-      label = 'File / Binary';
-      break;
-    }
-    case 'formUrlEncoded': {
-      label = 'Form URL Encoded';
-      break;
-    }
-    case 'multipartForm': {
-      label = 'Multipart Form';
-      break;
-    }
-  }
-
-  return label;
+// Format names (JSON, NTLM, OAuth 2.0…) read the same in every language; the rest are translated
+const BODY_MODE_LABELS = {
+  json: 'JSON',
+  text: () => i18n.t('REQUEST_PANE.TEXT'),
+  xml: 'XML',
+  sparql: 'SPARQL',
+  file: () => i18n.t('REQUEST_PANE.FILE_BINARY'),
+  formUrlEncoded: () => i18n.t('REQUEST_PANE.FORM_URL_ENCODED'),
+  multipartForm: () => i18n.t('REQUEST_PANE.MULTIPART_FORM')
 };
 
-export const humanizeRequestAuthMode = (mode) => {
-  let label = 'No Auth';
-  switch (mode) {
-    case 'inherit': {
-      label = 'Inherit';
-      break;
-    }
-    case 'awsv4': {
-      label = 'AWS Sig V4';
-      break;
-    }
-    case 'basic': {
-      label = 'Basic Auth';
-      break;
-    }
-    case 'bearer': {
-      label = 'Bearer Token';
-      break;
-    }
-    case 'digest': {
-      label = 'Digest Auth';
-      break;
-    }
-    case 'ntlm': {
-      label = 'NTLM';
-      break;
-    }
-    case 'oauth1': {
-      label = 'OAuth 1.0';
-      break;
-    }
-    case 'oauth2': {
-      label = 'OAuth 2.0';
-      break;
-    }
-    case 'wsse': {
-      label = 'WSSE Auth';
-      break;
-    }
-    case 'apikey': {
-      label = 'API Key';
-      break;
-    }
-    case 'akamai-edgegrid': {
-      label = 'Akamai EdgeGrid';
-      break;
-    }
-  }
-
-  return label;
+const AUTH_MODE_LABELS = {
+  'inherit': () => i18n.t('COMMON.INHERIT'),
+  'awsv4': 'AWS Sig V4',
+  'basic': () => i18n.t('COMMON.BASIC_AUTH'),
+  'bearer': () => i18n.t('COMMON.BEARER_TOKEN'),
+  'digest': () => i18n.t('COMMON.DIGEST_AUTH'),
+  'ntlm': 'NTLM',
+  'oauth1': 'OAuth 1.0',
+  'oauth2': 'OAuth 2.0',
+  'wsse': () => i18n.t('COMMON.WSSE_AUTH'),
+  'apikey': () => i18n.t('COMMON.API_KEY'),
+  'akamai-edgegrid': 'Akamai EdgeGrid'
 };
 
-export const humanizeRequestAPIKeyPlacement = (placement) => {
-  let label = 'Header';
-  switch (placement) {
-    case 'header': {
-      label = 'Header';
-      break;
-    }
-    case 'queryparams': {
-      label = 'Query Params';
-      break;
-    }
-  }
-
-  return label;
+const GRANT_TYPE_LABEL_KEYS = {
+  password: 'REQUEST_PANE.PASSWORD_CREDENTIALS',
+  authorization_code: 'REQUEST_PANE.AUTHORIZATION_CODE',
+  client_credentials: 'REQUEST_PANE.CLIENT_CREDENTIALS',
+  implicit: 'REQUEST_PANE.IMPLICIT'
 };
+
+const labelFrom = (labels, mode, fallback) => {
+  const label = Object.prototype.hasOwnProperty.call(labels, mode) ? labels[mode] : fallback;
+  return typeof label === 'function' ? label() : label;
+};
+
+export const humanizeRequestBodyMode = (mode) => labelFrom(BODY_MODE_LABELS, mode, () => i18n.t('COMMON.NO_BODY'));
+
+export const humanizeRequestAuthMode = (mode) => labelFrom(AUTH_MODE_LABELS, mode, () => i18n.t('COMMON.NO_AUTH'));
+
+export const humanizeRequestAPIKeyPlacement = (placement) => (placement === 'queryparams' ? i18n.t('REQUEST_PANE.QUERY_PARAMS') : i18n.t('COMMON.HEADER'));
 
 export const humanizeGrantType = (mode) => {
   if (!mode || typeof mode !== 'string') {
     return '';
   }
-
-  switch (mode) {
-    case 'password':
-      return 'Password Credentials';
-    case 'authorization_code':
-      return 'Authorization Code';
-    case 'client_credentials':
-      return 'Client Credentials';
-    case 'implicit':
-      return 'Implicit';
-    default:
-      return mode;
-  }
+  return GRANT_TYPE_LABEL_KEYS[mode] ? i18n.t(GRANT_TYPE_LABEL_KEYS[mode]) : mode;
 };
 
 export const refreshUidsInItem = (item) => {

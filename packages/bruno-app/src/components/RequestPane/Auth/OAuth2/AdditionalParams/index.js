@@ -8,8 +8,10 @@ import SingleLineEditor from 'components/SingleLineEditor/index';
 import MultiLineEditor from 'components/MultiLineEditor/index';
 import StyledWrapper from './StyledWrapper';
 import Table from 'components/Table/index';
+import { useTranslation } from 'react-i18next';
 
 const AdditionalParams = ({ item = {}, request, updateAuth, collection, handleSave, readOnly }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
 
@@ -171,7 +173,7 @@ const AdditionalParams = ({ item = {}, request, updateAuth, collection, handleSa
           <IconAdjustmentsHorizontal size={14} className="oauth2-icon" />
         </div>
         <span className="oauth2-section-label">
-          Additional Parameters
+          {t('REQUEST_PANE.ADDITIONAL_PARAMETERS')}
         </span>
       </div>
 
@@ -294,7 +296,7 @@ const AdditionalParams = ({ item = {}, request, updateAuth, collection, handleSa
           onClick={handleAddNewAdditionalParam}
         >
           <IconPlus size={16} strokeWidth={1.5} style={{ marginLeft: '2px' }} />
-          <span className="ml-1 text-gray-500">Add Parameter</span>
+          <span className="ml-1 text-gray-500">{t('REQUEST_PANE.ADD_PARAMETER')}</span>
         </button>
       )}
     </StyledWrapper>

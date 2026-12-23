@@ -147,6 +147,11 @@
     "TRANSIENT_REQUESTS_many": "Peticiones temporales ({{count}})",
     "MORE_REQUESTS_NOT_SHOWN_one": "...y {{count}} petición más sin mostrar",
     "MORE_REQUESTS_NOT_SHOWN_other": "...y {{count}} peticiones más sin mostrar",
-    "MORE_REQUESTS_NOT_SHOWN_many": "...y {{count}} peticiones más sin mostrar"
+    "MORE_REQUESTS_NOT_SHOWN_many": "...y {{count}} peticiones más sin mostrar",
+    "PARAMS": "Parámetros",
+    "ASSERT": "Aserciones",
+    "DOCS": "Documentación",
+    "APP": "App",
+    "UNKNOWN_ERROR": "Error desconocido"
   }
 }

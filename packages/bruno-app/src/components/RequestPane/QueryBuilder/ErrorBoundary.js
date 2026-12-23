@@ -1,6 +1,7 @@
 import React from 'react';
 import { IconAlertTriangle } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
+import i18n from 'src/i18n';
 import Button from 'ui/Button/index';
 
 class QueryBuilderErrorBoundary extends React.Component {
@@ -28,12 +29,12 @@ class QueryBuilderErrorBoundary extends React.Component {
         <StyledWrapper>
           <div className="schema-empty-state">
             <IconAlertTriangle size={32} strokeWidth={1.5} className="empty-state-icon warning" />
-            <div className="empty-state-title">Something went wrong</div>
+            <div className="empty-state-title">{i18n.t('REQUEST_PANE.QUERY_BUILDER_CRASHED')}</div>
             <div className="empty-state-description">
-              The Query Builder encountered an unexpected error. Try reloading the schema or manually using the editor.
+              {i18n.t('REQUEST_PANE.QUERY_BUILDER_CRASHED_HINT')}
             </div>
             <Button color="secondary" onClick={this.reset}>
-              Try Again
+              {i18n.t('REQUEST_PANE.TRY_AGAIN')}
             </Button>
           </div>
         </StyledWrapper>

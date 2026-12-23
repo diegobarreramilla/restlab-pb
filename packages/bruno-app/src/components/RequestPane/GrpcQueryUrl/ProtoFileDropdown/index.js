@@ -11,6 +11,7 @@ import ToggleSwitch from 'components/ToggleSwitch/index';
 import { TabNavigation, ProtoFilesTab, ImportPathsTab } from '../Tabs';
 import useProtoFileManagement from 'hooks/useProtoFileManagement/index';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const ProtoFileDropdown = ({
   collection,
@@ -23,6 +24,7 @@ const ProtoFileDropdown = ({
   onReflectionModeToggle,
   onProtoFileLoad
 }) => {
+  const { t } = useTranslation();
   const { theme } = useTheme();
   const dispatch = useDispatch();
   const [activeTab, setActiveTab] = useState('protofiles'); // 'protofiles' or 'importpaths'
@@ -35,7 +37,7 @@ const ProtoFileDropdown = ({
     const { success, filePath, error } = await protoFileManagement.browseForProtoFile();
     if (!success) {
       if (error) {
-        toast.error(`Failed to browse for proto file: ${error.message}`);
+        toast.error(t('REQUEST_PANE.FAILED_TO_BROWSE_FOR_PROTO_FILE', { message: error.message }));
       }
       return;
     }
@@ -43,15 +45,15 @@ const ProtoFileDropdown = ({
     const { success: addSuccess, relativePath, alreadyExists, error: addError } = await protoFileManagement.addProtoFileFromRequest(filePath);
     if (!addSuccess) {
       if (addError) {
-        toast.error(`Failed to add proto file: ${addError.message}`);
+        toast.error(t('REQUEST_PANE.FAILED_TO_ADD_PROTO_FILE', { message: addError.message }));
       }
       return;
     }
 
     if (alreadyExists) {
-      toast.error('Proto file already exists in collection settings');
+      toast.error(t('REQUEST_PANE.PROTO_FILE_ALREADY_EXISTS_IN_COLLECTION'));
     } else {
-      toast.success('Added proto file to collection');
+      toast.success(t('REQUEST_PANE.ADDED_PROTO_FILE_TO_COLLECTION'));
     }
 
     dispatch(updateRequestProtoPath({
@@ -67,7 +69,7 @@ const ProtoFileDropdown = ({
 
   const handleSelectCollectionProtoFile = (protoFile) => {
     if (!protoFile || !protoFile.exists) {
-      toast.error('Proto file not found');
+      toast.error(t('REQUEST_PANE.PROTO_FILE_NOT_FOUND'));
       return;
     }
 
@@ -87,7 +89,7 @@ const ProtoFileDropdown = ({
     const { success, directoryPath, error } = await protoFileManagement.browseForImportDirectory();
     if (!success) {
       if (error) {
-        toast.error(`Failed to browse for import directory: ${error.message}`);
+        toast.error(t('REQUEST_PANE.FAILED_TO_BROWSE_FOR_IMPORT_DIRECTORY', { message: error.message }));
       }
       return;
     }
@@ -95,24 +97,24 @@ const ProtoFileDropdown = ({
     const { success: addSuccess, error: addError } = await protoFileManagement.addImportPathFromRequest(directoryPath);
     if (!addSuccess) {
       if (addError) {
-        toast.error(`Failed to add import path: ${addError.message}`);
+        toast.error(t('REQUEST_PANE.FAILED_TO_ADD_IMPORT_PATH', { message: addError.message }));
       }
       return;
     }
 
-    toast.success('Added import path to collection');
+    toast.success(t('REQUEST_PANE.ADDED_IMPORT_PATH_TO_COLLECTION'));
   };
 
   const handleToggleImportPath = async (index) => {
     const { success, enabled, error } = await protoFileManagement.toggleImportPathFromRequest(index);
     if (!success) {
       if (error) {
-        toast.error(`Failed to toggle import path: ${error.message}`);
+        toast.error(t('REQUEST_PANE.FAILED_TO_TOGGLE_IMPORT_PATH', { message: error.message }));
       }
       return;
     }
 
-    toast.success(`Import path ${enabled ? 'enabled' : 'disabled'}`);
+    toast.success(enabled ? t('REQUEST_PANE.IMPORT_PATH_ENABLED') : t('REQUEST_PANE.IMPORT_PATH_DISABLED'));
   };
 
   const handleOpenCollectionProtobufSettings = (e) => {
@@ -127,7 +129,7 @@ const ProtoFileDropdown = ({
           <IconFile size={20} strokeWidth={1.5} className="proto-file-dropdown-icon" />
         )}
         <span className="proto-file-dropdown-text">
-          {isReflectionMode ? 'Using Reflection' : (protoFilePath ? getBasename(collection.pathname, protoFilePath) : 'Select Proto File')}
+          {isReflectionMode ? t('REQUEST_PANE.USING_REFLECTION') : (protoFilePath ? getBasename(collection.pathname, protoFilePath) : t('REQUEST_PANE.SELECT_PROTO_FILE'))}
         </span>
         <IconChevronDown className="proto-file-dropdown-caret" size={14} strokeWidth={2} />
       </div>
@@ -148,10 +150,10 @@ const ProtoFileDropdown = ({
           <div className="proto-file-dropdown-content">
             <div className="proto-file-dropdown-mode-section" data-testid="grpc-mode-toggle">
               <div className="proto-file-dropdown-mode-controls">
-                <span>Mode</span>
+                <span>{t('REQUEST_PANE.MODE')}</span>
                 <div className="proto-file-dropdown-mode-options">
                   <span className={`proto-file-dropdown-mode-option ${!isReflectionMode ? 'proto-file-dropdown-mode-option--active' : ''}`} style={{ color: !isReflectionMode ? theme.primary.text : undefined }}>
-                    Proto File
+                    {t('REQUEST_PANE.PROTO_FILE')}
                   </span>
                   <ToggleSwitch
                     isOn={isReflectionMode}
@@ -160,7 +162,7 @@ const ProtoFileDropdown = ({
                     activeColor={theme.primary.solid}
                   />
                   <span className={`proto-file-dropdown-mode-option ${isReflectionMode ? 'proto-file-dropdown-mode-option--active' : ''}`} style={{ color: isReflectionMode ? theme.primary.text : undefined }}>
-                    Reflection
+                    {t('REQUEST_PANE.REFLECTION')}
                   </span>
                 </div>
               </div>
@@ -204,7 +206,7 @@ const ProtoFileDropdown = ({
 
             {isReflectionMode && (
               <div className="proto-file-dropdown-reflection-message">
-                Using server reflection to discover gRPC methods.
+                {t('REQUEST_PANE.USING_SERVER_REFLECTION_TO_DISCOVER_GRPC')}
               </div>
             )}
           </div>

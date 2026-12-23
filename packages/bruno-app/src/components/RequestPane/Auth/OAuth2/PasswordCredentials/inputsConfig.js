@@ -1,29 +1,29 @@
 const inputsConfig = [
   {
     key: 'accessTokenUrl',
-    label: 'Access Token URL'
+    labelKey: 'REQUEST_PANE.ACCESS_TOKEN_URL'
   },
   {
     key: 'username',
-    label: 'Username'
+    labelKey: 'COMMON.USERNAME'
   },
   {
     key: 'password',
-    label: 'Password',
+    labelKey: 'COMMON.PASSWORD',
     isSecret: true
   },
   {
     key: 'clientId',
-    label: 'Client ID'
+    labelKey: 'REQUEST_PANE.CLIENT_ID'
   },
   {
     key: 'clientSecret',
-    label: 'Client Secret',
+    labelKey: 'REQUEST_PANE.CLIENT_SECRET',
     isSecret: true
   },
   {
     key: 'scope',
-    label: 'Scope'
+    labelKey: 'REQUEST_PANE.SCOPE'
   }
 ];
 

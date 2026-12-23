@@ -20,6 +20,7 @@ import CodeMirrorSearch from 'components/CodeMirrorSearch';
 import { buildSearchKeyBindings } from 'components/CodeMirrorSearch/searchKeyBindings';
 import { SetAsVariableContext } from 'providers/SetAsVariable/context';
 import { openLinksExternally } from 'utils/markdown/openLinksExternally';
+import i18n from 'src/i18n';
 
 const CodeMirror = require('codemirror');
 
@@ -245,7 +246,7 @@ export default class QueryEditor extends React.Component {
       await loadGraphqlFormatter();
       this.editor.setValue(formatGraphqlQuery(currentValue));
     } catch (e) {
-      toast.error('Error occurred while prettifying GraphQL query');
+      toast.error(i18n.t('REQUEST_PANE.GRAPHQL_PRETTIFY_FAILED'));
     }
   };
 
@@ -268,7 +269,7 @@ export default class QueryEditor extends React.Component {
         className={classnames('h-full w-full flex flex-col relative graphiql-container', {
           'search-bar-visible': this.state.searchBarVisible
         })}
-        aria-label="Query Editor"
+        aria-label={i18n.t('REQUEST_PANE.QUERY_EDITOR')}
         data-testid="graphql-query-editor"
         font={this.props.font}
         fontSize={this.props.fontSize}

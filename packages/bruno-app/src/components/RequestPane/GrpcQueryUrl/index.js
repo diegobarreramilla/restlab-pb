@@ -27,11 +27,13 @@ import MethodDropdown from './MethodDropdown';
 import ProtoFileDropdown from './ProtoFileDropdown';
 import ToolHint from 'components/ToolHint';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
+import { useTranslation } from 'react-i18next';
 
 const STREAMING_METHOD_TYPES = ['client-streaming', 'server-streaming', 'bidi-streaming'];
 const CLIENT_STREAMING_METHOD_TYPES = ['client-streaming', 'bidi-streaming'];
 
 const GrpcQueryUrl = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const { theme, storedTheme } = useTheme();
   const dispatch = useDispatch();
   const method = getPropertyFromDraftOrRequest(item, 'request.method');
@@ -65,7 +67,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
     if (isConnectionActive) {
       cancelGrpcConnection(item.uid)
         .then(() => {
-          toast.success('gRPC connection cancelled');
+          toast.success(t('REQUEST_PANE.GRPC_CONNECTION_CANCELLED'));
         })
         .catch((err) => {
           console.error('Failed to cancel gRPC connection:', err);
@@ -96,7 +98,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
     if (requestId !== latestReflectionRequestIdRef.current) return;
 
     if (error) {
-      toast.error(`Failed to load gRPC methods: ${error.message || 'Unknown error'}`);
+      toast.error(t('REQUEST_PANE.FAILED_TO_LOAD_GRPC_METHODS_REASON', { message: error.message || t('COMMON.UNKNOWN_ERROR') }));
       return;
     }
 
@@ -115,7 +117,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
     }
 
     if (!fromCache && methods && methods.length > 0) {
-      toast.success(`Loaded ${methods.length} gRPC methods from reflection`);
+      toast.success(t('REQUEST_PANE.LOADED_GRPC_METHODS_FROM_REFLECTION', { length: methods.length }));
     }
 
     if (methods && methods.length > 0) {
@@ -169,7 +171,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
 
     if (error) {
       console.error('Failed to load gRPC methods:', error);
-      toast.error('Failed to load gRPC methods');
+      toast.error(t('REQUEST_PANE.FAILED_TO_LOAD_GRPC_METHODS'));
       setGrpcMethods([]);
       return;
     }
@@ -179,7 +181,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
     setIsReflectionMode(false);
 
     if (!fromCache) {
-      toast.success(`Loaded ${methods.length} gRPC methods from proto file`);
+      toast.success(t('REQUEST_PANE.LOADED_GRPC_METHODS_FROM_PROTO_FILE', { length: methods.length }));
     }
 
     if (methods && methods.length > 0) {
@@ -201,12 +203,12 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
 
   const handleGrpcurl = async (url) => {
     if (!url) {
-      toast.error('Please enter a valid gRPC server URL');
+      toast.error(t('REQUEST_PANE.PLEASE_ENTER_A_VALID_GRPC_SERVER'));
       return;
     }
 
     if (!selectedGrpcMethod?.path) {
-      toast.error('Please select a gRPC method');
+      toast.error(t('REQUEST_PANE.PLEASE_SELECT_A_GRPC_METHOD'));
       return;
     }
 
@@ -217,11 +219,11 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         setGrpcurlCommand(result.command);
         setShowGrpcurlModal(true);
       } else {
-        toast.error(result.error || 'Failed to generate grpcurl command');
+        toast.error(result.error || t('REQUEST_PANE.FAILED_TO_GENERATE_GRPCURL_COMMAND'));
       }
     } catch (error) {
       console.error('Error generating grpcurl command:', error);
-      toast.error('Failed to generate grpcurl command');
+      toast.error(t('REQUEST_PANE.FAILED_TO_GENERATE_GRPCURL_COMMAND'));
     }
   };
 
@@ -239,11 +241,11 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
 
     cancelGrpcConnection(item.uid)
       .then(() => {
-        toast.success('gRPC connection cancelled');
+        toast.success(t('REQUEST_PANE.GRPC_CONNECTION_CANCELLED'));
       })
       .catch((err) => {
         console.error('Failed to cancel gRPC connection:', err);
-        toast.error('Failed to cancel gRPC connection');
+        toast.error(t('REQUEST_PANE.FAILED_TO_CANCEL_GRPC_CONNECTION'));
       });
   };
 
@@ -252,11 +254,11 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
 
     endGrpcConnection(item.uid)
       .then(() => {
-        toast.success('gRPC stream ended');
+        toast.success(t('REQUEST_PANE.GRPC_STREAM_ENDED'));
       })
       .catch((err) => {
         console.error('Failed to end gRPC stream:', err);
-        toast.error('Failed to end gRPC stream');
+        toast.error(t('REQUEST_PANE.FAILED_TO_END_GRPC_STREAM'));
       });
   };
 
@@ -334,7 +336,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         />
 
         <ToolHint
-          text={isReflectionMode ? 'Refresh server reflection' : 'Refresh proto file methods'}
+          text={isReflectionMode ? t('REQUEST_PANE.REFRESH_SERVER_REFLECTION') : t('REQUEST_PANE.REFRESH_PROTO_FILE_METHODS')}
           toolhintId="grpc-refresh-methods"
           place="top"
           positionStrategy="fixed"
@@ -348,7 +350,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
               } else if (protoFilePath) {
                 handleProtoFileLoad(protoFilePath, true);
               } else {
-                toast.error('No proto file selected');
+                toast.error(t('REQUEST_PANE.NO_PROTO_FILE_SELECTED'));
               }
             }}
           >
@@ -363,7 +365,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         </ToolHint>
 
         <ToolHint
-          text="Generate grpcurl command"
+          text={t('REQUEST_PANE.GENERATE_GRPCURL_COMMAND_2')}
           toolhintId="grpc-generate-grpcurl"
           place="top"
           positionStrategy="fixed"
@@ -384,7 +386,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         </ToolHint>
 
         <ToolHint
-          text={`Save (${saveShortcut})`}
+          text={t('REQUEST_PANE.SAVE', { saveShortcut })}
           toolhintId="grpc-save-request"
           place="top"
           positionStrategy="fixed"
@@ -409,7 +411,7 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
 
         {isConnectionActive && isStreamingMethod && (
           <div className="connection-controls relative flex items-center h-full gap-3">
-            <ToolHint text="Cancel" toolhintId="grpc-cancel-connection" place="top" positionStrategy="fixed">
+            <ToolHint text={t('COMMON.CANCEL')} toolhintId="grpc-cancel-connection" place="top" positionStrategy="fixed">
               <div className="flex items-center" onClick={handleCancelConnection} data-testid="grpc-cancel-connection-button">
                 <IconX color={theme.requestTabs.icon.color} strokeWidth={1.5} size={20} className="cursor-pointer" />
               </div>
@@ -429,11 +431,11 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
         )}
 
         {(!isConnectionActive || !isStreamingMethod) && (
-          <ToolHint text={sendShortcut ? `Send (${sendShortcut})` : 'Send'} toolhintId="grpc-send-request" place="top" positionStrategy="fixed">
+          <ToolHint text={sendShortcut ? t('REQUEST_PANE.SEND', { sendShortcut }) : t('REQUEST_PANE.SEND_2')} toolhintId="grpc-send-request" place="top" positionStrategy="fixed">
             <div
               className="cursor-pointer"
               data-testid="grpc-send-request-button"
-              aria-label="Send"
+              aria-label={t('REQUEST_PANE.SEND_2')}
               onClick={(e) => {
                 e.stopPropagation();
                 handleRun(e);

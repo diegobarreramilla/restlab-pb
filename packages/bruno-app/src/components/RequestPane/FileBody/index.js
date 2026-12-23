@@ -10,8 +10,10 @@ import FilePickerEditor from 'components/FilePickerEditor/index';
 import SingleLineEditor from 'components/SingleLineEditor/index';
 import MultiLineEditor from 'components/MultiLineEditor';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const FileBody = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const params = item.draft ? get(item, 'draft.request.body.file') : get(item, 'request.body.file');
@@ -74,18 +76,18 @@ const FileBody = ({ item, collection }) => {
         <thead>
           <tr>
             <td>
-              <div title="File" className="flex items-center justify-start">File</div>
+              <div title={t('COMMON.FILE')} className="flex items-center justify-start">{t('COMMON.FILE')}</div>
             </td>
             <td>
               <div title="Content-Type" className="flex items-center justify-start">Content-Type</div>
             </td>
             <td>
-              <div title="Selected" className="flex items-center justify-start min-w-0">
-                <span className="truncate">Selected</span>
+              <div title={t('REQUEST_PANE.SELECTED')} className="flex items-center justify-start min-w-0">
+                <span className="truncate">{t('REQUEST_PANE.SELECTED')}</span>
               </div>
             </td>
             <td>
-              <div title="Description" className="flex items-center justify-start">Description</div>
+              <div title={t('COMMON.DESCRIPTION')} className="flex items-center justify-start">{t('COMMON.DESCRIPTION')}</div>
             </td>
             <td></td>
           </tr>
@@ -118,7 +120,7 @@ const FileBody = ({ item, collection }) => {
                         className="flex items-center justify-center"
                         onSave={onSave}
                         theme={storedTheme}
-                        placeholder="Auto"
+                        placeholder={t('COMMON.AUTO')}
                         value={param.contentType}
                         onChange={(newValue) =>
                           handleParamChange(
@@ -166,7 +168,7 @@ const FileBody = ({ item, collection }) => {
                         onRun={handleRun}
                         collection={collection}
                         item={item}
-                        placeholder={!param.filePath && !param.description ? 'Description' : ''}
+                        placeholder={!param.filePath && !param.description ? t('COMMON.DESCRIPTION') : ''}
                         variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
                       />
                     </td>
@@ -185,7 +187,7 @@ const FileBody = ({ item, collection }) => {
       </table>
       <div>
         <button className="btn-add-param text-link pr-2 pt-3 select-none" onClick={addFile}>
-          + Add File
+          {t('REQUEST_PANE.ADD_FILE')}
         </button>
       </div>
     </StyledWrapper>

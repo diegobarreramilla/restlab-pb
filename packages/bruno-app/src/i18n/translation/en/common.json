@@ -135,6 +135,11 @@
     "TRANSIENT_REQUESTS_one": "Transient Request ({{count}})",
     "TRANSIENT_REQUESTS_other": "Transient Requests ({{count}})",
     "MORE_REQUESTS_NOT_SHOWN_one": "...{{count}} additional request not shown",
-    "MORE_REQUESTS_NOT_SHOWN_other": "...{{count}} additional requests not shown"
+    "MORE_REQUESTS_NOT_SHOWN_other": "...{{count}} additional requests not shown",
+    "PARAMS": "Params",
+    "ASSERT": "Assert",
+    "DOCS": "Docs",
+    "APP": "App",
+    "UNKNOWN_ERROR": "Unknown error"
   }
 }

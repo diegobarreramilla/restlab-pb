@@ -25,6 +25,7 @@ import palette from './palette.json';
 import preferences from './preferences.json';
 import privacy from './privacy.json';
 import projectRoutes from './project-routes.json';
+import requestPane from './request-pane.json';
 import responseTimings from './response-timings.json';
 import routes from './routes.json';
 import secretsCheck from './secrets-check.json';
@@ -66,6 +67,7 @@ export default {
   ...preferences,
   ...privacy,
   ...projectRoutes,
+  ...requestPane,
   ...responseTimings,
   ...routes,
   ...secretsCheck,

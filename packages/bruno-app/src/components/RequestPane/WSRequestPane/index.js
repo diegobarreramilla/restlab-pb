@@ -25,8 +25,10 @@ import { hasEffectiveAuth } from 'utils/auth';
 import { AUTH_MODES_WS, REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
 import useKeybinding from 'hooks/useKeybinding';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const WSRequestPane = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -101,9 +103,9 @@ const WSRequestPane = ({ item, collection, handleRun }) => {
         collectionUid: collection.uid
       }));
     } else {
-      toast.error('Nothing to prettify');
+      toast.error(t('REQUEST_PANE.NOTHING_TO_PRETTIFY'));
     }
-  }, [body, dispatch, item.uid, collection.uid]);
+  }, [body, dispatch, item.uid, collection.uid, t]);
 
   useKeybinding('prettify', (e) => {
     if (!e.target.closest(`.${REQUEST_BODY_EDITOR_CLASS}`)) return;
@@ -124,31 +126,31 @@ const WSRequestPane = ({ item, collection, handleRun }) => {
     return [
       {
         key: 'body',
-        label: 'Message',
+        label: t('COMMON.MESSAGE'),
         indicator: null
       },
       {
         key: 'headers',
-        label: 'Headers',
+        label: t('COMMON.HEADERS'),
         indicator: activeHeadersLength > 0 ? <sup className="ml-[.125rem] font-medium">{activeHeadersLength}</sup> : null
       },
       {
         key: 'auth',
-        label: 'Auth',
+        label: t('COMMON.AUTH'),
         indicator: hasAuth ? <StatusDot type="default" dataTestId="auth" /> : null
       },
       {
         key: 'settings',
-        label: 'Settings',
+        label: t('COMMON.SETTINGS'),
         indicator: null
       },
       {
         key: 'docs',
-        label: 'Docs',
+        label: t('COMMON.DOCS'),
         indicator: docs && docs.length > 0 ? <StatusDot type="default" /> : null
       }
     ];
-  }, [activeHeadersLength, hasAuth, docs]);
+  }, [activeHeadersLength, hasAuth, docs, t]);
 
   const tabPanel = useMemo(() => {
     switch (requestPaneTab) {
@@ -175,13 +177,13 @@ const WSRequestPane = ({ item, collection, handleRun }) => {
         return <Documentation item={item} collection={collection} />;
       }
       default: {
-        return <div className="mt-4">404 | Not found</div>;
+        return <div className="mt-4">{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
-  }, [requestPaneTab, item, collection, handleRun, addNewMessage]);
+  }, [requestPaneTab, item, collection, handleRun, addNewMessage, t]);
 
   if (!activeTabUid || !focusedTab?.uid || !requestPaneTab) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   let rightContent = null;
@@ -197,12 +199,12 @@ const WSRequestPane = ({ item, collection, handleRun }) => {
     case 'body':
       rightContent = (
         <div ref={rightContentRef} className="flex items-center gap-2">
-          <ToolHint text="Prettify All" toolhintId="prettify-all-ws">
+          <ToolHint text={t('REQUEST_PANE.PRETTIFY_ALL')} toolhintId="prettify-all-ws">
             <ActionIcon data-testid="ws-prettify-all" onClick={onPrettifyAll}>
               <IconWand size={14} strokeWidth={1.5} />
             </ActionIcon>
           </ToolHint>
-          <ToolHint text="Add Message" toolhintId="add-msg-ws">
+          <ToolHint text={t('REQUEST_PANE.ADD_MESSAGE')} toolhintId="add-msg-ws">
             <ActionIcon data-testid="ws-add-message" onClick={addNewMessage}>
               <IconPlus size={15} strokeWidth={1.5} />
             </ActionIcon>

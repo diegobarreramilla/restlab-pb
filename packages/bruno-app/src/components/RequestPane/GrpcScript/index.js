@@ -10,29 +10,30 @@ import { Tabs, TabsList, TabsTrigger } from 'components/Tabs';
 import StatusDot from 'components/StatusDot';
 import ScriptEditorPane from './ScriptEditorPane';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 // Keyed by the in-memory hook name; the set and the order come from GRPC_SCRIPT_KEYS.
 const HOOKS = {
   beforeCallStart: {
-    label: 'Before Call Start',
+    labelKey: 'REQUEST_PANE.BEFORE_CALL_START',
     scriptType: SCRIPT_TYPES.BEFORE_CALL_START,
     showHintsFor: ['bru', 'grpc:before-call-start'],
     errorMessageKey: 'beforeCallStartScriptErrorMessage'
   },
   beforeMessageSend: {
-    label: 'Before Message Send',
+    labelKey: 'REQUEST_PANE.BEFORE_MESSAGE_SEND',
     scriptType: SCRIPT_TYPES.BEFORE_MESSAGE_SEND,
     showHintsFor: ['bru', 'grpc:before-message-send'],
     errorMessageKey: 'beforeMessageSendScriptErrorMessage'
   },
   afterMessageReceive: {
-    label: 'After Message Receive',
+    labelKey: 'REQUEST_PANE.AFTER_MESSAGE_RECEIVE',
     scriptType: SCRIPT_TYPES.AFTER_MESSAGE_RECEIVE,
     showHintsFor: ['bru', 'grpc:after-message-receive'],
     errorMessageKey: 'afterMessageReceiveScriptErrorMessage'
   },
   afterCallEnd: {
-    label: 'After Call End',
+    labelKey: 'REQUEST_PANE.AFTER_CALL_END',
     scriptType: SCRIPT_TYPES.AFTER_CALL_END,
     showHintsFor: ['bru', 'grpc:after-call-end'],
     errorMessageKey: 'afterCallEndScriptErrorMessage'
@@ -40,6 +41,7 @@ const HOOKS = {
 };
 
 const GrpcScript = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -49,6 +51,7 @@ const GrpcScript = ({ item, collection, handleRun }) => {
   const panes = GRPC_SCRIPT_KEYS.map((hook) => ({
     hook,
     ...HOOKS[hook],
+    label: t(HOOKS[hook].labelKey),
     code: get(request, `script.${hook}`, '')
   }));
 

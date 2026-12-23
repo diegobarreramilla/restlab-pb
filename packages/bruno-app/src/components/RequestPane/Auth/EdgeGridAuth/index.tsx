@@ -8,6 +8,7 @@ import SingleLineEditor from 'components/SingleLineEditor';
 import { sendRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { useTheme } from 'providers/Theme';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 interface AkamaiEdgeGridAuthValues {
   accessToken?: string;
@@ -38,31 +39,30 @@ interface AkamaiEdgeGridAuthProps {
   readOnly?: boolean;
 }
 
-const FIELDS: Array<{ key: EdgeGridField; label: string; tooltip?: string; isSecret?: boolean }> = [
-  { key: 'accessToken', label: 'Access Token', isSecret: true },
-  { key: 'clientToken', label: 'Client Token', isSecret: true },
-  { key: 'clientSecret', label: 'Client Secret', isSecret: true },
-  { key: 'baseURL', label: 'Base URL', tooltip: 'Defaults to the request URL if not specified.' },
+const FIELDS: Array<{ key: EdgeGridField; labelKey: string; tooltipKey?: string; isSecret?: boolean }> = [
+  { key: 'accessToken', labelKey: 'REQUEST_PANE.ACCESS_TOKEN', isSecret: true },
+  { key: 'clientToken', labelKey: 'REQUEST_PANE.CLIENT_TOKEN', isSecret: true },
+  { key: 'clientSecret', labelKey: 'REQUEST_PANE.CLIENT_SECRET', isSecret: true },
+  { key: 'baseURL', labelKey: 'COMMON.BASE_URL', tooltipKey: 'REQUEST_PANE.DEFAULTS_TO_THE_REQUEST_URL_IF' },
   {
     key: 'nonce',
-    label: 'Nonce',
-    tooltip: 'A unique nonce is required per request. Defaults to an auto-generated UUID v4 if not provided.'
+    labelKey: 'REQUEST_PANE.NONCE',
+    tooltipKey: 'REQUEST_PANE.A_UNIQUE_NONCE_IS_REQUIRED_PER'
   },
   {
     key: 'timestamp',
-    label: 'Timestamp',
-    tooltip:
-      'UTC timestamp of when the request is signed (yyyyMMddTHH:mm:ss+0000). Defaults to current time if not provided.'
+    labelKey: 'COMMON.TIMESTAMP',
+    tooltipKey: 'REQUEST_PANE.UTC_TIMESTAMP_OF_WHEN_THE_REQUEST'
   },
   {
     key: 'headersToSign',
-    label: 'Headers to Sign',
-    tooltip: 'Comma-separated list of headers to include in the signature.'
+    labelKey: 'REQUEST_PANE.HEADERS_TO_SIGN',
+    tooltipKey: 'REQUEST_PANE.COMMA_SEPARATED_LIST_OF_HEADERS_TO'
   },
   {
     key: 'maxBodySize',
-    label: 'Max Body Size',
-    tooltip: 'Maximum message body size to include in the signature, in bytes. Defaults to 131072.'
+    labelKey: 'REQUEST_PANE.MAX_BODY_SIZE',
+    tooltipKey: 'REQUEST_PANE.MAXIMUM_MESSAGE_BODY_SIZE_TO_INCLUDE'
   }
 ];
 
@@ -73,6 +73,7 @@ const BASIC_FIELDS = FIELDS.slice(0, 3);
 const ADVANCED_FIELDS = FIELDS.slice(3);
 
 const EdgeGridAuth: React.FC<AkamaiEdgeGridAuthProps> = ({ item, collection, updateAuth, request, save, readOnly }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
 
@@ -113,7 +114,9 @@ const EdgeGridAuth: React.FC<AkamaiEdgeGridAuthProps> = ({ item, collection, upd
     );
   };
 
-  const renderField = ({ key, label, tooltip, isSecret }: EdgeGridFieldConfig) => {
+  const renderField = ({ key, labelKey, tooltipKey, isSecret }: EdgeGridFieldConfig) => {
+    const label = t(labelKey);
+    const tooltip = tooltipKey && t(tooltipKey);
     const rawValue = key === 'baseURL' ? edgeGridAuth.baseURL || requestUrl : edgeGridAuth[key];
     const fieldValue = rawValue === null || rawValue === undefined ? '' : String(rawValue);
     return (
@@ -154,7 +157,7 @@ const EdgeGridAuth: React.FC<AkamaiEdgeGridAuthProps> = ({ item, collection, upd
         <span className="advanced-settings-icon">
           <IconAdjustmentsHorizontal size={16} />
         </span>
-        <span>Advanced Settings</span>
+        <span>{t('REQUEST_PANE.ADVANCED_SETTINGS')}</span>
       </div>
 
         <>

@@ -12,6 +12,7 @@ import { humanizeRequestAuthMode } from 'utils/collections';
 import { SensitiveFieldOwnerContext } from 'components/SensitiveFieldWarning/context';
 import AuthFields from '../AuthFields';
 import StyledWrapper from './StyledWrapper';
+import { Trans, useTranslation } from 'react-i18next';
 
 const noop = () => {};
 const noopUpdateAuth = () => ({ type: 'noop' });
@@ -38,6 +39,7 @@ const getUnsupportedInheritedAuthMessage = (inheritedMode, protocolLabel) => {
 };
 
 export const InheritedAuthSourceLabel = ({ collection, inheritedSource, supportedModes, protocolLabel, unsupportedMessage }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inheritedMode = inheritedSource?.auth?.mode;
 
@@ -97,15 +99,15 @@ export const InheritedAuthSourceLabel = ({ collection, inheritedSource, supporte
   return (
     <StyledWrapper className="inherited-auth-source">
       <div className="inherited-auth-source-row">
-        <div className="inherited-auth-source-copy" title={`Auth inherited from ${inheritedSource.name}`}>
-          Auth inherited from <span className="inherited-auth-source-name">{inheritedSource.name}</span>:
+        <div className="inherited-auth-source-copy" title={t('REQUEST_PANE.AUTH_INHERITED_FROM_2', { name: inheritedSource.name })}>
+          <Trans i18nKey="REQUEST_PANE.AUTH_INHERITED_FROM" values={{ name: inheritedSource.name }} components={{ c0: <span className="inherited-auth-source-name" /> }} />
         </div>
         <button
           type="button"
           className="inherit-mode-text"
           data-testid="inherited-auth-mode"
           onClick={handleNavigateToSource}
-          aria-label={`Open ${humanizeRequestAuthMode(inheritedMode)} auth in ${inheritedSource.name}`}
+          aria-label={t('REQUEST_PANE.OPEN_INHERITED_AUTH', { mode: humanizeRequestAuthMode(inheritedMode), name: inheritedSource.name })}
         >
           {humanizeRequestAuthMode(inheritedMode)}
           <IconExternalLink size={14} strokeWidth={1.5} aria-hidden="true" />

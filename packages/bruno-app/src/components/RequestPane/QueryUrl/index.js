@@ -31,6 +31,7 @@ import StyledWrapper from './StyledWrapper';
 import GenerateCodeItem from 'components/Sidebar/Collections/Collection/CollectionItem/GenerateCodeItem/index';
 import ToolHint from 'components/ToolHint';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 const hasOwnAuth = (mode) => Boolean(mode) && !['none', 'inherit'].includes(mode);
 
@@ -44,6 +45,7 @@ const hasNoAuthAtAll = (collection, item, request) => {
 };
 
 const QueryUrl = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const { theme, storedTheme } = useTheme();
   const dispatch = useDispatch();
   const method = item.draft ? get(item, 'draft.request.method') : get(item, 'request.method');
@@ -159,7 +161,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     if (item?.request?.url !== '' || (item.draft?.request?.url !== undefined && item.draft?.request?.url !== '')) {
       setGenerateCodeItemModalOpen(true);
     } else {
-      toast.error('URL is required');
+      toast.error(t('REQUEST_PANE.URL_IS_REQUIRED'));
     }
   };
 
@@ -180,7 +182,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     try {
       const request = getRequestFromCurlCommand(pastedData, 'graphql-request');
       if (!request || !request.url) {
-        toast.error('Invalid cURL command');
+        toast.error(t('REQUEST_PANE.INVALID_CURL_COMMAND'));
         return;
       }
       // Update URL
@@ -229,11 +231,11 @@ const QueryUrl = ({ item, collection, handleRun }) => {
           }));
         }
 
-        toast.success('GraphQL query imported successfully');
+        toast.success(t('REQUEST_PANE.GRAPHQL_QUERY_IMPORTED_SUCCESSFULLY'));
       }
     } catch (error) {
       console.error('Error parsing cURL command:', error);
-      toast.error('Failed to parse GraphQL query');
+      toast.error(t('REQUEST_PANE.FAILED_TO_PARSE_GRAPHQL_QUERY'));
     }
   }, [dispatch, item.uid, collection.uid]);
 
@@ -260,7 +262,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
       // Parse the curl command
       const request = getRequestFromCurlCommand(pastedData);
       if (!request || !request.url) {
-        toast.error('Invalid cURL command');
+        toast.error(t('REQUEST_PANE.INVALID_CURL_COMMAND'));
         return;
       }
 
@@ -449,13 +451,13 @@ const QueryUrl = ({ item, collection, handleRun }) => {
         }
       }
 
-      toast.success('cURL command imported successfully');
+      toast.success(t('REQUEST_PANE.CURL_COMMAND_IMPORTED_SUCCESSFULLY'));
     } catch (error) {
       console.error('Error parsing cURL command:', error);
-      toast.error('Failed to parse cURL command');
+      toast.error(t('REQUEST_PANE.FAILED_TO_PARSE_CURL_COMMAND'));
     }
   },
-  [dispatch, item.uid, item.type, collection.uid]
+  [dispatch, item.uid, item.type, collection.uid, t]
   );
   const handleCancelRequest = (e) => {
     e.preventDefault();
@@ -476,7 +478,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
           <SingleLineEditor
             ref={editorRef}
             value={url}
-            placeholder="Enter URL or paste a cURL request"
+            placeholder={t('REQUEST_PANE.ENTER_URL_OR_PASTE_A_CURL')}
             onSave={(finalValue) => onSave(finalValue)}
             theme={storedTheme}
             onChange={(newValue) => onUrlChange(newValue)}
@@ -488,7 +490,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
             showNewlineArrow={true}
           />
           <div className="flex items-center h-full mx-2 gap-3" id="request-actions">
-            <ToolHint text="Generate Code" toolhintId="http-generate-code" place="top" positionStrategy="fixed">
+            <ToolHint text={t('COMMON.GENERATE_CODE')} toolhintId="http-generate-code" place="top" positionStrategy="fixed">
               <div
                 className="flex items-center"
                 data-testid="generate-code-button"
@@ -499,7 +501,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
                 <IconCode color={theme.requestTabs.icon.color} strokeWidth={1.5} size={20} className="cursor-pointer" />
               </div>
             </ToolHint>
-            <ToolHint text={`Save (${saveShortcut})`} toolhintId="http-save-request" place="top" positionStrategy="fixed">
+            <ToolHint text={t('REQUEST_PANE.SAVE', { saveShortcut })} toolhintId="http-save-request" place="top" positionStrategy="fixed">
               <div
                 className="flex items-center"
                 data-testid="save-request-button"

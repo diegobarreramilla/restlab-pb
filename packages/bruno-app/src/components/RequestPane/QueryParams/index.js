@@ -18,8 +18,10 @@ import BulkEditor from '../../BulkEditor';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { Trans, useTranslation } from 'react-i18next';
 
 const QueryParams = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -104,13 +106,13 @@ const QueryParams = ({ item, collection }) => {
       key: 'name',
       name: 'Name',
       isKeyField: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '20%'
     },
     {
       key: 'value',
       name: 'Value',
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       render: ({ value, onChange }) => (
         <MultiLineEditor
           value={value || ''}
@@ -121,7 +123,7 @@ const QueryParams = ({ item, collection }) => {
           collection={collection}
           item={item}
           variablesAutocomplete={true}
-          placeholder={!value ? 'Value' : ''}
+          placeholder={!value ? t('COMMON.VALUE') : ''}
         />
       )
     },
@@ -139,7 +141,7 @@ const QueryParams = ({ item, collection }) => {
     {
       key: 'value',
       name: 'Value',
-      placeholder: 'Value',
+      placeholder: t('COMMON.VALUE'),
       render: ({ row, value, onChange }) => (
         <MultiLineEditor
           value={value || ''}
@@ -180,7 +182,7 @@ const QueryParams = ({ item, collection }) => {
     <StyledWrapper className="w-full flex flex-col" ref={wrapperRef}>
       <div className="flex-1">
         <div className="mb-3 title text-xs">
-          <span>Query</span>
+          <span>{t('COMMON.QUERY')}</span>
         </div>
         <EditableTable
           tableId="query-params"
@@ -197,17 +199,15 @@ const QueryParams = ({ item, collection }) => {
         />
         <div className="bulk-edit-bar flex justify-end mt-2">
           <button className="btn-action text-link select-none" onClick={toggleBulkEditMode}>
-            Bulk Edit
+            {t('COMMON.BULK_EDIT')}
           </button>
         </div>
 
         <div className="mb-3 title text-xs flex items-stretch">
-          <span>Path</span>
+          <span>{t('COMMON.PATH')}</span>
           <InfoTip className="tooltip-mod" infotipId="path-param-InfoTip">
             <div>
-              Path variables are automatically added whenever the
-              <code className="font-mono mx-2">:name</code>
-              template is used in the URL. <br /> For example:
+              <Trans i18nKey="REQUEST_PANE.PATH_VARIABLES_ARE_AUTOMATICALLY_ADDED_WHENEVER" components={{ c0: <code className="font-mono mx-2" /> }} /> <br /> {t('REQUEST_PANE.FOR_EXAMPLE')}
               <code className="font-mono mx-2">
                 https://example.com/v1/users/<span>:id</span>
               </code>

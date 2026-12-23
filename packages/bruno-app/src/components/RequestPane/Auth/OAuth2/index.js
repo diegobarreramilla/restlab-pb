@@ -9,8 +9,10 @@ import OAuth2ClientCredentials from './ClientCredentials/index';
 import { updateAuth } from 'providers/ReduxStore/slices/collections';
 import { saveRequest, sendRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 
 const GrantTypeComponentMap = ({ item, collection, request, updateAuth: updateAuthFn, save: saveFn, readOnly }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const save = () => {
@@ -36,7 +38,7 @@ const GrantTypeComponentMap = ({ item, collection, request, updateAuth: updateAu
     case 'client_credentials':
       return <OAuth2ClientCredentials item={item} save={save} request={request} handleRun={handleRun} updateAuth={updateAuthFn} collection={collection} readOnly={readOnly} />;
     default:
-      return <div>TBD</div>;
+      return <div>{t('REQUEST_PANE.TBD')}</div>;
   }
 };
 
