@@ -84,7 +84,7 @@ The app data folder depends on your system. *Preferences › General › Privacy
 
 ### Portable mode
 
-To carry RestLab on a USB drive, or use it on a computer without leaving anything behind, create a folder named **`restlab-data`** next to the app: beside the `.exe` on Windows (the `…_win_portable.exe` download runs without installing), beside the `.AppImage` file on Linux, or beside `RestLab.app` on macOS. When RestLab starts and finds that folder, it keeps everything there instead of the folders above: preferences, environments, secrets, history and caches. Secrets stay encrypted with the system's keychain, so they only open on the computer that saved them. A portable copy does not install updates by itself; it tells you when there is one.
+To carry RestLab on a USB drive, or use it on a computer without leaving anything behind, create a folder named **`restlab-data`** next to the app: beside the `.exe` on Windows (the `…_win_portable.exe` download runs without installing), beside the `.AppImage` file on Linux, or beside `RestLab.app` on macOS. When RestLab starts and finds that folder, it keeps everything there instead of the folders above: preferences, environments, secrets, history and caches, and new collections go to `restlab-data/collections`. Secrets stay encrypted with the system's keychain, so they only open on the computer that saved them. A portable copy does not install updates by itself; it tells you when there is one.
 
 ## Reporting a problem
 

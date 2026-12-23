@@ -86,7 +86,7 @@ La carpeta de datos de la app depende del sistema. *Preferences › General › 
 
 ### Modo portátil
 
-Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`restlab-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `RestLab.app` en macOS. Si RestLab encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
+Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`restlab-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `RestLab.app` en macOS. Si RestLab encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés, y las colecciones nuevas van a `restlab-data/collections`. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
 
 ## Reportar un problema
 

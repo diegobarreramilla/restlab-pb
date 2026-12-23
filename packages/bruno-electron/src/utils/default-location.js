@@ -2,18 +2,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app } = require('electron');
 const { t } = require('../i18n');
+const { isPortable } = require('./user-data-path');
 
 const BRUNO_DIR_NAME = 'bruno';
 
 /**
  * Returns the default location where new workspaces and collections are stored.
- * Checks ~/Documents/bruno if available, otherwise falls back to the app's data directory
+ * Checks ~/Documents/bruno if available, otherwise falls back to the app's data directory. A portable copy keeps
+ * them in its own data folder, so nothing is written to the computer it runs on.
  */
 function resolveDefaultLocation() {
-  const defaultPaths = [
-    path.join(app.getPath('documents'), BRUNO_DIR_NAME),
-    app.getPath('userData')
-  ];
+  const defaultPaths = isPortable()
+    ? [path.join(app.getPath('userData'), 'collections')]
+    : [path.join(app.getPath('documents'), BRUNO_DIR_NAME), app.getPath('userData')];
 
   for (const dirPath of defaultPaths) {
     try {
