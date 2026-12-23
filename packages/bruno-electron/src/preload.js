@@ -1,6 +1,7 @@
 const { ipcRenderer, contextBridge, webUtils, shell } = require('electron');
 const { isBenchmarkEnabled } = require('./utils/benchmark');
 const { hiddenBetaFeatures } = require('./store/hidden-features');
+const { isRendererChannel } = require('./utils/ipc-channel-allowlist');
 const {
   recordIpcInvokeStart,
   recordIpcInvokeEnd,
@@ -31,9 +32,16 @@ const invokeWithBenchmark = async (channel, ...args) => {
   }
 };
 
+const refuseChannel = (channel) => new Error(`IPC channel not available to the renderer: ${String(channel)}`);
+
 contextBridge.exposeInMainWorld('ipcRenderer', {
-  invoke: (channel, ...args) => invokeWithBenchmark(channel, ...args),
-  send: (channel, ...args) => ipcRenderer.send(channel, ...args),
+  invoke: (channel, ...args) => (isRendererChannel(channel, { benchmarkEnabled })
+    ? invokeWithBenchmark(channel, ...args)
+    : Promise.reject(refuseChannel(channel))),
+  send: (channel, ...args) => {
+    if (!isRendererChannel(channel, { benchmarkEnabled })) throw refuseChannel(channel);
+    ipcRenderer.send(channel, ...args);
+  },
   on: (channel, handler) => {
     // Deliberately strip event as it includes `sender`
     const subscription = (event, ...args) => {

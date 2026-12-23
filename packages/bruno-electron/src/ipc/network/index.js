@@ -33,6 +33,7 @@ const { uuid, safeStringifyJSON, safeParseJSON, parseDataFromResponse, parseData
 const { chooseFileToSave, writeFile, getCollectionFormat, hasRequestExtension } = require('../../utils/filesystem');
 const { addCookieToJar, getDomainsWithCookies, getCookieStringForUrl } = require('../../utils/cookies');
 const { createFormData } = require('../../utils/form-data');
+const { confirmFilesOutsideCollection } = require('./files-outside-collection');
 const { findItemInCollectionByPathname, sortFolder, getAllRequestsInFolderRecursively, getEnvVars, getTreePathFromCollectionToItem, getEffectiveTagsByUid, mergeVars, sortByNameThenSequence } = require('../../utils/collection');
 const { getOAuth2TokenUsingAuthorizationCode, getOAuth2TokenUsingClientCredentials, getOAuth2TokenUsingPasswordCredentials, getOAuth2TokenUsingImplicitGrant, updateCollectionOauth2Credentials, clearOauth2CredentialsByCredentialsId } = require('../../utils/oauth2');
 const { preferencesUtil } = require('../../store/preferences');
@@ -1012,6 +1013,10 @@ const registerNetworkIpc = (mainWindow) => {
         return Promise.reject(preRequestError);
       }
 
+      if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
+        return Promise.reject(new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT')));
+      }
+
       const axiosInstance = await configureRequest(
         collectionUid,
         collection,
@@ -1878,6 +1883,10 @@ const registerNetworkIpc = (mainWindow) => {
             // i have no clue why electron can't send the request object
             // without safeParseJSON(safeStringifyJSON(request.data))
             await sendRunnerRequestSent({ requestUid, requestSent, eventData });
+
+            if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
+              throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
+            }
 
             currentAbortController = new AbortController();
             request.signal = currentAbortController.signal;

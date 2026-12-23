@@ -25,9 +25,12 @@ preload bridge — there is no direct Node access in the renderer despite `nodeI
 Also exposed: `window.isPlaywright` (`process.env.PLAYWRIGHT === 'true'`).
 
 Renderer code accesses this as `window.ipcRenderer` (e.g. `const { ipcRenderer } = window;` in
-`bruno-app/src/providers/App/useIpcEvents.js`). **There is no channel allowlist** — any channel
-string is forwarded. Do not rely on the preload to gate channels; validate inputs inside the
-handler.
+`bruno-app/src/providers/App/useIpcEvents.js`). `invoke` and `send` only forward the channels
+`isRendererChannel` allows (`src/utils/ipc-channel-allowlist.js`): the `renderer:`, `grpc:`,
+`terminal:`, `datastore:` and `menu:` prefixes plus a short list of legacy and `main:*` handlers the
+renderer calls. A new renderer→main channel outside those prefixes must be added there, or the call
+rejects. The list keeps main-process events (`main:collection-opened`, `internal:*`) out of reach;
+it does not check arguments, so still validate inputs inside the handler.
 
 ## Channel naming convention
 
@@ -184,7 +187,8 @@ runs.
       rather than bloating an existing one; its callback is a named exported function
       (unit-testable), not an inline arrow.
 - [ ] If it's a new domain, its `register*Ipc(mainWindow, …)` is called in `index.js`'s ready block.
-- [ ] Inputs validated inside the handler (the preload has no allowlist).
+- [ ] Inputs validated inside the handler (the preload's allowlist gates channel names, not arguments).
+- [ ] A renderer→main channel outside the `renderer:`/`grpc:`/`terminal:`/`datastore:`/`menu:` prefixes is in `utils/ipc-channel-allowlist.js`.
 - [ ] Error path matches the handler type — CRUD throws/rejects; request-execution embeds `error`
       in the result.
 - [ ] For a `main:*` push channel, the renderer adds a listener **and** an unsubscribe in

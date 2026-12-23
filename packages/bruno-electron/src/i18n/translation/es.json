@@ -276,5 +276,13 @@
     "ZIP_FILE_DOES_NOT_EXIST": "El archivo ZIP no existe",
     "ZIP_FILE_DOES_NOT_EXIST_2": "El archivo ZIP no existe",
     "AUTHORIZATION_URL_NOT_WEB": "La URL de autorización debe empezar por http:// o https://, así que no se abrió."
+  },
+  "FILES_OUTSIDE_COLLECTION": {
+    "SEND": "Enviar",
+    "CANCEL": "Cancelar",
+    "DETAIL": "Una colección puede nombrar cualquier archivo de tu equipo. Envíala solo si esperas que se suba este archivo. RestLab no volverá a preguntar por esta colección hasta que se cierre.",
+    "NOT_SENT": "La petición no se envió: sube archivos que están fuera de la carpeta de la colección.",
+    "MESSAGE_ONE_FILE": "Esta petición sube un archivo que está fuera de la carpeta de la colección «{{collection}}».",
+    "MESSAGE_SEVERAL_FILES": "Esta petición sube {{count}} archivos que están fuera de la carpeta de la colección «{{collection}}»."
   }
 }

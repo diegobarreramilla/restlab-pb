@@ -276,5 +276,13 @@
     "ZIP_FILE_DOES_NOT_EXIST": "Zip file does not exist",
     "ZIP_FILE_DOES_NOT_EXIST_2": "ZIP file does not exist",
     "AUTHORIZATION_URL_NOT_WEB": "The authorization URL must start with http:// or https://, so it was not opened."
+  },
+  "FILES_OUTSIDE_COLLECTION": {
+    "SEND": "Send",
+    "CANCEL": "Cancel",
+    "DETAIL": "A collection can name any file on your computer. Send it only if you expect this file to be uploaded. RestLab will not ask again for this collection until it closes.",
+    "NOT_SENT": "The request was not sent: it uploads files from outside the collection folder.",
+    "MESSAGE_ONE_FILE": "This request uploads a file from outside the “{{collection}}” collection folder.",
+    "MESSAGE_SEVERAL_FILES": "This request uploads {{count}} files from outside the “{{collection}}” collection folder."
   }
 }
