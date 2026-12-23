@@ -83,6 +83,7 @@ const { clearAllRunnerResponses } = require('./services/runner-exchange');
 const { transientManager } = require('./services/transient');
 const { registerWsdlIpc } = require('./ipc/wsdl');
 const registerThemesIpc = require('./ipc/themes');
+const registerUpdatesIpc = require('./ipc/updates');
 const collectionWatcher = require('./app/collection-watcher');
 const WorkspaceWatcher = require('./app/workspace-watcher');
 const ApiSpecWatcher = require('./app/apiSpecsWatcher');
@@ -616,6 +617,7 @@ app.on('ready', async () => {
   registerAppDocumentIpc(appDocuments, mainWindow);
   registerWsdlIpc();
   registerThemesIpc(mainWindow);
+  registerUpdatesIpc();
 
   // Internal delegator
   ipcMain.handle('main:cache-clear', async () => {

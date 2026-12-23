@@ -1,0 +1,18 @@
+{
+  "UPDATES": {
+    "TAB": "Updates",
+    "TITLE": "Updates",
+    "INSTALLED_VERSION": "Installed version: {{version}}",
+    "ONLY_WHEN_ASKED": "RestLab only looks for a new version when you press the button. It asks GitHub for the list of RestLab releases and sends nothing about you.",
+    "CHECK": "Check for Updates",
+    "UP_TO_DATE": "You have the latest version.",
+    "DOWNLOAD": "Download {{version}}",
+    "MUST_UPDATE": "One of these versions fixes a problem serious enough that your version should not stay in use. Download and install it as soon as you can; your collections stay as they are.",
+    "SECURITY_FIX": "Security fix",
+    "NO_NOTES": "This version has no notes.",
+    "STRICT_NETWORK": "Strict network mode is on, so RestLab did not connect. Turn it off in Preferences › General to check.",
+    "UNREACHABLE": "Could not reach GitHub. Check your connection and try again.",
+    "UNAVAILABLE": "GitHub did not return the list of versions. Try again later.",
+    "UNREADABLE": "The list of versions could not be read. Try again later."
+  }
+}

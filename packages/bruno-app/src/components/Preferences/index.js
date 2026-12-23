@@ -12,6 +12,7 @@ import Keybindings from './Keybindings';
 import Beta, { visibleBetaFeatures } from './Beta';
 import AI from './AI';
 import AgentServer from './AgentServer';
+import Updates from './Updates';
 
 import ClientCertSettings from './ClientCertSettings';
 
@@ -28,6 +29,7 @@ const PREFERENCE_TABS = [
   { key: 'ai', labelKey: 'PREFERENCES.AI' },
   { key: 'agent', labelKey: 'AGENT_SERVER.TAB' },
   { key: 'cache', labelKey: 'PREFERENCES.CACHE' },
+  { key: 'updates', labelKey: 'UPDATES.TAB' },
   { key: 'support', labelKey: 'PREFERENCES.SUPPORT' },
   { key: 'beta', labelKey: 'COMMON.BETA' }
 ];
@@ -101,6 +103,10 @@ const Preferences = () => {
 
       case 'cache': {
         return <Cache />;
+      }
+
+      case 'updates': {
+        return <Updates />;
       }
 
       case 'clientCert': {

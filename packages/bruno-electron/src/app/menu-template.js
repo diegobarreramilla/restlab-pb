@@ -121,6 +121,10 @@ const buildMenuTemplate = () => [
       {
         label: t('MENU.DOCUMENTATION'),
         click: () => shell.openExternal(DOCS_URL)
+      },
+      {
+        label: t('MENU.CHECK_FOR_UPDATES'),
+        click: () => ipcMain.emit('main:open-preferences', { tab: 'updates' })
       }
     ]
   }

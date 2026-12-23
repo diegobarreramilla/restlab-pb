@@ -63,6 +63,7 @@ import themeImport from './theme-import.json';
 import themes from './themes.json';
 import titleBar from './title-bar.json';
 import ui from './ui.json';
+import updates from './updates.json';
 import welcome from './welcome.json';
 import workspaceHome from './workspace-home.json';
 import workspaces from './workspaces.json';
@@ -130,6 +131,7 @@ export default {
   ...themes,
   ...titleBar,
   ...ui,
+  ...updates,
   ...welcome,
   ...workspaceHome,
   ...workspaces

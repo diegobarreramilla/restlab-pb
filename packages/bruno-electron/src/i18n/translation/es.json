@@ -26,7 +26,8 @@
     "CLOSE": "Cerrar",
     "HELP": "Ayuda",
     "ABOUT": "Acerca de {{appName}}",
-    "DOCUMENTATION": "Documentación"
+    "DOCUMENTATION": "Documentación",
+    "CHECK_FOR_UPDATES": "Buscar actualizaciones…"
   },
   "ABOUT": {
     "BASED_ON_BRUNO": "{{appName}} está basado en Bruno."

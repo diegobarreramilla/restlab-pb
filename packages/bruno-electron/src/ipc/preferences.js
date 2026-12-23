@@ -54,8 +54,9 @@ const registerPreferencesIpc = (mainWindow) => {
     ipcMain.emit('main:renderer-ready', mainWindow);
   });
 
-  ipcMain.on('main:open-preferences', () => {
-    mainWindow.webContents.send('main:open-preferences');
+  // `options.tab` opens a given section, as the Help menu's "Check for Updates…" does
+  ipcMain.on('main:open-preferences', (options) => {
+    mainWindow.webContents.send('main:open-preferences', options);
   });
 
   ipcMain.handle('renderer:get-user-data-path', async () => {

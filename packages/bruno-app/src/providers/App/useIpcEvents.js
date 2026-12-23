@@ -3,7 +3,8 @@ import {
   updateCookies,
   updatePreferences,
   setGitVersion,
-  setIsOpeningCollection
+  setIsOpeningCollection,
+  updateActivePreferencesTab
 } from 'providers/ReduxStore/slices/app';
 import {
   updateServerStatus,
@@ -333,7 +334,8 @@ const useIpcEvents = () => {
       dispatch(brunoConfigUpdateEvent(val))
     );
 
-    const removeShowPreferencesListener = ipcRenderer.on('main:open-preferences', () => {
+    const removeShowPreferencesListener = ipcRenderer.on('main:open-preferences', (options) => {
+      if (options?.tab) dispatch(updateActivePreferencesTab({ tab: options.tab }));
       const state = store.getState();
       const activeWorkspaceUid = state.workspaces?.activeWorkspaceUid;
       const workspaces = state.workspaces?.workspaces;
