@@ -15,6 +15,7 @@ import get from 'lodash/get';
 
 import MenuDropdown from 'ui/MenuDropdown';
 import ActionIcon from 'ui/ActionIcon';
+import BrandWordmark from 'components/BrandWordmark';
 import IconSidebarToggle from 'components/Icons/IconSidebarToggle';
 import CreateWorkspace from 'components/WorkspaceSidebar/CreateWorkspace';
 import ImportWorkspace from 'components/WorkspaceSidebar/ImportWorkspace';
@@ -294,7 +295,7 @@ const AppTitleBar = () => {
           {showWindowControls && <AppMenu />}
 
           <button type="button" onClick={handleHomeClick} aria-label={t('TITLE_BAR.HOME')} title={t('TITLE_BAR.HOME')} className="home-button wordmark">
-            rest<span className="wordmark-accent">lab</span>
+            <BrandWordmark height={15} />
           </button>
 
           {/* Workspace Dropdown */}

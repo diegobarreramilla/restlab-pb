@@ -22,7 +22,7 @@ test.describe('App shell', () => {
       const statusBar = buildStatusBarLocators(page);
 
       await test.step('The wordmark is the Home button', async () => {
-        await expect(titleBar.wordmark()).toHaveText('restlab');
+        await expect(titleBar.wordmarkDrawing()).toBeVisible();
       });
 
       await test.step('«Go to…» opens the search and palette', async () => {

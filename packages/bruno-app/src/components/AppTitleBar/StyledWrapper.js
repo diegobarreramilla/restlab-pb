@@ -106,16 +106,14 @@ const Wrapper = styled.div`
 
   /* The wordmark doubles as the Home button. */
   .wordmark {
+    display: inline-flex;
+    align-items: center;
     height: 26px;
     margin-right: 8px;
     padding: 0 6px;
     border: none;
     border-radius: 4px;
     background: transparent;
-    font-family: var(--ui-mono);
-    font-size: 12.5px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
     color: var(--t-text);
     cursor: pointer;
 
@@ -123,10 +121,6 @@ const Wrapper = styled.div`
       outline: 1px solid var(--t-brand);
       outline-offset: 1px;
     }
-  }
-
-  .wordmark-accent {
-    color: var(--t-brand);
   }
 
   /* «Go to…» and «Appearance»: words in place of icons, with a 1 px rule. */
