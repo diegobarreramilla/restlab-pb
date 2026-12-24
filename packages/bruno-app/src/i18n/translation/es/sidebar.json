@@ -168,7 +168,7 @@
     "REQUESTS_TO_INCLUDE": "Peticiones que se incluyen",
     "ALL_REQUESTS": "Todas las peticiones",
     "FILTER_BY_TAGS": "Filtrar por etiquetas",
-    "INCLUDE_GIT_REPO_URL": "Incluir la URL del repositorio Git",
+    "INCLUDE_GIT_REPO_URL": "Enlace al repositorio Git",
     "SHOW": "Mostrar",
     "ADDS_THE_REPOSITORY_LINK_SO_READERS": "Añade el enlace del repositorio para que los lectores puedan clonar tu colección en {{APP_NAME}}.",
     "N0_ENVIRONMENTS": "0 entornos",
@@ -404,6 +404,15 @@
     "SORT_A_Z": "Ordenar A-Z",
     "NO_COLLECTIONS_IN_THIS_WORKSPACE": "No hay colecciones en este espacio de trabajo",
     "NAME_ALREADY_EXISTS_IN_LOCATION": "Ese nombre ya existe en esta ubicación.",
-    "DOCS_TAGS_HINT": "Las etiquetas son marcas en peticiones y carpetas (p. ej. smoke, WIP), y una petición también coincide con las etiquetas de sus carpetas. Gestiónalas en Petición › Ajustes y Carpeta › Ajustes"
+    "DOCS_TAGS_HINT": "Las etiquetas son marcas en peticiones y carpetas (p. ej. smoke, WIP), y una petición también coincide con las etiquetas de sus carpetas. Lo que tenga la etiqueta no-docs siempre queda fuera. Gestiónalas en Petición › Ajustes y Carpeta › Ajustes",
+    "DOCS_GENERATED_WITHOUT_SECRETS_one": "Documentación generada. Se dejó fuera {{count}} valor que parecía un secreto.",
+    "DOCS_GENERATED_WITHOUT_SECRETS_many": "Documentación generada. Se dejaron fuera {{count}} valores que parecían secretos.",
+    "DOCS_GENERATED_WITHOUT_SECRETS_other": "Documentación generada. Se dejaron fuera {{count}} valores que parecían secretos.",
+    "DOCS_TRY_IT": "Enviar peticiones desde la página",
+    "DOCS_TRY_IT_HINT": "Quien la lea puede probar cada petición desde su navegador. La API debe aceptar peticiones de páginas web (CORS).",
+    "DOCS_SCRIPTS": "Scripts y pruebas",
+    "DOCS_SCRIPTS_HINT": "Los lectores rara vez los necesitan, y pueden mostrar cómo funcionan tus pruebas.",
+    "DOCS_GLOBALS": "Entorno global",
+    "DOCS_GLOBALS_HINT": "Añade las variables de {{name}} para que las direcciones que las usan queden completas."
   }
 }

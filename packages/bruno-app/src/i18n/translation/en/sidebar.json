@@ -168,7 +168,7 @@
     "REQUESTS_TO_INCLUDE": "Requests to include",
     "ALL_REQUESTS": "All requests",
     "FILTER_BY_TAGS": "Filter by Tags",
-    "INCLUDE_GIT_REPO_URL": "Include Git repo URL",
+    "INCLUDE_GIT_REPO_URL": "Link to the Git repository",
     "SHOW": "Show",
     "ADDS_THE_REPOSITORY_LINK_SO_READERS": "Adds the repository link so readers can clone your collection in {{APP_NAME}}.",
     "N0_ENVIRONMENTS": "0 environments",
@@ -390,6 +390,14 @@
     "SORT_A_Z": "Sort A-Z",
     "NO_COLLECTIONS_IN_THIS_WORKSPACE": "No collections in this workspace",
     "NAME_ALREADY_EXISTS_IN_LOCATION": "Name already exists in this location.",
-    "DOCS_TAGS_HINT": "Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders' tags. Manage them in Request › Settings and Folder › Settings"
+    "DOCS_TAGS_HINT": "Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders' tags. Whatever has the tag no-docs is always left out. Manage them in Request › Settings and Folder › Settings",
+    "DOCS_GENERATED_WITHOUT_SECRETS_one": "Documentation generated. {{count}} value that looked like a secret was left out.",
+    "DOCS_GENERATED_WITHOUT_SECRETS_other": "Documentation generated. {{count}} values that looked like secrets were left out.",
+    "DOCS_TRY_IT": "Send requests from the page",
+    "DOCS_TRY_IT_HINT": "Readers can try each request from their browser. The API must accept requests from web pages (CORS).",
+    "DOCS_SCRIPTS": "Scripts and tests",
+    "DOCS_SCRIPTS_HINT": "Readers rarely need them, and they may show how your tests work.",
+    "DOCS_GLOBALS": "Global environment",
+    "DOCS_GLOBALS_HINT": "Adds the variables of {{name}} so addresses that use them are complete."
   }
 }

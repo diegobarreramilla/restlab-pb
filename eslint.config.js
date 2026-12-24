@@ -206,6 +206,11 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
+    // The page of the generated documentation runs in the reader's browser
+    files: ['packages/bruno-common/src/api-docs/viewer/**/*.ts'],
+    languageOptions: { globals: { ...globals.browser, BodyInit: 'readonly', HTMLElementTagNameMap: 'readonly' } }
+  },
+  {
     files: ['packages/bruno-converters/**/*.js'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {

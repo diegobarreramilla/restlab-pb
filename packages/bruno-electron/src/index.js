@@ -95,7 +95,6 @@ const { windowTranslucencyOptions } = require('./app/window-translucency');
 const { globalEnvironmentsManager } = require('./store/workspace-environments');
 const { registerStrictNetwork } = require('./app/strict-network');
 const registerNetworkStatusIpc = require('./ipc/network-status');
-const registerApiDocsAssetsIpc = require('./ipc/api-docs-assets');
 const registerGlobalEnvironmentsIpc = require('./ipc/global-environments');
 const registerAppDocumentIpc = require('./ipc/app-document');
 const AppDocuments = require('./app/app-documents');
@@ -602,7 +601,6 @@ app.on('ready', async () => {
   registerApiSpecIpc(mainWindow, apiSpecWatcher);
   registerStrictNetwork();
   registerNetworkStatusIpc();
-  registerApiDocsAssetsIpc();
   registerFilesystemIpc(mainWindow);
   registerSystemMonitorIpc(mainWindow, systemMonitor);
   registerGitIpc(mainWindow);

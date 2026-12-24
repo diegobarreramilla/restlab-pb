@@ -1,5 +1,5 @@
 import React, { useId, useState } from 'react';
-import { IconChevronRight, IconListCheck, IconGitBranch, IconInfoCircle } from '@tabler/icons';
+import { IconChevronRight, IconListCheck, IconGitBranch, IconInfoCircle, IconSend, IconCode, IconWorld } from '@tabler/icons';
 import { Tooltip } from 'react-tooltip';
 import ToggleSwitch from 'components/ToggleSwitch';
 import RadioButton from 'components/RadioButton';
@@ -7,6 +7,25 @@ import IncludeExcludeTags from 'components/IncludeExcludeTags';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
 import { useTranslation } from 'react-i18next';
+
+const OptionToggle = ({ icon: Icon, label, description, isOn, onToggle, dataTestId }) => {
+  const { t } = useTranslation();
+  return (
+    <section className="adv-section" data-testid={dataTestId}>
+      <div className="adv-row">
+        <div className="adv-label mb-0">
+          <Icon size={16} className="adv-label-icon" aria-hidden="true" />
+          <span>{label}</span>
+        </div>
+        <label className="adv-toggle" data-testid={`${dataTestId}-toggle`}>
+          <span className="toggle-label">{t('SIDEBAR.SHOW')}</span>
+          <ToggleSwitch isOn={isOn} handleToggle={onToggle} size="xs" />
+        </label>
+      </div>
+      <p className="adv-desc">{description}</p>
+    </section>
+  );
+};
 
 const Advanced = ({
   filterByTags,
@@ -16,7 +35,14 @@ const Advanced = ({
   onTagsChange,
   includeGitLink,
   onGitLinkToggle,
-  hasGitUrl
+  hasGitUrl,
+  tryIt,
+  onTryItToggle,
+  includeScripts,
+  onScriptsToggle,
+  globalEnvironmentName,
+  includeGlobals,
+  onGlobalsToggle
 }) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -94,20 +120,44 @@ const Advanced = ({
               )}
             </section>
 
+            <OptionToggle
+              icon={IconSend}
+              label={t('SIDEBAR.DOCS_TRY_IT')}
+              description={t('SIDEBAR.DOCS_TRY_IT_HINT')}
+              isOn={tryIt}
+              onToggle={onTryItToggle}
+              dataTestId="docs-try-it"
+            />
+
+            <OptionToggle
+              icon={IconCode}
+              label={t('SIDEBAR.DOCS_SCRIPTS')}
+              description={t('SIDEBAR.DOCS_SCRIPTS_HINT')}
+              isOn={includeScripts}
+              onToggle={onScriptsToggle}
+              dataTestId="docs-scripts"
+            />
+
+            {globalEnvironmentName && (
+              <OptionToggle
+                icon={IconWorld}
+                label={t('SIDEBAR.DOCS_GLOBALS')}
+                description={t('SIDEBAR.DOCS_GLOBALS_HINT', { name: globalEnvironmentName })}
+                isOn={includeGlobals}
+                onToggle={onGlobalsToggle}
+                dataTestId="docs-globals"
+              />
+            )}
+
             {hasGitUrl && (
-              <section className="adv-section" data-testid="docs-git-link">
-                <div className="adv-row">
-                  <div className="adv-label mb-0">
-                    <IconGitBranch size={16} className="adv-label-icon" aria-hidden="true" />
-                    <span>{t('SIDEBAR.INCLUDE_GIT_REPO_URL')}</span>
-                  </div>
-                  <label className="adv-toggle" data-testid="docs-git-link-toggle">
-                    <span className="toggle-label">{t('SIDEBAR.SHOW')}</span>
-                    <ToggleSwitch isOn={includeGitLink} handleToggle={onGitLinkToggle} size="xs" />
-                  </label>
-                </div>
-                <p className="adv-desc">{t('SIDEBAR.ADDS_THE_REPOSITORY_LINK_SO_READERS', { APP_NAME })}</p>
-              </section>
+              <OptionToggle
+                icon={IconGitBranch}
+                label={t('SIDEBAR.INCLUDE_GIT_REPO_URL')}
+                description={t('SIDEBAR.ADDS_THE_REPOSITORY_LINK_SO_READERS', { APP_NAME })}
+                isOn={includeGitLink}
+                onToggle={onGitLinkToggle}
+                dataTestId="docs-git-link"
+              />
             )}
           </div>
         </div>

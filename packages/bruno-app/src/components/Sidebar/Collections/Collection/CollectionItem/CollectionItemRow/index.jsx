@@ -19,7 +19,8 @@ import {
   IconInfoCircle,
   IconTerminal2,
   IconAppWindow,
-  IconEyeOff
+  IconEyeOff,
+  IconBook
 } from '@tabler/icons';
 import { useSelector, useDispatch, useStore } from 'react-redux';
 import { addTab, focusTab, makeTabPermanent } from 'providers/ReduxStore/slices/tabs';
@@ -72,8 +73,11 @@ import useKeybinding from 'hooks/useKeybinding';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
+import { lazyScreen } from 'utils/lazy-screen';
 import { clearSidebarSelection } from 'providers/ReduxStore/slices/collections/index';
 import { useTranslation } from 'react-i18next';
+
+const GenerateDocumentation = lazyScreen(() => import('../../GenerateDocumentation'));
 
 const CollectionItemRow = ({
   item,
@@ -129,6 +133,7 @@ const CollectionItemRow = ({
   const [newFolderModalOpen, setNewFolderModalOpen] = useState(false);
   const [newAppModalOpen, setNewAppModalOpen] = useState(false);
   const [runCollectionModalOpen, setRunCollectionModalOpen] = useState(false);
+  const [generateDocsModalOpen, setGenerateDocsModalOpen] = useState(false);
   const [itemInfoModalOpen, setItemInfoModalOpen] = useState(false);
   const examplesExpanded = !isCollectionItemCollapsed(item);
   const [isKeyboardFocused, setIsKeyboardFocused] = useState(false);
@@ -441,6 +446,12 @@ const CollectionItemRow = ({
           leftSection: IconPlayerPlay,
           label: t('SIDEBAR.RUN'),
           onClick: () => setRunCollectionModalOpen(true)
+        },
+        {
+          id: 'generate-docs',
+          leftSection: IconBook,
+          label: t('SIDEBAR.GENERATE_DOCS'),
+          onClick: () => setGenerateDocsModalOpen(true)
         }
       );
     }
@@ -735,6 +746,9 @@ const CollectionItemRow = ({
       )}
       {newAppModalOpen && (
         <NewApp item={item} collectionUid={collectionUid} onClose={() => setNewAppModalOpen(false)} />
+      )}
+      {generateDocsModalOpen && (
+        <GenerateDocumentation collectionUid={collectionUid} folderUid={item.uid} onClose={() => setGenerateDocsModalOpen(false)} />
       )}
       {runCollectionModalOpen && (
         <RunCollectionItem collectionUid={collectionUid} item={item} onClose={() => setRunCollectionModalOpen(false)} />

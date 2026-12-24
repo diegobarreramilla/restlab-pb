@@ -237,7 +237,6 @@
     "SYNC_ACTION_IS_NOT_VALID": "Sync action is not valid",
     "TARGET_DIRECTORY_DOES_NOT_EXIST": "Target directory: {{targetDirname}} does not exist",
     "THERE_IS_NO_MERGE_IN_PROGRESS": "There is no merge in progress",
-    "THE_API_DOCS_VIEWER_FILES_ARE_MISSING_FROM": "The API docs viewer files are missing from this installation.",
     "THE_CALLBACK_URL_MUST_BE_AN_HTTP_127": "The callback URL must be an http://127.0.0.1:<port> address to use the local callback server",
     "THE_COLLECTION_IS_NOT_VALID_NEITHER_BRUNO_JSON": "The collection is not valid (neither bruno.json nor opencollection.yml found)",
     "THE_DESTINATION_FOLDER_NO_LONGER_EXISTS": "The destination folder no longer exists.",

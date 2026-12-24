@@ -1,10 +1,11 @@
-import { describe, it, expect, jest } from '@jest/globals';
+import { beforeEach, describe, it, expect, jest } from '@jest/globals';
 import {
   filterRequestItemsByTags,
   selectEnvironmentsByName,
   buildApiDocsHtml,
-  generateApiDocsHtml,
+  generateApiDocs,
   getApiDocsFileName,
+  selectDocsItems,
   stripGitCredentials
 } from './index';
 
@@ -121,45 +122,63 @@ describe('selectEnvironmentsByName', () => {
   });
 });
 
-const ASSETS = { js: 'window.Bruno={apiDocs(){}};', css: 'body{}' };
+const VIEWER = { js: 'start()', css: 'body{}' };
 
-describe('buildApiDocsHtml', () => {
-  it('omits repositoryUrl when not provided and embeds the collection data', () => {
-    const html = buildApiDocsHtml('My API', '"data"', { inlineAssets: ASSETS });
-    expect(html).not.toContain('repositoryUrl');
-    expect(html).toContain('const collectionData = "data";');
-    expect(html).toContain('Bruno.apiDocs(document.getElementById(\'opencollection-container\'), {');
-    expect(html).not.toContain('window.OpenCollection');
-    expect(html).toContain('<script>window.Bruno={apiDocs(){}};</script>');
-    expect(html).not.toMatch(/https?:\/\/[^"' ]*usebruno/);
+const dataOf = (html: string, id = 'collection-data') => JSON.parse(html.split(`id="${id}">`)[1].split('</script>')[0]);
+
+describe('selectDocsItems', () => {
+  it('leaves out whatever is tagged no-docs, and keeps a folder that was already empty', () => {
+    const items: any[] = [folder('internal', [req('a')], ['no-docs']), folder('empty', []), folder('users', [req('b', ['no-docs']), req('c')])];
+    const result = selectDocsItems(items, {});
+    expect(result.map((item) => item.name)).toEqual(['empty', 'users']);
+    expect((result[1].items as any[]).map((item) => item.name)).toEqual(['c']);
   });
 
-  it('embeds repositoryUrl when provided', () => {
-    const html = buildApiDocsHtml('My API', '"data"', { gitCollectionUrl: 'https://git/x.git', inlineAssets: ASSETS });
-    expect(html).toContain('repositoryUrl: "https://git/x.git"');
+  it('keeps one folder, inside the ones it inherits from', () => {
+    const items: any[] = [folder('users', [folder('admin', [req('a')]), req('b')]), req('c')];
+    const result = selectDocsItems(items, { folderPath: ['users', 'admin'] });
+    expect(result.map((item) => item.name)).toEqual(['users']);
+    expect((result[0].items as any[]).map((item) => item.name)).toEqual(['admin']);
   });
 
-  it('escapes the collection name in the document title', () => {
-    const html = buildApiDocsHtml('<b>&"', '"data"', { inlineAssets: ASSETS });
-    expect(html).toContain('<title>&lt;b&gt;&amp;&quot; - API Documentation</title>');
-  });
-
-  it('honors a custom renderer base url', () => {
-    const html = buildApiDocsHtml('X', '"d"', { rendererBaseUrl: 'https://cdn.example.com' });
-    expect(html).toContain('https://cdn.example.com/api-docs/api-docs.css');
+  it('says which folder does not exist', () => {
+    expect(() => selectDocsItems([folder('users', [])], { folderPath: ['users', 'admin'] })).toThrow('Folder not found: admin');
   });
 });
 
-describe('buildApiDocsHtml viewer files', () => {
-  it('refuses to build a page that would need a server nobody chose', () => {
-    expect(() => buildApiDocsHtml('X', '"d"')).toThrow(/inlineAssets/);
+describe('buildApiDocsHtml', () => {
+  const build = (name: string, options = {}) => buildApiDocsHtml({ info: { name } }, { viewer: VIEWER, ...options });
+
+  it('carries its viewer and data, and names no other server', () => {
+    const html = build('My API');
+    expect(html).toContain('<script>start()</script>');
+    expect(dataOf(html)).toEqual({ info: { name: 'My API' } });
+    expect(html).not.toMatch(/https?:\/\/\w/);
   });
 
-  it('keeps a closing script tag inside the viewer from ending the page early', () => {
-    const html = buildApiDocsHtml('X', '"d"', { inlineAssets: { js: 'a="</script><b>"', css: 'x:after{content:"</style>"}' } });
-    expect(html).not.toContain('a="</script>');
-    expect(html).toContain('<\\/script><b>');
-    expect(html).toContain('<\\/style>');
+  it('forbids every connection unless readers may send requests', () => {
+    expect(build('X')).toContain('connect-src \'none\'');
+    expect(build('X', { tryIt: true })).toContain('connect-src http: https:');
+  });
+
+  it('does not let a name or a text of the collection end the data or the page', () => {
+    const name = '</script><script>alert(1)</script><!--';
+    const html = build(name);
+    expect(html).not.toContain('<script>alert(1)');
+    expect(html).not.toContain('<!--');
+    expect(dataOf(html).info.name).toBe(name);
+  });
+
+  it('keeps a closing tag inside the viewer from ending the page early', () => {
+    const html = buildApiDocsHtml({}, { viewer: { js: 'a="</script><b>"', css: 'x:after{content:"</style>"}' } });
+    expect(html).toContain('a="<\\/script><b>"');
+    expect(html).toContain('content:"<\\/style>"');
+  });
+
+  it('adds the repository without the credentials of its address', () => {
+    const html = build('X', { gitCollectionUrl: 'https://ghp_0123456789abcdefghijklmnopqrstuvwxyz@github.com/org/repo.git' });
+    expect(html).not.toContain('ghp_');
+    expect(dataOf(html, 'docs-options').repositoryUrl).toBe('https://github.com/org/repo.git');
   });
 });
 
@@ -187,113 +206,47 @@ describe('stripGitCredentials', () => {
   });
 });
 
-describe('generateApiDocsHtml', () => {
-  const makeDeps = (overrides: Record<string, unknown> = {}) => ({
-    brunoToOpenCollection: jest.fn((c: any) => ({ info: { name: c.name || 'X' }, items: c.items })),
-    dumpYaml: jest.fn((obj: unknown) => JSON.stringify(obj)),
-    escapeString: jest.fn((s: string) => JSON.stringify(s)),
-    ...overrides
+describe('generateApiDocs', () => {
+  const deps = { brunoToOpenCollection: jest.fn((c: any) => ({ info: { name: c.name, version: '1' }, items: [], config: { environments: c.environments } })) };
+
+  beforeEach(() => {
+    deps.brunoToOpenCollection.mockClear();
   });
 
-  it('filters requests by tag before conversion', () => {
-    const deps = makeDeps();
-    const collection = { name: 'C', items: [req('a', ['prod']), req('b', ['wip'])] };
-    generateApiDocsHtml(collection, { tags: { include: ['prod'] }, inlineAssets: ASSETS }, deps as any);
-    const converted = deps.brunoToOpenCollection.mock.calls[0][0];
-    expect(converted.items.map((i: any) => i.name)).toEqual(['a']);
+  it('filters requests by tag and environments by name before converting', () => {
+    const collection = { name: 'C', items: [req('a', ['prod']), req('b', ['wip'])], environments: [{ name: 'Prod' }, { name: 'Dev' }] };
+    generateApiDocs(collection, { tags: { include: ['prod'] }, environments: { include: ['Prod'] }, viewer: VIEWER }, deps);
+    const [converted] = deps.brunoToOpenCollection.mock.calls[0];
+    expect(converted.items.map((item: any) => item.name)).toEqual(['a']);
+    expect(converted.environments).toEqual([{ name: 'Prod' }]);
   });
 
-  it('scopes environments by name when requested', () => {
-    const deps = makeDeps();
-    const collection = { name: 'C', items: [], environments: [{ name: 'Prod' }, { name: 'Dev' }] };
-    generateApiDocsHtml(collection, { environments: { include: ['Prod'] }, inlineAssets: ASSETS }, deps as any);
-    const converted = deps.brunoToOpenCollection.mock.calls[0][0];
-    expect(converted.environments.map((e: any) => e.name)).toEqual(['Prod']);
+  it('shows the version of the collection, never the one of the file format', () => {
+    const versionOf = (collectionVersion?: string) =>
+      dataOf(generateApiDocs({ name: 'C' }, { collectionVersion, viewer: VIEWER }, deps).content).info.version;
+    expect(versionOf('3.1')).toBe('3.1');
+    expect(versionOf('')).toBeUndefined();
   });
 
-  it('serializes with fixed options and hardens closing tags in the embedded data', () => {
-    const deps = makeDeps({ escapeString: jest.fn(() => '"a</script>b"') });
-    const html = generateApiDocsHtml({ name: 'C', items: [] }, { inlineAssets: ASSETS }, deps as any);
-    expect(deps.dumpYaml).toHaveBeenCalledWith(expect.anything(), {
-      indent: 2,
-      lineWidth: -1,
-      noRefs: true,
-      sortKeys: false
-    });
-    expect(html).toContain('"a<\\/script>b"');
+  it('adds the global variables without the value of the secret ones', () => {
+    const { content } = generateApiDocs({ name: 'C' }, {
+      viewer: VIEWER,
+      globalVariables: [{ name: 'host', value: 'https://x.test' }, { name: 'key', value: 'do-not-show', secret: true }]
+    }, deps);
+    expect(dataOf(content).extensions.restlab.globalVariables).toEqual([{ name: 'host', value: 'https://x.test' }, { name: 'key', secret: true }]);
   });
 
-  it('neutralizes an HTML comment opener in the embedded data so it cannot flip script parsing', () => {
-    const deps = makeDeps({ escapeString: jest.fn(() => '"a<!--<script>b"') });
-    const html = generateApiDocsHtml({ name: 'C', items: [] }, { inlineAssets: ASSETS }, deps as any);
-    expect(html).not.toContain('<!--');
-    expect(html).toContain('<\\!--');
-  });
-
-  it('augments version and export metadata on the open collection', () => {
-    const deps = makeDeps();
-    generateApiDocsHtml(
-      { name: 'C', items: [] },
-      { collectionVersion: '2.0.0', exportedAt: 'T', exportedUsing: 'Bruno/1', inlineAssets: ASSETS },
-      deps as any
-    );
-    const openCollection = deps.dumpYaml.mock.calls[0][0] as any;
-    expect(openCollection.info.version).toBe('2.0.0');
-    expect(openCollection.extensions.bruno).toEqual({ exportedAt: 'T', exportedUsing: 'Bruno/1' });
-  });
-
-  it('drops a converter-derived version when no collectionVersion is provided (bru schema marker "1")', () => {
-    const deps = makeDeps({
-      brunoToOpenCollection: jest.fn((c: any) => ({ info: { name: c.name || 'X', version: '1' }, items: c.items }))
-    });
-    generateApiDocsHtml({ name: 'C', items: [] }, { collectionVersion: '', inlineAssets: ASSETS }, deps as any);
-    const openCollection = deps.dumpYaml.mock.calls[0][0] as any;
-    expect(openCollection.info.version).toBeUndefined();
-    expect(openCollection.info.name).toBe('C');
-  });
-
-  it('overrides a converter-derived version with the provided collectionVersion', () => {
-    const deps = makeDeps({
-      brunoToOpenCollection: jest.fn((c: any) => ({ info: { name: c.name || 'X', version: '1' }, items: c.items }))
-    });
-    generateApiDocsHtml({ name: 'C', items: [] }, { collectionVersion: '3.1', inlineAssets: ASSETS }, deps as any);
-    const openCollection = deps.dumpYaml.mock.calls[0][0] as any;
-    expect(openCollection.info.version).toBe('3.1');
-  });
-
-  it('embeds the git link only when provided', () => {
-    const deps = makeDeps();
-    expect(generateApiDocsHtml({ name: 'C', items: [] }, { inlineAssets: ASSETS }, deps as any)).not.toContain('repositoryUrl');
-    expect(
-      generateApiDocsHtml({ name: 'C', items: [] }, { gitCollectionUrl: 'https://g/x.git', inlineAssets: ASSETS }, deps as any)
-    ).toContain('repositoryUrl: "https://g/x.git"');
-  });
-
-  it('strips credentials from the embedded git link so a token cannot leak into the docs', () => {
-    const deps = makeDeps();
-    const tokenized = 'https://ghp_0123456789abcdefghijklmnopqrstuvwxyz@github.com/org/repo.git';
-    const html = generateApiDocsHtml({ name: 'C', items: [] }, { gitCollectionUrl: tokenized, inlineAssets: ASSETS }, deps as any);
-    expect(html).not.toContain('ghp_0123456789abcdefghijklmnopqrstuvwxyz');
-    expect(html).toContain('repositoryUrl: "https://github.com/org/repo.git"');
-  });
-
-  it('hardens a closing script tag in the embedded git link', () => {
-    const deps = makeDeps();
-    const url = 'https://example.com/a</script><script>alert(1)</script>';
-    const html = generateApiDocsHtml({ name: 'C', items: [] }, { gitCollectionUrl: url, inlineAssets: ASSETS }, deps as any);
-    expect(html).not.toContain('</script><script>');
-    expect(html).toContain('<\\/script>');
-  });
-
-  it('neutralizes an HTML comment opener in the embedded git link', () => {
-    const deps = makeDeps();
-    const url = 'https://example.com/a<!--<script>';
-    const html = generateApiDocsHtml({ name: 'C', items: [] }, { gitCollectionUrl: url, inlineAssets: ASSETS }, deps as any);
-    expect(html).not.toContain('<!--');
+  it('writes Markdown without a viewer, and asks for one to write a page', () => {
+    expect(generateApiDocs({ name: 'C' }, { format: 'markdown' }, deps).content).toBe('# C\n');
+    expect(() => generateApiDocs({ name: 'C' }, {}, deps)).toThrow(/viewer/);
   });
 });
 
 describe('getApiDocsFileName', () => {
+  it('uses the extension of the format', () => {
+    expect(getApiDocsFileName('My API', 'markdown')).toBe('My API-documentation.md');
+  });
+
   it('appends the documentation suffix and keeps inner spaces', () => {
     expect(getApiDocsFileName('My API')).toBe('My API-documentation.html');
   });

@@ -2,8 +2,6 @@ import React, { useCallback, useMemo, useState, Fragment } from 'react';
 import { useSelector } from 'react-redux';
 import { cloneDeep } from 'lodash';
 import * as FileSaver from 'file-saver';
-import jsyaml from 'js-yaml';
-import jsesc from 'jsesc';
 import toast from 'react-hot-toast';
 import { IconBook, IconCheck, IconAlertTriangle, IconLoader2 } from '@tabler/icons';
 
@@ -13,15 +11,13 @@ import StyledWrapper from './StyledWrapper';
 import CollectionVersionInfo from './CollectionVersionInfo';
 import EnvironmentSelectionList from './EnvironmentSelectionList';
 import Advanced from './Advanced';
-import { useApp } from 'providers/App';
 import useCollectionGitRemoteUrl from 'hooks/useCollectionGitRemoteUrl';
-import { transformCollectionToSaveToExportAsFile, findCollectionByUid, areItemsLoading, sortItemsBySidebarOrder, getCollectionItemCounts, getCollectionVersion, getUniqueTagsFromItems } from 'utils/collections/index';
+import { transformCollectionToSaveToExportAsFile, findCollectionByUid, areItemsLoading, sortItemsBySidebarOrder, getCollectionItemCounts, getCollectionVersion, getUniqueTagsFromItems, getTreePathFromCollectionToItem, findItemInCollection } from 'utils/collections/index';
 import { brunoToOpenCollection } from '@usebruno/converters';
-import { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } from '@usebruno/common';
-import { APP_NAME } from 'utils/branding';
+import { generateApiDocs, getApiDocsFileName, selectDocsItems, utils } from '@usebruno/common';
 import { useTranslation } from 'react-i18next';
 
-const FEATURE_KEYS = ['MESSAGES.DOCS_STANDALONE', 'MESSAGES.DOCS_PLAYGROUND', 'MESSAGES.DOCS_HOST'];
+const FEATURE_KEYS = ['MESSAGES.DOCS_STANDALONE', 'MESSAGES.DOCS_EXPLORE', 'MESSAGES.DOCS_SECRETS'];
 
 const CollectionNotFound = ({ onClose }) => {
   const { t } = useTranslation();
@@ -39,9 +35,14 @@ const CollectionNotFound = ({ onClose }) => {
   );
 };
 
-const GenerateDocumentation = ({ onClose, collectionUid }) => {
+const NO_TAGS = { include: [], exclude: [] };
+
+// An environment may take variables from another one the page does not carry
+const withInheritedVariables = (environments, environment) =>
+  utils.resolveEnvironmentInheritance({ environments, targetEnvironment: environment, merge: true });
+
+const GenerateDocumentation = ({ onClose, collectionUid, folderUid }) => {
   const { t } = useTranslation();
-  const { version } = useApp();
   const collection = useSelector((state) =>
     findCollectionByUid(state.collections.collections, collectionUid)
   );
@@ -86,17 +87,27 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
   const [filterByTags, setFilterByTags] = useState(false);
   const [docTags, setDocTags] = useState({ include: [], exclude: [] });
   const [includeGitLink, setIncludeGitLink] = useState(true);
+  const [tryIt, setTryIt] = useState(true);
+  const [includeScripts, setIncludeScripts] = useState(false);
+  const [includeGlobals, setIncludeGlobals] = useState(false);
+  const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
+  const globalEnvironment = globalEnvironments?.find((environment) => environment.uid === activeGlobalEnvironmentUid);
+
+  const folderPath = useMemo(() => {
+    const folder = folderUid && collection ? findItemInCollection(collection, folderUid) : null;
+    return folder ? getTreePathFromCollectionToItem(collection, folder).map((item) => item.name) : [];
+  }, [collection, folderUid]);
 
   const activeTags = useMemo(
-    () => (filterByTags ? docTags : { include: [], exclude: [] }),
+    () => (filterByTags ? docTags : NO_TAGS),
     [filterByTags, docTags]
   );
 
   const { folderCount, requestCount } = useMemo(
     () => getCollectionItemCounts(
-      filterRequestItemsByTags(sortItemsBySidebarOrder(collection?.items || []), activeTags.include, activeTags.exclude)
+      selectDocsItems(sortItemsBySidebarOrder(collection?.items || []), { tags: activeTags, folderPath })
     ),
-    [collection?.items, activeTags]
+    [collection?.items, activeTags, folderPath]
   );
 
   const { gitCollectionUrl, isResolved: gitUrlLoaded } = useCollectionGitRemoteUrl(collection?.pathname);
@@ -104,41 +115,49 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
 
   const handleGenerate = useCallback(async () => {
     try {
-      // The viewer ships with the app and is embedded in the file, so the page opens with no network
-      const inlineAssets = await window.ipcRenderer.invoke('renderer:get-api-docs-assets');
+      const viewer = await import('@usebruno/common/api-docs-viewer');
       const collectionCopy = cloneDeep(collection);
 
       // Match the sidebar's ordering (folders then requests, by seq, at every depth)
       // so the generated docs read in the same order as the collection tree.
       collectionCopy.items = sortItemsBySidebarOrder(collectionCopy.items);
 
-      collectionCopy.environments = (collectionCopy.environments || []).filter((env) => selectedEnvUidsSet.has(env.uid));
+      collectionCopy.environments = (collectionCopy.environments || [])
+        .filter((env) => selectedEnvUidsSet.has(env.uid))
+        .map((env) => withInheritedVariables(collection.environments, env));
 
       const transformedCollection = transformCollectionToSaveToExportAsFile(collectionCopy);
 
-      const htmlContent = generateApiDocsHtml(
+      const { content, hiddenSecrets } = generateApiDocs(
         transformedCollection,
         {
           tags: activeTags,
           gitCollectionUrl: includeGitLink ? gitCollectionUrl : undefined,
           collectionVersion: currentVersion,
           exportedAt: new Date().toISOString(),
-          exportedUsing: version ? `${APP_NAME}/${version}` : APP_NAME,
-          inlineAssets
+          folderPath,
+          tryIt,
+          includeScripts,
+          globalVariables: includeGlobals && globalEnvironment
+            ? withInheritedVariables(globalEnvironments, globalEnvironment).variables
+            : undefined,
+          viewer
         },
-        { brunoToOpenCollection, dumpYaml: jsyaml.dump, escapeString: jsesc }
+        { brunoToOpenCollection }
       );
 
-      const fileName = getApiDocsFileName(collection.name);
-      FileSaver.saveAs(new Blob([htmlContent], { type: 'text/html' }), fileName);
+      const fileName = getApiDocsFileName([collection.name, ...folderPath].join(' - '));
+      FileSaver.saveAs(new Blob([content], { type: 'text/html' }), fileName);
 
-      toast.success(t('SIDEBAR.DOCUMENTATION_GENERATED_SUCCESSFULLY'));
+      toast.success(hiddenSecrets > 0
+        ? t('SIDEBAR.DOCS_GENERATED_WITHOUT_SECRETS', { count: hiddenSecrets })
+        : t('SIDEBAR.DOCUMENTATION_GENERATED_SUCCESSFULLY'));
       onClose();
     } catch (error) {
       console.error('Error generating documentation:', error);
       toast.error(t('SIDEBAR.FAILED_TO_GENERATE_DOCUMENTATION'));
     }
-  }, [collection, version, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl, t]);
+  }, [collection, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl, folderPath, tryIt, includeScripts, includeGlobals, globalEnvironment, globalEnvironments, t]);
 
   if (!collection) {
     return <CollectionNotFound onClose={onClose} />;
@@ -181,7 +200,7 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
               </ul>
 
               <div className="config-card mb-4">
-                <CollectionVersionInfo name={collection.name} version={currentVersion} folderCount={folderCount} requestCount={requestCount} environmentCount={environments.length} />
+                <CollectionVersionInfo name={[collection.name, ...folderPath].join(' / ')} version={currentVersion} folderCount={folderCount} requestCount={requestCount} environmentCount={environments.length} />
                 {environments.length > 0 && (
                   <Fragment>
                     <div className="card-divider" />
@@ -207,6 +226,13 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
                   includeGitLink={includeGitLink}
                   onGitLinkToggle={() => setIncludeGitLink((prev) => !prev)}
                   hasGitUrl={hasGitUrl}
+                  tryIt={tryIt}
+                  onTryItToggle={() => setTryIt((prev) => !prev)}
+                  includeScripts={includeScripts}
+                  onScriptsToggle={() => setIncludeScripts((prev) => !prev)}
+                  globalEnvironmentName={globalEnvironment?.name}
+                  includeGlobals={includeGlobals}
+                  onGlobalsToggle={() => setIncludeGlobals((prev) => !prev)}
                 />
               </div>
 

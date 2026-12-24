@@ -5,9 +5,56 @@ const dts = require('rollup-plugin-dts');
 const terser = require('@rollup/plugin-terser').default;
 const peerDepsExternal = require('rollup-plugin-peer-deps-external');
 const os = require('os');
+const fs = require('fs');
+const path = require('path');
+const { rollup } = require('rollup');
 const packageJson = require('./package.json');
 
-function createBuildConfig({ inputDir, input, cjsOutput, esmOutput, dtsOutput, external = [] }) {
+// The generated documentation carries its viewer inside, so the viewer is built first and imported as text
+const VIEWER_DIRECTORY = path.join(__dirname, 'src/api-docs/viewer');
+
+// The page is given away with these libraries inside, so their licences travel in it
+const licencesOf = (moduleIds) => {
+  const packages = new Set(moduleIds.map((id) => id.match(/^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//)?.[1]).filter(Boolean));
+  return [...packages].sort().map((directory) => {
+    const { name, version, license } = JSON.parse(fs.readFileSync(path.join(directory, 'package.json'), 'utf8'));
+    // DOMPurify's licence is long: its own header, which stays in the code, names and links it
+    if (/Apache-2\.0/.test(license)) return `${name} ${version} (${license})`;
+    const file = fs.readdirSync(directory).find((entry) => /^licen[cs]e/i.test(entry));
+    if (!/^(MIT|ISC|BSD-[23]-Clause)$/.test(license) || !file) {
+      throw new Error(`${name} ${version} (${license}): check whether it can be given away inside the documentation`);
+    }
+    return `${name} ${version} (${license})\n\n${fs.readFileSync(path.join(directory, file), 'utf8').trim()}`;
+  });
+};
+
+const docsViewer = () => ({
+  name: 'docs-viewer',
+  resolveId: (id) => (id.startsWith('docs-viewer:') ? `\0${id}` : null),
+  async load(id) {
+    if (!id.startsWith('\0docs-viewer:')) return null;
+    fs.readdirSync(VIEWER_DIRECTORY).forEach((file) => this.addWatchFile(path.join(VIEWER_DIRECTORY, file)));
+    if (id.endsWith('css')) {
+      const css = fs.readFileSync(path.join(VIEWER_DIRECTORY, 'styles.css'), 'utf8');
+      return `export default ${JSON.stringify(css.replace(/\s*\n\s*/g, '\n'))}`;
+    }
+    const bundle = await rollup({
+      input: path.join(VIEWER_DIRECTORY, 'main.ts'),
+      plugins: [
+        nodeResolve({ browser: true }),
+        commonjs(),
+        typescript({ tsconfig: './tsconfig.json', include: ['src/**/*'], compilerOptions: { sourceMap: false, target: 'ES2020' } }),
+        terser({ format: { comments: /@license/ } })
+      ]
+    });
+    const { output } = await bundle.generate({ format: 'iife' });
+    await bundle.close();
+    const licences = licencesOf(output[0].moduleIds.map((id) => id.split(path.sep).join('/').replace(/^\0/, '')));
+    return `export default ${JSON.stringify(`/*!\nThis page includes:\n\n${licences.join('\n\n---\n\n')}\n*/\n${output[0].code}`)}`;
+  }
+});
+
+function createBuildConfig({ inputDir, input, cjsOutput, esmOutput, dtsOutput, external = [], plugins = [] }) {
   return [
     {
       input,
@@ -25,6 +72,7 @@ function createBuildConfig({ inputDir, input, cjsOutput, esmOutput, dtsOutput, e
         }
       ],
       plugins: [
+        ...plugins,
         peerDepsExternal(),
         nodeResolve(),
         commonjs(),
@@ -42,7 +90,7 @@ function createBuildConfig({ inputDir, input, cjsOutput, esmOutput, dtsOutput, e
     },
     {
       input,
-      external,
+      external: [...external, /^docs-viewer:/],
       output: { file: dtsOutput, format: 'es' },
       plugins: [dts.default({ tsconfig: './tsconfig.json' })]
     }
@@ -73,4 +121,13 @@ module.exports = [
     esmOutput: 'dist/utils/esm/index.js',
     dtsOutput: 'dist/utils/index.d.ts'
   }),
+  // The page of the generated documentation, apart so that only what generates it loads it
+  ...createBuildConfig({
+    inputDir: 'src/api-docs/**/*',
+    input: 'src/api-docs/viewer-assets.ts',
+    cjsOutput: 'dist/api-docs-viewer/cjs/index.js',
+    esmOutput: 'dist/api-docs-viewer/esm/index.js',
+    dtsOutput: 'dist/api-docs-viewer/index.d.ts',
+    plugins: [docsViewer()]
+  })
 ];

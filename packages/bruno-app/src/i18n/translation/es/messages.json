@@ -130,9 +130,7 @@
     "SOURCE_HINT_WORKSPACE": "Elige la especificación del espacio de trabajo activo",
     "SOURCE_HINT_URL": "Admite especificaciones OpenAPI 3.x en JSON o YAML",
     "SOURCE_HINT_FILE": "Elige un archivo OpenAPI/Swagger local en JSON o YAML",
-    "DOCS_STANDALONE": "Un solo archivo HTML, sin servidor",
-    "DOCS_PLAYGROUND": "Zona interactiva para probar la API",
-    "DOCS_HOST": "Se publica en cualquier servidor de archivos",
+    "DOCS_STANDALONE": "Un solo archivo ligero que se abre sin conexión",
     "LOADING_PROCESSING": "Procesando la colección...",
     "LOADING_ANALYZING": "Analizando las peticiones...",
     "LOADING_TRANSLATING": "Traduciendo los scripts...",
@@ -174,6 +172,8 @@
     "PREVIEW_TIMEOUT": "La vista previa tardó demasiado. Puede que la especificación sea muy grande o tenga contenido no admitido.",
     "BODY_JSON_INVALID": "No se pudo leer el JSON del cuerpo: {{reason}}",
     "BODY_XML_INVALID": "No se pudo leer el XML del cuerpo: {{reason}}",
-    "BODY_XML_UNREADABLE": "No se pudo leer el XML del cuerpo"
+    "BODY_XML_UNREADABLE": "No se pudo leer el XML del cuerpo",
+    "DOCS_EXPLORE": "Buscador, código de ejemplo y tus ejemplos guardados",
+    "DOCS_SECRETS": "Sin secretos: los tokens escritos a mano pasan a ser variables"
   }
 }

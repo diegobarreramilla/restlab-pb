@@ -237,7 +237,6 @@
     "SYNC_ACTION_IS_NOT_VALID": "La acción de sincronización no es válida",
     "TARGET_DIRECTORY_DOES_NOT_EXIST": "Carpeta de destino: {{targetDirname}} no existe",
     "THERE_IS_NO_MERGE_IN_PROGRESS": "No hay ninguna fusión en curso",
-    "THE_API_DOCS_VIEWER_FILES_ARE_MISSING_FROM": "Faltan en esta instalación los archivos del visor de documentación de API.",
     "THE_CALLBACK_URL_MUST_BE_AN_HTTP_127": "La URL de retorno debe ser una dirección http://127.0.0.1:<puerto> para usar el servidor de retorno local",
     "THE_COLLECTION_IS_NOT_VALID_NEITHER_BRUNO_JSON": "La colección no es válida (no tiene bruno.json ni opencollection.yml)",
     "THE_DESTINATION_FOLDER_NO_LONGER_EXISTS": "La carpeta de destino ya no existe.",

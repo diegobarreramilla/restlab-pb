@@ -16,12 +16,12 @@ export { sortByNameThenSequence, resolveCollectionVersion } from './collection';
 export { normalizeLineEndings } from './utils/string';
 export { normalizeOpenApiSyncConfigs, AUTH_PLACEMENTS, REQUEST_NAME_SOURCES, DEFAULT_AUTH_PLACEMENT, DEFAULT_REQUEST_NAME_SOURCE } from './openapi-sync';
 
-export { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } from './api-docs';
+export { generateApiDocs, getApiDocsFileName, filterRequestItemsByTags, selectDocsItems, HIDDEN_FROM_DOCS_TAG } from './api-docs';
 export type {
   GenerateApiDocsOptions,
+  GeneratedApiDocs,
   ApiDocsDependencies,
-  ApiDocsHtmlOptions,
-  ApiDocsMetadata,
+  ApiDocsViewer,
   DocsCollection,
   DocsOpenCollection,
   TaggedItem,

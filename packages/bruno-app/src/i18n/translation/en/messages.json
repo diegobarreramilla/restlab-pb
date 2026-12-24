@@ -130,9 +130,7 @@
     "SOURCE_HINT_WORKSPACE": "Select the spec from the active workspace",
     "SOURCE_HINT_URL": "Supports OpenAPI 3.x specifications in JSON or YAML format",
     "SOURCE_HINT_FILE": "Select a local OpenAPI/Swagger JSON or YAML file",
-    "DOCS_STANDALONE": "Standalone HTML file - no server required",
-    "DOCS_PLAYGROUND": "Interactive API playground",
-    "DOCS_HOST": "Host on any static file server",
+    "DOCS_STANDALONE": "One light file that opens with no connection",
     "LOADING_PROCESSING": "Processing collection...",
     "LOADING_ANALYZING": "Analyzing requests...",
     "LOADING_TRANSLATING": "Translating scripts...",
@@ -174,6 +172,8 @@
     "PREVIEW_TIMEOUT": "Preview timed out. The spec may be too large or contain unsupported content.",
     "BODY_JSON_INVALID": "Failed to parse JSON in request body: {{reason}}",
     "BODY_XML_INVALID": "Failed to parse XML in request body: {{reason}}",
-    "BODY_XML_UNREADABLE": "Failed to parse XML in request body"
+    "BODY_XML_UNREADABLE": "Failed to parse XML in request body",
+    "DOCS_EXPLORE": "Search, code samples and your saved examples",
+    "DOCS_SECRETS": "Secrets stay out: tokens written by hand become variables"
   }
 }

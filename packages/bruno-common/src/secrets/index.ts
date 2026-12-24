@@ -66,7 +66,7 @@ const SENSITIVE_HEADER = [/^authorization$/i, /^proxy-authorization$/i, /^x-api-
 // `access_token_url` or `token_type` mention a token but are not one.
 const NOT_A_CREDENTIAL_SUFFIX = /(url|uri|endpoint|type|expiry|expires|ttl|prefix|placement|header|name)$/i;
 
-const isSensitiveName = (name: string) => !NOT_A_CREDENTIAL_SUFFIX.test(name) && SENSITIVE_NAME.some((re) => re.test(name));
+export const isSensitiveName = (name: string) => !NOT_A_CREDENTIAL_SUFFIX.test(name) && SENSITIVE_NAME.some((re) => re.test(name));
 
 const VALUE_PATTERNS: { kind: SecretFindingKind; severity: SecretFindingSeverity; re: RegExp }[] = [
   { kind: 'private-key', severity: 'high', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
@@ -80,6 +80,21 @@ const VALUE_PATTERNS: { kind: SecretFindingKind; severity: SecretFindingSeverity
   { kind: 'password-in-url', severity: 'high', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@{}]+:(?!\{\{)[^\s/@{}]{3,}@/i }
 ];
 
+/** The text with whatever has the shape of a credential replaced. A URL keeps its user and host. */
+export const maskCredentialsInText = (text: string, mask: string): { text: string; count: number } => {
+  let count = 0;
+  let masked = text;
+  for (const { kind, re } of VALUE_PATTERNS) {
+    // A private key goes whole, not just its first line
+    const source = kind === 'private-key' ? '-----BEGIN [A-Z ]*PRIVATE KEY-----[\\s\\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)' : re.source;
+    masked = masked.replace(new RegExp(source, `g${re.flags}`), (found) => {
+      count += 1;
+      return kind === 'password-in-url' ? `${found.slice(0, found.lastIndexOf(':') + 1)}${mask}@` : mask;
+    });
+  }
+  return { text: masked, count };
+};
+
 // The patterns that stay linear on a long text, such as a response body. `password-in-url` is not one of them,
 // and a JWT is what a login answers with.
 const TEXT_KINDS: SecretFindingKind[] = ['private-key', 'provider-token'];
@@ -90,7 +105,7 @@ export const findCredentialKindsInText = (text: string): SecretFindingKind[] =>
     ? VALUE_PATTERNS.filter(({ kind, re }) => TEXT_KINDS.includes(kind) && re.test(text)).map(({ kind }) => kind)
     : [];
 
-const looksLikeLiteralSecret = (value: unknown): value is string =>
+export const looksLikeLiteralSecret = (value: unknown): value is string =>
   typeof value === 'string' && value.trim().length >= 4 && !isReference(value) && !PLACEHOLDER.test(value.trim());
 
 const textOf = (value: unknown): string | null => (typeof value === 'string' && value.length ? value : null);
