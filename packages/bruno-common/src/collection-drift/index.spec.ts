@@ -1,4 +1,4 @@
-import { findDrift, proposeDriftFix, splitRequestUrl } from './index';
+import { compareWithDescription, findDescriptionDrift, findDrift, proposeDriftFix, splitRequestUrl } from './index';
 
 const request = (name: string, method: string, url: string) => ({
   uid: `uid-${name}`,
@@ -428,5 +428,50 @@ describe('proposeDriftFix', () => {
     const ref = (url: string) => ({ uid: 'u', name: 'n', folders: [], method: 'GET', url });
     expect(proposeDriftFix({ kind: 'route-renamed', request: ref('{{h}}/orders/export/csv'), route: route('GET', '/orders/:id/items') })).toBeNull();
     expect(proposeDriftFix({ kind: 'route-renamed', request: ref('{{h}}/orders/acme/v2'), route: route('GET', '/orders/:id') })).not.toEqual(expect.objectContaining({ url: '{{h}}/orders/acme' }));
+  });
+});
+
+describe('a start that every request adds to the routes of the code', () => {
+  const operation = { 'x-restlab-source': 'src/routes.js:1' };
+  const generated = (paths: Record<string, string[]>) => ({
+    'openapi': '3.0.0',
+    'x-restlab-generated': true,
+    'paths': Object.fromEntries(Object.entries(paths).map(([path, methods]) => [path, Object.fromEntries(methods.map((method) => [method, operation]))]))
+  });
+  const requests = (...lines: string[]) => lines.map((line, index) => {
+    const [method, url] = line.split(' ');
+    return { uid: `r${index}`, name: line, type: 'http-request', request: { method, url } };
+  });
+  const spec = generated({ '/users': ['get', 'post'], '/users/{id}': ['get'], '/tags': ['get'] });
+
+  it('is taken as set outside the code, and what is left is compared with it', () => {
+    const items = requests('GET {{host}}/api/users', 'POST {{host}}/api/users', 'GET {{host}}/api/users/:id', 'GET {{host}}/api/gone/away/now');
+
+    const { findings, outsideStart } = compareWithDescription(spec, items);
+
+    expect(outsideStart).toBe('/api');
+    expect(findings.map(({ kind, request, route }) => [kind, request?.name ?? route?.path])).toEqual([
+      ['missing-route', 'GET {{host}}/api/gone/away/now'],
+      ['new-route', '/api/tags']
+    ]);
+  });
+
+  it('keeps it in the fix of a renamed parameter', () => {
+    const items = requests('GET {{host}}/api/users', 'POST {{host}}/api/users', 'GET {{host}}/api/users/:userId', 'GET {{host}}/api/tags');
+
+    const [finding] = findDescriptionDrift(spec, items);
+
+    expect(proposeDriftFix(finding)?.url).toBe('{{host}}/api/users/:id');
+  });
+
+  it.each([
+    ['some requests fit the routes as they are', spec, ['GET {{host}}/users', 'POST {{host}}/api/users', 'GET {{host}}/api/users/:id', 'GET {{host}}/api/tags']],
+    ['too few requests share it', spec, ['GET {{host}}/api/users', 'GET {{host}}/api/tags']],
+    ['a description says where its routes start', { ...spec, 'x-restlab-generated': undefined }, ['GET {{host}}/api/users', 'POST {{host}}/api/users', 'GET {{host}}/api/tags']]
+  ])('is not assumed when %s', (_, description, lines) => {
+    const { findings, outsideStart } = compareWithDescription(description, requests(...lines));
+
+    expect(outsideStart).toBe('');
+    expect(findings.length).toBeGreaterThan(0);
   });
 });

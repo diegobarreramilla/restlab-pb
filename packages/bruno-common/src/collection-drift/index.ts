@@ -363,6 +363,46 @@ const compareRoutes = (routes: DriftRoute[], items: Loose[]): { findings: DriftF
   return { findings, matches };
 };
 
+const MAX_START_SEGMENTS = 3;
+const MIN_ROUTES_FOR_START = 3;
+
+/**
+ * The start (`/api`) that the requests add to every route read from the code, or ''. A proxy or a line of code
+ * RestLab does not read can put it there, and then no request would fit. It is taken for one only when hardly
+ * any request fits a route as it is and, without that same start, requests reach at least three of them, and
+ * at least a quarter of all.
+ */
+export const findOutsideStart = (routes: DriftRoute[], items: Loose[]): string => {
+  if (routes.some((route) => route.startUnknown)) return '';
+  const endpoints = routes.map((route) => ({ method: route.method.toUpperCase(), segments: segmentsOf(route.path) }));
+  // Places of the routes a path calls, with a word in common so that `/:slug` does not fit everything
+  const called = (method: string, segments: Segment[], base: string) => endpoints.flatMap((route, index) => {
+    if (route.method !== method) return [];
+    const offset = fullAlignment(route.segments, segments, base);
+    return offset !== null && literalHits(route.segments, segments, offset) > 0 ? [index] : [];
+  });
+
+  const calledAsIs = new Set<number>();
+  const calledWithout = new Map<string, Set<number>>();
+  for (const { item } of flattenRequests(items)) {
+    const method = String(item.request.method || 'GET').toUpperCase();
+    const { base, path } = splitRequestUrl(item.request.url);
+    const words = path.split('/').filter(Boolean);
+    const segments = words.map(toSegment);
+    called(method, segments, base).forEach((index) => calledAsIs.add(index));
+    for (let length = 1; length <= MAX_START_SEGMENTS && length < segments.length && segments[length - 1].literal !== null; length++) {
+      const start = `/${words.slice(0, length).join('/')}`;
+      if (!calledWithout.has(start)) calledWithout.set(start, new Set());
+      // Without a base, so the start of the route cannot be taken to be in a variable
+      called(method, segments.slice(length), '').forEach((index) => calledWithout.get(start)!.add(index));
+    }
+  }
+
+  const [start, reached] = [...calledWithout].sort((a, b) => b[1].size - a[1].size || a[0].length - b[0].length)[0] ?? ['', new Set()];
+  const isEnough = reached.size >= MIN_ROUTES_FOR_START && reached.size * 4 >= routes.length && calledAsIs.size * 4 <= reached.size;
+  return isEnough ? start : '';
+};
+
 const DESCRIBED_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
 
 // `/api/v1` for a server at `http://localhost:3000/api/v1`; the routes of a description are below it.
@@ -380,9 +420,12 @@ const serverPathOf = (spec: Loose): string => {
  * description RestLab wrote from source code knows the routes only, so nothing is said of the rest. `root` is
  * the collection's own settings.
  */
-export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose): DriftFinding[] => {
+export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose): DriftFinding[] => compareWithDescription(spec, items, root).findings;
+
+/** The same, with the start the requests add to every route read from the code (`findOutsideStart`), or ''. */
+export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose): { findings: DriftFinding[]; outsideStart: string } => {
   const isDescription = spec && typeof spec === 'object' && (spec.openapi || spec.swagger) && spec.paths && typeof spec.paths === 'object';
-  if (!isDescription) return [];
+  if (!isDescription) return { findings: [], outsideStart: '' };
 
   const serverPath = serverPathOf(spec);
   const operations = new Map<DriftRoute, { pathItem: Loose; operation: Loose }>();
@@ -402,15 +445,23 @@ export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose):
     }
   }
 
-  const { findings, matches } = compareRoutes([...operations.keys()], items);
-  if (spec['x-restlab-generated'] === true) return findings;
+  const routes = [...operations.keys()];
+  if (spec['x-restlab-generated'] === true) {
+    const asWritten = compareRoutes(routes, items);
+    // Looking for a start is worth it only when most routes are left without a request
+    const outsideStart = asWritten.matches.length * 4 <= routes.length ? findOutsideStart(routes, items) : '';
+    if (!outsideStart) return { findings: asWritten.findings, outsideStart };
+    return { findings: findDrift(routes.map((route) => ({ ...route, path: `${outsideStart}${route.path === '/' ? '' : route.path}` })), items), outsideStart };
+  }
+
+  const { findings, matches } = compareRoutes(routes, items);
 
   for (const { ref, request, settings, route } of matches) {
     const { pathItem, operation } = operations.get(route)!;
     const changes = compareWithOperation(spec, pathItem, operation, request, [root?.request, ...settings]);
     if (changes.length) findings.push({ kind: 'contract', request: ref, route, changes });
   }
-  return findings;
+  return { findings, outsideStart: '' };
 };
 
 export interface DriftFix {

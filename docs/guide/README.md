@@ -34,7 +34,7 @@ Every outbound connection and the code it comes from is listed in [`docs/privacy
 
 A collection's *Overview* starts with **Your project**. Each row is optional, and nothing is read until you choose it.
 
-- **The code.** Choose your API's folder. RestLab reads its routes (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file) to suggest them as you type an address, and lists the saved requests that no longer match. With an OpenAPI description it also compares query parameters, headers and body fields: what is missing, unknown or of another type. It never shows the values you send.
+- **The code.** Choose your API's folder. RestLab reads its routes (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file) to suggest them as you type an address, and lists the saved requests that no longer match. With an OpenAPI description it also compares query parameters, headers and body fields: what is missing, unknown or of another type. It never shows the values you send. If every request adds the same start (`/api`) to the routes in the code, RestLab takes it as set outside it, by a proxy for example; `restlab check --drift` says so.
 - **The server's logs.** Choose a Docker container or a log file. After each response, the *Server* tab shows only what was written while the server was answering.
 - **Your agent.** Turn on the local MCP server so your own coding agent can read the last failure and the differences with the code.
 

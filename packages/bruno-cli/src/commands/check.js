@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const chalk = require('chalk');
-const { checkCollection, findDescriptionDrift } = require('@usebruno/common');
+const { checkCollection, compareWithDescription } = require('@usebruno/common');
 const { readProjectRoutes, readDescriptionFile } = require('@usebruno/io');
 const { createCollectionJsonFromPathname } = require('../utils/collection');
 const { loadEnvironments } = require('../utils/environment');
@@ -90,6 +90,7 @@ const printDrift = (drift) => {
   const source = drift.source === 'file' ? `the description ${drift.specFile}` : 'the project\'s code (methods and paths only)';
   console.log(chalk.bold(`\nAgainst ${source}, ${drift.routeCount} ${pluralizeWord(drift.routeCount, 'route')}`));
   if (drift.truncated) console.log(chalk.yellow('  The folder was too large to read whole, so some routes may be missing.'));
+  if (drift.outsideStart) console.log(chalk.dim(`  Every request adds ${drift.outsideStart} to the routes in the code, so it is taken as set outside it (a proxy, for example).`));
   if (!drift.findings.length) console.log(chalk.green('  the requests and the routes agree'));
   drift.findings.forEach((finding) => {
     const subject = finding.request ? [...finding.request.folders, finding.request.name].join(' / ') : routeText(finding.route);
@@ -145,7 +146,8 @@ const handler = async (argv) => {
       const { project, error, exitCode } = await readRoutes(path.resolve(collectionPath, argv.drift));
       if (error) return fail(error, exitCode);
       const { source, specFile, truncated, routeCount, spec } = project;
-      drift = { source, specFile, truncated, routeCount, findings: findDescriptionDrift(spec, collection.items, collection.root).map(withoutUid) };
+      const { findings, outsideStart } = compareWithDescription(spec, collection.items, collection.root);
+      drift = { source, specFile, truncated, routeCount, ...(outsideStart && { outsideStart }), findings: findings.map(withoutUid) };
     }
 
     const unreadable = global.brunoSkippedFiles.map(({ path: filePath }) => path.relative(collectionPath, filePath));

@@ -36,7 +36,7 @@ Todas las conexiones salientes, con el código del que salen, están en [`docs/p
 
 El *Resumen* de una colección empieza por **Tu proyecto**. Cada fila es opcional, y no se lee nada hasta que lo eliges.
 
-- **El código.** Elige la carpeta de tu API. RestLab lee sus rutas (Express, FastAPI, Flask, Spring Boot, ASP.NET Core o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías.
+- **El código.** Elige la carpeta de tu API. RestLab lee sus rutas (Express, FastAPI, Flask, Spring Boot, ASP.NET Core o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías. Si todas las peticiones añaden el mismo comienzo (`/api`) a las rutas del código, RestLab lo toma como puesto fuera de él, por ejemplo por un proxy; `restlab check --drift` lo dice.
 - **Los logs del servidor.** Elige un contenedor Docker o un archivo de log. Tras cada respuesta, la pestaña *Servidor* muestra solo lo que se escribió mientras respondía.
 - **Tu agente.** Enciende el servidor MCP local para que tu propio agente de programación lea el último fallo y las diferencias con el código.
 
