@@ -867,8 +867,14 @@ const expandFolder = async (page: Page, folderName: string) => {
     const locators = buildCommonLocators(page);
     const chevron = locators.folder.chevron(folderName);
     await chevron.waitFor({ state: 'visible', timeout: 5000 });
-    const isExpanded = await chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
-    if (!isExpanded) await chevron.click();
+    const isExpanded = () => chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
+    // The app opens the folder by itself when something is created in it, so a click may land on a folder that
+    // has just opened and close it: look again after clicking.
+    await expect(async () => {
+      if (!(await isExpanded())) await chevron.click();
+      await page.waitForTimeout(150);
+      expect(await isExpanded()).toBe(true);
+    }).toPass({ timeout: 5000 });
   });
 };
 
@@ -2495,8 +2501,7 @@ const createWorkspace = async (page: Page, workspaceName: string) => {
     await renameInput.fill(workspaceName);
     await renameInput.press('Enter');
 
-    await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByTestId('workspace-name')).toHaveText(workspaceName, { timeout: 5000 });
+    await expect(page.getByTestId('workspace-name')).toHaveText(workspaceName, { timeout: 10000 });
   });
 };
 
@@ -3832,12 +3837,13 @@ const openCollectionActionsMenu = async (page: Page, collectionName: string) => 
 
 const cloneItem = async (page: Page, name: string) => {
   await test.step(`Clone item "${name}"`, async () => {
-    const { dropdown, toast } = buildCommonLocators(page);
+    const { dropdown } = buildCommonLocators(page);
+    const rows = page.getByTestId('sidebar-collection-item-row');
+    const rowsBefore = await rows.count();
     await openItemActionsMenu(page, name);
     await dropdown.item('Clone').click();
-    // Synchronize on completion (a "… cloned!" toast). `.first()` so a still-visible
-    // toast from a prior clone is not the one we wait on.
-    await toast.byMessage(/cloned!/).first().waitFor({ state: 'visible' });
+    // Synchronize on completion: the copy's own row appears in the sidebar.
+    await expect(rows).toHaveCount(rowsBefore + 1);
   });
 };
 

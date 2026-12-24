@@ -101,7 +101,7 @@ test.describe('Import Postman Collection with maxRedirects', () => {
     await test.step('the toast reports the warning count', async () => {
       const toastTitle = locators.import.issuesToastTitle();
       await expect(toastTitle).toBeVisible();
-      await expect(toastTitle).toContainText(`${OFFENDERS.length} warning(s)`);
+      await expect(toastTitle).toContainText(`${OFFENDERS.length} warnings`);
     });
 
     await test.step('every offending request gets its own maxRedirects warning', async () => {

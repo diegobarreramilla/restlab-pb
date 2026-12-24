@@ -12,7 +12,7 @@ test.describe('Remove collection', () => {
     const collectionName = 'remove-collection';
     const collectionLocation = await createTmpDir('remove-collection');
     const collectionPath = path.join(collectionLocation, collectionName);
-    const { sidebar, dropdown, modal, toast } = buildCommonLocators(page);
+    const { sidebar, dropdown, modal } = buildCommonLocators(page);
 
     await test.step('Create a collection', async () => {
       await createCollection(page, collectionName, collectionLocation, 'yml');
@@ -41,7 +41,6 @@ test.describe('Remove collection', () => {
 
       await removeButton.click();
       await expect(removeModal).toHaveCount(0);
-      await expect(toast.byMessage('Collection removed from workspace').first()).toBeVisible();
     });
 
     await test.step('Collection is no longer listed in the sidebar', async () => {

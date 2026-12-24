@@ -8,9 +8,9 @@ import {
 } from '../../utils/page';
 import {
   addCollectionAppCodeFromEmptyState,
-  openMigrateToYmlModalFromPill,
   setCollectionAppCode
 } from '../../utils/page/collection/collection-app';
+import { openMigrateToYmlModalFromOverview } from '../../utils/page/collection/migrate-to-yml';
 import { CLICK_COUNTER_APP, CLICK_COUNTER_APP_EDITED } from '../../utils/constants';
 
 const APP_NAME = 'Demo_app';
@@ -41,10 +41,8 @@ test.describe('Migrate to YML — unsaved collection app', () => {
       await expect(tabs.tabDraftIndicator(tabs.activeRequestTab())).toBeVisible();
     });
 
-    await test.step('Open the migrate modal from the "Migrate to YML" pill', async () => {
-      await expect(collectionApp.pill()).toBeVisible();
-      await expect(collectionApp.pill()).toContainText('Migrate to YML');
-      await openMigrateToYmlModalFromPill(page);
+    await test.step('Open the migrate modal from the collection overview', async () => {
+      await openMigrateToYmlModalFromOverview(page, collectionName);
     });
 
     await test.step('Migrate modal shows the collection, Export Collection, Cancel and Migrate', async () => {

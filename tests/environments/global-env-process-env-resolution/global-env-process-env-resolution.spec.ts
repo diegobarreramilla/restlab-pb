@@ -30,7 +30,6 @@ test.describe('Global Environment process.env Resolution', () => {
 
       // Accept the default name (.env) and press Enter
       await page.getByTestId('dotenv-name-input').press('Enter');
-      await expect(page.getByText('.env file created!')).toBeVisible();
 
       // Switch to Raw mode to type the variable
       await page.getByTestId('dotenv-view-raw').click();

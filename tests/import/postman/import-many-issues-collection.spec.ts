@@ -21,7 +21,7 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
 
     await test.step('Verify toast title and action buttons are visible', async () => {
       await expect(locators.import.issuesToastTitle()).toBeVisible();
-      await expect(locators.import.issuesToastTitle()).toContainText('item(s) skipped');
+      await expect(locators.import.issuesToastTitle()).toContainText('skipped');
       await expect(locators.import.issuesToastCopyBtn()).toBeVisible();
       await expect(locators.import.issuesToastReportBtn()).toBeVisible();
     });

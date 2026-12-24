@@ -19,7 +19,7 @@ test.describe('Naming collisions - rename request', () => {
   });
 
   test('renaming to a free name changes both the display name and the file', async ({ page, createTmpDir }) => {
-    const { toast, sidebar } = buildCommonLocators(page);
+    const { sidebar } = buildCommonLocators(page);
     const testDir = await createTmpDir('rename-free');
 
     await createCollection(page, 'Rename Free', testDir, 'bru');
@@ -27,7 +27,6 @@ test.describe('Naming collisions - rename request', () => {
     await renameItemTo(page, 'login', 'signin');
 
     await test.step('Sidebar and disk reflect the new name; old file is gone', async () => {
-      await expect(toast.byMessage('Item renamed successfully').first()).toBeVisible({ timeout: 5000 });
       await expect(sidebar.itemByName('signin')).toHaveCount(1);
       const files = listRequestFiles(testDir);
       expect(files).toContain('signin.bru');

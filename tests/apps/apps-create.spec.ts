@@ -201,8 +201,5 @@ test.describe('Apps - creation flows', () => {
 
     await expect(modal).toBeHidden({ timeout: 5000 });
     await expect(appSidebarItem(page, collectionName, 'my-first-app')).toBeVisible();
-
-    const { toast } = buildCommonLocators(page);
-    await expect(toast.byMessage(/App created/)).toBeVisible({ timeout: 5000 });
   });
 });

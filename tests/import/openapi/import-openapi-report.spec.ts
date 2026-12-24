@@ -21,7 +21,7 @@ test.describe('Import OpenAPI with things it cannot carry over', () => {
 
     await test.step('The toast counts the operations imported and the warnings', async () => {
       await expect(locators.import.issuesToastTitle()).toContainText('1 of 1 items imported');
-      await expect(locators.import.issuesToastTitle()).toContainText('2 warning(s)');
+      await expect(locators.import.issuesToastTitle()).toContainText('2 warnings');
     });
 
     await test.step('Copying the issues gives the relative server and the body type kept', async () => {

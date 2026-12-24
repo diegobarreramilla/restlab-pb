@@ -38,11 +38,12 @@ export const openWorkspaceEnvironments = async (page: Page) => {
     await openWorkspaceEnvironmentsTab(page);
     await deleteAllWorkspaceEnvironments(page);
 
-    for (const name of ENV_NAMES) {
+    // The latest one created or used goes first, so they are created from last to first.
+    for (const name of [...ENV_NAMES].reverse()) {
       await createEnvironmentFromSidebar(page, name, 'global');
     }
 
-    // Creating an environment opens it, so the last one created is open now.
+    // Creating an environment opens it, so the first of the list is open already; the click makes sure.
     await buildCommonLocators(page).environment.sidebarListItemExact('global', ENV_NAMES[0]).click();
   });
 };

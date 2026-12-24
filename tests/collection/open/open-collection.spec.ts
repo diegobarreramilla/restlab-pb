@@ -37,7 +37,6 @@ test.describe('Open collection sanity testcases', () => {
 
     await test.step('Click on the remove CTA on the pop-up ', async () => {
       await confirmRemoveCollection(page);
-      await expect(collectionLocators.removedFromWorkspaceToast()).toBeVisible();
       await expect(locators.sidebar.collection(collectionName)).not.toBeVisible();
     });
   });

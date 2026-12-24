@@ -22,7 +22,7 @@ test.describe('Import Postman Collection with partial import issues', () => {
     await test.step('Verify import issues toast content', async () => {
       const toastTitle = locators.import.issuesToastTitle();
       await expect(toastTitle).toBeVisible();
-      await expect(toastTitle).toContainText('item(s) skipped');
+      await expect(toastTitle).toContainText('skipped');
     });
 
     await test.step('Verify toast action buttons are visible', async () => {

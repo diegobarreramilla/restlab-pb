@@ -1,7 +1,7 @@
 import { Page } from '../../../../playwright';
 
 /**
- * Collection app editor, plus the "Migrate to YML" pill and modal it blocks with unsaved edits.
+ * Collection app editor, plus the "Migrate to YML" modal it blocks with unsaved edits.
  */
 export const buildCollectionAppLocators = (page: Page) => {
   const migrateModal = () => page.getByTestId('migrate-to-yml-modal');
@@ -12,7 +12,6 @@ export const buildCollectionAppLocators = (page: Page) => {
     modal: migrateModal,
     modalTitle: () => migrateModal().getByTestId('modal-title'),
     modalCollectionName: () => migrateModal().getByTestId('migrate-to-yml-collection-name'),
-    pill: () => page.getByTestId('migrate-yml-pill'),
     emptyStateAddCodeButton: () => activeAppSlot().getByTestId('empty-app-state').getByTestId('empty-app-add-code'),
     codeView: () => activeAppSlot().getByTestId('collection-app-code'),
     codeEditor: () => activeAppSlot().getByTestId('collection-app-code-editor').locator('.CodeMirror'),
@@ -31,15 +30,6 @@ export const addCollectionAppCodeFromEmptyState = async (page: Page) => {
   const collectionApp = buildCollectionAppLocators(page);
   await collectionApp.emptyStateAddCodeButton().click();
   await collectionApp.codeView().waitFor({ state: 'visible' });
-};
-
-/**
- * Opens the migration modal from the "Migrate to YML" pill in the collection header.
- */
-export const openMigrateToYmlModalFromPill = async (page: Page) => {
-  const collectionApp = buildCollectionAppLocators(page);
-  await collectionApp.pill().click();
-  await collectionApp.modal().waitFor({ state: 'visible', timeout: 5000 });
 };
 
 /**
