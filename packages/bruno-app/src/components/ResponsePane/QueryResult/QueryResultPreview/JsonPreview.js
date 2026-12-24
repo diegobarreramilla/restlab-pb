@@ -19,12 +19,12 @@ const JsonPreview = ({ data, displayedTheme, onLinkClick }) => {
         const parsed = JSON.parse(data);
         return { data: parsed, error: null };
       } catch (e) {
-        return { data: null, error: `Invalid JSON format: ${e.message}` };
+        return { data: null, error: t('MESSAGES.JSON_INVALID', { reason: e.message }) };
       }
     }
 
     // For other types, return error
-    return { data: null, error: 'Invalid input. Expected a JSON object, array, or valid JSON string.' };
+    return { data: null, error: t('MESSAGES.JSON_EXPECTED') };
   };
 
   // Validate and parse JSON data

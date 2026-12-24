@@ -30,6 +30,23 @@
     "ERROR_FILE_NOT_FOUND": "The log file does not exist anymore.",
     "ERROR_FILE_UNREADABLE": "The log file could not be read. Another program may be holding it.",
     "ERROR_MARK_NOT_FOUND": "The logs of this send are no longer available.",
-    "ERROR_COLLECT_FAILED": "The logs could not be read."
+    "ERROR_COLLECT_FAILED": "The logs could not be read.",
+    "CONNECT": "Connect its logs to see the cause",
+    "CONNECT_HINT": "RestLab will read only what the server logs while it answers you.",
+    "CONTAINER_FOR_PORT": "answers on port {{port}}",
+    "CONNECTED_SEND_AGAIN": "Logs connected. Send again to see what fails.",
+    "SEND_AGAIN": "Send again",
+    "CAUSE_IN_LOGS": "In the server logs",
+    "CAUSE_IN_BODY": "In the response",
+    "OPEN_CODE": "Open {{location}}",
+    "SEE_LINES_one": "See the {{count}} line it logged",
+    "SEE_LINES_other": "See the {{count}} lines it logged",
+    "CHANGE_SOURCE": "Choose another source",
+    "EMPTY_ON_ERROR": "The server wrote nothing to {{source}} while failing.",
+    "NO_CAUSE_IN_LOGS": "No error stands out in what the server logged.",
+    "GIVE_REQUEST_ID": "Its team can look up this request by its id:",
+    "COPY_ID": "Copy",
+    "ID_COPIED": "Id copied",
+    "LINK_PROJECT_TO_OPEN": "That file is not in the project linked to this collection. Link its folder in the overview to open it from here."
   }
 }

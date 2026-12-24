@@ -1,40 +1,52 @@
+import http from 'http';
+import net from 'net';
 import { test, expect } from '../../playwright';
 import { closeAllCollections, createCollection, createRequest } from '../utils/page/actions';
 
-test.describe('Large Response Crash/High Memory Usage Prevention', () => {
-  // Increase timeout to 1 minute for all tests in this describe block, default is 30 seconds.
-  // Prevents tests from failing due to timeout while waiting for the response, especially on slower internet connections.
-  test.setTimeout(1 * 60 * 1000); // 1 minute
+const ITEM_COUNT = 160000;
 
-  test.afterAll(async ({ page }) => {
-    // cleanup: close all collections
-    await closeAllCollections(page);
+// A local API that answers with about 11 MB of JSON, so the test needs no network.
+const startApi = async () => {
+  const body = JSON.stringify(Array.from({ length: ITEM_COUNT }, (_, id) => ({ id, name: `item ${id}`, text: `lorem ipsum dolor sit amet ${id}` })));
+  const api = http.createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    res.end(body);
   });
+  await new Promise<void>((resolve) => api.listen(0, '127.0.0.1', () => resolve()));
+  const stop = () => new Promise<void>((resolve) => {
+    api.closeAllConnections();
+    api.close(() => resolve());
+  });
+  return { port: (api.address() as net.AddressInfo).port, stop };
+};
 
-  test('Show appropriate warning for responses over 10MB', async ({ page, createTmpDir }) => {
-    const collectionName = 'size-warning-test';
-    const requestName = 'large-response';
+test.describe('Large responses', () => {
+  test('a response over 10 MB shows its start at once, and the whole of it when asked', async ({ page, createTmpDir }) => {
+    test.setTimeout(90 * 1000);
+    const api = await startApi();
+    const editor = page.getByTestId('response-preview-container').locator('.CodeMirror');
+    const bar = page.getByTestId('large-response-bar');
+    const textOfEditor = () => editor.evaluate((element: any) => element.CodeMirror.getValue() as string);
 
-    // Create collection (auto-opens the collection)
-    await createCollection(page, collectionName, await createTmpDir(collectionName));
+    try {
+      await createCollection(page, 'large', await createTmpDir('large'));
+      await createRequest(page, 'report', 'large', { url: `http://127.0.0.1:${api.port}/report` });
 
-    // Create request using the dialog/modal flow
-    await createRequest(page, requestName, collectionName, {
-      url: 'https://samples.json-format.com/employees/json/employees_50MB.json'
-    });
+      await test.step('The first part is readable without any step in between', async () => {
+        await page.getByTestId('send-arrow-icon').click();
+        await expect(bar).toContainText('Showing the first 1MB of', { timeout: 30000 });
+        await expect(editor).toContainText('"name": "item 0"');
+        expect(await textOfEditor()).not.toContain(`"item ${ITEM_COUNT - 1}"`);
+      });
 
-    // Send request
-    const sendButton = page.getByTestId('send-arrow-icon');
-    await sendButton.click();
-
-    // Verify warning appears
-    await expect(page.getByText('Large Response Warning')).toBeVisible({ timeout: 60000 });
-
-    // Verify warning content
-    await expect(page.getByText('Handling responses over')).toBeVisible();
-    await expect(page.getByText('could degrade performance')).toBeVisible();
-
-    // Verify action button
-    await expect(page.getByRole('button', { name: 'View', exact: true })).toBeVisible();
+      await test.step('The whole response is one click away', async () => {
+        await page.getByTestId('large-response-show-all').click();
+        await expect(bar).toHaveCount(0);
+        await expect.poll(async () => (await textOfEditor()).includes(`"item ${ITEM_COUNT - 1}"`), { timeout: 30000 }).toBe(true);
+      });
+    } finally {
+      await api.stop();
+      await closeAllCollections(page);
+    }
   });
 });

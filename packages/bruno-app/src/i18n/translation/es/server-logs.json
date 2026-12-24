@@ -31,6 +31,24 @@
     "ERROR_FILE_NOT_FOUND": "El archivo de log ya no existe.",
     "ERROR_FILE_UNREADABLE": "No se pudo leer el archivo de log. Puede que otro programa lo tenga abierto.",
     "ERROR_MARK_NOT_FOUND": "Los logs de este envío ya no están disponibles.",
-    "ERROR_COLLECT_FAILED": "No se pudieron leer los logs."
+    "ERROR_COLLECT_FAILED": "No se pudieron leer los logs.",
+    "CONNECT": "Conectar sus logs para ver la causa",
+    "CONNECT_HINT": "RestLab leerá solo lo que el servidor registre mientras te responde.",
+    "CONTAINER_FOR_PORT": "responde en el puerto {{port}}",
+    "CONNECTED_SEND_AGAIN": "Logs conectados. Envía de nuevo para ver qué falla.",
+    "SEND_AGAIN": "Enviar de nuevo",
+    "CAUSE_IN_LOGS": "En los logs del servidor",
+    "CAUSE_IN_BODY": "En la respuesta",
+    "OPEN_CODE": "Abrir {{location}}",
+    "SEE_LINES_one": "Ver la {{count}} línea que registró",
+    "SEE_LINES_other": "Ver las {{count}} líneas que registró",
+    "SEE_LINES_many": "Ver las {{count}} líneas que registró",
+    "CHANGE_SOURCE": "Elegir otra fuente",
+    "EMPTY_ON_ERROR": "El servidor no escribió nada en {{source}} al fallar.",
+    "NO_CAUSE_IN_LOGS": "Ningún error destaca en lo que registró el servidor.",
+    "GIVE_REQUEST_ID": "Su equipo puede buscar esta petición por su identificador:",
+    "COPY_ID": "Copiar",
+    "ID_COPIED": "Identificador copiado",
+    "LINK_PROJECT_TO_OPEN": "Ese archivo no está en el proyecto enlazado a esta colección. Enlaza su carpeta en el resumen para abrirlo desde aquí."
   }
 }

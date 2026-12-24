@@ -18,15 +18,15 @@ import { usePersistedState } from 'hooks/usePersistedState/index';
 import { useTranslation } from 'react-i18next';
 
 // Event type display names
-const EventTypeNames = {
-  metadata: 'Metadata',
-  response: 'Response Message',
-  request: 'Request',
-  messageKey: 'COMMON.MESSAGE',
-  status: 'Status',
-  error: 'Error',
-  end: 'Stream Ended',
-  cancel: 'Cancelled'
+const EVENT_TYPE_KEYS = {
+  metadata: 'RESPONSE_PANE.METADATA',
+  response: 'MESSAGES.RESPONSE_MESSAGE',
+  request: 'COMMON.REQUEST',
+  message: 'COMMON.MESSAGE',
+  status: 'COMMON.STATUS',
+  error: 'COMMON.ERROR',
+  end: 'MESSAGES.STREAM_ENDED',
+  cancel: 'MESSAGES.CANCELLED'
 };
 
 const GrpcTimelineItem = ({ timestamp, request, response, eventType, collection, eventData, item }) => {
@@ -70,7 +70,7 @@ const GrpcTimelineItem = ({ timestamp, request, response, eventType, collection,
   };
 
   const eventIcon = getEventIcon();
-  const eventName = EventTypeNames[eventType] || 'Event';
+  const eventName = EVENT_TYPE_KEYS[eventType] ? t(EVENT_TYPE_KEYS[eventType]) : eventType;
   const eventClass = `event-${eventType}`;
 
   // Render appropriate content based on event type

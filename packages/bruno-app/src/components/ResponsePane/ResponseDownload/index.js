@@ -11,7 +11,8 @@ const ResponseDownload = forwardRef(({ item, children }, ref) => {
   const { t } = useTranslation();
   const { ipcRenderer } = window;
   const response = item.response || {};
-  const isDisabled = !response.dataBuffer || response.stream?.running;
+  // A body over the renderable limit can stay in the main process, which saves it from there.
+  const isDisabled = (!response.dataBuffer && !response.storedRequestUid) || response.stream?.running;
   const elementRef = useRef(null);
 
   useImperativeHandle(ref, () => ({

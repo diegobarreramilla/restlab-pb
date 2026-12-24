@@ -12,7 +12,7 @@ const CopyErrorButton = ({ error, tooltipId }) => {
     <ActionIcon
       aria-label={t('RESPONSE_PANE.COPY_ERROR')}
       data-tooltip-id={tooltipId}
-      data-tooltip-content="Copy error"
+      data-tooltip-content={t('MESSAGES.COPY_ERROR')}
       data-testid="response-errors-copy"
       onClick={() => copyToClipboard(error.clipboardText)}
     >

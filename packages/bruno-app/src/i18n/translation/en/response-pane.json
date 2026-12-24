@@ -22,13 +22,6 @@
     "SOMETHING_WENT_WRONG": "Something went wrong!",
     "RESPONSE_COPIED_TO_CLIPBOARD": "Response copied to clipboard",
     "FAILED_TO_COPY_RESPONSE": "Failed to copy response",
-    "LARGE_RESPONSE_WARNING": "Large Response Warning",
-    "HANDLING_RESPONSES_OVER_COULD_DEGRADE_PERFORMANCE": "Handling responses over <c0>{{size}}</c0> could degrade performance.",
-    "SIZE_OF_CURRENT_RESPONSE": "Size of current response: <c0>{{size}}</c0>",
-    "RESPONSES_OVER_CAN_ONLY_BE_DOWNLOADED": "Responses over <c0>{{size}}</c0> can only be downloaded.",
-    "SHOW_RESPONSE_CONTENT": "Show response content",
-    "DOWNLOAD": "Download",
-    "DOWNLOAD_RESPONSE_TO_FILE": "Download response to file",
     "COPY_RESPONSE_TO_CLIPBOARD": "Copy response to clipboard",
     "NETWORK_ERROR": "Network Error",
     "CANCEL_REQUEST": "Cancel Request",
@@ -116,6 +109,10 @@
     "VARIABLE_COUNT_other": "{{count}} variables",
     "UNRESOLVED_VARIABLES_INLINE": "This request uses variables that could not be resolved: <names/>.",
     "UNRESOLVED_VARIABLES_COUNTED": "This request uses <count/> that could not be resolved.",
-    "SAVE_CURRENT_RESPONSE_AS_EXAMPLE": "Save current response as example"
+    "SAVE_CURRENT_RESPONSE_AS_EXAMPLE": "Save current response as example",
+    "LARGE_SHOWING_START": "Showing the first {{shown}} of {{size}}.",
+    "LARGE_NOT_SHOWN": "This response takes {{size}}, too much to show here.",
+    "LARGE_SHOW_ALL": "Show all",
+    "LARGE_SAVE": "Save to file"
   }
 }

@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { IconFilter, IconX } from '@tabler/icons';
 import React, { useMemo, useRef, useState } from 'react';
 import { Tooltip as ReactInfotip } from 'react-tooltip';
@@ -29,11 +30,11 @@ const QueryResultFilter = ({ filter, filterExpanded, onChange, onExpandChange, m
 
   const infotipText = useMemo(() => {
     if (mode.includes('json')) {
-      return 'Filter with JSONPath';
+      return i18n.t('MESSAGES.FILTER_JSONPATH');
     }
 
     if (mode.includes('xml')) {
-      return 'Filter with XPath';
+      return i18n.t('MESSAGES.FILTER_XPATH');
     }
 
     return null;

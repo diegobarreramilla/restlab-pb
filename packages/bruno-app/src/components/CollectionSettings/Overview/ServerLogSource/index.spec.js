@@ -19,7 +19,7 @@ const renderSource = (collection) => {
   );
 };
 
-const mockMain = (initialSource, containersAnswer = { containers: ['api', 'db'], error: null }) => {
+const mockMain = (initialSource, containersAnswer = { containers: [{ name: 'api', ports: [8080] }, { name: 'db', ports: [] }], error: null }) => {
   let source = initialSource;
   window.ipcRenderer = {
     invoke: jest.fn((channel, params) => {

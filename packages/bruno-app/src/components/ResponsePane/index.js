@@ -145,6 +145,8 @@ const ResponsePane = ({ item, collection }) => {
         label: t('COMMON.RESPONSE'),
         indicator: null
       },
+      // Next to the response, so a narrow pane does not hide it in the overflow menu.
+      ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : []),
       {
         key: 'headers',
         label: t('COMMON.HEADERS'),
@@ -167,8 +169,7 @@ const ResponsePane = ({ item, collection }) => {
         ),
         indicator: null
       },
-      ...(canCompare ? [{ key: 'compare', label: t('RESPONSE_PANE.COMPARE'), indicator: null }] : []),
-      ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : [])
+      ...(canCompare ? [{ key: 'compare', label: t('RESPONSE_PANE.COMPARE'), indicator: null }] : [])
     ];
   }, [canCompare, hasServerLogs, serverLogErrors, t, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
 

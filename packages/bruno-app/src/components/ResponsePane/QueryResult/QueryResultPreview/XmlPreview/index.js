@@ -11,7 +11,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
   const parsedResult = useMemo(() => {
     if (typeof data !== 'string') {
       return {
-        error: 'Invalid input. Expected an XML string.',
+        error: t('MESSAGES.XML_EXPECTED'),
         data: null
       };
     }
@@ -20,7 +20,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
 
     if (parsed === null) {
       return {
-        error: 'Failed to parse XML string. Invalid XML format.',
+        error: t('MESSAGES.XML_INVALID'),
         data: null
       };
     }

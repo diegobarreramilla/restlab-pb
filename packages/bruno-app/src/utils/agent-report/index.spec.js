@@ -57,7 +57,7 @@ describe('collectAgentReportInput', () => {
   });
 
   it('has no failure kind for a status RestLab does not explain', () => {
-    const item = { name: 'r', request: { method: 'GET', url: '/' }, response: { status: 500, headers: {} } };
+    const item = { name: 'r', request: { method: 'GET', url: '/' }, response: { status: 501, headers: {} } };
     expect(collectAgentReportInput({ item, collection }).failureKind).toBeNull();
   });
 

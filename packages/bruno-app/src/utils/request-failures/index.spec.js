@@ -121,7 +121,7 @@ describe('explainRequestFailure: answers with a failing status', () => {
     }
   );
 
-  it.each([[200], [201], [204], [304], [400], [404], [409], [422], [500]])('stays silent for %i', (status) => {
+  it.each([[200], [201], [204], [304], [400], [404], [409], [422], [501]])('stays silent for %i', (status) => {
     expect(explainRequestFailure({ status, headers: {} })).toBeNull();
   });
 

@@ -1,5 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
+import toast from 'react-hot-toast';
 import { callIpc } from 'utils/common/ipc';
+import i18n from 'src/i18n';
 
 /**
  * Where a collection's server writes its logs, as the main process keeps it. Every component asking about
@@ -45,6 +47,20 @@ export const chooseServerLogFile = async (collectionPath, requestIdHeader) =>
 
 /** The containers Docker is running now, or the reason it could not say. */
 export const listDockerContainers = () => callIpc('renderer:server-logs:list-containers');
+
+/** "container api" or "file api.log", in the interface language. */
+export const describeServerLogSource = (source, t) => (source.type === 'docker'
+  ? t('SERVER_LOGS.SOURCE_DOCKER', { container: source.container })
+  : t('SERVER_LOGS.SOURCE_FILE', { file: source.path.split(/[\\/]/).filter(Boolean).pop() }));
+
+/**
+ * Opens a code location the server reported, inside the project linked to the collection, in the system's
+ * program for it, or in its folder when that program could run it. Says so when the file is not in the project.
+ */
+export const openServerLogLocation = async (collection, location) => {
+  const isOpened = await callIpc('renderer:server-logs:open-location', { collectionPath: collection.pathname, reportedPath: location.path }).catch(() => null);
+  if (isOpened === false) toast(i18n.t('SERVER_LOGS.LINK_PROJECT_TO_OPEN'));
+};
 
 /** `undefined` until the first answer arrives; then the collection's source or `null`. */
 const useServerLogSource = (collection) => {

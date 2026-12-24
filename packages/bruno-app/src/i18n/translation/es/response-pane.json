@@ -22,13 +22,6 @@
     "SOMETHING_WENT_WRONG": "¡Algo salió mal!",
     "RESPONSE_COPIED_TO_CLIPBOARD": "Respuesta copiada al portapapeles",
     "FAILED_TO_COPY_RESPONSE": "No se pudo copiar la respuesta",
-    "LARGE_RESPONSE_WARNING": "Aviso de respuesta grande",
-    "HANDLING_RESPONSES_OVER_COULD_DEGRADE_PERFORMANCE": "Manejar respuestas de más de <c0>{{size}}</c0> puede ralentizar la aplicación.",
-    "SIZE_OF_CURRENT_RESPONSE": "Tamaño de esta respuesta: <c0>{{size}}</c0>",
-    "RESPONSES_OVER_CAN_ONLY_BE_DOWNLOADED": "Las respuestas de más de <c0>{{size}}</c0> solo se pueden descargar.",
-    "SHOW_RESPONSE_CONTENT": "Mostrar el contenido de la respuesta",
-    "DOWNLOAD": "Descargar",
-    "DOWNLOAD_RESPONSE_TO_FILE": "Descargar la respuesta en un archivo",
     "COPY_RESPONSE_TO_CLIPBOARD": "Copiar la respuesta al portapapeles",
     "NETWORK_ERROR": "Error de red",
     "CANCEL_REQUEST": "Cancelar petición",
@@ -120,6 +113,10 @@
     "VARIABLE_COUNT_many": "{{count}} variables",
     "UNRESOLVED_VARIABLES_INLINE": "Esta petición usa variables que no se pudieron resolver: <names/>.",
     "UNRESOLVED_VARIABLES_COUNTED": "Esta petición usa <count/> que no se pudieron resolver.",
-    "SAVE_CURRENT_RESPONSE_AS_EXAMPLE": "Guardar esta respuesta como ejemplo"
+    "SAVE_CURRENT_RESPONSE_AS_EXAMPLE": "Guardar esta respuesta como ejemplo",
+    "LARGE_SHOWING_START": "Se muestran los primeros {{shown}} de {{size}}.",
+    "LARGE_NOT_SHOWN": "Esta respuesta ocupa {{size}}, demasiado para mostrarla aquí.",
+    "LARGE_SHOW_ALL": "Mostrar todo",
+    "LARGE_SAVE": "Guardar en un archivo"
   }
 }
