@@ -82,11 +82,13 @@ const Updates = () => {
   const latest = result?.releases[0];
   const busy = status?.state === 'downloading' || status?.state === 'ready';
 
-  const getLatest = () => {
+  // Takes the release instead of reading `latest`: the React Compiler would read its fields on every render,
+  // and there is none until the user looks for updates
+  const getRelease = ({ version, url }) => {
     if (status?.inPlace) {
-      callIpc('renderer:updates:download', latest.version).catch(() => toast.error(t('UPDATES.ACTION_FAILED')));
+      callIpc('renderer:updates:download', version).catch(() => toast.error(t('UPDATES.ACTION_FAILED')));
     } else {
-      window.ipcRenderer.openExternal(latest.url);
+      window.ipcRenderer.openExternal(url);
     }
   };
 
@@ -110,7 +112,7 @@ const Updates = () => {
         </Button>
         {result && !latest && <span data-testid="updates-up-to-date">{t('UPDATES.UP_TO_DATE')}</span>}
         {result && latest && !busy && (
-          <Button size="sm" variant="outline" onClick={getLatest} data-testid="updates-download">
+          <Button size="sm" variant="outline" onClick={() => getRelease(latest)} data-testid="updates-download">
             {status?.inPlace ? t('UPDATES.DOWNLOAD_AND_INSTALL', { version: latest.version }) : t('UPDATES.DOWNLOAD', { version: latest.version })}
           </Button>
         )}
