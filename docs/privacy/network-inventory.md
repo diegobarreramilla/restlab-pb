@@ -42,7 +42,7 @@ Método: se buscó en `bruno-electron/src` y `bruno-app/src` (sin pruebas) todo 
 |---|---|
 | Contador anónimo de visitas con PostHog (`useTelemetry`) y permiso `*.posthog.com` en la CSP | `feat(privacy): remove PostHog telemetry...` |
 | Componente `GoldenEdition` (anuncio de pago que enviaba eventos a PostHog) | mismo commit |
-| Visor de la documentación generada cargado desde `cdn.usebruno.com`: ahora va incrustado en el archivo | `Embed the API docs viewer...` |
+| Visor de la documentación generada cargado desde `cdn.usebruno.com`: ahora es una página propia dentro del archivo | `Embed the API docs viewer...` |
 | Retorno OAuth2 por la página de Bruno (`https://oauth.usebruno.com/callback`) | `feat(oauth2): use a local callback server...` |
 | Anuncios de Bruno (`appinfo.usebruno.com`): la campana de la barra inferior, su opción en Privacy y la descarga en el proceso principal. Estaban apagados por defecto desde el 2026-11-07; se quitaron el 2026-12-01 | `feat(privacy): remove Bruno's announcements feed` |
 | Descarga del diccionario del corrector ortográfico de Chromium desde Google (`redirector.gvt1.com/edgedl/chrome/dict/…`) al abrir la ventana, en Linux y Windows. Electron trae el corrector encendido; ahora se apaga y se vacía su lista de idiomas en cada sesión (`utils/spellcheck.js`). Encontrada el 2026-12-22 en el recorrido con la red bloqueada | `fix(electron): no spellchecker dictionary download...` |
@@ -72,7 +72,7 @@ Pruebas: `strict-network.spec.js` (qué direcciones pasan y cuáles no, y el con
 
 - `electron-updater` solo se usa desde `app/auto-update.js` (categoría 2), con `autoDownload` apagado y la dirección de la versión elegida; no busca por su cuenta.
 - La interfaz no carga fuentes, scripts ni imágenes externas por sí sola. Las imágenes y vídeos de otros servidores que lleve la documentación de una colección se retienen (`app/remote-images.js`) hasta que el usuario pulsa «Cargar»; el permiso vale para esas direcciones y hasta cerrar la app. En las especificaciones OpenAPI se retienen sin botón. Los enlaces solo se abren al hacer clic.
-- **Las páginas de «Generar documentación»** piden fuentes a `fonts.googleapis.com` cuando alguien las abre en su navegador. Lo hace el visor incrustado (`docs/publishing/visor-de-documentacion.md`).
+- **Las páginas de «Generar documentación»** no piden nada al abrirse, salvo las imágenes con dirección web que ponga su autor. Llevan una política que lo impone; solo si el autor lo permite, el lector puede enviar peticiones con un botón.
 - La pestaña de changelog (`useChangelogOnUpdate`) es local y no usa la red.
 
 - `bruno-requests` (paquete compartido) solo contiene ayudantes de autenticación (digest, NTLM, EdgeGrid, OAuth2), el cliente HTTP y WebSocket, y el envío de peticiones desde scripts. Vault (`node-vault.ts`) y el archivo PAC de proxy (`pac-resolver.ts`) contactan solo la dirección que el usuario configura. Los hosts `*.usebruno.com` que aparecen ahí son datos de prueba.

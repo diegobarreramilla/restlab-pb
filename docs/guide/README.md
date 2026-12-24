@@ -42,6 +42,16 @@ The same comparison runs in a terminal or in CI, and exits with code 14 when the
 restlab check --drift ../my-api
 ```
 
+## Documenting your API
+
+1. Open the menu of the collection, or of a folder, and choose **Generate Docs**.
+2. Tick the environments to include and press **Generate**. You get a single HTML file.
+3. Open it, send it, or upload it to any file server.
+
+The page has search, code in four languages and your saved examples. A token or password written by hand becomes a variable, but look at the page before you publish it: a secret in a field with an ordinary name can go unnoticed. To leave something out, give it the tag `no-docs`.
+
+From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
+
 ## Large responses
 
 From 10 MB, RestLab shows the first part of the response at once. *Show all* loads the rest, up to 50 MB, and *Save to file* works at any size. The filter searches the whole response.

@@ -84,6 +84,23 @@ From source code it knows methods and paths. From an OpenAPI description it also
 
 The exit code is 0 when there is nothing to review and 14 when there is, so a CI job fails on drift.
 
+## Generating Documentation
+
+Write the documentation of the collection in the current folder as one HTML file that opens with no connection:
+
+```bash
+restlab docs generate -o docs/api.html --envs Production
+```
+
+Document one folder, or write Markdown for a repository or an AI agent:
+
+```bash
+restlab docs generate --folder Users/Admin
+restlab docs generate --format markdown -o API.md
+```
+
+`--no-try-it` writes a page that cannot send requests. Credentials written by hand become variables, and anything tagged `no-docs` is left out. Run `restlab docs generate --help` for every option.
+
 ## Importing Collections
 
 You can import collections from other formats, such as OpenAPI, using the import command:

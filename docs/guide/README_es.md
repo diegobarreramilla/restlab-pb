@@ -44,6 +44,16 @@ La misma comparación funciona en una terminal o en CI, y sale con el código 14
 restlab check --drift ../mi-api
 ```
 
+## Documentar tu API
+
+1. Abre el menú de la colección, o el de una carpeta, y elige **Generar documentación**.
+2. Marca los entornos que quieras incluir y pulsa **Generar**. Obtienes un solo archivo HTML.
+3. Ábrelo, mándalo o súbelo a cualquier servidor de archivos.
+
+La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados. Un token o una contraseña escritos a mano pasan a ser variables, pero revisa la página antes de publicarla: un secreto en un campo de nombre corriente puede pasar inadvertido. Para dejar algo fuera, ponle la etiqueta `no-docs`.
+
+En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
+
 ## Respuestas grandes
 
 Desde 10 MB, RestLab muestra al momento el principio de la respuesta. *Mostrar todo* carga el resto, hasta 50 MB, y *Guardar en un archivo* sirve para cualquier tamaño. El filtro busca en la respuesta entera.
