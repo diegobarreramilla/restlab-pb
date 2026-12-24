@@ -3,6 +3,7 @@ import { merge } from 'lodash-es';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
+import { spawnSync, type ChildProcess } from 'child_process';
 import { version } from '../packages/bruno-app/package.json';
 
 const electronAppPath = path.join(__dirname, '../packages/bruno-electron');
@@ -166,8 +167,29 @@ export async function closeElectronApp(app: ElectronApplication) {
   );
 
   if (closed === WITH_TIMEOUT) {
-    try { app.process()?.kill('SIGKILL'); } catch { /* already dead */ }
+    const child = app.process();
+    // Playwright sees the app as closed once nothing holds its output open, helpers and children included
+    const outputClosed = new Promise<void>((resolve) => child.once('close', () => resolve()));
+    killProcessTree(child);
+    await withTimeout(outputClosed, 5000);
   }
+}
+
+/**
+ * Kill the app with everything it started. `child.kill()` ends the main process only, and marks it as killed:
+ * Playwright then skips its own forced kill and waits, until the worker teardown times out, for children that
+ * still hold the output open.
+ */
+function killProcessTree({ pid }: ChildProcess) {
+  if (!pid) return;
+  try {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/pid', String(pid), '/T', '/F']);
+    } else {
+      // Playwright starts the app as the leader of its own process group
+      process.kill(-pid, 'SIGKILL');
+    }
+  } catch { /* already dead */ }
 }
 
 export type FakeClipboard = {
