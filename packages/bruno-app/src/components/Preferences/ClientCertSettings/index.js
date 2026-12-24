@@ -243,7 +243,7 @@ const ClientCertSettings = () => {
         emptyState={{
           icon: <IconCertificate size={24} strokeWidth={1.2} />,
           title: t('PREFERENCES.NO_CLIENT_CERTIFICATES'),
-          text: 'Certificates added here are sent automatically with requests to their matching domains.'
+          text: t('MESSAGES.CERTIFICATES_HINT')
         }}
         addButton={{
           label: t('PREFERENCES.ADD_CERTIFICATE'),

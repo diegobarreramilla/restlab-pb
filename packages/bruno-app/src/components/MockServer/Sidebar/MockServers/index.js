@@ -118,7 +118,6 @@ const MockServerItem = React.memo(({
   const handleStop = async () => {
     try {
       await dispatch(stopMockServer({ mockServerUid: instance.uid })).unwrap();
-      toast.success(t('MOCK_SERVER.MOCK_SERVER_STOPPED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_STOP_MOCK_SERVER'));
     }

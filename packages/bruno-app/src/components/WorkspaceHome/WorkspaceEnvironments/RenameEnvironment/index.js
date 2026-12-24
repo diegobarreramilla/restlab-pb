@@ -44,7 +44,6 @@ const RenameEnvironment = ({ onClose, environment }) => {
       }
       dispatch(renameGlobalEnvironment({ name: values.name, environmentUid: environment.uid }))
         .then(() => {
-          toast.success(t('WORKSPACE_HOME.ENVIRONMENT_RENAMED_SUCCESSFULLY'));
           onClose();
         })
         .catch((error) => {

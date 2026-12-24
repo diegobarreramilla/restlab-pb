@@ -9,7 +9,6 @@ import ChangeCollectionVersion from 'components/Sidebar/Collections/Collection/C
 import ToolHint from 'components/ToolHint';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import StyledWrapper from './StyledWrapper';
-import Migration from '../Migration';
 import { lazyScreen } from 'utils/lazy-screen';
 import { useTranslation } from 'react-i18next';
 
@@ -186,8 +185,6 @@ const Info = ({ collection }) => {
           {showGenerateDocumentationModal && (
             <GenerateDocumentation collectionUid={collection.uid} onClose={() => setShowGenerateDocumentationModal(false)} />
           )}
-
-          <Migration collection={collection} />
         </div>
       </div>
     </StyledWrapper>

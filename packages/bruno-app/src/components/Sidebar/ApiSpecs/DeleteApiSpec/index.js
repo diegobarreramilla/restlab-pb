@@ -36,8 +36,8 @@ const DeleteApiSpec = ({ onClose, apiSpec }) => {
       apiSpec={apiSpec}
       title={t('SIDEBAR.DELETE_API_SPEC')}
       confirmText={t('COMMON.DELETE')}
-      question="Are you sure you want to delete the following API Spec?"
-      note="The file will be permanently deleted from disk at the above location. This cannot be undone."
+      question={t('MESSAGES.DELETE_SPEC_CONFIRM')}
+      note={t('MESSAGES.DELETE_SPEC_NOTE')}
       unsavedChangesMessage={t('SIDEBAR.YOU_HAVE_UNSAVED_CHANGES_IN_THIS_2')}
       warnings={warnings}
       dataTestId="delete-api-spec-modal"

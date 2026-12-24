@@ -142,8 +142,6 @@
     "RESTORE_ENDPOINT": "Restore Endpoint",
     "ARE_YOU_SURE_YOU_WANT_TO_7": "Are you sure you want to restore \"{{method}} {{path}}\" to your collection?",
     "RESTORE_ALL_MISSING": "Restore All Missing",
-    "OPENAPI_SYNC_CONNECTED": "OpenAPI sync connected",
-    "OPENAPI_SYNC_DISCONNECTED": "OpenAPI sync disconnected",
     "FAILED_TO_DISCONNECT_SYNC": "Failed to disconnect sync",
     "THE_URL_DOES_NOT_POINT_TO": "The URL does not point to a valid OpenAPI 3.x specification",
     "SETTINGS_SAVED": "Settings saved",

@@ -3,6 +3,19 @@
     "SAVED": "Informe guardado",
     "SAVE_FAILED": "No se pudo guardar el informe",
     "SAVE": "Guardar el informe",
-    "IMPORTED_COUNT": "{{imported}} de {{total}} elementos importados"
+    "IMPORTED_COUNT": "{{imported}} de {{total}} elementos importados",
+    "SKIPPED_one": "{{count}} elemento omitido",
+    "SKIPPED_other": "{{count}} elementos omitidos",
+    "SKIPPED_many": "{{count}} elementos omitidos",
+    "WARNINGS_one": "{{count}} advertencia",
+    "WARNINGS_other": "{{count}} advertencias",
+    "WARNINGS_many": "{{count}} advertencias",
+    "ALL_IMPORTED_one": "{{count}} colección importada",
+    "ALL_IMPORTED_other": "{{count}} colecciones importadas",
+    "ALL_IMPORTED_many": "{{count}} colecciones importadas",
+    "SOME_IMPORTED": "{{succeeded}} de {{total}} colecciones importadas",
+    "SEVERAL_FILES_one": "{{count}} archivo",
+    "SEVERAL_FILES_other": "{{count}} archivos",
+    "SEVERAL_FILES_many": "{{count}} archivos"
   }
 }

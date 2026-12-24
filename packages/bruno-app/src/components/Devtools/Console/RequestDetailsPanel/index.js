@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
@@ -21,7 +22,7 @@ const formatHeaders = (headers) => {
 };
 
 const formatBody = (body) => {
-  if (!body) return 'No body';
+  if (!body) return i18n.t('MESSAGES.NO_BODY');
   if (typeof body === 'string') return body;
   return JSON.stringify(body, null, 2);
 };

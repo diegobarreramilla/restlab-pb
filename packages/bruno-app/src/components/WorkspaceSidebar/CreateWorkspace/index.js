@@ -56,10 +56,9 @@ const CreateWorkspace = ({ onClose }) => {
         setIsSubmitting(true);
 
         await dispatch(createWorkspaceAction(values.workspaceName.trim(), values.workspaceFolderName, values.workspaceLocation));
-        toast.success(t('WORKSPACES.WORKSPACE_CREATED'));
         onClose();
       } catch (error) {
-        toast.error(multiLineMsg('An error occurred while creating the workspace', formatIpcError(error)));
+        toast.error(multiLineMsg(t('REQUEST_TABS.AN_ERROR_OCCURRED_WHILE_CREATING_THE'), formatIpcError(error)));
       } finally {
         setIsSubmitting(false);
       }

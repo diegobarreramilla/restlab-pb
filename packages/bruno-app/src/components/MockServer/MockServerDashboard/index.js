@@ -99,7 +99,7 @@ const MockServerDashboard = ({ instance, collection }) => {
       });
       return getMockServerPortError(portCheck, value);
     } catch (err) {
-      return err.message || 'Failed to validate port';
+      return err.message || t('MESSAGES.VALIDATE_PORT_FAILED');
     }
   };
 
@@ -153,7 +153,6 @@ const MockServerDashboard = ({ instance, collection }) => {
     try {
       await dispatch(stopMockServer({ mockServerUid })).unwrap();
       await dispatch(syncMockServerState(location));
-      toast.success(t('MOCK_SERVER.MOCK_SERVER_STOPPED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_STOP_MOCK_SERVER'));
     }

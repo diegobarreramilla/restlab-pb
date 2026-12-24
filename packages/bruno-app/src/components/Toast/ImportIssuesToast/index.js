@@ -4,7 +4,7 @@ import { IconAlertCircle, IconBrandGithub, IconCopy, IconDeviceFloppy, IconX } f
 import StyledWrapper from './StyledWrapper';
 import { ISSUES_URL } from 'utils/branding';
 import { isIssueUrlTooLong, openIssueReport } from 'utils/issue-report';
-import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel } from 'utils/importers/import-report';
+import { buildImportReportFileName, buildImportReportText, formatImportedCount, getImportReportSourceLabel, summarizeImportIssues } from 'utils/importers/import-report';
 import { useTranslation } from 'react-i18next';
 
 const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) => {
@@ -167,12 +167,7 @@ export const showImportIssuesToast = (issues, report = null) => {
     toast.dismiss(activeImportToastId);
   }
 
-  const errors = issues.filter((i) => i.severity === 'error');
-  const warnings = issues.filter((i) => i.severity === 'warning');
-  const parts = [];
-  if (errors.length > 0) parts.push(`${errors.length} item(s) skipped`);
-  if (warnings.length > 0) parts.push(`${warnings.length} warning(s)`);
-  const summary = parts.join(', ');
+  const summary = summarizeImportIssues(issues);
 
   activeImportToastId = toast.custom(
     (toastInstance) => (

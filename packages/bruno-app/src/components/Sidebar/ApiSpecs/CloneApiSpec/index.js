@@ -44,7 +44,6 @@ const CloneApiSpec = ({ apiSpec, onClose }) => {
     onSubmit: (values) =>
       dispatch(cloneApiSpec({ uid: apiSpec.uid, name: values.name.trim(), location: values.location || defaultLocation }))
         .then(() => {
-          toast.success(t('SIDEBAR.API_SPEC_CLONED'));
           onClose();
         })
         .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_CLONING_THE')))

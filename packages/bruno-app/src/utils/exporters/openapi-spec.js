@@ -364,7 +364,7 @@ export const exportApiSpec = ({ variables, items, name, environments }) => {
                 $ref: `#/components/requestBodies/${componentId}`
               };
             } catch (error) {
-              addWarning(`Failed to parse JSON in request body: ${error.message}`, item?.name);
+              addWarning(i18n.t('MESSAGES.BODY_JSON_INVALID', { reason: error.message }), item?.name);
               const componentId = getItemComponentId();
               components.schemas[componentId] = {
                 type: 'object',
@@ -391,7 +391,7 @@ export const exportApiSpec = ({ variables, items, name, environments }) => {
             try {
               const jsonResult = xmlToJson(body?.xml);
               if (!jsonResult) {
-                addWarning('Failed to parse XML in request body', item?.name);
+                addWarning(i18n.t('MESSAGES.BODY_XML_UNREADABLE'), item?.name);
                 break;
               }
               const componentId = getItemComponentId();
@@ -413,7 +413,7 @@ export const exportApiSpec = ({ variables, items, name, environments }) => {
                 $ref: `#/components/requestBodies/${componentId}`
               };
             } catch (error) {
-              addWarning(`Failed to parse XML in request body: ${error.message}`, item?.name);
+              addWarning(i18n.t('MESSAGES.BODY_XML_INVALID', { reason: error.message }), item?.name);
             }
             break;
           case 'multipartForm':

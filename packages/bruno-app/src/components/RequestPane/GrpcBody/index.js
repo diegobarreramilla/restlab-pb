@@ -106,11 +106,11 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
     try {
       const { success, error } = await sendGrpcMessage(item, collection.uid, content);
       if (!success) {
-        toastError(new Error(error), 'Message not sent');
+        toastError(new Error(error), t('MESSAGES.MESSAGE_NOT_SENT'));
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      toastError(error, 'Message not sent');
+      toastError(error, t('MESSAGES.MESSAGE_NOT_SENT'));
     }
   };
 

@@ -164,7 +164,6 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
     }));
     dispatch(saveRequest(item.uid, collection.uid, true))
       .then(() => {
-        toast.success(t('SIDEBAR.EXAMPLE_RENAMED_TO', { newName }));
         setShowRenameModal(false);
       });
   };

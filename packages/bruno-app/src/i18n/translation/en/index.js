@@ -29,6 +29,8 @@ import git from './git.json';
 import globalSearch from './global-search.json';
 import importReport from './import-report.json';
 import issueReport from './issue-report.json';
+import messages from './messages.json';
+import keybindings from './keybindings.json';
 import migration from './migration.json';
 import migrationBackups from './migration-backups.json';
 import mockServer from './mock-server.json';
@@ -97,6 +99,8 @@ export default {
   ...globalSearch,
   ...importReport,
   ...issueReport,
+  ...messages,
+  ...keybindings,
   ...migration,
   ...migrationBackups,
   ...mockServer,

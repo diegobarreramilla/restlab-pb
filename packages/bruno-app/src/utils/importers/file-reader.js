@@ -77,7 +77,7 @@ export const readMultipleFiles = async (files) => {
 
   for (const file of files) {
     if (!file.name.toLowerCase().endsWith('.json')) {
-      invalidFiles.push({ fileName: file.name, error: 'Only JSON files are supported' });
+      invalidFiles.push({ fileName: file.name, error: i18n.t('MESSAGES.ONLY_JSON') });
       continue;
     }
 

@@ -26,7 +26,6 @@ const RenameCollection = ({ collectionUid, onClose }) => {
     onSubmit: (values) => {
       dispatch(renameCollection(values.name, collection.uid))
         .then(() => {
-          toast.success(t('SIDEBAR.COLLECTION_RENAMED'));
           onClose();
         })
         .catch((err) => {

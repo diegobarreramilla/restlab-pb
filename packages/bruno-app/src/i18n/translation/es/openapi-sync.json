@@ -142,8 +142,6 @@
     "RESTORE_ENDPOINT": "Restaurar endpoint",
     "ARE_YOU_SURE_YOU_WANT_TO_7": "¿Seguro que quieres restaurar «{{method}} {{path}}» en tu colección?",
     "RESTORE_ALL_MISSING": "Restaurar todos los que faltan",
-    "OPENAPI_SYNC_CONNECTED": "Sincronización con OpenAPI conectada",
-    "OPENAPI_SYNC_DISCONNECTED": "Sincronización con OpenAPI desconectada",
     "FAILED_TO_DISCONNECT_SYNC": "No se pudo desconectar la sincronización",
     "THE_URL_DOES_NOT_POINT_TO": "La URL no apunta a una especificación OpenAPI 3.x válida",
     "SETTINGS_SAVED": "Ajustes guardados",

@@ -22,7 +22,6 @@ const RenameApiSpec = ({ apiSpec, onClose }) => {
     onSubmit: (values) =>
       dispatch(renameApiSpec({ uid: apiSpec.uid, newName: values.name.trim() }))
         .then(() => {
-          toast.success(t('SIDEBAR.API_SPEC_RENAMED'));
           onClose();
         })
         .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_RENAMING_THE')))

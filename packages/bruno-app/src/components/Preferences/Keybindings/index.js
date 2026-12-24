@@ -331,7 +331,7 @@ const Keybindings = () => {
 
           return {
             action,
-            name: binding.name,
+            name: binding.nameKey ? t(binding.nameKey) : binding.name,
             keys: binding[os],
             readOnly: binding.readOnly,
             displayValue: binding.displayValue
@@ -340,11 +340,11 @@ const Keybindings = () => {
         .filter(Boolean);
 
       return {
-        heading: section.heading,
+        heading: t(section.headingKey),
         rows
       };
     }).filter((section) => section.rows.length > 0);
-  }, [keyBindings, os]);
+  }, [keyBindings, os, t]);
 
   // editingAction:
   // The row currently in edit mode.

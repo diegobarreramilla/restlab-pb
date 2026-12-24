@@ -184,9 +184,9 @@ const AdditionalParams = ({ item = {}, request, updateAuth, collection, handleSa
       </div>
       <Table
         headers={[
-          { name: 'Key', accessor: 'name', width: '30%' },
-          { name: 'Value', accessor: 'value', width: '30%' },
-          { name: 'Send In', accessor: 'sendIn', width: '150px' },
+          { name: t('COMMON.KEY'), accessor: 'name', width: '30%' },
+          { name: t('COMMON.VALUE'), accessor: 'value', width: '30%' },
+          { name: t('MESSAGES.SEND_IN'), accessor: 'sendIn', width: '150px' },
           { name: '', accessor: '', width: '15%' }
         ]}
       >

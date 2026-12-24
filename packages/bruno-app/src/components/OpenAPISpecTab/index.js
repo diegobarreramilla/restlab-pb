@@ -80,7 +80,7 @@ const OpenAPISpecTab = ({ collection, tabUid }) => {
         setSpecContent(prettyPrintSpec(result.content));
       }
     } catch (err) {
-      setError(err.message || 'Failed to read spec file');
+      setError(err.message || t('MESSAGES.READ_SPEC_FAILED'));
     } finally {
       setIsLoading(false);
     }

@@ -123,7 +123,7 @@ const ProtobufSettings = ({ collection }) => {
               <Tooltip
                 anchorId="proto-files-tooltip"
                 className="tooltip-mod font-normal"
-                html="Keep your proto files within the collection folder or the corresponding git repository to ensure paths remain valid when sharing the collection."
+                html={t('MESSAGES.PROTO_FILES_HINT')}
               />
             </label>
           </div>
@@ -228,7 +228,7 @@ const ProtobufSettings = ({ collection }) => {
               <Tooltip
                 anchorId="import-paths-tooltip"
                 className="tooltip-mod font-normal"
-                html="Add directories that contain proto files to be imported. These paths help resolve import statements in your proto files."
+                html={t('MESSAGES.PROTO_PATHS_HINT')}
               />
             </label>
           </div>

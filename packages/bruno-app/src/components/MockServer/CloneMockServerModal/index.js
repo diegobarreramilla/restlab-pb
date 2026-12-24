@@ -85,7 +85,7 @@ const CloneMockServerModal = ({
           return;
         }
       } catch (err) {
-        setFieldError('port', err.message || 'Failed to validate port');
+        setFieldError('port', err.message || t('MESSAGES.VALIDATE_PORT_FAILED'));
         return;
       }
 
@@ -121,7 +121,6 @@ const CloneMockServerModal = ({
         });
 
         dispatch(openMockServerDashboard(savedInstance, tabCollectionUid));
-        toast.success(t('MOCK_SERVER.MOCK_SERVER_CLONED'));
         onClose();
       } catch (err) {
         toast.error(err.message || t('MOCK_SERVER.FAILED_TO_CLONE_MOCK_SERVER'));

@@ -21,15 +21,6 @@ import { useTranslation } from 'react-i18next';
 const getPropertyFromDraftOrRequest = (propertyKey, item) =>
   item.draft ? get(item, `draft.${propertyKey}`, {}) : get(item, propertyKey, {});
 
-const ERRORS = {
-  timeout: {
-    invalid: `Timeout needs to be a valid number`
-  },
-  keepAliveInterval: {
-    invalid: `Timeout needs to be a valid number`
-  }
-};
-
 const WSSettingsPane = ({ item, collection }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
@@ -51,8 +42,8 @@ const WSSettingsPane = ({ item, collection }) => {
   };
 
   const formErrors = {
-    timeout: isNaN(Number(connectionTimeout)) && ERRORS.timeout.invalid,
-    keepAliveInterval: isNaN(Number(keepAliveInterval)) && ERRORS.keepAliveInterval.invalid
+    timeout: isNaN(Number(connectionTimeout)) && t('MESSAGES.TIMEOUT_INVALID'),
+    keepAliveInterval: isNaN(Number(keepAliveInterval)) && t('MESSAGES.TIMEOUT_INVALID')
   };
 
   return (

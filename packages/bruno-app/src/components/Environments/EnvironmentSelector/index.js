@@ -21,9 +21,9 @@ const TABS = [
   { id: 'global', labelKey: 'ENVIRONMENTS.GLOBAL_2', icon: <IconWorld size={16} strokeWidth={1.5} /> }
 ];
 
-const EMPTY_STATE_DESCRIPTIONS = {
-  collection: 'Create your first environment to begin working with your collection.',
-  global: 'Create your first global environment to begin working across collections.'
+const EMPTY_STATE_DESCRIPTION_KEYS = {
+  collection: 'MESSAGES.FIRST_ENVIRONMENT',
+  global: 'MESSAGES.FIRST_GLOBAL_ENVIRONMENT'
 };
 
 /**
@@ -211,7 +211,7 @@ const EnvironmentSelector = ({ collection }) => {
     [environments, globalEnvironments]
   );
 
-  const description = EMPTY_STATE_DESCRIPTIONS[activeTab];
+  const description = t(EMPTY_STATE_DESCRIPTION_KEYS[activeTab]);
 
   const hideDropdown = () => dropdownTippyRef.current?.hide();
 

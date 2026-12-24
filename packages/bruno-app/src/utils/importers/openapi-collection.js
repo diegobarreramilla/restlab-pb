@@ -45,7 +45,7 @@ export const isSwagger2Spec = (spec) => Boolean(spec?.swagger) && String(spec.sw
 
 export const buildOpenApiSyncBrunoConfig = (collection, { sourceUrl, groupBy, authPlacement, requestNameSource }) => ({
   version: collection.version || '1',
-  name: collection.name || 'Untitled Collection',
+  name: collection.name || i18n.t('REQUEST_TABS.UNTITLED_COLLECTION'),
   type: 'collection',
   ignore: ['node_modules', '.git'],
   ...collection.brunoConfig,

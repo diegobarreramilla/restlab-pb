@@ -200,7 +200,6 @@ const CollectionsList = ({ workspace }) => {
     dropdownRefs.current[collection.uid]?.hide();
     if (collection.failedToOpen || collection.notFoundLocally) {
       dispatch(removeCollectionFromWorkspaceAction(workspace.uid, collection.pathname))
-        .then(() => toast.success(t('WORKSPACE_HOME.COLLECTION_REMOVED_FROM_WORKSPACE')))
         .catch(() => toast.error(t('WORKSPACE_HOME.AN_ERROR_OCCURRED_WHILE_REMOVING_THE')));
       return;
     }

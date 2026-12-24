@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import { CHEVRON_ICON_SVG_TEXT, SCOPE_ICON } from 'utils/codemirror/scopeIcons';
 
@@ -57,7 +58,7 @@ const submitCreateEnvironment = ({
   const name = nameInput.value.trim();
 
   if (!name) {
-    showError('Environment name is required');
+    showError(i18n.t('MESSAGES.ENVIRONMENT_NAME_REQUIRED'));
     return;
   }
 
@@ -72,7 +73,7 @@ const submitCreateEnvironment = ({
       onSuccess(updatedScope || scope);
     })
     .catch((err) => {
-      showError(err?.message || 'Failed to create environment');
+      showError(err?.message || i18n.t('MESSAGES.CREATE_ENVIRONMENT_FAILED'));
 
       createButton.disabled = false;
       createButton.textContent = 'Create';
@@ -93,7 +94,7 @@ const renderCreateEnvironment = (row, scope, actions) => {
   const nameInput = document.createElement('input');
   nameInput.type = 'text';
   nameInput.className = 'var-add-to-inline-env-name-input';
-  nameInput.placeholder = 'Enter environment name';
+  nameInput.placeholder = i18n.t('MESSAGES.ENTER_ENVIRONMENT_NAME');
   nameInput.setAttribute('aria-label', `${scope.label} name`);
   nameInput.setAttribute(
     'data-testid',
@@ -173,7 +174,7 @@ const renderNoEnvironmentInline = (row, scope, actions) => {
   createLink.type = 'button';
   createLink.className = 'var-add-to-link-button';
   createLink.setAttribute('data-testid', 'var-info-add-to-create-env-button');
-  createLink.textContent = 'Create One';
+  createLink.textContent = i18n.t('MESSAGES.CREATE_ONE');
 
   createLink.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -220,7 +221,7 @@ function createAddToScopeSwitcherDOM() {
 
   const toggleLabel = document.createElement('span');
   toggleLabel.className = 'var-add-to-toggle-label';
-  toggleLabel.textContent = 'Add to';
+  toggleLabel.textContent = i18n.t('MESSAGES.ADD_TO');
   toggle.appendChild(toggleLabel);
 
   const toggleChevron = document.createElement('span');

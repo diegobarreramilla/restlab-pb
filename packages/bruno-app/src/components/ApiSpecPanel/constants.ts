@@ -1,6 +1,17 @@
+import i18n from 'src/i18n';
+
+// Read when shown, so they follow the interface's language.
 export const SPEC_PREVIEW_ERRORS = {
-  EMPTY: 'Unable to render preview: No API definition provided.',
-  INVALID_YAML_JSON: 'Unable to render preview: content is not a valid YAML or JSON.',
-  INVALID_OPENAPI: 'Unable to render preview: content is not a valid OpenAPI specification.',
-  TIMEOUT: 'Preview timed out. The spec may be too large or contain unsupported content.'
-} as const;
+  get EMPTY() {
+    return i18n.t('MESSAGES.PREVIEW_EMPTY');
+  },
+  get INVALID_YAML_JSON() {
+    return i18n.t('MESSAGES.PREVIEW_INVALID_CONTENT');
+  },
+  get INVALID_OPENAPI() {
+    return i18n.t('MESSAGES.PREVIEW_INVALID_OPENAPI');
+  },
+  get TIMEOUT() {
+    return i18n.t('MESSAGES.PREVIEW_TIMEOUT');
+  }
+};

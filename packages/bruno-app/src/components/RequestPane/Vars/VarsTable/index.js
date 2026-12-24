@@ -66,7 +66,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
     if (key !== 'name') return null;
     if (!row.name || row.name.trim() === '') return null;
     if (!variableNameRegex.test(row.name)) {
-      return 'Variable contains invalid characters. Must only contain alphanumeric characters, "-", "_", "."';
+      return t('MESSAGES.VARIABLE_NAME_INVALID');
     }
     return null;
   }, []);
@@ -94,7 +94,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
       name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
           <span>{t('COMMON.EXPR')}</span>
-          <InfoTip className="tooltip-mod" content="You can write any valid JS expression here" infotipId={`request-${varType}-var`} />
+          <InfoTip className="tooltip-mod" content={t('MESSAGES.JS_EXPRESSION_HINT')} infotipId={`request-${varType}-var`} />
         </div>
       ),
       placeholder: varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR'),

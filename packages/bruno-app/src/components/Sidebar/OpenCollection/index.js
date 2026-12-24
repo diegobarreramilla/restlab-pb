@@ -28,9 +28,6 @@ const OpenCollectionModal = ({ onClose }) => {
   const notifyOpenResult = (result) => {
     const openedCount = result?.opened?.length || 0;
     const failedCount = (result?.failed?.length || 0) + (result?.invalid?.length || 0);
-    if (openedCount > 0) {
-      toast.success(t('SIDEBAR.COLLECTIONS_ADDED', { count: openedCount }));
-    }
     if (failedCount > 0) {
       toast.error(t('SIDEBAR.COLLECTIONS_OPEN_FAILED', { count: failedCount }));
     }

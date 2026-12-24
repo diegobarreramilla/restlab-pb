@@ -162,21 +162,21 @@ const Themes = () => {
 
         {storedTheme === 'light' && (
           <>
-            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, 'Light Theme')}
+            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, t('MESSAGES.LIGHT_THEME_TITLE'))}
           </>
         )}
 
         {storedTheme === 'dark' && (
           <>
-            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, 'Dark Theme')}
+            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, t('MESSAGES.DARK_THEME_TITLE'))}
           </>
         )}
 
         {storedTheme === 'system' && (
           <>
-            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, 'Light Theme')}
+            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, t('MESSAGES.LIGHT_THEME_TITLE'))}
             <div className="section-divider" />
-            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, 'Dark Theme')}
+            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, t('MESSAGES.DARK_THEME_TITLE'))}
           </>
         )}
 

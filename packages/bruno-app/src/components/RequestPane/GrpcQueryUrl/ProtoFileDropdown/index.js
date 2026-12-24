@@ -52,8 +52,6 @@ const ProtoFileDropdown = ({
 
     if (alreadyExists) {
       toast.error(t('REQUEST_PANE.PROTO_FILE_ALREADY_EXISTS_IN_COLLECTION'));
-    } else {
-      toast.success(t('REQUEST_PANE.ADDED_PROTO_FILE_TO_COLLECTION'));
     }
 
     dispatch(updateRequestProtoPath({
@@ -101,8 +99,6 @@ const ProtoFileDropdown = ({
       }
       return;
     }
-
-    toast.success(t('REQUEST_PANE.ADDED_IMPORT_PATH_TO_COLLECTION'));
   };
 
   const handleToggleImportPath = async (index) => {
@@ -113,8 +109,6 @@ const ProtoFileDropdown = ({
       }
       return;
     }
-
-    toast.success(enabled ? t('REQUEST_PANE.IMPORT_PATH_ENABLED') : t('REQUEST_PANE.IMPORT_PATH_DISABLED'));
   };
 
   const handleOpenCollectionProtobufSettings = (e) => {

@@ -46,6 +46,7 @@
     "OPEN_PREFERENCES": "Open Preferences",
     "OPEN_AUTH": "Open Auth",
     "OPEN_SETTINGS": "Open Settings",
-    "DISMISS": "Dismiss explanation"
+    "DISMISS": "Dismiss explanation",
+    "SERVER_ERROR": "The server failed while handling this request. The cause is on its side."
   }
 }

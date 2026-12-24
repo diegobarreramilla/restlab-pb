@@ -262,7 +262,7 @@ const getBase64DecodedSize = (base64) => {
 // JavaScript and was ~220 ms of an 850 ms main-thread block on a 10 MB response (docs/perf/README.md 6.6).
 // `ignoreBOM: true` keeps a leading BOM, as `Buffer#toString` does. Input that `atob` rejects (whitespace,
 // URL-safe alphabet) goes through `Buffer`, which is lenient.
-const decodeBase64Utf8 = (base64) => {
+export const decodeBase64Utf8 = (base64) => {
   try {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);

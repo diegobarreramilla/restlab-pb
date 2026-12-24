@@ -75,7 +75,6 @@
     "ENVIRONMENT_NAME": "Environment Name",
     "ARE_YOU_SURE_YOU_WANT_TO": "Are you sure you want to delete <c0>{{filename}}</c0> file?",
     "DELETE_FILE": "Delete {{filename}} File",
-    "ENVIRONMENT_RENAMED": "Environment renamed!",
     "AN_ERROR_OCCURRED_WHILE_RENAMING_THE": "An error occurred while renaming the environment",
     "INHERITING_VARIABLES_FROM": "Inheriting variables from {{inheritedEnvironmentName}}",
     "STOPPED_INHERITING_VARIABLES": "Stopped inheriting variables",
@@ -86,9 +85,7 @@
     "CLEAR_SEARCH": "Clear search",
     "ENTER": "{{confirmLabel}} (Enter)",
     "FAILED_TO_ACTIVATE_ENVIRONMENT": "Failed to activate environment",
-    "FILE_CREATED": "{{newDotEnvName}} file created!",
     "FAILED_TO_CREATE_ENV_FILE": "Failed to create .env file",
-    "FILE_DELETED": "{{filename}} file deleted!",
     "FAILED_TO_DELETE_ENV_FILE": "Failed to delete .env file",
     "NO_ENVIRONMENTS": "No Environments",
     "IMPORT_ENVIRONMENT": "Import Environment",
@@ -115,8 +112,6 @@
     "CIRCULAR_INHERITANCE_PATH": "Circular inheritance: <path/>",
     "DELETES_ENVIRONMENT_FILES_FROM_DISK": "This permanently deletes the environment files from disk. This cannot be undone.",
     "DELETES_ENVIRONMENTS_FROM_WORKSPACE": "This permanently deletes the environments from this workspace. This cannot be undone.",
-    "ENVIRONMENTS_DELETED_one": "{{count}} environment deleted",
-    "ENVIRONMENTS_DELETED_other": "{{count}} environments deleted",
     "DELETE_SELECTED_one": "Delete ({{count}})",
     "DELETE_SELECTED_other": "Delete ({{count}})",
     "EXPORTED_TO_FOLDER": "Environments exported successfully to {{folder}} folder",
@@ -179,6 +174,9 @@
     "INVALID_VARIABLE_NAMES": "Invalid variable name(s): {{names}}",
     "INVALID_VARIABLE_NAME_CHARACTERS": "Variable contains invalid characters. Must only contain alphanumeric characters, \"-\", \"_\", \".\"",
     "DUPLICATE_SECRET_NAMES": "Duplicate secret names are not allowed",
-    "SECRET_NAMES_MUST_BE_UNIQUE": "Secret names must be unique"
+    "SECRET_NAMES_MUST_BE_UNIQUE": "Secret names must be unique",
+    "ENV_FILE_NAME_START": "The file name must start with .env",
+    "INVALID_FILE_NAME": "Invalid file name",
+    "FILE_ALREADY_EXISTS": "File already exists"
   }
 }

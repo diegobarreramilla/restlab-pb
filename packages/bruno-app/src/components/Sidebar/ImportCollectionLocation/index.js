@@ -116,7 +116,7 @@ const convertCollection = async (format, rawData, { groupingType, collectionForm
     return { collection, issues, report };
   } catch (err) {
     console.error('Conversion error:', err);
-    toastError(err, 'Failed to convert collection');
+    toastError(err, i18n.t('MESSAGES.CONVERT_COLLECTION_FAILED'));
     throw err;
   }
 };

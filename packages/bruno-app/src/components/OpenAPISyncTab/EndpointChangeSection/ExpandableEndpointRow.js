@@ -56,7 +56,7 @@ const ExpandableEndpointRow = ({ endpoint, decision, onDecisionChange, collectio
       }
     } catch (err) {
       if (requestId !== requestIdRef.current) return;
-      setError(formatIpcError(err) || 'Failed to load diff data');
+      setError(formatIpcError(err) || t('MESSAGES.LOAD_DIFF_FAILED'));
     } finally {
       if (requestId === requestIdRef.current) setIsLoading(false);
     }

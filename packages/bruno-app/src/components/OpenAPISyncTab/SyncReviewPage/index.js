@@ -178,15 +178,15 @@ const SyncReviewPage = ({
     const isSkipped = (ep) => decisions[ep.id] === 'keep-mine';
 
     // Accepted — changes that will be applied
-    addGroup('New endpoints to add', 'add', specAddedEndpoints.filter(isAccepted));
-    addGroup('Endpoints to update', 'update', specUpdatedEndpoints.filter(isAccepted));
-    addGroup('Endpoints to delete', 'remove', specRemovedEndpoints.filter(isAccepted));
+    addGroup(t('MESSAGES.ENDPOINTS_TO_ADD'), 'add', specAddedEndpoints.filter(isAccepted));
+    addGroup(t('MESSAGES.ENDPOINTS_TO_UPDATE'), 'update', specUpdatedEndpoints.filter(isAccepted));
+    addGroup(t('MESSAGES.ENDPOINTS_TO_DELETE'), 'remove', specRemovedEndpoints.filter(isAccepted));
 
     // Skipped — changes that will be preserved as-is
-    addGroup('Keeping local version', 'keep', specUpdatedEndpoints.filter((ep) => ep.conflict && isSkipped(ep)));
-    addGroup('Retaining removed endpoints', 'keep', specRemovedEndpoints.filter(isSkipped));
-    addGroup('Skipped new endpoints', 'keep', specAddedEndpoints.filter(isSkipped));
-    addGroup('Keeping current version (skipped updates)', 'keep', specUpdatedEndpoints.filter((ep) => !ep.conflict && isSkipped(ep)));
+    addGroup(t('MESSAGES.KEEPING_LOCAL'), 'keep', specUpdatedEndpoints.filter((ep) => ep.conflict && isSkipped(ep)));
+    addGroup(t('MESSAGES.RETAINING_REMOVED'), 'keep', specRemovedEndpoints.filter(isSkipped));
+    addGroup(t('MESSAGES.SKIPPED_NEW'), 'keep', specAddedEndpoints.filter(isSkipped));
+    addGroup(t('MESSAGES.KEEPING_CURRENT'), 'keep', specUpdatedEndpoints.filter((ep) => !ep.conflict && isSkipped(ep)));
 
     return groups;
   }, [specAddedEndpoints, specUpdatedEndpoints, specRemovedEndpoints, decisions]);
@@ -347,7 +347,7 @@ const SyncReviewPage = ({
                       collectionPath={collectionPath}
                       newSpec={newSpec}
                       showDecisions={true}
-                      decisionLabels={{ keep: 'Keep Current', accept: 'Update' }}
+                      decisionLabels={{ keep: t('MESSAGES.KEEP_CURRENT'), accept: 'Update' }}
                       collectionUid={collectionUid}
                       preserveValues={preserveValues}
                     />

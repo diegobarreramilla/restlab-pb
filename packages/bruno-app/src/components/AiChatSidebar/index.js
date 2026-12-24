@@ -251,7 +251,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
     // Anything else (collection-settings, runner, variables, openapi-sync,
     // .js files in File Mode …) falls back to the collection root so the AI
     // button always opens a useful chat instead of a no-op.
-    return { kind: 'collection', pathname: collection.pathname || '', name: collection.name || 'Untitled Collection' };
+    return { kind: 'collection', pathname: collection.pathname || '', name: collection.name || t('REQUEST_TABS.UNTITLED_COLLECTION') };
   }, [focusedTab, collection, activeItem]);
 
   const currentChat = allChats[activeTabUid] || { messages: [], isLoading: false, error: null, historyList: [] };
@@ -462,7 +462,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
       .filter(([, chat]) => chat.messages?.length > 0)
       .map(([tabUid, chat]) => {
         if (tabUid === collection.uid) {
-          return { id: tabUid, name: collection.name || 'Untitled Collection', method: 'ROOT', messageCount: chat.messages.length };
+          return { id: tabUid, name: collection.name || t('REQUEST_TABS.UNTITLED_COLLECTION'), method: 'ROOT', messageCount: chat.messages.length };
         }
         const item = findItemInCollection(collection, tabUid);
         if (!item) return null;
@@ -832,8 +832,8 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                     newCode={write.content}
                     contentTypeLabel={CONTENT_TYPE_LABEL_KEYS[write.type] ? t(CONTENT_TYPE_LABEL_KEYS[write.type]) : write.type}
                     warning={
-                      notRead ? 'Content was not read first — changes may overwrite unrelated edits'
-                        : isStale ? 'Content has been modified since AI read it'
+                      notRead ? t('MESSAGES.CONTENT_NOT_READ')
+                        : isStale ? t('MESSAGES.CONTENT_CHANGED_SINCE_READ')
                           : null
                     }
                     disableAccept={isStale || notRead}

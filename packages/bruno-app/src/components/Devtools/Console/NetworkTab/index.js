@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import React, { useMemo } from 'react';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useSelector, useDispatch } from 'react-redux';
@@ -68,7 +69,7 @@ const RequestRow = ({ request, isSelected, onClick, gridTemplateColumns }) => {
   };
 
   const getUrl = () => {
-    return req?.url || 'Unknown URL';
+    return req?.url || i18n.t('MESSAGES.UNKNOWN_URL');
   };
 
   const getDomain = () => {

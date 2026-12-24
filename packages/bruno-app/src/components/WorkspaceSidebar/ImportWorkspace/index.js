@@ -43,7 +43,7 @@ const ImportWorkspace = ({ onClose }) => {
         toast.success(t('WORKSPACES.WORKSPACE_IMPORTED_SUCCESSFULLY'));
         onClose();
       } catch (error) {
-        toast.error(multiLineMsg('Failed to import workspace', formatIpcError(error)));
+        toast.error(multiLineMsg(t('MESSAGES.IMPORT_WORKSPACE_FAILED'), formatIpcError(error)));
       } finally {
         setIsSubmitting(false);
       }

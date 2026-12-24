@@ -21,7 +21,7 @@ const SANDBOX_OPTIONS = [
     labelKey: 'COLLECTION_SETTINGS.DEVELOPER_MODE',
     descriptionKey: 'COLLECTION_SETTINGS.JAVASCRIPT_CODE_HAS_ACCESS_TO_THE',
     icon: IconCode,
-    warning: 'Use only if you trust the authors of the collection',
+    warningKey: 'MESSAGES.SANDBOX_WARNING',
     recommended: false
   }
 ];
@@ -98,7 +98,7 @@ const JsSandboxMode = ({ collection }) => {
             {t(option.labelKey)}
             {option.recommended && <span className="recommended-badge">{t('COLLECTION_SETTINGS.RECOMMENDED')}</span>}
           </div>
-          {option.warning && (<div><span className="developer-mode-warning">{option.warning}</span></div>)}
+          {option.warningKey && (<div><span className="developer-mode-warning">{t(option.warningKey)}</span></div>)}
           <div className="sandbox-option-description">{t(option.descriptionKey)}</div>
         </div>
       </button>
@@ -107,7 +107,7 @@ const JsSandboxMode = ({ collection }) => {
 
   const triggerIcon = (
     <div>
-      <ToolHint text={`${selectedMode === 'developer' ? 'Developer Mode' : 'Safe Mode'}`} toolhintId="JavascriptSandboxToolhintId" place="bottom">
+      <ToolHint text={`${selectedMode === 'developer' ? t('MESSAGES.DEVELOPER_MODE') : t('MESSAGES.SAFE_MODE')}`} toolhintId="JavascriptSandboxToolhintId" place="bottom">
         <div className={`sandbox-icon ${selectedMode === 'developer' ? 'developer-mode' : 'safe-mode'}`} data-testid="sandbox-mode-selector">
           {selectedMode === 'developer' ? <IconCode size={14} strokeWidth={2} /> : <IconShieldCheck size={14} strokeWidth={2} />}
         </div>

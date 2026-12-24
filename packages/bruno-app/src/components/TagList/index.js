@@ -27,18 +27,18 @@ const TagList = ({ tagsHintList = [], handleAddTag, tags, handleRemoveTag, onSav
     }
     if (!tagNameRegex.test(text)) {
       setError(isBruFormat
-        ? 'Tags in BRU format must only contain letters, numbers, "-", "_".'
-        : 'Tags must only contain letters, numbers, spaces, "-", "_"'
+        ? t('MESSAGES.TAG_INVALID_BRU')
+        : t('MESSAGES.TAG_INVALID')
       );
       return;
     }
     if (tags.includes(text)) {
-      setError(`Tag "${text}" already exists`);
+      setError(t('MESSAGES.TAG_EXISTS', { tag: text }));
       return;
     }
     const inherited = inheritedTags.find(({ tag }) => tag === text);
     if (inherited) {
-      setError(`Tag "${text}" is already inherited from folder "${inherited.folder.name}"`);
+      setError(t('MESSAGES.TAG_INHERITED', { tag: text, folder: inherited.folder.name }));
       return;
     }
     if (handleValidation) {

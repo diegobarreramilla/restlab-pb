@@ -255,9 +255,51 @@ const auditSource = () => {
   return result;
 };
 
+// A sentence anywhere else in the code: returned by a helper, the fallback of `err.message || '…'`, a value in a
+// map. The names say nothing there, so the text itself decides: a capital and two words or more.
+const PHRASE = /^[A-Z][a-z']+[ ,]+[A-Za-z'"]/;
+// Files whose phrases are not interface text, and phrases that are matched or sent, never shown
+const PHRASE_FREE_FILES = [
+  /(^|\/)get-(grpc-)?status-code-phrase\.js$/, // the protocols' own names
+  /^providers\/Hotkeys\/keyMappings\.js$/, // shown through nameKey
+  /^utils\/codemirror\/autocomplete\.js$/,
+  /^utils\/(agent-|importers\/import-report\.js|server-logs\/)/, // text for an agent, a saved file or a pattern
+  /^utils\/common\/regex\.js$/,
+  /^components\/Devtools\/Console\/ErrorDetailsPanel\//, // body of a report on the project's tracker
+  /^providers\/ReduxStore\/slices\/collections\/actions\.js$/, // answers to the user's agent
+  /^themes\//
+];
+const PHRASES_NOT_SHOWN = new Set(['Collection settings', 'Expected to find a valid target', 'Untitled Workspace', 'Postman Collection', 'Insomnia Collection', 'Bruno Collection', 'Azure DevOps', 'Mock Response', 'Import environment']);
+
+const auditPhrases = () => {
+  const found = [];
+  for (const file of listFiles(SRC)) {
+    const name = path.relative(SRC, file).split(path.sep).join('/');
+    if (PHRASE_FREE_FILES.some((pattern) => pattern.test(name))) continue;
+    const ast = babel.parseSync(fs.readFileSync(file, 'utf8'), {
+      filename: file,
+      babelrc: false,
+      configFile: false,
+      parserOpts: { sourceType: 'module', plugins: ['jsx', 'typescript'], errorRecovery: true }
+    });
+    const isInternal = (parent) => parent.isImportDeclaration() || parent.isThrowStatement() || parent.isTaggedTemplateExpression()
+      || (parent.isNewExpression() && /Error$/.test(parent.node.callee.name || ''))
+      || (parent.isCallExpression() && /(^|\.)console\.|^((i18n\.)?t|addLog)$/.test(parent.get('callee').toString()));
+    babel.traverse(ast, {
+      'StringLiteral|TemplateElement'(nodePath) {
+        const text = nodePath.isStringLiteral() ? nodePath.node.value : nodePath.node.value.cooked;
+        if (!text || !PHRASE.test(text) || PHRASES_NOT_SHOWN.has(text) || untranslatable.has(text)) return;
+        if (/monospace|Error invoking remote method/.test(text) || nodePath.findParent(isInternal)) return;
+        found.push(`${name}:${nodePath.node.loc.start.line}  ${text.slice(0, 100)}`);
+      }
+    });
+  }
+  return found;
+};
+
 const countsOf = (result) => Object.fromEntries(Object.entries(result).map(([file, findings]) => [file, findings.length]).sort(([a], [b]) => a.localeCompare(b)));
 
-module.exports = { auditSource, countsOf, BASELINE };
+module.exports = { auditSource, auditPhrases, countsOf, BASELINE };
 
 if (require.main === module) {
   const result = auditSource();

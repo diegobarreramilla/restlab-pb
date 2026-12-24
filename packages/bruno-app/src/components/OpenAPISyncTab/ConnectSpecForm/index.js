@@ -8,17 +8,12 @@ import { isSpecSourceReady } from 'components/OpenAPISyncTab/SpecSourcePicker/ut
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 
-const FEATURES = [
-  'Detect new, modified, and removed endpoints',
-  'Track local changes against the spec',
-  'Sync collection with a single click',
-  'Your tests, assertions, and scripts are preserved during sync'
-];
+const FEATURE_KEYS = ['MESSAGES.FEATURE_DETECT', 'MESSAGES.FEATURE_TRACK', 'MESSAGES.FEATURE_SYNC', 'MESSAGES.FEATURE_PRESERVED'];
 
-const SOURCE_HINTS = {
-  workspace: 'Select the spec from the active workspace',
-  url: 'Supports OpenAPI 3.x specifications in JSON or YAML format',
-  file: 'Select a local OpenAPI/Swagger JSON or YAML file'
+const SOURCE_HINT_KEYS = {
+  workspace: 'MESSAGES.SOURCE_HINT_WORKSPACE',
+  url: 'MESSAGES.SOURCE_HINT_URL',
+  file: 'MESSAGES.SOURCE_HINT_FILE'
 };
 
 const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, onConnect }) => {
@@ -73,14 +68,14 @@ const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, 
             </Button>
           )}
         />
-        <p className="setup-hint">{SOURCE_HINTS[mode]}</p>
+        <p className="setup-hint">{t(SOURCE_HINT_KEYS[mode])}</p>
         {error && (
           <p className="setup-error" role="alert" data-testid="openapi-connect-error">{error}</p>
         )}
       </form>
 
       <div className="setup-features">
-        {FEATURES.map((text) => (
+        {FEATURE_KEYS.map((key) => t(key)).map((text) => (
           <div className="setup-feature" key={text}>
             <IconCheck size={16} />
             <span>{text}</span>

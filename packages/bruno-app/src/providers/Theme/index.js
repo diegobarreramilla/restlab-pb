@@ -153,7 +153,7 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
     // Validate the theme against the schema
     const validationResult = validator.validate(selectedTheme, themeSchema);
     if (!validationResult.valid) {
-      const errors = validationResult.errors?.map((e) => e.stack).join(', ') || 'Unknown validation error';
+      const errors = validationResult.errors?.map((e) => e.stack).join(', ') || t('MESSAGES.UNKNOWN_VALIDATION_ERROR');
       console.error(`Theme "${variantName}" validation failed:`, errors);
       toast.error(t('APP.INVALID_THEME_USING_DEFAULT_THEME', { variantName, context: fallbackName.toUpperCase() }), {
         duration: 4000,

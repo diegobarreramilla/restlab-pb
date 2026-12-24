@@ -40,7 +40,6 @@ const NewApp = ({ collectionUid, item, onClose }) => {
         })
       )
         .then(() => {
-          toast.success(t('SIDEBAR.APP_CREATED'));
           onClose();
         })
         .catch((err) => toast.error(err?.message || t('SIDEBAR.FAILED_TO_CREATE_APP')))

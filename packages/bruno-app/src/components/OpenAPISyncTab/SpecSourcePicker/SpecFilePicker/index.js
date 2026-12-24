@@ -30,7 +30,7 @@ const SpecFilePicker = ({ value, onChange, onError }) => {
       const filePath = window.ipcRenderer.getFilePath(file);
       if (filePath) onChange(filePath);
     } catch (err) {
-      if (isLatestPick()) onError(err.message || 'Failed to read the selected file');
+      if (isLatestPick()) onError(err.message || t('MESSAGES.READ_FILE_FAILED'));
     }
   };
 

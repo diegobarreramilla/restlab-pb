@@ -53,7 +53,6 @@ const RenameMockServerModal = ({ instance, onClose }) => {
       try {
         await dispatch(saveMockServerInstance(nextInstance));
         dispatch(updateMockServerTabName(nextInstance));
-        toast.success(t('MOCK_SERVER.MOCK_SERVER_RENAMED'));
         onClose();
       } catch (err) {
         toast.error(err?.message || t('MOCK_SERVER.FAILED_TO_RENAME_MOCK_SERVER'));

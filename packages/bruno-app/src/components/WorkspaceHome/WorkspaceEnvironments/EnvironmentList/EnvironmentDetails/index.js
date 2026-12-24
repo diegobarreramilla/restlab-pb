@@ -70,15 +70,15 @@ const EnvironmentDetails = ({ environment, setIsModified, collection, searchQuer
 
   const validateEnvironmentName = (name) => {
     if (!name || name.trim() === '') {
-      return 'Name is required';
+      return t('COMMON.NAME_IS_REQUIRED');
     }
 
     if (name.length < 1) {
-      return 'Must be at least 1 character';
+      return t('COMMON.MIN_1_CHARACTER');
     }
 
     if (name.length > 255) {
-      return 'Must be 255 characters or less';
+      return t('COMMON.MAX_255_CHARACTERS');
     }
 
     if (!validateName(name)) {
@@ -89,7 +89,7 @@ const EnvironmentDetails = ({ environment, setIsModified, collection, searchQuer
     const isDuplicate = (globalEnvs || []).some((env) =>
       env?.uid !== environment.uid && env?.name?.toLowerCase().trim() === trimmedName);
     if (isDuplicate) {
-      return 'Environment already exists';
+      return t('ENVIRONMENTS.ENVIRONMENT_ALREADY_EXISTS');
     }
 
     return null;
@@ -114,7 +114,6 @@ const EnvironmentDetails = ({ environment, setIsModified, collection, searchQuer
 
     dispatch(renameGlobalEnvironment({ name: newName, environmentUid: environment.uid }))
       .then(() => {
-        toast.success(t('WORKSPACE_HOME.ENVIRONMENT_RENAMED'));
         setIsRenaming(false);
         setNewName('');
         setNameError('');

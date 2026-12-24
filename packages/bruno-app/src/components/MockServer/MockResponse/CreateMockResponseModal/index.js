@@ -80,7 +80,7 @@ const CreateMockResponseModal = ({ collection, existingResponses = [], onCreate,
     }
 
     if (useExample && !selectedExample) {
-      setExampleError('Select a collection example');
+      setExampleError(t('MESSAGES.SELECT_COLLECTION_EXAMPLE'));
       return;
     }
 

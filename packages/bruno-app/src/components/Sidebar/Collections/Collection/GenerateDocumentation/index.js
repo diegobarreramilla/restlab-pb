@@ -21,11 +21,7 @@ import { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } fro
 import { APP_NAME } from 'utils/branding';
 import { useTranslation } from 'react-i18next';
 
-const FEATURES = [
-  'Standalone HTML file - no server required',
-  'Interactive API playground',
-  'Host on any static file server'
-];
+const FEATURE_KEYS = ['MESSAGES.DOCS_STANDALONE', 'MESSAGES.DOCS_PLAYGROUND', 'MESSAGES.DOCS_HOST'];
 
 const CollectionNotFound = ({ onClose }) => {
   const { t } = useTranslation();
@@ -176,7 +172,7 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
               </p>
 
               <ul className="features flex flex-col list-none gap-2 p-0 mb-4">
-                {FEATURES.map((feature) => (
+                {FEATURE_KEYS.map((key) => t(key)).map((feature) => (
                   <li key={feature} className="flex items-center gap-2.5">
                     <IconCheck size={16} className="check-icon flex-shrink-0" aria-hidden="true" />
                     <span>{feature}</span>

@@ -82,8 +82,8 @@ const VisualDiffParams = ({ oldData, newData, showSide }) => {
 
   return (
     <>
-      {renderTable(queryParams, 'Query Parameters')}
-      {renderTable(pathParams, 'Path Parameters')}
+      {renderTable(queryParams, t('MESSAGES.QUERY_PARAMETERS'))}
+      {renderTable(pathParams, t('MESSAGES.PATH_PARAMETERS'))}
     </>
   );
 };

@@ -3,7 +3,6 @@
     "A_MOCK_SERVER_WITH_THIS_NAME": "A mock server with this name already exists",
     "THIS_PORT_IS_ALREADY_USED_BY": "This port is already used by another mock server",
     "WORKSPACE_PATH_IS_REQUIRED_TO_CLONE": "Workspace path is required to clone mock responses",
-    "MOCK_SERVER_CLONED": "Mock server cloned",
     "FAILED_TO_CLONE_MOCK_SERVER": "Failed to clone mock server",
     "CLONE_MOCK_SERVER": "Clone Mock Server",
     "CLONE": "Clone",
@@ -32,7 +31,6 @@
     "ADVANCED_SETTINGS": "Advanced settings",
     "RESPONSE_DELAY_MS": "Response delay (ms)",
     "WILL_PICK_THE_NEXT_AVAILABLE_PORT": "{{APP_NAME}} will pick the next available port automatically.",
-    "MOCK_SERVER_DELETED": "Mock server deleted",
     "FAILED_TO_DELETE_MOCK_SERVER": "Failed to delete mock server",
     "ARE_YOU_SURE_YOU_WANT_TO": "Are you sure you want to delete <c0>{{name}}</c0>?",
     "DELETE_MOCK_SERVER": "Delete Mock Server",
@@ -76,7 +74,6 @@
     "FAILED_TO_SYNC_MOCK_RESPONSES": "Failed to sync mock responses",
     "MOCK_RESPONSES_SYNCED_WITH_SPEC": "Mock responses synced with spec",
     "FAILED_TO_SYNC_MOCK_RESPONSES_WITH": "Failed to sync mock responses with spec",
-    "MOCK_RESPONSE_DELETED": "Mock response deleted",
     "FAILED_TO_DELETE_MOCK_RESPONSE": "Failed to delete mock response",
     "URL_COPIED": "URL copied",
     "ARE_YOU_SURE_YOU_WANT_TO_2": "Are you sure you want to delete the mock response <c0>{{name}}</c0>?",
@@ -132,7 +129,6 @@
     "SEARCH_ROUTES": "Search routes",
     "METHOD": "Method",
     "NO_ROUTES_MATCH_YOUR_FILTER": "No routes match your filter.",
-    "MOCK_SERVER_STOPPED": "Mock server stopped",
     "FAILED_TO_STOP_MOCK_SERVER": "Failed to stop mock server",
     "FAILED_TO_REFRESH_ROUTES": "Failed to refresh routes",
     "FAILED_TO_SAVE_MOCK_SERVER_NAME": "Failed to save mock server name",
@@ -147,12 +143,9 @@
     "RESPONSES_2": "Responses",
     "ROUTES_2": "Routes",
     "REQUEST_LOG": "Request Log",
-    "MOCK_SERVER_RENAMED": "Mock server renamed",
     "FAILED_TO_RENAME_MOCK_SERVER": "Failed to rename mock server",
     "RENAME_MOCK_SERVER": "Rename Mock Server",
-    "MOCK_RESPONSE_RENAMED": "Mock response renamed",
     "FAILED_TO_RENAME_MOCK_RESPONSE": "Failed to rename mock response",
-    "MOCK_RESPONSE_CLONED": "Mock response cloned",
     "FAILED_TO_CLONE_MOCK_RESPONSE": "Failed to clone mock response",
     "MOCK_RESPONSE_ACTIONS": "Mock response actions",
     "TOGGLE_MOCK_RESPONSES": "Toggle mock responses",
@@ -199,6 +192,7 @@
     "RUNNING_ON_PORT": "Running on port {{port}}",
     "STARTING": "Starting...",
     "STOPPING": "Stopping...",
-    "STOPPED": "Stopped"
+    "STOPPED": "Stopped",
+    "MOCK_RETURNED": "The mock returned {{status}}"
   }
 }

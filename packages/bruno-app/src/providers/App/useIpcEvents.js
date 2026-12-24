@@ -54,6 +54,7 @@ import { addLog } from 'providers/ReduxStore/slices/logs';
 import { updateSystemResources } from 'providers/ReduxStore/slices/performance';
 import { apiSpecAddFileEvent, apiSpecChangeFileEvent } from 'providers/ReduxStore/slices/apiSpec';
 import { useTranslation } from 'react-i18next';
+import { applyLanguage } from 'src/i18n';
 
 const useIpcEvents = () => {
   const { t } = useTranslation();
@@ -357,6 +358,7 @@ const useIpcEvents = () => {
     });
 
     const removePreferencesUpdatesListener = ipcRenderer.on('main:load-preferences', (val) => {
+      applyLanguage(val?.display?.language);
       dispatch(updatePreferences(val));
     });
 

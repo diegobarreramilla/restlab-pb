@@ -27,7 +27,7 @@ export const DEFAULT_API_SPEC_EXTENSION = '.yaml';
 
 export const getApiSpecRejectionReason = (data, specType) => {
   if (specType !== 'openapi') {
-    return 'That URL does not return an OpenAPI specification.';
+    return i18n.t('MESSAGES.URL_RETURNS_NO_SPEC');
   }
 
   const readVersion = (value) => (typeof value === 'string' ? value.trim().slice(0, 20) : '');

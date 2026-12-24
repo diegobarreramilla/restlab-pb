@@ -6,17 +6,17 @@ export const KEY_BINDING_SECTIONS = [
   {
     headingKey: 'APP.TABS',
     bindings: {
-      closeTab: { mac: 'command+bind+w', windows: 'ctrl+bind+w', name: 'Close Tab' }, // D
-      closeAllTabs: { mac: 'command+bind+shift+bind+w', windows: 'ctrl+bind+shift+bind+w', name: 'Close All Tabs' }, // D
-      save: { mac: 'command+bind+s', windows: 'ctrl+bind+s', name: 'Save' }, // D
-      saveAllTabs: { mac: 'command+bind+shift+bind+s', windows: 'ctrl+bind+shift+bind+s', name: 'Save All Tabs' }, // D
-      reopenLastClosedTab: { mac: 'command+bind+shift+bind+t', windows: 'ctrl+bind+shift+bind+t', name: 'Reopen Last Closed Tab' }, // D
-      switchToTabAtPosition: { mac: 'command+bind+1+bind+command+bind+8', windows: 'ctrl+bind+1+bind+ctrl+bind+8', name: 'Switch to Tab at Position', readOnly: true, displayValue: { mac: 'command+bind+1 - command+bind+8', windows: 'ctrl+bind+1 - ctrl+bind+8' } }, // D
-      switchToLastTab: { mac: 'command+bind+9', windows: 'ctrl+bind+9', name: 'Switch to Last Tab' }, // D
-      switchToPreviousTab: { mac: 'shift+bind+command+bind+[', windows: 'shift+bind+ctrl+bind+[', name: 'Switch to Previous Tab' }, // D
-      switchToNextTab: { mac: 'shift+bind+command+bind+]', windows: 'shift+bind+ctrl+bind+]', name: 'Switch to Next Tab' },
-      moveTabLeft: { mac: 'command+bind+[', windows: 'ctrl+bind+[', name: 'Move Tab Left' }, // D
-      moveTabRight: { mac: 'command+bind+]', windows: 'ctrl+bind+]', name: 'Move Tab Right' }, // D
+      closeTab: { mac: 'command+bind+w', windows: 'ctrl+bind+w', name: 'Close Tab', nameKey: 'KEYBINDINGS.CLOSE_TAB' }, // D
+      closeAllTabs: { mac: 'command+bind+shift+bind+w', windows: 'ctrl+bind+shift+bind+w', name: 'Close All Tabs', nameKey: 'KEYBINDINGS.CLOSE_ALL_TABS' }, // D
+      save: { mac: 'command+bind+s', windows: 'ctrl+bind+s', name: 'Save', nameKey: 'KEYBINDINGS.SAVE' }, // D
+      saveAllTabs: { mac: 'command+bind+shift+bind+s', windows: 'ctrl+bind+shift+bind+s', name: 'Save All Tabs', nameKey: 'KEYBINDINGS.SAVE_ALL_TABS' }, // D
+      reopenLastClosedTab: { mac: 'command+bind+shift+bind+t', windows: 'ctrl+bind+shift+bind+t', name: 'Reopen Last Closed Tab', nameKey: 'KEYBINDINGS.REOPEN_LAST_CLOSED_TAB' }, // D
+      switchToTabAtPosition: { mac: 'command+bind+1+bind+command+bind+8', windows: 'ctrl+bind+1+bind+ctrl+bind+8', name: 'Switch to Tab at Position', nameKey: 'KEYBINDINGS.SWITCH_TO_TAB_AT_POSITION', readOnly: true, displayValue: { mac: 'command+bind+1 - command+bind+8', windows: 'ctrl+bind+1 - ctrl+bind+8' } }, // D
+      switchToLastTab: { mac: 'command+bind+9', windows: 'ctrl+bind+9', name: 'Switch to Last Tab', nameKey: 'KEYBINDINGS.SWITCH_TO_LAST_TAB' }, // D
+      switchToPreviousTab: { mac: 'shift+bind+command+bind+[', windows: 'shift+bind+ctrl+bind+[', name: 'Switch to Previous Tab', nameKey: 'KEYBINDINGS.SWITCH_TO_PREVIOUS_TAB' }, // D
+      switchToNextTab: { mac: 'shift+bind+command+bind+]', windows: 'shift+bind+ctrl+bind+]', name: 'Switch to Next Tab', nameKey: 'KEYBINDINGS.SWITCH_TO_NEXT_TAB' },
+      moveTabLeft: { mac: 'command+bind+[', windows: 'ctrl+bind+[', name: 'Move Tab Left', nameKey: 'KEYBINDINGS.MOVE_TAB_LEFT' }, // D
+      moveTabRight: { mac: 'command+bind+]', windows: 'ctrl+bind+]', name: 'Move Tab Right', nameKey: 'KEYBINDINGS.MOVE_TAB_RIGHT' }, // D
       switchToTab1: { mac: 'command+bind+1', windows: 'ctrl+bind+1', name: 'Switch to Tab at Position', readOnly: true, hidden: true },
       switchToTab2: { mac: 'command+bind+2', windows: 'ctrl+bind+2', name: 'Switch to Tab at Position', readOnly: true, hidden: true },
       switchToTab3: { mac: 'command+bind+3', windows: 'ctrl+bind+3', name: 'Switch to Tab at Position', readOnly: true, hidden: true },
@@ -30,78 +30,78 @@ export const KEY_BINDING_SECTIONS = [
   {
     headingKey: 'APP.SIDEBAR',
     bindings: {
-      sidebarSearch: { mac: 'command+bind+f', windows: 'ctrl+bind+f', name: 'Search Sidebar' }, // D
-      copyItem: { mac: 'command+bind+c', windows: 'ctrl+bind+c', name: 'Copy Item' }, // D
-      pasteItem: { mac: 'command+bind+v', windows: 'ctrl+bind+v', name: 'Paste Item' }, // D
-      cloneItem: { mac: 'command+bind+d', windows: 'ctrl+bind+d', name: 'Clone Item' }, // D
-      renameItem: { mac: 'command+bind+r', windows: 'ctrl+bind+r', name: 'Rename Item' }, // D
-      collapseSidebar: { mac: 'command+bind+\\', windows: 'ctrl+bind+\\', name: 'Collapse Sidebar' } // D
+      sidebarSearch: { mac: 'command+bind+f', windows: 'ctrl+bind+f', name: 'Search Sidebar', nameKey: 'KEYBINDINGS.SIDEBAR_SEARCH' }, // D
+      copyItem: { mac: 'command+bind+c', windows: 'ctrl+bind+c', name: 'Copy Item', nameKey: 'KEYBINDINGS.COPY_ITEM' }, // D
+      pasteItem: { mac: 'command+bind+v', windows: 'ctrl+bind+v', name: 'Paste Item', nameKey: 'KEYBINDINGS.PASTE_ITEM' }, // D
+      cloneItem: { mac: 'command+bind+d', windows: 'ctrl+bind+d', name: 'Clone Item', nameKey: 'KEYBINDINGS.CLONE_ITEM' }, // D
+      renameItem: { mac: 'command+bind+r', windows: 'ctrl+bind+r', name: 'Rename Item', nameKey: 'KEYBINDINGS.RENAME_ITEM' }, // D
+      collapseSidebar: { mac: 'command+bind+\\', windows: 'ctrl+bind+\\', name: 'Collapse Sidebar', nameKey: 'KEYBINDINGS.COLLAPSE_SIDEBAR' } // D
     }
   },
   {
     headingKey: 'COMMON.REQUESTS',
     bindings: {
-      sendRequest: { mac: 'command+bind+enter', windows: 'ctrl+bind+enter', name: 'Send Request' }, // D
-      changeLayout: { mac: 'command+bind+j', windows: 'ctrl+bind+j', name: 'Change Orientation' }, // D
-      prettify: { mac: 'alt+bind+shift+bind+f', windows: 'alt+bind+shift+bind+f', name: 'Prettify' } // D
+      sendRequest: { mac: 'command+bind+enter', windows: 'ctrl+bind+enter', name: 'Send Request', nameKey: 'KEYBINDINGS.SEND_REQUEST' }, // D
+      changeLayout: { mac: 'command+bind+j', windows: 'ctrl+bind+j', name: 'Change Orientation', nameKey: 'KEYBINDINGS.CHANGE_LAYOUT' }, // D
+      prettify: { mac: 'alt+bind+shift+bind+f', windows: 'alt+bind+shift+bind+f', name: 'Prettify', nameKey: 'KEYBINDINGS.PRETTIFY' } // D
     }
   },
   {
     headingKey: 'APP.EDITOR',
     bindings: {
-      triggerAutocomplete: { mac: 'alt+bind+space', windows: 'ctrl+bind+space', name: 'Trigger Autocomplete' }
+      triggerAutocomplete: { mac: 'alt+bind+space', windows: 'ctrl+bind+space', name: 'Trigger Autocomplete', nameKey: 'KEYBINDINGS.TRIGGER_AUTOCOMPLETE' }
     }
   },
   {
     headingKey: 'APP.COLLECTIONS_ENVIRONMENT',
     bindings: {
-      importCollection: { mac: 'command+bind+o', windows: 'ctrl+bind+o', name: 'Import Collection' }, // D
-      editEnvironment: { mac: 'command+bind+e', windows: 'ctrl+bind+e', name: 'Edit Environment' }, // D
-      newRequest: { mac: 'command+bind+n', windows: 'ctrl+bind+n', name: 'New Request' } // D
+      importCollection: { mac: 'command+bind+o', windows: 'ctrl+bind+o', name: 'Import Collection', nameKey: 'KEYBINDINGS.IMPORT_COLLECTION' }, // D
+      editEnvironment: { mac: 'command+bind+e', windows: 'ctrl+bind+e', name: 'Edit Environment', nameKey: 'KEYBINDINGS.EDIT_ENVIRONMENT' }, // D
+      newRequest: { mac: 'command+bind+n', windows: 'ctrl+bind+n', name: 'New Request', nameKey: 'KEYBINDINGS.NEW_REQUEST' } // D
     }
   },
   {
     headingKey: 'APP.MODULES',
     bindings: {
-      showModule1: { mac: 'alt+bind+1', windows: 'alt+bind+1', name: 'Show Requests' },
-      showModule2: { mac: 'alt+bind+2', windows: 'alt+bind+2', name: 'Show Environments' },
-      showModule3: { mac: 'alt+bind+3', windows: 'alt+bind+3', name: 'Show Specification' },
-      showModule4: { mac: 'alt+bind+4', windows: 'alt+bind+4', name: 'Show Simulator' },
-      showModule5: { mac: 'alt+bind+5', windows: 'alt+bind+5', name: 'Show Runner' },
-      showModule6: { mac: 'alt+bind+6', windows: 'alt+bind+6', name: 'Show Git' },
-      showModule7: { mac: 'alt+bind+7', windows: 'alt+bind+7', name: 'Show Apps' }
+      showModule1: { mac: 'alt+bind+1', windows: 'alt+bind+1', name: 'Show Requests', nameKey: 'KEYBINDINGS.SHOW_MODULE_1' },
+      showModule2: { mac: 'alt+bind+2', windows: 'alt+bind+2', name: 'Show Environments', nameKey: 'KEYBINDINGS.SHOW_MODULE_2' },
+      showModule3: { mac: 'alt+bind+3', windows: 'alt+bind+3', name: 'Show Specification', nameKey: 'KEYBINDINGS.SHOW_MODULE_3' },
+      showModule4: { mac: 'alt+bind+4', windows: 'alt+bind+4', name: 'Show Simulator', nameKey: 'KEYBINDINGS.SHOW_MODULE_4' },
+      showModule5: { mac: 'alt+bind+5', windows: 'alt+bind+5', name: 'Show Runner', nameKey: 'KEYBINDINGS.SHOW_MODULE_5' },
+      showModule6: { mac: 'alt+bind+6', windows: 'alt+bind+6', name: 'Show Git', nameKey: 'KEYBINDINGS.SHOW_MODULE_6' },
+      showModule7: { mac: 'alt+bind+7', windows: 'alt+bind+7', name: 'Show Apps', nameKey: 'KEYBINDINGS.SHOW_MODULE_7' }
     }
   },
   {
     headingKey: 'COMMON.SEARCH',
     bindings: {
-      globalSearch: { mac: 'command+bind+k', windows: 'ctrl+bind+k', name: 'Global Search' } // D
+      globalSearch: { mac: 'command+bind+k', windows: 'ctrl+bind+k', name: 'Global Search', nameKey: 'KEYBINDINGS.GLOBAL_SEARCH' } // D
     }
   },
   {
     headingKey: 'COMMON.VIEW',
     bindings: {
-      zoomIn: { mac: 'command+bind+=', windows: 'ctrl+bind+=', name: 'Zoom In' },
-      zoomOut: { mac: 'command+bind+-', windows: 'ctrl+bind+-', name: 'Zoom Out' },
-      resetZoom: { mac: 'command+bind+0', windows: 'ctrl+bind+0', name: 'Reset Zoom' },
-      splitPaneRight: { mac: 'alt+bind+\\', windows: 'alt+bind+\\', name: 'Split Right' },
-      splitPaneDown: { mac: 'alt+bind+shift+bind+\\', windows: 'alt+bind+shift+bind+\\', name: 'Split Down' },
-      focusPaneLeft: { mac: 'alt+bind+h', windows: 'alt+bind+h', name: 'Focus Left Pane' },
-      focusPaneDown: { mac: 'alt+bind+j', windows: 'alt+bind+j', name: 'Focus Pane Below' },
-      focusPaneUp: { mac: 'alt+bind+k', windows: 'alt+bind+k', name: 'Focus Pane Above' },
-      focusPaneRight: { mac: 'alt+bind+l', windows: 'alt+bind+l', name: 'Focus Right Pane' }
+      zoomIn: { mac: 'command+bind+=', windows: 'ctrl+bind+=', name: 'Zoom In', nameKey: 'KEYBINDINGS.ZOOM_IN' },
+      zoomOut: { mac: 'command+bind+-', windows: 'ctrl+bind+-', name: 'Zoom Out', nameKey: 'KEYBINDINGS.ZOOM_OUT' },
+      resetZoom: { mac: 'command+bind+0', windows: 'ctrl+bind+0', name: 'Reset Zoom', nameKey: 'KEYBINDINGS.RESET_ZOOM' },
+      splitPaneRight: { mac: 'alt+bind+\\', windows: 'alt+bind+\\', name: 'Split Right', nameKey: 'KEYBINDINGS.SPLIT_PANE_RIGHT' },
+      splitPaneDown: { mac: 'alt+bind+shift+bind+\\', windows: 'alt+bind+shift+bind+\\', name: 'Split Down', nameKey: 'KEYBINDINGS.SPLIT_PANE_DOWN' },
+      focusPaneLeft: { mac: 'alt+bind+h', windows: 'alt+bind+h', name: 'Focus Left Pane', nameKey: 'KEYBINDINGS.FOCUS_PANE_LEFT' },
+      focusPaneDown: { mac: 'alt+bind+j', windows: 'alt+bind+j', name: 'Focus Pane Below', nameKey: 'KEYBINDINGS.FOCUS_PANE_DOWN' },
+      focusPaneUp: { mac: 'alt+bind+k', windows: 'alt+bind+k', name: 'Focus Pane Above', nameKey: 'KEYBINDINGS.FOCUS_PANE_UP' },
+      focusPaneRight: { mac: 'alt+bind+l', windows: 'alt+bind+l', name: 'Focus Right Pane', nameKey: 'KEYBINDINGS.FOCUS_PANE_RIGHT' }
     }
   },
   {
     headingKey: 'APP.DEVELOPER_TOOL',
     bindings: {
-      openTerminal: { mac: 'command+bind+t', windows: 'ctrl+bind+t', name: 'Open in Terminal' } // D
+      openTerminal: { mac: 'command+bind+t', windows: 'ctrl+bind+t', name: 'Open in Terminal', nameKey: 'KEYBINDINGS.OPEN_TERMINAL' } // D
     }
   },
   {
     headingKey: 'APP.OTHERS',
     bindings: {
-      openPreferences: { mac: 'command+bind+,', windows: 'ctrl+bind+,', name: 'Open Preferences' }, // D
+      openPreferences: { mac: 'command+bind+,', windows: 'ctrl+bind+,', name: 'Open Preferences', nameKey: 'KEYBINDINGS.OPEN_PREFERENCES' }, // D
       closeBruno: { mac: 'command+bind+q', windows: 'ctrl+bind+shift+bind+q', name: `Close ${APP_NAME}` } // D
     }
   }

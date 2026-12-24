@@ -33,7 +33,7 @@ const GenerateCollectionFromSpec = ({ apiSpec, onClose }) => {
         }
         onClose();
       })
-      .catch((error) => toastError(error, 'Failed to generate collection'))
+      .catch((error) => toastError(error, i18n.t('MESSAGES.GENERATE_COLLECTION_FAILED')))
       .finally(() => {
         isGeneratingRef.current = false;
       });

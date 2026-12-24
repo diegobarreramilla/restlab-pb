@@ -66,7 +66,6 @@ const MockResponseSidebarItem = ({
       }));
 
       setShowRenameModal(false);
-      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_RENAMED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_RENAME_MOCK_RESPONSE'));
     } finally {
@@ -88,7 +87,6 @@ const MockResponseSidebarItem = ({
       })).unwrap();
 
       openResponseTab(result.response || clonedResponse);
-      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_CLONED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_CLONE_MOCK_RESPONSE'));
     } finally {
@@ -107,7 +105,6 @@ const MockResponseSidebarItem = ({
       dispatch(closeTabs({ tabUids: [response.uid] }));
       dispatch(removeMockResponseEditor({ responseUid: response.uid }));
       setShowDeleteModal(false);
-      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_DELETED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_RESPONSE'));
     } finally {

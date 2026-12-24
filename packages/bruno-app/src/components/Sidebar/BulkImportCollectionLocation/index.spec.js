@@ -6,8 +6,11 @@ import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import { importCollection } from 'providers/ReduxStore/slices/collections/actions';
 import { convertOpenapiToBrunoWithReport } from 'utils/importers/openapi-collection';
+import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import BulkImportCollectionLocation, { normalizeName, generateUniqueName } from './index';
+
+jest.mock('components/Toast/ImportIssuesToast', () => ({ showImportIssuesToast: jest.fn() }));
 
 jest.mock('components/Modal', () => ({
   __esModule: true,
@@ -551,5 +554,43 @@ describe('BulkImportCollectionLocation OpenAPI Import configuration', () => {
       ['Orders API', syncEntry('/specs/orders.yaml', { groupBy: 'path', authPlacement: 'collection', requestNameSource: 'description' })],
       ['Postman Collection', undefined]
     ]);
+  });
+});
+
+describe('BulkImportCollectionLocation count of what was imported', () => {
+  beforeEach(() => {
+    importCollection.mockClear();
+    showImportIssuesToast.mockClear();
+  });
+
+  const converted = (title, extra) => ({ collection: { uid: 'converted', name: title, version: '1', items: [], environments: [] }, issues: [], ...extra });
+
+  it('adds up the files and names the one that could not be read', async () => {
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const warning = { severity: 'warning', path: 'GET /a', message: 'no body' };
+    convertOpenapiToBrunoWithReport
+      .mockReturnValueOnce(converted('Orders API', { issues: [warning], totalItems: 5, importedItems: 4, importedBreakdown: { requests: 3, folders: 1 } }))
+      .mockImplementationOnce(() => {
+        throw new Error('not a specification');
+      });
+    renderBulkImport([ordersSpec, usersSpec, postmanFile]);
+    await submitImport();
+
+    expect(showImportIssuesToast).toHaveBeenCalledTimes(1);
+    const [issues, report] = showImportIssuesToast.mock.calls[0];
+    expect(issues.map(({ severity, path }) => `${severity} ${path}`)).toEqual(['error users.yaml', 'warning Orders API > GET /a']);
+    expect(report).toEqual({
+      totalItems: 5,
+      importedItems: 4,
+      importedBreakdown: { requests: 3, folders: 1, environments: 0 },
+      collectionName: '3 files',
+      format: 'OpenAPI, Postman'
+    });
+  });
+
+  it('says nothing when every file came in whole', async () => {
+    renderBulkImport([ordersSpec, usersSpec]);
+    await submitImport();
+    expect(showImportIssuesToast).not.toHaveBeenCalled();
   });
 });

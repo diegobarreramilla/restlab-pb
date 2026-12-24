@@ -128,7 +128,7 @@ const useOpenAPISync = (collection) => {
   const checkForUpdates = async ({ sourceUrlOverride } = {}) => {
     const effectiveUrl = (sourceUrlOverride ?? sourceUrl).trim();
     if (!effectiveUrl) {
-      setError('Please enter a URL or select a file');
+      setError(t('MESSAGES.ENTER_URL_OR_FILE'));
       return;
     }
 
@@ -187,11 +187,11 @@ const useOpenAPISync = (collection) => {
       }
     } catch (err) {
       console.error('Error checking for updates:', err);
-      setError(formatIpcError(err) || 'Failed to check for updates');
+      setError(formatIpcError(err) || t('MESSAGES.CHECK_UPDATES_FAILED'));
       dispatch(setCollectionUpdate({
         collectionUid: collection.uid,
         hasUpdates: false,
-        error: formatIpcError(err) || 'Failed to check for updates'
+        error: formatIpcError(err) || t('MESSAGES.CHECK_UPDATES_FAILED')
       }));
     } finally {
       updateDrift({ fetching: false });
@@ -217,7 +217,7 @@ const useOpenAPISync = (collection) => {
   const handleConnect = async () => {
     const trimmedUrl = sourceUrl.trim();
     if (!trimmedUrl) {
-      setError('Please enter a URL or select a file');
+      setError(t('MESSAGES.ENTER_URL_OR_FILE'));
       return;
     }
 
@@ -231,11 +231,11 @@ const useOpenAPISync = (collection) => {
         try {
           const { specType } = await fetchAndValidateApiSpecFromUrl({ url: trimmedUrl });
           if (specType !== 'openapi') {
-            setError('The URL does not point to a valid OpenAPI 3.x specification');
+            setError(t('MESSAGES.URL_NOT_OPENAPI'));
             return;
           }
         } catch {
-          setError('The URL does not point to a valid OpenAPI 3.x specification');
+          setError(t('MESSAGES.URL_NOT_OPENAPI'));
           return;
         }
       }
@@ -292,11 +292,9 @@ const useOpenAPISync = (collection) => {
           });
         }
       }
-
-      toast.success(t('OPENAPI_SYNC.OPENAPI_SYNC_CONNECTED'));
     } catch (err) {
       console.error('Error connecting OpenAPI sync:', err);
-      setError(formatIpcError(err) || 'Failed to connect');
+      setError(formatIpcError(err) || t('MESSAGES.CONNECT_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -320,8 +318,6 @@ const useOpenAPISync = (collection) => {
       if (specTab) {
         dispatch(closeTabs({ tabUids: [specTab.uid] }));
       }
-
-      toast.success(t('OPENAPI_SYNC.OPENAPI_SYNC_DISCONNECTED'));
     } catch (err) {
       console.error('Error disconnecting sync:', err);
       toast.error(t('OPENAPI_SYNC.FAILED_TO_DISCONNECT_SYNC'));

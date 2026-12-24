@@ -48,6 +48,7 @@
     "OPEN_PREFERENCES": "Abrir las preferencias",
     "OPEN_AUTH": "Abrir Auth",
     "OPEN_SETTINGS": "Abrir ajustes",
-    "DISMISS": "Cerrar la explicación"
+    "DISMISS": "Cerrar la explicación",
+    "SERVER_ERROR": "El servidor falló al procesar esta petición. La causa está de su lado."
   }
 }

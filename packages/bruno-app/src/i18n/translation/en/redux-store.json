@@ -20,7 +20,6 @@
     "SOMETHING_WENT_WRONG": "Something went wrong!",
     "FAILED_TO_CREATE_A_NEW_FOLDER": "Failed to create a new folder!",
     "FAILED_TO_RENAME_THE_ITEM_NAME": "Failed to rename the item name",
-    "ITEM_RENAMED_SUCCESSFULLY": "Item renamed successfully",
     "MOVING_FOLDERS_BETWEEN_COLLECTIONS_WITH_DIFFERENT": "Moving folders between collections with different formats is not supported",
     "FAILED_TO_UPDATE_VARIABLE": "Failed to update variable: {{message}}",
     "COLLECTION_SETTINGS_SAVED_SUCCESSFULLY": "Collection Settings saved successfully",

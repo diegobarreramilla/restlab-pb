@@ -32,14 +32,14 @@ const InlineEnvironmentCreator = ({
   const createEnvironment = () => {
     if (isSubmitting) return;
     if (!environmentName.trim()) {
-      setError('Environment name is required');
+      setError(t('MESSAGES.ENVIRONMENT_NAME_REQUIRED'));
       return;
     }
 
     setError(null);
     onCreate(scope, environmentName)
       .then(onCloseEdit)
-      .catch((createError) => setError(createError.message || 'Failed to create environment'));
+      .catch((createError) => setError(createError.message || t('MESSAGES.CREATE_ENVIRONMENT_FAILED')));
   };
 
   const handleKeyDown = (event) => {

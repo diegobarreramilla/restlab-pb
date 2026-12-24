@@ -16,7 +16,6 @@
     "OPEN_IN_TERMINAL": "Open in Terminal",
     "WORKSPACE_NAME_IS_REQUIRED": "Workspace name is required",
     "WORKSPACE_NAME_CAN_T_BE_EMPTY": "Workspace name can't be empty",
-    "WORKSPACE_CREATED": "Workspace created!",
     "GIVE_YOUR_NEW_WORKSPACE_A_NAME": "Give your new workspace a name and choose its type to get started.",
     "THE_NAME_OF_THE_FOLDER_USED": "The name of the folder used to store the workspace.",
     "YOU_CAN_CHOOSE_A_FOLDER_NAME": "You can choose a folder name different from your workspace's name or one compatible with filesystem rules.",
@@ -33,6 +32,7 @@
     "EXTRACT_LOCATION": "Extract Location",
     "CHOOSE_THE_LOCATION_WHERE_YOU_WANT_2": "Choose the location where you want to extract this workspace.",
     "THE_WORKSPACE_FOLDER_WILL_BE_CREATED": "The workspace folder will be created at this location.",
-    "DROP_ZIP_OR_CHOOSE": "Drop workspace zip file here or <choose>choose a file</choose>"
+    "DROP_ZIP_OR_CHOOSE": "Drop workspace zip file here or <choose>choose a file</choose>",
+    "MY_WORKSPACE": "My Workspace"
   }
 }

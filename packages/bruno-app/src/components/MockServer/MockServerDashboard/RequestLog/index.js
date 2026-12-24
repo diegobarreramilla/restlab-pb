@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import React, { useEffect, useState, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { IconTrash } from '@tabler/icons';
@@ -52,7 +53,7 @@ const formatConditionValue = (value) => {
 
 const formatCondition = (condition) => {
   if (!condition?.target) {
-    return 'No rules (fallback)';
+    return i18n.t('MESSAGES.NO_RULES_FALLBACK');
   }
 
   const key = condition.key ? ` ${condition.key}` : '';

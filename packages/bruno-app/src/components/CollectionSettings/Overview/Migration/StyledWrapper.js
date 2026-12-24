@@ -5,7 +5,34 @@ const StyledWrapper = styled.div`
   .migration-section {
     margin-top: 0.5rem;
     padding-top: 1.75rem;
-    border-top: 1px solid ${(props) => props.theme.border.border};
+    border-top: 1px solid ${(props) => props.theme.border.border1};
+  }
+
+  .migration-offer {
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid ${(props) => props.theme.border.border1};
+  }
+
+  .offer-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .offer-notice {
+    margin-top: 0.375rem;
+    font-size: ${(props) => props.theme.font.size.sm};
+    line-height: 1.55;
+    color: ${(props) => props.theme.colors.text.muted};
+  }
+
+  .offer-path {
+    display: block;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .migration-card {
@@ -13,7 +40,7 @@ const StyledWrapper = styled.div`
     flex-direction: column;
     gap: 1.25rem;
     padding: 1.25rem;
-    border: 1px solid ${(props) => props.theme.border.border};
+    border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: ${(props) => props.theme.border.radius.md};
     background: ${(props) => props.theme.background.surface};
   }
@@ -88,7 +115,7 @@ const StyledWrapper = styled.div`
   .path-box {
     display: block;
     padding: 0.625rem 0.75rem;
-    border: 1px solid ${(props) => props.theme.border.border};
+    border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: ${(props) => props.theme.border.radius.sm};
     background: ${(props) => props.theme.input.bg};
     font-family: ${(props) => props.theme.font.monospace};
@@ -119,7 +146,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 0.25rem;
     padding-top: 1rem;
-    border-top: 1px solid ${(props) => props.theme.border.border};
+    border-top: 1px solid ${(props) => props.theme.border.border1};
 
     .spacer {
       flex: 1;

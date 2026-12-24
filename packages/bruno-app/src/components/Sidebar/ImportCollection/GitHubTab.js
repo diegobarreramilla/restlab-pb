@@ -12,7 +12,7 @@ const GitHubTab = ({
 
   const handleGitRepositoryImport = (url) => {
     if (!isGitRepositoryUrl(url)) {
-      setErrorMessage('Please enter a valid git repository URL');
+      setErrorMessage(t('MESSAGES.ENTER_GIT_URL'));
       return;
     }
     handleSubmit({ repositoryUrl: url, type: 'git-repository' });

@@ -153,7 +153,6 @@ const CreateApiSpec = ({ onClose }) => {
       dispatch(createApiSpecFile(filename, values.apiSpecLocation, specContent))
         .then(() => {
           dispatch(openApiSpecTab({ pathname: path.join(values.apiSpecLocation, filename), filename }));
-          toast.success(t('SIDEBAR.APISPEC_CREATED'));
           if (exportWarnings.length) {
             toast(buildExportWarningsMessage(exportWarnings), { icon: '⚠️' });
           }
@@ -295,7 +294,7 @@ const CreateApiSpec = ({ onClose }) => {
         console.error(error);
         formik.setFieldValue('apiSpecLocation', '', false);
         formik.setFieldTouched('apiSpecLocation', true, false);
-        formik.setFieldError('apiSpecLocation', 'Could not open the folder picker');
+        formik.setFieldError('apiSpecLocation', t('MESSAGES.FOLDER_PICKER_FAILED'));
       });
   };
 

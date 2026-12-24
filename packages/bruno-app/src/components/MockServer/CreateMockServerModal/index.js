@@ -325,7 +325,7 @@ const CreateMockServerModal = ({
             return;
           }
         } catch (err) {
-          setFieldError('port', err.message || 'Failed to validate port');
+          setFieldError('port', err.message || t('MESSAGES.VALIDATE_PORT_FAILED'));
           return;
         }
       }
@@ -335,7 +335,7 @@ const CreateMockServerModal = ({
 
       if (resolvedSourceType === 'collection' && !selectedCollection) {
         setFieldTouched('collectionUid', true, false);
-        setFieldError('collectionUid', 'Selected collection is not available');
+        setFieldError('collectionUid', t('MESSAGES.SELECTED_COLLECTION_UNAVAILABLE'));
         return;
       }
 
@@ -376,7 +376,7 @@ const CreateMockServerModal = ({
           })).unwrap();
         } catch (err) {
           setFieldTouched('specUid', true, false);
-          setFieldError('specUid', err.message || 'The selected API spec is not valid');
+          setFieldError('specUid', err.message || t('MESSAGES.SELECTED_SPEC_INVALID'));
           return;
         }
       }
@@ -731,7 +731,7 @@ const CreateMockServerModal = ({
                         });
                         formik.setFieldError('port', getMockServerPortError(portCheck, event.target.value) || undefined);
                       } catch (err) {
-                        formik.setFieldError('port', err.message || 'Failed to validate port');
+                        formik.setFieldError('port', err.message || t('MESSAGES.VALIDATE_PORT_FAILED'));
                       }
                     }}
                     data-testid="mock-server-port-input"

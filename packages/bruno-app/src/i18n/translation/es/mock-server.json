@@ -3,7 +3,6 @@
     "A_MOCK_SERVER_WITH_THIS_NAME": "Ya existe un servidor simulado con este nombre",
     "THIS_PORT_IS_ALREADY_USED_BY": "Otro servidor simulado ya usa este puerto",
     "WORKSPACE_PATH_IS_REQUIRED_TO_CLONE": "Se necesita la ruta del espacio de trabajo para clonar las respuestas simuladas",
-    "MOCK_SERVER_CLONED": "Servidor simulado clonado",
     "FAILED_TO_CLONE_MOCK_SERVER": "No se pudo clonar el servidor simulado",
     "CLONE_MOCK_SERVER": "Clonar servidor simulado",
     "CLONE": "Clonar",
@@ -32,7 +31,6 @@
     "ADVANCED_SETTINGS": "Ajustes avanzados",
     "RESPONSE_DELAY_MS": "Retraso de la respuesta (ms)",
     "WILL_PICK_THE_NEXT_AVAILABLE_PORT": "{{APP_NAME}} elegirá automáticamente el siguiente puerto libre.",
-    "MOCK_SERVER_DELETED": "Servidor simulado eliminado",
     "FAILED_TO_DELETE_MOCK_SERVER": "No se pudo eliminar el servidor simulado",
     "ARE_YOU_SURE_YOU_WANT_TO": "¿Seguro que quieres eliminar <c0>{{name}}</c0>?",
     "DELETE_MOCK_SERVER": "Eliminar servidor simulado",
@@ -76,7 +74,6 @@
     "FAILED_TO_SYNC_MOCK_RESPONSES": "No se pudieron sincronizar las respuestas simuladas",
     "MOCK_RESPONSES_SYNCED_WITH_SPEC": "Respuestas simuladas sincronizadas con la especificación",
     "FAILED_TO_SYNC_MOCK_RESPONSES_WITH": "No se pudieron sincronizar las respuestas simuladas con la especificación",
-    "MOCK_RESPONSE_DELETED": "Respuesta simulada eliminada",
     "FAILED_TO_DELETE_MOCK_RESPONSE": "No se pudo eliminar la respuesta simulada",
     "URL_COPIED": "URL copiada",
     "ARE_YOU_SURE_YOU_WANT_TO_2": "¿Seguro que quieres eliminar la respuesta simulada <c0>{{name}}</c0>?",
@@ -132,7 +129,6 @@
     "SEARCH_ROUTES": "Buscar rutas",
     "METHOD": "Método",
     "NO_ROUTES_MATCH_YOUR_FILTER": "Ninguna ruta coincide con tu filtro.",
-    "MOCK_SERVER_STOPPED": "Servidor simulado detenido",
     "FAILED_TO_STOP_MOCK_SERVER": "No se pudo detener el servidor simulado",
     "FAILED_TO_REFRESH_ROUTES": "No se pudieron actualizar las rutas",
     "FAILED_TO_SAVE_MOCK_SERVER_NAME": "No se pudo guardar el nombre del servidor simulado",
@@ -147,12 +143,9 @@
     "RESPONSES_2": "Respuestas",
     "ROUTES_2": "Rutas",
     "REQUEST_LOG": "Registro de peticiones",
-    "MOCK_SERVER_RENAMED": "Servidor simulado renombrado",
     "FAILED_TO_RENAME_MOCK_SERVER": "No se pudo renombrar el servidor simulado",
     "RENAME_MOCK_SERVER": "Renombrar servidor simulado",
-    "MOCK_RESPONSE_RENAMED": "Respuesta simulada renombrada",
     "FAILED_TO_RENAME_MOCK_RESPONSE": "No se pudo renombrar la respuesta simulada",
-    "MOCK_RESPONSE_CLONED": "Respuesta simulada clonada",
     "FAILED_TO_CLONE_MOCK_RESPONSE": "No se pudo clonar la respuesta simulada",
     "MOCK_RESPONSE_ACTIONS": "Acciones de la respuesta simulada",
     "TOGGLE_MOCK_RESPONSES": "Mostrar u ocultar las respuestas simuladas",
@@ -204,6 +197,7 @@
     "RUNNING_ON_PORT": "En marcha en el puerto {{port}}",
     "STARTING": "Iniciando...",
     "STOPPING": "Deteniendo...",
-    "STOPPED": "Detenido"
+    "STOPPED": "Detenido",
+    "MOCK_RETURNED": "El simulador devolvió {{status}}"
   }
 }

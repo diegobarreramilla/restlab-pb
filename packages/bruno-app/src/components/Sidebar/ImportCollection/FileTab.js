@@ -67,7 +67,7 @@ const FileTab = ({
 
       toastError(new Error(t('ERRORS.THE_ZIP_FILE_IS_NOT_A_VALID_BRUNO')));
     } catch (err) {
-      toastError(err, 'Import ZIP file failed');
+      toastError(err, t('MESSAGES.IMPORT_ZIP_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -121,7 +121,7 @@ const FileTab = ({
         throw new Error(t('ERRORS.NO_VALID_COLLECTIONS_FOUND_IN_THE_SELECTED_FILES'));
       }
     } catch (err) {
-      toastError(err, 'Import multiple files failed');
+      toastError(err, t('MESSAGES.IMPORT_FILES_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -165,7 +165,7 @@ const FileTab = ({
         await handleSubmit({ rawData: data, type });
       }
     } catch (err) {
-      toastError(err, 'Import collection failed');
+      toastError(err, t('ERRORS.IMPORT_COLLECTION_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -179,12 +179,12 @@ const FileTab = ({
 
     // If both ZIP and non-ZIP files are selected, show error
     if (zipFiles.length && (fileArray.length - zipFiles.length > 0)) {
-      setErrorMessage('Cannot mix ZIP files with other file types. Please select either a single ZIP file OR collection files (JSON/YAML)');
+      setErrorMessage(t('MESSAGES.ZIP_MIXED'));
       return;
     }
 
     if (zipFiles.length > 1) {
-      setErrorMessage('Multiple ZIP files selected. Please select only one ZIP file at a time for import.');
+      setErrorMessage(t('MESSAGES.ZIP_SEVERAL'));
       return;
     }
 

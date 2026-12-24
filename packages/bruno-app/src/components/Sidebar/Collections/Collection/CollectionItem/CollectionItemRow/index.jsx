@@ -669,7 +669,6 @@ const CollectionItemRow = ({
     if (!isCloneable) return;
     const newName = getCloneDisplayName(selectCollectionByUid(store.getState(), collectionUid), item);
     dispatch(cloneItem(newName, sanitizeName(newName), item.uid, collectionUid))
-      .then(() => toast.success(t('SIDEBAR.ITEM_CLONED', { context: getItemKind(item) })))
       .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.ITEM_CLONE_FAILED', { context: getItemKind(item) })));
   };
 

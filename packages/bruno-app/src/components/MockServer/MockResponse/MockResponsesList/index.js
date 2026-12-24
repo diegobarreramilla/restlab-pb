@@ -248,7 +248,6 @@ const MockResponsesList = ({ instance, collection }) => {
       dispatch(closeTabs({ tabUids: [deletingResponse.uid] }));
       dispatch(removeMockResponseEditor({ responseUid: deletingResponse.uid }));
       setDeletingResponse(null);
-      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_DELETED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_RESPONSE'));
     } finally {
@@ -427,10 +426,10 @@ const MockResponsesList = ({ instance, collection }) => {
           icon: <IconServer2 size={22} stroke={1.5} aria-hidden="true" />,
           title: responses.length ? t('MOCK_SERVER.NO_MATCHING_MOCK_RESPONSES') : t('MOCK_SERVER.NO_MOCK_RESPONSES_YET'),
           text: responses.length
-            ? 'No mock response matches your search.'
+            ? t('MESSAGES.NO_MOCK_RESPONSE_MATCHES')
             : isSpecServer
-              ? 'Generate them from your API spec, or create one manually and add rules to match requests.'
-              : 'Create one to define the routes and responses this mock server serves.'
+              ? t('MESSAGES.MOCK_RESPONSES_HINT_SPEC')
+              : t('MESSAGES.MOCK_RESPONSES_HINT')
         }}
         renderItem={(response) => (
           <ListGroup.Item

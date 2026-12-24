@@ -18,13 +18,13 @@ const IncludeExcludeTags = ({
   const handleValidation = (tag) => {
     const trimmedTag = tag.trim();
     if (!availableTags.includes(trimmedTag)) {
-      return 'Tag does not exist';
+      return t('MESSAGES.TAG_UNKNOWN');
     }
     if (include.includes(trimmedTag)) {
-      return 'Tag is already in the include list';
+      return t('MESSAGES.TAG_INCLUDED');
     }
     if (exclude.includes(trimmedTag)) {
-      return 'Tag is already in the exclude list';
+      return t('MESSAGES.TAG_EXCLUDED');
     }
   };
 

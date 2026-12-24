@@ -61,7 +61,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
     if (key !== 'name') return null;
     if (!row.name || row.name.trim() === '') return null;
     if (!variableNameRegex.test(row.name)) {
-      return 'Variable contains invalid characters. Must only contain alphanumeric characters, "-", "_", "."';
+      return t('MESSAGES.VARIABLE_NAME_INVALID');
     }
     return null;
   }, []);
@@ -88,7 +88,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
       name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
           <span>{t('COMMON.EXPR')}</span>
-          <InfoTip content="You can write any valid JS expression here" infotipId={`folder-${varType}-var`} />
+          <InfoTip content={t('MESSAGES.JS_EXPRESSION_HINT')} infotipId={`folder-${varType}-var`} />
         </div>
       ),
       placeholder: varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR'),

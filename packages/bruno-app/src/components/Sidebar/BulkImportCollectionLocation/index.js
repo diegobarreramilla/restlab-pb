@@ -21,13 +21,14 @@ import AuthPlacementOption from 'components/Sidebar/ImportSettings/AuthPlacement
 import RequestNameSourceOption from 'components/Sidebar/ImportSettings/RequestNameSourceOption';
 import ImportOptionsMenu from 'components/Sidebar/ImportSettings/ImportOptionsMenu';
 import { postmanToBruno } from 'utils/importers/postman-collection';
-import { convertInsomniaToBruno } from 'utils/importers/insomnia-collection';
+import { convertInsomniaToBrunoWithReport } from 'utils/importers/insomnia-collection';
 import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
 import StyledWrapper from './StyledWrapper';
 import toast from 'react-hot-toast';
 import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
+import { getImportReportSourceLabel, summarizeImportIssues } from 'utils/importers/import-report';
 import get from 'lodash/get';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
 import { useTranslation } from 'react-i18next';
@@ -72,17 +73,33 @@ const getCollectionName = (format, rawData) => {
   }
 };
 
+// Null for a converter that does not count what it read.
+const pickImportReport = ({ totalItems, importedItems, importedBreakdown }) =>
+  Number.isFinite(totalItems) && Number.isFinite(importedItems) ? { totalItems, importedItems, importedBreakdown } : null;
+
+// One count for several files.
+const addImportReports = (reports) => reports.filter(Boolean).reduce((sum, report) => ({
+  totalItems: (sum?.totalItems || 0) + report.totalItems,
+  importedItems: (sum?.importedItems || 0) + report.importedItems,
+  importedBreakdown: ['requests', 'folders', 'environments'].reduce((breakdown, kind) => ({
+    ...breakdown,
+    [kind]: (sum?.importedBreakdown?.[kind] || 0) + (report.importedBreakdown?.[kind] || 0)
+  }), {})
+}), null);
+
 // Convert raw data to Bruno collection format
-// Returns { collection, issues } where issues tracks items that were skipped or degraded
+// Returns { collection, issues, report } where issues tracks items that were skipped or degraded
 const convertCollection = async (format, rawData, { groupingType, authPlacement, requestNameSource, filePath }) => {
   let collection;
   let issues = [];
+  let report = null;
 
   switch (format) {
     case 'openapi': {
       const result = convertOpenapiToBrunoWithReport(rawData, { groupBy: groupingType, authPlacement, requestNameSource });
       collection = result.collection;
       issues = result.issues || [];
+      report = pickImportReport(result);
       break;
     }
     case 'wsdl':
@@ -92,11 +109,16 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
       const result = await postmanToBruno(rawData);
       collection = result.collection;
       issues = result.issues || [];
+      report = pickImportReport(result);
       break;
     }
-    case 'insomnia':
-      collection = convertInsomniaToBruno(rawData);
+    case 'insomnia': {
+      const result = convertInsomniaToBrunoWithReport(rawData);
+      collection = result.collection;
+      issues = result.issues || [];
+      report = pickImportReport(result);
       break;
+    }
     case 'bruno':
       collection = await processBrunoCollection(rawData);
       break;
@@ -104,7 +126,7 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
       throw new Error(i18n.t('ERRORS.UNKNOWN_COLLECTION_FORMAT'));
   }
 
-  return { collection, issues };
+  return { collection, issues, report };
 };
 
 const DEFAULT_OPENAPI_SETTINGS = { groupingType: 'tags', authPlacement: DEFAULT_AUTH_PLACEMENT, requestNameSource: DEFAULT_REQUEST_NAME_SOURCE };
@@ -329,14 +351,17 @@ export const BulkImportCollectionLocation = ({
       if (isMultipleImport) {
         // Convert selected files to collections at submit time
         const collectedIssues = {};
+        const reports = [];
+        const failedFiles = [];
         for (const item of selectedItems) {
           try {
-            const { collection, issues } = await convertCollection(item._fileData.type, item._fileData.data, { groupingType, authPlacement, requestNameSource, filePath: item._fileData.filePath });
+            const { collection, issues, report } = await convertCollection(item._fileData.type, item._fileData.data, { groupingType, authPlacement, requestNameSource, filePath: item._fileData.filePath });
             if (collection) {
               // Preserve the synthetic UID so status tracking, rename tracking,
               // and UI rendering all use the same key
               collection.uid = item.uid;
               filteredCollections.push(collection);
+              reports.push(report);
               if (enableCheckForSpecUpdates && canSyncSpec(item._fileData)) {
                 rawOpenAPISpecs[item.uid] = item._fileData.rawContent;
               }
@@ -346,13 +371,15 @@ export const BulkImportCollectionLocation = ({
             }
           } catch (err) {
             console.warn(`Failed to convert file ${item._fileData.file.name}:`, err);
+            failedFiles.push({ severity: 'error', path: item._fileData.file.name, message: err.message });
           }
         }
-        if (Object.keys(collectedIssues).length > 0) {
+        if (Object.keys(collectedIssues).length > 0 || failedFiles.length > 0) {
           setImportIssues(collectedIssues);
 
-          const allIssues = [];
+          const allIssues = [...failedFiles];
           const timestamp = new Date().toISOString();
+          failedFiles.forEach((issue) => dispatch(addLog({ type: 'error', args: [`[${issue.path}] ${issue.message}`], timestamp })));
           Object.entries(collectedIssues).forEach(([uid, issues]) => {
             const item = selectedItems.find((s) => s.uid === uid);
             const name = item?.name || uid;
@@ -376,7 +403,13 @@ export const BulkImportCollectionLocation = ({
           });
 
           // Single toast for all collections
-          showImportIssuesToast(allIssues);
+          const report = addImportReports(reports);
+          const isSingle = selectedItems.length === 1;
+          showImportIssuesToast(allIssues, report && {
+            ...report,
+            collectionName: isSingle ? selectedItems[0].name : t('IMPORT_REPORT.SEVERAL_FILES', { count: selectedItems.length }),
+            format: [...new Set(selectedItems.map((item) => getImportReportSourceLabel(item._fileData.type)))].join(', ')
+          });
         }
       } else if (isBulkImport) {
         // For bulk import, use selected collections directly
@@ -499,7 +532,7 @@ export const BulkImportCollectionLocation = ({
             .then(() => setEnvironmentStatus((prev) => ({ ...prev, [originalUid]: STATUS.SUCCESS })))
             .catch((error) => {
               setEnvironmentStatus((prev) => ({ ...prev, [originalUid]: STATUS.ERROR }));
-              setErrorMessages((prev) => ({ ...prev, [originalUid]: error.message || 'Failed to add environment' }));
+              setErrorMessages((prev) => ({ ...prev, [originalUid]: error.message || t('MESSAGES.ADD_ENVIRONMENT_FAILED') }));
             });
         });
       }
@@ -512,7 +545,7 @@ export const BulkImportCollectionLocation = ({
             console.error('Failed to import collections', err);
             filteredCollections.forEach((collection) => {
               setStatus((prev) => ({ ...prev, [collection.uid]: STATUS.ERROR }));
-              setErrorMessages((prev) => ({ ...prev, [collection.uid]: err.message || 'Failed to import collection' }));
+              setErrorMessages((prev) => ({ ...prev, [collection.uid]: err.message || t('MESSAGES.IMPORT_COLLECTION_FAILED') }));
             });
           });
       } else {
@@ -572,7 +605,12 @@ export const BulkImportCollectionLocation = ({
     const allCollectionsImportCompleted = ipcRenderer.on(
       'main:all-collections-import-ended',
       (report) => {
-        toast.success(report?.message);
+        const { total = 0, succeeded = 0, failed = 0 } = report?.status || {};
+        if (failed > 0) {
+          toast.error(i18n.t('IMPORT_REPORT.SOME_IMPORTED', { succeeded, total }));
+        } else {
+          toast.success(i18n.t('IMPORT_REPORT.ALL_IMPORTED', { count: succeeded }));
+        }
       }
     );
     return () => {
@@ -707,7 +745,7 @@ export const BulkImportCollectionLocation = ({
                             {status[collection.uid] === STATUS.SUCCESS && importIssues[collection.uid] && (
                               <div className="flex items-center gap-2">
                                 <span className="text-yellow-600 text-xs">
-                                  {importIssues[collection.uid].filter((i) => i.severity === 'error').length} {' '}{t('SIDEBAR.ITEM_S_SKIPPED')}
+                                  {summarizeImportIssues(importIssues[collection.uid])}
                                 </span>
                                 <button
                                   onClick={async () => {
@@ -845,7 +883,7 @@ export const BulkImportCollectionLocation = ({
                             <span className="ml-2">
                               {t('SIDEBAR.GLOBAL_ENVIRONMENT')}
                               <InfoTip
-                                content="Environments will be imported and stored as global, accessible across collections."
+                                content={t('MESSAGES.IMPORT_ENVIRONMENTS_GLOBAL')}
                                 infotipId="apply-to-global-infotip"
                               />
                             </span>
@@ -861,7 +899,7 @@ export const BulkImportCollectionLocation = ({
                             <span className="ml-2">
                               {t('SIDEBAR.DUPLICATE_ACROSS_COLLECTIONS')}
                               <InfoTip
-                                content="Each imported collection will receive its own copy of the environments."
+                                content={t('MESSAGES.IMPORT_ENVIRONMENTS_COPY')}
                                 infotipId="apply-to-each-infotip"
                               />
                             </span>

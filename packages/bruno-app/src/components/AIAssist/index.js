@@ -165,10 +165,10 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
         if (result?.content) {
           setGenerated(result.content);
         } else {
-          setError('No content was generated. Try rephrasing your prompt.');
+          setError(t('MESSAGES.NO_CONTENT_GENERATED'));
         }
       } catch (err) {
-        setError(err?.message || 'Failed to generate script');
+        setError(err?.message || t('MESSAGES.GENERATE_SCRIPT_FAILED'));
       } finally {
         streamIdRef.current = null;
         setIsLoading(false);

@@ -40,7 +40,7 @@ import { validateName, validateNameError } from 'utils/common/regex';
 import toast from 'react-hot-toast';
 import classnames from 'classnames';
 import useRecentOrder from 'hooks/useRecentOrder';
-import InlineNameActions from './InlineNameActions';
+import InlineNameActions from 'components/Environments/Common/InlineNameActions';
 import { usePaneTabUid } from 'hooks/usePaneTab';
 import { useTranslation } from 'react-i18next';
 
@@ -227,7 +227,7 @@ const EnvironmentList = ({
 
   const validateEnvironmentName = (name, excludeUid = null) => {
     if (!name || name.trim() === '') {
-      return 'Name is required';
+      return t('COMMON.NAME_IS_REQUIRED');
     }
 
     if (!validateName(name)) {
@@ -239,7 +239,7 @@ const EnvironmentList = ({
       (env) => env?.uid !== excludeUid && env?.name?.toLowerCase().trim() === trimmedName
     );
     if (isDuplicate) {
-      return 'Environment already exists';
+      return t('ENVIRONMENTS.ENVIRONMENT_ALREADY_EXISTS');
     }
 
     return null;
@@ -419,21 +419,21 @@ const EnvironmentList = ({
 
   const validateDotEnvName = (name) => {
     if (!name || name.trim() === '') {
-      return 'Name is required';
+      return t('COMMON.NAME_IS_REQUIRED');
     }
 
     if (!name.startsWith('.env')) {
-      return 'File name must start with .env';
+      return t('ENVIRONMENTS.ENV_FILE_NAME_START');
     }
 
     const validPattern = /^\.env[a-zA-Z0-9._-]*$/;
     if (!validPattern.test(name)) {
-      return 'Invalid file name';
+      return t('ENVIRONMENTS.INVALID_FILE_NAME');
     }
 
     const exists = dotEnvFiles.some((f) => f.filename === name);
     if (exists) {
-      return 'File already exists';
+      return t('ENVIRONMENTS.FILE_ALREADY_EXISTS');
     }
 
     return null;
@@ -448,7 +448,6 @@ const EnvironmentList = ({
 
     dispatch(createDotEnvFile(collection.uid, newDotEnvName))
       .then(() => {
-        toast.success(t('ENVIRONMENTS.FILE_CREATED', { newDotEnvName }));
         setIsCreatingDotEnvInline(false);
         setNewDotEnvName('.env');
         setDotEnvNameError('');
@@ -491,7 +490,6 @@ const EnvironmentList = ({
   const handleDeleteDotEnvFile = (filename) => {
     dispatch(deleteDotEnvFile(collection.uid, filename))
       .then(() => {
-        toast.success(t('ENVIRONMENTS.FILE_DELETED', { filename }));
         handleDotEnvModifiedChange(false);
         if (selectedDotEnvFile === filename) {
           const remainingFiles = dotEnvFiles.filter((f) => f.filename !== filename);
@@ -974,24 +972,7 @@ const EnvironmentList = ({
                       autoCapitalize="off"
                       spellCheck="false"
                     />
-                    <div className="inline-actions">
-                      <button
-                        className="inline-action-btn save"
-                        onClick={handleSaveNewDotEnv}
-                        onMouseDown={(e) => e.preventDefault()}
-                        title={t('COMMON.CREATE')}
-                      >
-                        <IconCheck size={14} strokeWidth={2} />
-                      </button>
-                      <button
-                        className="inline-action-btn cancel"
-                        onClick={handleCancelDotEnvCreate}
-                        onMouseDown={(e) => e.preventDefault()}
-                        title={t('COMMON.CANCEL')}
-                      >
-                        <IconX size={14} strokeWidth={2} />
-                      </button>
-                    </div>
+                    <InlineNameActions confirmLabel={t('COMMON.CREATE')} onConfirm={handleSaveNewDotEnv} onCancel={handleCancelDotEnvCreate} />
                   </div>
                 )}
 

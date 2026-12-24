@@ -81,7 +81,7 @@ const CreateCollection = ({ onClose }) => {
             .catch(() => toast.error(t('PROJECT_ROUTES.LINK_FAILED')));
         }
       } catch (e) {
-        toast.error(multiLineMsg('An error occurred while creating the collection', formatIpcError(e)));
+        toast.error(multiLineMsg(t('MESSAGES.CREATE_COLLECTION_FAILED'), formatIpcError(e)));
       }
     }
   });
@@ -105,7 +105,7 @@ const CreateCollection = ({ onClose }) => {
     if (!defaultLocation || !window.ipcRenderer) return;
     let isCurrent = true;
     let selectTimer;
-    window.ipcRenderer.invoke('renderer:find-unique-folder-name', 'Untitled Collection', defaultLocation)
+    window.ipcRenderer.invoke('renderer:find-unique-folder-name', t('REQUEST_TABS.UNTITLED_COLLECTION'), defaultLocation)
       .then((name) => {
         if (!isCurrent || isNameEdited.current || typeof name !== 'string') return;
         formik.setValues((values) => ({ ...values, collectionName: name, collectionFolderName: sanitizeName(name) }));

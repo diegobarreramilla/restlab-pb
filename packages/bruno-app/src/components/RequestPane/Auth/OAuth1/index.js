@@ -23,10 +23,10 @@ const signatureMethodLabels = {
   'PLAINTEXT': 'PLAINTEXT'
 };
 
-const placementLabels = {
-  header: 'Header',
-  query: 'Query Params',
-  body: 'Body'
+const placementLabelKeys = {
+  header: 'COMMON.HEADER',
+  query: 'REQUEST_PANE.QUERY_PARAMS',
+  body: 'COMMON.BODY'
 };
 
 const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) => {
@@ -286,7 +286,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
         <div className={`inline-flex items-center ${readOnly ? 'cursor-not-allowed' : 'cursor-pointer'} oauth1-dropdown-selector`}>
           <MenuDropdown
             disabled={readOnly}
-            items={Object.entries(placementLabels).map(([value, label]) => ({
+            items={Object.entries(placementLabelKeys).map(([value, labelKey]) => [value, t(labelKey)]).map(([value, label]) => ({
               id: value,
               label,
               onClick: () => handleChange('placement', value)
@@ -296,7 +296,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
             placement="bottom-end"
           >
             <div className="flex items-center justify-end oauth1-dropdown-label select-none">
-              {placementLabels[oauth1.placement] || t('COMMON.HEADER')}
+              {t(placementLabelKeys[oauth1.placement] || 'COMMON.HEADER')}
               <IconCaretDown className="caret ml-1 mr-1" size={14} strokeWidth={2} />
             </div>
           </MenuDropdown>

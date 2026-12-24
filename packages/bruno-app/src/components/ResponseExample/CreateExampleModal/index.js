@@ -26,7 +26,7 @@ const CreateExampleModal = ({ isOpen, onClose, onSave, title, initialName = '', 
       setDescription('');
       setNameError('');
     } else {
-      setNameError('Example name is required');
+      setNameError(t('MESSAGES.EXAMPLE_NAME_REQUIRED'));
     }
   };
 

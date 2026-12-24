@@ -75,7 +75,6 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
     if (cookie) {
       dispatch(modifyCookie(domain, cookie, modValues))
         .then(() => {
-          toast.success(t('COOKIES.COOKIE_MODIFIED_SUCCESSFULLY'));
           onClose();
         })
         .catch((err) => {
@@ -85,7 +84,6 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
     } else {
       dispatch(addCookie(domain, modValues))
         .then(() => {
-          toast.success(t('COOKIES.COOKIE_ADDED_SUCCESSFULLY'));
           onClose();
         })
         .catch((err) => {
@@ -238,7 +236,7 @@ const ModifyCookieModal = ({ onClose, domain, cookie }) => {
                 <Tooltip
                   anchorId="cookie-raw-info"
                   className="tooltip-mod"
-                  html="Key, Path, and Domain are immutable properties and cannot be modified for existing cookies"
+                  html={t('MESSAGES.COOKIE_IMMUTABLE')}
                 />
               </div>
               <textarea

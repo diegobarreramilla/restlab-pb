@@ -65,13 +65,13 @@ const Headers = ({ collection }) => {
     if (key === 'name') {
       if (!row.name || row.name.trim() === '') return null;
       if (!headerNameRegex.test(row.name)) {
-        return 'Header name cannot contain spaces or newlines';
+        return t('MESSAGES.HEADER_NAME_INVALID');
       }
     }
     if (key === 'value') {
       if (!row.value) return null;
       if (!headerValueRegex.test(row.value)) {
-        return 'Header value cannot contain newlines';
+        return t('MESSAGES.HEADER_VALUE_INVALID');
       }
     }
     return null;

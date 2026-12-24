@@ -26,7 +26,6 @@ const CloseWorkspace = ({ workspaceUid, onClose }) => {
       }
 
       await dispatch(closeWorkspaceAction(workspace.uid));
-      toast.success(t('SIDEBAR.WORKSPACE_CLOSED'));
       onClose();
     } catch (error) {
       console.error('Error closing workspace:', error);

@@ -7,7 +7,7 @@ import get from 'lodash/get';
 import { showHomePage } from 'providers/ReduxStore/slices/app';
 import { createWorkspaceWithUniqueName, switchWorkspace } from 'providers/ReduxStore/slices/workspaces/actions';
 import { showInFolder } from 'providers/ReduxStore/slices/collections/actions';
-import { sortWorkspaces } from 'utils/workspaces';
+import { getWorkspaceDisplayName, sortWorkspaces } from 'utils/workspaces';
 
 import CreateWorkspace from 'components/WorkspaceSidebar/CreateWorkspace';
 import RenameWorkspace from './RenameWorkspace';
@@ -135,7 +135,7 @@ const ManageWorkspace = () => {
                         <IconCategory size={14} strokeWidth={1.5} />
                       )}
                     </span>
-                    <span className="workspace-name" data-testid="workspace-row-name">{workspace.name}</span>
+                    <span className="workspace-name" data-testid="workspace-row-name">{getWorkspaceDisplayName(workspace)}</span>
                     {isDefault && <span className="default-badge" data-testid="workspace-default-badge">{t('WORKSPACES.DEFAULT')}</span>}
                   </div>
                   {workspace.pathname && (

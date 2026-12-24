@@ -14,7 +14,7 @@ const UrlTab = ({
   const handleUrlImport = async (event) => {
     event.preventDefault();
     if (!urlInput.trim() || !isValidUrl(urlInput.trim())) {
-      setErrorMessage('Please enter a valid URL');
+      setErrorMessage(t('MESSAGES.ENTER_VALID_URL'));
       return;
     }
     setIsLoading(true);

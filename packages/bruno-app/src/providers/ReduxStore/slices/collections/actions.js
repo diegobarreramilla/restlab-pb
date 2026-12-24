@@ -734,7 +734,7 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
           const errorResponse = {
             status: 'Error',
             isError: true,
-            error: err.message ?? 'Something went wrong',
+            error: err.message ?? i18n.t('COMMON.SOMETHING_WENT_WRONG'),
             size: 0,
             duration: 0
           };
@@ -929,7 +929,6 @@ export const renameItem
 
         renameOperation()
           .then(() => {
-            toast.success(i18n.t('REDUX_STORE.ITEM_RENAMED_SUCCESSFULLY'));
             resolve();
           })
           .catch((err) => reject(err));
@@ -4151,7 +4150,7 @@ export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
       if (!project?.projectPath || !project.spec) return;
       const current = findCollectionByUid(getState().collections.collections, collection.uid);
       if (!current) return;
-      const findings = findCodeDrift(project, current.items).map(({ request, ...finding }) => ({
+      const findings = findCodeDrift(project, current.items, current.root).map(({ request, ...finding }) => ({
         ...finding,
         ...(request && { request: driftRequestForAgent(request) })
       }));

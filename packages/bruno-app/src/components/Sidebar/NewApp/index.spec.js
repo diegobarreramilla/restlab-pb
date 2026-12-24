@@ -92,7 +92,7 @@ describe('NewApp', () => {
     expect(screen.getByText(/standalone app file in this folder/i)).toBeInTheDocument();
   });
 
-  it('dispatches newApp with a sanitized filename and shows success toast', async () => {
+  it('dispatches newApp with a sanitized filename and closes', async () => {
     mockNewApp.mockResolvedValue();
     const { onClose } = renderNewApp();
 
@@ -106,8 +106,7 @@ describe('NewApp', () => {
       collectionUid: 'collection-1',
       itemUid: null
     });
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('App created'));
-    expect(onClose).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
   it('passes the parent folder uid when opened from a folder', async () => {
@@ -205,7 +204,7 @@ describe('NewApp', () => {
     it('ignores a second confirm click fired in the same tick as the first', async () => {
       let resolveDispatch;
       mockNewApp.mockReturnValue(new Promise((resolve) => { resolveDispatch = resolve; }));
-      renderNewApp();
+      const { onClose } = renderNewApp();
 
       typeName('My App');
       const submitBtn = screen.getByTestId('new-app-submit-btn');
@@ -218,9 +217,9 @@ describe('NewApp', () => {
 
       await waitFor(() => expect(mockNewApp).toHaveBeenCalledTimes(1));
 
-      // Let the original resolve — success toast fires exactly once.
+      // Let the original resolve: the dialog closes exactly once.
       await act(async () => { resolveDispatch(); });
-      await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
 
     it('disables the confirm button while a submission is in flight', async () => {

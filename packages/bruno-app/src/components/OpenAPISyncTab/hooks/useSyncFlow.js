@@ -90,7 +90,7 @@ const useSyncFlow = ({
       await checkForUpdates();
     } catch (err) {
       console.error('Error syncing collection:', err);
-      setError(formatIpcError(err) || 'Failed to sync collection');
+      setError(formatIpcError(err) || t('MESSAGES.SYNC_FAILED'));
     } finally {
       setIsSyncing(false);
     }

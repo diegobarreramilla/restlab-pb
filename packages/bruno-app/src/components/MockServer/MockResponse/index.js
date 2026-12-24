@@ -245,7 +245,6 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         responseUid
       })).unwrap();
       dispatch(closeTabs({ tabUids: [responseUid] }));
-      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_DELETED'));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_RESPONSE'));
     }
@@ -307,7 +306,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         uid: responseUid,
         responsePaneTab: 'try-result'
       }));
-      toast.success(`Mock returned ${result.status} ${result.statusText || ''}`.trim());
+      toast.success(t('MOCK_SERVER.MOCK_RETURNED', { status: `${result.status} ${result.statusText || ''}`.trim() }));
     } catch (err) {
       toast.error(err.message || t('MOCK_SERVER.COULD_NOT_REACH_THE_MOCK_SERVER'));
     } finally {
@@ -352,7 +351,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
       requestUrl: demoRequest.url,
       params: demoRequest.params
     });
-    const requestName = resolveTransientRequestName(resolvedCollection, storedResponse?.name || 'Mock Request');
+    const requestName = resolveTransientRequestName(resolvedCollection, storedResponse?.name || t('MESSAGES.MOCK_REQUEST'));
 
     try {
       await dispatch(newHttpRequest({

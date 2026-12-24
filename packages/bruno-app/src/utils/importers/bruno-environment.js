@@ -82,7 +82,7 @@ const processEnvironmentData = (data, fileName, filePath) => {
     }
     return { valid, invalid };
   } catch (err) {
-    invalid.push({ fileName, error: `Error processing ${fileName}: ${err.message}` });
+    invalid.push({ fileName, error: i18n.t('MESSAGES.PROCESS_FILE_FAILED', { fileName, reason: err.message }) });
     return { valid, invalid };
   }
 };
@@ -97,7 +97,7 @@ const processFiles = (parsedFiles) => {
       allValid.push(...valid);
       allInvalid.push(...invalid);
     } catch (err) {
-      allInvalid.push({ fileName: parsedFile.fileName, error: `Failed to process ${parsedFile.fileName}: ${err.message}` });
+      allInvalid.push({ fileName: parsedFile.fileName, error: i18n.t('MESSAGES.PROCESS_FILE_FAILED', { fileName: parsedFile.fileName, reason: err.message }) });
     }
   }
 

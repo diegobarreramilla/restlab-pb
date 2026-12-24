@@ -39,7 +39,6 @@ const CreateEnvironment = ({ onClose, onEnvironmentCreated }) => {
     onSubmit: (values) => {
       dispatch(addGlobalEnvironment({ name: values.name }))
         .then(() => {
-          toast.success(t('WORKSPACE_HOME.GLOBAL_ENVIRONMENT_CREATED'));
           onClose();
           // Call the callback if provided
           if (onEnvironmentCreated) {

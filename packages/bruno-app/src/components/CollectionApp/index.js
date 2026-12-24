@@ -402,7 +402,7 @@ const CollectionApp = ({ item, collection }) => {
       ) : (
         <div className="app-pane" data-testid="collection-app-preview">
           <EmptyAppState
-            hint="Add HTML/JS in the Code view and save to render a custom UI for this app."
+            hint={t('MESSAGES.APP_EMPTY_COLLECTION')}
             onAddCode={() => setView('code')}
           />
         </div>

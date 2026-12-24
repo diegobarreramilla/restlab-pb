@@ -248,7 +248,7 @@ export default function useProtoFileManagement(collection) {
   };
 
   const browseForProtoFile = async () => {
-    const filters = [{ name: 'Proto Files', extensions: ['proto'] }];
+    const filters = [{ name: i18n.t('MESSAGES.PROTO_FILES'), extensions: ['proto'] }];
 
     try {
       const filePaths = await dispatch(browseFiles(filters, ['']));

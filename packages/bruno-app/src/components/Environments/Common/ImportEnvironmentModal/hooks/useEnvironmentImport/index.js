@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import importPostmanEnvironment from 'utils/importers/postman-environment';
@@ -32,7 +33,7 @@ const parseEnvironmentFiles = async (parsedFiles) => {
       valid.push(...result.valid);
       invalid.push(...result.invalid);
     } catch (err) {
-      invalid.push({ fileName: file.fileName || 'Unknown', error: 'Could not be read' });
+      invalid.push({ fileName: file.fileName || 'Unknown', error: i18n.t('MESSAGES.COULD_NOT_BE_READ') });
     }
   }
 
@@ -142,7 +143,7 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
       setResolutions(initialResolutions(reviewItems));
       setStep(IMPORT_STEPS.REVIEW);
     } catch (err) {
-      toastError(err, 'Import environment failed');
+      toastError(err, t('MESSAGES.IMPORT_ENVIRONMENT_FAILED'));
     } finally {
       setIsImporting(false);
     }

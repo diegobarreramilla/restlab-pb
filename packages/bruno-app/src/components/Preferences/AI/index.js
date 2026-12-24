@@ -84,7 +84,7 @@ const AI = () => {
       setStatus(next);
       setStatusError(null);
     } catch (err) {
-      setStatusError(err.message || 'Failed to load AI status');
+      setStatusError(err.message || t('MESSAGES.AI_STATUS_FAILED'));
     }
   }, []);
 

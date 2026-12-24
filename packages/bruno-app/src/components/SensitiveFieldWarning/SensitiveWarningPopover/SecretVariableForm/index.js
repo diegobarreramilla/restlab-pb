@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import React, { useRef, useState } from 'react';
 import { useSelector, useStore } from 'react-redux';
 import { IconX } from '@tabler/icons';
@@ -19,12 +20,12 @@ import Trans from 'src/i18n/Trans';
 const validateSecretForm = ({ name, value }) => {
   const errors = {};
   if (!name) {
-    errors.name = 'Name cannot be empty';
+    errors.name = i18n.t('MESSAGES.NAME_EMPTY');
   } else if (!variableNameRegex.test(name)) {
     errors.name = invalidVariableNameError();
   }
   if (!value) {
-    errors.value = 'Value cannot be empty';
+    errors.value = i18n.t('MESSAGES.VALUE_EMPTY');
   }
   return errors;
 };

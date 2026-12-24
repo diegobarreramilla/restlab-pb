@@ -125,7 +125,7 @@ ${error.args ? error.args.map((arg, index) => {
 const StackTraceTab = ({ error }) => {
   const { t } = useTranslation();
   const formatStackTrace = (stack) => {
-    if (!stack) return 'Stack trace not available';
+    if (!stack) return t('MESSAGES.NO_STACK_TRACE');
 
     return stack
       .split('\n')
@@ -151,7 +151,7 @@ const StackTraceTab = ({ error }) => {
 const ArgumentsTab = ({ error }) => {
   const { t } = useTranslation();
   const formatArguments = (args) => {
-    if (!args || args.length === 0) return 'No arguments available';
+    if (!args || args.length === 0) return t('MESSAGES.NO_ARGUMENTS');
 
     try {
       return args.map((arg, index) => {
@@ -167,7 +167,7 @@ const ArgumentsTab = ({ error }) => {
         return `[${index}]: ${String(arg)}`;
       }).join('\n\n');
     } catch (e) {
-      return 'Arguments could not be formatted';
+      return t('MESSAGES.ARGUMENTS_NOT_FORMATTED');
     }
   };
 

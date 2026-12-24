@@ -57,7 +57,6 @@ const CloneCollectionItem = ({ collectionUid, item, onClose }) => {
     onSubmit: (values) => {
       dispatch(cloneItem(values.name, values.filename, item.uid, collectionUid))
         .then(() => {
-          toast.success(t('SIDEBAR.ITEM_CLONED', { context: itemKind }));
           onClose();
         })
         .catch((err) => {

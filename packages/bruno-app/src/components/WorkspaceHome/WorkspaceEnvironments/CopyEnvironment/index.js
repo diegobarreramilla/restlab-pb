@@ -28,7 +28,6 @@ const CopyEnvironment = ({ environment, onClose }) => {
     onSubmit: (values) => {
       dispatch(copyGlobalEnvironment({ name: values.name, environmentUid: environment.uid, inherit: values.inherit }))
         .then(() => {
-          toast.success(t('WORKSPACE_HOME.ENVIRONMENT_CREATED'));
           onClose();
         })
         .catch((error) => {

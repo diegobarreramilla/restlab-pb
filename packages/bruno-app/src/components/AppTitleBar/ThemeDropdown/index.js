@@ -282,9 +282,9 @@ const ThemeDropdown = ({ children, onMoreSettings }) => {
 
         <div className={`theme-lists ${isSystemMode ? 'two-columns' : ''}`}>
           {(storedTheme === 'light' || isSystemMode)
-            && renderThemeList(lightThemes, true, themeVariantLight, 'Light theme')}
+            && renderThemeList(lightThemes, true, themeVariantLight, t('MESSAGES.LIGHT_THEME'))}
           {(storedTheme === 'dark' || isSystemMode)
-            && renderThemeList(darkThemes, false, themeVariantDark, 'Dark theme')}
+            && renderThemeList(darkThemes, false, themeVariantDark, t('MESSAGES.DARK_THEME'))}
         </div>
 
         <button

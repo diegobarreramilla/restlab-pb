@@ -97,9 +97,6 @@ const CollectionProperties = ({ onClose }) => {
 
   const clearDomainCookiesAction = () => {
     dispatch(deleteCookiesForDomain(domainToClear))
-      .then(() => {
-        toast.success(t('COOKIES.DOMAIN_COOKIES_CLEARED_SUCCESSFULLY'));
-      })
       .catch((err) => console.log(err) && toast.error(t('COOKIES.FAILED_TO_CLEAR_DOMAIN_COOKIES')));
     setDomainToClear(null);
   };
@@ -112,9 +109,6 @@ const CollectionProperties = ({ onClose }) => {
     if (cookieToDelete) {
       const { domain, path, key } = cookieToDelete;
       dispatch(deleteCookie(domain, path, key))
-        .then(() => {
-          toast.success(t('COOKIES.COOKIE_DELETED_SUCCESSFULLY'));
-        })
         .catch((err) => console.log(err) && toast.error(t('COOKIES.FAILED_TO_DELETE_COOKIE')));
     }
     setCookieToDelete(null);

@@ -9,7 +9,7 @@ const AuthPlacementOption = ({ value, onChange, disabled = false }) => {
   return (
     <ImportSettingRow
       label={t('SIDEBAR.SET_AUTHENTICATION_AT_COLLECTION_LEVEL')}
-      info="On import, the spec's security scheme is added to the collection. Operations with a different scheme keep their own auth."
+      info={t('MESSAGES.AUTH_PLACEMENT_INFO')}
       description={t('SIDEBAR.REQUESTS_AND_FOLDERS_INHERIT_IT_INSTEAD')}
       disabled={disabled}
       isSwitch

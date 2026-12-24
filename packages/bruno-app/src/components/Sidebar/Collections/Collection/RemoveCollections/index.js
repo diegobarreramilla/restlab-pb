@@ -51,7 +51,6 @@ const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
       });
 
       if (failedCollections.length === 0) {
-        toast.success(t('SIDEBAR.COLLECTIONS_REMOVED', { count: collections.length }));
         dispatch(clearSidebarSelection());
         onClose();
       } else {

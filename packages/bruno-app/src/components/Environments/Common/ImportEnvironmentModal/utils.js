@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { normalizeEnvName } from 'utils/environments';
 
 export const IMPORT_STEPS = { UPLOAD: 'UPLOAD', REVIEW: 'REVIEW' };
@@ -40,7 +41,7 @@ export const buildReviewItems = ({ valid = [], invalid = [], existingNames = [] 
       const status = takenNames.has(normalizeEnvName(env.name)) ? ENV_STATUS.DUPLICATE : ENV_STATUS.NEW;
       importable.push({ ...env, status });
     } catch (err) {
-      failures.push(failedRow(env, 'Could not be read'));
+      failures.push(failedRow(env, i18n.t('MESSAGES.COULD_NOT_BE_READ')));
     }
   }
 

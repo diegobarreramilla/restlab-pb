@@ -74,9 +74,6 @@ const DeleteEnvironmentsModal = ({
     setIsDeleting(false);
 
     const succeededCount = environments.length - failedCount;
-    if (succeededCount > 0) {
-      toast.success(t('ENVIRONMENTS.ENVIRONMENTS_DELETED', { count: succeededCount }));
-    }
 
     onClose();
   };

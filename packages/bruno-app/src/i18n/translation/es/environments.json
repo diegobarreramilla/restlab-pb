@@ -75,7 +75,6 @@
     "ENVIRONMENT_NAME": "Nombre del entorno",
     "ARE_YOU_SURE_YOU_WANT_TO": "¿Seguro que quieres eliminar el archivo <c0>{{filename}}</c0>?",
     "DELETE_FILE": "Eliminar el archivo {{filename}}",
-    "ENVIRONMENT_RENAMED": "¡Entorno renombrado!",
     "AN_ERROR_OCCURRED_WHILE_RENAMING_THE": "Hubo un error al renombrar el entorno",
     "INHERITING_VARIABLES_FROM": "Heredando variables de {{inheritedEnvironmentName}}",
     "STOPPED_INHERITING_VARIABLES": "Ya no se heredan variables",
@@ -86,9 +85,7 @@
     "CLEAR_SEARCH": "Borrar la búsqueda",
     "ENTER": "{{confirmLabel}} (Intro)",
     "FAILED_TO_ACTIVATE_ENVIRONMENT": "No se pudo activar el entorno",
-    "FILE_CREATED": "¡Archivo {{newDotEnvName}} creado!",
     "FAILED_TO_CREATE_ENV_FILE": "No se pudo crear el archivo .env",
-    "FILE_DELETED": "¡Archivo {{filename}} eliminado!",
     "FAILED_TO_DELETE_ENV_FILE": "No se pudo eliminar el archivo .env",
     "NO_ENVIRONMENTS": "No hay entornos",
     "IMPORT_ENVIRONMENT": "Importar entorno",
@@ -115,9 +112,6 @@
     "CIRCULAR_INHERITANCE_PATH": "Herencia circular: <path/>",
     "DELETES_ENVIRONMENT_FILES_FROM_DISK": "Esto elimina para siempre los archivos de los entornos del disco. No se puede deshacer.",
     "DELETES_ENVIRONMENTS_FROM_WORKSPACE": "Esto elimina para siempre los entornos de este espacio de trabajo. No se puede deshacer.",
-    "ENVIRONMENTS_DELETED_one": "{{count}} entorno eliminado",
-    "ENVIRONMENTS_DELETED_other": "{{count}} entornos eliminados",
-    "ENVIRONMENTS_DELETED_many": "{{count}} entornos eliminados",
     "DELETE_SELECTED_one": "Eliminar ({{count}})",
     "DELETE_SELECTED_other": "Eliminar ({{count}})",
     "DELETE_SELECTED_many": "Eliminar ({{count}})",
@@ -186,6 +180,9 @@
     "INVALID_VARIABLE_NAMES": "Nombre(s) de variable no válido(s): {{names}}",
     "INVALID_VARIABLE_NAME_CHARACTERS": "La variable tiene caracteres no válidos. Solo puede tener letras, números, \"-\", \"_\" y \".\"",
     "DUPLICATE_SECRET_NAMES": "No se permiten secretos con el mismo nombre",
-    "SECRET_NAMES_MUST_BE_UNIQUE": "Los nombres de los secretos deben ser únicos"
+    "SECRET_NAMES_MUST_BE_UNIQUE": "Los nombres de los secretos deben ser únicos",
+    "ENV_FILE_NAME_START": "El nombre del archivo debe empezar por .env",
+    "INVALID_FILE_NAME": "Nombre de archivo no válido",
+    "FILE_ALREADY_EXISTS": "El archivo ya existe"
   }
 }

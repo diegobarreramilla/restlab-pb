@@ -1,13 +1,12 @@
 import StyledWrapper from './StyledWrapper';
 import Docs from '../Docs';
 import Info from './Info';
+import Migration from './Migration';
 import { IconBox } from '@tabler/icons';
 import RequestsNotLoaded from './RequestsNotLoaded';
 import SecretsCheck from './SecretsCheck';
 import CollectionCheck from './CollectionCheck';
-import ProjectRoutes from './ProjectRoutes';
-import CodeDrift from './CodeDrift';
-import ServerLogSource from './ServerLogSource';
+import YourProject from './YourProject';
 
 const Overview = ({ collection }) => {
   return (
@@ -20,13 +19,12 @@ const Overview = ({ collection }) => {
               {collection?.name}
             </span>
           </div>
-          <Info collection={collection} />
+          <YourProject collection={collection} />
           <SecretsCheck collection={collection} />
           <CollectionCheck collection={collection} />
-          <ProjectRoutes collection={collection} />
-          <CodeDrift collection={collection} />
-          <ServerLogSource collection={collection} />
+          <Info collection={collection} />
           <RequestsNotLoaded collection={collection} />
+          <Migration collection={collection} />
         </div>
         <div className="col-span-3 overflow-hidden">
           <Docs collection={collection} />

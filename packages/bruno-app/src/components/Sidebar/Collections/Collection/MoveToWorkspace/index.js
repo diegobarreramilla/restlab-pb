@@ -8,6 +8,7 @@ import filter from 'lodash/filter';
 import brunoPath from 'utils/common/path';
 import ConfirmMoveDrafts from './ConfirmMoveDrafts';
 import StyledWrapper from './StyledWrapper';
+import { getWorkspaceDisplayName } from 'utils/workspaces';
 import { useTranslation } from 'react-i18next';
 
 const MoveToWorkspace = ({ onClose, collectionUid }) => {
@@ -73,7 +74,7 @@ const MoveToWorkspace = ({ onClose, collectionUid }) => {
         handleCancel={onClose}
       >
         <p className="mb-4">
-          {t('SIDEBAR.THIS_WILL_MOVE_THE_FOLLOWING_COLLECTION', { name: activeWorkspace?.name })}
+          {t('SIDEBAR.THIS_WILL_MOVE_THE_FOLLOWING_COLLECTION', { name: getWorkspaceDisplayName(activeWorkspace) })}
         </p>
         <div className="collection-info-card">
           <div className="collection-name">{collection.name}</div>

@@ -54,10 +54,6 @@ const ConfirmCollectionCloseDrafts = ({ onClose, collectionUids }) => {
       }
     }
 
-    if (removedCount > 0) {
-      toast.success(t('SIDEBAR.COLLECTIONS_REMOVED_COUNT', { count: removedCount }));
-    }
-
     if (removedCount === activeCollections.length) {
       dispatch(clearSidebarSelection());
       onClose();

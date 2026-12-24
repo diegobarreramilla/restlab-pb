@@ -103,25 +103,25 @@ const useEndpointActions = (collection, collectionDrift, reloadDrift) => {
         return executeEndpointAction(
           ['renderer:reset-endpoints-to-spec', { collectionPath: collection.pathname, endpoints: [endpoint] }],
           `Reset ${endpoint.method} ${endpoint.path} to spec`,
-          'Failed to reset endpoint'
+          t('MESSAGES.RESET_ENDPOINT_FAILED')
         );
       case 'reset-all-modified':
         return executeEndpointAction(
           ['renderer:reset-endpoints-to-spec', { collectionPath: collection.pathname, endpoints: collectionDrift.modified }],
           `Reset ${collectionDrift.modified.length} endpoints to spec`,
-          'Failed to reset endpoints'
+          t('MESSAGES.RESET_ENDPOINTS_FAILED')
         );
       case 'delete-endpoint':
         return executeEndpointAction(
           ['renderer:delete-endpoints', { collectionPath: collection.pathname, collectionUid: collection.uid, endpoints: [endpoint] }],
           `Deleted ${endpoint.method} ${endpoint.path}`,
-          'Failed to delete endpoint'
+          t('MESSAGES.DELETE_ENDPOINT_FAILED')
         );
       case 'delete-all-local':
         return executeEndpointAction(
           ['renderer:delete-endpoints', { collectionPath: collection.pathname, collectionUid: collection.uid, endpoints: collectionDrift.localOnly }],
           `Deleted ${collectionDrift.localOnly.length} local-only endpoints`,
-          'Failed to delete endpoints'
+          t('MESSAGES.DELETE_ENDPOINTS_FAILED')
         );
       case 'revert-all': {
         const calls = [];
@@ -134,19 +134,19 @@ const useEndpointActions = (collection, collectionDrift, reloadDrift) => {
         if (collectionDrift?.localOnly?.length > 0) {
           calls.push(['renderer:delete-endpoints', { collectionPath: collection.pathname, collectionUid: collection.uid, endpoints: collectionDrift.localOnly }]);
         }
-        return executeEndpointAction(calls, 'All changes discarded successfully', 'Failed to discard changes');
+        return executeEndpointAction(calls, t('MESSAGES.CHANGES_DISCARDED'), t('MESSAGES.DISCARD_CHANGES_FAILED'));
       }
       case 'restore-endpoint':
         return executeEndpointAction(
           ['renderer:add-missing-endpoints', { collectionPath: collection.pathname, endpoints: [endpoint] }],
           `Added ${endpoint.method} ${endpoint.path} to collection`,
-          'Failed to add endpoint'
+          t('MESSAGES.ADD_ENDPOINT_FAILED')
         );
       case 'restore-all-missing':
         return executeEndpointAction(
           ['renderer:add-missing-endpoints', { collectionPath: collection.pathname, endpoints: collectionDrift.missing }],
           `Added ${collectionDrift.missing.length} endpoints to collection`,
-          'Failed to add endpoints'
+          t('MESSAGES.ADD_ENDPOINTS_FAILED')
         );
     }
   };

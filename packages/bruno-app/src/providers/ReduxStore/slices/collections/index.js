@@ -848,7 +848,7 @@ export const collectionsSlice = createSlice({
           const errorMetadata = eventData.error?.metadata;
 
           updatedResponse.isError = true;
-          updatedResponse.error = errorDetails || 'Unknown gRPC error';
+          updatedResponse.error = errorDetails || i18n.t('MESSAGES.UNKNOWN_GRPC_ERROR');
           updatedResponse.statusCode = errorCode;
           updatedResponse.statusText = grpcStatusCodes[errorCode] || 'UNKNOWN';
           updatedResponse.statusDescription = errorDetails;
@@ -867,7 +867,7 @@ export const collectionsSlice = createSlice({
         case 'cancel':
           updatedResponse.statusCode = 1; // CANCELLED
           updatedResponse.statusText = 'CANCELLED';
-          updatedResponse.statusDescription = 'Stream cancelled by client or server';
+          updatedResponse.statusDescription = i18n.t('MESSAGES.STREAM_CANCELLED');
           state.activeConnections = state.activeConnections.filter((id) => id !== itemUid);
           break;
       }

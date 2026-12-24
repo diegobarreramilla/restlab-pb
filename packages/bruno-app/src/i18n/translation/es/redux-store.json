@@ -20,7 +20,6 @@
     "SOMETHING_WENT_WRONG": "¡Algo salió mal!",
     "FAILED_TO_CREATE_A_NEW_FOLDER": "¡No se pudo crear la carpeta!",
     "FAILED_TO_RENAME_THE_ITEM_NAME": "No se pudo cambiar el nombre del elemento",
-    "ITEM_RENAMED_SUCCESSFULLY": "Elemento renombrado",
     "MOVING_FOLDERS_BETWEEN_COLLECTIONS_WITH_DIFFERENT": "No se pueden mover carpetas entre colecciones con formatos distintos",
     "FAILED_TO_UPDATE_VARIABLE": "No se pudo actualizar la variable: {{message}}",
     "COLLECTION_SETTINGS_SAVED_SUCCESSFULLY": "Ajustes de la colección guardados",

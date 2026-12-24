@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /*
@@ -124,7 +125,7 @@ export const useAppDocumentUrl = (ownerKey, bootstrap, code) => {
         setDocumentState({
           ownerKey,
           url: null,
-          error: err?.message || 'Failed to register the app document'
+          error: err?.message || i18n.t('MESSAGES.REGISTER_APP_FAILED')
         });
       });
     return () => {

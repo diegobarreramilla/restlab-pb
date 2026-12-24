@@ -1,5 +1,5 @@
 const fs = require('fs');
-const { auditSource, countsOf, BASELINE } = require('../../scripts/i18n-audit');
+const { auditSource, auditPhrases, countsOf, BASELINE } = require('../../scripts/i18n-audit');
 
 // Interface text must go through i18n (see .claude/rules/conventions.md). The baseline holds the
 // files that still have English written into them; its counts can only go down until it is empty.
@@ -13,6 +13,10 @@ describe('hard-coded interface text', () => {
       .filter(([file, count]) => count > (baseline[file] || 0))
       .map(([file, count]) => `${file}: ${baseline[file] || 0} -> ${count}`);
     expect({ grown, hint }).toEqual({ grown: [], hint });
+  });
+
+  it('leaves no English sentence in helpers, fallbacks and maps', () => {
+    expect(auditPhrases()).toEqual([]);
   });
 
   it('keeps the baseline tight once texts are translated', () => {

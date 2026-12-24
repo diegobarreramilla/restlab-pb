@@ -17,8 +17,7 @@ import {
   IconFileCode,
   IconFileOff,
   IconCode,
-  IconAppWindow,
-  IconTransform
+  IconAppWindow
 } from '@tabler/icons';
 import IconSparkles from 'components/Icons/IconSparkles';
 import OpenAPISyncIcon from 'components/Icons/OpenAPISync';
@@ -26,7 +25,6 @@ import { switchWorkspace, renameWorkspaceAction, exportWorkspaceAction, confirmW
 import { updateWorkspace } from 'providers/ReduxStore/slices/workspaces';
 import { showInFolder } from 'providers/ReduxStore/slices/collections/actions';
 import { toggleAiSidebar } from 'providers/ReduxStore/slices/chat';
-import { showMigrateToYmlModal } from 'providers/ReduxStore/slices/collection-migration';
 import { findItemInCollection, findItemInCollectionByPathname, getWorkspaceCollections } from 'utils/collections';
 import get from 'lodash/get';
 import isEqual from 'lodash/isEqual';
@@ -48,18 +46,8 @@ import StyledWrapper from './StyledWrapper';
 import { useTheme } from 'providers/Theme';
 import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
 import { useHotkeys } from 'providers/Hotkeys';
+import { getWorkspaceDisplayName } from 'utils/workspaces';
 import { useTranslation } from 'react-i18next';
-
-const readDismissedCollections = () => {
-  try {
-    const raw = localStorage.getItem('bruno.migrateToYmlPill.dismissed');
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-};
 
 const CollectionHeader = ({ collection, isScratchCollection }) => {
   const { t } = useTranslation();
@@ -115,36 +103,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   const [workspaceNameError, setWorkspaceNameError] = useState('');
   const [closeWorkspaceModalOpen, setCloseWorkspaceModalOpen] = useState(false);
   const [createWorkspaceModalOpen, setCreateWorkspaceModalOpen] = useState(false);
-
-  const [migratePillDismissed, setMigratePillDismissed] = useState(true);
-  useEffect(() => {
-    if (!collection?.pathname) return;
-    const dismissed = readDismissedCollections();
-    setMigratePillDismissed(dismissed.includes(collection.pathname));
-  }, [collection?.pathname]);
-
-  const dismissMigratePill = (e) => {
-    e?.stopPropagation();
-    if (!collection?.pathname) return;
-    const dismissed = readDismissedCollections();
-    if (!dismissed.includes(collection.pathname)) {
-      dismissed.push(collection.pathname);
-      try {
-        localStorage.setItem('bruno.migrateToYmlPill.dismissed', JSON.stringify(dismissed));
-      } catch { }
-    }
-    setMigratePillDismissed(true);
-  };
-
-  const openMigrateToYmlModal = () => {
-    dispatch(
-      showMigrateToYmlModal({
-        collectionUid: collection.uid,
-        collectionPathname: collection.pathname,
-        collectionName: collection.name
-      })
-    );
-  };
 
   const switcherRef = useRef();
   const workspaceActionsRef = useRef();
@@ -229,8 +187,8 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
 
   // Display name and icon based on context
   const displayName = isScratchCollection
-    ? (currentWorkspace?.name || 'Untitled Workspace')
-    : (collection.name || 'Untitled Collection');
+    ? getWorkspaceDisplayName(currentWorkspace)
+    : (collection.name || t('REQUEST_TABS.UNTITLED_COLLECTION'));
 
   const DisplayIcon = isScratchCollection ? IconCategory : IconBox;
 
@@ -324,10 +282,10 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   const validateWorkspaceName = (name) => {
     const trimmed = name?.trim();
     if (!trimmed) {
-      return 'Name is required';
+      return t('COMMON.NAME_IS_REQUIRED');
     }
     if (trimmed.length > 255) {
-      return 'Must be 255 characters or less';
+      return t('COMMON.MAX_255_CHARACTERS');
     }
     return null;
   };
@@ -345,7 +303,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
         dispatch(cancelWorkspaceCreation(currentWorkspace.uid));
         return;
       }
-      setWorkspaceNameError('Name is required');
+      setWorkspaceNameError(t('COMMON.NAME_IS_REQUIRED'));
       return;
     }
 
@@ -369,7 +327,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
           setIsRenamingWorkspace(false);
           setWorkspaceNameInput('');
           setWorkspaceNameError('');
-          toast.success(t('REQUEST_TABS.WORKSPACE_CREATED'));
         })
         .catch((err) => {
           toast.error(err?.message || t('REQUEST_TABS.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
@@ -380,14 +337,13 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
     } else {
       dispatch(renameWorkspaceAction(uid, workspaceNameInput))
         .then(() => {
-          toast.success(t('REQUEST_TABS.WORKSPACE_RENAMED'));
           setIsRenamingWorkspace(false);
           setWorkspaceNameInput('');
           setWorkspaceNameError('');
         })
         .catch((err) => {
           toast.error(err?.message || t('REQUEST_TABS.AN_ERROR_OCCURRED_WHILE_RENAMING_THE'));
-          setWorkspaceNameError(err?.message || 'Failed to rename workspace');
+          setWorkspaceNameError(err?.message || t('MESSAGES.RENAME_WORKSPACE_FAILED'));
         })
         .finally(() => {
           isSavingRef.current = false;
@@ -545,7 +501,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                           <IconCategory size={16} strokeWidth={1.5} />
                         </div>
                         <span className="dropdown-label collection-header-dropdown-label">
-                          {currentWorkspace.name || t('REQUEST_TABS.UNTITLED_WORKSPACE')}
+                          {getWorkspaceDisplayName(currentWorkspace)}
                         </span>
                         {workspaceTabCount > 0 && (
                           <span className="dropdown-tab-count">{workspaceTabCount}</span>
@@ -682,31 +638,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
                     <IconSparkles size={16} strokeWidth={1.5} />
                   </ActionIcon>
                 </ToolHint>
-              )}
-              {collection.format === 'bru' && !migratePillDismissed && (
-                <div
-                  className="migrate-yml-pill"
-                  data-testid="migrate-yml-pill"
-                  title={t('REQUEST_TABS.MIGRATE_THIS_COLLECTION_TO_YML')}
-                >
-                  <button
-                    type="button"
-                    className="pill-main"
-                    onClick={openMigrateToYmlModal}
-                  >
-                    <IconTransform size={13} strokeWidth={1.5} />
-                    <span className="pill-label">{t('REQUEST_TABS.MIGRATE_TO_YML')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="pill-dismiss"
-                    onClick={dismissMigratePill}
-                    aria-label={t('REQUEST_TABS.DISMISS')}
-                    data-testid="migrate-yml-pill-dismiss"
-                  >
-                    <IconX size={12} strokeWidth={2} />
-                  </button>
-                </div>
               )}
               {/* OpenAPI Sync - standalone only when configured and beta enabled */}
               {hasOpenApiSyncConfigured && (

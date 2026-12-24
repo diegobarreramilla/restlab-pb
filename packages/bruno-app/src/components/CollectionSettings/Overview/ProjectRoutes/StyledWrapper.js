@@ -25,28 +25,23 @@ const StyledWrapper = styled.div`
      makes the URL bar suggest the backend's routes. */
   .project-link {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid ${(props) => props.theme.border.border1};
-    border-left: 2px solid ${(props) => props.theme.colors.accent};
-    border-radius: 4px;
-    background: ${(props) => props.theme.colors.accent}0d;
-    color: ${(props) => props.theme.text};
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: ${(props) => props.theme.colors.text.muted};
     font: inherit;
     text-align: left;
     cursor: pointer;
 
     &:hover {
-      background: ${(props) => props.theme.colors.accent}1a;
+      color: ${(props) => props.theme.text};
     }
   }
 
   .project-link-action {
-    flex-shrink: 0;
-    color: ${(props) => props.theme.colors.accent};
+    color: ${(props) => props.theme.textLink};
   }
 
   .project-name {

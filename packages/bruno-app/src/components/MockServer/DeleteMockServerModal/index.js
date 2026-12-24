@@ -12,7 +12,6 @@ const DeleteMockServerModal = ({ instance, onClose, onDeleted }) => {
   const handleConfirm = async () => {
     try {
       await dispatch(deleteMockServerInstance(instance.uid));
-      toast.success(t('MOCK_SERVER.MOCK_SERVER_DELETED'));
       onDeleted?.();
       onClose();
     } catch {

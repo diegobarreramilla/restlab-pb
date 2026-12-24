@@ -40,7 +40,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
     return (
       <StyledWrapper>
         <span id={labelId} className="sr-only">{t('OPENAPI_SYNC.API_SPEC')}</span>
-        {renderTrigger('No API specs in this workspace', { disabled: true, isPlaceholder: true })}
+        {renderTrigger(t('MESSAGES.NO_SPECS_IN_WORKSPACE'), { disabled: true, isPlaceholder: true })}
       </StyledWrapper>
     );
   }
@@ -67,7 +67,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
       >
         {selectedSpec
           ? renderTrigger(getSpecLabel(selectedSpec))
-          : renderTrigger('Select an API spec', { isPlaceholder: true })}
+          : renderTrigger(t('MESSAGES.SELECT_SPEC'), { isPlaceholder: true })}
       </MenuDropdown>
     </StyledWrapper>
   );

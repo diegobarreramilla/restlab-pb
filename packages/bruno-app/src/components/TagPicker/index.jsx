@@ -54,11 +54,11 @@ const TagPicker = ({
     const tag = rawTag.trim();
     if (!tag) return;
     if (!TAG_NAME_REGEX.test(tag)) {
-      setError('Tags must only contain letters, numbers, spaces, "-", "_"');
+      setError(t('MESSAGES.TAG_INVALID'));
       return;
     }
     if (tags.includes(tag)) {
-      setError(`Tag "${tag}" already exists`);
+      setError(t('MESSAGES.TAG_EXISTS', { tag }));
       return;
     }
     if (handleValidation) {

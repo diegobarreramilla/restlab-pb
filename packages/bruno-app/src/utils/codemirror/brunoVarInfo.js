@@ -401,7 +401,7 @@ export const renderVarInfo = (token, options) => {
     const warningNote = document.createElement('div');
     warningNote.className = 'var-warning-note';
     warningNote.setAttribute('data-testid', 'var-info-warning-note');
-    warningNote.textContent = 'Invalid variable name! Variables must only contain alpha-numeric characters, "-", "_", "."';
+    warningNote.textContent = i18n.t('MESSAGES.VARIABLE_POPUP_INVALID');
     into.appendChild(warningNote);
 
     // Don't show value or any other content for invalid variable names
@@ -413,7 +413,7 @@ export const renderVarInfo = (token, options) => {
     const warningNote = document.createElement('div');
     warningNote.className = 'var-warning-note';
     warningNote.setAttribute('data-testid', 'var-info-warning-note');
-    warningNote.textContent = `Unknown dynamic variable "${variableName}". Check the variable name.`;
+    warningNote.textContent = i18n.t('MESSAGES.UNKNOWN_DYNAMIC_VARIABLE', { name: variableName });
     into.appendChild(warningNote);
     return into;
   }
@@ -424,8 +424,8 @@ export const renderVarInfo = (token, options) => {
     readOnlyNote.className = 'var-readonly-note';
     readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
     readOnlyNote.textContent = scopeInfo.isTimeBased
-      ? 'Generates current timestamp on each request'
-      : 'Generates random value on each request';
+      ? i18n.t('MESSAGES.DYNAMIC_TIMESTAMP')
+      : i18n.t('MESSAGES.DYNAMIC_RANDOM');
     into.appendChild(readOnlyNote);
     return into;
   }
@@ -863,31 +863,31 @@ export const renderVarInfo = (token, options) => {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'read-only';
+      readOnlyNote.textContent = i18n.t('MESSAGES.READ_ONLY');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'runtime' || hasRuntimeVariable) {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'Set by scripts (read-only)';
+      readOnlyNote.textContent = i18n.t('MESSAGES.SET_BY_SCRIPTS');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'oauth2') {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'read-only';
+      readOnlyNote.textContent = i18n.t('MESSAGES.READ_ONLY');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'undefined') {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'No active environment';
+      readOnlyNote.textContent = i18n.t('MESSAGES.NO_ACTIVE_ENVIRONMENT');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.inheritedFrom) {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = `Inherited from ${scopeInfo.inheritedFrom.name} (read-only)`;
+      readOnlyNote.textContent = i18n.t('MESSAGES.INHERITED_READ_ONLY', { name: scopeInfo.inheritedFrom.name });
       into.appendChild(readOnlyNote);
     }
   }

@@ -12,7 +12,6 @@ const RemoveApiSpec = ({ onClose, apiSpec }) => {
   const onConfirm = () =>
     dispatch(removeApiSpecFromWorkspace({ uid: apiSpec.uid }))
       .then(() => {
-        toast.success(t('SIDEBAR.API_SPEC_REMOVED_FROM_WORKSPACE'));
         onClose();
       })
       .catch(() => toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_REMOVING_THE')));
@@ -22,8 +21,8 @@ const RemoveApiSpec = ({ onClose, apiSpec }) => {
       apiSpec={apiSpec}
       title={t('SIDEBAR.REMOVE_FROM_WORKSPACE')}
       confirmText={t('COMMON.REMOVE')}
-      question="Are you sure you want to remove the following API Spec from this workspace?"
-      note="The file stays on disk at the above location and can be opened again later."
+      question={t('MESSAGES.REMOVE_SPEC_CONFIRM')}
+      note={t('MESSAGES.REMOVE_SPEC_NOTE')}
       unsavedChangesMessage={t('SIDEBAR.YOU_HAVE_UNSAVED_CHANGES_IN_THIS_3')}
       dataTestId="remove-api-spec-modal"
       onConfirm={onConfirm}

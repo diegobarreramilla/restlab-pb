@@ -363,31 +363,31 @@ const SaveRequestsModal = ({ onClose, forceCloseTabs = false, tabUidsToClose = [
             let icon;
             switch (item.type) {
               case 'collection':
-                prefix = 'Collection: ';
+                prefix = `${t('COMMON.COLLECTION')}: `;
                 icon = <IconSettings {...iconProps} />;
                 break;
               case 'folder':
-                prefix = 'Folder: ';
+                prefix = `${t('APP.FOLDER')}: `;
                 icon = <IconFolder {...iconProps} />;
                 break;
               case 'collection-environment':
-                prefix = 'Collection Environment: ';
+                prefix = `${t('APP.COLLECTION_ENVIRONMENT')}: `;
                 icon = <IconDatabase {...iconProps} />;
                 break;
               case 'global-environment':
-                prefix = 'Global Environment: ';
+                prefix = `${t('APP.GLOBAL_ENVIRONMENT')}: `;
                 icon = <IconWorld {...iconProps} />;
                 break;
               case 'app':
-                prefix = 'App: ';
+                prefix = `${t('COMMON.APP')}: `;
                 icon = <IconAppWindow {...iconProps} />;
                 break;
               case 'api-spec':
-                prefix = 'API Spec: ';
+                prefix = `${t('MESSAGES.API_SPEC')}: `;
                 icon = <IconFileCode {...iconProps} />;
                 break;
               default:
-                prefix = 'Request: ';
+                prefix = `${t('COMMON.REQUEST')}: `;
                 icon = <RequestMethod item={item.draft ? { ...item, request: item.draft.request } : item} />;
             }
             return (
