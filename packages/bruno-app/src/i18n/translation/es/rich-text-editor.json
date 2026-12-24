@@ -41,6 +41,11 @@
     "AUTO": "auto",
     "AUTO_WITH_LANGUAGE": "auto ({{language}})",
     "ROWS": "Filas",
-    "COLUMNS": "Columnas"
+    "COLUMNS": "Columnas",
+    "HELD_IMAGES_one": "{{count}} imagen o vídeo de otro servidor sin cargar.",
+    "HELD_IMAGES_other": "{{count}} imágenes o vídeos de otros servidores sin cargar.",
+    "HELD_IMAGES_many": "{{count}} imágenes o vídeos de otros servidores sin cargar.",
+    "HELD_IMAGES_STRICT": "El modo estricto de red lo impide.",
+    "LOAD_IMAGES": "Cargar"
   }
 }

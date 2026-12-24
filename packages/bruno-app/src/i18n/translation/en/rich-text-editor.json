@@ -41,6 +41,10 @@
     "AUTO": "auto",
     "AUTO_WITH_LANGUAGE": "auto ({{language}})",
     "ROWS": "Rows",
-    "COLUMNS": "Columns"
+    "COLUMNS": "Columns",
+    "HELD_IMAGES_one": "{{count}} image or video from another server has not been loaded.",
+    "HELD_IMAGES_other": "{{count}} images or videos from other servers have not been loaded.",
+    "HELD_IMAGES_STRICT": "Strict network mode blocks them.",
+    "LOAD_IMAGES": "Load"
   }
 }

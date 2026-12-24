@@ -127,8 +127,8 @@ const contentSecurityPolicy = [
   'script-src \'self\' data:',
   // this has been commented out to make oauth2 work
   // "form-action 'none'",
-  // we make an exception and allow http for images so that
-  // they can be used as link in the embedded markdown editors
+  // Images of other servers can be shown in the documentation, but only the ones the user asks to load:
+  // app/remote-images.js holds back the rest.
   'img-src \'self\' blob: data: http: https:',
   'media-src \'self\' blob: data: https:',
   'style-src \'self\' \'unsafe-inline\' https:'

@@ -46,8 +46,8 @@ const resolveRelativePath = (relativePath, collectionPath) => {
 // http(s) and data: images are intentionally allowed through (data: because
 // `allowBase64` is on, http(s) because the ticket requires remote images to
 // render) — this only screens out schemes with no legitimate use as an image
-// source (javascript:, vbscript:, ...), it does not attempt to stop a remote
-// http(s) image from loading, which is a product trade-off, not a bug.
+// source (javascript:, vbscript:, ...). A remote http(s) image is held back by
+// the main process until the user asks for it (see hooks/useHeldImages).
 const resolveImageSrc = (src, collectionPath) => {
   if (!isSafeUrl(src) && !src?.startsWith('data:')) {
     return '';
