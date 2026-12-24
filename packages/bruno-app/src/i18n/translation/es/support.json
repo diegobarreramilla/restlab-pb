@@ -14,6 +14,9 @@
     "DIAGNOSTICS_COPY": "Copiar",
     "DIAGNOSTICS_COPIED": "Información de diagnóstico copiada",
     "DIAGNOSTICS_COPY_FAILED": "No se pudo copiar el texto",
-    "DIAGNOSTICS_FAILED": "No se pudo reunir la información de diagnóstico"
+    "DIAGNOSTICS_FAILED": "No se pudo reunir la información de diagnóstico",
+    "LICENSES": "Licencias de terceros",
+    "LICENSES_DESCRIPTION": "Los paquetes de código abierto que incluye RestLab, con sus licencias",
+    "LICENSES_FAILED": "No se pudieron abrir las licencias"
   }
 }

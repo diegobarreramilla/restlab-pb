@@ -41,6 +41,7 @@ const StyledWrapper = styled.div`
     gap: 0.75rem;
     padding: 0.75rem 0.875rem;
     color: ${(props) => props.theme.text};
+    text-align: left;
     text-decoration: none;
     transition: background-color 0.12s ease;
 

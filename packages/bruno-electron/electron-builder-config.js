@@ -2,6 +2,7 @@ require('dotenv').config({ path: process.env.DOTENV_PATH });
 
 const isBenchmark = process.env.BRUNO_BENCHMARK === 'true';
 const { APP_NAME, REPOSITORY_URL } = require('./src/branding');
+const { writeNotices } = require('../../scripts/third-party-notices');
 
 // Installers are named after RestLab; the workspace package keeps its historical name, `bruno`.
 const ARTIFACT_PREFIX = 'restlab';
@@ -31,9 +32,15 @@ const config = {
     {
       from: 'resources/data/sample-collection.json',
       to: 'data/sample-collection.json'
+    },
+    {
+      from: 'resources/data/third-party-notices.txt',
+      to: 'data/third-party-notices.txt'
     }
   ],
-  files: ['**/*'],
+  files: ['**/*', '!resources/data/third-party-notices.txt'],
+  // Every installer carries the licences of what it ships; a package whose licence does not allow it stops the build
+  beforePack: () => writeNotices(),
   afterSign: 'notarize.js',
   // Writes latest.yml / latest-linux.yml (version, file names and SHA-512) beside the installers. The app's
   // updater (src/app/auto-update.js) reads them from the release it chose to install; nothing is uploaded here.

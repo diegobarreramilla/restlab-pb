@@ -6,6 +6,7 @@ import {
   IconExternalLink
 } from '@tabler/icons';
 import Diagnostics from './Diagnostics';
+import Licenses from './Licenses';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import { DOCS_URL, ISSUES_URL, REPOSITORY_URL } from 'utils/branding';
@@ -97,6 +98,8 @@ const Support = () => {
           </div>
         </section>
       ))}
+
+      <Licenses />
 
       <Diagnostics />
     </StyledWrapper>

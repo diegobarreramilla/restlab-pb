@@ -2,7 +2,7 @@
 /**
  * Writes the licences of every package that ships inside the app (the main process's dependencies and those
  * bundled in the interface) to packages/bruno-electron/resources/data/third-party-notices.txt, which the app
- * opens from Preferences > Support. scripts/build-electron.js runs it before packaging.
+ * opens from Preferences > Support. electron-builder runs it before packaging (electron-builder-config.js).
  *
  *   node scripts/third-party-notices.js           write the file
  *   node scripts/third-party-notices.js --check   only check that each package has a licence that allows this
@@ -102,23 +102,29 @@ const buildNotices = (packages) => {
   ].join('\n');
 };
 
-const main = () => {
+const checkedPackages = () => {
   const packages = collectPackages();
   const problems = problemsOf(packages);
-  if (problems.length) {
-    console.error(`These packages need a look at their licence before they ship:\n  ${problems.join('\n  ')}`);
-    process.exitCode = 1;
-    return;
-  }
-  if (process.argv.includes('--check')) {
-    console.log(`${packages.length} packages, all with a licence that allows shipping them.`);
-    return;
-  }
+  if (problems.length) throw new Error(`These packages need a look at their licence before they ship:\n  ${problems.join('\n  ')}`);
+  return packages;
+};
+
+/** Throws when a package cannot ship, so an installer is never built without the notices it needs. */
+const writeNotices = () => {
+  const packages = checkedPackages();
   fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
   fs.writeFileSync(OUTPUT, buildNotices(packages));
   console.log(`Wrote the licences of ${packages.length} packages to ${path.relative(ROOT, OUTPUT)}`);
 };
 
-module.exports = { collectPackages, problemsOf, buildNotices };
+module.exports = { problemsOf, buildNotices, writeNotices };
 
-if (require.main === module) main();
+if (require.main === module) {
+  try {
+    if (process.argv.includes('--check')) console.log(`${checkedPackages().length} packages, all with a licence that allows shipping them.`);
+    else writeNotices();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  }
+}
