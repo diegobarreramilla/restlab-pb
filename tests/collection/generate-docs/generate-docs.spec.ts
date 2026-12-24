@@ -1,4 +1,3 @@
-import jsyaml from 'js-yaml';
 import { test, expect, Page } from '../../../playwright';
 import { generateCollectionDocs } from '../../utils/page';
 import { buildCommonLocators } from '../../utils/page/locators';
@@ -35,27 +34,16 @@ const EXPECTED_ORDER: NameTree[] = [
   { name: 'ReqAlpha' }
 ];
 
-/**
- * Pull the OpenCollection payload out of the generated HTML and reduce it to a
- * NameTree. The docs file embeds the collection as a `jsesc`-encoded YAML string
- * literal (`const collectionData = "...";`); we decode that literal back to YAML
- * and parse it.
- */
-const parseGeneratedDocs = (html: string): NameTree[] => {
-  const match = html.match(/const collectionData = ("(?:\\.|[^"\\])*");/);
+/** The collection the page carries, as JSON in a script element of its own. */
+const parseGeneratedOpenCollection = (html: string): Record<string, any> => {
+  const match = html.match(/id="collection-data">([^<]*)<\/script>/);
   if (!match) {
     throw new Error('Could not find the embedded collection data in the generated documentation');
   }
-
-  // The literal is a double-quoted `jsesc` string of the YAML payload. For the
-  // ASCII content this fixture produces, jsesc only emits JSON-valid escapes
-  // (`\n`, `\"`, `\\`, `\/`), so the literal is also valid JSON and decodes back
-  // to the raw YAML with a plain JSON.parse.
-  const yamlContent = JSON.parse(match[1]) as string;
-
-  const openCollection = jsyaml.load(yamlContent) as { items?: Array<Record<string, any>> };
-  return openCollectionItemsToNameTree(openCollection.items);
+  return JSON.parse(match[1]);
 };
+
+const parseGeneratedDocs = (html: string): NameTree[] => openCollectionItemsToNameTree(parseGeneratedOpenCollection(html).items);
 
 /** Reduce OpenCollection items (name lives at `info.name`) to a NameTree. */
 const openCollectionItemsToNameTree = (items: Array<Record<string, any>> = []): NameTree[] =>
@@ -83,16 +71,6 @@ const sidebarItemsToNameTree = (items: CollectionTreeItem[] = []): NameTree[] =>
  * is opt-in.
  */
 const EXPECTED_ENVIRONMENTS = ['Production', 'Development', 'Staging'];
-
-/** Extract the full embedded OpenCollection payload from the generated docs HTML. */
-const parseGeneratedOpenCollection = (html: string): Record<string, any> => {
-  const match = html.match(/const collectionData = ("(?:\\.|[^"\\])*");/);
-  if (!match) {
-    throw new Error('Could not find the embedded collection data in the generated documentation');
-  }
-  const yamlContent = JSON.parse(match[1]) as string;
-  return jsyaml.load(yamlContent) as Record<string, any>;
-};
 
 /** Names of the environments embedded in the generated docs (under config.environments). */
 const generatedEnvironmentNames = (html: string): string[] => {
