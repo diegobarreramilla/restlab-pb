@@ -10,15 +10,16 @@ inputs:
 runs:
   using: 'composite'
   steps:
+    # Only the collection mount has a baseline to compare with; the other benchmarks are measured by hand
     - name: Run Benchmark Tests (Ubuntu)
       if: inputs.os == 'ubuntu'
       shell: bash
-      run: xvfb-run npm run test:benchmark
+      run: xvfb-run npm run test:benchmark -- tests/benchmarks/mounting
 
     - name: Run Benchmark Tests
       if: inputs.os != 'ubuntu'
       shell: bash
-      run: npm run test:benchmark
+      run: npm run test:benchmark -- tests/benchmarks/mounting
 
     - name: Update Baseline
       if: inputs.update-baseline == 'true'
