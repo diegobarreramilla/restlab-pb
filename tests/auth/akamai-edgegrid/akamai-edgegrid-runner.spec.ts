@@ -39,6 +39,9 @@ const sendAllRequests = async (page, collectionName: string) => {
   }
 };
 
+// One worker runs the file in order: run in parts, `afterAll` would close the collections between two tests
+test.describe.configure({ mode: 'default' });
+
 test.describe('Akamai EdgeGrid Runner', () => {
   test.afterAll(async ({ pageWithUserData: page }) => {
     await closeAllCollections(page);

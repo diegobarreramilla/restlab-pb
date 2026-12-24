@@ -50,7 +50,8 @@ describe('findPortableDataPath', () => {
   });
 
   it('looks beside the .app bundle on macOS', () => {
-    const expected = path.join('/Volumes/usb', 'restlab-data');
+    // `resolve`, as the code does: on Windows, where this test runs too, it puts a drive before the path
+    const expected = path.resolve('/Volumes/usb', 'restlab-data');
     const found = findPortableDataPath({ platform: 'darwin', env: {}, execPath: '/Volumes/usb/RestLab.app/Contents/MacOS/RestLab', isDirectory: only(expected) });
     expect(found).toBe(expected);
   });

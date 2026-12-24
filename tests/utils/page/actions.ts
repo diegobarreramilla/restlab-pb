@@ -86,40 +86,49 @@ const closeAllCollections = async (page, options: { timeout?: number } = {}) => 
   // Playwright's default for clicks and the original 5s for the modal to close.
   const { timeout } = options;
   await test.step('Close all collections', async () => {
-    const numberOfCollections = await page.locator('[data-testid="collections"] .collection-name').count();
+    const openCollections = page.locator('[data-testid="collections"] .collection-name');
 
-    for (let i = 0; i < numberOfCollections; i++) {
-      const firstCollection = page.locator('[data-testid="collections"] .collection-name').first();
-      await firstCollection.scrollIntoViewIfNeeded();
+    // The sidebar only draws the rows on screen: below an expanded collection others can be left out of the
+    // count, and appear once it is closed.
+    for (let pass = 0; pass < 10 && (await openCollections.count()) > 0; pass++) {
+      const numberOfCollections = await openCollections.count();
 
-      const removeMenuItem = page.locator('.dropdown-item').getByText('Remove', { exact: true });
-      await expect(async () => {
-        await firstCollection.hover();
-        await firstCollection.locator('.collection-actions .icon').click({ force: true });
-        await expect(removeMenuItem).toBeVisible({ timeout: 2000 });
-      }).toPass({ timeout: 15000 });
-      await removeMenuItem.click({ timeout });
+      for (let i = 0; i < numberOfCollections; i++) {
+        const firstCollection = openCollections.first();
+        await firstCollection.scrollIntoViewIfNeeded();
 
-      // Wait for modal to appear - could be either regular remove or drafts confirmation
-      const removeModal = page.locator('.bruno-modal').filter({ hasText: /Remove Collections?/ });
-      await removeModal.waitFor({ state: 'visible', timeout: 5000 });
+        const removeMenuItem = page.locator('.dropdown-item').getByText('Remove', { exact: true });
+        await expect(async () => {
+          await firstCollection.hover();
+          await firstCollection.locator('.collection-actions .icon').click({ force: true });
+          await expect(removeMenuItem).toBeVisible({ timeout: 2000 });
+        }).toPass({ timeout: 15000 });
+        await removeMenuItem.click({ timeout });
 
-      // Check if it's the drafts confirmation modal (has "Discard All and Remove" button)
-      const hasDiscardButton = await page.getByRole('button', { name: 'Discard All and Remove' }).isVisible().catch(() => false);
+        // Wait for modal to appear - could be either regular remove or drafts confirmation
+        const removeModal = page.locator('.bruno-modal').filter({ hasText: /Remove Collections?/ });
+        await removeModal.waitFor({ state: 'visible', timeout: 5000 });
 
-      if (hasDiscardButton) {
-        // Drafts modal - the modal animates in and the footer can shift mid-frame,
-        // causing Playwright's "element is stable" actionability check to fail
-        // intermittently on slower machines. Use force to skip the stability check;
-        // visibility is already verified above via waitFor.
-        await page.getByRole('button', { name: 'Discard All and Remove' }).click({ force: true, timeout });
-      } else {
-        // Regular modal - click the submit button
-        await page.locator('.bruno-modal-footer .submit').click({ timeout });
+        // Check if it's the drafts confirmation modal (has "Discard All and Remove" button)
+        const hasDiscardButton = await page.getByRole('button', { name: 'Discard All and Remove' }).isVisible().catch(() => false);
+
+        if (hasDiscardButton) {
+          // Drafts modal - the modal animates in and the footer can shift mid-frame,
+          // causing Playwright's "element is stable" actionability check to fail
+          // intermittently on slower machines. Use force to skip the stability check;
+          // visibility is already verified above via waitFor.
+          await page.getByRole('button', { name: 'Discard All and Remove' }).click({ force: true, timeout });
+        } else {
+          // Regular modal - click the submit button
+          await page.locator('.bruno-modal-footer .submit').click({ timeout });
+        }
+
+        // Wait for modal to close
+        await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
       }
 
-      // Wait for modal to close
-      await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
+      // The rows go a moment after the dialog; what is still there is a collection that was out of sight
+      await expect(openCollections).toHaveCount(0, { timeout: 1000 }).catch(() => {});
     }
 
     // Wait until no collections are left open (check sidebar only)
