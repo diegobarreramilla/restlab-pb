@@ -243,6 +243,7 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
       // end of the last line instead. On macOS a bare End only scrolls; Cmd+ArrowRight ends the line.
       const lastLine = prosemirror.getByText('Line 149', { exact: true });
       await lastLine.click();
+      await expect(prosemirror).toBeFocused();
       await page.keyboard.press(process.platform === 'darwin' ? `${modifier}+ArrowRight` : 'End');
 
       await page.keyboard.press('Enter');

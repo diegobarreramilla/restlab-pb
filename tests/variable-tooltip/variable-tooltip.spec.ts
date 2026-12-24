@@ -233,6 +233,9 @@ test.describe('Variable Tooltip', () => {
       await request.urlInput().click();
       await page.keyboard.press('End');
       await page.keyboard.type('/users/{{myApiKey}}');
+      // The suggestions open under the address and would cover the tooltip
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.CodeMirror-hints')).toHaveCount(0);
 
       // Verify draft indicator appears (unsaved changes) in the request tab.
       await expect(requestTab.locator('.has-changes-icon')).toBeVisible();

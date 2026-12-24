@@ -119,9 +119,22 @@ test.describe('Multipart Form - Multiple File Upload', () => {
     return (await summary.count()) > 0 ? overflowNames : [...inlineNames, ...overflowNames];
   };
 
+  const settledFileCell = async (page: Page) => {
+    const layout = () => page.evaluate(() => ['chip', 'summary', 'more'].map((part) => document.querySelectorAll(`[data-testid="multipart-file-${part}"]`).length).join());
+    let previous = '';
+    await expect.poll(async () => {
+      const current = await layout();
+      const settled = current === previous && current !== '0,0,0';
+      previous = current;
+      return settled;
+    }, { intervals: [200] }).toBe(true);
+  };
+
   // Removes a single file by name, handling inline-chip and overflow-row paths.
   const removeFileByName = async (page: Page, fileName: string) => {
     const inlineChip = page.getByTestId('multipart-file-chip').filter({ hasText: fileName });
+    // The chips fold into the summary once their width is known
+    await settledFileCell(page);
     if ((await inlineChip.count()) > 0) {
       await inlineChip.getByTestId('multipart-file-chip-remove').click();
       await expect(inlineChip).toHaveCount(0);

@@ -27,6 +27,7 @@ test.describe('Strict network mode', () => {
 
     await test.step('It is off by default and says nothing', async () => {
       await openPreferences(page);
+      await expect(toggle).toBeVisible({ timeout: 15000 });
       await expect(toggle).not.toBeChecked();
       await expect(status).toHaveCount(0);
     });

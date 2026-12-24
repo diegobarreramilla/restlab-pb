@@ -11,6 +11,8 @@ if (process.env.CI) {
 export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  // A CI runner has one worker on a slow machine, and the first test of a file also starts the app
+  timeout: process.env.CI ? 60000 : 30000,
   retries: process.env.CI ? 2 : 0,
   workers: undefined,
   reporter,
