@@ -224,7 +224,6 @@
     "SCHEMA_REFERENCE_IS_NOT_A_FILE": "schema reference is not a file: {{targetPath}}",
     "SECURITY_ERROR_BRUNO_JSON_CANNOT_BE_A_SYMBOLIC": "Security error: bruno.json cannot be a symbolic link",
     "SECURITY_ERROR_OPENCOLLECTION_YML_CANNOT_BE_A_SYMBOLIC": "Security error: opencollection.yml cannot be a symbolic link",
-    "SECURITY_ERROR_SYMLINK_POINTS_OUTSIDE_EXTRACTION_DIRECTORY": "Security error: Symlink \"{{name}}\" points outside extraction directory",
     "SHELL_ENVIRONMENT_INITIALIZATION_TIMED_OUT": "Shell environment initialization timed out",
     "SIDE_IS_NOT_VALID": "Side is not valid",
     "SINGLE_OBJECT_EXPORT_REQUIRES_EXACTLY_ONE_ENVIRONMENT": "Single object export requires exactly one environment",

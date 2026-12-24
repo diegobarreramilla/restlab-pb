@@ -4,7 +4,7 @@ const fsExtra = require('fs-extra');
 const os = require('os');
 const path = require('path');
 const archiver = require('archiver');
-const extractZip = require('extract-zip');
+const { extractZip } = require('../utils/extract-zip');
 const AdmZip = require('adm-zip');
 const { ipcMain, shell, dialog, app } = require('electron');
 const {
@@ -2694,31 +2694,8 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const tempDir = path.join(os.tmpdir(), `bruno_zip_import_${Date.now()}`);
       await fsExtra.ensureDir(tempDir);
 
-      // Validates that no symlinks point outside the base directory
-      const validateNoExternalSymlinks = (dir, baseDir) => {
-        const entries = fs.readdirSync(dir, { withFileTypes: true });
-        for (const entry of entries) {
-          const fullPath = path.join(dir, entry.name);
-          const stat = fs.lstatSync(fullPath);
-
-          if (stat.isSymbolicLink()) {
-            const linkTarget = fs.readlinkSync(fullPath);
-            const resolvedTarget = path.resolve(path.dirname(fullPath), linkTarget);
-            if (!resolvedTarget.startsWith(baseDir + path.sep) && resolvedTarget !== baseDir) {
-              throw new Error(t('ERRORS.SECURITY_ERROR_SYMLINK_POINTS_OUTSIDE_EXTRACTION_DIRECTORY', { name: entry.name }));
-            }
-          }
-
-          if (stat.isDirectory() && !stat.isSymbolicLink()) {
-            validateNoExternalSymlinks(fullPath, baseDir);
-          }
-        }
-      };
-
       try {
-        await extractZip(zipFilePath, { dir: tempDir });
-
-        validateNoExternalSymlinks(tempDir, tempDir);
+        await extractZip(zipFilePath, tempDir);
         await removeGitMetadata(tempDir);
 
         const extractedItems = fs.readdirSync(tempDir);

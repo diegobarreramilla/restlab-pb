@@ -224,7 +224,6 @@
     "SCHEMA_REFERENCE_IS_NOT_A_FILE": "la referencia de esquema no es un archivo: {{targetPath}}",
     "SECURITY_ERROR_BRUNO_JSON_CANNOT_BE_A_SYMBOLIC": "Error de seguridad: bruno.json no puede ser un enlace simbólico",
     "SECURITY_ERROR_OPENCOLLECTION_YML_CANNOT_BE_A_SYMBOLIC": "Error de seguridad: opencollection.yml no puede ser un enlace simbólico",
-    "SECURITY_ERROR_SYMLINK_POINTS_OUTSIDE_EXTRACTION_DIRECTORY": "Error de seguridad: el enlace simbólico \"{{name}}\" apunta fuera de la carpeta de extracción",
     "SHELL_ENVIRONMENT_INITIALIZATION_TIMED_OUT": "Se agotó el tiempo al cargar el entorno de la shell",
     "SIDE_IS_NOT_VALID": "El lado no es válido",
     "SINGLE_OBJECT_EXPORT_REQUIRES_EXACTLY_ONE_ENVIRONMENT": "Exportar como un solo objeto requiere exactamente un entorno",
