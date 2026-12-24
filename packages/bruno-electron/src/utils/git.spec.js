@@ -1,10 +1,10 @@
-jest.mock('simple-git', () => jest.fn(() => ({
+jest.mock('simple-git', () => ({ simpleGit: jest.fn(() => ({
   outputHandler: jest.fn(),
   clone: jest.fn((_url, _path, _options, callback) => callback(null, 'cloned'))
-})));
+})) }));
 
-const simpleGit = require('simple-git');
-const { parseRemoteBranches, cloneGitRepository } = require('./git');
+const { simpleGit } = require('simple-git');
+const { parseRemoteBranches, cloneGitRepository, listBranchesForRemoteUrl } = require('./git');
 
 describe('parseRemoteBranches', () => {
   it('reads the branch names and the default branch out of ls-remote output', () => {
@@ -57,6 +57,16 @@ describe('cloneGitRepository', () => {
   it('enables core.longpaths so deeply nested files can be checked out on Windows', async () => {
     await cloneGitRepository(win, { url: 'https://example.com/repo.git', path: '/collections/repo', processUid: 'p1' });
 
-    expect(simpleGit).toHaveBeenCalledWith({ baseDir: '/collections/repo', config: ['core.longpaths=true', 'core.fsmonitor=false'] });
+    expect(simpleGit).toHaveBeenCalledWith({
+      baseDir: '/collections/repo',
+      config: ['core.longpaths=true', 'core.fsmonitor=false'],
+      allowConfig: ['core.fsmonitor']
+    });
+  });
+
+  it('refuses an address that git would read as an option', async () => {
+    const url = '--upload-pack=touch /tmp/owned';
+    await expect(cloneGitRepository(win, { url, path: '/collections/repo', processUid: 'p1' })).rejects.toThrow('Invalid Git remote URL');
+    await expect(listBranchesForRemoteUrl({ url })).rejects.toThrow('Invalid Git remote URL');
   });
 });

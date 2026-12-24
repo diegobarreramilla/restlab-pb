@@ -1,4 +1,4 @@
-const simpleGit = require('simple-git');
+const { simpleGit } = require('simple-git');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -12,7 +12,17 @@ const simpleGitInstances = new Map();
 
 // core.longpaths lifts the 260-char path limit on Windows. core.fsmonitor names a command that git runs on
 // every status; a repository that arrives in a zip could set one, so the app never uses it.
-const createSimpleGit = (baseDir) => simpleGit({ baseDir, config: ['core.longpaths=true', 'core.fsmonitor=false'] });
+const createSimpleGit = (baseDir) => simpleGit({
+  baseDir,
+  config: ['core.longpaths=true', 'core.fsmonitor=false'],
+  // simple-git refuses any value for this key, even the one that turns it off
+  allowConfig: ['core.fsmonitor']
+});
+
+// git would read an address that starts with a dash as one of its options, and some of them run a command
+const assertRemoteUrl = (url) => {
+  if (String(url ?? '').trim().startsWith('-')) throw new Error(t('ERRORS.INVALID_GIT_REMOTE_URL'));
+};
 
 const REMOTE_BRANCH_LISTING_TIMEOUT_MS = 10000;
 
@@ -719,6 +729,7 @@ const getCollectionGitData = async (gitRootPath, collectionPath) => {
 const cloneGitRepository = async (win, data) => {
   return new Promise((resolve, reject) => {
     const { url, path, processUid, branch } = data;
+    assertRemoteUrl(url);
     const git = getSimpleGitInstanceForPath(path);
     const cloneOptions = branch ? ['--progress', '--branch', branch] : ['--progress'];
 
@@ -759,6 +770,7 @@ const parseRemoteBranches = (lsRemoteOutput) => {
 };
 
 const listBranchesForRemoteUrl = async ({ url }) => {
+  assertRemoteUrl(url);
   try {
     const output = await simpleGit({
       baseDir: os.tmpdir(),

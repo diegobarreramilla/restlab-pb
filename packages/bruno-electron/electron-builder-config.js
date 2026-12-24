@@ -23,7 +23,7 @@ const config = {
       builtAt: new Date().toISOString()
     }
   },
-  electronVersion: '43.8.4',
+  electronVersion: '43.10.1',
   directories: {
     buildResources: 'resources',
     output: 'out'

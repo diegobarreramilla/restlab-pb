@@ -19,6 +19,7 @@ const COMMAND_KEYS = [
   /^credential\.(.+\.)?helper$/,
   /^gpg\.(.+\.)?program$/,
   /^sequence\.editor$/,
+  /^trailer\..+\.(cmd|command)$/,
   /^remote\..+\.(uploadpack|receivepack)$/
 ];
 
