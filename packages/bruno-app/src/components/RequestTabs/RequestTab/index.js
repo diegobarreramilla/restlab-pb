@@ -8,7 +8,7 @@ import { deleteRequestDraft, deleteCollectionDraft, deleteFolderDraft, clearEnvi
 import { clearGlobalEnvironmentDraft } from 'providers/ReduxStore/slices/global-environments';
 import { saveGlobalEnvironment } from 'providers/ReduxStore/slices/global-environments';
 import { useTheme } from 'providers/Theme';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import { findItemInCollection, findItemInCollectionByPathname, hasRequestChanges, areItemsLoading, isItemTransientRequest } from 'utils/collections';
 import { resolveNewRequestTarget } from './resolveNewRequestTarget';
 import ConfirmRequestClose from './ConfirmRequestClose';
@@ -27,7 +27,7 @@ import GradientCloseButton from './GradientCloseButton';
 import { flattenItems } from 'utils/collections/index';
 import { closeWsConnection } from 'utils/network/index';
 import { getInvalidVariableNames, invalidVariableNamesError } from 'utils/common/variables';
-import { isEnvironmentValidationError } from 'utils/environments';
+import { isEnvironmentValidationError, ENVIRONMENT_DRAFT_SYNC_EVENT } from 'utils/environments';
 import ExampleTab from '../ExampleTab';
 import MockResponseTab from 'components/MockServer/RequestTabs/MockResponseTab';
 import ConfirmApiSpecClose from './ConfirmApiSpecClose';
@@ -242,6 +242,16 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
   // new-request shortcut (with folder targeting), so the tab handler yields to them.
   const focusedSidebarPath = useSelector((state) => state.app.focusedSidebarPath);
 
+  const store = useStore();
+  const readLatestEnvironmentDrafts = () => {
+    window.dispatchEvent(new Event(ENVIRONMENT_DRAFT_SYNC_EVENT));
+    const { collections, globalEnvironments } = store.getState();
+    return {
+      collectionDraft: collections.collections.find(({ uid }) => uid === tab.collectionUid)?.environmentsDraft,
+      globalDraft: globalEnvironments.globalEnvironmentDraft
+    };
+  };
+
   // Close tab shortcut — draft-aware, only active for the focused tab
   useKeybinding('closeTab', () => {
     if (tab.type === 'request' || tab.type === 'http-request' || tab.type === 'grpc-request' || tab.type === 'ws-request' || tab.type === 'graphql-request') {
@@ -266,13 +276,13 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
         dispatch(closeTabs({ tabUids: [tab.uid] }));
       }
     } else if (tab.type === 'environment-settings') {
-      if (collection?.environmentsDraft) {
+      if (readLatestEnvironmentDrafts().collectionDraft) {
         setShowConfirmEnvironmentClose(true);
       } else {
         dispatch(closeTabs({ tabUids: [tab.uid] }));
       }
     } else if (tab.type === 'global-environment-settings') {
-      if (globalEnvironmentDraft) {
+      if (readLatestEnvironmentDrafts().globalDraft) {
         setShowConfirmGlobalEnvironmentClose(true);
       } else {
         dispatch(closeTabs({ tabUids: [tab.uid] }));
@@ -295,25 +305,27 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
   // Save shortcut — tab-type-aware, only active for the focused tab
   useKeybinding('save', () => {
     if (tab.type === 'environment-settings') {
-      if (collection?.environmentsDraft) {
-        const { environmentUid, variables } = collection.environmentsDraft;
+      const { collectionDraft } = readLatestEnvironmentDrafts();
+      if (collectionDraft) {
+        const { environmentUid, variables } = collectionDraft;
         if (environmentUid?.startsWith('dotenv:')) {
           window.dispatchEvent(new Event('dotenv-save'));
         } else {
-          dispatch(saveEnvironment(variables, environmentUid, collection.uid))
+          dispatch(saveEnvironment(variables, environmentUid, tab.collectionUid))
             .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
-            .catch(saveErrorHandler('Failed to save environment'));
+            .catch(saveErrorHandler(t('MESSAGES.SAVE_ENVIRONMENT_FAILED')));
         }
       }
     } else if (tab.type === 'global-environment-settings' || tab.type === 'workspaceEnvironments') {
-      if (globalEnvironmentDraft) {
-        const { environmentUid, variables } = globalEnvironmentDraft;
+      const { globalDraft } = readLatestEnvironmentDrafts();
+      if (globalDraft) {
+        const { environmentUid, variables } = globalDraft;
         if (environmentUid?.startsWith('dotenv:')) {
           window.dispatchEvent(new Event('dotenv-save'));
         } else {
           dispatch(saveGlobalEnvironment({ variables, environmentUid }))
             .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
-            .catch(saveErrorHandler('Failed to save global environment'));
+            .catch(saveErrorHandler(t('MESSAGES.SAVE_GLOBAL_ENVIRONMENT_FAILED')));
         }
       }
     } else if (tab.type === 'folder-settings') {
@@ -494,7 +506,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
                     setShowConfirmEnvironmentClose(false);
                     toast.success(t('REQUEST_TABS.ENVIRONMENT_SAVED'));
                   })
-                  .catch(saveErrorHandler('Failed to save environment'));
+                  .catch(saveErrorHandler(t('MESSAGES.SAVE_ENVIRONMENT_FAILED')));
               }
             }}
           />
@@ -542,7 +554,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
                     setShowConfirmGlobalEnvironmentClose(false);
                     toast.success(t('REQUEST_TABS.GLOBAL_ENVIRONMENT_SAVED'));
                   })
-                  .catch(saveErrorHandler('Failed to save global environment'));
+                  .catch(saveErrorHandler(t('MESSAGES.SAVE_GLOBAL_ENVIRONMENT_FAILED')));
               }
             }}
           />

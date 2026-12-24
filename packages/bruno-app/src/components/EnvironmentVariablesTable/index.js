@@ -31,7 +31,8 @@ import {
   stripEnvVarUid,
   duplicateSecretNamesError,
   duplicateSecretNameFieldError,
-  EnvironmentValidationError
+  EnvironmentValidationError,
+  ENVIRONMENT_DRAFT_SYNC_EVENT
 } from 'utils/environments';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
@@ -464,7 +465,7 @@ const EnvironmentVariablesTable = ({
 
         if (!variable.name || variable.name.trim() === '') {
           if (!errors[index]) errors[index] = {};
-          errors[index].name = 'Name cannot be empty';
+          errors[index].name = t('MESSAGES.NAME_EMPTY');
         } else if (!variableNameRegex.test(variable.name)) {
           if (!errors[index]) errors[index] = {};
           errors[index].name
@@ -575,23 +576,27 @@ const EnvironmentVariablesTable = ({
   }, [formik.values, savedValuesJson, setIsModified]);
 
   // Sync draft state
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const currentValues = formik.values.filter(hasVariableName);
-      const currentValuesJson = JSON.stringify(currentValues.map(stripEnvVarUid));
-      const hasActualChanges = currentValuesJson !== savedValuesJson;
+  const syncDraft = () => {
+    const currentValues = formik.values.filter(hasVariableName);
+    const currentValuesJson = JSON.stringify(currentValues.map(stripEnvVarUid));
+    const hasActualChanges = currentValuesJson !== savedValuesJson;
 
-      const existingDraftVariables = hasDraftForThisEnv ? draft?.variables : null;
-      const existingDraftJson = existingDraftVariables ? JSON.stringify(existingDraftVariables.map(stripEnvVarUid)) : null;
+    const existingDraftVariables = hasDraftForThisEnv ? draft?.variables : null;
+    const existingDraftJson = existingDraftVariables ? JSON.stringify(existingDraftVariables.map(stripEnvVarUid)) : null;
 
-      if (hasActualChanges) {
-        if (currentValuesJson !== existingDraftJson) {
-          onDraftChange(currentValues);
-        }
-      } else if (hasDraftForThisEnv) {
-        onDraftClear();
+    if (hasActualChanges) {
+      if (currentValuesJson !== existingDraftJson) {
+        onDraftChange(currentValues);
       }
-    }, 300);
+    } else if (hasDraftForThisEnv) {
+      onDraftClear();
+    }
+  };
+  const syncDraftRef = useRef(syncDraft);
+  syncDraftRef.current = syncDraft;
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => syncDraftRef.current(), 300);
 
     return () => clearTimeout(timeoutId);
   }, [formik.values, savedValuesJson, environment.uid, hasDraftForThisEnv, draft?.variables, onDraftChange, onDraftClear]);
@@ -893,10 +898,16 @@ const EnvironmentVariablesTable = ({
       handleSaveAllRef.current();
     };
 
+    const handleDraftSyncEvent = () => {
+      syncDraftRef.current();
+    };
+
+    window.addEventListener(ENVIRONMENT_DRAFT_SYNC_EVENT, handleDraftSyncEvent);
     window.addEventListener('environment-save', handleSaveEvent);
     window.addEventListener('environment-save-all', handleSaveAllEvent);
 
     return () => {
+      window.removeEventListener(ENVIRONMENT_DRAFT_SYNC_EVENT, handleDraftSyncEvent);
       window.removeEventListener('environment-save', handleSaveEvent);
       window.removeEventListener('environment-save-all', handleSaveAllEvent);
     };

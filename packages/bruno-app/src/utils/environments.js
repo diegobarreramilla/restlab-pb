@@ -239,6 +239,12 @@ export const preserveVariableUids = (existing = [], updated = []) => {
 };
 
 /**
+ * The variables tables copy what is typed to the draft a moment later. This event makes them do it now, so a
+ * shortcut pressed right after typing saves, or warns about, the last characters too.
+ */
+export const ENVIRONMENT_DRAFT_SYNC_EVENT = 'environment-draft-sync';
+
+/**
  * Drops the row id so two variables can be compared by their saved fields.
  */
 export const stripEnvVarUid = (variable) => {
