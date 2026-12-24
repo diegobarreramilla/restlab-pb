@@ -30,7 +30,7 @@ const locate = (collectionPath) => {
 };
 
 const untrustedCommandsOf = (repository) =>
-  getUntrustedCommands(git.getSimpleGitInstanceForPath(repository.gitRootPath), repository.gitRootPath);
+  getUntrustedCommands(git.getSimpleGitInstanceForPath, repository.gitRootPath);
 
 // The branch the status bar shows. Unlike the overview it lists no files and no remotes, so it is cheap enough
 // to ask for whenever the window gets the focus. A repository that runs commands from its own configuration
@@ -40,7 +40,7 @@ const getCurrentBranch = async (collectionPath) => {
     return null;
   }
   const repository = locate(collectionPath);
-  if (!repository || (await untrustedCommandsOf(repository)).length) {
+  if (!repository || (await untrustedCommandsOf(repository).catch(() => ['unreadable'])).length) {
     return null;
   }
   const branch = await git.getSimpleGitInstanceForPath(repository.gitRootPath)
