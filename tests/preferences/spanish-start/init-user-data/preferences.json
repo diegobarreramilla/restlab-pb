@@ -1,7 +1,14 @@
 {
   "maximized": false,
-  "lastOpenedCollections": ["{{collectionPath}}"],
+  "lastOpenedCollections": [
+    "{{collectionPath}}"
+  ],
   "preferences": {
-    "display": { "language": "es" }
+    "display": {
+      "language": "es"
+    },
+    "onboarding": {
+      "lastSeenVersion": "0.0.1"
+    }
   }
 }

@@ -6,6 +6,10 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 
 - [The local-first promise](#the-local-first-promise)
 - [Your project next to your requests](#your-project-next-to-your-requests)
+- [Your coding agent](#your-coding-agent)
+- [Testing authorization](#testing-authorization)
+- [Git](#git)
+- [Vim mode](#vim-mode)
 - [Large responses](#large-responses)
 - [Turning on AI and seeing what it sends](#turning-on-ai-and-seeing-what-it-sends)
 - [OAuth2: the callback address](#oauth2-the-callback-address)
@@ -51,6 +55,26 @@ restlab check --drift ../my-api
 The page has search, code in four languages and your saved examples. A token or password written by hand becomes a variable, but look at the page before you publish it: a secret in a field with an ordinary name can go unnoticed. To leave something out, give it the tag `no-docs`.
 
 From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
+
+## Your coding agent
+
+*Preferences › Agent* turns on a local MCP server that Claude Code, Codex, Cursor or another agent you already use can call. It is off by default, listens only on `127.0.0.1` and asks for a token; the same screen gives the command or the configuration to copy.
+
+The agent can read the last failed request (with the server's log lines and the route in your code) and the differences between your requests and the project, with secret values hidden. It can also send a request again exactly as you last sent it, and propose a change to one. A sent POST, PUT or DELETE changes data on your server again. A proposed change stays unsaved until you review it.
+
+## Testing authorization
+
+**Test authorization…**, in a request's menu, sends it again without credentials, or with the credentials of another environment (another user). It shows only the status and size of each answer, runs no script and leaves your cookies alone. It works against your computer; for any other host, RestLab asks you to say it is yours. *Save as a request in Security* keeps the test in the collection.
+
+## Git
+
+The **Git** module shows the changes, history and branches of the collection in front of you, and can commit, fetch, pull and push with the `git` installed on your computer. Changes are shown as requests; *Show as text* gives the raw file. In a conflict, choose a side or mix both part by part.
+
+If the repository's own configuration, or that of a submodule, runs commands (filters, hooks, helpers), RestLab lists them and runs no git there until you press *Trust this repository*. Do it only if you know where the folder came from.
+
+## Vim mode
+
+*Preferences › Keybindings › Vim mode in code editors*. Bodies, scripts, tests, documentation and files open in Vim's normal mode; text fields stay as they are.
 
 ## Large responses
 

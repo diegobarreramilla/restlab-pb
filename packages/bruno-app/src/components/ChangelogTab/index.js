@@ -1,19 +1,22 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
 import Markdown from 'components/MarkDown';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
-import changelogContent from './CHANGELOG.md';
+import englishContent from './CHANGELOG.md';
+import spanishContent from './CHANGELOG_es.md';
 import StyledWrapper from './StyledWrapper';
 
 const PREFERENCE_LINKS = {
   // Preferences links mapping
 };
 
-const content = changelogContent;
+const CONTENT = { en: englishContent, es: spanishContent };
 
 const ChangelogTab = ({ collectionUid }) => {
   const dispatch = useDispatch();
+  const { i18n } = useTranslation();
 
   const handleClick = (event) => {
     const anchor = event.target;
@@ -36,7 +39,7 @@ const ChangelogTab = ({ collectionUid }) => {
   return (
     <StyledWrapper>
       <div className="changelog-body" onClick={handleClick}>
-        <Markdown content={content} hideLinkPopover={true} />
+        <Markdown content={CONTENT[i18n.resolvedLanguage] ?? englishContent} hideLinkPopover={true} />
       </div>
     </StyledWrapper>
   );

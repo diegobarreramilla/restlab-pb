@@ -59,6 +59,10 @@ test('RestLab started in Spanish shows no English text of its own', async ({ pag
     await expectNoEnglish(page, 'first screen');
   });
 
+  await test.step('What is new, shown after an update', async () => {
+    await expect(page.getByRole('heading', { name: 'Novedades de RestLab' })).toBeVisible();
+  });
+
   await test.step('A collection and one of its requests', async () => {
     await sidebar.collection('tienda').click();
     await expect(sidebar.request('ping')).toBeVisible();

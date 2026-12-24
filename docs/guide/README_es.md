@@ -8,6 +8,10 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 
 - [La promesa local-first](#la-promesa-local-first)
 - [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
+- [Tu agente de código](#tu-agente-de-código)
+- [Probar la autorización](#probar-la-autorización)
+- [Git](#git)
+- [Modo Vim](#modo-vim)
 - [Respuestas grandes](#respuestas-grandes)
 - [Activar la IA y ver lo que envía](#activar-la-ia-y-ver-lo-que-envía)
 - [OAuth2: la dirección de retorno](#oauth2-la-dirección-de-retorno)
@@ -53,6 +57,26 @@ restlab check --drift ../mi-api
 La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados. Un token o una contraseña escritos a mano pasan a ser variables, pero revisa la página antes de publicarla: un secreto en un campo de nombre corriente puede pasar inadvertido. Para dejar algo fuera, ponle la etiqueta `no-docs`.
 
 En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
+
+## Tu agente de código
+
+*Preferencias › Agente* enciende un servidor MCP local que puede usar Claude Code, Codex, Cursor u otro agente que ya tengas. Está apagado por defecto, solo escucha en `127.0.0.1` y pide un token; la misma pantalla da la orden o la configuración para copiar.
+
+El agente puede leer la última petición que falló (con las líneas de log del servidor y la ruta en tu código) y las diferencias entre tus peticiones y el proyecto, con los valores secretos ocultos. También puede volver a enviar una petición tal como la enviaste, y proponer un cambio en ella. Un POST, PUT o DELETE reenviado vuelve a cambiar datos en tu servidor. Un cambio propuesto queda sin guardar hasta que lo revisas.
+
+## Probar la autorización
+
+**Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+
+## Git
+
+El módulo **Git** muestra los cambios, el historial y las ramas de la colección que tienes delante, y hace commit, fetch, pull y push con el `git` instalado en tu equipo. Los cambios se ven como peticiones; también puedes ver el archivo como texto. En un conflicto, elige un lado o mezcla los dos parte por parte.
+
+Si la configuración del propio repositorio, o la de un submódulo, ejecuta órdenes (filtros, hooks, ayudantes), RestLab las enumera y no usa git ahí hasta que confías en el repositorio. Hazlo solo si sabes de dónde viene la carpeta.
+
+## Modo Vim
+
+*Preferencias › Atajos de teclado › Modo Vim en los editores de código*. Cuerpos, scripts, pruebas, documentación y archivos se abren en el modo normal de Vim; los campos de texto no cambian.
 
 ## Respuestas grandes
 
@@ -127,6 +151,6 @@ Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.
 - **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
 - **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.
 
-Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Soporte*) muestra tus versiones de RestLab, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
+Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Ayuda*) muestra tus versiones de RestLab, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
 
 Para reportar una vulnerabilidad de seguridad no abras un issue público: sigue [security.md](../security/security_es.md).
