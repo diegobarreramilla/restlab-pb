@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import Trans from 'src/i18n/Trans';
 
 const MAX_ROWS = 50;
+const MAX_CHANGES = 12;
 
 const routeLabel = (route) => `${route.method} ${route.path}`;
 
@@ -38,9 +39,38 @@ const describeFinding = (finding) => {
           components={{ route }}
         />
       );
+    case 'contract':
+      return <Trans i18nKey="CODE_DRIFT.CONTRACT" count={finding.changes.length} values={{ route: routeLabel(finding.route) }} components={{ route }} />;
     default:
       return null;
   }
+};
+
+const changeKey = ({ change, in: place, name }) => {
+  if (change === 'type') return name ? 'CODE_DRIFT.CHANGE_TYPE' : 'CODE_DRIFT.CHANGE_WHOLE_TYPE';
+  if (change === 'body-type') return 'CODE_DRIFT.CHANGE_BODY_TYPE';
+  if (change === 'unknown') return place === 'query' ? 'CODE_DRIFT.CHANGE_UNKNOWN_QUERY' : 'CODE_DRIFT.CHANGE_UNKNOWN_BODY';
+  if (!name) return 'CODE_DRIFT.CHANGE_NO_BODY';
+  return { query: 'CODE_DRIFT.CHANGE_MISSING_QUERY', header: 'CODE_DRIFT.CHANGE_MISSING_HEADER' }[place] || 'CODE_DRIFT.CHANGE_MISSING_BODY';
+};
+
+// What a request sends differently from the description of its route, one difference per line.
+const ContractChanges = ({ changes }) => {
+  const { t } = useTranslation();
+  return (
+    <ul className="drift-changes" data-testid="code-drift-changes">
+      {changes.slice(0, MAX_CHANGES).map((change) => (
+        <li key={`${change.change}|${change.in}|${change.name}`}>
+          <Trans
+            i18nKey={changeKey(change)}
+            values={{ name: change.name, actual: change.actual, expected: change.expected }}
+            components={{ route: <span className="drift-route" /> }}
+          />
+        </li>
+      ))}
+      {changes.length > MAX_CHANGES && <li>{t('CODE_DRIFT.MORE', { count: changes.length - MAX_CHANGES })}</li>}
+    </ul>
+  );
 };
 
 const rowKey = (finding, index) => `${index}|${finding.kind}|${finding.request?.uid ?? ''}`;
@@ -82,7 +112,7 @@ const CodeDrift = ({ collection }) => {
   // In File Mode a request is edited and saved as text, so a change to its fields would be lost.
   const canFix = !collection.fileMode;
   const fixItem = canFix && fixUid && findItemInCollection(collection, fixUid);
-  const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid));
+  const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid && finding.kind !== 'contract'));
 
   const openRequest = (uid) => {
     const item = findItemInCollection(collection, uid);
@@ -119,6 +149,7 @@ const CodeDrift = ({ collection }) => {
               {commits[fileOf(finding.route?.location)] && (
                 <LastCommit commit={commits[fileOf(finding.route.location)]} />
               )}
+              {finding.changes && <ContractChanges changes={finding.changes} />}
             </div>
           ))}
           {findings.length > MAX_ROWS && <div className="drift-row">{t('CODE_DRIFT.MORE', { count: findings.length - MAX_ROWS })}</div>}

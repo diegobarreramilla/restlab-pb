@@ -1,38 +1,51 @@
-import { findDrift } from '@usebruno/common';
+import { findDescriptionDrift } from '@usebruno/common';
 import { parseQueryParams } from '@usebruno/common/utils';
 import { uuid } from 'utils/common';
-import { basePathOf, buildRoutes } from 'utils/openapi-routes';
 import { parsePathParams, splitOnFirst } from 'utils/url';
 
 /**
  * Where the requests of a collection and the routes of its linked project no longer agree. `project` is
  * what the main process read from the project folder (`useProjectRoutes`); without routes there is nothing
- * to compare, so nothing is reported. A description whose server has a path (`http://localhost:3000/api/v1`)
- * gives routes below it, so that path goes in front of each one.
+ * to compare, so nothing is reported.
  */
-export const findCodeDrift = (project, items) => {
-  if (!project?.spec) return [];
-  const routes = buildRoutes(project.spec).map(({ method, path, baseUrl, location, startUnknown }) => {
-    const prefix = basePathOf(baseUrl);
-    return {
-      method,
-      path: prefix.length ? `/${prefix.join('/')}${path}` : path,
-      ...(location ? { location } : {}),
-      ...(startUnknown ? { startUnknown } : {})
-    };
-  });
-  return findDrift(routes, items);
+export const findCodeDrift = (project, items, root) => (project?.spec ? findDescriptionDrift(project.spec, items, root) : []);
+
+const MAX_COMPARED_BODY = 500000;
+
+// Names say what is sent; the values of forms and headers say nothing to the comparison.
+const namesOf = (entries) => (Array.isArray(entries) ? entries : []).map(({ name, type, enabled }) => ({ name, type, enabled }));
+
+const sentPartOf = (request) => request && {
+  headers: namesOf(request.headers),
+  ...(request.auth?.apikey?.key && { auth: { apikey: { key: request.auth.apikey.key } } }),
+  ...(request.script?.req && { script: { req: request.script.req } })
 };
 
+const bodyPartOf = (body) => ({
+  mode: body?.mode,
+  ...(body?.mode === 'json' && typeof body.json === 'string' && body.json.length <= MAX_COMPARED_BODY && { json: body.json }),
+  ...(['formUrlEncoded', 'multipartForm'].includes(body?.mode) && { [body.mode]: namesOf(body[body.mode]) })
+});
+
+/** Whether the project has a description of its own, which knows what each route takes and not only its path. */
+export const describesRequests = (project) => Boolean(project?.spec) && project.spec['x-restlab-generated'] !== true;
+
 /**
- * What the comparison reads of a collection tree: its folders and the saved method and URL of each request.
- * Responses, drafts and everything else change often and say nothing about the routes.
+ * What the comparison reads of a collection tree: its folders and the saved method and URL of each request and,
+ * `withContents`, what it sends. Responses, drafts and everything else change often and say nothing about the routes.
  */
-export const savedRequestsOf = (items) => (items || []).map((item) => {
-  if (item?.type === 'folder') return { type: 'folder', name: item.name, items: savedRequestsOf(item.items) };
+export const savedRequestsOf = (items, { withContents = false } = {}) => (items || []).map((item) => {
+  if (item?.type === 'folder') {
+    const settings = withContents && item.root?.request ? { root: { request: sentPartOf(item.root.request) } } : {};
+    return { type: 'folder', name: item.name, items: savedRequestsOf(item.items, { withContents }), ...settings };
+  }
   if (item?.type !== 'http-request' || item.isTransient) return null;
-  return { uid: item.uid, name: item.name, type: item.type, request: { method: item.request?.method, url: item.request?.url } };
+  const contents = withContents ? { params: namesOf(item.request?.params), ...sentPartOf(item.request), body: bodyPartOf(item.request?.body) } : {};
+  return { uid: item.uid, name: item.name, type: item.type, request: { method: item.request?.method, url: item.request?.url, ...contents } };
 }).filter(Boolean);
+
+/** The part of the collection's own settings that goes with every request. */
+export const savedSettingsOf = (collection) => (collection.root?.request ? { request: sentPartOf(collection.root.request) } : undefined);
 
 /**
  * The method, URL and parameters a request has once a fix (`proposeDriftFix`) is applied to it, over its unsaved

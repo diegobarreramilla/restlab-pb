@@ -21,6 +21,17 @@
     "ROUTE_RENAMED": "most likely renamed to <route>{{route}}</route>",
     "PARAM_RENAMED_one": "path parameter renamed: <route>{{params}}</route>",
     "PARAM_RENAMED_other": "path parameters renamed: <route>{{params}}</route>",
-    "MORE": "and {{count}} more"
+    "MORE": "and {{count}} more",
+    "CONTRACT_one": "does not send what <route>{{route}}</route> describes",
+    "CONTRACT_other": "{{count}} things differ from what <route>{{route}}</route> describes",
+    "CHANGE_MISSING_QUERY": "the required parameter <route>{{name}}</route> is missing",
+    "CHANGE_MISSING_HEADER": "the required header <route>{{name}}</route> is missing",
+    "CHANGE_MISSING_BODY": "the required field <route>{{name}}</route> is missing",
+    "CHANGE_NO_BODY": "a body is required and none is sent",
+    "CHANGE_UNKNOWN_QUERY": "the description does not have the parameter <route>{{name}}</route>",
+    "CHANGE_UNKNOWN_BODY": "the description does not have the field <route>{{name}}</route>",
+    "CHANGE_TYPE": "<route>{{name}}</route> is {{actual}} and should be {{expected}}",
+    "CHANGE_WHOLE_TYPE": "the body is {{actual}} and should be {{expected}}",
+    "CHANGE_BODY_TYPE": "the body is sent as {{actual}} and the route takes {{expected}}"
   }
 }

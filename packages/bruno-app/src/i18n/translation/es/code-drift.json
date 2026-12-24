@@ -23,6 +23,18 @@
     "PARAM_RENAMED_one": "parámetro de ruta renombrado: <route>{{params}}</route>",
     "PARAM_RENAMED_other": "parámetros de ruta renombrados: <route>{{params}}</route>",
     "PARAM_RENAMED_many": "parámetros de ruta renombrados: <route>{{params}}</route>",
-    "MORE": "y {{count}} más"
+    "MORE": "y {{count}} más",
+    "CONTRACT_one": "no envía lo que describe <route>{{route}}</route>",
+    "CONTRACT_other": "{{count}} cosas difieren de lo que describe <route>{{route}}</route>",
+    "CONTRACT_many": "{{count}} cosas difieren de lo que describe <route>{{route}}</route>",
+    "CHANGE_MISSING_QUERY": "falta el parámetro obligatorio <route>{{name}}</route>",
+    "CHANGE_MISSING_HEADER": "falta la cabecera obligatoria <route>{{name}}</route>",
+    "CHANGE_MISSING_BODY": "falta el campo obligatorio <route>{{name}}</route>",
+    "CHANGE_NO_BODY": "se exige un cuerpo y no se envía ninguno",
+    "CHANGE_UNKNOWN_QUERY": "la descripción no tiene el parámetro <route>{{name}}</route>",
+    "CHANGE_UNKNOWN_BODY": "la descripción no tiene el campo <route>{{name}}</route>",
+    "CHANGE_TYPE": "<route>{{name}}</route> es {{actual}} y debería ser {{expected}}",
+    "CHANGE_WHOLE_TYPE": "el cuerpo es {{actual}} y debería ser {{expected}}",
+    "CHANGE_BODY_TYPE": "el cuerpo se envía como {{actual}} y la ruta acepta {{expected}}"
   }
 }

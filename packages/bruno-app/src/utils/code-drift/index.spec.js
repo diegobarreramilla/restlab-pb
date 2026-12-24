@@ -1,4 +1,4 @@
-import { findCodeDrift, savedRequestsOf } from './index';
+import { describesRequests, findCodeDrift, savedRequestsOf, savedSettingsOf } from './index';
 
 const spec = {
   'openapi': '3.0.0',
@@ -45,5 +45,25 @@ describe('savedRequestsOf', () => {
       { uid: 't', name: 'tmp', type: 'http-request', isTransient: true, request: { url: '/t' } }
     ];
     expect(savedRequestsOf(items)).toEqual([{ type: 'folder', name: 'Users', items: [{ uid: 'r', name: 'list', type: 'http-request', request: { method: 'GET', url: '/u' } }] }]);
+  });
+});
+
+describe('what each request sends', () => {
+  const described = { openapi: '3.0.0', paths: { '/users': { post: { parameters: [{ name: 'X-Tenant', in: 'header', required: true }], requestBody: { content: { 'application/json': { schema: { type: 'object', required: ['email'], properties: { email: { type: 'string' } } } } } } } } } };
+  const create = { uid: 'r', name: 'create', type: 'http-request', request: { method: 'POST', url: '/users', params: [], headers: [{ uid: 'h', name: 'X-Key', value: 'secret', enabled: true }], body: { mode: 'json', json: '{}' } } };
+
+  it('is compared only with a description of the project\'s own', () => {
+    expect(describesRequests({ spec: described })).toBe(true);
+    expect(describesRequests({ spec })).toBe(false);
+    expect(describesRequests(null)).toBe(false);
+  });
+
+  it('gives the same answer from the reduced tree, which holds no header values', () => {
+    const collection = { root: { request: { headers: [{ name: 'X-Tenant', value: 't', enabled: true }] } } };
+    const reduced = savedRequestsOf([{ type: 'folder', name: 'Users', items: [create] }], { withContents: true });
+    expect(JSON.stringify(reduced)).not.toContain('secret');
+    const findings = findCodeDrift({ spec: described }, reduced, savedSettingsOf(collection));
+    expect(findings).toEqual(findCodeDrift({ spec: described }, [{ type: 'folder', name: 'Users', items: [create] }], collection.root));
+    expect(findings.map(({ kind, changes }) => [kind, changes])).toEqual([['contract', [{ change: 'missing', in: 'body', name: 'email' }]]]);
   });
 });
