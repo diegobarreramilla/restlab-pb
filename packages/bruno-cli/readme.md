@@ -59,6 +59,31 @@ If you need to limit the trusted CA to a specified set when validating the reque
 restlab run request.bru --cacert myCustomCA.pem --ignore-truststore
 ```
 
+## Checking a Collection
+
+`restlab check` looks for undefined variables, variables missing from some environments, requests without a URL and repeated names. It sends nothing:
+
+```bash
+restlab check
+```
+
+Add `--drift` to compare the saved requests with your project, given as its folder (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file in it) or as an OpenAPI file:
+
+```bash
+restlab check --drift ../shop-api
+restlab check --drift openapi.yml --format json
+```
+
+From source code it knows methods and paths. From an OpenAPI description it also compares query parameters, headers and body fields: what is missing, unknown or of another type.
+
+| Option         | Details                                                                        |
+| -------------- | ------------------------------------------------------------------------------ |
+| `--drift`      | Project folder or OpenAPI file to compare with                                 |
+| `--known-vars` | Variables defined outside the collection, such as global ones, comma-separated |
+| `--format`     | `text` (default) or `json`                                                     |
+
+The exit code is 0 when there is nothing to review and 14 when there is, so a CI job fails on drift.
+
 ## Importing Collections
 
 You can import collections from other formats, such as OpenAPI, using the import command:

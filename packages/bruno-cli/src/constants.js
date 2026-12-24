@@ -35,6 +35,8 @@ const EXIT_STATUS = {
   ERROR_GLOBAL_ENV_REQUIRES_WORKSPACE: 12,
   // The specified global environment was not found
   ERROR_GLOBAL_ENV_NOT_FOUND: 13,
+  // `check` found something to review
+  ERROR_CHECK_FINDINGS: 14,
   // Everything else
   ERROR_GENERIC: 255
 };

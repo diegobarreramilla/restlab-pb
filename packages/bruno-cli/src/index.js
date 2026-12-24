@@ -26,7 +26,7 @@ const run = async () => {
     .commandDir('commands')
     .epilogue(CLI_EPILOGUE)
     .usage('Usage: $0 <command> [options]')
-    .demandCommand(1, 'Choose a command: run, import or docs.')
+    .demandCommand(1, 'Choose a command: run, check, import or docs.')
     .help('h')
     .alias('h', 'help');
 };
