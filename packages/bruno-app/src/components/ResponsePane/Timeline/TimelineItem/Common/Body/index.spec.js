@@ -21,4 +21,11 @@ describe('Timeline BodyBlock', () => {
     expect(screen.getByText('No Body')).toBeInTheDocument();
     expect(QueryResponse).not.toHaveBeenCalled();
   });
+
+  it('hands on the bytes of a sent body as base64, which is what the response view reads', () => {
+    const form = 'name=ñ&oauth_consumer_key=key_1';
+    render(<BodyBlock item={{ uid: 'item-1' }} data={form} dataBuffer={new Uint8Array(Buffer.from(form))} type="request" />);
+
+    expect(Buffer.from(QueryResponse.mock.calls[0][0].dataBuffer, 'base64').toString()).toBe(form);
+  });
 });

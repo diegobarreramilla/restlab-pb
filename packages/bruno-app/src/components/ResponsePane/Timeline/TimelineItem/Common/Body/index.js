@@ -3,9 +3,13 @@ import { IconChevronDown, IconChevronRight } from '@tabler/icons';
 import QueryResponse from 'components/ResponsePane/QueryResponse/index';
 import { useTranslation } from 'react-i18next';
 
+// A response body arrives in base64, but the body of a sent request crosses from the main process as bytes
+const toBase64 = (dataBuffer) => (dataBuffer && typeof dataBuffer !== 'string' ? Buffer.from(dataBuffer).toString('base64') : dataBuffer);
+
 const BodyBlock = ({ collection, data, dataBuffer, headers, error, item, type, isLoaded }) => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(true);
+  const base64 = toBase64(dataBuffer);
   const hasBody = Boolean(data || dataBuffer) || isLoaded;
 
   return (
@@ -29,7 +33,7 @@ const BodyBlock = ({ collection, data, dataBuffer, headers, error, item, type, i
               item={item}
               collection={collection}
               data={data}
-              dataBuffer={dataBuffer}
+              dataBuffer={base64}
               headers={headers}
               error={error}
               key={item?.uid}
