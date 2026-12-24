@@ -54,7 +54,12 @@ const startOauth2LoopbackServer = ({ callbackUrl, onCallback }) => {
         return;
       }
 
-      const requestUrl = new URL(req.url, target.origin);
+      // Any page open in the browser can reach this port, so an address that cannot be read is only refused
+      const requestUrl = URL.canParse(req.url, target.origin) ? new URL(req.url, target.origin) : null;
+      if (!requestUrl) {
+        respond(res, 404, 'Not found');
+        return;
+      }
 
       if (requestUrl.pathname === target.pathname) {
         if (hasAuthorizationResponse(requestUrl)) {

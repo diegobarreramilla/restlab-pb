@@ -62,6 +62,16 @@ describe('startOauth2LoopbackServer', () => {
     server.close();
   });
 
+  it('refuses an address it cannot read, and keeps listening', async () => {
+    const status = await new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port, path: '//', agent: false }, (res) => resolve(res.resume().statusCode)).on('error', reject);
+    });
+
+    expect(status).toBe(404);
+    expect((await get(`http://127.0.0.1:${port}/other`)).status).toBe(404);
+    expect(onCallback).not.toHaveBeenCalled();
+  });
+
   it('forwards an authorization code response as a full URL', async () => {
     const res = await get(`http://127.0.0.1:${port}/oauth2/callback?code=abc&state=xyz`);
 
