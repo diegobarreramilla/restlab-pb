@@ -1,8 +1,9 @@
-const path = require('path');
-const jsyaml = require('js-yaml');
-const { scanProject } = require('./scan');
-const { FRAMEWORKS } = require('./frameworks');
-const { routesToOpenApi } = require('./to-openapi');
+import fs from 'fs/promises';
+import path from 'path';
+import jsyaml from 'js-yaml';
+import { scanProject } from './scan';
+import { FRAMEWORKS } from './frameworks';
+import { routesToOpenApi } from './to-openapi';
 
 /**
  * Finds the routes of the backend project in a folder, as an OpenAPI document. A description already in
@@ -63,4 +64,10 @@ const readProjectRoutes = async (projectPath) => {
   return { ...base, source: 'code', spec, routeCount: operations.length, incompleteCount: operations.filter((operation) => operation['x-restlab-incomplete']).length };
 };
 
-module.exports = { readProjectRoutes, parseDescription };
+/** The routes of a single OpenAPI or Swagger file, in the shape of `readProjectRoutes`; no `spec` when it is not one. */
+const readDescriptionFile = async (filePath) => {
+  const spec = parseDescription(await fs.readFile(filePath, 'utf8'));
+  return { projectPath: path.dirname(filePath), frameworks: [], truncated: false, source: spec ? 'file' : 'none', specFile: path.basename(filePath), spec, routeCount: spec ? countOperations(spec) : 0, incompleteCount: 0 };
+};
+
+export { readProjectRoutes, readDescriptionFile, parseDescription };

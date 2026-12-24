@@ -1,4 +1,4 @@
-const { lineAt, joinPaths, withoutComments } = require('./shared');
+import { lineAt, joinPaths, withoutComments } from './shared';
 
 /**
  * Spring (Java and Kotlin): `@GetMapping("/x")` and the other mapping annotations on the methods of a
@@ -99,4 +99,4 @@ const readSpringRoutes = (files) => {
   return routes;
 };
 
-module.exports = { readSpringRoutes };
+export { readSpringRoutes };

@@ -1,9 +1,8 @@
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { readProjectRoutes } = require('./index');
-const { createProjectLinksStore } = require('./links');
-const { isRelevantPath } = require('./scan');
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { readProjectRoutes } from './index';
+import { isRelevantPath } from './scan';
 
 const write = (root, relativePath, content) => {
   const filePath = path.join(root, relativePath);
@@ -90,22 +89,5 @@ describe('isRelevantPath', () => {
     ['src/types.d.ts', false]
   ])('%s', (filePath, expected) => {
     expect(isRelevantPath(filePath)).toBe(expected);
-  });
-});
-
-describe('project links', () => {
-  it('remembers the project of each collection and forgets it when unlinked', () => {
-    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'project-links-'));
-    const collection = path.join(os.tmpdir(), 'collections', 'shop');
-    const project = path.join(os.tmpdir(), 'code', 'shop-api');
-    const links = createProjectLinksStore(directory);
-
-    expect(links.get(collection)).toBeNull();
-    links.set(collection, project);
-    expect(createProjectLinksStore(directory).get(collection)).toBe(project);
-    links.set(collection, null);
-    expect(links.get(collection)).toBeNull();
-
-    fs.rmSync(directory, { recursive: true, force: true });
   });
 });

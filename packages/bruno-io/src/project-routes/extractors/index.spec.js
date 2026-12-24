@@ -1,7 +1,7 @@
-const { readExpressRoutes } = require('./express');
-const { readFastApiRoutes, readFlaskRoutes } = require('./python');
-const { readSpringRoutes } = require('./spring');
-const { readAspNetRoutes } = require('./aspnet');
+import { readExpressRoutes } from './express';
+import { readFastApiRoutes, readFlaskRoutes } from './python';
+import { readSpringRoutes } from './spring';
+import { readAspNetRoutes } from './aspnet';
 
 const file = (path, content) => ({ path, content });
 const labels = (routes) => routes.map((route) => `${route.method.toUpperCase()} ${route.path}`).sort();

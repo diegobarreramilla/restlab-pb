@@ -1,5 +1,5 @@
-const pathModule = require('path').posix;
-const { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp } = require('./shared');
+import { posix as pathModule } from 'path';
+import { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp } from './shared';
 
 /**
  * Express: `app.get('/users/:id', ...)`, `router.route('/x').get(...).post(...)`, and the prefixes given
@@ -163,4 +163,4 @@ const readExpressRoutes = (files) => {
   return routes;
 };
 
-module.exports = { readExpressRoutes };
+export { readExpressRoutes };

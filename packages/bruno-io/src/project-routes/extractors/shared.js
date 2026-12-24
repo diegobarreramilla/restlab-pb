@@ -34,4 +34,4 @@ const withoutComments = (content, { hash = false } = {}) => {
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-module.exports = { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp };
+export { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp };

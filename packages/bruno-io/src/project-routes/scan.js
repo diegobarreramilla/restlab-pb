@@ -1,5 +1,5 @@
-const fs = require('fs/promises');
-const path = require('path');
+import fs from 'fs/promises';
+import path from 'path';
 
 /**
  * Reads the files of a project that can say something about its routes: source code of the supported
@@ -83,4 +83,4 @@ const scanProject = async (projectPath) => {
   return { sources, manifests, descriptions, truncated };
 };
 
-module.exports = { scanProject, isRelevantPath, SKIPPED_DIRECTORIES };
+export { scanProject, isRelevantPath, SKIPPED_DIRECTORIES };

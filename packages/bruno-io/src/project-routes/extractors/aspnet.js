@@ -1,4 +1,4 @@
-const { lineAt, joinPaths, withoutComments } = require('./shared');
+import { lineAt, joinPaths, withoutComments } from './shared';
 
 /**
  * ASP.NET Core: controllers (`[Route("api/[controller]")]` on the class, `[HttpGet("{id}")]` on its
@@ -89,4 +89,4 @@ const readAspNetRoutes = (files) => {
   return routes;
 };
 
-module.exports = { readAspNetRoutes };
+export { readAspNetRoutes };

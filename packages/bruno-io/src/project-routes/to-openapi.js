@@ -35,4 +35,4 @@ const routesToOpenApi = (routes, { title }) => {
   };
 };
 
-module.exports = { routesToOpenApi };
+export { routesToOpenApi };

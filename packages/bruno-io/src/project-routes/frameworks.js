@@ -1,7 +1,7 @@
-const { readExpressRoutes } = require('./extractors/express');
-const { readFastApiRoutes, readFlaskRoutes } = require('./extractors/python');
-const { readSpringRoutes } = require('./extractors/spring');
-const { readAspNetRoutes } = require('./extractors/aspnet');
+import { readExpressRoutes } from './extractors/express';
+import { readFastApiRoutes, readFlaskRoutes } from './extractors/python';
+import { readSpringRoutes } from './extractors/spring';
+import { readAspNetRoutes } from './extractors/aspnet';
 
 /**
  * The backend frameworks whose routes can be read from source code. `isUsedBy` looks at the files that
@@ -59,4 +59,4 @@ const FRAMEWORKS = [
   }
 ];
 
-module.exports = { FRAMEWORKS };
+export { FRAMEWORKS };

@@ -1,4 +1,4 @@
-const { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp } = require('./shared');
+import { HTTP_METHODS, lineAt, joinPaths, withoutComments, escapeRegExp } from './shared';
 
 /**
  * FastAPI and Flask. Both declare routes with decorators on a named object and build prefixes by
@@ -173,7 +173,7 @@ const readDecoratorRoutes = (files, framework) => {
   return routes;
 };
 
-module.exports = {
-  readFastApiRoutes: (files) => readDecoratorRoutes(files, 'fastapi'),
-  readFlaskRoutes: (files) => readDecoratorRoutes(files, 'flask')
-};
+const readFastApiRoutes = (files) => readDecoratorRoutes(files, 'fastapi');
+const readFlaskRoutes = (files) => readDecoratorRoutes(files, 'flask');
+
+export { readFastApiRoutes, readFlaskRoutes };
