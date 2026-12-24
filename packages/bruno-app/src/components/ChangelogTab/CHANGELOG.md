@@ -6,8 +6,19 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 
 * **No telemetry.** The analytics code was removed, not just switched off.
 * **No announcements.** The notifications bell, which only showed announcements from another project's server, is gone.
+* **Images from other servers wait for you.** A collection's documentation loads them only when you press Load.
 * **OAuth2 works on your machine.** The sign-in redirect returns to a short-lived local address, so no web page has to hand the code back to the app.
 * **Generated API docs are self-contained.** The file embeds its viewer and opens with no internet connection.
+
+### A failed request points at the cause
+
+* **A 500 offers a way forward.** Connect your server's logs from the response itself. Send again and RestLab shows the likely cause and opens the line of code.
+* **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
+* **`restlab check`** looks for problems in a collection from the terminal, and `--drift` compares it with your project. Its exit code makes a CI job fail.
+
+### Large responses open at once
+
+The first part of a response over 10 MB shows immediately, with buttons to show it all or save it to a file.
 
 ### You always know when you are offline
 

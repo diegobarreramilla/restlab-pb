@@ -71,7 +71,8 @@ Pruebas: `strict-network.spec.js` (qué direcciones pasan y cuáles no, y el con
 ## Comprobado y sin hallazgos
 
 - `electron-updater` solo se usa desde `app/auto-update.js` (categoría 2), con `autoDownload` apagado y la dirección de la versión elegida; no busca por su cuenta.
-- La interfaz no carga fuentes, scripts ni imágenes externas por sí sola. Los enlaces solo se abren al hacer clic.
+- La interfaz no carga fuentes, scripts ni imágenes externas por sí sola. Las imágenes y vídeos de otros servidores que lleve la documentación de una colección se retienen (`app/remote-images.js`) hasta que el usuario pulsa «Cargar»; el permiso vale para esas direcciones y hasta cerrar la app. En las especificaciones OpenAPI se retienen sin botón. Los enlaces solo se abren al hacer clic.
+- **Las páginas de «Generar documentación»** piden fuentes a `fonts.googleapis.com` cuando alguien las abre en su navegador. Lo hace el visor incrustado (`docs/publishing/visor-de-documentacion.md`).
 - La pestaña de changelog (`useChangelogOnUpdate`) es local y no usa la red.
 
 - `bruno-requests` (paquete compartido) solo contiene ayudantes de autenticación (digest, NTLM, EdgeGrid, OAuth2), el cliente HTTP y WebSocket, y el envío de peticiones desde scripts. Vault (`node-vault.ts`) y el archivo PAC de proxy (`pac-resolver.ts`) contactan solo la dirección que el usuario configura. Los hosts `*.usebruno.com` que aparecen ahí son datos de prueba.

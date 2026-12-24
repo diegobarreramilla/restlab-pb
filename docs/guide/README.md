@@ -5,6 +5,8 @@
 RestLab is a desktop client for exploring and testing APIs. This guide covers what makes it different and the few things you may need to set up. *Help › Documentation* in the app opens this page.
 
 - [The local-first promise](#the-local-first-promise)
+- [Your project next to your requests](#your-project-next-to-your-requests)
+- [Large responses](#large-responses)
 - [Turning on AI and seeing what it sends](#turning-on-ai-and-seeing-what-it-sends)
 - [OAuth2: the callback address](#oauth2-the-callback-address)
 - [Where everything lives on disk](#where-everything-lives-on-disk)
@@ -23,6 +25,26 @@ To check it yourself, open *Preferences › General › Privacy*:
 - **Strict network mode** stops RestLab's windows from loading anything from another machine (a remote image in the docs, a page shown as HTML) and pauses the OpenAPI sync. The requests you send, token requests and Git keep working. Privacy counts what was blocked since the app started; normally it is zero.
 
 Every outbound connection and the code it comes from is listed in [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md) (in Spanish).
+
+## Your project next to your requests
+
+A collection's *Overview* starts with **Your project**. Each row is optional, and nothing is read until you choose it.
+
+- **The code.** Choose your API's folder. RestLab reads its routes (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file) to suggest them as you type an address, and lists the saved requests that no longer match. With an OpenAPI description it also compares query parameters, headers and body fields: what is missing, unknown or of another type. It never shows the values you send.
+- **The server's logs.** Choose a Docker container or a log file. After each response, the *Server* tab shows only what was written while the server was answering.
+- **Your agent.** Turn on the local MCP server so your own coding agent can read the last failure and the differences with the code.
+
+When a response is a **500**, RestLab offers to connect the logs right there. Once connected, send again: it shows the likely cause and opens the line of code.
+
+The same comparison runs in a terminal or in CI, and exits with code 14 when there is something to review:
+
+```bash
+restlab check --drift ../my-api
+```
+
+## Large responses
+
+From 10 MB, RestLab shows the first part of the response at once. *Show all* loads the rest, up to 50 MB, and *Save to file* works at any size. The filter searches the whole response.
 
 ## Turning on AI and seeing what it sends
 

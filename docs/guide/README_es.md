@@ -4,9 +4,11 @@
 
 RestLab es un cliente de escritorio para explorar y probar APIs. Esta guía cuenta en qué se diferencia y lo poco que puede hacer falta configurar. *Help › Documentation*, en la app, abre esta página.
 
-Los menús y las opciones se citan como aparecen con la app en inglés. Con la app en español, las pantallas propias de RestLab salen traducidas (por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*); las que vienen de Bruno siguen en inglés.
+Algunos menús y opciones se citan todavía como aparecen con la app en inglés. Con la app en español salen traducidos: por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*.
 
 - [La promesa local-first](#la-promesa-local-first)
+- [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
+- [Respuestas grandes](#respuestas-grandes)
 - [Activar la IA y ver lo que envía](#activar-la-ia-y-ver-lo-que-envía)
 - [OAuth2: la dirección de retorno](#oauth2-la-dirección-de-retorno)
 - [Dónde está cada cosa en el disco](#dónde-está-cada-cosa-en-el-disco)
@@ -25,6 +27,26 @@ Para comprobarlo, abre *Preferences › General › Privacy*:
 - **Strict network mode** impide que las ventanas de RestLab carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
 
 Todas las conexiones salientes, con el código del que salen, están en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).
+
+## Tu proyecto junto a tus peticiones
+
+El *Resumen* de una colección empieza por **Tu proyecto**. Cada fila es opcional, y no se lee nada hasta que lo eliges.
+
+- **El código.** Elige la carpeta de tu API. RestLab lee sus rutas (Express, FastAPI, Flask, Spring Boot, ASP.NET Core o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías.
+- **Los logs del servidor.** Elige un contenedor Docker o un archivo de log. Tras cada respuesta, la pestaña *Servidor* muestra solo lo que se escribió mientras respondía.
+- **Tu agente.** Enciende el servidor MCP local para que tu propio agente de programación lea el último fallo y las diferencias con el código.
+
+Cuando una respuesta es un **500**, RestLab ofrece conectar los logs ahí mismo. Con ellos conectados, envía otra vez: muestra la causa probable y abre la línea de código.
+
+La misma comparación funciona en una terminal o en CI, y sale con el código 14 cuando hay algo que revisar:
+
+```bash
+restlab check --drift ../mi-api
+```
+
+## Respuestas grandes
+
+Desde 10 MB, RestLab muestra al momento el principio de la respuesta. *Mostrar todo* carga el resto, hasta 50 MB, y *Guardar en un archivo* sirve para cualquier tamaño. El filtro busca en la respuesta entera.
 
 ## Activar la IA y ver lo que envía
 
