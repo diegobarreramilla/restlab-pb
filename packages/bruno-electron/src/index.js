@@ -599,7 +599,7 @@ app.on('ready', async () => {
   registerServerLogsIpc();
   registerSecurityProbesIpc();
   registerProductionEnvironmentsIpc(mainWindow);
-    registerRunDataIpc();
+  registerRunDataIpc();
   registerAgentReportIpc();
   registerAgentServerIpc(mainWindow);
   registerWorkspaceIpc(mainWindow, workspaceWatcher);
