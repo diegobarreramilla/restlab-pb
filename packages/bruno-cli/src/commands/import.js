@@ -4,7 +4,7 @@ const { pathToFileURL, fileURLToPath } = require('url');
 const chalk = require('chalk');
 const jsyaml = require('js-yaml');
 const axios = require('axios');
-const { openApiToBrunoWithReport, wsdlToBruno, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
+const { openApiToBrunoWithReport, wsdlToBruno, harToBrunoWithReport, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
 const { AUTH_PLACEMENTS, REQUEST_NAME_SOURCES, DEFAULT_AUTH_PLACEMENT, DEFAULT_REQUEST_NAME_SOURCE } = require('@usebruno/common');
 const { coerceEnvName, dedupeImportedSecrets, generateUniqueName, sanitizeName, validateName, validateNameError } = require('@usebruno/common').utils;
 const { exists, isDirectory, canonicalPath } = require('../utils/filesystem');
@@ -12,9 +12,9 @@ const { formatImportSummary, formatImportIssues, formatPackageReport, hasImportE
 const { writeCollectionLegacy } = require('@usebruno/io');
 
 const command = 'import <type>';
-const desc = 'Import a collection (OpenAPI, WSDL, Postman) from other formats';
+const desc = 'Import a collection (OpenAPI, WSDL, Postman, HAR) from other formats';
 
-const IMPORT_TYPES = ['openapi', 'wsdl', 'postman'];
+const IMPORT_TYPES = ['openapi', 'wsdl', 'postman', 'har'];
 const COLLECTION_FORMATS = ['bru', 'opencollection'];
 
 const WSDL_MAX_SCHEMA_FILE_SIZE = 10 * 1024 * 1024;
@@ -101,6 +101,7 @@ const builder = (yargs) => {
     .example('$0 import openapi --source api.yml --output ~/Desktop/my-collections --auth-placement collection')
     .example('$0 import wsdl --source service.wsdl --output ~/Desktop/soap-collections --collection-name "SOAP Service"')
     .example('$0 import wsdl -s https://example.com/service.wsdl -o ~/Desktop -n "Remote SOAP Service"')
+    .example('$0 import har --source recording.har --output ~/Desktop')
     .example('$0 import postman --source my-api.postman_collection.json --output ~/Desktop')
     .example('$0 import postman -s my-api.postman_collection.json -o ~/Desktop -n "My API"')
     .example('$0 import postman -s https://example.com/my-api.postman_collection.json -o ~/Desktop --preserve-scripts')
@@ -247,6 +248,21 @@ const readPostmanFile = async (source, options = {}) => {
     return JSON.parse(content);
   } catch (error) {
     throw new Error('Failed to parse Postman JSON', { cause: error });
+  }
+};
+
+/** A browser recording. It holds the session of whoever made it, so it is only read from a file of theirs. */
+const readHarFile = async (source) => {
+  if (isUrl(source)) {
+    throw new Error('A HAR recording is only imported from a file');
+  }
+  if (!await exists(source)) {
+    throw new Error(`File does not exist: ${source}`);
+  }
+  try {
+    return JSON.parse(fs.readFileSync(source, 'utf8').replace(/^\uFEFF/, ''));
+  } catch (error) {
+    throw new Error('Failed to parse the HAR file', { cause: error });
   }
 };
 
@@ -417,6 +433,17 @@ const handler = async (argv) => {
       if (hasErrors) {
         process.exit(1);
       }
+      return;
+    }
+
+    if (type === 'har') {
+      console.log(chalk.yellow(`Reading HAR recording from ${source}...`));
+      const { collection, issues, totalItems, importedItems } = harToBrunoWithReport(await readHarFile(source));
+      if (collectionName) {
+        collection.name = collectionName;
+      }
+      await writeBrunoCollection(collection, { output, outputFile, collectionFormat });
+      reportImport(collection, issues, { totalItems, importedItems });
       return;
     }
 

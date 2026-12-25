@@ -9,7 +9,7 @@ const formatBreakdown = ({ requests = 0, folders = 0, environments = 0 } = {}) =
   return `${requests} request(s), ${folders} folder(s), ${environments} environment(s)`;
 };
 
-export const getImportReportSourceLabel = (format) => SOURCE_LABELS[format] || format;
+export const getImportReportSourceLabel = (format) => SOURCE_LABELS[format] || String(format).toUpperCase();
 
 /**
  * One line for the import summary, e.g. "42 of 45 items imported".

@@ -40,6 +40,12 @@ Test authorization, in a request's menu, sends it again without credentials or a
 
 Collections in the v2.0, v2.1 and v3 formats are imported, with a report of anything that could not be carried over.
 
+### Bring in what the browser recorded
+
+* **Import a HAR file** and get its API calls as a collection, once each and without images, styles or scripts.
+* **Your session stays out.** Cookies, tokens and passwords become empty secret variables, and RestLab tells you which to fill in.
+* **Paste what you have.** The URL bar and the new request dialog read a cURL command, a `fetch` call, a raw HTTP request, an entry of a HAR or a line of your server's log.
+
 ### Documentation you can hand over
 
 * **One light file, no connection.** Generate Docs writes a page with search, code samples, your saved examples and an environment switch. It works for one folder too, and prints to PDF.

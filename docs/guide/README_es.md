@@ -10,6 +10,7 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 - [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
 - [Tu agente de código](#tu-agente-de-código)
 - [Probar la autorización](#probar-la-autorización)
+- [Importar lo que grabó el navegador](#importar-lo-que-grabó-el-navegador)
 - [Marcar un entorno como producción](#marcar-un-entorno-como-producción)
 - [Git](#git)
 - [Modo Vim](#modo-vim)
@@ -70,6 +71,18 @@ El agente puede leer la última petición que falló (con las líneas de log del
 ## Probar la autorización
 
 **Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+
+## Importar lo que grabó el navegador
+
+Graba una web en las herramientas de desarrollo del navegador (*Red*), guarda la grabación como archivo HAR e impórtala como cualquier otra colección, o con `restlab import har --source grabacion.har --output .`
+
+- **Solo llegan las llamadas a la API**, una vez cada una. Las imágenes, los estilos, los scripts y las páginas se quedan fuera. Si hay varios servidores, cada uno tiene su carpeta.
+- **No se importa ninguna cookie, token ni contraseña.** Una grabación lleva dentro tu sesión, así que RestLab pone en su lugar una variable secreta, vacía, y te dice cuáles rellenar. Las reconoce por su nombre y por su forma: revisa las peticiones antes de compartir la colección.
+- **Los archivos que subiste** no están en la grabación. Elígelos otra vez.
+
+### Pegar una petición
+
+Pega cualquiera de estos textos en la barra de la URL, o en *Nueva petición › De un texto copiado*, y RestLab rellena la petición: un comando cURL, una llamada `fetch` (del navegador o de tu código), una petición HTTP en crudo, una entrada de un HAR o una línea del log de un servidor. Un log solo trae la ruta, así que la petición conserva el servidor que tenía. El código se lee, nunca se ejecuta: un valor que no se conoce pasa a ser una variable, como `{{userId}}`. Cualquier otro texto se pega tal cual.
 
 ## Marcar un entorno como producción
 

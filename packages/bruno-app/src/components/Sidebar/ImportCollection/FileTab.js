@@ -4,6 +4,7 @@ import { toastError } from 'utils/common/error';
 import { isPostmanCollection } from 'utils/importers/postman-collection';
 import { isInsomniaCollection } from 'utils/importers/insomnia-collection';
 import { isOpenApiSpec, isSwagger2Spec } from 'utils/importers/openapi-collection';
+import { isHar } from 'utils/importers/har-collection';
 import { isWSDLCollection } from 'utils/importers/wsdl-collection';
 import { isBrunoCollection } from 'utils/importers/bruno-collection';
 import { isOpenCollection } from 'utils/importers/opencollection';
@@ -28,6 +29,7 @@ const FileTab = ({
     '.yaml',
     '.yml',
     '.wsdl',
+    '.har',
     '.zip',
     'application/json',
     'application/yaml',
@@ -88,6 +90,8 @@ const FileTab = ({
           let type = null;
           if (isOpenApiSpec(data)) {
             type = 'openapi';
+          } else if (isHar(data)) {
+            type = 'har';
           } else if (isWSDLCollection(data)) {
             type = 'wsdl';
           } else if (isPostmanCollection(data)) {
@@ -140,6 +144,8 @@ const FileTab = ({
 
       if (isOpenApiSpec(data)) {
         type = 'openapi';
+      } else if (isHar(data)) {
+        type = 'har';
       } else if (isWSDLCollection(data)) {
         type = 'wsdl';
       } else if (isPostmanCollection(data)) {

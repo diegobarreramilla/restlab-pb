@@ -8,6 +8,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 - [Your project next to your requests](#your-project-next-to-your-requests)
 - [Your coding agent](#your-coding-agent)
 - [Testing authorization](#testing-authorization)
+- [Import what the browser recorded](#import-what-the-browser-recorded)
 - [Mark an environment as production](#mark-an-environment-as-production)
 - [Git](#git)
 - [Vim mode](#vim-mode)
@@ -68,6 +69,18 @@ The agent can read the last failed request (with the server's log lines and the 
 ## Testing authorization
 
 **Test authorization…**, in a request's menu, sends it again without credentials, or with the credentials of another environment (another user). It shows only the status and size of each answer, runs no script and leaves your cookies alone. It works against your computer; for any other host, RestLab asks you to say it is yours. *Save as a request in Security* keeps the test in the collection.
+
+## Import what the browser recorded
+
+Record a site in the browser's developer tools (*Network*), save the recording as a HAR file and import it like any other collection, or with `restlab import har --source recording.har --output .`
+
+- **Only the API calls arrive**, once each. Images, styles, scripts and pages stay out. With several servers, each gets its folder.
+- **No cookie, token or password is imported.** A recording holds your session, so RestLab puts a secret variable in place of each one, empty, and tells you which to fill in. It recognizes them by their name and by their shape: look over the requests before sharing the collection.
+- **Files you uploaded** are not in the recording. Choose them again.
+
+### Paste a request
+
+Paste any of these in the URL bar, or in *New Request › From copied text*, and RestLab fills in the request: a cURL command, a `fetch` call (from the browser or from your code), a raw HTTP request, one entry of a HAR, or a line of a server's log. A log only has the path, so the request keeps the server it had. Code is read, never run: a value it does not know becomes a variable, such as `{{userId}}`. Any other text is pasted as it is.
 
 ## Mark an environment as production
 

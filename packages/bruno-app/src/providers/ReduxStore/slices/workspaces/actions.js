@@ -88,6 +88,10 @@ const transformCollection = async (collection, type) => {
       const { processOpenCollection } = await import('utils/importers/opencollection');
       return processOpenCollection(collection);
     }
+    case 'har': {
+      const { convertHarToBrunoWithReport } = await import('utils/importers/har-collection');
+      return convertHarToBrunoWithReport(collection).collection;
+    }
     case 'wsdl': {
       const { convertWsdlToBruno } = await import('utils/importers/wsdl-collection');
       return convertWsdlToBruno(collection);

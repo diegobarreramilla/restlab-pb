@@ -129,6 +129,12 @@ You can also export the collection as a JSON file:
 restlab import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
 ```
 
+Import a browser recording (HAR). Cookies, tokens and passwords are left out, and listed so you can fill them in:
+
+```bash
+restlab import har --source recording.har --output ~/Desktop/my-collections
+```
+
 Import Options:
 
 | Option                    | Details                                            |

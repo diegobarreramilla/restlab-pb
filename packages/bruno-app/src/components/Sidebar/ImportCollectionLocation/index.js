@@ -11,6 +11,7 @@ import { convertInsomniaToBrunoWithReport } from 'utils/importers/insomnia-colle
 import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
 import { processOpenCollection } from 'utils/importers/opencollection';
+import { convertHarToBrunoWithReport, getHarCollectionName } from 'utils/importers/har-collection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
 import { toastError } from 'utils/common/error';
 import { addLog } from 'providers/ReduxStore/slices/logs';
@@ -56,6 +57,8 @@ const getCollectionName = (format, rawData) => {
       return rawData.info?.name || 'OpenCollection';
     case 'wsdl':
       return 'WSDL Collection';
+    case 'har':
+      return getHarCollectionName(rawData) || 'HAR';
     case 'bruno-zip':
       return rawData.collectionName || 'Bruno Collection';
     default:
@@ -89,6 +92,13 @@ const convertCollection = async (format, rawData, { groupingType, collectionForm
         const result = await postmanToBruno(rawData, { preserveScripts });
         collection = result.collection;
         issues = result.issues || [];
+        report = pickImportReport(result);
+        break;
+      }
+      case 'har': {
+        const result = convertHarToBrunoWithReport(rawData);
+        collection = result.collection;
+        issues = result.issues;
         report = pickImportReport(result);
         break;
       }

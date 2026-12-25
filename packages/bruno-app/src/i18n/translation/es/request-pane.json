@@ -173,7 +173,7 @@
     "FAILED_TO_PARSE_GRAPHQL_QUERY": "No se pudo interpretar la consulta GraphQL",
     "CURL_COMMAND_IMPORTED_SUCCESSFULLY": "Comando cURL importado",
     "FAILED_TO_PARSE_CURL_COMMAND": "No se pudo interpretar el comando cURL",
-    "ENTER_URL_OR_PASTE_A_CURL": "Escribe una URL o pega un comando cURL",
+    "ENTER_URL_OR_PASTE_A_CURL": "Escribe una URL, o pega un cURL, un fetch o una línea de log",
     "INHERITED_RUNTIME_HEADERS": "Cabeceras heredadas y de ejecución",
     "REQUEST_HEADERS": "Cabeceras de la petición",
     "OPEN_HEADERS_IN": "Abrir las cabeceras en {{sourceLabel}}",
@@ -312,6 +312,7 @@
     "MORE_COUNT_many": "+{{count}} más",
     "MORE_FILES_one": "{{count}} archivo más",
     "MORE_FILES_other": "{{count}} archivos más",
-    "MORE_FILES_many": "{{count}} archivos más"
+    "MORE_FILES_many": "{{count}} archivos más",
+    "PASTED_REQUEST_READ": "Petición leída del texto pegado"
   }
 }

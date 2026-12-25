@@ -40,6 +40,12 @@ Probar la autorización, en el menú de una petición, la envía otra vez sin cr
 
 Se importan colecciones en los formatos v2.0, v2.1 y v3, con un informe de lo que no se pudo traer.
 
+### Trae lo que grabó el navegador
+
+* **Importa un archivo HAR** y recibe sus llamadas a la API como colección, una vez cada una y sin imágenes, estilos ni scripts.
+* **Tu sesión se queda fuera.** Las cookies, los tokens y las contraseñas pasan a ser variables secretas vacías, y RestLab te dice cuáles rellenar.
+* **Pega lo que tengas.** La barra de la URL y la ventana de petición nueva leen un comando cURL, una llamada `fetch`, una petición HTTP en crudo, una entrada de un HAR o una línea del log de tu servidor.
+
 ### Documentación lista para entregar
 
 * **Un solo archivo ligero, sin conexión.** Generar documentación escribe una página con buscador, ejemplos de código, tus ejemplos guardados y un selector de entorno. También sirve para una sola carpeta, y se imprime en PDF.

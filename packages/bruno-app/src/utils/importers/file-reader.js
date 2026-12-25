@@ -33,8 +33,8 @@ export const parseFileText = (text, file) => {
   }
 
   try {
-    if (file.type === 'application/json' || file.name.endsWith('.json')) {
-      return JSON.parse(text);
+    if (file.type === 'application/json' || /\.(json|har)$/i.test(file.name)) {
+      return JSON.parse(text.replace(/^\uFEFF/, ''));
     }
 
     const parsed = jsyaml.load(text, { schema: jsyaml.JSON_SCHEMA });

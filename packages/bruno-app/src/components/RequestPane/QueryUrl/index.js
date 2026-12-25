@@ -15,7 +15,7 @@ import {
   setMultipartFormParams
 } from 'providers/ReduxStore/slices/collections';
 import { saveRequest, cancelRequest, browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
-import { getRequestFromCurlCommand } from 'utils/curl';
+import { getPastedRequest, isCurlCommand } from 'utils/pasted-request';
 import { requestChangesFor } from 'utils/openapi-routes';
 import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
 import useRouteSuggestions from 'hooks/useRouteSuggestions';
@@ -173,14 +173,13 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     const clipboardData = event.clipboardData || window.clipboardData;
     const pastedData = clipboardData.getData('Text');
 
-    const curlCommandRegex = /^\s*curl\s/i;
-    if (!curlCommandRegex.test(pastedData)) {
-      // Not a curl command, allow normal paste behavior
+    const request = getPastedRequest(pastedData, { requestType: 'graphql-request', currentUrl: editorRef.current?.editor?.getValue() });
+    if (!request && !isCurlCommand(pastedData)) {
+      // Not a request, allow normal paste behavior
       return;
     }
     event.preventDefault();
     try {
-      const request = getRequestFromCurlCommand(pastedData, 'graphql-request');
       if (!request || !request.url) {
         toast.error(t('REQUEST_PANE.INVALID_CURL_COMMAND'));
         return;
@@ -234,13 +233,13 @@ const QueryUrl = ({ item, collection, handleRun }) => {
         toast.success(t('REQUEST_PANE.GRAPHQL_QUERY_IMPORTED_SUCCESSFULLY'));
       }
     } catch (error) {
-      console.error('Error parsing cURL command:', error);
+      console.error('Error reading the pasted request:', error);
       toast.error(t('REQUEST_PANE.FAILED_TO_PARSE_GRAPHQL_QUERY'));
     }
   }, [dispatch, item.uid, collection.uid]);
 
   const handleHttpPaste = useCallback((event) => {
-    // Only enable curl paste detection for HTTP requests
+    // Only HTTP requests are read from what is pasted here
     if (item.type !== 'http-request') {
       return;
     }
@@ -248,10 +247,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     const clipboardData = event.clipboardData || window.clipboardData;
     const pastedData = clipboardData.getData('Text');
 
-    // Check if pasted data looks like a cURL command
-    const curlCommandRegex = /^\s*curl\s/i;
-    if (!curlCommandRegex.test(pastedData)) {
-      // Not a curl command, allow normal paste behavior
+    const request = getPastedRequest(pastedData, { currentUrl: editorRef.current?.editor?.getValue() });
+    if (!request && !isCurlCommand(pastedData)) {
+      // Not a request, allow normal paste behavior
       return;
     }
 
@@ -259,8 +257,6 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     event.preventDefault();
 
     try {
-      // Parse the curl command
-      const request = getRequestFromCurlCommand(pastedData);
       if (!request || !request.url) {
         toast.error(t('REQUEST_PANE.INVALID_CURL_COMMAND'));
         return;
@@ -451,9 +447,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
         }
       }
 
-      toast.success(t('REQUEST_PANE.CURL_COMMAND_IMPORTED_SUCCESSFULLY'));
+      toast.success(isCurlCommand(pastedData) ? t('REQUEST_PANE.CURL_COMMAND_IMPORTED_SUCCESSFULLY') : t('REQUEST_PANE.PASTED_REQUEST_READ'));
     } catch (error) {
-      console.error('Error parsing cURL command:', error);
+      console.error('Error reading the pasted request:', error);
       toast.error(t('REQUEST_PANE.FAILED_TO_PARSE_CURL_COMMAND'));
     }
   },

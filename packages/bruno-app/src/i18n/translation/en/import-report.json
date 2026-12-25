@@ -12,6 +12,14 @@
     "ALL_IMPORTED_other": "{{count}} collections imported",
     "SOME_IMPORTED": "{{succeeded}} of {{total}} collections imported",
     "SEVERAL_FILES_one": "{{count}} file",
-    "SEVERAL_FILES_other": "{{count}} files"
+    "SEVERAL_FILES_other": "{{count}} files",
+    "HAR_SECRETS_LEFT_OUT": "Cookies, tokens and passwords were not imported. Fill in these secret variables of the environment: {{names}}",
+    "HAR_PAGE_RESOURCES_one": "Left out {{count}} page resource: images, styles, scripts and pages",
+    "HAR_PAGE_RESOURCES_other": "Left out {{count}} page resources: images, styles, scripts and pages",
+    "HAR_REPEATED_one": "Left out {{count}} repeated request",
+    "HAR_REPEATED_other": "Left out {{count}} repeated requests",
+    "HAR_FILE_NOT_RECORDED": "The file \"{{name}}\" is not in the recording. Choose it again in the form",
+    "HAR_BINARY_BODY": "The body was a binary file, which a recording does not keep. Choose the file again",
+    "HAR_NOTHING_TO_IMPORT": "The HAR file has no API requests to import"
   }
 }

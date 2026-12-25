@@ -15,7 +15,7 @@
     "YOU_RE_ALL_SET_WHAT_S": "¡Todo listo! ¿Y ahora qué?",
     "CREATE_A_NEW_COLLECTION_TO_START": "Crea una colección nueva para empezar a construir peticiones, o importa una que ya tengas.",
     "START_FRESH_WITH_A_NEW_API": "Empieza de cero con una colección de API nueva",
-    "BRING_IN_POSTMAN_OPENAPI_SWAGGER_OR": "Trae colecciones de Postman, OpenAPI/Swagger o Insomnia",
+    "BRING_IN_POSTMAN_OPENAPI_SWAGGER_OR": "Trae Postman, OpenAPI/Swagger, Insomnia o una grabación del navegador (HAR)",
     "OPEN_EXISTING_COLLECTION": "Abrir una colección existente",
     "OPEN_A_COLLECTION_FROM_YOUR_FILESYSTEM": "Abre una colección de tu sistema de archivos",
     "GET_STARTED_WITH_A_REQUEST": "Empieza con una petición",

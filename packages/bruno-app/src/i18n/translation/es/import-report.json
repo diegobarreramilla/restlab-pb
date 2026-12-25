@@ -16,6 +16,16 @@
     "SOME_IMPORTED": "{{succeeded}} de {{total}} colecciones importadas",
     "SEVERAL_FILES_one": "{{count}} archivo",
     "SEVERAL_FILES_other": "{{count}} archivos",
-    "SEVERAL_FILES_many": "{{count}} archivos"
+    "SEVERAL_FILES_many": "{{count}} archivos",
+    "HAR_SECRETS_LEFT_OUT": "No se importaron cookies, tokens ni contraseñas. Rellena estas variables secretas del entorno: {{names}}",
+    "HAR_PAGE_RESOURCES_one": "Se dejó fuera {{count}} recurso de página: imágenes, estilos, scripts y páginas",
+    "HAR_PAGE_RESOURCES_other": "Se dejaron fuera {{count}} recursos de página: imágenes, estilos, scripts y páginas",
+    "HAR_PAGE_RESOURCES_many": "Se dejaron fuera {{count}} recursos de página: imágenes, estilos, scripts y páginas",
+    "HAR_REPEATED_one": "Se dejó fuera {{count}} petición repetida",
+    "HAR_REPEATED_other": "Se dejaron fuera {{count}} peticiones repetidas",
+    "HAR_REPEATED_many": "Se dejaron fuera {{count}} peticiones repetidas",
+    "HAR_FILE_NOT_RECORDED": "El archivo \"{{name}}\" no está en la grabación. Elígelo otra vez en el formulario",
+    "HAR_BINARY_BODY": "El cuerpo era un archivo binario, que una grabación no guarda. Elige el archivo otra vez",
+    "HAR_NOTHING_TO_IMPORT": "El archivo HAR no tiene peticiones de API que importar"
   }
 }
