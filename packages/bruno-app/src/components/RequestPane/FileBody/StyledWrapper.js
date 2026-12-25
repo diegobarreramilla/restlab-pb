@@ -1,8 +1,12 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
+  overflow-x: auto;
+
   table {
     width: 100%;
+    /* Below this the name of the chosen file has no room left, so a narrow pane scrolls instead */
+    min-width: 480px;
     border-collapse: collapse;
     font-weight: 500;
     table-layout: fixed;
