@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "badssl",
+  "name": "valid-certificate",
   "type": "collection",
   "ignore": ["node_modules", ".git"]
 } 

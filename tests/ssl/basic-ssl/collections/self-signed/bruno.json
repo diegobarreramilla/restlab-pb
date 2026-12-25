@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "name": "self-signed-badssl",
+  "name": "self-signed",
   "type": "collection",
   "ignore": ["node_modules", ".git"]
 } 
