@@ -22,6 +22,7 @@ const {
 const { interpolateString } = require('./interpolate-string');
 const path = require('node:path');
 const { setAuthHeaders } = require('./prepare-request');
+const { createSendPermit } = require('./production-guard');
 
 const prepareWsRequest = async (item, collection, environment, runtimeVariables, certsAndProxyConfig = {}) => {
   const request = item.draft ? item.draft.request : item.request;
@@ -305,6 +306,7 @@ const registerWsEventHandlers = (window) => {
       try {
         const requestCopy = cloneDeep(request);
         const preparedRequest = await prepareWsRequest(requestCopy, collection, environment, runtimeVariables, {});
+        await createSendPermit({ mainWindow: window, collection, environment }).allowWebSocket({ url: preparedRequest.url });
         const connectOnly = options?.connectOnly ?? false;
         const requestSent = {
           type: 'request',

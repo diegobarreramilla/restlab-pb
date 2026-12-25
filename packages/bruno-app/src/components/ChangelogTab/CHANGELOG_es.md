@@ -25,6 +25,11 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 
 Probar la autorización, en el menú de una petición, la envía otra vez sin credenciales o como otro entorno, y muestra si el servidor la rechaza. Funciona contra tu equipo y los servidores que indiques que son tuyos.
 
+### Producción pregunta antes de cambiar nada
+
+* **Marca un entorno como producción** con el escudo del editor de entornos. Se ve en rojo, y RestLab pregunta antes de enviar con él un POST, PUT, PATCH, DELETE, una mutación de GraphQL, una llamada gRPC o un WebSocket, también desde un script.
+* **Una ejecución pregunta una sola vez**, y tu agente de código solo puede leer ahí.
+
 ### Git sin salir de la app
 
 * **Cambios, historial y ramas** de una colección, mostrados como peticiones y no como texto.

@@ -177,6 +177,10 @@
     "SECRET_NAMES_MUST_BE_UNIQUE": "Secret names must be unique",
     "ENV_FILE_NAME_START": "The file name must start with .env",
     "INVALID_FILE_NAME": "Invalid file name",
-    "FILE_ALREADY_EXISTS": "File already exists"
+    "FILE_ALREADY_EXISTS": "File already exists",
+    "PRODUCTION": "Production",
+    "MARK_PRODUCTION": "Mark as production: RestLab asks before sending anything that can change data",
+    "UNMARK_PRODUCTION": "Marked as production: RestLab asks before sending anything that can change data. Click to unmark",
+    "INHERITED_PRODUCTION": "Production, inherited from another environment. Click to mark this one too"
   }
 }

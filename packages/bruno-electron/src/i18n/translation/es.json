@@ -282,5 +282,19 @@
     "NOT_SENT": "La petición no se envió: sube archivos que están fuera de la carpeta de la colección.",
     "MESSAGE_ONE_FILE": "Esta petición sube un archivo que está fuera de la carpeta de la colección «{{collection}}».",
     "MESSAGE_SEVERAL_FILES": "Esta petición sube {{count}} archivos que están fuera de la carpeta de la colección «{{collection}}»."
+  },
+  "PRODUCTION_GUARD": {
+    "SEND": "Enviar",
+    "CANCEL": "Cancelar",
+    "DETAIL": "Este entorno está marcado como producción, y lo que se envía puede cambiar datos reales.",
+    "DETAIL_RUN": "Este entorno está marcado como producción. Si aceptas, el resto de esta ejecución se envía sin volver a preguntar.",
+    "REMEMBER_SCRIPT": "No volver a preguntar por este envío del script hasta que se cierre RestLab",
+    "GLOBAL_ENVIRONMENT": "entorno global",
+    "NOT_SENT": "No se envió: no lo confirmaste para producción.",
+    "AGENT_BLOCKED": "No se envió: el agente no puede cambiar datos en un entorno marcado como producción.",
+    "MESSAGE_REQUEST": "¿Enviar {{method}} a producción ({{environment}})?",
+    "MESSAGE_SCRIPT": "Un script quiere enviar {{method}} a producción ({{environment}}). ¿Enviarlo?",
+    "MESSAGE_GRPC": "¿Llamar a este método gRPC en producción ({{environment}})?",
+    "MESSAGE_WS": "¿Abrir este WebSocket en producción ({{environment}})? Sus mensajes no volverán a preguntar."
   }
 }

@@ -73,6 +73,7 @@ const { APP_NAME } = require('../branding');
 const { moveRequestUid, deleteRequestUid, syncExampleUidsCache } = require('../cache/requestUids');
 const { deleteCookiesForDomain, getDomainsWithCookies, addCookieForDomain, modifyCookieForDomain, parseCookieString, createCookieString, deleteCookie } = require('../utils/cookies');
 const EnvironmentSecretsStore = require('../store/env-secrets');
+const { productionEnvironments } = require('../store/production-environments');
 const CollectionSecurityStore = require('../store/collection-security');
 const snapshotManager = require('../services/snapshot');
 const { transientManager } = require('../services/transient');
@@ -852,6 +853,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       }
 
       environmentSecretsStore.renameEnvironment(collectionPathname, environmentName, newName);
+      productionEnvironments().moveCollectionEnvironment(collectionPathname, environmentName, newName);
 
       await renameEnvironmentExtendsReferences({
         environmentsDirPath: path.join(collectionPathname, 'environments'),
@@ -876,6 +878,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       fs.unlinkSync(envFilePath);
 
       environmentSecretsStore.deleteEnvironment(collectionPathname, environmentName);
+      productionEnvironments().moveCollectionEnvironment(collectionPathname, environmentName, null);
     } catch (error) {
       return Promise.reject(error);
     }

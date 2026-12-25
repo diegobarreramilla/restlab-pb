@@ -25,6 +25,11 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 
 Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.
 
+### Production asks before it changes
+
+* **Mark an environment as production** with the shield in the environments editor. It shows in red, and RestLab asks before a POST, PUT, PATCH, DELETE, GraphQL mutation, gRPC call or WebSocket goes out with it, scripts included.
+* **A run asks once**, and your coding agent can only read there.
+
 ### Git, without leaving the app
 
 * **Changes, history and branches** of a collection, shown as requests instead of raw text.

@@ -15,6 +15,7 @@ const { getPacResolver } = require('@usebruno/requests');
 const { getBrunoConfig } = require('../../store/bruno-config');
 const { getJsSandboxRuntime } = require('../../utils/collection');
 const { createGrpcScriptOrchestration } = require('./grpc-script-orchestration');
+const { createSendPermit } = require('./production-guard');
 const { t } = require('../../i18n');
 
 // Creating grpcClient at module level so it can be accessed from window-all-closed event
@@ -181,6 +182,8 @@ const registerGrpcEventHandlers = (window) => {
         processEnvVars: preparedRequest.processEnvVars,
         request: preparedRequest
       });
+      const permit = createSendPermit({ mainWindow: window, collection, environment });
+      preparedRequest.certsAndProxyConfig.beforeSend = permit.allowScriptSend;
 
       try {
         await grpcScriptOrchestration.runBeforeCallStart({
@@ -203,6 +206,12 @@ const registerGrpcEventHandlers = (window) => {
       const protocolRegex = /^([-+\w]{1,25})(:?\/\/|:)/;
       if (!protocolRegex.test(preparedRequest.url)) {
         preparedRequest.url = `http://${preparedRequest.url}`;
+      }
+
+      try {
+        await permit.allowGrpc({ url: preparedRequest.url, method: preparedRequest.method });
+      } catch (error) {
+        return { success: false, error: error.message };
       }
 
       // Get certificates and proxy configuration

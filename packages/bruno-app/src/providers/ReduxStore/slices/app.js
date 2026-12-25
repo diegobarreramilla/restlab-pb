@@ -109,6 +109,8 @@ const initialState = {
   taskQueue: [],
   gitOperationProgress: {},
   gitVersion: null,
+  // The environments the user marked as production, as the main process keeps them.
+  productionMarks: null,
   clipboard: {
     hasCopiedItems: false // Whether clipboard has Bruno data (for UI)
   },
@@ -262,6 +264,9 @@ export const appSlice = createSlice({
     removeGitOperationProgress: (state, action) => {
       delete state.gitOperationProgress[action.payload];
     },
+    productionMarksLoaded: (state, action) => {
+      state.productionMarks = action.payload;
+    },
     setGitVersion: (state, action) => {
       state.gitVersion = action.payload;
     },
@@ -311,6 +316,7 @@ export const {
   showManageWorkspacePage,
   hideManageWorkspacePage,
   updatePreferences,
+  productionMarksLoaded,
   updateActivePreferencesTab,
   updateCookies,
   insertTaskIntoQueue,

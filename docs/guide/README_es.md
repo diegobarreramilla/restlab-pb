@@ -10,6 +10,7 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 - [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
 - [Tu agente de código](#tu-agente-de-código)
 - [Probar la autorización](#probar-la-autorización)
+- [Marcar un entorno como producción](#marcar-un-entorno-como-producción)
 - [Git](#git)
 - [Modo Vim](#modo-vim)
 - [Respuestas grandes](#respuestas-grandes)
@@ -69,6 +70,17 @@ El agente puede leer la última petición que falló (con las líneas de log del
 ## Probar la autorización
 
 **Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+
+## Marcar un entorno como producción
+
+En el editor de entornos, el escudo junto al nombre de un entorno lo marca como producción. Desde entonces se ve en rojo allí donde se elige, y RestLab pregunta antes de enviar con él algo que pueda cambiar datos:
+
+- POST, PUT, PATCH, DELETE y las mutaciones de GraphQL, también cuando las envía un script con `bru.sendRequest`. Las lecturas salen sin preguntar.
+- Las llamadas gRPC y los WebSocket, siempre: nada en ellos dice si escriben.
+- Al ejecutar una carpeta o colección pregunta una vez, y la respuesta vale para toda la ejecución.
+- Tu agente de código solo puede leer en producción.
+
+Un entorno que hereda de otro marcado también cuenta. La marca es tuya: se guarda en la carpeta de datos de la app, así que tu equipo no la ve y el comando `restlab` no pregunta. No cubre un script en modo desarrollador que use su propia librería HTTP.
 
 ## Git
 

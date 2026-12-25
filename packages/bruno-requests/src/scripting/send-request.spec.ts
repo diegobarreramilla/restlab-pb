@@ -24,6 +24,17 @@ describe('sendRequest', () => {
     mockGetHttpHttpsAgents.mockResolvedValue({ httpAgent: null, httpsAgent: null });
   });
 
+  test('should not send when beforeSend rejects, with or without a callback', async () => {
+    const beforeSend = jest.fn().mockRejectedValue(new Error('refused'));
+    const send = createSendRequest({ beforeSend } as any);
+    const callback = jest.fn();
+    await expect(send({ method: 'DELETE', url: 'https://api.example.com/1' })).rejects.toThrow('refused');
+    await expect(send('https://api.example.com/2', callback)).rejects.toThrow('refused');
+    expect(beforeSend).toHaveBeenCalledWith({ method: 'DELETE', url: 'https://api.example.com/1' });
+    expect(mockAxios).not.toHaveBeenCalled();
+    expect(callback).not.toHaveBeenCalled();
+  });
+
   describe('without callback', () => {
     test('should return response directly', async () => {
       const mockResponse = { data: 'test', status: 200 };

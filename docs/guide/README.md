@@ -8,6 +8,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 - [Your project next to your requests](#your-project-next-to-your-requests)
 - [Your coding agent](#your-coding-agent)
 - [Testing authorization](#testing-authorization)
+- [Mark an environment as production](#mark-an-environment-as-production)
 - [Git](#git)
 - [Vim mode](#vim-mode)
 - [Large responses](#large-responses)
@@ -67,6 +68,17 @@ The agent can read the last failed request (with the server's log lines and the 
 ## Testing authorization
 
 **Test authorization…**, in a request's menu, sends it again without credentials, or with the credentials of another environment (another user). It shows only the status and size of each answer, runs no script and leaves your cookies alone. It works against your computer; for any other host, RestLab asks you to say it is yours. *Save as a request in Security* keeps the test in the collection.
+
+## Mark an environment as production
+
+In the environments editor, the shield next to an environment's name marks it as production. It then shows in red wherever it is chosen, and RestLab asks before sending anything that can change data with it:
+
+- POST, PUT, PATCH, DELETE and GraphQL mutations, also when a script sends them with `bru.sendRequest`. Reads go out without a question.
+- gRPC calls and WebSockets, always: nothing in them says whether they write.
+- A folder or collection run asks once, and the answer holds for the whole run.
+- Your coding agent can only read in production.
+
+An environment that inherits from a marked one counts too. The mark is yours: it is kept in the app data folder, so your team does not see it and the `restlab` command does not ask. A script in developer mode that uses its own HTTP library is not covered.
 
 ## Git
 

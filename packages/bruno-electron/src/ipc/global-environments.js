@@ -6,6 +6,7 @@ const { utils: { jsonToDotenv } } = require('@usebruno/common');
 const { globalEnvironmentsStore } = require('../store/global-environments');
 const { generateUniqueName, sanitizeName, writeFile, isValidDotEnvFilename } = require('../utils/filesystem');
 const { readWorkspaceConfig, writeWorkspaceConfig } = require('../utils/workspace-config');
+const { productionEnvironments } = require('../store/production-environments');
 const { t } = require('../i18n');
 
 /**
@@ -108,7 +109,9 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
   ipcMain.handle('renderer:rename-global-environment', async (event, { environmentUid, name, workspaceUid, workspacePath }) => {
     try {
       if (workspacePath && workspaceEnvironmentsManager) {
-        return await workspaceEnvironmentsManager.renameGlobalEnvironmentByPath(workspacePath, { environmentUid, name });
+        const renamed = await workspaceEnvironmentsManager.renameGlobalEnvironmentByPath(workspacePath, { environmentUid, name });
+        productionEnvironments().moveGlobalEnvironment(environmentUid, renamed.uid);
+        return renamed;
       }
 
       globalEnvironmentsStore.renameGlobalEnvironment({ environmentUid, name });
@@ -130,6 +133,7 @@ const registerGlobalEnvironmentsIpc = (mainWindow, workspaceEnvironmentsManager)
       } else {
         globalEnvironmentsStore.deleteGlobalEnvironment({ environmentUid });
       }
+      productionEnvironments().moveGlobalEnvironment(environmentUid, null);
     } catch (error) {
       console.error('Error in renderer:delete-global-environment:', error);
       return Promise.reject(error);

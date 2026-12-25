@@ -8,7 +8,7 @@ const qs = require('qs');
 const contentDispositionParser = require('content-disposition');
 const mime = require('mime-types');
 const { ipcMain } = require('electron');
-const { each, get, extend, cloneDeep, merge } = require('lodash');
+const { each, get, extend, cloneDeep, merge, pick } = require('lodash');
 const { NtlmClient } = require('axios-ntlm');
 const { VarsRuntime, AssertRuntime, ScriptRuntime, TestRuntime, formatErrorWithContextV2, trackUnresolvedVariables, getUnresolvedVariableCollector } = require('@usebruno/js');
 const { encodeUrl, hasExplicitScheme, DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
@@ -34,6 +34,7 @@ const { chooseFileToSave, writeFile, getCollectionFormat, hasRequestExtension } 
 const { addCookieToJar, getDomainsWithCookies, getCookieStringForUrl } = require('../../utils/cookies');
 const { createFormData } = require('../../utils/form-data');
 const { confirmFilesOutsideCollection } = require('./files-outside-collection');
+const { createSendPermit } = require('./production-guard');
 const { findItemInCollectionByPathname, sortFolder, getAllRequestsInFolderRecursively, getEnvVars, getTreePathFromCollectionToItem, getEffectiveTagsByUid, mergeVars, sortByNameThenSequence } = require('../../utils/collection');
 const { getOAuth2TokenUsingAuthorizationCode, getOAuth2TokenUsingClientCredentials, getOAuth2TokenUsingPasswordCredentials, getOAuth2TokenUsingImplicitGrant, updateCollectionOauth2Credentials, clearOauth2CredentialsByCredentialsId } = require('../../utils/oauth2');
 const { preferencesUtil } = require('../../store/preferences');
@@ -773,7 +774,7 @@ const registerNetworkIpc = (mainWindow) => {
     return scriptResult;
   };
 
-  const runRequest = async ({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground = false, callerBru = null, parentExecutionMode = null, parentRunnerEventData = null, parentRequestUid = null, parentUnresolvedVariables = null }) => {
+  const runRequest = async ({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground = false, callerBru = null, parentExecutionMode = null, parentRunnerEventData = null, parentRequestUid = null, parentUnresolvedVariables = null, permit }) => {
     const collectionUid = collection.uid;
     const collectionPath = collection.pathname;
     const cancelTokenUid = uuid();
@@ -831,7 +832,7 @@ const registerNetworkIpc = (mainWindow) => {
           const startedAt = Date.now();
           let res, err;
           try {
-            res = await runRequest({ item: _item, collection, envVars, processEnvVars, runtimeVariables, runInBackground: true, callerBru, parentExecutionMode, parentRunnerEventData, parentRequestUid: requestUid, parentUnresolvedVariables: unresolvedVariables });
+            res = await runRequest({ item: _item, collection, envVars, processEnvVars, runtimeVariables, runInBackground: true, callerBru, parentExecutionMode, parentRunnerEventData, parentRequestUid: requestUid, parentUnresolvedVariables: unresolvedVariables, permit });
           } catch (e) {
             err = e;
           }
@@ -959,7 +960,7 @@ const registerNetworkIpc = (mainWindow) => {
       });
 
       // Add certsAndProxyConfig to request object for bru.sendRequest
-      request.certsAndProxyConfig = certsAndProxyConfig;
+      request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
       let preRequestScriptResult = null;
       let preRequestError = null;
       try {
@@ -1016,6 +1017,7 @@ const registerNetworkIpc = (mainWindow) => {
       if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
         return Promise.reject(new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT')));
       }
+      await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
 
       const axiosInstance = await configureRequest(
         collectionUid,
@@ -1406,7 +1408,8 @@ const registerNetworkIpc = (mainWindow) => {
     const collectionUid = collection.uid;
     const envVars = getEnvVars(environment);
     const processEnvVars = getProcessEnvVars(collectionUid);
-    const response = await runRequest({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground: false });
+    const permit = createSendPermit({ mainWindow, collection, environment, byAgent: item.sentByAgent === true });
+    const response = await runRequest({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground: false, permit });
     if (response.stream) {
       const stream = response.stream;
       response.stream = { running: response.status >= 200 && response.status < 300 };
@@ -1483,6 +1486,7 @@ const registerNetworkIpc = (mainWindow) => {
       scriptingConfig.cacheModules = false;
       const envVars = getEnvVars(environment);
       const processEnvVars = getProcessEnvVars(collectionUid);
+      const permit = createSendPermit({ mainWindow, collection, environment, isRun: true });
       let stopRunnerExecution = false;
       let currentAbortController;
       // Tracks the outer runner item currently executing so a nested bru.runRequest
@@ -1555,7 +1559,8 @@ const registerNetworkIpc = (mainWindow) => {
                 runtimeVariables,
                 runInBackground: true,
                 parentExecutionMode: 'runner',
-                parentRunnerEventData: currentRunnerEventData
+                parentRunnerEventData: currentRunnerEventData,
+                permit
               });
             } catch (e) {
               err = e;
@@ -1780,7 +1785,7 @@ const registerNetworkIpc = (mainWindow) => {
             });
 
             // Add certsAndProxyConfig to request object for bru.sendRequest
-            request.certsAndProxyConfig = certsAndProxyConfig;
+            request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
 
             let preRequestScriptResult;
             let preRequestError = null;
@@ -1887,6 +1892,7 @@ const registerNetworkIpc = (mainWindow) => {
             if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
               throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
             }
+            await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
 
             currentAbortController = new AbortController();
             request.signal = currentAbortController.signal;
