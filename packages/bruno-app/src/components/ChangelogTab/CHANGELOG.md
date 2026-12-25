@@ -38,6 +38,7 @@ Collections in the v2.0, v2.1 and v3 formats are imported, with a report of anyt
 ### Documentation you can hand over
 
 * **One light file, no connection.** Generate Docs writes a page with search, code samples, your saved examples and an environment switch. It works for one folder too, and prints to PDF.
+* **Whoever gets it takes it their way.** The Download button offers PDF, Markdown or the collection to open in RestLab, and says what each one is for. The page has a new look, light and dark.
 * **Secrets stay out.** Tokens and passwords written by hand become variables, and RestLab tells you how many.
 * **From the terminal.** `restlab docs generate` writes the same page, or Markdown for a repository or an AI agent.
 

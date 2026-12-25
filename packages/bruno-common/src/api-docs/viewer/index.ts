@@ -1,8 +1,8 @@
 /// <reference lib="dom" />
 import { buildModel, DocsPage, trailOf } from '../model';
 import { modelToMarkdown, pageToMarkdown } from '../markdown';
-import { h, icon, replace } from './dom';
-import { copyText, folderView, overviewView, pageLink, requestView, ViewContext } from './page';
+import { h, icon, replace, wordmark } from './dom';
+import { Download, downloadList, folderView, overviewView, pageLink, requestView, ViewContext } from './page';
 import { createSearch } from './search';
 import { Language, TEXTS } from './texts';
 
@@ -66,8 +66,18 @@ export const start = (container: HTMLElement) => {
       return null;
     }
   };
+  const downloads = (): Download[] => [
+    { id: 'pdf', name: t().pdf, hint: t().pdfHint, extension: '.pdf', run: () => printAll() },
+    { id: 'markdown', name: t().markdown, hint: t().markdownHint, extension: '.md', run: () => download(`${fileName}.md`, 'text/markdown', modelToMarkdown(model)) },
+    // JSON is YAML too, and the app imports a collection from this file
+    { id: 'collection', name: t().collection, hint: t().collectionHint, extension: '.yml', run: () => download(`${fileName}.yml`, 'application/yaml', JSON.stringify(collection, null, 2)) }
+  ];
   const context = (isPrinting = false): ViewContext => ({
-    model, t: t(), environment, typed, snippetLanguage, canSend: Boolean(options.tryIt), isPrinting,
+    model, t: t(), environment, typed, snippetLanguage, canSend: Boolean(options.tryIt), isPrinting, downloads: downloads(),
+    pageMarkdown: () => {
+      const page = currentPage();
+      return page ? pageToMarkdown(model, page, environment) : modelToMarkdown(model);
+    },
     onSnippetLanguage: (id) => {
       snippetLanguage = id;
       memory.write('snippet', id);
@@ -76,7 +86,9 @@ export const start = (container: HTMLElement) => {
   const formatDate = () => (options.exportedAt ? new Date(options.exportedAt).toLocaleDateString(language, { dateStyle: 'long' }) : '');
 
   const main = h('main', { id: 'content' });
-  const sidebar = h('nav', { class: 'sidebar' });
+  const tree = h('nav', { class: 'tree-scroll' });
+  const sidebarFoot = h('div', { class: 'sidebar-foot' });
+  const sidebar = h('div', { class: 'sidebar' }, tree, sidebarFoot);
   const top = h('header', { class: 'top' });
   const printed = h('div', { class: 'print-all' });
 
@@ -109,10 +121,10 @@ export const start = (container: HTMLElement) => {
     if (active?.kind === 'folder') open.add(active.id);
     const overview = h('a', { href: '#/', class: 'page-link' }, h('span', { class: 'page-link-name' }, t().overview));
     if (!active) overview.setAttribute('aria-current', 'page');
-    const scroll = sidebar.scrollTop;
-    sidebar.setAttribute('aria-label', t().navigation);
-    replace(sidebar, h('ul', { class: 'tree' }, h('li', null, overview), model.children.map((page) => treeItem(page, active))));
-    sidebar.scrollTop = scroll;
+    const scroll = tree.scrollTop;
+    tree.setAttribute('aria-label', t().navigation);
+    replace(tree, h('ul', { class: 'tree' }, h('li', null, overview), model.children.map((page) => treeItem(page, active))));
+    tree.scrollTop = scroll;
     sidebar.querySelector('[aria-current]')?.scrollIntoView?.({ block: 'nearest' });
   };
 
@@ -129,7 +141,7 @@ export const start = (container: HTMLElement) => {
         h('div', { class: 'steps' },
           previous ? h('a', { href: `#/${previous.id}`, rel: 'prev' }, h('small', null, t().previous), previous.name) : h('span'),
           next && h('a', { href: `#/${next.id}`, rel: 'next' }, h('small', null, t().next), next.name)),
-        h('p', { class: 'muted' }, t().madeWith(formatDate()))));
+        h('p', { class: 'made' }, t().madeWith, wordmark(), t().madeOn(formatDate()))));
   };
 
   const printAll = () => {
@@ -179,50 +191,40 @@ export const start = (container: HTMLElement) => {
   };
 
   const drawTop = () => {
-    const menuItems: [string, () => void][] = [
-      [t().copyMarkdown, () => {
-        const page = currentPage();
-        copyText(page ? pageToMarkdown(model, page, environment) : modelToMarkdown(model));
-      }],
-      [t().downloadMarkdown, () => download(`${fileName}.md`, 'text/markdown', modelToMarkdown(model))],
-      // JSON is YAML too, and the app imports a collection from this file
-      [t().downloadCollection, () => download(`${fileName}.yml`, 'application/yaml', JSON.stringify(collection, null, 2))],
-      [t().print, printAll],
-      [t().language, () => {
-        language = language === 'es' ? 'en' : 'es';
-        memory.write('language', language);
-        draw();
-      }]
-    ];
-    const more = h('details', { class: 'menu' }, h('summary', { 'class': 'icon-button', 'aria-label': t().menu, 'title': t().menu }, icon('dots')),
-      h('div', { class: 'menu-items' },
-        menuItems.map(([label, run]) => h('button', { type: 'button', onclick: () => {
-          more.removeAttribute('open');
-          run();
-        } }, label)),
-        /^https?:\/\//.test(options.repositoryUrl ?? '') && h('a', { href: options.repositoryUrl, target: '_blank', rel: 'noopener noreferrer' }, t().repository)));
+    const downloadMenu = h('details', { class: 'download' },
+      h('summary', { 'aria-label': t().download, 'data-testid': 'docs-download' }, icon('download'), h('span', null, t().download)),
+      h('div', { class: 'download-menu', onclick: () => downloadMenu.removeAttribute('open') }, downloadList(downloads())));
     replace(top,
       h('button', { 'type': 'button', 'class': 'icon-button only-small', 'aria-label': t().navigation, 'onclick': () => document.body.classList.toggle('sidebar-open') }, icon('menu')),
       h('a', { href: '#/', class: 'brand' }, model.name),
-      h('button', { 'type': 'button', 'class': 'search-button', 'onclick': openSearch, 'data-testid': 'docs-search-button' }, icon('search'), h('span', null, t().search), h('kbd', null, '/')),
-      model.environments.length > 0 && h('select', { 'aria-label': t().environment, 'data-testid': 'docs-environment', 'onchange': (event: Event) => {
+      h('button', { 'type': 'button', 'class': 'search-button', 'aria-label': t().search, 'onclick': openSearch, 'data-testid': 'docs-search-button' }, icon('search'), h('span', null, t().search), h('kbd', null, '/')),
+      model.environments.length > 0 && h('select', { 'aria-label': t().environment, 'title': t().environment, 'data-testid': 'docs-environment', 'onchange': (event: Event) => {
         environment = (event.target as HTMLSelectElement).value;
         memory.write('environment', environment);
         drawPage();
       } }, model.environments.map(({ name }) => h('option', { value: name, selected: name === environment }, name))),
-      h('button', { 'type': 'button', 'class': 'icon-button', 'aria-label': t().theme, 'title': t().theme, 'onclick': () => {
-        theme = theme === 'dark' ? 'light' : 'dark';
-        memory.write('theme', theme);
-        document.documentElement.dataset.theme = theme;
-        drawTop();
-      } }, icon(theme === 'dark' ? 'sun' : 'moon')),
-      more);
+      downloadMenu);
   };
+
+  const drawSidebarFoot = () => replace(sidebarFoot,
+    h('button', { 'type': 'button', 'class': 'text-button', 'data-testid': 'docs-language', 'onclick': () => {
+      language = language === 'es' ? 'en' : 'es';
+      memory.write('language', language);
+      draw();
+    } }, t().language),
+    /^https?:\/\//.test(options.repositoryUrl ?? '') && h('a', { class: 'text-button', href: options.repositoryUrl, target: '_blank', rel: 'noopener noreferrer' }, t().repository),
+    h('button', { 'type': 'button', 'class': 'icon-button', 'aria-label': t().theme, 'title': t().theme, 'onclick': () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      memory.write('theme', theme);
+      document.documentElement.dataset.theme = theme;
+      drawSidebarFoot();
+    } }, icon(theme === 'dark' ? 'sun' : 'moon')));
 
   const draw = () => {
     document.documentElement.lang = language;
     document.documentElement.dataset.theme = theme;
     drawTop();
+    drawSidebarFoot();
     drawSidebar();
     drawPage();
   };
@@ -242,7 +244,7 @@ export const start = (container: HTMLElement) => {
     }
   });
   document.addEventListener('click', (event) => {
-    const menu = top.querySelector('details.menu[open]');
+    const menu = top.querySelector('details.download[open]');
     if (menu && !menu.contains(event.target as Node)) menu.removeAttribute('open');
     if (event.target === shade) document.body.classList.remove('sidebar-open');
   });

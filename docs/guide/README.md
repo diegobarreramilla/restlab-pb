@@ -54,6 +54,8 @@ restlab check --drift ../my-api
 
 The page has search, code in four languages and your saved examples. A token or password written by hand becomes a variable, but look at the page before you publish it: a secret in a field with an ordinary name can go unnoticed. To leave something out, give it the tag `no-docs`.
 
+Whoever reads it can press **Download** to take it all as PDF, as Markdown, or as a collection to open in RestLab.
+
 From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
 
 ## Your coding agent

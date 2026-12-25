@@ -38,6 +38,7 @@ Se importan colecciones en los formatos v2.0, v2.1 y v3, con un informe de lo qu
 ### Documentación lista para entregar
 
 * **Un solo archivo ligero, sin conexión.** Generar documentación escribe una página con buscador, ejemplos de código, tus ejemplos guardados y un selector de entorno. También sirve para una sola carpeta, y se imprime en PDF.
+* **Quien la recibe se la lleva como quiera.** El botón Descargar ofrece PDF, Markdown o la colección para abrirla en RestLab, y dice para qué sirve cada una. La página estrena aspecto, claro y oscuro.
 * **Los secretos se quedan fuera.** Los tokens y contraseñas escritos a mano pasan a ser variables, y RestLab te dice cuántos.
 * **Desde la terminal.** `restlab docs generate` escribe la misma página, o Markdown para un repositorio o un agente de IA.
 

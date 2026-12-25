@@ -28,6 +28,15 @@ const licencesOf = (moduleIds) => {
   });
 };
 
+// The page asks for nothing outside, so its letters travel in it too. Only Latin: other scripts use the system's.
+const VIEWER_FONTS = [['ibm-plex-sans', 400], ['ibm-plex-sans', 500], ['ibm-plex-mono', 400]];
+const viewerFonts = () => VIEWER_FONTS.map(([name, weight]) => {
+  const file = require.resolve(`@fontsource/${name}/files/${name}-latin-${weight}-normal.woff2`);
+  const family = name === 'ibm-plex-mono' ? 'IBM Plex Mono' : 'IBM Plex Sans';
+  return `@font-face{font-family:"${family}";font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(file).toString('base64')}) format("woff2")}`;
+}).join('\n');
+const FONTS_LICENCE = '/*! IBM Plex, Copyright © 2017 IBM Corp., SIL Open Font License 1.1: https://openfontlicense.org */';
+
 const docsViewer = () => ({
   name: 'docs-viewer',
   resolveId: (id) => (id.startsWith('docs-viewer:') ? `\0${id}` : null),
@@ -36,7 +45,7 @@ const docsViewer = () => ({
     fs.readdirSync(VIEWER_DIRECTORY).forEach((file) => this.addWatchFile(path.join(VIEWER_DIRECTORY, file)));
     if (id.endsWith('css')) {
       const css = fs.readFileSync(path.join(VIEWER_DIRECTORY, 'styles.css'), 'utf8');
-      return `export default ${JSON.stringify(css.replace(/\s*\n\s*/g, '\n'))}`;
+      return `export default ${JSON.stringify(`${FONTS_LICENCE}\n${viewerFonts()}\n${css.replace(/\s*\n\s*/g, '\n')}`)}`;
     }
     const bundle = await rollup({
       input: path.join(VIEWER_DIRECTORY, 'main.ts'),

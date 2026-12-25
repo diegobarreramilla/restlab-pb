@@ -56,6 +56,8 @@ restlab check --drift ../mi-api
 
 La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados. Un token o una contraseña escritos a mano pasan a ser variables, pero revisa la página antes de publicarla: un secreto en un campo de nombre corriente puede pasar inadvertido. Para dejar algo fuera, ponle la etiqueta `no-docs`.
 
+Quien la lea puede pulsar **Descargar** para llevársela entera en PDF, en Markdown o como colección para abrir en RestLab.
+
 En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
 
 ## Tu agente de código

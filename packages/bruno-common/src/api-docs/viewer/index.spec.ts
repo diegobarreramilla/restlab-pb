@@ -77,9 +77,20 @@ describe('documentation page', () => {
   it('gathers the answers of the examples and speaks Spanish on request', () => {
     open();
     expect(main().textContent).toContain('503');
-    [...document.querySelectorAll('.menu button')].find((button) => button.textContent === 'Español')!.dispatchEvent(new Event('click'));
+    (byTestId('docs-language') as HTMLElement).click();
     expect(document.documentElement.lang).toBe('es');
     expect(main().textContent).toContain('2 peticiones');
+  });
+
+  it('says what each download is, in the bar and in the overview', () => {
+    open();
+    for (const place of ['header', 'main']) {
+      const offered = [...document.querySelectorAll(`${place} .downloads button`)].map((button) => [button.querySelector('strong')?.textContent, button.querySelector('.extension')?.textContent]);
+      expect(offered).toEqual([['PDF', '.pdf'], ['Markdown', '.md'], ['Collection', '.yml']]);
+    }
+    go('#/health');
+    expect(main().querySelector('.downloads')).toBeNull();
+    expect(document.querySelectorAll('header .downloads button')).toHaveLength(3);
   });
 
   it('goes to the overview when the address names no page', () => {

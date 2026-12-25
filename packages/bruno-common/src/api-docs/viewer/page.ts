@@ -11,6 +11,14 @@ import { Texts } from './texts';
 
 type Loose = any;
 
+export interface Download {
+  id: string;
+  name: string;
+  hint: string;
+  extension: string;
+  run: () => void;
+}
+
 export interface ViewContext {
   model: DocsModel;
   t: Texts;
@@ -20,6 +28,9 @@ export interface ViewContext {
   snippetLanguage: string;
   canSend: boolean;
   isPrinting?: boolean;
+  downloads: Download[];
+  /** The open page as Markdown, to paste elsewhere */
+  pageMarkdown: () => string;
   onSnippetLanguage: (id: string) => void;
 }
 
@@ -54,6 +65,21 @@ export const copyText = async (text: string): Promise<boolean> => {
     area.remove();
     return done;
   }
+};
+
+/** What can be downloaded, each with its format and what it is for */
+export const downloadList = (downloads: Download[]) =>
+  h('ul', { class: 'downloads' }, downloads.map(({ id, name, hint, extension, run }) =>
+    h('li', null, h('button', { 'type': 'button', 'onclick': run, 'data-testid': `docs-download-${id}` },
+      h('strong', null, name), h('span', { class: 'extension' }, extension), h('small', null, hint)))));
+
+const copyPageButton = ({ t, pageMarkdown }: ViewContext) => {
+  const label = h('span', { 'aria-live': 'polite' }, t.copyMarkdown);
+  return h('button', { 'type': 'button', 'class': 'text-button', 'data-testid': 'docs-copy-page', 'onclick': async () => {
+    if (!(await copyText(pageMarkdown()))) return;
+    label.textContent = t.copied;
+    setTimeout(() => (label.textContent = t.copyMarkdown), 1500);
+  } }, icon('copy'), label);
 };
 
 const prettify = (text: string, language: string): string => {
@@ -208,15 +234,15 @@ const requestAside = (ctx: ViewContext, page: DocsPage) => {
   return {
     address,
     aside: h('aside', { class: 'aside' },
-      h('div', { class: 'panel' }, h('h2', null, t.code), languageTabs, code),
+      h('div', { 'class': 'code-card', 'role': 'group', 'aria-label': t.code }, languageTabs, code),
       variableInputs,
       ctx.canSend && page.protocol !== 'grpc' && tryPanel({ t, page, edits, ready, onEdit: refresh }))
   };
 };
 
-const heading = (page: DocsPage) => h('header', { class: 'page-header' },
+const heading = (ctx: ViewContext, page: DocsPage) => h('header', { class: 'page-header' },
   trailOf(page).length > 0 && h('nav', { class: 'trail' }, trailOf(page).map((folder) => h('a', { href: `#/${folder.id}` }, folder.name))),
-  h('h1', { tabindex: -1 }, page.name),
+  h('div', { class: 'title-row' }, h('h1', { tabindex: -1 }, page.name), !ctx.isPrinting && copyPageButton(ctx)),
   page.node.info?.tags?.length > 0 && h('p', { class: 'tags' }, page.node.info.tags.map((tag: string) => h('span', { class: 'tag' }, tag))));
 
 export const requestView = (ctx: ViewContext, page: DocsPage) => {
@@ -228,7 +254,7 @@ export const requestView = (ctx: ViewContext, page: DocsPage) => {
   const headers = headersOf(model, page);
   return h('article', { class: side ? 'with-aside' : '' },
     h('div', { class: 'main-column' },
-      heading(page),
+      heading(ctx, page),
       h('div', { class: 'endpoint' }, methodBadge(page), address, copyButton(t, () => address.textContent ?? '')),
       page.protocol === 'grpc' && page.node.grpc.method && h('p', null, h('code', null, page.node.grpc.method)),
       page.node.docs && markdownView(docsText(page.node.docs)),
@@ -243,7 +269,7 @@ export const requestView = (ctx: ViewContext, page: DocsPage) => {
 };
 
 const contents = (t: Texts, children: DocsPage[]) => children.length > 0 && section(t.contents, null,
-  h('ul', { class: 'contents' }, children.map((child) => h('li', null, pageLink(child, h('span', { class: 'muted' }, child.kind === 'folder' ? t.requests(countRequests(child)) : child.url))))));
+  h('ul', { class: 'contents' }, children.map((child) => h('li', null, pageLink(child, child.kind === 'folder' ? h('span', { class: 'muted' }, t.requests(countRequests(child))) : h('code', { class: 'muted' }, child.url))))));
 
 const countRequests = (folder: DocsPage): number =>
   folder.children.reduce((total, child) => total + (child.kind === 'folder' ? countRequests(child) : 1), 0);
@@ -251,7 +277,7 @@ const countRequests = (folder: DocsPage): number =>
 export const folderView = (ctx: ViewContext, page: DocsPage) => {
   const { t } = ctx;
   const headers: NamedValue[] = (page.node.request?.headers ?? []).map((header: Loose) => ({ ...header, value: plainValue(header.value) }));
-  return h('article', null, h('div', { class: 'main-column' }, heading(page),
+  return h('article', { class: 'folder' }, h('div', { class: 'main-column' }, heading(ctx, page),
     page.node.docs && markdownView(docsText(page.node.docs)),
     page.node.request?.auth && page.node.request.auth !== 'inherit' && authSection(t, { auth: page.node.request.auth }),
     headers.length > 0 && section(t.headers, null, valueList(t, headers)),
@@ -263,10 +289,11 @@ export const overviewView = (ctx: ViewContext) => {
   const { t, model } = ctx;
   const statuses = statusesOf(model.pages);
   const headers: NamedValue[] = (model.root.request?.headers ?? []).map((header: Loose) => ({ ...header, value: plainValue(header.value) }));
-  return h('article', null, h('div', { class: 'main-column' },
+  return h('article', { class: 'overview' }, h('div', { class: 'main-column' },
     h('header', { class: 'page-header' }, h('h1', { tabindex: -1 }, model.name),
       h('p', { class: 'muted' }, [model.version && `v${String(model.version).replace(/^v/i, '')}`, t.requests(model.counts.requests), model.counts.folders > 0 && t.folders(model.counts.folders)].filter(Boolean).join(' · '))),
-    model.docs && markdownView(model.docs),
+    !ctx.isPrinting && section(t.download, t.downloadHint, downloadList(ctx.downloads)),
+    model.docs && h('section', null, markdownView(model.docs)),
     !ctx.isPrinting && contents(t, model.children),
     authSection(t, { auth: model.root.request?.auth === 'inherit' ? null : model.root.request?.auth }),
     headers.length > 0 && section(t.headers, null, valueList(t, headers)),

@@ -167,7 +167,7 @@ export const buildApiDocsHtml = (openCollection: DocsOpenCollection, options: Pa
     ...(exportedAt ? { exportedAt } : {})
   };
   // The browser itself enforces it: the page connects to nothing, or only to send what the reader asks for
-  const policy = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; media-src data: http: https:; connect-src ${tryIt ? 'http: https:' : '\'none\''}; base-uri 'none'; form-action 'none'`;
+  const policy = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; media-src data: http: https:; font-src data:; connect-src ${tryIt ? 'http: https:' : '\'none\''}; base-uri 'none'; form-action 'none'`;
   const embed = (code: string): string => code.replace(/<\/(script|style)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 
   return `<!DOCTYPE html>
