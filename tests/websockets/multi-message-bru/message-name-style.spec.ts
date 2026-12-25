@@ -6,6 +6,9 @@ const COLLECTION_NAME = 'ws-multi-message';
 const SINGLE_MSG_REQ = 'ws-single-msg';
 
 test.describe('websocket message name styling', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test.afterAll(async ({ pageWithUserData: page }) => {
     await closeAllCollections(page);
   });

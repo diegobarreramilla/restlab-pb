@@ -20,6 +20,9 @@ const LEVEL14_PATH = LEVEL_PATHS[LEVEL_PATHS.length - 1];
 const DEEP_QUERY = `query DeepTree { deepTree { id depth name ${LEVELS.map((level) => `${level} { id depth name`).join(' ')} ${'} '.repeat(LEVELS.length)}} }`;
 
 test.describe('GraphQL Query Builder - deep nesting', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test.beforeAll(async ({ pageWithUserData: page, reuseOrLaunchElectronApp }, testInfo) => {
     const electronApp = await reuseOrLaunchElectronApp({ testFile: testInfo.file });
     await openRequest(page, 'graphql-query-builder', 'deep-nesting-echo');

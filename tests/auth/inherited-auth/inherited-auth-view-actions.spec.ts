@@ -17,6 +17,9 @@ test.afterAll(async ({ pageWithUserData: page }) => {
 });
 
 test.describe('Inherited auth view actions', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test('Get Access Token, Clear Cache and Add Parameter are not shown', async ({ pageWithUserData: page }) => {
     const { auth } = buildCommonLocators(page);
     await openInheritedAuth(page, COLLECTION_NAME, 'inherited-request', AUTH_MODE_LABELS.OAUTH2);

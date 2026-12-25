@@ -115,11 +115,12 @@ const closeAllCollections = async (page, options: { timeout?: number } = {}) => 
         await expect(async () => {
           const discardButton = page.getByRole('button', { name: 'Discard All and Remove' });
           const button = (await discardButton.isVisible()) ? discardButton : page.locator('.bruno-modal-footer .submit');
-          await button.click({ force: true, timeout: 2000 });
-        }).toPass({ timeout: timeout ?? 15000 });
-
-        // Wait for modal to close
-        await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
+          if (await removeModal.isVisible()) {
+            await button.click({ force: true, timeout: 2000 });
+          }
+          // A click that lands while the footer moves is lost, so the dialog has to go before moving on
+          await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
+        }).toPass({ timeout: timeout ?? 20000 });
       }
 
       // The rows go a moment after the dialog; what is still there is a collection that was out of sight

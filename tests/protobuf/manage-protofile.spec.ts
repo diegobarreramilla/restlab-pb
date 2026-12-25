@@ -3,6 +3,9 @@ import { closeAllCollections } from '../utils/page';
 import { selectEnvironment } from '../utils/page/actions';
 
 test.describe('manage protofile', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test.beforeAll(async ({ pageWithUserData: page }) => {
     await page.locator('#sidebar-collection-name').filter({ hasText: 'Grpcbin' }).click();
     await selectEnvironment(page, 'GrpcEnv');

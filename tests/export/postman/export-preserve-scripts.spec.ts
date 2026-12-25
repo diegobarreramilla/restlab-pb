@@ -21,6 +21,9 @@ const findLoginEvents = (exported: any) => {
 };
 
 test.describe('Export Postman Collection - Preserve scripts option', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test.afterEach(async ({ pageWithUserData: page }) => {
     await dismissModalIfOpen(page);
   });
