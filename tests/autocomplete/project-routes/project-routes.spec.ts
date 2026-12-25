@@ -105,4 +105,57 @@ test.describe('Route suggestions read from the code of a project', () => {
       await closeAllCollections(page);
     }
   });
+
+  // One project of each kind the reader knows by its own files; every rule of each is in the unit tests.
+  const PROJECTS = [
+    {
+      framework: 'NestJS',
+      files: {
+        'package.json': JSON.stringify({ name: 'nest-shop', dependencies: { '@nestjs/common': '^11.0.0', '@nestjs/core': '^11.0.0' } }),
+        'src/users.controller.ts': 'import { Controller, Get } from \'@nestjs/common\';\n\n@Controller(\'users\')\nexport class UsersController {\n  @Get(\':id\')\n  showUser() {}\n}\n'
+      },
+      route: '/users/:id',
+      // A route whose code gives it a name shows the name instead of the file.
+      detail: 'showUser'
+    },
+    {
+      framework: 'Laravel',
+      files: {
+        'composer.json': JSON.stringify({ require: { 'laravel/framework': '^12.0' } }),
+        'routes/api.php': '<?php\n\nRoute::get(\'/users/{id}\', [UserController::class, \'show\']);\n'
+      },
+      route: '/api/users/:id',
+      detail: 'routes/api.php:3'
+    }
+  ];
+
+  for (const { framework, files, route, detail } of PROJECTS) {
+    test(`a ${framework} project suggests its routes`, async ({ page, electronApp, createTmpDir }) => {
+      const projectDir = await createTmpDir('project-routes-framework');
+      for (const [name, content] of Object.entries(files)) {
+        fs.mkdirSync(path.dirname(path.join(projectDir, name)), { recursive: true });
+        fs.writeFileSync(path.join(projectDir, name), content);
+      }
+      const collection = `shop-${framework.toLowerCase()}`;
+      await createCollection(page, collection, await createTmpDir('project-routes-collections'));
+      await createRequest(page, 'user', collection, { url: 'http://localhost:3000' });
+      const restoreDialog = await stubOpenDirectoryDialog(electronApp, [projectDir]);
+
+      try {
+        await openRequest(page, collection, 'user', { persist: true });
+        await page.getByTestId('request-url').locator('.CodeMirror').click();
+        await page.keyboard.press('End');
+        await page.keyboard.type('/');
+        await page.getByTestId('route-link-project').click();
+        await expect(page.getByText(/^Found 1 route in /)).toBeVisible();
+        await page.keyboard.type(route.slice(1, 4));
+        await expect(page.getByTestId('route-suggestion')).toContainText(route);
+        await expect(page.getByTestId('route-suggestion')).toContainText(detail);
+        await page.keyboard.press('Escape');
+      } finally {
+        await restoreDialog();
+        await closeAllCollections(page);
+      }
+    });
+  }
 });
