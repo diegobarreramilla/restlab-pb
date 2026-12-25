@@ -19,6 +19,7 @@ import { hasEffectiveAuth } from 'utils/auth';
 import { AUTH_MODES_GRPC } from 'utils/common/constants';
 import StatusBadge from 'ui/StatusBadge';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const hasGrpcScriptError = (item) =>
   Boolean(
@@ -29,6 +30,7 @@ const hasGrpcScriptError = (item) =>
   );
 
 const GrpcRequestPane = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -51,7 +53,7 @@ const GrpcRequestPane = ({ item, collection, handleRun }) => {
         return <GrpcBody item={item} collection={collection} hideModeSelector={true} hidePrettifyButton={true} handleRun={handleRun} />;
       }
       case 'headers': {
-        return <RequestHeaders item={item} collection={collection} addHeaderText="Add Metadata" />;
+        return <RequestHeaders item={item} collection={collection} addHeaderText={t('REQUEST_PANE.ADD_METADATA')} />;
       }
       case 'auth': {
         return <GrpcAuth item={item} collection={collection} />;
@@ -63,10 +65,10 @@ const GrpcRequestPane = ({ item, collection, handleRun }) => {
         return <Documentation item={item} collection={collection} />;
       }
       default: {
-        return <div className="mt-4">404 | Not found</div>;
+        return <div className="mt-4">{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
-  }, [requestPaneTab, item, collection, handleRun]);
+  }, [requestPaneTab, item, collection, handleRun, t]);
 
   const body = getPropertyFromDraftOrRequest(item, 'request.body');
   const headers = getPropertyFromDraftOrRequest(item, 'request.headers');
@@ -101,36 +103,36 @@ const GrpcRequestPane = ({ item, collection, handleRun }) => {
     return [
       {
         key: 'body',
-        label: 'Message',
+        label: t('COMMON.MESSAGE'),
         indicator: getMessageIndicator()
       },
       {
         key: 'headers',
-        label: 'Metadata',
+        label: t('REQUEST_PANE.METADATA'),
         indicator: activeHeadersLength > 0 ? <sup className="ml-[.125rem] font-medium">{activeHeadersLength}</sup> : null
       },
       {
         key: 'auth',
-        label: 'Auth',
+        label: t('COMMON.AUTH'),
         indicator: hasAuth ? <StatusDot type="default" dataTestId="auth" /> : null
       },
       {
         key: 'script',
         label: (
           <span className="flex items-center gap-2">
-            Script
-            <StatusBadge status="info" size="xs">Beta</StatusBadge>
+            {t('COMMON.SCRIPT')}
+            <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>
           </span>
         ),
         indicator: hasScript ? <StatusDot type={hasScriptError ? 'error' : 'default'} dataTestId="script" /> : null
       },
       {
         key: 'docs',
-        label: 'Docs',
+        label: t('COMMON.DOCS'),
         indicator: docs && docs.length > 0 ? <StatusDot type="default" /> : null
       }
     ];
-  }, [grpcMessagesCount, isClientStreaming, activeHeadersLength, hasAuth, hasScript, hasScriptError, docs]);
+  }, [grpcMessagesCount, isClientStreaming, activeHeadersLength, hasAuth, hasScript, hasScriptError, docs, t]);
 
   // Initialize tab to 'body' if no tab is currently set
   useEffect(() => {
@@ -141,7 +143,7 @@ const GrpcRequestPane = ({ item, collection, handleRun }) => {
 
   // Return error for truly missing active/focused tabs
   if (!activeTabUid || !focusedTab?.uid) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   // Return null during initialization while requestPaneTab is being set by useEffect

@@ -1,3 +1,4 @@
+import Trans from 'src/i18n/Trans';
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFormik } from 'formik';
@@ -11,8 +12,10 @@ import { importWorkspaceAction } from 'providers/ReduxStore/slices/workspaces/ac
 import { formatIpcError } from 'utils/common/error';
 import { multiLineMsg } from 'utils/common/index';
 import Help from 'components/Help';
+import { useTranslation } from 'react-i18next';
 
 const ImportWorkspace = ({ onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
   const [dragActive, setDragActive] = useState(false);
@@ -29,7 +32,7 @@ const ImportWorkspace = ({ onClose }) => {
       workspaceLocation: defaultLocation
     },
     validationSchema: Yup.object({
-      workspaceLocation: Yup.string().min(1, 'location is required').required('location is required')
+      workspaceLocation: Yup.string().min(1, t('WORKSPACES.LOCATION_IS_REQUIRED')).required(t('WORKSPACES.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       if (isSubmitting || !selectedFile) return;
@@ -37,10 +40,10 @@ const ImportWorkspace = ({ onClose }) => {
       try {
         setIsSubmitting(true);
         await dispatch(importWorkspaceAction(selectedFile.path, values.workspaceLocation));
-        toast.success('Workspace imported successfully!');
+        toast.success(t('WORKSPACES.WORKSPACE_IMPORTED_SUCCESSFULLY'));
         onClose();
       } catch (error) {
-        toast.error(multiLineMsg('Failed to import workspace', formatIpcError(error)));
+        toast.error(multiLineMsg(t('MESSAGES.IMPORT_WORKSPACE_FAILED'), formatIpcError(error)));
       } finally {
         setIsSubmitting(false);
       }
@@ -67,13 +70,13 @@ const ImportWorkspace = ({ onClose }) => {
 
     const isZip = file.name.endsWith('.zip') || file.type === 'application/zip' || file.type === 'application/x-zip-compressed';
     if (!isZip) {
-      toast.error('Please select a valid zip file');
+      toast.error(t('WORKSPACES.PLEASE_SELECT_A_VALID_ZIP_FILE'));
       return null;
     }
 
     const filePath = window?.ipcRenderer?.getFilePath(file);
     if (!filePath) {
-      toast.error('Could not get file path');
+      toast.error(t('WORKSPACES.COULD_NOT_GET_FILE_PATH'));
       return null;
     }
 
@@ -137,15 +140,15 @@ const ImportWorkspace = ({ onClose }) => {
   return (
     <Modal
       size="md"
-      title="Import Workspace"
-      confirmText={isSubmitting ? 'Importing...' : 'Import'}
+      title={t('WORKSPACES.IMPORT_WORKSPACE')}
+      confirmText={isSubmitting ? 'Importing...' : t('WORKSPACES.IMPORT')}
       handleConfirm={formik.handleSubmit}
       handleCancel={onClose}
       confirmDisabled={!canSubmit}
     >
       <div className="flex flex-col">
         <div className="mb-4">
-          <h3 className="font-semibold mb-2">Workspace File</h3>
+          <h3 className="font-semibold mb-2">{t('WORKSPACES.WORKSPACE_FILE')}</h3>
           {selectedFile ? (
             <div className="flex items-center justify-between p-3 border border-gray-200 dark:border-gray-700 rounded-lg bg-gray-50 dark:bg-gray-800">
               <div className="flex items-center gap-2">
@@ -157,7 +160,7 @@ const ImportWorkspace = ({ onClose }) => {
                 className="text-gray-500 hover:text-red-500 text-sm"
                 onClick={handleClearFile}
               >
-                Remove
+                {t('COMMON.REMOVE')}
               </button>
             </div>
           ) : (
@@ -185,17 +188,21 @@ const ImportWorkspace = ({ onClose }) => {
                   accept=".zip,application/zip,application/x-zip-compressed"
                 />
                 <p className="text-gray-600 dark:text-gray-300 mb-2">
-                  Drop workspace zip file here or{' '}
-                  <button
-                    type="button"
-                    className="text-blue-500 underline cursor-pointer"
-                    onClick={handleBrowseFiles}
-                  >
-                    choose a file
-                  </button>
+                  <Trans
+                    i18nKey="WORKSPACES.DROP_ZIP_OR_CHOOSE"
+                    components={{
+                      choose: (
+                        <button
+                          type="button"
+                          className="text-blue-500 underline cursor-pointer"
+                          onClick={handleBrowseFiles}
+                        />
+                      )
+                    }}
+                  />
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Supports exported Bruno workspace zip files
+                  {t('WORKSPACES.SUPPORTS_EXPORTED_BRUNO_WORKSPACE_ZIP_FILES')}
                 </p>
               </div>
             </div>
@@ -204,13 +211,13 @@ const ImportWorkspace = ({ onClose }) => {
 
         <div className="mb-4">
           <label htmlFor="workspace-location" className="font-semibold mb-2 flex items-center">
-            Extract Location
+            {t('WORKSPACES.EXTRACT_LOCATION')}
             <Help>
               <p>
-                Choose the location where you want to extract this workspace.
+                {t('WORKSPACES.CHOOSE_THE_LOCATION_WHERE_YOU_WANT_2')}
               </p>
               <p className="mt-2">
-                The workspace folder will be created at this location.
+                {t('WORKSPACES.THE_WORKSPACE_FOLDER_WILL_BE_CREATED')}
               </p>
             </Help>
           </label>
@@ -236,7 +243,7 @@ const ImportWorkspace = ({ onClose }) => {
               className="text-link cursor-pointer hover:underline"
               onClick={browse}
             >
-              Browse
+              {t('COMMON.BROWSE')}
             </span>
           </div>
         </div>

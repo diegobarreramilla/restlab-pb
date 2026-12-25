@@ -7,8 +7,10 @@ import InheritOption from 'components/Environments/Common/InheritOption';
 import toast from 'react-hot-toast';
 import { useDispatch } from 'react-redux';
 import * as Yup from 'yup';
+import { useTranslation } from 'react-i18next';
 
 const CopyEnvironment = ({ environment, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const formik = useFormik({
@@ -19,18 +21,17 @@ const CopyEnvironment = ({ environment, onClose }) => {
     },
     validationSchema: Yup.object({
       name: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(50, 'must be 50 characters or less')
-        .required('name is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(50, t('WORKSPACE_HOME.MUST_BE_50_CHARACTERS_OR_LESS'))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER'))
     }),
     onSubmit: (values) => {
       dispatch(copyGlobalEnvironment({ name: values.name, environmentUid: environment.uid, inherit: values.inherit }))
         .then(() => {
-          toast.success('Environment created!');
           onClose();
         })
         .catch((error) => {
-          toast.error('An error occurred while creating the environment');
+          toast.error(t('WORKSPACE_HOME.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
           console.error(error);
         });
     }
@@ -50,8 +51,8 @@ const CopyEnvironment = ({ environment, onClose }) => {
     <Portal>
       <Modal
         size="sm"
-        title="Copy Environment"
-        confirmText="Copy"
+        title={t('WORKSPACE_HOME.COPY_ENVIRONMENT')}
+        confirmText={t('COMMON.COPY')}
         handleConfirm={onSubmit}
         handleCancel={onClose}
         dataTestId="copy-environment-modal"
@@ -59,7 +60,7 @@ const CopyEnvironment = ({ environment, onClose }) => {
         <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
           <div>
             <label htmlFor="environment-name" className="block font-semibold">
-              New Environment Name
+              {t('WORKSPACE_HOME.NEW_ENVIRONMENT_NAME')}
             </label>
             <input
               id="environment-name"

@@ -7,8 +7,10 @@ import { useSidebarAccordion } from 'components/Sidebar/SidebarAccordionContext'
 import CloneGitRepository from 'components/Sidebar/CloneGitRespository';
 import RemoveGitRemote from 'components/WorkspaceHome/WorkspaceOverview/CollectionsList/RemoveGitRemote';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const GitRemoteCollectionRow = ({ entry }) => {
+  const { t } = useTranslation();
   const { dropdownContainerRef } = useSidebarAccordion();
   const menuDropdownRef = useRef(null);
   const [showCloneModal, setShowCloneModal] = useState(false);
@@ -20,9 +22,9 @@ const GitRemoteCollectionRow = ({ entry }) => {
   const handleCopyUrl = async () => {
     try {
       await navigator.clipboard.writeText(entry.remote);
-      toast.success('Git URL copied');
+      toast.success(t('SIDEBAR.GIT_URL_COPIED'));
     } catch (e) {
-      toast.error('Failed to copy URL');
+      toast.error(t('COMMON.FAILED_TO_COPY_URL'));
     }
   };
 
@@ -35,19 +37,19 @@ const GitRemoteCollectionRow = ({ entry }) => {
     {
       id: 'clone-git',
       leftSection: IconBrandGit,
-      label: 'Clone from Git',
+      label: t('SIDEBAR.CLONE_FROM_GIT'),
       onClick: openCloneModal
     },
     {
       id: 'copy-url',
       leftSection: IconCopy,
-      label: 'Copy Git URL',
+      label: t('SIDEBAR.COPY_GIT_URL'),
       onClick: handleCopyUrl
     },
     {
       id: 'remove-git-remote',
       leftSection: IconUnlink,
-      label: 'Remove Git Remote',
+      label: t('SIDEBAR.REMOVE_GIT_REMOTE'),
       onClick: () => setShowRemoveGitModal(true)
     }
   ];
@@ -73,7 +75,7 @@ const GitRemoteCollectionRow = ({ entry }) => {
         className="git-collection-row"
         onClick={openCloneModal}
         onContextMenu={handleRightClick}
-        title={`${entry.name} — click to clone from ${entry.remote}`}
+        title={t('SIDEBAR.CLICK_TO_CLONE_FROM', { name: entry.name, remote: entry.remote })}
         data-testid="sidebar-git-collection-row"
       >
         <div className="flex flex-grow items-center overflow-hidden">

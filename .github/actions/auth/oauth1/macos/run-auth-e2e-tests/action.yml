@@ -14,4 +14,4 @@ runs:
       with:
         name: playwright-report-auth-macos
         path: playwright-report/
-        retention-days: 30
+        retention-days: 5

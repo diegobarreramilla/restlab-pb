@@ -113,29 +113,26 @@ export const reopenClosedTab = async (page: Page, shortcut: () => Promise<void>,
   await expect(page.locator('.request-tab').filter({ has: page.getByText(expectedTabName, { exact: true }) })).toBeVisible();
 };
 
+/** Opens the input of a shortcut. Its button only exists while the pointer is on the row, and a redraw takes it away. */
+export const startEditingKeybinding = async (page: Page, action: string) => {
+  const row = page.getByTestId(`keybinding-row-${action}`);
+  const input = page.getByTestId(`keybinding-input-${action}`);
+  await expect(async () => {
+    // The input is always on the page; it stops being read-only when it records keys
+    if ((await input.getAttribute('aria-readonly', { timeout: 2000 })) === 'false') return;
+    await row.hover({ timeout: 2000 });
+    await row.getByTestId(`keybinding-edit-${action}`).click({ timeout: 2000 });
+    await expect(input).toHaveAttribute('aria-readonly', 'false', { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
+};
+
 export const remapKeybinding = async (
   page: Page,
   action: string,
   ...keys: string[]
 ) => {
   await openKeybindingsTab(page);
-  const row = page.getByTestId(`keybinding-row-${action}`);
-  await expect(row).toBeVisible();
-  await row.scrollIntoViewIfNeeded();
-  await row.hover();
-  const editButton = row.getByTestId(`keybinding-edit-${action}`);
-  const keybindingInput = page.getByTestId(`keybinding-input-${action}`);
-
-  if (await editButton.isVisible().catch(() => false)) {
-    await editButton.click({ force: true });
-  } else {
-    await row.click({ force: true });
-    if (await editButton.isVisible().catch(() => false)) {
-      await editButton.click({ force: true });
-    }
-  }
-
-  await expect(keybindingInput).toBeVisible();
+  await startEditingKeybinding(page, action);
 
   await page.keyboard.press('Backspace');
   await pressShortcut(page, ...keys);

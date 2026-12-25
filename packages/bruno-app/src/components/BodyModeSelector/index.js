@@ -1,31 +1,32 @@
 import React, { useMemo } from 'react';
 import { IconCaretDown, IconForms, IconBraces, IconCode, IconFileText, IconDatabase, IconFile, IconX } from '@tabler/icons';
+import { useTranslation } from 'react-i18next';
 import MenuDropdown from 'ui/MenuDropdown';
 import { humanizeRequestBodyMode } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
 
 const DEFAULT_MODES = [
   {
-    name: 'Form',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_FORM',
     options: [
-      { id: 'multipartForm', label: 'Multipart Form', leftSection: IconForms },
-      { id: 'formUrlEncoded', label: 'Form URL Encoded', leftSection: IconForms }
+      { id: 'multipartForm', labelKey: 'REQUEST_PANE.MULTIPART_FORM', leftSection: IconForms },
+      { id: 'formUrlEncoded', labelKey: 'REQUEST_PANE.FORM_URL_ENCODED', leftSection: IconForms }
     ]
   },
   {
-    name: 'Raw',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_RAW',
     options: [
       { id: 'json', label: 'JSON', leftSection: IconBraces },
       { id: 'xml', label: 'XML', leftSection: IconCode },
-      { id: 'text', label: 'TEXT', leftSection: IconFileText },
+      { id: 'text', labelKey: 'REQUEST_PANE.TEXT', leftSection: IconFileText },
       { id: 'sparql', label: 'SPARQL', leftSection: IconDatabase }
     ]
   },
   {
-    name: 'Other',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_OTHER',
     options: [
-      { id: 'file', label: 'File / Binary', leftSection: IconFile },
-      { id: 'none', label: 'No Body', leftSection: IconX }
+      { id: 'file', labelKey: 'REQUEST_PANE.FILE_BINARY', leftSection: IconFile },
+      { id: 'none', labelKey: 'COMMON.NO_BODY', leftSection: IconX }
     ]
   }
 ];
@@ -40,16 +41,18 @@ const BodyModeSelector = ({
   placement = 'bottom-end',
   'data-testid': testId
 }) => {
-  // Add onClick handlers to mode options
+  const { t } = useTranslation();
   const menuItems = useMemo(() => {
     return modes.map((group) => ({
       ...group,
+      name: group.nameKey ? t(group.nameKey) : group.name,
       options: group.options.map((option) => ({
         ...option,
+        label: option.labelKey ? t(option.labelKey) : option.label,
         onClick: () => onModeChange(option.id)
       }))
     }));
-  }, [modes, onModeChange]);
+  }, [modes, onModeChange, t]);
 
   return (
     <StyledWrapper className={wrapperClassName}>

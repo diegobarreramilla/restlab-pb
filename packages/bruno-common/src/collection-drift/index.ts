@@ -2,11 +2,16 @@
  * Compares the routes an API declares (read from the project's code or from its OpenAPI description) with
  * the requests of a collection, and says where they no longer agree: a route with no request, a request
  * whose route is gone, a method that changed, a path parameter that was renamed, a route that was most
- * likely renamed. Routes only carry a method and a path, so nothing here is about bodies or headers; it is
+ * likely renamed. With a description, `findDescriptionDrift` also compares what each request sends. It is
  * deterministic, with a fixed score for renames, and reports only what the two lists show.
  */
 
-export type DriftKind = 'new-route' | 'missing-route' | 'method-changed' | 'param-renamed' | 'route-renamed';
+import { compareWithOperation } from './contract';
+import type { ContractChange } from './contract';
+
+export type { ContractChange, ContractPlace } from './contract';
+
+export type DriftKind = 'new-route' | 'missing-route' | 'method-changed' | 'param-renamed' | 'route-renamed' | 'contract';
 
 export interface DriftRoute {
   method: string;
@@ -36,6 +41,8 @@ export interface DriftFinding {
   route?: DriftRoute;
   /** For `param-renamed`: each path parameter the request names differently from the route. */
   params?: { from: string; to: string }[];
+  /** For `contract`: what the request sends differently from what the description of its route asks for. */
+  changes?: ContractChange[];
 }
 
 type Loose = any;
@@ -194,12 +201,13 @@ const sharedStartOf = (endpoints: Endpoint[]) => {
 // Frameworks answer these for routes declared under GET, and for CORS, without anyone writing them.
 const IMPLICIT_METHODS = new Set(['HEAD', 'OPTIONS']);
 
-const flattenRequests = (items: Loose[], folders: string[] = [], out: { item: Loose; folders: string[] }[] = []) => {
+// `settings` are those of each folder on the way: what they set is sent with the request.
+const flattenRequests = (items: Loose[], folders: string[] = [], settings: Loose[] = [], out: { item: Loose; folders: string[]; settings: Loose[] }[] = []) => {
   for (const item of items || []) {
     if (!item) continue;
-    if (item.type === 'folder') flattenRequests(item.items, [...folders, String(item.name || '')], out);
+    if (item.type === 'folder') flattenRequests(item.items, [...folders, String(item.name || '')], [...settings, item.root?.request], out);
     else if (item.type === 'http-request' && !item.isTransient && typeof item.request?.url === 'string' && item.request.url.trim()) {
-      out.push({ item, folders });
+      out.push({ item, folders, settings });
     }
   }
   return out;
@@ -211,8 +219,18 @@ const flattenRequests = (items: Loose[], folders: string[] = [], out: { item: Lo
  * machine, or with the base of a request that matched a route by a word of its path or, when none did, one
  * whose base is a `{{variable}}`. So requests to other services do not show up as routes that are gone.
  */
-export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] => {
-  if (!Array.isArray(routes) || routes.length === 0) return [];
+export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] => compareRoutes(routes, items).findings;
+
+/** A request that calls one route, and only one, under its method. */
+interface DriftMatch {
+  ref: DriftRequestRef;
+  request: Loose;
+  settings: Loose[];
+  route: DriftRoute;
+}
+
+const compareRoutes = (routes: DriftRoute[], items: Loose[]): { findings: DriftFinding[]; matches: DriftMatch[] } => {
+  if (!Array.isArray(routes) || routes.length === 0) return { findings: [], matches: [] };
 
   // A route whose start is unknown and whose own path is `/` could be any path at all: it says nothing either way.
   const comparable = routes.filter((route) => route && !(route.startUnknown && segmentsOf(String(route.path || '')).length === 0));
@@ -221,11 +239,13 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
     endpoint: { method: String(route.method || '').toUpperCase(), segments: segmentsOf(String(route.path || '')) } as Endpoint
   }));
   const sharedStart = sharedStartOf(routeEndpoints.map(({ endpoint }) => endpoint));
-  const requests = flattenRequests(items).map(({ item, folders }) => {
+  const requests = flattenRequests(items).map(({ item, folders, settings }) => {
     const method = String(item.request.method || 'GET').toUpperCase();
     const { base, path } = splitRequestUrl(item.request.url);
     return {
       ref: { uid: item.uid, name: String(item.name || ''), folders, method, url: item.request.url } as DriftRequestRef,
+      request: item.request,
+      settings,
       base,
       endpoint: { method, segments: segmentsOf(path) } as Endpoint
     };
@@ -243,6 +263,7 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
   };
 
   const findings: DriftFinding[] = [];
+  const matches: DriftMatch[] = [];
   const routeTaken = new Set<number>();
   const requestDone = new Set<number>();
   const apiBases = new Set<string>();
@@ -271,6 +292,7 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
     const [{ routeIndex, offset, segments, hits }] = best;
     const { route, endpoint } = routeEndpoints[routeIndex];
     if (isLocalBase(request.base) || (hits > 0 && !route.startUnknown)) apiBases.add(request.base);
+    if (best.length === 1) matches.push({ ref: request.ref, request: request.request, settings: request.settings, route });
     const params = renamedParams(endpoint.segments, segments, offset);
     if (params.length) findings.push({ kind: 'param-renamed', request: request.ref, route, params });
   });
@@ -338,7 +360,108 @@ export const findDrift = (routes: DriftRoute[], items: Loose[]): DriftFinding[] 
     if (!routeTaken.has(routeIndex)) findings.push({ kind: 'new-route', route });
   });
 
-  return findings;
+  return { findings, matches };
+};
+
+const MAX_START_SEGMENTS = 3;
+const MIN_ROUTES_FOR_START = 3;
+
+/**
+ * The start (`/api`) that the requests add to every route read from the code, or ''. A proxy or a line of code
+ * RestLab does not read can put it there, and then no request would fit. It is taken for one only when hardly
+ * any request fits a route as it is and, without that same start, requests reach at least three of them, and
+ * at least a quarter of all.
+ */
+export const findOutsideStart = (routes: DriftRoute[], items: Loose[]): string => {
+  if (routes.some((route) => route.startUnknown)) return '';
+  const endpoints = routes.map((route) => ({ method: route.method.toUpperCase(), segments: segmentsOf(route.path) }));
+  // Places of the routes a path calls, with a word in common so that `/:slug` does not fit everything
+  const called = (method: string, segments: Segment[], base: string) => endpoints.flatMap((route, index) => {
+    if (route.method !== method) return [];
+    const offset = fullAlignment(route.segments, segments, base);
+    return offset !== null && literalHits(route.segments, segments, offset) > 0 ? [index] : [];
+  });
+
+  const calledAsIs = new Set<number>();
+  const calledWithout = new Map<string, Set<number>>();
+  for (const { item } of flattenRequests(items)) {
+    const method = String(item.request.method || 'GET').toUpperCase();
+    const { base, path } = splitRequestUrl(item.request.url);
+    const words = path.split('/').filter(Boolean);
+    const segments = words.map(toSegment);
+    called(method, segments, base).forEach((index) => calledAsIs.add(index));
+    for (let length = 1; length <= MAX_START_SEGMENTS && length < segments.length && segments[length - 1].literal !== null; length++) {
+      const start = `/${words.slice(0, length).join('/')}`;
+      if (!calledWithout.has(start)) calledWithout.set(start, new Set());
+      // Without a base, so the start of the route cannot be taken to be in a variable
+      called(method, segments.slice(length), '').forEach((index) => calledWithout.get(start)!.add(index));
+    }
+  }
+
+  const [start, reached] = [...calledWithout].sort((a, b) => b[1].size - a[1].size || a[0].length - b[0].length)[0] ?? ['', new Set()];
+  const isEnough = reached.size >= MIN_ROUTES_FOR_START && reached.size * 4 >= routes.length && calledAsIs.size * 4 <= reached.size;
+  return isEnough ? start : '';
+};
+
+const DESCRIBED_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'];
+
+// `/api/v1` for a server at `http://localhost:3000/api/v1`; the routes of a description are below it.
+const serverPathOf = (spec: Loose): string => {
+  const url = spec.swagger ? spec.basePath : spec.servers?.[0]?.url;
+  if (typeof url !== 'string') return '';
+  const path = url.replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/]*/i, '').replace(/^\{[^}]*\}/, '');
+  const segments = path.replace(/\{([^}]+)\}/g, '{{$1}}').split('/').filter(Boolean);
+  return segments.length ? `/${segments.join('/')}` : '';
+};
+
+/**
+ * The differences between an OpenAPI or Swagger description and the saved requests of a collection: those of
+ * their routes (`findDrift`) and, for a request that calls a described route, those of what it sends. A
+ * description RestLab wrote from source code knows the routes only, so nothing is said of the rest. `root` is
+ * the collection's own settings.
+ */
+export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose): DriftFinding[] => compareWithDescription(spec, items, root).findings;
+
+/** The same, with the start the requests add to every route read from the code (`findOutsideStart`), or ''. */
+export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose): { findings: DriftFinding[]; outsideStart: string } => {
+  const isDescription = spec && typeof spec === 'object' && (spec.openapi || spec.swagger) && spec.paths && typeof spec.paths === 'object';
+  if (!isDescription) return { findings: [], outsideStart: '' };
+
+  const serverPath = serverPathOf(spec);
+  const operations = new Map<DriftRoute, { pathItem: Loose; operation: Loose }>();
+  for (const [rawPath, pathItem] of Object.entries<Loose>(spec.paths)) {
+    if (!pathItem || typeof pathItem !== 'object') continue;
+    const path = `${rawPath.startsWith('/') ? '' : '/'}${rawPath}`.replace(/\{([^}/]+)\}/g, ':$1');
+    for (const method of DESCRIBED_METHODS) {
+      const operation = pathItem[method];
+      if (!operation || typeof operation !== 'object') continue;
+      const route: DriftRoute = {
+        method: method.toUpperCase(),
+        path: `${serverPath}${path}`,
+        ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {}),
+        ...(operation['x-restlab-incomplete'] ? { startUnknown: true } : {})
+      };
+      operations.set(route, { pathItem, operation });
+    }
+  }
+
+  const routes = [...operations.keys()];
+  if (spec['x-restlab-generated'] === true) {
+    const asWritten = compareRoutes(routes, items);
+    // Looking for a start is worth it only when most routes are left without a request
+    const outsideStart = asWritten.matches.length * 4 <= routes.length ? findOutsideStart(routes, items) : '';
+    if (!outsideStart) return { findings: asWritten.findings, outsideStart };
+    return { findings: findDrift(routes.map((route) => ({ ...route, path: `${outsideStart}${route.path === '/' ? '' : route.path}` })), items), outsideStart };
+  }
+
+  const { findings, matches } = compareRoutes(routes, items);
+
+  for (const { ref, request, settings, route } of matches) {
+    const { pathItem, operation } = operations.get(route)!;
+    const changes = compareWithOperation(spec, pathItem, operation, request, [root?.request, ...settings]);
+    if (changes.length) findings.push({ kind: 'contract', request: ref, route, changes });
+  }
+  return { findings, outsideStart: '' };
 };
 
 export interface DriftFix {

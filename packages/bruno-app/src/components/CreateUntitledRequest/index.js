@@ -7,8 +7,10 @@ import { sanitizeName } from 'utils/common/regex';
 import toast from 'react-hot-toast';
 import { IconApi, IconBrandGraphql, IconPlugConnected, IconCode, IconPlus } from '@tabler/icons';
 import ActionIcon from 'ui/ActionIcon';
+import { useTranslation } from 'react-i18next';
 
 const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated, placement = 'bottom' }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const collections = useSelector((state) => state.collections.collections);
   const collection = collections?.find((c) => c.uid === collectionUid);
@@ -31,7 +33,7 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       .then(() => {
         onRequestCreated?.();
       })
-      .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
+      .catch((err) => toast.error(err ? err.message : t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, itemUid, onRequestCreated]);
 
   const handleCreateGraphQLRequest = useCallback(async () => {
@@ -59,7 +61,7 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       .then(() => {
         onRequestCreated?.();
       })
-      .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
+      .catch((err) => toast.error(err ? err.message : t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, itemUid, onRequestCreated]);
 
   const handleCreateWebSocketRequest = useCallback(async () => {
@@ -79,7 +81,7 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       .then(() => {
         onRequestCreated?.();
       })
-      .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
+      .catch((err) => toast.error(err ? err.message : t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, itemUid, onRequestCreated]);
 
   const handleCreateGrpcRequest = useCallback(async () => {
@@ -98,7 +100,7 @@ const CreateUntitledRequest = ({ collectionUid, itemUid = null, onRequestCreated
       .then(() => {
         onRequestCreated?.();
       })
-      .catch((err) => toast.error(err ? err.message : 'An error occurred while adding the request'));
+      .catch((err) => toast.error(err ? err.message : t('REQUEST_PANE.AN_ERROR_OCCURRED_WHILE_ADDING_THE')));
   }, [dispatch, collection, itemUid, onRequestCreated]);
 
   const menuItems = useMemo(() => [

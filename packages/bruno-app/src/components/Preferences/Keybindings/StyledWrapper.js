@@ -22,6 +22,23 @@ const StyledWrapper = styled.div`
     padding: 0 0px;
   }
 
+  .vim-mode {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.75rem 0;
+  }
+
+  .vim-mode-label {
+    font-weight: 500;
+  }
+
+  .vim-mode-hint {
+    font-size: 12px;
+    color: ${(props) => props.theme.colors.text.muted};
+  }
+
   .section-actions {
     display: flex;
     align-items: center;

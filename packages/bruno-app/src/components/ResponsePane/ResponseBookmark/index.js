@@ -13,20 +13,23 @@ import { getInitialExampleName } from 'utils/collections/index';
 import classnames from 'classnames';
 import StyledWrapper from './StyledWrapper';
 import ActionIcon from 'ui/ActionIcon/index';
+import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const getTitleText = ({ isResponseTooLarge, isStreamingResponse }) => {
   if (isStreamingResponse) {
-    return 'Response Examples aren\'t supported in streaming responses yet.';
+    return i18n.t('RESPONSE_PANE.EXAMPLES_NOT_SUPPORTED_IN_STREAMING');
   }
 
   if (isResponseTooLarge) {
-    return 'Response size exceeds 5MB limit. Cannot save as example.';
+    return i18n.t('RESPONSE_PANE.RESPONSE_TOO_LARGE_FOR_EXAMPLE');
   }
 
-  return 'Save current response as example';
+  return i18n.t('RESPONSE_PANE.SAVE_CURRENT_RESPONSE_AS_EXAMPLE');
 };
 
 const ResponseBookmark = forwardRef(({ item, collection, responseSize, children }, ref) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [showSaveResponseExampleModal, setShowSaveResponseExampleModal] = useState(false);
   const response = item.response || {};
@@ -48,14 +51,14 @@ const ResponseBookmark = forwardRef(({ item, collection, responseSize, children 
 
   const handleSaveClick = (e) => {
     if (!response || response.error) {
-      toast.error('No valid response to save as example');
+      toast.error(t('RESPONSE_PANE.NO_VALID_RESPONSE_TO_SAVE_AS'));
       e.preventDefault();
       e.stopPropagation();
       return;
     }
 
     if (isResponseTooLarge) {
-      toast.error('Response size exceeds 5MB limit. Cannot save as example.');
+      toast.error(t('RESPONSE_PANE.RESPONSE_SIZE_EXCEEDS_5MB_LIMIT_CANNOT'));
       e.preventDefault();
       e.stopPropagation();
       return;
@@ -128,7 +131,7 @@ const ResponseBookmark = forwardRef(({ item, collection, responseSize, children 
     }));
 
     setShowSaveResponseExampleModal(false);
-    toast.success(`Example "${name}" created successfully`);
+    toast.success(t('RESPONSE_PANE.EXAMPLE_CREATED_SUCCESSFULLY', { name }));
   };
 
   const disabledMessage = getTitleText({
@@ -162,7 +165,7 @@ const ResponseBookmark = forwardRef(({ item, collection, responseSize, children 
         isOpen={showSaveResponseExampleModal}
         onClose={() => setShowSaveResponseExampleModal(false)}
         onSave={saveAsExample}
-        title="Save Response as Example"
+        title={t('RESPONSE_PANE.SAVE_RESPONSE_AS_EXAMPLE')}
         initialName={getInitialExampleName(item)}
       />
     </>

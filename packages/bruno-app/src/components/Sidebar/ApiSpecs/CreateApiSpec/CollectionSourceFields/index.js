@@ -4,8 +4,7 @@ import MenuDropdown from 'ui/MenuDropdown';
 import SegmentedControl from 'ui/SegmentedControl';
 import { IconChevronDown } from '@tabler/icons';
 import { COLLECTION_SOURCE, COLLECTION_SOURCE_ITEMS } from '../apiSpecSources';
-
-const NO_COLLECTIONS_HINT = 'No collections in this workspace';
+import { useTranslation } from 'react-i18next';
 
 const CollectionSourceFields = ({
   collectionUid,
@@ -23,13 +22,15 @@ const CollectionSourceFields = ({
   onSelectEnvironment,
   onBrowseCollection
 }) => {
+  const { t } = useTranslation();
   const hasWorkspaceCollections = workspaceCollections.length > 0;
 
-  const sourceItems = COLLECTION_SOURCE_ITEMS.map((item) => (
-    item.value === COLLECTION_SOURCE.WORKSPACE && !hasWorkspaceCollections
-      ? { ...item, disabled: true, className: 'segment-no-collections' }
-      : item
-  ));
+  const sourceItems = COLLECTION_SOURCE_ITEMS.map(({ labelKey, ...item }) => {
+    const translated = { ...item, label: t(labelKey) };
+    return item.value === COLLECTION_SOURCE.WORKSPACE && !hasWorkspaceCollections
+      ? { ...translated, disabled: true, className: 'segment-no-collections' }
+      : translated;
+  });
 
   const collectionItems = workspaceCollections.map((collection) => ({
     id: collection.uid,
@@ -47,7 +48,7 @@ const CollectionSourceFields = ({
     <>
       <div className="collection-source-control">
         <SegmentedControl
-          ariaLabel="Collection source"
+          ariaLabel={t('SIDEBAR.COLLECTION_SOURCE')}
           name="collectionSource"
           value={isWorkspaceSource ? COLLECTION_SOURCE.WORKSPACE : COLLECTION_SOURCE.FILESYSTEM}
           onChange={onSelectSource}
@@ -58,7 +59,7 @@ const CollectionSourceFields = ({
         {hasWorkspaceCollections ? null : (
           <Tooltip
             anchorSelect=".segment-no-collections"
-            content={NO_COLLECTIONS_HINT}
+            content={t('SIDEBAR.NO_COLLECTIONS_IN_THIS_WORKSPACE')}
             className="api-spec-hint-tooltip"
             place="top"
             data-testid="api-spec-no-collections"
@@ -86,7 +87,7 @@ const CollectionSourceFields = ({
               data-testid="api-spec-collection-trigger"
             >
               <span className={selectedWorkspaceCollection ? 'truncate' : 'truncate placeholder'}>
-                {selectedWorkspaceCollection?.name || 'Choose a collection'}
+                {selectedWorkspaceCollection?.name || t('SIDEBAR.CHOOSE_A_COLLECTION')}
               </span>
               <IconChevronDown className="caret" size={14} strokeWidth={2} />
             </button>
@@ -103,7 +104,7 @@ const CollectionSourceFields = ({
             type="text"
             name="collectionLocation"
             readOnly={true}
-            placeholder="Select collection folder"
+            placeholder={t('SIDEBAR.SELECT_COLLECTION_FOLDER')}
             className="block textbox mt-1.5 w-full cursor-pointer"
             autoComplete="off"
             autoCorrect="off"
@@ -127,7 +128,7 @@ const CollectionSourceFields = ({
           {collectionLocation ? (
             <div className="mt-1">
               <span className="text-link cursor-pointer hover:underline" onClick={onBrowseCollection}>
-                Browse
+                {t('COMMON.BROWSE')}
               </span>
             </div>
           ) : null}
@@ -137,7 +138,7 @@ const CollectionSourceFields = ({
       {environmentNames.length ? (
         <>
           <label htmlFor="api-spec-environment" className="flex items-center font-semibold mt-5">
-            Environment
+            {t('SIDEBAR.ENVIRONMENT')}
           </label>
           <MenuDropdown
             items={environmentItems}

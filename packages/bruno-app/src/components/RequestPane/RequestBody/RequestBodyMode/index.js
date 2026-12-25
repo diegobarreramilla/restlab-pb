@@ -21,34 +21,36 @@ import { prettifyJsonString } from 'utils/common/index';
 import xmlFormat from 'xml-formatter';
 import useKeybinding from 'hooks/useKeybinding';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const DEFAULT_MODES = [
   {
-    name: 'Form',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_FORM',
     options: [
-      { id: 'multipartForm', label: 'Multipart Form', leftSection: IconForms },
-      { id: 'formUrlEncoded', label: 'Form URL Encoded', leftSection: IconForms }
+      { id: 'multipartForm', labelKey: 'REQUEST_PANE.MULTIPART_FORM', leftSection: IconForms },
+      { id: 'formUrlEncoded', labelKey: 'REQUEST_PANE.FORM_URL_ENCODED', leftSection: IconForms }
     ]
   },
   {
-    name: 'Raw',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_RAW',
     options: [
       { id: 'json', label: 'JSON', leftSection: IconBraces },
       { id: 'xml', label: 'XML', leftSection: IconCode },
-      { id: 'text', label: 'TEXT', leftSection: IconFileText },
+      { id: 'text', labelKey: 'REQUEST_PANE.TEXT', leftSection: IconFileText },
       { id: 'sparql', label: 'SPARQL', leftSection: IconDatabase }
     ]
   },
   {
-    name: 'Other',
+    nameKey: 'REQUEST_PANE.BODY_GROUP_OTHER',
     options: [
-      { id: 'file', label: 'File / Binary', leftSection: IconFile },
-      { id: 'none', label: 'No Body', leftSection: IconX }
+      { id: 'file', labelKey: 'REQUEST_PANE.FILE_BINARY', leftSection: IconFile },
+      { id: 'none', labelKey: 'COMMON.NO_BODY', leftSection: IconX }
     ]
   }
 ];
 
 const RequestBodyMode = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const body = item.draft ? get(item, 'draft.request.body') : get(item, 'request.body');
   const bodyMode = body?.mode;
@@ -75,7 +77,7 @@ const RequestBodyMode = ({ item, collection }) => {
           })
         );
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid JSON format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_JSON_FORMAT')));
       }
     } else if (body?.xml && bodyMode === 'xml') {
       try {
@@ -88,7 +90,7 @@ const RequestBodyMode = ({ item, collection }) => {
           })
         );
       } catch (e) {
-        toastError(new Error('Unable to prettify. Invalid XML format.'));
+        toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_XML_FORMAT')));
       }
     }
   };
@@ -100,14 +102,15 @@ const RequestBodyMode = ({ item, collection }) => {
   });
 
   const menuItems = useMemo(() => {
-    return DEFAULT_MODES.map((group) => ({
-      ...group,
-      options: group.options.map((option) => ({
+    return DEFAULT_MODES.map(({ nameKey, options }) => ({
+      name: t(nameKey),
+      options: options.map(({ labelKey, ...option }) => ({
         ...option,
+        label: labelKey ? t(labelKey) : option.label,
         onClick: () => onModeChange(option.id)
       }))
     }));
-  }, [onModeChange]);
+  }, [onModeChange, t]);
 
   return (
     <StyledWrapper>
@@ -127,7 +130,7 @@ const RequestBodyMode = ({ item, collection }) => {
       </div>
       {(bodyMode === 'json' || bodyMode === 'xml') && (
         <button className="ml-2" onClick={onPrettify}>
-          Prettify
+          {t('REQUEST_PANE.PRETTIFY')}
         </button>
       )}
     </StyledWrapper>

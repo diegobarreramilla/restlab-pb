@@ -37,6 +37,12 @@ export const sortByRecency = (items, getKey, stamps) => {
  */
 const useRecentOrder = (storageKey) => {
   const [stamps, setStamps] = useState(() => readStamps(storageKey));
+  const [loadedKey, setLoadedKey] = useState(storageKey);
+  // The same list can move on to another workspace while it is open.
+  if (loadedKey !== storageKey) {
+    setLoadedKey(storageKey);
+    setStamps(readStamps(storageKey));
+  }
 
   const touch = useCallback((key) => {
     setStamps((current) => {

@@ -1,6 +1,6 @@
 import { COMMANDS, PALETTE_COMMANDS, findCommand, getActiveModule, runCommand } from './index';
 import { KEY_BINDING_SECTIONS } from 'providers/Hotkeys/keyMappings';
-import en from 'i18n/translation/en.json';
+import en from 'i18n/translation/en';
 import get from 'lodash/get';
 
 jest.mock('utils/terminal', () => ({ openDevtoolsAndSwitchToTerminal: jest.fn() }));

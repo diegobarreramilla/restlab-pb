@@ -1,4 +1,5 @@
 import { APP_NAME } from 'utils/branding';
+import i18n from 'src/i18n';
 // Serializes a SwaggerUI fetch body for transport across the renderer ↔ main
 // IPC bridge in `renderer:swagger-fetch`. Only types that survive Electron's
 // structured-clone serialization (and that our axios bridge knows how to send
@@ -24,25 +25,23 @@ export const UNSUPPORTED_BODY_TYPE_CODE = 'UNSUPPORTED_BODY_TYPE';
 // Mapping from Web API class name (the raw detected type) to the user-facing
 // subject used in the error message. SwaggerUI itself supports these body
 // types fine; the limitation is Bruno's renderer↔main IPC bridge, not Swagger.
-const BODY_TYPE_LABEL_MAP = {
-  File: 'File upload',
-  Blob: 'Binary file upload',
-  FormData: 'Multipart form data',
-  ArrayBuffer: 'Binary data',
-  ReadableStream: 'Streaming upload'
+const BODY_TYPE_LABEL_KEYS = {
+  File: 'API_SPEC.BODY_FILE_UPLOAD',
+  Blob: 'API_SPEC.BODY_BINARY_FILE_UPLOAD',
+  FormData: 'API_SPEC.BODY_MULTIPART_FORM_DATA',
+  ArrayBuffer: 'API_SPEC.BODY_BINARY_DATA',
+  ReadableStream: 'API_SPEC.BODY_STREAMING_UPLOAD'
 };
 
 const mapBodyTypeToLabel = (typeName) => {
-  if (BODY_TYPE_LABEL_MAP[typeName]) return BODY_TYPE_LABEL_MAP[typeName];
+  if (BODY_TYPE_LABEL_KEYS[typeName]) return i18n.t(BODY_TYPE_LABEL_KEYS[typeName]);
   // TypedArrays (Uint8Array, Float32Array, etc.) share a label.
-  if (typeof typeName === 'string' && typeName.endsWith('Array')) return 'Binary data';
-  return 'This request body type';
+  if (typeof typeName === 'string' && typeName.endsWith('Array')) return i18n.t('API_SPEC.BODY_BINARY_DATA');
+  return i18n.t('API_SPEC.BODY_THIS_TYPE');
 };
 
 export const UNSUPPORTED_BODY_MESSAGE = (typeName) =>
-  `${mapBodyTypeToLabel(typeName)} via the Swagger Try-it-out panel isn't supported in ${APP_NAME} yet. `
-  + `Supported body types: JSON, URL-encoded forms, plain text. `
-  + `Create a ${APP_NAME} request to test this endpoint.`;
+  i18n.t('API_SPEC.UNSUPPORTED_SWAGGER_BODY', { bodyType: mapBodyTypeToLabel(typeName), appName: APP_NAME });
 
 // Build a TypeError that carries the detected type as a property so downstream
 // catchers can branch on `err.code` / `err.bodyType` instead of regex-parsing

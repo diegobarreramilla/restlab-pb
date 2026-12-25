@@ -8,7 +8,8 @@ import { getRevealInFolderLabel } from 'utils/common/platform';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const Migration = ({ collection }) => {
   const { t } = useTranslation();
@@ -36,52 +37,23 @@ const Migration = ({ collection }) => {
   if (collection.format === 'bru') {
     return (
       <StyledWrapper>
-        <div className="migration-section">
-          <div className="migration-card">
-            <div className="card-head">
-              <div className="icon-box migration flex-shrink-0 p-3 rounded-lg">
-                <IconFileCode className="w-5 h-5" stroke={1.5} />
-              </div>
-              <div className="card-title-block">
-                <div className="card-title">
-                  {t('MIGRATION.MIGRATE_TITLE')}
-                  <span className="format-badge">BRU</span>
-                </div>
-                <div className="card-description">
-                  {t('MIGRATION.MIGRATE_DESCRIPTION')}
-                </div>
-              </div>
+        <div className="migration-offer">
+          <div className="offer-head">
+            <div className="card-title">
+              {t('MIGRATION.MIGRATE_TITLE')}
+              <span className="format-badge">BRU</span>
             </div>
-
-            <div className="backup-details" data-testid="migration-backup-notice">
-              <div>
-                <div className="field-label">{t('MIGRATION.BACKUP_LOCATION')}</div>
-                <code className="path-box" title={rootPath}>
-                  {rootPath || '…'}
-                </code>
-              </div>
-              <div className="meta-row">
-                <IconClock size={14} stroke={1.5} aria-hidden="true" />
-                <span>
-                  {retentionDays ? (
-                    <Trans i18nKey="MIGRATION.BACKUP_KEPT_DAYS" values={{ count: retentionDays }} components={{ code: <code /> }} />
-                  ) : (
-                    <Trans i18nKey="MIGRATION.BACKUP_KEPT" components={{ code: <code /> }} />
-                  )}
-                </span>
-              </div>
-            </div>
-
-            <div className="card-actions">
-              <Button
-                data-testid="migrate-collection-to-yml-button"
-                size="sm"
-                color="primary"
-                onClick={handleMigrateClick}
-              >
-                {t('MIGRATION.CONVERT')}
-              </Button>
-            </div>
+            <Button data-testid="migrate-collection-to-yml-button" size="sm" color="secondary" onClick={handleMigrateClick}>
+              {t('MIGRATION.CONVERT')}
+            </Button>
+          </div>
+          <div className="offer-notice" data-testid="migration-backup-notice">
+            {retentionDays ? (
+              <Trans i18nKey="MIGRATION.BACKUP_KEPT_DAYS" values={{ count: retentionDays }} components={{ code: <code /> }} />
+            ) : (
+              <Trans i18nKey="MIGRATION.BACKUP_KEPT" components={{ code: <code /> }} />
+            )}
+            <code className="offer-path" title={rootPath}>{rootPath || '…'}</code>
           </div>
         </div>
       </StyledWrapper>

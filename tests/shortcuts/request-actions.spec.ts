@@ -1,4 +1,4 @@
-import { expect, test } from '../../playwright';
+import { expect, test, Page } from '../../playwright';
 import { closeAllCollections, createRequest, selectRequestPaneTab } from '../utils/page';
 import {
   modifier,
@@ -8,8 +8,23 @@ import {
   pressShortcut,
   resetKeybindings,
   shiftEnterShortcutDisplayText,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
+
+const LAYOUT_TITLES = ['Switch to horizontal layout', 'Switch to vertical layout'];
+
+// The app is shared by the tests of this file, so the layout may start either way
+const expectShortcutTogglesLayout = async (page: Page, ...keys: string[]) => {
+  const toggle = page.getByTestId('response-layout-toggle-btn');
+  await expect(toggle).toHaveAttribute('title', /^Switch to (horizontal|vertical) layout$/);
+  let current = LAYOUT_TITLES.indexOf((await toggle.getAttribute('title'))!);
+  for (let press = 0; press < 3; press++) {
+    await pressShortcut(page, ...keys);
+    current = 1 - current;
+    await expect(toggle).toHaveAttribute('title', LAYOUT_TITLES[current]);
+  }
+};
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
   test.beforeEach(async ({ pageWithUserData: page, createTmpDir }) => {
@@ -119,10 +134,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in JSON body editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -154,10 +166,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in response body editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -196,10 +205,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in pre-request Vars value editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -237,36 +243,14 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('default Cmd/Ctrl+J change layout orientation', async ({ pageWithUserData: page }) => {
         await openRequest(page, 'kb-collection', 'req-5', { persist: true });
 
-        // Press Cmd/Ctrl+J to change layout
-        await pressShortcut(page, modifier, 'KeyJ');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to horizontal layout');
-
-        // Press Cmd/Ctrl+J to change layout
-        await pressShortcut(page, modifier, 'KeyJ');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to vertical layout');
-
-        // Press Cmd/Ctrl+J to change layout
-        await pressShortcut(page, modifier, 'KeyJ');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to horizontal layout');
+        await expectShortcutTogglesLayout(page, modifier, 'KeyJ');
       });
     });
 
     test.describe('SHORTCUT: Change Orientation (customized Alt+Shift+Y)', () => {
       test('customized Alt+Shift+Y change layout orientation', async ({ pageWithUserData: page }) => {
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-changeLayout');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-changeLayout').click();
-        await expect(page.getByTestId('keybinding-input-changeLayout')).toBeVisible();
+        await startEditingKeybinding(page, 'changeLayout');
 
         await page.keyboard.press('Backspace');
 
@@ -274,25 +258,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await openRequest(page, 'kb-collection', 'req-5', { persist: true });
 
-        await pressShortcut(page, 'Alt', 'Shift', 'KeyY');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to horizontal layout');
-
-        // Press Alt+Shift+Y to change layout
-        await pressShortcut(page, 'Alt', 'Shift', 'KeyY');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to vertical layout');
-
-        // Press Alt+Shift+Y to change layout
-        await pressShortcut(page, 'Alt', 'Shift', 'KeyY');
-
-        await expect(
-          page.getByTestId('response-layout-toggle-btn')
-        ).toHaveAttribute('title', 'Switch to horizontal layout');
+        await expectShortcutTogglesLayout(page, 'Alt', 'Shift', 'KeyY');
       });
     });
   });

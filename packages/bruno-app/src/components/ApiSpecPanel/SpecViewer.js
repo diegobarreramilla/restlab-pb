@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
 import get from 'lodash/get';
 import jsyaml from 'js-yaml';
 import { useTheme } from 'providers/Theme';
@@ -9,6 +10,7 @@ import CodeEditor from './FileEditor/CodeEditor/index';
 import Swagger from './Renderers/Swagger';
 import { useDragResize } from 'hooks/useDragResize';
 import { SPEC_PREVIEW_ERRORS } from './constants';
+import { useTranslation } from 'react-i18next';
 
 const PREVIEW_TIMEOUT_MS = 15000;
 
@@ -61,6 +63,8 @@ const SpecViewer = ({
   draftContent,
   onDraftChange
 }) => {
+  const { t } = useTranslation();
+  const editorKeyMap = useEditorKeyMap();
   const { displayedTheme, theme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
 
@@ -132,6 +136,7 @@ const SpecViewer = ({
         style={leftPaneStyle}
       >
         <CodeEditor
+          keyMap={editorKeyMap}
           theme={displayedTheme}
           value={readOnly ? content : editorContent}
           readOnly={readOnly ? 'nocursor' : false}
@@ -180,7 +185,7 @@ const SpecViewer = ({
               >
                 <div className="flex items-center justify-center gap-2 opacity-70">
                   <IconLoader2 size={20} className="animate-spin" />
-                  <span>Generating preview…</span>
+                  <span>{t('API_SPEC.GENERATING_PREVIEW')}</span>
                 </div>
               </div>
             )}

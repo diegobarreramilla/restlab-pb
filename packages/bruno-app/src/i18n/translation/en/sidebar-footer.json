@@ -1,0 +1,9 @@
+{
+  "SIDEBAR_FOOTER": {
+    "PROJECT_ROUTES_one": "Project routes: {{count}} · read from {{folder}}",
+    "PROJECT_ROUTES_other": "Project routes: {{count}} · read from {{folder}}",
+    "OPENAPI_UP_TO_DATE": "OpenAPI description up to date",
+    "OPENAPI_CHANGED": "OpenAPI description has changes to review",
+    "OPENAPI_ERROR": "OpenAPI description could not be checked"
+  }
+}

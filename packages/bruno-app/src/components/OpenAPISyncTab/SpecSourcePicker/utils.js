@@ -2,18 +2,17 @@ import { isPlainObject } from 'lodash';
 import { isHttpUrl } from 'utils/url/index';
 import { findApiSpecByPathname } from 'utils/api-specs';
 import { isOpenApiSpec } from 'utils/importers/openapi-collection';
-
-const INVALID_SPEC_ERROR = 'The selected spec is not a valid OpenAPI 3.x specification';
+import i18n from 'src/i18n';
 
 // Also applies the 3.x version and paths rules of isValidOpenApiSpec in bruno-electron/src/ipc/openapi-sync.js.
 export const getOpenApiSpecError = (spec) => {
   if (!isOpenApiSpec(spec)) {
-    return INVALID_SPEC_ERROR;
+    return i18n.t('ERRORS.NOT_A_VALID_OPENAPI_3_SPEC');
   }
   if (spec.swagger) {
-    return 'Swagger 2.0 is not supported. Please convert your spec to OpenAPI 3.x.';
+    return i18n.t('ERRORS.SWAGGER_2_NOT_SUPPORTED');
   }
-  return spec.openapi.startsWith('3.') && isPlainObject(spec.paths) ? null : INVALID_SPEC_ERROR;
+  return spec.openapi.startsWith('3.') && isPlainObject(spec.paths) ? null : i18n.t('ERRORS.NOT_A_VALID_OPENAPI_3_SPEC');
 };
 
 export const isSpecSourceReady = (mode, value, workspaceSpecs) => {

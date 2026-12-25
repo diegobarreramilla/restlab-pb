@@ -142,17 +142,19 @@ const ResponsePane = ({ item, collection }) => {
     return [
       {
         key: 'response',
-        label: 'Response',
+        label: t('COMMON.RESPONSE'),
         indicator: null
       },
+      // Next to the response, so a narrow pane does not hide it in the overflow menu.
+      ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : []),
       {
         key: 'headers',
-        label: 'Headers',
+        label: t('COMMON.HEADERS'),
         indicator: responseHeadersCount > 0 ? <sup className="ml-1 font-medium">{responseHeadersCount}</sup> : null
       },
       {
         key: 'timeline',
-        label: 'Timeline',
+        label: t('RESPONSE_PANE.TIMELINE'),
         indicator: null
       },
       {
@@ -167,8 +169,7 @@ const ResponsePane = ({ item, collection }) => {
         ),
         indicator: null
       },
-      ...(canCompare ? [{ key: 'compare', label: 'Compare', indicator: null }] : []),
-      ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : [])
+      ...(canCompare ? [{ key: 'compare', label: t('RESPONSE_PANE.COMPARE'), indicator: null }] : [])
     ];
   }, [canCompare, hasServerLogs, serverLogErrors, t, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
 
@@ -226,7 +227,7 @@ const ResponsePane = ({ item, collection }) => {
       }
 
       default: {
-        return <div>404 | Not found</div>;
+        return <div>{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
   };
@@ -256,11 +257,11 @@ const ResponsePane = ({ item, collection }) => {
   }
 
   if (!activeTabUid) {
-    return <div>Something went wrong</div>;
+    return <div>{t('COMMON.SOMETHING_WENT_WRONG')}</div>;
   }
 
   if (!focusedTab || !focusedTab.uid || !focusedTab.responsePaneTab) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   const alertsSection = !isLoading && isResponseTabActive ? (

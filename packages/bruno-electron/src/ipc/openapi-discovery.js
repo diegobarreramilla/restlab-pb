@@ -15,7 +15,8 @@ const MAX_BYTES = 20 * 1024 * 1024;
  */
 const registerOpenApiDiscoveryIpc = () => {
   ipcMain.handle('renderer:discover-openapi-spec', async (event, { baseUrl, collectionUid, collectionPath } = {}) => {
-    if (preferencesUtil.isStrictNetworkEnabled() && !staysOnThisMachine(baseUrl)) {
+    const strict = preferencesUtil.isStrictNetworkEnabled();
+    if (strict && !staysOnThisMachine(baseUrl)) {
       return { error: 'strict-network' };
     }
 
@@ -31,18 +32,25 @@ const registerOpenApiDiscoveryIpc = () => {
         collectionPath,
         globalEnvironmentVariables: {}
       });
-      const axiosInstance = makeAxiosInstance({ proxyMode, proxyConfig, httpsAgentRequestFields, interpolationOptions });
+      // In strict mode a redirect could lead off this machine, so redirects are not followed: a 3xx counts as
+      // "nothing here" for that address.
+      const axiosInstance = makeAxiosInstance({ proxyMode, proxyConfig, httpsAgentRequestFields, interpolationOptions, followRedirects: !strict });
 
       const fetchText = async (url) => {
-        const response = await axiosInstance.get(url, {
-          headers: { Accept: 'application/json, application/yaml;q=0.9, */*;q=0.5' },
-          timeout: TIMEOUT_MS,
-          maxContentLength: MAX_BYTES,
-          responseType: 'text',
-          transformResponse: [(data) => data],
-          validateStatus: () => true
-        });
-        return { status: response.status, body: typeof response.data === 'string' ? response.data : '' };
+        try {
+          const response = await axiosInstance.get(url, {
+            headers: { Accept: 'application/json, application/yaml;q=0.9, */*;q=0.5' },
+            timeout: TIMEOUT_MS,
+            maxContentLength: MAX_BYTES,
+            responseType: 'text',
+            transformResponse: [(data) => data],
+            validateStatus: () => true
+          });
+          return { status: response.status, body: typeof response.data === 'string' ? response.data : '' };
+        } catch (error) {
+          if (strict && error.response) return { status: error.response.status, body: '' };
+          throw error;
+        }
       };
 
       return await discoverDescription({ baseUrl, fetchText });

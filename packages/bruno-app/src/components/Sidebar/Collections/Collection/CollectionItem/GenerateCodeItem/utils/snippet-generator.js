@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { buildHar } from '@usebruno/common';
 import { stripOrigin } from '@usebruno/common/utils';
 import { getAllVariables, getTreePathFromCollectionToItem, mergeHeaders } from 'utils/collections/index';
@@ -156,7 +157,7 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
     return unhash(result);
   } catch (error) {
     console.error('Error generating code snippet:', error);
-    return 'Error generating code snippet';
+    return i18n.t('MESSAGES.GENERATE_CODE_FAILED');
   }
 };
 

@@ -3,11 +3,12 @@ import { rgba } from 'polished';
 import { IconBrightnessUp, IconMoon, IconDeviceDesktop } from '@tabler/icons';
 import themes, { getLightThemes, getDarkThemes } from 'themes/index';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const themeModes = [
-  { key: 'light', label: 'Light', icon: IconBrightnessUp },
-  { key: 'dark', label: 'Dark', icon: IconMoon },
-  { key: 'system', label: 'System', icon: IconDeviceDesktop }
+  { key: 'light', labelKey: 'COMMON.LIGHT', icon: IconBrightnessUp },
+  { key: 'dark', labelKey: 'COMMON.DARK', icon: IconMoon },
+  { key: 'system', labelKey: 'COMMON.SYSTEM', icon: IconDeviceDesktop }
 ];
 
 const ThemePreviewBox = ({ themeId, isDark }) => {
@@ -29,6 +30,7 @@ const ThemePreviewBox = ({ themeId, isDark }) => {
 };
 
 const ThemeStep = ({ storedTheme, setStoredTheme, themeVariantLight, setThemeVariantLight, themeVariantDark, setThemeVariantDark }) => {
+  const { t } = useTranslation();
   const lightThemeList = getLightThemes();
   const darkThemeList = getDarkThemes();
 
@@ -37,10 +39,10 @@ const ThemeStep = ({ storedTheme, setStoredTheme, themeVariantLight, setThemeVar
 
   return (
     <StyledWrapper className="step-body">
-      <div className="step-label">Appearance</div>
-      <div className="step-title">Choose your theme</div>
+      <div className="step-label">{t('COMMON.APPEARANCE')}</div>
+      <div className="step-title">{t('WELCOME.CHOOSE_YOUR_THEME')}</div>
       <div className="step-description">
-        Pick a look that feels right. You can always change this later in Preferences.
+        {t('WELCOME.PICK_A_LOOK_THAT_FEELS_RIGHT')}
       </div>
 
       <div className="theme-mode-buttons">
@@ -53,7 +55,7 @@ const ThemeStep = ({ storedTheme, setStoredTheme, themeVariantLight, setThemeVar
               onClick={() => setStoredTheme(mode.key)}
             >
               <Icon size={16} stroke={1.5} />
-              {mode.label}
+              {t(mode.labelKey)}
             </button>
           );
         })}

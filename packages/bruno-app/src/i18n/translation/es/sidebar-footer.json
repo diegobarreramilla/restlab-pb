@@ -1,0 +1,10 @@
+{
+  "SIDEBAR_FOOTER": {
+    "PROJECT_ROUTES_one": "Rutas del proyecto: {{count}} · leídas de {{folder}}",
+    "PROJECT_ROUTES_other": "Rutas del proyecto: {{count}} · leídas de {{folder}}",
+    "PROJECT_ROUTES_many": "Rutas del proyecto: {{count}} · leídas de {{folder}}",
+    "OPENAPI_UP_TO_DATE": "Descripción OpenAPI al día",
+    "OPENAPI_CHANGED": "La descripción OpenAPI tiene cambios por revisar",
+    "OPENAPI_ERROR": "No se pudo comprobar la descripción OpenAPI"
+  }
+}

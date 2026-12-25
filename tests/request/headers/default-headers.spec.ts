@@ -180,6 +180,8 @@ test('hides a default header when the request defines the same name', async ({ p
 
   await test.step('Hide the default after adding a request User-Agent', async () => {
     await fillRequestHeaderName(page, headers.addRow(), 'User-Agent');
+    // The name suggestions stay open and may cover the next row
+    await page.keyboard.press('Escape');
     await expect(headers.requestRow('User-Agent')).toBeVisible();
     await expect(headers.defaultRow('User-Agent')).not.toBeVisible();
     await expect(headers.defaultRow('Accept')).toBeVisible();
@@ -307,6 +309,6 @@ test('sends an explicit request header instead of the matching default', async (
     await sendRequest(page, 200);
     const body = await readResponsePreviewBody(page);
     expect(body).toMatch(/"user-agent"\s*:\s*"custom-ua\/1\.0"/i);
-    expect(body).not.toMatch(/bruno-runtime/i);
+    expect(body).not.toMatch(/restlab\//i);
   });
 });

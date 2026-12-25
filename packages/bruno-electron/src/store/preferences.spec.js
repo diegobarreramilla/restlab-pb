@@ -114,3 +114,20 @@ describe('the appearance block', () => {
     await expect(savePreferences(fromNewerVersion)).resolves.toBeUndefined();
   });
 });
+
+describe('features RestLab hides', () => {
+  const Store = require('electron-store');
+  const { getPreferences, preferencesUtil } = require('./preferences');
+  const store = Store.mock.results[0].value;
+
+  afterEach(() => {
+    store.get.mockReset();
+  });
+
+  it('reads the mock servers as off even when they were saved on', () => {
+    store.get.mockReturnValue({ beta: { 'mock-server': true }, _migrations: { mockServerBetaOnByDefault: true } });
+
+    expect(getPreferences().beta['mock-server']).toBe(false);
+    expect(preferencesUtil.isBetaFeatureEnabled('mock-server')).toBe(false);
+  });
+});

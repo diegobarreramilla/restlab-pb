@@ -20,6 +20,7 @@ import {
 import { Tooltip } from 'react-tooltip';
 import ToggleSwitch from 'components/ToggleSwitch/index';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 // Modifier tokens used in stored preferences.
 // These are lowercase on purpose so they match persisted values.
@@ -262,6 +263,7 @@ const ERROR = {
 };
 
 const Keybindings = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preferences = useSelector((state) => state.app.preferences);
   const { theme } = useTheme();
@@ -269,6 +271,12 @@ const Keybindings = () => {
   const os = getKeyBindingOS();
   const displayOS = getKeyBindingDisplayOS();
   const keybindingsEnabled = preferences?.keybindingsEnabled !== false;
+
+  const vimMode = preferences?.editor?.keyMap === 'vim';
+  const handleToggleVimMode = () => {
+    dispatch(savePreferences({ ...preferences, editor: { ...preferences?.editor, keyMap: vimMode ? 'default' : 'vim' } }))
+      .catch(() => toast.error(t('COMMON.FAILED_TO_SAVE_PREFERENCES')));
+  };
 
   const handleToggleKeybindings = () => {
     const updatedPreferences = {
@@ -323,7 +331,7 @@ const Keybindings = () => {
 
           return {
             action,
-            name: binding.name,
+            name: binding.nameKey ? t(binding.nameKey) : binding.name,
             keys: binding[os],
             readOnly: binding.readOnly,
             displayValue: binding.displayValue
@@ -332,11 +340,11 @@ const Keybindings = () => {
         .filter(Boolean);
 
       return {
-        heading: section.heading,
+        heading: t(section.headingKey),
         rows
       };
     }).filter((section) => section.rows.length > 0);
-  }, [keyBindings, os]);
+  }, [keyBindings, os, t]);
 
   // editingAction:
   // The row currently in edit mode.
@@ -419,13 +427,13 @@ const Keybindings = () => {
     const sig = comboSignature(arr);
 
     if (!sig) {
-      return { code: ERROR.EMPTY, message: `Shortcut can’t be empty.` };
+      return { code: ERROR.EMPTY, message: t('PREFERENCES.SHORTCUT_CAN_T_BE_EMPTY') };
     }
 
     if (isOnlyModifiers(arr)) {
       return {
         code: ERROR.ONLY_MODIFIERS,
-        message: 'Add a non-modifier key (e.g. Ctrl + K).'
+        message: t('PREFERENCES.ADD_A_NON_MODIFIER_KEY_E')
       };
     }
 
@@ -434,8 +442,8 @@ const Keybindings = () => {
         code: ERROR.MISSING_REQUIRED_MOD,
         message:
           os === 'mac'
-            ? 'macOS shortcuts must include at least one modifier (command/alt/shift/ctrl).'
-            : 'Windows shortcuts must include at least one modifier (ctrl/alt/shift).'
+            ? t('PREFERENCES.MACOS_SHORTCUTS_MUST_INCLUDE_AT_LEAST')
+            : t('PREFERENCES.WINDOWS_SHORTCUTS_MUST_INCLUDE_AT_LEAST')
       };
     }
 
@@ -443,21 +451,21 @@ const Keybindings = () => {
     if (nonModifierCount > 1) {
       return {
         code: ERROR.MULTIPLE_NON_MODIFIERS,
-        message: 'Only one non-modifier key allowed (e.g. Cmd + Shift + K).'
+        message: t('PREFERENCES.ONLY_ONE_NON_MODIFIER_KEY_ALLOWED')
       };
     }
 
     if (RESERVED_BY_OS[os]?.has(sig)) {
       return {
         code: ERROR.RESERVED,
-        message: 'This shortcut is reserved by the OS.'
+        message: t('PREFERENCES.THIS_SHORTCUT_IS_RESERVED_BY_THE')
       };
     }
 
     if (buildUsedSignatures(action).has(sig)) {
       return {
         code: ERROR.DUPLICATE,
-        message: 'This shortcut is already in use.'
+        message: t('PREFERENCES.THIS_SHORTCUT_IS_ALREADY_IN_USE')
       };
     }
 
@@ -551,7 +559,7 @@ const Keybindings = () => {
     };
 
     dispatch(savePreferences(updatedPreferences));
-    toast.success('All shortcuts have been reset to default');
+    toast.success(t('PREFERENCES.ALL_SHORTCUTS_HAVE_BEEN_RESET_TO'));
   };
 
   const startEditing = (action) => {
@@ -658,7 +666,7 @@ const Keybindings = () => {
       setDraftByAction((prev) => ({ ...prev, [action]: [] }));
       setErrorByAction((prev) => ({
         ...prev,
-        [action]: { code: ERROR.EMPTY, message: `Shortcut can't be empty.` }
+        [action]: { code: ERROR.EMPTY, message: t('PREFERENCES.SHORTCUT_CAN_T_BE_EMPTY_2') }
       }));
       return;
     }
@@ -764,7 +772,7 @@ const Keybindings = () => {
   return (
     <StyledWrapper className="w-full">
       <div className="section-header">
-        <span>Keybindings</span>
+        <span>{t('PREFERENCES.KEYBINDINGS')}</span>
 
         <div className="section-actions">
           <ToggleSwitch
@@ -780,9 +788,23 @@ const Keybindings = () => {
             data-testid="reset-all-keybindings-btn"
             disabled={!hasCustomizedKeybindings}
           >
-            Reset Default
+            {t('PREFERENCES.RESET_DEFAULT')}
           </button>
         </div>
+      </div>
+
+      <div className="vim-mode" data-testid="vim-mode">
+        <div>
+          <div className="vim-mode-label">{t('PREFERENCES.VIM_MODE')}</div>
+          <div className="vim-mode-hint">{t('PREFERENCES.VIM_MODE_HINT')}</div>
+        </div>
+        <ToggleSwitch
+          isOn={vimMode}
+          handleToggle={handleToggleVimMode}
+          size="2xs"
+          activeColor={theme.primary.solid}
+          data-testid="vim-mode-toggle"
+        />
       </div>
 
       <div className={`tables-container ${!keybindingsEnabled ? 'tables-disabled' : ''}`}>
@@ -791,8 +813,8 @@ const Keybindings = () => {
             <table>
               <thead>
                 <tr>
-                  <td>Command</td>
-                  <td>Keybinding</td>
+                  <td>{t('PREFERENCES.COMMAND')}</td>
+                  <td>{t('PREFERENCES.KEYBINDING')}</td>
                 </tr>
               </thead>
               <tbody>
@@ -893,7 +915,7 @@ const Keybindings = () => {
                                       onClick={(e) => {
                                         e.stopPropagation(); resetRowToDefault(action);
                                       }}
-                                      title="Reset to default"
+                                      title={t('PREFERENCES.RESET_TO_DEFAULT')}
                                     >
                                       <IconReload size={14} stroke={1.5} />
                                     </button>
@@ -903,7 +925,7 @@ const Keybindings = () => {
                                     <span
                                       className="pencil-icon"
                                       data-testid={`keybinding-edit-${action}`}
-                                      title="Customize keys"
+                                      title={t('PREFERENCES.CUSTOMIZE_KEYS')}
                                     >
                                       <IconPencil size={14} stroke={1.5} />
                                     </span>
@@ -914,7 +936,7 @@ const Keybindings = () => {
                                       type="button"
                                       className="edit-btn"
                                       data-testid={`keybinding-locked-${action}`}
-                                      title="Reserved shortcut"
+                                      title={t('PREFERENCES.RESERVED_SHORTCUT')}
                                     >
                                       <IconLock size={14} stroke={1.5} />
                                     </button>
@@ -937,7 +959,7 @@ const Keybindings = () => {
             </table>
           </div>
         ) : (
-          <div className="empty-state">No key bindings available</div>
+          <div className="empty-state">{t('PREFERENCES.NO_KEY_BINDINGS_AVAILABLE')}</div>
         )}
       </div>
     </StyledWrapper>

@@ -1,0 +1,31 @@
+{
+  "PRIVACY": {
+    "TITLE": "Privacidad",
+    "DESCRIPTION": "RestLab guarda todo en tu máquina y no envía nada que no hayas iniciado tú, salvo una búsqueda diaria de actualizaciones que no envía nada sobre ti.",
+    "STRICT_NETWORK_LABEL": "Modo estricto de red",
+    "STRICT_NETWORK_DESCRIPTION": "Las ventanas de RestLab no pueden cargar nada de otra máquina y las comprobaciones en segundo plano (sincronización OpenAPI y actualizaciones, también las de seguridad) se pausan. Las peticiones que envías, las de tokens y git siguen funcionando.",
+    "DATA_LIVES_TITLE": "Dónde están tus datos",
+    "APP_DATA_FOLDER": "Carpeta de datos de la app",
+    "APP_DATA_FOLDER_HINT": "Preferencias, entornos globales, sesiones y otros datos de la app",
+    "COLLECTION": "Colección",
+    "NO_COLLECTIONS": "No hay colecciones abiertas",
+    "COPY": "Copiar",
+    "COPIED": "Copiado",
+    "COPY_FAILED": "No se pudo copiar la ruta",
+    "OPEN_FOLDER_FAILED": "Error al abrir la carpeta",
+    "CONNECTS_TITLE": "Qué puede conectarse",
+    "CONNECTS_REQUESTS": "Las peticiones que envías, a los servidores que escribes.",
+    "CONNECTS_OAUTH2": "Las peticiones de tokens OAuth2, cuando pides un token: la respuesta se recibe por defecto en una dirección local de esta máquina, como se documenta en el inventario de abajo.",
+    "CONNECTS_AI": "Los proveedores de IA, solo mientras la IA está encendida con tu propia clave. Ahora: {{state}}.",
+    "CONNECTS_AGENT_SERVER": "Tu agente de código, solo desde esta máquina, mientras su servidor esté encendido en Preferencias › Agente o desde «MCP» en la barra de título; puede leer tu última petición fallida, con los secretos ocultos, hacer que RestLab vuelva a enviar una petición tal como la enviaste, y proponer cambios que revisas antes de guardar. Ahora: {{state}}.",
+    "SERVER_ON": "encendido",
+    "SERVER_OFF": "apagado",
+    "STATE_ON": "encendida",
+    "STATE_OFF": "apagada",
+    "INVENTORY_IN_REPOSITORY": "Lista completa de cada conexión de salida: <code>docs/privacy/network-inventory.md</code> en el repositorio de RestLab.",
+    "INVENTORY_WITH_LINK": "Lista completa de cada conexión de salida: <inventory>inventario de red</inventory>.",
+    "CONNECTS_UPDATES": "GitHub, una vez al día, para la lista de versiones de RestLab; no se envía nada sobre ti. Las actualizaciones de seguridad siempre se buscan; las demás versiones solo con las actualizaciones automáticas activadas (Preferencias › Actualizaciones). Ahora: {{state}}.",
+    "UPDATES_ALL": "todas las versiones",
+    "UPDATES_SECURITY_ONLY": "solo actualizaciones de seguridad"
+  }
+}

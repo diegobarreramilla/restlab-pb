@@ -3,8 +3,10 @@ import { useDispatch } from 'react-redux';
 import { closeAiSidebar, dockAiChat } from 'providers/ReduxStore/slices/chat';
 import PopoutWindow from '../PopoutWindow';
 import AiChatSidebar from '../index';
+import { useTranslation } from 'react-i18next';
 
 const AiChatPopout = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const handleClose = useCallback(({ blocked } = {}) => {
@@ -14,7 +16,7 @@ const AiChatPopout = ({ collection }) => {
   }, [dispatch]);
 
   return (
-    <PopoutWindow title="AI Assistant" onClose={handleClose}>
+    <PopoutWindow title={t('AI_CHAT_SIDEBAR.AI_ASSISTANT')} onClose={handleClose}>
       <AiChatSidebar collection={collection} variant="popout" />
     </PopoutWindow>
   );

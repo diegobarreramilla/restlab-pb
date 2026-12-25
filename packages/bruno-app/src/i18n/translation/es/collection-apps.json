@@ -1,0 +1,12 @@
+{
+  "COLLECTION_APPS": {
+    "APP_MODE": "Modo app - {{name}}",
+    "EXIT_TO_EDITOR": "Volver al editor",
+    "REQUEST_FAILED": "La petición falló",
+    "APP_FAILED_TO_LOAD": "La app no se pudo cargar",
+    "LOADING_APP": "Cargando la app…",
+    "APP": "App - {{name}}",
+    "CODE": "Código",
+    "NO_APP_YET": "Aún no hay aplicación"
+  }
+}

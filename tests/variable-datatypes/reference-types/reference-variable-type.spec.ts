@@ -79,6 +79,9 @@ test.describe('DataType selector — referenced variable type', () => {
   });
 
   test('collection environment → global references', async ({ pageWithUserData: page }) => {
+    // The references point at global variables, so their environment has to be the selected one
+    await buildCommonLocators(page).sidebar.collection('reference-types').click();
+    await selectEnvironment(page, 'global-environment', 'global');
     await openEnvironment(page, 'collection');
     await runMatrix(page, collectionMatrix);
   });

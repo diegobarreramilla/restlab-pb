@@ -19,6 +19,7 @@ import { getAbsoluteFilePath } from 'utils/common/path';
 import { prettifyJsonString } from 'utils/common/index';
 import useKeybinding from 'hooks/useKeybinding';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const MessageToolbar = ({
   index,
@@ -30,24 +31,25 @@ const MessageToolbar = ({
   onDeleteMessage,
   showDelete
 }) => {
+  const { t } = useTranslation();
   return (
     <div className="message-toolbar">
-      <span className="message-label">Message {index + 1}</span>
+      <span className="message-label">{t('REQUEST_PANE.MESSAGE_NUMBER', { number: index + 1 })}</span>
       <div className="toolbar-actions mr-2">
-        <ToolHint text="Format JSON" toolhintId={`prettify-msg-${index}`}>
+        <ToolHint text={t('REQUEST_PANE.FORMAT_JSON')} toolhintId={`prettify-msg-${index}`}>
           <button onClick={onPrettify} className="toolbar-btn">
             <IconWand size={16} strokeWidth={1.5} />
           </button>
         </ToolHint>
 
-        <ToolHint text="Generate sample" toolhintId={`regenerate-msg-${index}`}>
+        <ToolHint text={t('REQUEST_PANE.GENERATE_SAMPLE')} toolhintId={`regenerate-msg-${index}`}>
           <button onClick={onRegenerateMessage} className="toolbar-btn" data-testid={`grpc-regenerate-message-${index}`}>
             <IconRefresh size={16} strokeWidth={1.5} />
           </button>
         </ToolHint>
 
         {canClientStream && (
-          <ToolHint text={isConnectionActive ? 'Send message' : 'Connection not active'} toolhintId={`send-msg-${index}`}>
+          <ToolHint text={isConnectionActive ? t('REQUEST_PANE.SEND_MESSAGE') : t('REQUEST_PANE.CONNECTION_NOT_ACTIVE')} toolhintId={`send-msg-${index}`}>
             <button
               onClick={onSend}
               disabled={!isConnectionActive}
@@ -60,7 +62,7 @@ const MessageToolbar = ({
         )}
 
         {showDelete && (
-          <ToolHint text="Delete message" toolhintId={`delete-msg-${index}`}>
+          <ToolHint text={t('REQUEST_PANE.DELETE_MESSAGE')} toolhintId={`delete-msg-${index}`}>
             <button onClick={onDeleteMessage} className="toolbar-btn delete">
               <IconTrash size={16} strokeWidth={1.5} />
             </button>
@@ -72,6 +74,7 @@ const MessageToolbar = ({
 };
 
 const SingleGrpcMessage = ({ message, item, collection, index, methodType, handleRun, canClientSendMultipleMessages, isLast, onPrettify }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const editorRef = useRef(null);
   const { displayedTheme } = useTheme();
@@ -103,11 +106,11 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
     try {
       const { success, error } = await sendGrpcMessage(item, collection.uid, content);
       if (!success) {
-        toastError(new Error(error), 'Message not sent');
+        toastError(new Error(error), t('MESSAGES.MESSAGE_NOT_SENT'));
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      toastError(error, 'Message not sent');
+      toastError(error, t('MESSAGES.MESSAGE_NOT_SENT'));
     }
   };
 
@@ -117,7 +120,7 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
     try {
       const methodPath = item.draft?.request?.method || item.request?.method;
       if (!methodPath) {
-        toastError(new Error('Method path not found in request'));
+        toastError(new Error(t('ERRORS.METHOD_PATH_NOT_FOUND_IN_REQUEST')));
         return;
       }
 
@@ -154,9 +157,9 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
           itemUid: item.uid,
           collectionUid: collection.uid
         }));
-        toast.success('Sample message generated');
+        toast.success(t('REQUEST_PANE.SAMPLE_MESSAGE_GENERATED'));
       } else {
-        toastError(new Error(result.error || 'Failed to generate sample message'));
+        toastError(new Error(result.error || t('ERRORS.FAILED_TO_GENERATE_SAMPLE_MESSAGE')));
       }
     } catch (error) {
       console.error('Error generating sample message:', error);
@@ -211,6 +214,7 @@ const SingleGrpcMessage = ({ message, item, collection, index, methodType, handl
 };
 
 const GrpcBody = ({ item, collection, handleRun }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const messagesContainerRef = useRef(null);
   const body = item.draft ? get(item, 'draft.request.body') : get(item, 'request.body');
@@ -253,7 +257,7 @@ const GrpcBody = ({ item, collection, handleRun }) => {
         collectionUid: collection.uid
       }));
     } catch (e) {
-      toastError(new Error('Unable to prettify. Invalid JSON format.'));
+      toastError(new Error(t('ERRORS.UNABLE_TO_PRETTIFY_INVALID_JSON_FORMAT')));
     }
   };
 
@@ -268,7 +272,7 @@ const GrpcBody = ({ item, collection, handleRun }) => {
     return (
       <StyledWrapper>
         <div className="empty-state">
-          <p>No gRPC messages available</p>
+          <p>{t('REQUEST_PANE.NO_GRPC_MESSAGES_AVAILABLE')}</p>
           <Button
             onClick={addNewMessage}
             variant="filled"
@@ -276,7 +280,7 @@ const GrpcBody = ({ item, collection, handleRun }) => {
             size="sm"
             icon={<IconPlus size={14} strokeWidth={1.5} />}
           >
-            Add Message
+            {t('REQUEST_PANE.ADD_MESSAGE')}
           </Button>
         </div>
       </StyledWrapper>
@@ -319,7 +323,7 @@ const GrpcBody = ({ item, collection, handleRun }) => {
             icon={<IconPlus size={14} strokeWidth={1.5} />}
             data-testid="grpc-add-message-button"
           >
-            Add Message
+            {t('REQUEST_PANE.ADD_MESSAGE')}
           </Button>
         </div>
       )}

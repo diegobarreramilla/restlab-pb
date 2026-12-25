@@ -6,6 +6,7 @@ import { format, applyEdits } from 'jsonc-parser';
 import { patternHasher } from '@usebruno/common/utils';
 import { hasLongLine } from './long-lines';
 import { prettifyJavaScriptString } from 'utils/prettify-javascript';
+import i18n from 'src/i18n';
 
 export const isPlaywright = () => {
   return typeof window !== 'undefined' && window.isPlaywright === true;
@@ -151,34 +152,34 @@ export const relativeDate = (dateString) => {
   const monthsDifference = Math.floor(daysDifference / 30);
 
   if (secondsDifference < 60) {
-    return 'Few seconds ago';
+    return i18n.t('APP.FEW_SECONDS_AGO');
   } else if (minutesDifference < 60) {
-    return `${minutesDifference} minute${minutesDifference > 1 ? 's' : ''} ago`;
+    return i18n.t('APP.MINUTES_AGO', { count: minutesDifference });
   } else if (hoursDifference < 24) {
-    return `${hoursDifference} hour${hoursDifference > 1 ? 's' : ''} ago`;
+    return i18n.t('APP.HOURS_AGO', { count: hoursDifference });
   } else if (daysDifference < 7) {
-    return `${daysDifference} day${daysDifference > 1 ? 's' : ''} ago`;
+    return i18n.t('APP.DAYS_AGO', { count: daysDifference });
   } else if (weeksDifference < 4) {
-    return `${weeksDifference} week${weeksDifference > 1 ? 's' : ''} ago`;
+    return i18n.t('APP.WEEKS_AGO', { count: weeksDifference });
   } else {
-    return `${monthsDifference} month${monthsDifference > 1 ? 's' : ''} ago`;
+    return i18n.t('APP.MONTHS_AGO', { count: monthsDifference });
   }
 };
 
 export const humanizeDate = (dateString) => {
   if (!dateString || typeof dateString !== 'string') {
-    return 'Invalid Date';
+    return i18n.t('APP.INVALID_DATE');
   }
   const date = new Date(dateString);
   if (isNaN(date.getTime())) {
-    return 'Invalid Date';
+    return i18n.t('APP.INVALID_DATE');
   }
 
   // A date without a time (`2024-03-17`) is parsed as midnight UTC, which west of UTC is the day
   // before; it names a calendar day, so it is shown in UTC. A timestamp is shown in the local zone.
   // https://stackoverflow.com/questions/7556591/is-the-javascript-date-object-always-one-day-off
   const isCalendarDate = /^\d{4}-\d{2}-\d{2}$/.test(dateString.trim());
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(i18n.language === 'es' ? 'es-ES' : 'en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
@@ -261,7 +262,7 @@ const getBase64DecodedSize = (base64) => {
 // JavaScript and was ~220 ms of an 850 ms main-thread block on a 10 MB response (docs/perf/README.md 6.6).
 // `ignoreBOM: true` keeps a leading BOM, as `Buffer#toString` does. Input that `atob` rejects (whitespace,
 // URL-safe alphabet) goes through `Buffer`, which is lenient.
-const decodeBase64Utf8 = (base64) => {
+export const decodeBase64Utf8 = (base64) => {
   try {
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);

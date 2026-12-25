@@ -1,30 +1,29 @@
-import { APP_NAME } from 'utils/branding';
 const inputsConfig = [
   {
     key: 'authorizationUrl',
-    label: 'Authorization URL'
+    labelKey: 'REQUEST_PANE.AUTHORIZATION_URL'
   },
   {
     key: 'accessTokenUrl',
-    label: 'Access Token URL'
+    labelKey: 'REQUEST_PANE.ACCESS_TOKEN_URL'
   },
   {
     key: 'clientId',
-    label: 'Client ID'
+    labelKey: 'REQUEST_PANE.CLIENT_ID'
   },
   {
     key: 'clientSecret',
-    label: 'Client Secret',
+    labelKey: 'REQUEST_PANE.CLIENT_SECRET',
     isSecret: true
   },
   {
     key: 'scope',
-    label: 'Scope'
+    labelKey: 'REQUEST_PANE.SCOPE'
   },
   {
     key: 'state',
-    label: 'State',
-    tooltip: `If left empty, ${APP_NAME} automatically generates a secure random value to help protect against CSRF attacks.`
+    labelKey: 'REQUEST_PANE.STATE',
+    tooltipKey: 'REQUEST_PANE.STATE_GENERATED_IF_EMPTY'
   }
 ];
 

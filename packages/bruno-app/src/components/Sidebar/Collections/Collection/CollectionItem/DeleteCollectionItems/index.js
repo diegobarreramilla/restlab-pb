@@ -5,9 +5,11 @@ import Modal from 'components/Modal';
 import { deleteItem, closeTabs, saveRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { clearSidebarSelection, deleteResponseExample } from 'providers/ReduxStore/slices/collections';
 import { recursivelyGetAllItemUids, isItemAFolder, isItemARequest } from 'utils/collections/index';
-import { pluralizeWord } from 'utils/common';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const DeleteCollectionItems = ({ entries, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   if (!entries.length) {
@@ -26,31 +28,24 @@ const DeleteCollectionItems = ({ entries, onClose }) => {
     else if (entry.item.type === 'app') appCount++;
   }
 
-  const folderDescription = folderCount > 0 ? `${folderCount} ${pluralizeWord('folder', folderCount)}` : null;
-  const requestDescription = requestCount > 0 ? `${requestCount} ${pluralizeWord('request', requestCount)}` : null;
-  const appDescription = appCount > 0 ? `${appCount} ${pluralizeWord('app', appCount)}` : null;
-  const exampleDescription = exampleCount > 0 ? `${exampleCount} ${pluralizeWord('example', exampleCount)}` : null;
-
-  const types = [folderDescription, requestDescription, appDescription, exampleDescription].filter(Boolean);
-  const description = entries.length === 1 ? (
-    <span className="font-medium">{entries[0].type === 'example' ? entries[0].example.name : entries[0].item.name}</span>
-  ) : (
-    types.length > 2
-      ? `${types.slice(0, -1).join(', ')} and ${types[types.length - 1]}`
-      : types.join(' and ')
-  );
+  const types = [
+    folderCount > 0 && t('COMMON.FOLDER_COUNT', { count: folderCount }),
+    requestCount > 0 && t('COMMON.REQUEST_COUNT', { count: requestCount }),
+    appCount > 0 && t('COMMON.APP_COUNT', { count: appCount }),
+    exampleCount > 0 && t('COMMON.EXAMPLE_COUNT', { count: exampleCount })
+  ].filter(Boolean);
 
   const getTitle = () => {
     if (types.length > 1) {
-      return 'Delete Items';
+      return t('SIDEBAR.DELETE_ITEMS');
     } else if (folderCount > 0) {
-      return `Delete ${pluralizeWord('Folder', folderCount)}`;
+      return t('SIDEBAR.DELETE_FOLDERS', { count: folderCount });
     } else if (appCount > 0) {
-      return `Delete ${pluralizeWord('App', appCount)}`;
+      return t('SIDEBAR.DELETE_APPS', { count: appCount });
     } else if (exampleCount > 0) {
-      return `Delete ${pluralizeWord('Example', exampleCount)}`;
+      return t('SIDEBAR.DELETE_EXAMPLES', { count: exampleCount });
     }
-    return `Delete ${pluralizeWord('Request', requestCount)}`;
+    return t('SIDEBAR.DELETE_REQUESTS', { count: requestCount });
   };
 
   const title = getTitle();
@@ -74,7 +69,7 @@ const DeleteCollectionItems = ({ entries, onClose }) => {
         dispatch(closeTabs({ tabUids }));
       } catch (error) {
         console.error(`Error deleting item ${entry.uid}`, error);
-        toast.error(error?.message || `Error deleting ${entry.item?.name || 'item'}`);
+        toast.error(error?.message || t('SIDEBAR.ERROR_DELETING_ITEM', { name: entry.item?.name || t('SIDEBAR.ITEM') }));
       }
     }
 
@@ -94,13 +89,19 @@ const DeleteCollectionItems = ({ entries, onClose }) => {
     <Modal
       size="md"
       title={title}
-      confirmText="Delete"
+      confirmText={t('COMMON.DELETE')}
       confirmButtonColor="danger"
       handleConfirm={onConfirm}
       handleCancel={onClose}
       dataTestId="delete-collection-item-modal"
     >
-      Are you sure you want to delete {description}?
+      {entries.length === 1 ? (
+        <Trans
+          i18nKey="SIDEBAR.DELETE_ONE_CONFIRM"
+          values={{ name: entries[0].type === 'example' ? entries[0].example.name : entries[0].item.name }}
+          components={{ name: <span className="font-medium" /> }}
+        />
+      ) : t('SIDEBAR.DELETE_MANY_CONFIRM', { types })}
     </Modal>
   );
 };

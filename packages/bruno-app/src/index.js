@@ -12,7 +12,7 @@ const Main = () => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.type = 'text/css';
-    link.href = `static/diff2html.min.css`;
+    link.href = `static/diff2Html.min.css`;
     document.head.appendChild(link);
     const script = document.createElement('script');
     script.type = 'text/javascript';

@@ -4,6 +4,7 @@ const fsPromises = require('fs/promises');
 const { dialog } = require('electron');
 const isValidPathname = require('is-valid-path');
 const os = require('os');
+const { t } = require('../i18n');
 // Single shared implementation lives in @usebruno/common; re-exported below so
 // `require('../utils/filesystem')` consumers keep working unchanged.
 const { sanitizeName, validateName, generateUniqueName } = require('@usebruno/common').utils;
@@ -261,7 +262,7 @@ const createDirectory = async (dir) => {
   }
 
   if (fs.existsSync(dir)) {
-    throw new Error(`directory: ${dir} already exists`);
+    throw new Error(t('ERRORS.DIRECTORY_ALREADY_EXISTS', { dir }));
   }
 
   return fs.mkdirSync(dir);
@@ -273,7 +274,7 @@ const removeDirectory = async (dir) => {
   }
 
   if (!fs.existsSync(dir)) {
-    throw new Error(`directory: ${dir} does not exist`);
+    throw new Error(t('ERRORS.DIRECTORY_DOES_NOT_EXIST', { dir }));
   }
 
   return fs.rmdirSync(dir, { recursive: true });
@@ -349,7 +350,7 @@ const searchForRequestFiles = (dir, collectionPath = null) => {
   } else if (format === 'bru') {
     return searchForFiles(dir, '.bru');
   } else {
-    throw new Error(`Invalid format: ${format}`);
+    throw new Error(t('ERRORS.INVALID_FORMAT', { format }));
   }
 };
 
@@ -368,7 +369,7 @@ const getCollectionFormat = (collectionPath) => {
     return 'bru';
   }
 
-  throw new Error(`No collection configuration found at: ${collectionPath}`);
+  throw new Error(t('ERRORS.NO_COLLECTION_CONFIGURATION_FOUND_AT', { collectionPath }));
 };
 
 const safeToRename = (oldPath, newPath) => {
@@ -451,7 +452,7 @@ const copyPathTo = async (source, targetPath) => {
 
   // Prevent copying a path into itself or one of its descendants.
   if (resolvedTarget === resolvedSource || resolvedTarget.startsWith(resolvedSource + path.sep)) {
-    throw new Error('Cannot copy a path into itself or a subdirectory of itself');
+    throw new Error(t('ERRORS.CANNOT_COPY_A_PATH_INTO_ITSELF_OR_A'));
   }
 
   const copyTree = async (src, dest) => {
@@ -673,7 +674,7 @@ const getPaths = async (source) => {
  */
 const isLargeFile = (filePath, threshold = 10 * 1024 * 1024) => {
   if (!isFile(filePath)) {
-    throw new Error(`File ${filePath} is not a file`);
+    throw new Error(t('ERRORS.FILE_IS_NOT_A_FILE', { filePath }));
   }
 
   const size = fs.statSync(filePath).size;

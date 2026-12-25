@@ -10,6 +10,9 @@ const { createTmpDir, copyFixtureToTmpDir, removeTmpDir } = require('../../integ
 const FIXTURE = path.resolve(__dirname, 'fixtures/collection');
 const YML_FIXTURE = path.resolve(__dirname, 'fixtures/yml-collection');
 
+const jsonIn = (html, id) => JSON.parse(html.split(`id="${id}">`)[1].split('</script>')[0]);
+const collectionIn = (html) => jsonIn(html, 'collection-data');
+
 const mockExit = () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
   return jest.spyOn(process, 'exit').mockImplementation((code) => {
@@ -41,24 +44,23 @@ describe('bru docs generate', () => {
     await generate.handler({ output, gitLink: false });
 
     const html = fs.readFileSync(output, 'utf8');
-    expect(html).toContain('<title>collection - API Documentation</title>');
-    expect(html).toContain('Bruno.apiDocs(');
-    expect(html).toContain('const collectionData =');
+    expect(html).toContain('<title>collection</title>');
+    expect(collectionIn(html).info.name).toBe('collection');
+    expect(html).not.toMatch(/usebruno|opencollection\.com|googleapis/);
   });
 
   it('shows the collection version from the bru config (collectionVersion, not the schema marker)', async () => {
     const output = path.join(outDir, 'version.html');
     await generate.handler({ output, gitLink: false });
     const html = fs.readFileSync(output, 'utf8');
-    expect(html).toContain('version: 2.1.0');
+    expect(collectionIn(html).info.version).toBe('2.1.0');
   });
 
   it('leaves out the git repo url when --no-git-link is used', async () => {
     const output = path.join(outDir, 'b.html');
     await generate.handler({ output, gitLink: false });
-    // The embedded viewer mentions the option by name; only the page's own launch script matters
     const html = fs.readFileSync(output, 'utf8');
-    expect(html.slice(html.lastIndexOf('const collectionData'))).not.toContain('repositoryUrl');
+    expect(jsonIn(html, 'docs-options').repositoryUrl).toBeUndefined();
   });
 
   it('still writes a smaller but valid doc when no request matches the tag filter', async () => {
@@ -70,7 +72,59 @@ describe('bru docs generate', () => {
     const allHtml = fs.readFileSync(all, 'utf8');
     const filteredHtml = fs.readFileSync(filtered, 'utf8');
     expect(filteredHtml.length).toBeLessThan(allHtml.length);
-    expect(filteredHtml).toContain('Bruno.apiDocs(');
+    expect(collectionIn(filteredHtml).items).toEqual([]);
+  });
+
+  it('writes Markdown, with the extension of the format when no path is given', async () => {
+    const dir = copyFixtureToTmpDir(FIXTURE, 'bru-docs-md');
+    const previous = process.cwd();
+    process.chdir(dir);
+    try {
+      await generate.handler({ format: 'markdown', gitLink: false });
+      expect(fs.readFileSync(path.join(dir, 'collection-documentation.md'), 'utf8')).toMatch(/^# collection/);
+    } finally {
+      process.chdir(previous);
+      removeTmpDir(dir);
+    }
+  });
+
+  it('documents one folder, and fails by name when it does not exist', async () => {
+    const dir = copyFixtureToTmpDir(FIXTURE, 'bru-docs-folder');
+    for (const name of ['Users', 'Orders']) {
+      fs.mkdirSync(path.join(dir, name));
+      fs.writeFileSync(path.join(dir, name, 'One.bru'), 'meta {\n  name: One\n  type: http\n}\n\nget {\n  url: https://x.test\n}\n');
+    }
+    const previous = process.cwd();
+    process.chdir(dir);
+    try {
+      const output = path.join(outDir, 'folder.html');
+      await generate.handler({ output, folder: 'Users', gitLink: false });
+      expect(collectionIn(fs.readFileSync(output, 'utf8')).items.map((item) => item.info.name)).toEqual(['Users']);
+      mockExit();
+      await expect(generate.handler({ output, folder: 'Nope', gitLink: false })).rejects.toThrow('exit:');
+      expect(console.error.mock.calls.flat().join(' ')).toContain('Folder not found: Nope');
+    } finally {
+      process.chdir(previous);
+      removeTmpDir(dir);
+    }
+  });
+
+  it('adds the variables of a global environment of the workspace', async () => {
+    const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'bru-docs-ws-'));
+    fs.cpSync(FIXTURE, path.join(workspace, 'api'), { recursive: true });
+    fs.writeFileSync(path.join(workspace, 'workspace.yml'), 'info:\n  name: W\n');
+    fs.mkdirSync(path.join(workspace, 'environments'));
+    fs.writeFileSync(path.join(workspace, 'environments', 'Dev.yml'), 'variables:\n  - name: host\n    value: https://x.test\n');
+    const previous = process.cwd();
+    process.chdir(path.join(workspace, 'api'));
+    try {
+      const output = path.join(outDir, 'global.html');
+      await generate.handler({ output, globalEnv: 'Dev', gitLink: false });
+      expect(collectionIn(fs.readFileSync(output, 'utf8')).extensions.restlab.globalVariables).toEqual([{ name: 'host', value: 'https://x.test' }]);
+    } finally {
+      process.chdir(previous);
+      removeTmpDir(workspace);
+    }
   });
 
   it('creates any missing folders in the output path', async () => {
@@ -123,7 +177,7 @@ describe('bru docs generate', () => {
     const output = path.join(outDir, 'no-env-folder.html');
     await generate.handler({ output, gitLink: false, allEnvs: true });
     expect(fs.existsSync(output)).toBe(true);
-    expect(fs.readFileSync(output, 'utf8')).toContain('Bruno.apiDocs(');
+    expect(collectionIn(fs.readFileSync(output, 'utf8')).config).toBeUndefined();
   });
 });
 
@@ -214,7 +268,7 @@ describe('bru docs generate: environment selection', () => {
     const html = fs.readFileSync(output, 'utf8');
     expect(html).toContain('Production');
     expect(html).toContain('Staging');
-    expect((html.match(/name: Production/g) || []).length).toBe(1);
+    expect(collectionIn(html).config.environments.filter(({ name }) => name === 'Production')).toHaveLength(1);
   });
 
   it('embeds the environments in the order given to --envs', async () => {
@@ -228,7 +282,7 @@ describe('bru docs generate: environment selection', () => {
     const output = path.join(outDir, 'dup.html');
     await generate.handler({ output, gitLink: false, envs: 'Production,Production' });
     const html = fs.readFileSync(output, 'utf8');
-    expect((html.match(/name: Production/g) || []).length).toBe(1);
+    expect(collectionIn(html).config.environments.filter(({ name }) => name === 'Production')).toHaveLength(1);
   });
 
   it('embeds no environments when only --exclude-envs is given (exclude needs a base set)', async () => {
@@ -576,15 +630,14 @@ describe('bru docs generate: yml (OpenCollection) collection', () => {
     const output = path.join(outDir, 'title.html');
     await generate.handler({ output, gitLink: false });
     const html = fs.readFileSync(output, 'utf8');
-    expect(html).toContain('<title>ymlcollection - API Documentation</title>');
-    expect(html).toContain('Bruno.apiDocs(');
+    expect(html).toContain('<title>ymlcollection</title>');
   });
 
   it('shows the collection version from the OpenCollection info.version', async () => {
     const output = path.join(outDir, 'yml-version.html');
     await generate.handler({ output, gitLink: false });
     const html = fs.readFileSync(output, 'utf8');
-    expect(html).toContain('version: 3.4.0');
+    expect(collectionIn(html).info.version).toBe('3.4.0');
   });
 
   it('documents the top-level requests and folders', async () => {

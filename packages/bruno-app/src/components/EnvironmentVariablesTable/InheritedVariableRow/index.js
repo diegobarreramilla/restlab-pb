@@ -4,11 +4,13 @@ import { valueToString } from '@usebruno/common/utils';
 import SecretEyeButton from 'components/MultiLineEditor/SecretEyeButton';
 import { useEnvironmentSelection } from 'hooks/useEnvironmentSelection';
 import { EnabledCell, NameCell, ValueCell, DescriptionCell, SourceCell } from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const MASK_CHARACTER = '*';
 const maskValue = (value) => value.replace(/[^\n]/g, MASK_CHARACTER);
 
 const InheritedVariableRow = ({ variable, columnWidths, sensitiveWarning = null }) => {
+  const { t } = useTranslation();
   const [masked, setMasked] = useState(true);
   const { environments, onSelect } = useEnvironmentSelection();
   const value = valueToString(variable.value, 2);
@@ -52,7 +54,7 @@ const InheritedVariableRow = ({ variable, columnWidths, sensitiveWarning = null 
         <button
           type="button"
           className="inherited-source"
-          title={`Inherited from ${variable.inheritedFrom.name}`}
+          title={t('ENVIRONMENTS.INHERITED_FROM', { name: variable.inheritedFrom.name })}
           data-testid="inherited-source"
           onClick={openInheritedEnvironment}
         >

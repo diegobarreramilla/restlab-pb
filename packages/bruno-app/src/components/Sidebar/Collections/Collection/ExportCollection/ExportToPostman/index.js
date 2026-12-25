@@ -11,11 +11,12 @@ import Modal from 'components/Modal';
 import Dropdown from 'components/Dropdown';
 import { browseDirectory, exportCollectionToPostman } from 'providers/ReduxStore/slices/collections/actions';
 import { exportPostmanCollection } from 'utils/exporters/postman-collection';
+import { isIpcErrorOfKind } from 'utils/common/error';
 import StyledWrapper from './StyledWrapper';
-
-const FILE_EXISTS_ERROR = 'Name already exists in this location.';
+import { useTranslation } from 'react-i18next';
 
 const ExportToPostman = ({ onClose, onExported, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const [preserveScripts, setPreserveScripts] = useState(false);
@@ -33,21 +34,22 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
     validationSchema: Yup.object({
       fileName: Yup.string()
         .trim()
-        .min(1, 'must be at least 1 character')
-        .max(255, 'must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS_LOWER'))
         .test('is-valid-name', function (value) {
           if (!value) return true;
           const isValid = validateName(value);
           return isValid ? true : this.createError({ message: validateNameError(value) });
         })
-        .required('Name is required'),
-      location: Yup.string().min(1, 'Location is required').required('Location is required')
+        .required(t('COMMON.NAME_IS_REQUIRED')),
+      location: Yup.string().min(1, t('COMMON.LOCATION_IS_REQUIRED')).required(t('COMMON.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: (values) => handleExport(values, false)
   });
 
   // a conflicting filename is tracked for showing error
-  const fileExists = formik.errors.fileName === FILE_EXISTS_ERROR;
+  const fileExistsError = t('SIDEBAR.NAME_ALREADY_EXISTS_IN_LOCATION');
+  const fileExists = formik.errors.fileName === fileExistsError;
 
   async function handleExport(values, overwrite) {
     if (isExporting) return;
@@ -56,17 +58,17 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
     try {
       const content = exportPostmanCollection(cloneDeep(collection), { preserveScripts });
       await dispatch(exportCollectionToPostman(values.location, `${values.fileName.trim()}.json`, content, overwrite));
-      toast.success('Collection exported successfully');
+      toast.success(t('SIDEBAR.COLLECTION_EXPORTED_SUCCESSFULLY'));
       onExported();
     } catch (error) {
       const message = error?.message || String(error);
 
       // the filename already exists, surface it as a error message
-      if (!overwrite && message.includes('already exists')) {
-        formik.setFieldError('fileName', FILE_EXISTS_ERROR);
+      if (!overwrite && isIpcErrorOfKind(error, 'AlreadyExists')) {
+        formik.setFieldError('fileName', fileExistsError);
         return;
       }
-      toast.error('Failed to export collection: ' + message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_COLLECTION', { message }));
     } finally {
       setIsExporting(false);
     }
@@ -98,7 +100,7 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
     return (
       <div ref={ref} className="flex items-center text-link cursor-pointer">
         <button className="btn-advanced" type="button">
-          Options
+          {t('SIDEBAR.OPTIONS')}
         </button>
         <IconCaretDown className="caret ml-1" size={14} strokeWidth={2} />
       </div>
@@ -110,9 +112,9 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
       <StyledWrapper>
         <Modal
           size="md"
-          title="Export to Postman"
+          title={t('SIDEBAR.EXPORT_TO_POSTMAN')}
           dataTestId="export-to-postman-modal"
-          confirmText={fileExists ? 'Replace' : 'Export'}
+          confirmText={fileExists ? t('SIDEBAR.REPLACE') : t('SIDEBAR.EXPORT')}
           confirmButtonColor={fileExists ? 'danger' : 'primary'}
           confirmDisabled={isExporting}
           handleConfirm={() => (fileExists ? handleReplace() : formik.handleSubmit())}
@@ -128,7 +130,7 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
                     setShowAdvancedOptions(!showAdvancedOptions);
                   }}
                 >
-                  {showAdvancedOptions ? 'Hide Advanced Options' : 'Show Advanced Options'}
+                  {showAdvancedOptions ? t('SIDEBAR.HIDE_ADVANCED_OPTIONS') : t('SIDEBAR.SHOW_ADVANCED_OPTIONS')}
                 </div>
               </Dropdown>
             </div>
@@ -136,7 +138,7 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
         >
           <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
             <label htmlFor="fileName" className="block font-medium">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <div className="relative">
               <input
@@ -159,7 +161,7 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
             ) : null}
 
             <label htmlFor="location" className="block font-medium mt-4">
-              Location
+              {t('COMMON.LOCATION')}
             </label>
             <input
               id="location"
@@ -179,7 +181,7 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
             ) : null}
             <div className="mt-1">
               <span className="text-link cursor-pointer hover:underline" onClick={browse}>
-                Browse
+                {t('COMMON.BROWSE')}
               </span>
             </div>
 
@@ -193,9 +195,9 @@ const ExportToPostman = ({ onClose, onExported, collection }) => {
                   data-testid="preserve-scripts-toggle"
                 />
                 <div>
-                  <span className="preserve-scripts-label">Preserve scripts</span>
+                  <span className="preserve-scripts-label">{t('SIDEBAR.PRESERVE_SCRIPTS')}</span>
                   <p className="preserve-scripts-description">
-                    Export Bruno scripts without translating them.
+                    {t('SIDEBAR.EXPORT_BRUNO_SCRIPTS_WITHOUT_TRANSLATING_THEM')}
                   </p>
                 </div>
               </label>

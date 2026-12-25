@@ -10,6 +10,7 @@ const { parseRequest, stringifyRequest } = require('@usebruno/filestore');
 const { listConflictParts, mergeRequestParts } = require('./git-merge-request');
 const { parseBlamePorcelain, summarizeBlameByField } = require('./git-blame');
 const { getUntrustedCommands, trustRepository } = require('./git-trust');
+const { t } = require('../i18n');
 
 const FIELD_SEPARATOR = '\x1f';
 const HISTORY_LIMIT = 200;
@@ -19,7 +20,7 @@ const toPosix = (value) => value.split(path.sep).join('/');
 /** The repository that holds the collection, and where the collection sits inside it. */
 const locate = (collectionPath) => {
   if (typeof collectionPath !== 'string' || !collectionPath) {
-    throw new Error('Collection path is required');
+    throw new Error(t('ERRORS.COLLECTION_PATH_IS_REQUIRED_2'));
   }
   const gitRootPath = git.getCollectionGitRootPath(collectionPath);
   if (!gitRootPath) {
@@ -29,15 +30,32 @@ const locate = (collectionPath) => {
 };
 
 const untrustedCommandsOf = (repository) =>
-  getUntrustedCommands(git.getSimpleGitInstanceForPath(repository.gitRootPath), repository.gitRootPath);
+  getUntrustedCommands(git.getSimpleGitInstanceForPath, repository.gitRootPath);
+
+// The branch the status bar shows. Unlike the overview it lists no files and no remotes, so it is cheap enough
+// to ask for whenever the window gets the focus. A repository that runs commands from its own configuration
+// answers no branch until it is trusted, as the overview does.
+const getCurrentBranch = async (collectionPath) => {
+  if (!(await git.getGitVersion())) {
+    return null;
+  }
+  const repository = locate(collectionPath);
+  if (!repository || (await untrustedCommandsOf(repository).catch(() => ['unreadable'])).length) {
+    return null;
+  }
+  const branch = await git.getSimpleGitInstanceForPath(repository.gitRootPath)
+    .raw(['symbolic-ref', '--short', '-q', 'HEAD'])
+    .catch(() => '');
+  return branch.trim() || null;
+};
 
 const requireRepository = async (collectionPath) => {
   const repository = locate(collectionPath);
   if (!repository) {
-    throw new Error('This collection is not in a Git repository');
+    throw new Error(t('ERRORS.THIS_COLLECTION_IS_NOT_IN_A_GIT_REPOSITORY'));
   }
   if ((await untrustedCommandsOf(repository)).length) {
-    throw new Error('This repository runs commands from its own configuration. Trust it in the Git tab first.');
+    throw new Error(t('ERRORS.THIS_REPOSITORY_RUNS_COMMANDS_FROM_ITS_OWN_CONFIGURATION'));
   }
   return repository;
 };
@@ -46,7 +64,7 @@ const requireRepository = async (collectionPath) => {
 const trust = async (collectionPath) => {
   const repository = locate(collectionPath);
   if (!repository) {
-    throw new Error('This collection is not in a Git repository');
+    throw new Error(t('ERRORS.THIS_COLLECTION_IS_NOT_IN_A_GIT_REPOSITORY'));
   }
   trustRepository(repository.gitRootPath);
 };
@@ -57,12 +75,12 @@ const isInsideCollection = ({ prefix }, repositoryPath) =>
 /** The absolute path of a file given relative to the repository. Rejects anything outside the collection. */
 const resolveFile = (repository, repositoryPath) => {
   if (typeof repositoryPath !== 'string' || !repositoryPath || repositoryPath.startsWith('-')) {
-    throw new Error('File path is not valid');
+    throw new Error(t('ERRORS.FILE_PATH_IS_NOT_VALID'));
   }
   const absolutePath = path.resolve(repository.gitRootPath, repositoryPath);
   const fromCollection = path.relative(repository.collectionPath, absolutePath);
   if (fromCollection.startsWith('..') || path.isAbsolute(fromCollection)) {
-    throw new Error('File is outside the collection');
+    throw new Error(t('ERRORS.FILE_IS_OUTSIDE_THE_COLLECTION'));
   }
   return absolutePath;
 };
@@ -152,7 +170,7 @@ const getOverview = async (collectionPath) => {
 
 const initRepository = async (collectionPath) => {
   if (locate(collectionPath)) {
-    throw new Error('This collection is already in a Git repository');
+    throw new Error(t('ERRORS.THIS_COLLECTION_IS_ALREADY_IN_A_GIT_REPOSITORY'));
   }
   await git.initGit(collectionPath);
 };
@@ -160,7 +178,7 @@ const initRepository = async (collectionPath) => {
 const withFiles = (action) => async (collectionPath, files) => {
   const repository = await requireRepository(collectionPath);
   if (!Array.isArray(files) || !files.length) {
-    throw new Error('No files given');
+    throw new Error(t('ERRORS.NO_FILES_GIVEN'));
   }
   return action(repository, files.map((file) => resolveFile(repository, file)));
 };
@@ -173,11 +191,11 @@ const commit = async (collectionPath, message) => {
   const repository = await requireRepository(collectionPath);
   const text = typeof message === 'string' ? message.trim() : '';
   if (!text) {
-    throw new Error('A commit message is required');
+    throw new Error(t('ERRORS.A_COMMIT_MESSAGE_IS_REQUIRED'));
   }
   const result = await git.commitChanges(repository.gitRootPath, text);
   if (!result?.commit) {
-    throw new Error('Nothing to commit: stage a change first');
+    throw new Error(t('ERRORS.NOTHING_TO_COMMIT_STAGE_A_CHANGE_FIRST'));
   }
   return { hash: result.commit };
 };
@@ -187,7 +205,7 @@ const BRANCH_NAME = /^(?!-)(?!.*\.\.)(?!.*[\s~^:?*[\\])[\w./-]+$/;
 const checkoutBranch = async (win, collectionPath, { branchName, create = false }) => {
   const repository = await requireRepository(collectionPath);
   if (typeof branchName !== 'string' || !BRANCH_NAME.test(branchName)) {
-    throw new Error('Branch name is not valid');
+    throw new Error(t('ERRORS.BRANCH_NAME_IS_NOT_VALID'));
   }
   await git.checkoutGitBranch(win, { gitRootPath: repository.gitRootPath, branchName, processUid: uuid(), shouldCreate: create });
 };
@@ -262,7 +280,7 @@ const COMMIT_HASH = /^[0-9a-f]{7,40}$/;
 
 const requireCommitHash = (commitHash) => {
   if (typeof commitHash !== 'string' || !COMMIT_HASH.test(commitHash)) {
-    throw new Error('Commit is not valid');
+    throw new Error(t('ERRORS.COMMIT_IS_NOT_VALID'));
   }
   return commitHash;
 };
@@ -311,14 +329,14 @@ const getConflictSides = async (repository, repositoryPath) => {
 const resolveConflict = async (collectionPath, filePath, side) => {
   const repository = await requireRepository(collectionPath);
   if (side !== 'ours' && side !== 'theirs') {
-    throw new Error('Side is not valid');
+    throw new Error(t('ERRORS.SIDE_IS_NOT_VALID'));
   }
   const absolutePath = resolveFile(repository, filePath);
   const repositoryPath = repositoryPathOf(repository, absolutePath);
   const simpleGit = git.getSimpleGitInstanceForPath(repository.gitRootPath);
   const unmerged = (await simpleGit.raw(['diff', '--name-only', '--diff-filter=U'])).split('\n');
   if (!unmerged.includes(repositoryPath)) {
-    throw new Error('This file is not in conflict');
+    throw new Error(t('ERRORS.THIS_FILE_IS_NOT_IN_CONFLICT'));
   }
 
   const content = await readConflictStage(repository, repositoryPath, side);
@@ -334,7 +352,7 @@ const requireConflictedFile = async (repository, filePath) => {
   const repositoryPath = repositoryPathOf(repository, resolveFile(repository, filePath));
   const unmerged = (await git.getSimpleGitInstanceForPath(repository.gitRootPath).raw(['diff', '--name-only', '--diff-filter=U'])).split('\n');
   if (!unmerged.includes(repositoryPath)) {
-    throw new Error('This file is not in conflict');
+    throw new Error(t('ERRORS.THIS_FILE_IS_NOT_IN_CONFLICT'));
   }
   return repositoryPath;
 };
@@ -367,7 +385,7 @@ const resolveConflictByParts = async (collectionPath, filePath, choices) => {
   const repositoryPath = await requireConflictedFile(repository, filePath);
   const versions = await readConflictVersions(repository, repositoryPath);
   if (!versions.ours || !versions.theirs) {
-    throw new Error('This file cannot be merged part by part');
+    throw new Error(t('ERRORS.THIS_FILE_CANNOT_BE_MERGED_PART_BY_PART'));
   }
 
   const merged = mergeRequestParts(versions, choices);
@@ -381,10 +399,10 @@ const finishMerge = async (collectionPath) => {
   const repository = await requireRepository(collectionPath);
   const overview = await getOverview(collectionPath);
   if (!overview.isMerging) {
-    throw new Error('There is no merge in progress');
+    throw new Error(t('ERRORS.THERE_IS_NO_MERGE_IN_PROGRESS'));
   }
   if (overview.conflicted.length || overview.conflictedOutsideCollection) {
-    throw new Error('Some files are still in conflict');
+    throw new Error(t('ERRORS.SOME_FILES_ARE_STILL_IN_CONFLICT'));
   }
   await git.getSimpleGitInstanceForPath(repository.gitRootPath).raw(['commit', '--no-edit']);
 };
@@ -398,7 +416,7 @@ const setRemote = async (collectionPath, remoteUrl) => {
   const repository = await requireRepository(collectionPath);
   const url = typeof remoteUrl === 'string' ? remoteUrl.trim() : '';
   if (!REMOTE_URL.test(url)) {
-    throw new Error('Repository address is not valid');
+    throw new Error(t('ERRORS.REPOSITORY_ADDRESS_IS_NOT_VALID'));
   }
   const { gitRootPath } = repository;
   const remotes = await git.fetchRemotes(gitRootPath);
@@ -412,7 +430,7 @@ const removeRemote = async (collectionPath) => {
   const { gitRootPath } = await requireRepository(collectionPath);
   const remotes = await git.fetchRemotes(gitRootPath);
   if (!remotes.length) {
-    throw new Error('This repository has no remote');
+    throw new Error(t('ERRORS.THIS_REPOSITORY_HAS_NO_REMOTE'));
   }
   await git.getSimpleGitInstanceForPath(gitRootPath).raw(['remote', 'remove', remotes[0].name]);
 };
@@ -428,7 +446,7 @@ const getDiff = async (collectionPath, { filePath, source, commitHash }) => {
     return getConflictSides(repository, repositoryPath);
   }
   if (source !== 'staged' && source !== 'unstaged') {
-    throw new Error('Diff source is not valid');
+    throw new Error(t('ERRORS.DIFF_SOURCE_IS_NOT_VALID'));
   }
   return git.getWorkingFileContentForVisualDiff(repository.gitRootPath, repositoryPath, source);
 };
@@ -452,11 +470,11 @@ const SYNC_ACTIONS = ['fetch', 'pull', 'push'];
 const sync = async (win, collectionPath, action) => {
   const repository = await requireRepository(collectionPath);
   if (!SYNC_ACTIONS.includes(action)) {
-    throw new Error('Sync action is not valid');
+    throw new Error(t('ERRORS.SYNC_ACTION_IS_NOT_VALID'));
   }
   const overview = await getOverview(collectionPath);
   if (!overview.hasRemote) {
-    throw new Error('This repository has no remote');
+    throw new Error(t('ERRORS.THIS_REPOSITORY_HAS_NO_REMOTE'));
   }
   const { gitRootPath } = repository;
   const remote = overview.remoteName;
@@ -474,7 +492,7 @@ const abortMerge = async (collectionPath) => git.abortConflictResolution((await 
 
 const requireStashIndex = (index) => {
   if (!Number.isInteger(index) || index < 0) {
-    throw new Error('Stash is not valid');
+    throw new Error(t('ERRORS.STASH_IS_NOT_VALID'));
   }
   return index;
 };
@@ -492,6 +510,7 @@ const dropStash = async (collectionPath, index) => git.dropStash((await requireR
 module.exports = {
   trust,
   getOverview,
+  getCurrentBranch,
   initRepository,
   stage,
   unstage,

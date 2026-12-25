@@ -6,6 +6,7 @@ import StyledWrapper from './StyledWrapper';
 import EditorTableMenu from '../EditorTableMenu';
 import { EDITOR_MENU_DROPDOWN_PROPS, EDITOR_TOOLBAR_TOOLTIP_PROPS } from '../../utils/editorToolbarUi';
 import { useToolbarOverflow } from '../../hooks/useToolbarOverflow';
+import { useTranslation } from 'react-i18next';
 
 const ToolbarButton = ({ tooltip, Icon, isActive, disabled, onClick, showLabel = false, testId }) => {
   return (
@@ -42,6 +43,7 @@ const ToolbarAction = ({ editor, action, isActive, disabled, showLabel = false }
 };
 
 const EditorToolbar = ({ editor }) => {
+  const { t } = useTranslation();
   const {
     toolbarRef,
     measureRef,
@@ -67,13 +69,13 @@ const EditorToolbar = ({ editor }) => {
       <div className="editor-toolbar" ref={toolbarRef}>
         <div className="editor-toolbar-measure" ref={measureRef} aria-hidden="true">
           <div data-toolbar-part="heading" className="heading-dropdown-trigger">
-            <span>{activeHeading.label}</span>
+            <span>{t(activeHeading.labelKey)}</span>
             <IconCaretDown size={14} strokeWidth={1.5} fill="currentColor" />
           </div>
           {isInTable && (
             <div data-toolbar-part="table-menu" className="heading-dropdown-trigger is-active">
               <IconTableOptions size={16} strokeWidth={1.5} />
-              <span>Table</span>
+              <span>{t('RICH_TEXT_EDITOR.TABLE')}</span>
               <IconCaretDown size={14} strokeWidth={1.5} fill="currentColor" />
             </div>
           )}
@@ -95,7 +97,7 @@ const EditorToolbar = ({ editor }) => {
             className={`heading-dropdown-trigger ${activeHeadingId !== 'normal' ? 'is-active' : ''}`}
             data-testid="toolbar-heading-dropdown"
           >
-            <span>{activeHeading.label}</span>
+            <span>{t(activeHeading.labelKey)}</span>
             <IconCaretDown size={14} strokeWidth={1.5} fill="currentColor" />
           </button>
         </MenuDropdown>
@@ -125,7 +127,7 @@ const EditorToolbar = ({ editor }) => {
             <button
               type="button"
               className="toolbar-btn toolbar-overflow-btn"
-              aria-label="More formatting options"
+              aria-label={t('RICH_TEXT_EDITOR.MORE_FORMATTING_OPTIONS')}
               data-testid="toolbar-overflow-menu"
             >
               <IconDots size={16} strokeWidth={1.5} />

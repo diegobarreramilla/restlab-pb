@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useMemo, useRef } from 'react';
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
 import find from 'lodash/find';
 import get from 'lodash/get';
 import classnames from 'classnames';
@@ -35,20 +36,23 @@ import StatusDot from 'components/StatusDot';
 import useKeybinding from 'hooks/useKeybinding';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const TAB_CONFIG = [
-  { key: 'query', label: 'Query' },
-  { key: 'headers', label: 'Headers' },
-  { key: 'auth', label: 'Auth' },
-  { key: 'vars', label: 'Vars' },
-  { key: 'script', label: 'Script' },
-  { key: 'assert', label: 'Assert' },
-  { key: 'tests', label: 'Tests' },
-  { key: 'docs', label: 'Docs' },
-  { key: 'settings', label: 'Settings' }
+  { key: 'query', labelKey: 'COMMON.QUERY' },
+  { key: 'headers', labelKey: 'COMMON.HEADERS' },
+  { key: 'auth', labelKey: 'COMMON.AUTH' },
+  { key: 'vars', labelKey: 'COMMON.VARS' },
+  { key: 'script', labelKey: 'COMMON.SCRIPT' },
+  { key: 'assert', labelKey: 'COMMON.ASSERT' },
+  { key: 'tests', labelKey: 'COMMON.TESTS' },
+  { key: 'docs', labelKey: 'COMMON.DOCS' },
+  { key: 'settings', labelKey: 'COMMON.SETTINGS' }
 ];
 
 const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handleGqlClickReference }) => {
+  const { t } = useTranslation();
+  const editorKeyMap = useEditorKeyMap();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -193,12 +197,12 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
   );
 
   const allTabs = useMemo(
-    () => TAB_CONFIG.map(({ key, label }) => ({
+    () => TAB_CONFIG.map(({ key, labelKey }) => ({
       key,
-      label,
+      label: t(labelKey),
       indicator: key === 'auth' && hasAuth ? <StatusDot dataTestId="auth" /> : null
     })),
-    [hasAuth]
+    [hasAuth, t]
   );
 
   const handlePrettify = useCallback(() => {
@@ -230,6 +234,7 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
           <div className={`flex flex-col h-full ${REQUEST_BODY_EDITOR_CLASS}`}>
             <div className="flex-1 min-h-0">
               <QueryEditor
+                keyMap={editorKeyMap}
                 ref={queryEditorRef}
                 item={item}
                 collection={collection}
@@ -270,7 +275,7 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
                     <IconChevronRight size={14} strokeWidth={2} />
                   )}
                 </span>
-                <span>Variables</span>
+                <span>{t('COMMON.VARIABLES')}</span>
               </button>
               {variablesOpen && (
                 <div className="flex-1 min-h-0 relative" data-testid="graphql-variables-editor">
@@ -297,35 +302,35 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
       case 'settings':
         return <Settings item={item} collection={collection} />;
       default:
-        return <div className="mt-4">404 | Not found</div>;
+        return <div className="mt-4">{t('COMMON.NOT_FOUND_404')}</div>;
     }
   }, [requestPaneTab, item, collection, displayedTheme, schema, onSave, query, onRun, onQueryChange, handleGqlClickReference, handlePrettify, preferences, variables, variablesOpen, variablesHeight, dispatch]);
 
   const queryMenuItems = useMemo(() => [
     {
       id: 'docs',
-      label: 'Docs',
+      label: t('COMMON.DOCS'),
       leftSection: IconBook,
       onClick: toggleDocs
     },
     {
       id: 'schema-introspection',
-      label: schema && schemaSource === 'introspection' ? 'Refresh from Introspection' : 'Load from Introspection',
+      label: schema && schemaSource === 'introspection' ? t('REQUEST_PANE.REFRESH_FROM_INTROSPECTION') : t('REQUEST_PANE.LOAD_FROM_INTROSPECTION'),
       leftSection: schema && schemaSource === 'introspection' ? IconRefresh : IconDownload,
       onClick: () => loadSchema('introspection'),
       disabled: isSchemaLoading
     },
     {
       id: 'schema-file',
-      label: 'Load from File',
+      label: t('REQUEST_PANE.LOAD_FROM_FILE'),
       leftSection: IconFile,
       onClick: () => loadSchema('file'),
       disabled: isSchemaLoading
     }
-  ], [toggleDocs, schema, schemaSource, loadSchema, isSchemaLoading]);
+  ], [toggleDocs, schema, schemaSource, loadSchema, isSchemaLoading, t]);
 
   if (!activeTabUid || !focusedTab?.uid || !requestPaneTab) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   let rightContent = null;
@@ -333,18 +338,18 @@ const GraphQLRequestPane = ({ item, collection, onSchemaLoad, toggleDocs, handle
     case 'query':
       rightContent = (
         <div ref={schemaActionsRef} className="flex items-center gap-2">
-          <ActionIcon label="Prettify" onClick={handlePrettify}>
+          <ActionIcon label={t('REQUEST_PANE.PRETTIFY')} onClick={handlePrettify}>
             <IconWand size={14} strokeWidth={1.5} />
           </ActionIcon>
           <ActionIcon
-            label={showQueryBuilder ? 'Hide Query Builder' : 'Show Query Builder'}
+            label={showQueryBuilder ? t('REQUEST_PANE.HIDE_QUERY_BUILDER') : t('REQUEST_PANE.SHOW_QUERY_BUILDER')}
             onClick={toggleQueryBuilder}
             data-testid="graphql-query-builder-toggle"
           >
             <IconSidebarToggle collapsed={!showQueryBuilder} size={16} strokeWidth={1.5} />
           </ActionIcon>
           <MenuDropdown items={queryMenuItems} placement="bottom-end">
-            <ActionIcon label="More actions" data-testid="graphql-query-actions">
+            <ActionIcon label={t('COMMON.MORE_ACTIONS')} data-testid="graphql-query-actions">
               <IconDots size={16} strokeWidth={1.5} />
             </ActionIcon>
           </MenuDropdown>

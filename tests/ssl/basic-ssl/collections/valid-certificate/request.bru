@@ -1,0 +1,15 @@
+meta {
+  name: request
+  type: http
+  seq: 6
+}
+
+get {
+  url: https://registry.npmjs.org/-/ping
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}

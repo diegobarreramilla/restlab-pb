@@ -78,3 +78,9 @@ packages/bruno-converters/dist
 
 # graphify knowledge graph (regenerable with `graphify update .`)
 graphify-out/
+
+# npm package of the CLI built by scripts/pack-cli.js
+packages/bruno-cli/out-npm
+
+# Licences of the packages in the app, written when an installer is built (scripts/third-party-notices.js)
+packages/bruno-electron/resources/data/third-party-notices.txt

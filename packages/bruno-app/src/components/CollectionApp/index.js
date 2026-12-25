@@ -35,6 +35,7 @@ import {
   useAppWebview,
   useAppDocumentUrl
 } from '../AppView/webview-bridge';
+import { useTranslation } from 'react-i18next';
 
 /*
  * Standalone collection-/folder-level app — a file (.bru/.yml) of type 'app'
@@ -170,6 +171,7 @@ const listRequestSummaries = (collection) =>
     }));
 
 const CollectionApp = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { displayedTheme, theme, themeVariantLight, themeVariantDark } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
@@ -225,10 +227,10 @@ const CollectionApp = ({ item, collection }) => {
     async (pathname, options) => {
       const target = findItemInCollectionByPathname(collection, pathname);
       if (!target) {
-        throw new Error(`Request not found: ${pathname}`);
+        throw new Error(t('ERRORS.REQUEST_NOT_FOUND', { pathname }));
       }
       if (!isItemARequest(target)) {
-        throw new Error(`Item is not a request: ${pathname}`);
+        throw new Error(t('ERRORS.ITEM_IS_NOT_A_REQUEST', { pathname }));
       }
 
       const requestUid = uuid();
@@ -252,7 +254,7 @@ const CollectionApp = ({ item, collection }) => {
       if (result?.error) {
         const errorMessage = typeof result.error === 'string'
           ? result.error
-          : result.error?.message || 'Request failed';
+          : result.error?.message || t('COLLECTION_APPS.REQUEST_FAILED');
         throw new Error(errorMessage);
       }
 
@@ -347,7 +349,7 @@ const CollectionApp = ({ item, collection }) => {
   return (
     <StyledWrapper data-testid="collection-app">
       <div className="app-toolbar">
-        <span>App - {item.name}</span>
+        <span>{t('COLLECTION_APPS.APP', { name: item.name })}</span>
         <div className="flex items-center gap-2">
           {view === 'code' && (
             <AIAssist
@@ -365,7 +367,7 @@ const CollectionApp = ({ item, collection }) => {
               className={classnames('view-btn', { active: view === 'code' })}
               onClick={() => setView('code')}
             >
-              Code
+              {t('COLLECTION_APPS.CODE')}
             </button>
             <button
               type="button"
@@ -373,7 +375,7 @@ const CollectionApp = ({ item, collection }) => {
               className={classnames('view-btn', { active: view === 'preview' })}
               onClick={() => setView('preview')}
             >
-              Preview
+              {t('COMMON.PREVIEW')}
             </button>
           </div>
         </div>
@@ -400,7 +402,7 @@ const CollectionApp = ({ item, collection }) => {
       ) : (
         <div className="app-pane" data-testid="collection-app-preview">
           <EmptyAppState
-            hint="Add HTML/JS in the Code view and save to render a custom UI for this app."
+            hint={t('MESSAGES.APP_EMPTY_COLLECTION')}
             onAddCode={() => setView('code')}
           />
         </div>

@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { useEffect, useState } from 'react';
 import { sanitizeName } from 'utils/common/regex';
 import { getBasename } from 'utils/common/path';
@@ -59,7 +60,7 @@ const useCollectionSource = ({ collectionPathname, fallbackName, onEnvironmentsL
         setEnvironments({});
         setIsLoading(false);
         onEnvironmentsLoaded('');
-        setLoadError(formatIpcError(err) || 'Failed to load collection');
+        setLoadError(formatIpcError(err) || i18n.t('MESSAGES.LOAD_COLLECTION_FAILED'));
       });
 
     return () => {

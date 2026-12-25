@@ -1,13 +1,31 @@
 import React, { useId, useState } from 'react';
-import { IconChevronRight, IconListCheck, IconGitBranch, IconInfoCircle } from '@tabler/icons';
+import { IconChevronRight, IconListCheck, IconGitBranch, IconInfoCircle, IconSend, IconCode, IconWorld } from '@tabler/icons';
 import { Tooltip } from 'react-tooltip';
 import ToggleSwitch from 'components/ToggleSwitch';
 import RadioButton from 'components/RadioButton';
 import IncludeExcludeTags from 'components/IncludeExcludeTags';
 import StyledWrapper from './StyledWrapper';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
-const TAGS_HINT = 'Tags are labels on requests and folders (e.g. smoke, WIP), and a request also matches its folders\' tags. Manage them in Request › Settings and Folder › Settings';
+const OptionToggle = ({ icon: Icon, label, description, isOn, onToggle, dataTestId }) => {
+  const { t } = useTranslation();
+  return (
+    <section className="adv-section" data-testid={dataTestId}>
+      <div className="adv-row">
+        <div className="adv-label mb-0">
+          <Icon size={16} className="adv-label-icon" aria-hidden="true" />
+          <span>{label}</span>
+        </div>
+        <label className="adv-toggle" data-testid={`${dataTestId}-toggle`}>
+          <span className="toggle-label">{t('SIDEBAR.SHOW')}</span>
+          <ToggleSwitch isOn={isOn} handleToggle={onToggle} size="xs" />
+        </label>
+      </div>
+      <p className="adv-desc">{description}</p>
+    </section>
+  );
+};
 
 const Advanced = ({
   filterByTags,
@@ -17,8 +35,16 @@ const Advanced = ({
   onTagsChange,
   includeGitLink,
   onGitLinkToggle,
-  hasGitUrl
+  hasGitUrl,
+  tryIt,
+  onTryItToggle,
+  includeScripts,
+  onScriptsToggle,
+  globalEnvironmentName,
+  includeGlobals,
+  onGlobalsToggle
 }) => {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const requestsLabelId = useId();
   const requestsModeName = useId();
@@ -35,7 +61,7 @@ const Advanced = ({
         data-testid="docs-advanced-toggle"
       >
         <IconChevronRight className="advanced-chevron" size={16} strokeWidth={1.36} aria-hidden="true" />
-        <span className="advanced-label">Advanced</span>
+        <span className="advanced-label">{t('SIDEBAR.ADVANCED')}</span>
       </button>
 
       <div className={`advanced-collapse ${open ? 'open' : ''}`} aria-hidden={!open} inert={!open}>
@@ -44,7 +70,7 @@ const Advanced = ({
             <section className="adv-section">
               <div className="adv-label" id={requestsLabelId}>
                 <IconListCheck size={14} className="adv-label-icon" aria-hidden="true" />
-                <span>Requests to include</span>
+                <span>{t('SIDEBAR.REQUESTS_TO_INCLUDE')}</span>
               </div>
 
               <div className="adv-radio-group" role="radiogroup" aria-labelledby={requestsLabelId}>
@@ -57,7 +83,7 @@ const Advanced = ({
                     dataTestId="docs-requests-all"
                   />
                   <label htmlFor={allRequestsId} className="adv-radio-label">
-                    All requests
+                    {t('SIDEBAR.ALL_REQUESTS')}
                   </label>
                 </div>
                 <div className="adv-radio">
@@ -69,12 +95,12 @@ const Advanced = ({
                     dataTestId="docs-requests-filter"
                   />
                   <label htmlFor={filterByTagsId} className="adv-radio-label">
-                    Filter by Tags
+                    {t('SIDEBAR.FILTER_BY_TAGS')}
                   </label>
                   <span
                     className="adv-radio-hint"
                     data-tooltip-id="docs-tags-hint"
-                    data-tooltip-content={TAGS_HINT}
+                    data-tooltip-content={t('SIDEBAR.DOCS_TAGS_HINT')}
                   >
                     <IconInfoCircle size={16} aria-hidden="true" />
                   </span>
@@ -94,20 +120,44 @@ const Advanced = ({
               )}
             </section>
 
+            <OptionToggle
+              icon={IconSend}
+              label={t('SIDEBAR.DOCS_TRY_IT')}
+              description={t('SIDEBAR.DOCS_TRY_IT_HINT')}
+              isOn={tryIt}
+              onToggle={onTryItToggle}
+              dataTestId="docs-try-it"
+            />
+
+            <OptionToggle
+              icon={IconCode}
+              label={t('SIDEBAR.DOCS_SCRIPTS')}
+              description={t('SIDEBAR.DOCS_SCRIPTS_HINT')}
+              isOn={includeScripts}
+              onToggle={onScriptsToggle}
+              dataTestId="docs-scripts"
+            />
+
+            {globalEnvironmentName && (
+              <OptionToggle
+                icon={IconWorld}
+                label={t('SIDEBAR.DOCS_GLOBALS')}
+                description={t('SIDEBAR.DOCS_GLOBALS_HINT', { name: globalEnvironmentName })}
+                isOn={includeGlobals}
+                onToggle={onGlobalsToggle}
+                dataTestId="docs-globals"
+              />
+            )}
+
             {hasGitUrl && (
-              <section className="adv-section" data-testid="docs-git-link">
-                <div className="adv-row">
-                  <div className="adv-label mb-0">
-                    <IconGitBranch size={16} className="adv-label-icon" aria-hidden="true" />
-                    <span>Include Git repo URL</span>
-                  </div>
-                  <label className="adv-toggle" data-testid="docs-git-link-toggle">
-                    <span className="toggle-label">Show</span>
-                    <ToggleSwitch isOn={includeGitLink} handleToggle={onGitLinkToggle} size="xs" />
-                  </label>
-                </div>
-                <p className="adv-desc">Adds the repository link so readers can clone your collection in {APP_NAME}.</p>
-              </section>
+              <OptionToggle
+                icon={IconGitBranch}
+                label={t('SIDEBAR.INCLUDE_GIT_REPO_URL')}
+                description={t('SIDEBAR.ADDS_THE_REPOSITORY_LINK_SO_READERS', { APP_NAME })}
+                isOn={includeGitLink}
+                onToggle={onGitLinkToggle}
+                dataTestId="docs-git-link"
+              />
             )}
           </div>
         </div>

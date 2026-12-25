@@ -14,15 +14,16 @@ import CreateGlobalEnvironment from 'components/WorkspaceHome/WorkspaceEnvironme
 import ToolHint from 'components/ToolHint';
 import StyledWrapper from './StyledWrapper';
 import { transparentize } from 'polished';
+import { useTranslation } from 'react-i18next';
 
 const TABS = [
-  { id: 'collection', label: 'Collection', icon: <IconDatabase size={16} strokeWidth={1.5} /> },
-  { id: 'global', label: 'Global', icon: <IconWorld size={16} strokeWidth={1.5} /> }
+  { id: 'collection', labelKey: 'COMMON.COLLECTION', icon: <IconDatabase size={16} strokeWidth={1.5} /> },
+  { id: 'global', labelKey: 'ENVIRONMENTS.GLOBAL_2', icon: <IconWorld size={16} strokeWidth={1.5} /> }
 ];
 
-const EMPTY_STATE_DESCRIPTIONS = {
-  collection: 'Create your first environment to begin working with your collection.',
-  global: 'Create your first global environment to begin working across collections.'
+const EMPTY_STATE_DESCRIPTION_KEYS = {
+  collection: 'MESSAGES.FIRST_ENVIRONMENT',
+  global: 'MESSAGES.FIRST_GLOBAL_ENVIRONMENT'
 };
 
 /**
@@ -106,6 +107,7 @@ const EnvironmentBadge = ({ environment, icon: Icon }) => {
  * Dropdown trigger component showing active environments
  */
 const DropdownTrigger = forwardRef(({ collectionEnv, globalEnv }, ref) => {
+  const { t } = useTranslation();
   const hasAnyEnv = collectionEnv || globalEnv;
 
   // Empty state - no environments selected
@@ -116,7 +118,7 @@ const DropdownTrigger = forwardRef(({ collectionEnv, globalEnv }, ref) => {
         className="current-environment flex align-center justify-center cursor-pointer bg-transparent no-environments"
         data-testid="environment-selector-trigger"
       >
-        <span className="env-text-inactive max-w-36 truncate no-wrap">No Environment</span>
+        <span className="env-text-inactive max-w-36 truncate no-wrap">{t('ENVIRONMENTS.NO_ENVIRONMENT')}</span>
         <IconCaretDown className="caret flex items-center justify-center" size={12} strokeWidth={2} />
       </div>
     );
@@ -182,6 +184,7 @@ const DropdownTrigger = forwardRef(({ collectionEnv, globalEnv }, ref) => {
 });
 
 const EnvironmentSelector = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const dropdownTippyRef = useRef();
   const [activeTab, setActiveTab] = useState('collection');
@@ -208,7 +211,7 @@ const EnvironmentSelector = ({ collection }) => {
     [environments, globalEnvironments]
   );
 
-  const description = EMPTY_STATE_DESCRIPTIONS[activeTab];
+  const description = t(EMPTY_STATE_DESCRIPTION_KEYS[activeTab]);
 
   const hideDropdown = () => dropdownTippyRef.current?.hide();
 
@@ -223,7 +226,7 @@ const EnvironmentSelector = ({ collection }) => {
         hideDropdown();
       })
       .catch(() => {
-        toast.error('An error occurred while selecting the environment');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_SELECTING_THE'));
       });
   };
 
@@ -293,7 +296,7 @@ const EnvironmentSelector = ({ collection }) => {
               >
                 <span className="tab-content-wrapper">
                   {tab.icon}
-                  {tab.label}
+                  {t(tab.labelKey)}
                 </span>
               </button>
             ))}

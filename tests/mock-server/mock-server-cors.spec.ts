@@ -14,7 +14,8 @@ import {
 } from '../utils/page/mock-server';
 
 const COLLECTION_NAME = 'mock-server-other-collection';
-const BROWSER_ORIGIN = 'https://docs.example.com';
+// A front end in development on this machine; other origins get no CORS headers (mock-server.js).
+const BROWSER_ORIGIN = 'http://localhost:5173';
 const CORS_MOCK_PORT = '4710';
 let mockPort = '';
 const getMockBase = () => `http://127.0.0.1:${mockPort}`;
@@ -47,7 +48,7 @@ test.describe.serial('Mock server CORS preflight', () => {
 
     await test.step('Preflight allows the origin, the requested header and method', async () => {
       expect(res.status).toBe(204);
-      expect(res.headers.get('access-control-allow-origin')).toBe('*');
+      expect(res.headers.get('access-control-allow-origin')).toBe(BROWSER_ORIGIN);
       expect(res.headers.get('access-control-allow-headers')).toBe('x-api-key');
       expect(res.headers.get('access-control-allow-methods')).toBe('GET');
     });
@@ -80,9 +81,9 @@ test.describe.serial('Mock server CORS preflight', () => {
       return fetch(`${getMockBase()}/health`, { method: 'OPTIONS' });
     });
 
-    await test.step('Request gets the automatic 204 with CORS headers', async () => {
+    await test.step('Request gets the automatic 204, without CORS headers since no page asked', async () => {
       expect(res.status).toBe(204);
-      expect(res.headers.get('access-control-allow-origin')).toBe('*');
+      expect(res.headers.get('access-control-allow-origin')).toBeNull();
     });
   });
 
@@ -95,7 +96,7 @@ test.describe.serial('Mock server CORS preflight', () => {
 
     await test.step('Mock response is served with the CORS origin header', async () => {
       expect(res.status).toBe(200);
-      expect(res.headers.get('access-control-allow-origin')).toBe('*');
+      expect(res.headers.get('access-control-allow-origin')).toBe(BROWSER_ORIGIN);
       expect(await res.json()).toEqual({ status: 'ok' });
     });
   });
@@ -283,7 +284,7 @@ test.describe('Mock server CORS with response rules and custom methods', () => {
           headers: { 'Origin': BROWSER_ORIGIN, 'x-api-key': 'admin' }
         });
         expect(withHeader.status).toBe(200);
-        expect(withHeader.headers.get('access-control-allow-origin')).toBe('*');
+        expect(withHeader.headers.get('access-control-allow-origin')).toBe(BROWSER_ORIGIN);
         expect(await withHeader.json()).toEqual({ role: 'admin' });
 
         const withoutHeader = await fetch(`${rulesBase}/posts/1`, { headers: { Origin: BROWSER_ORIGIN } });

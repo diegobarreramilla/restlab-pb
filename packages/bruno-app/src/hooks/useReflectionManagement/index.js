@@ -5,6 +5,7 @@ import { interpolate } from '@usebruno/common';
 import { loadGrpcMethodsFromReflection } from 'providers/ReduxStore/slices/collections/actions';
 import useLocalStorage from 'hooks/useLocalStorage/index';
 import { getAllVariables } from 'utils/collections';
+import i18n from 'src/i18n';
 
 const REFLECTION_DEBOUNCE_MS = 3000;
 
@@ -33,7 +34,7 @@ export default function useReflectionManagement(item, collection) {
    */
   const loadMethodsFromReflection = async (url, isManualRefresh = false) => {
     if (!url) {
-      return { methods: [], error: new Error('No URL provided') };
+      return { methods: [], error: new Error(i18n.t('ERRORS.NO_URL_PROVIDED')) };
     }
 
     const resolvedUrl = resolveUrl(url);

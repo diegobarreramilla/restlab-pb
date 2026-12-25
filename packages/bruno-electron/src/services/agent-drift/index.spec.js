@@ -76,4 +76,17 @@ describe('formatDrift', () => {
     expect(text.match(/last commit of that file/g)).toHaveLength(1);
     expect(text).toContain('- New route with no request: GET /users (declared at src/users.js:4).');
   });
+
+  it('says what a request sends differently from the description of its route', () => {
+    const changes = [
+      { change: 'missing', in: 'header', name: 'X-Tenant' },
+      { change: 'unknown', in: 'body', name: 'nick' },
+      { change: 'type', in: 'body', name: 'qty', expected: 'integer', actual: 'string' },
+      { change: 'missing', in: 'body', name: '' }
+    ];
+    const text = formatDrift({
+      collections: [{ name: 'shop', projectFolder: 'shop-api', source: 'file', findings: [{ kind: 'contract', request, route: { method: 'PUT', path: '/api/users/:id' }, changes }] }]
+    });
+    expect(text).toContain('header "X-Tenant" is required and not sent; body field "nick" is not in the description; body field "qty" is string and should be integer; a body is required and not sent.');
+  });
 });

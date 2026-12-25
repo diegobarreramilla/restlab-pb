@@ -15,10 +15,12 @@ import SettingsAiAssist from 'components/SettingsAiAssist';
 import DocsAction from 'components/Documentation/DocsAction';
 import { hasEffectiveAuth } from 'utils/auth';
 import { getFolderTags } from '@usebruno/common';
+import { useTranslation } from 'react-i18next';
 
 const AI_TABS = ['script', 'test', 'docs'];
 
 const FolderSettings = ({ collection, folder }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   let tab = 'headers';
   const { folderLevelSettingsSelectedTab } = collection;
@@ -93,30 +95,30 @@ const FolderSettings = ({ collection, folder }) => {
         <div className="flex items-start justify-between gap-4" data-testid="settings-tab-bar">
           <div className="flex flex-wrap items-center tabs" role="tablist">
             <div className={getTabClassname('headers')} role="tab" data-testid="folder-settings-tab-headers" onClick={() => setTab('headers')}>
-              Headers
+              {t('COMMON.HEADERS')}
               {activeHeadersCount > 0 && <sup className="ml-1 font-medium">{activeHeadersCount}</sup>}
             </div>
             <div className={getTabClassname('script')} role="tab" data-testid="folder-settings-tab-script" onClick={() => setTab('script')}>
-              Script
+              {t('COMMON.SCRIPT')}
               {hasScripts && <StatusDot />}
             </div>
             <div className={getTabClassname('test')} role="tab" data-testid="folder-settings-tab-test" onClick={() => setTab('test')}>
-              Test
+              {t('FOLDER_SETTINGS.TEST')}
               {hasTests && <StatusDot />}
             </div>
             <div className={getTabClassname('vars')} role="tab" data-testid="folder-settings-tab-vars" onClick={() => setTab('vars')}>
-              Vars
+              {t('COMMON.VARS')}
               {activeVarsCount > 0 && <sup className="ml-1 font-medium">{activeVarsCount}</sup>}
             </div>
             <div className={getTabClassname('auth')} role="tab" data-testid="folder-settings-tab-auth" onClick={() => setTab('auth')}>
-              Auth
+              {t('COMMON.AUTH')}
               {hasAuth && <StatusDot dataTestId="auth" />}
             </div>
             <div className={getTabClassname('docs')} role="tab" data-testid="folder-settings-tab-docs" onClick={() => setTab('docs')}>
-              Docs
+              {t('COMMON.DOCS')}
             </div>
             <div className={getTabClassname('settings')} role="tab" data-testid="folder-settings-tab-settings" onClick={() => setTab('settings')}>
-              Settings
+              {t('COMMON.SETTINGS')}
               {tags.length > 0 && <StatusDot />}
             </div>
           </div>

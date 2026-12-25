@@ -7,12 +7,20 @@ export const buildTitleBarLocators = (page: Page) => ({
   openWorkspaceOption: () => page.getByTestId('workspace-menu-open-workspace'),
   importWorkspaceOption: () => page.getByTestId('workspace-menu-import-workspace'),
   manageWorkspacesOption: () => page.getByTestId('workspace-menu-manage-workspaces'),
+  /** The «restlab» wordmark, which is also the Home button */
+  wordmark: () => page.getByTestId('app-titlebar').getByRole('button', { name: 'Home' }),
+  /** The drawn «restlab» inside the Home button */
+  wordmarkDrawing: () => page.getByTestId('app-titlebar').getByRole('button', { name: 'Home' }).getByTestId('brand-wordmark'),
+  goTo: () => page.getByTestId('titlebar-go-to'),
+  appearance: () => page.getByTestId('titlebar-appearance'),
+  themeMenu: () => page.getByRole('dialog', { name: 'Theme selector' }),
+  moreAppearanceSettings: () => page.getByTestId('appearance-more-settings'),
   responseLayoutToggle: () => page.getByTestId('app-titlebar').getByTestId('response-layout-toggle-btn'),
   /** The "Offline" / "Back online" label, present only while offline and for a moment after reconnecting */
   offlineBadge: () => page.getByTestId('app-titlebar').getByTestId('offline-badge'),
   /** The numbered module bar, shown in place of the app name while a collection tab is active */
   moduleNav: () => page.getByTestId('app-titlebar').getByTestId('module-nav'),
-  moduleNavItem: (module: 'requests' | 'environments' | 'specification' | 'runner' | 'git') => page.getByTestId(`module-nav-${module}`)
+  moduleNavItem: (module: 'requests' | 'environments' | 'specification' | 'simulator' | 'runner' | 'git') => page.getByTestId(`module-nav-${module}`)
 });
 
 export const clickImportWorkspace = async (page: Page) => {

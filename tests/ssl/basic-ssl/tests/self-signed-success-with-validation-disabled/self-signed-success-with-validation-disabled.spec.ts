@@ -6,10 +6,10 @@ test.describe.serial('self signed success with validation disabled', () => {
     test.setTimeout(2 * 60 * 1000);
 
     // Set up developer mode
-    await setSandboxMode(page, 'self-signed-badssl', 'developer');
+    await setSandboxMode(page, 'self-signed', 'developer');
 
     // Run the collection
-    await runCollection(page, 'self-signed-badssl');
+    await runCollection(page, 'self-signed');
 
     // Validate test results
     await validateRunnerResults(page, {
@@ -24,10 +24,10 @@ test.describe.serial('self signed success with validation disabled', () => {
     test.setTimeout(2 * 60 * 1000);
 
     // Set up safe mode
-    await setSandboxMode(page, 'self-signed-badssl', 'safe');
+    await setSandboxMode(page, 'self-signed', 'safe');
 
     // Run the collection
-    await runCollection(page, 'self-signed-badssl');
+    await runCollection(page, 'self-signed');
 
     // Validate test results
     await validateRunnerResults(page, {

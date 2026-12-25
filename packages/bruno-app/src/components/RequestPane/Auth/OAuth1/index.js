@@ -11,6 +11,7 @@ import SensitiveFieldWarning from 'components/SensitiveFieldWarning';
 import toast from 'react-hot-toast';
 import { sendRequest, browseFiles } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const signatureMethodLabels = {
   'HMAC-SHA1': 'HMAC-SHA1',
@@ -22,13 +23,14 @@ const signatureMethodLabels = {
   'PLAINTEXT': 'PLAINTEXT'
 };
 
-const placementLabels = {
-  header: 'Header',
-  query: 'Query Params',
-  body: 'Body'
+const placementLabelKeys = {
+  header: 'COMMON.HEADER',
+  query: 'REQUEST_PANE.QUERY_PARAMS',
+  body: 'COMMON.BODY'
 };
 
 const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const oauth1 = get(request, 'auth.oauth1', {});
@@ -61,7 +63,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
 
   const handlePrivateKeyChange = (val) => {
     if (val && /^@file\(/.test(val.trim())) {
-      toast.error('File references should be added using the "Upload File" button below');
+      toast.error(t('REQUEST_PANE.FILE_REFERENCES_SHOULD_BE_ADDED_USING'));
       return;
     }
     handleChange('privateKey', val);
@@ -118,12 +120,12 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           <IconSettings size={14} className="oauth1-icon" />
         </div>
         <span className="oauth1-section-label">
-          Configuration
+          {t('REQUEST_PANE.CONFIGURATION')}
         </span>
       </div>
 
       <div className="flex items-center gap-4 w-full">
-        <label className="block min-w-[140px]">Consumer Key</label>
+        <label className="block min-w-[140px]">{t('REQUEST_PANE.CONSUMER_KEY')}</label>
         <div className="single-line-editor-wrapper flex-1">
           <SingleLineEditor
             value={oauth1.consumerKey || ''}
@@ -141,7 +143,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
 
       {!oauth1.signatureMethod?.startsWith('RSA-') && (
         <div className="flex items-center gap-4 w-full">
-          <label className="block min-w-[140px]">Consumer Secret</label>
+          <label className="block min-w-[140px]">{t('REQUEST_PANE.CONSUMER_SECRET')}</label>
           <div className="single-line-editor-wrapper flex-1 flex items-center">
             <SingleLineEditor
               value={oauth1.consumerSecret || ''}
@@ -161,7 +163,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
       )}
 
       <div className="flex items-center gap-4 w-full">
-        <label className="block min-w-[140px]">Token</label>
+        <label className="block min-w-[140px]">{t('REQUEST_PANE.TOKEN')}</label>
         <div className="single-line-editor-wrapper flex-1">
           <SingleLineEditor
             value={oauth1.accessToken || ''}
@@ -178,7 +180,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
       </div>
 
       <div className="flex items-center gap-4 w-full">
-        <label className="block min-w-[140px]">Token Secret</label>
+        <label className="block min-w-[140px]">{t('REQUEST_PANE.TOKEN_SECRET')}</label>
         <div className="single-line-editor-wrapper flex-1 flex items-center">
           <SingleLineEditor
             value={oauth1.accessTokenSecret || ''}
@@ -202,12 +204,12 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           <IconShieldLock size={14} className="oauth1-icon" />
         </div>
         <span className="oauth1-section-label">
-          Signature
+          {t('REQUEST_PANE.SIGNATURE')}
         </span>
       </div>
 
       <div className="flex items-center gap-4 w-full">
-        <label className="block min-w-[140px]">Signature Method</label>
+        <label className="block min-w-[140px]">{t('REQUEST_PANE.SIGNATURE_METHOD')}</label>
         <div className={`inline-flex items-center ${readOnly ? 'cursor-not-allowed' : 'cursor-pointer'} oauth1-dropdown-selector`}>
           <MenuDropdown
             disabled={readOnly}
@@ -230,7 +232,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
 
       {oauth1.signatureMethod?.startsWith('RSA-') && (
         <div className="flex items-start gap-4 w-full">
-          <label className="block min-w-[140px] mt-1">Private Key</label>
+          <label className="block min-w-[140px] mt-1">{t('REQUEST_PANE.PRIVATE_KEY')}</label>
           {isFileRef ? (
             <div className="private-key-editor-wrapper flex-1 flex items-center gap-2">
               <IconFile size={16} className="oauth1-icon flex-shrink-0" />
@@ -238,7 +240,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
               <button
                 className="flex-shrink-0 oauth1-icon cursor-pointer disabled:cursor-not-allowed"
                 onClick={handleClearFile}
-                title="Clear file"
+                title={t('REQUEST_PANE.CLEAR_FILE')}
                 type="button"
                 disabled={readOnly}
               >
@@ -266,12 +268,12 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
                 <button
                   className="flex items-center gap-1 oauth1-icon cursor-pointer disabled:cursor-not-allowed text-link"
                   onClick={handleBrowse}
-                  title="Select File"
+                  title={t('COMMON.SELECT_FILE')}
                   type="button"
                   disabled={readOnly}
                 >
                   <IconUpload size={14} />
-                  <span className="text-xs">Upload File</span>
+                  <span className="text-xs">{t('REQUEST_PANE.UPLOAD_FILE')}</span>
                 </button>
               </div>
             </div>
@@ -280,11 +282,11 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
       )}
 
       <div className="flex items-center gap-4 w-full">
-        <label className="block min-w-[140px]">Add Params To</label>
+        <label className="block min-w-[140px]">{t('REQUEST_PANE.ADD_PARAMS_TO')}</label>
         <div className={`inline-flex items-center ${readOnly ? 'cursor-not-allowed' : 'cursor-pointer'} oauth1-dropdown-selector`}>
           <MenuDropdown
             disabled={readOnly}
-            items={Object.entries(placementLabels).map(([value, label]) => ({
+            items={Object.entries(placementLabelKeys).map(([value, labelKey]) => [value, t(labelKey)]).map(([value, label]) => ({
               id: value,
               label,
               onClick: () => handleChange('placement', value)
@@ -294,7 +296,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
             placement="bottom-end"
           >
             <div className="flex items-center justify-end oauth1-dropdown-label select-none">
-              {placementLabels[oauth1.placement] || 'Header'}
+              {t(placementLabelKeys[oauth1.placement] || 'COMMON.HEADER')}
               <IconCaretDown className="caret ml-1 mr-1" size={14} strokeWidth={2} />
             </div>
           </MenuDropdown>
@@ -305,7 +307,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
         <div className="flex items-center gap-4 w-full">
           <label className="block min-w-[140px]"></label>
           <span className="text-xs opacity-60">
-            Body placement requires a form-urlencoded body. Non-form payloads will be replaced with OAuth parameters.
+            {t('REQUEST_PANE.BODY_PLACEMENT_REQUIRES_A_FORM_URLENCODED')}
           </span>
         </div>
       )}
@@ -329,7 +331,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
               handleChange('includeBodyHash', !oauth1.includeBodyHash);
             }}
           >
-            Include Body Hash
+            {t('REQUEST_PANE.INCLUDE_BODY_HASH')}
           </label>
         </div>
       </div>
@@ -345,7 +347,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           <IconAdjustmentsHorizontal size={14} className="oauth1-icon" />
         </div>
         <span className="oauth1-section-label">
-          Advanced
+          {t('REQUEST_PANE.ADVANCED')}
         </span>
         <IconChevronRight
           size={14}
@@ -356,7 +358,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
       {advancedOpen && (
         <>
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Callback URL</label>
+            <label className="block min-w-[140px]">{t('REQUEST_PANE.CALLBACK_URL')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.callbackUrl || ''}
@@ -373,7 +375,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Verifier</label>
+            <label className="block min-w-[140px]">{t('REQUEST_PANE.VERIFIER')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.verifier || ''}
@@ -390,7 +392,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Timestamp</label>
+            <label className="block min-w-[140px]">{t('COMMON.TIMESTAMP')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.timestamp || ''}
@@ -407,7 +409,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Nonce</label>
+            <label className="block min-w-[140px]">{t('REQUEST_PANE.NONCE')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.nonce || ''}
@@ -424,7 +426,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Version</label>
+            <label className="block min-w-[140px]">{t('REQUEST_PANE.VERSION')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.version || ''}
@@ -441,7 +443,7 @@ const OAuth1 = ({ item = {}, collection, request, save, updateAuth, readOnly }) 
           </div>
 
           <div className="flex items-center gap-4 w-full">
-            <label className="block min-w-[140px]">Realm</label>
+            <label className="block min-w-[140px]">{t('REQUEST_PANE.REALM')}</label>
             <div className="single-line-editor-wrapper flex-1">
               <SingleLineEditor
                 value={oauth1.realm || ''}

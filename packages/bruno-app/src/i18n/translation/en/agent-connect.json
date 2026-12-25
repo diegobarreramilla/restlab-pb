@@ -1,0 +1,22 @@
+{
+  "AGENT_CONNECT": {
+    "TITLE": "Connect your coding agent",
+    "WHAT": "Claude Code, Codex, Cursor or another agent you use calls RestLab from your terminal over MCP: it reads your last failed request with secrets hidden, has RestLab send a request again, and proposes changes you review.",
+    "NOTHING_TO_INSTALL": "There is nothing to download: the server is part of RestLab. Turn it on and copy one line into your agent.",
+    "OFF_LINE": "Off: no program can call RestLab.",
+    "WAITING": "waiting",
+    "CONNECTED_LINE": "Connected: {{agent}}, as the agent names itself. Last call at {{time}}.",
+    "NOT_RUNNING": "not running",
+    "AN_AGENT": "An agent",
+    "CLIENT": "Agent",
+    "OTHERS": "Others",
+    "HINT_CLAUDE_CODE": "Run once in a terminal",
+    "HINT_CODEX": "Add to config.toml in the .codex folder of your home folder",
+    "HINT_MCP_JSON": "Add to mcp.json (Cursor and others)",
+    "TOKEN_NOTE": "What you copy carries your token, which lets any program that has it use these tools: it stays in your terminal history and in the agent's configuration, so keep it out of shared files. A new token, made in Preferences, replaces it at once; then add the server to your agent again.",
+    "MORE": "Port and token in Preferences › Agent",
+    "WAITING_LINE_one": "Listening on {{url}}. No agent has called in the last minute.",
+    "WAITING_LINE_other": "Listening on {{url}}. No agent has called in the last {{count}} minutes.",
+    "ARIA_DETAIL": "MCP: {{detail}}"
+  }
+}

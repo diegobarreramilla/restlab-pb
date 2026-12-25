@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import get from 'lodash/get';
 import { interpolate } from '@usebruno/common';
 import { resolveInheritedAuth } from 'utils/auth';
@@ -13,13 +14,19 @@ import {
 export const PLAINTEXT_SCOPE = 'plaintext';
 
 export const SENSITIVE_FIELD_WARNING = {
-  USED_AS_PLAIN_TEXT: 'Store sensitive info as a secret variable or in a .env file',
-  MARK_AS_SECRET: 'Mark the environment variable as secret for better security',
-  USED_IN_SENSITIVE_FIELD: 'This variable is used in sensitive fields. Add it as a secret for security'
+  get USED_AS_PLAIN_TEXT() {
+    return i18n.t('MESSAGES.SENSITIVE_PLAIN_TEXT');
+  },
+  get MARK_AS_SECRET() {
+    return i18n.t('MESSAGES.SENSITIVE_MARK_SECRET');
+  },
+  get USED_IN_SENSITIVE_FIELD() {
+    return i18n.t('MESSAGES.SENSITIVE_USED');
+  }
 };
 
 export const plainVariableUsageWarning = (variableName) => (
-  `"${variableName}" is used in a sensitive field and is stored in plain text. Move it to an environment as a secret.`
+  i18n.t('MESSAGES.SENSITIVE_PLAIN_VARIABLE', { name: variableName })
 );
 
 const SENSITIVE_REQUEST_PATHS = [
@@ -41,8 +48,11 @@ const SENSITIVE_REQUEST_PATHS = [
   'request.auth.akamaiEdgegrid.clientSecret'
 ];
 
+const SCOPE_NAME_KEYS = { collection: 'COMMON.COLLECTION', folder: 'APP.FOLDER', request: 'COMMON.REQUEST' };
+const scopeName = (scope) => (SCOPE_NAME_KEYS[scope] ? i18n.t(SCOPE_NAME_KEYS[scope]).toLowerCase() : scope);
+
 export const scopedSensitiveWarning = (variableName, scope) => (
-  `"${variableName}" is a ${scope} variable and is stored in plain text. Move it to an environment as a secret.`
+  i18n.t('MESSAGES.SENSITIVE_SCOPED_VARIABLE', { name: variableName, scope: scopeName(scope) })
 );
 
 const getNoWarning = () => ({

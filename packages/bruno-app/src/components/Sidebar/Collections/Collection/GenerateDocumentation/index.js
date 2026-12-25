@@ -2,8 +2,6 @@ import React, { useCallback, useMemo, useState, Fragment } from 'react';
 import { useSelector } from 'react-redux';
 import { cloneDeep } from 'lodash';
 import * as FileSaver from 'file-saver';
-import jsyaml from 'js-yaml';
-import jsesc from 'jsesc';
 import toast from 'react-hot-toast';
 import { IconBook, IconCheck, IconAlertTriangle, IconLoader2 } from '@tabler/icons';
 
@@ -13,34 +11,38 @@ import StyledWrapper from './StyledWrapper';
 import CollectionVersionInfo from './CollectionVersionInfo';
 import EnvironmentSelectionList from './EnvironmentSelectionList';
 import Advanced from './Advanced';
-import { useApp } from 'providers/App';
 import useCollectionGitRemoteUrl from 'hooks/useCollectionGitRemoteUrl';
-import { transformCollectionToSaveToExportAsFile, findCollectionByUid, areItemsLoading, sortItemsBySidebarOrder, getCollectionItemCounts, getCollectionVersion, getUniqueTagsFromItems } from 'utils/collections/index';
+import { transformCollectionToSaveToExportAsFile, findCollectionByUid, areItemsLoading, sortItemsBySidebarOrder, getCollectionItemCounts, getCollectionVersion, getUniqueTagsFromItems, getTreePathFromCollectionToItem, findItemInCollection } from 'utils/collections/index';
 import { brunoToOpenCollection } from '@usebruno/converters';
-import { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } from '@usebruno/common';
-import { APP_NAME } from 'utils/branding';
+import { generateApiDocs, getApiDocsFileName, selectDocsItems, utils } from '@usebruno/common';
+import { useTranslation } from 'react-i18next';
 
-const FEATURES = [
-  'Standalone HTML file - no server required',
-  'Interactive API playground',
-  'Host on any static file server'
-];
+const FEATURE_KEYS = ['MESSAGES.DOCS_STANDALONE', 'MESSAGES.DOCS_EXPLORE', 'MESSAGES.DOCS_SECRETS'];
 
-const CollectionNotFound = ({ onClose }) => (
-  <Portal>
-    <Modal size="md" title="Generate Documentation" confirmText="Close" handleConfirm={onClose} hideCancel>
-      <StyledWrapper>
-        <div className="flex items-center gap-2 text-warning">
-          <IconAlertTriangle size={16} className="shrink-0" />
-          <span>Collection not found. It may have been deleted or is no longer available.</span>
-        </div>
-      </StyledWrapper>
-    </Modal>
-  </Portal>
-);
+const CollectionNotFound = ({ onClose }) => {
+  const { t } = useTranslation();
+  return (
+    <Portal>
+      <Modal size="md" title={t('SIDEBAR.GENERATE_DOCUMENTATION')} confirmText={t('COMMON.CLOSE')} handleConfirm={onClose} hideCancel>
+        <StyledWrapper>
+          <div className="flex items-center gap-2 text-warning">
+            <IconAlertTriangle size={16} className="shrink-0" />
+            <span>{t('SIDEBAR.COLLECTION_NOT_FOUND_IT_MAY_HAVE')}</span>
+          </div>
+        </StyledWrapper>
+      </Modal>
+    </Portal>
+  );
+};
 
-const GenerateDocumentation = ({ onClose, collectionUid }) => {
-  const { version } = useApp();
+const NO_TAGS = { include: [], exclude: [] };
+
+// An environment may take variables from another one the page does not carry
+const withInheritedVariables = (environments, environment) =>
+  utils.resolveEnvironmentInheritance({ environments, targetEnvironment: environment, merge: true });
+
+const GenerateDocumentation = ({ onClose, collectionUid, folderUid }) => {
+  const { t } = useTranslation();
   const collection = useSelector((state) =>
     findCollectionByUid(state.collections.collections, collectionUid)
   );
@@ -85,17 +87,27 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
   const [filterByTags, setFilterByTags] = useState(false);
   const [docTags, setDocTags] = useState({ include: [], exclude: [] });
   const [includeGitLink, setIncludeGitLink] = useState(true);
+  const [tryIt, setTryIt] = useState(true);
+  const [includeScripts, setIncludeScripts] = useState(false);
+  const [includeGlobals, setIncludeGlobals] = useState(false);
+  const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
+  const globalEnvironment = globalEnvironments?.find((environment) => environment.uid === activeGlobalEnvironmentUid);
+
+  const folderPath = useMemo(() => {
+    const folder = folderUid && collection ? findItemInCollection(collection, folderUid) : null;
+    return folder ? getTreePathFromCollectionToItem(collection, folder).map((item) => item.name) : [];
+  }, [collection, folderUid]);
 
   const activeTags = useMemo(
-    () => (filterByTags ? docTags : { include: [], exclude: [] }),
+    () => (filterByTags ? docTags : NO_TAGS),
     [filterByTags, docTags]
   );
 
   const { folderCount, requestCount } = useMemo(
     () => getCollectionItemCounts(
-      filterRequestItemsByTags(sortItemsBySidebarOrder(collection?.items || []), activeTags.include, activeTags.exclude)
+      selectDocsItems(sortItemsBySidebarOrder(collection?.items || []), { tags: activeTags, folderPath })
     ),
-    [collection?.items, activeTags]
+    [collection?.items, activeTags, folderPath]
   );
 
   const { gitCollectionUrl, isResolved: gitUrlLoaded } = useCollectionGitRemoteUrl(collection?.pathname);
@@ -103,41 +115,49 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
 
   const handleGenerate = useCallback(async () => {
     try {
-      // The viewer ships with the app and is embedded in the file, so the page opens with no network
-      const inlineAssets = await window.ipcRenderer.invoke('renderer:get-api-docs-assets');
+      const viewer = await import('@usebruno/common/api-docs-viewer');
       const collectionCopy = cloneDeep(collection);
 
       // Match the sidebar's ordering (folders then requests, by seq, at every depth)
       // so the generated docs read in the same order as the collection tree.
       collectionCopy.items = sortItemsBySidebarOrder(collectionCopy.items);
 
-      collectionCopy.environments = (collectionCopy.environments || []).filter((env) => selectedEnvUidsSet.has(env.uid));
+      collectionCopy.environments = (collectionCopy.environments || [])
+        .filter((env) => selectedEnvUidsSet.has(env.uid))
+        .map((env) => withInheritedVariables(collection.environments, env));
 
       const transformedCollection = transformCollectionToSaveToExportAsFile(collectionCopy);
 
-      const htmlContent = generateApiDocsHtml(
+      const { content, hiddenSecrets } = generateApiDocs(
         transformedCollection,
         {
           tags: activeTags,
           gitCollectionUrl: includeGitLink ? gitCollectionUrl : undefined,
           collectionVersion: currentVersion,
           exportedAt: new Date().toISOString(),
-          exportedUsing: version ? `${APP_NAME}/${version}` : APP_NAME,
-          inlineAssets
+          folderPath,
+          tryIt,
+          includeScripts,
+          globalVariables: includeGlobals && globalEnvironment
+            ? withInheritedVariables(globalEnvironments, globalEnvironment).variables
+            : undefined,
+          viewer
         },
-        { brunoToOpenCollection, dumpYaml: jsyaml.dump, escapeString: jsesc }
+        { brunoToOpenCollection }
       );
 
-      const fileName = getApiDocsFileName(collection.name);
-      FileSaver.saveAs(new Blob([htmlContent], { type: 'text/html' }), fileName);
+      const fileName = getApiDocsFileName([collection.name, ...folderPath].join(' - '));
+      FileSaver.saveAs(new Blob([content], { type: 'text/html' }), fileName);
 
-      toast.success('Documentation generated successfully');
+      toast.success(hiddenSecrets > 0
+        ? t('SIDEBAR.DOCS_GENERATED_WITHOUT_SECRETS', { count: hiddenSecrets })
+        : t('SIDEBAR.DOCUMENTATION_GENERATED_SUCCESSFULLY'));
       onClose();
     } catch (error) {
       console.error('Error generating documentation:', error);
-      toast.error('Failed to generate documentation');
+      toast.error(t('SIDEBAR.FAILED_TO_GENERATE_DOCUMENTATION'));
     }
-  }, [collection, version, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl]);
+  }, [collection, onClose, currentVersion, selectedEnvUidsSet, activeTags, includeGitLink, gitCollectionUrl, folderPath, tryIt, includeScripts, includeGlobals, globalEnvironment, globalEnvironments, t]);
 
   if (!collection) {
     return <CollectionNotFound onClose={onClose} />;
@@ -147,9 +167,9 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
     <Portal>
       <Modal
         size="md"
-        title="Generate Documentation"
-        confirmText={isLoading ? 'Loading...' : 'Generate'}
-        cancelText="Cancel"
+        title={t('SIDEBAR.GENERATE_DOCUMENTATION')}
+        confirmText={isLoading ? 'Loading...' : t('SIDEBAR.GENERATE')}
+        cancelText={t('COMMON.CANCEL')}
         handleConfirm={isLoading ? undefined : handleGenerate}
         handleCancel={onClose}
         confirmDisabled={isLoading || (includeGitLink && !gitUrlLoaded)}
@@ -158,20 +178,20 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
           {isLoading ? (
             <div className="flex items-center justify-center gap-3 py-8">
               <IconLoader2 size={20} className="animate-spin" aria-hidden="true" />
-              <span>Loading collection...</span>
+              <span>{t('SIDEBAR.LOADING_COLLECTION')}</span>
             </div>
           ) : (
             <div className="content">
               <h3 className="title flex items-center gap-2 mt-2 font-medium">
                 <IconBook size={18} aria-hidden="true" />
-                <span>Interactive API Documentation</span>
+                <span>{t('SIDEBAR.INTERACTIVE_API_DOCUMENTATION')}</span>
               </h3>
               <p className="description mb-4">
-                Generate a standalone HTML file that can be hosted anywhere or shared with your team.
+                {t('SIDEBAR.GENERATE_A_STANDALONE_HTML_FILE_THAT')}
               </p>
 
               <ul className="features flex flex-col list-none gap-2 p-0 mb-4">
-                {FEATURES.map((feature) => (
+                {FEATURE_KEYS.map((key) => t(key)).map((feature) => (
                   <li key={feature} className="flex items-center gap-2.5">
                     <IconCheck size={16} className="check-icon flex-shrink-0" aria-hidden="true" />
                     <span>{feature}</span>
@@ -180,13 +200,13 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
               </ul>
 
               <div className="config-card mb-4">
-                <CollectionVersionInfo name={collection.name} version={currentVersion} folderCount={folderCount} requestCount={requestCount} environmentCount={environments.length} />
+                <CollectionVersionInfo name={[collection.name, ...folderPath].join(' / ')} version={currentVersion} folderCount={folderCount} requestCount={requestCount} environmentCount={environments.length} />
                 {environments.length > 0 && (
                   <Fragment>
                     <div className="card-divider" />
                     <div className="env-section">
                       <EnvironmentSelectionList
-                        title="Environments To Include"
+                        title={t('SIDEBAR.ENVIRONMENTS_TO_INCLUDE')}
                         environments={environments}
                         selectedUids={selectedEnvUids}
                         onToggle={toggleEnv}
@@ -206,11 +226,18 @@ const GenerateDocumentation = ({ onClose, collectionUid }) => {
                   includeGitLink={includeGitLink}
                   onGitLinkToggle={() => setIncludeGitLink((prev) => !prev)}
                   hasGitUrl={hasGitUrl}
+                  tryIt={tryIt}
+                  onTryItToggle={() => setTryIt((prev) => !prev)}
+                  includeScripts={includeScripts}
+                  onScriptsToggle={() => setIncludeScripts((prev) => !prev)}
+                  globalEnvironmentName={globalEnvironment?.name}
+                  includeGlobals={includeGlobals}
+                  onGlobalsToggle={() => setIncludeGlobals((prev) => !prev)}
                 />
               </div>
 
               <p className="note m-0">
-                The generated file is self-contained: it opens in any browser without an internet connection.
+                {t('SIDEBAR.THE_GENERATED_FILE_IS_SELF_CONTAINED')}
               </p>
             </div>
           )}

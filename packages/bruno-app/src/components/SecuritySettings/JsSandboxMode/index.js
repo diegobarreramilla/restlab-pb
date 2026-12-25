@@ -6,26 +6,28 @@ import Dropdown from 'components/Dropdown';
 import { saveCollectionSecurityConfig } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
 import ToolHint from 'components/ToolHint';
+import { useTranslation } from 'react-i18next';
 
 const SANDBOX_OPTIONS = [
   {
     key: 'safe',
-    label: 'Safe Mode',
-    description: 'JavaScript code is executed in a secure sandbox and cannot access your filesystem or execute system commands.',
+    labelKey: 'COLLECTION_SETTINGS.SAFE_MODE',
+    descriptionKey: 'COLLECTION_SETTINGS.JAVASCRIPT_CODE_IS_EXECUTED_IN_A',
     icon: IconShieldCheck,
     recommended: true
   },
   {
     key: 'developer',
-    label: 'Developer Mode',
-    description: 'JavaScript code has access to the filesystem, can execute system commands and access sensitive information.',
+    labelKey: 'COLLECTION_SETTINGS.DEVELOPER_MODE',
+    descriptionKey: 'COLLECTION_SETTINGS.JAVASCRIPT_CODE_HAS_ACCESS_TO_THE',
     icon: IconCode,
-    warning: 'Use only if you trust the authors of the collection',
+    warningKey: 'MESSAGES.SANDBOX_WARNING',
     recommended: false
   }
 ];
 
 const JsSandboxMode = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const dropdownRef = useRef(null);
   const [selectedMode, setSelectedMode] = useState(collection?.securityConfig?.jsSandboxMode || 'safe');
@@ -63,7 +65,7 @@ const JsSandboxMode = ({ collection }) => {
       })
       .catch((err) => {
         console.error(err);
-        toast.error('Failed to update sandbox mode');
+        toast.error(t('COLLECTION_SETTINGS.FAILED_TO_UPDATE_SANDBOX_MODE'));
       });
   };
 
@@ -93,11 +95,11 @@ const JsSandboxMode = ({ collection }) => {
               />
             </div>
             <OptionIcon size={24} strokeWidth={1.5} />
-            {option.label}
-            {option.recommended && <span className="recommended-badge">Recommended</span>}
+            {t(option.labelKey)}
+            {option.recommended && <span className="recommended-badge">{t('COLLECTION_SETTINGS.RECOMMENDED')}</span>}
           </div>
-          {option.warning && (<div><span className="developer-mode-warning">{option.warning}</span></div>)}
-          <div className="sandbox-option-description">{option.description}</div>
+          {option.warningKey && (<div><span className="developer-mode-warning">{t(option.warningKey)}</span></div>)}
+          <div className="sandbox-option-description">{t(option.descriptionKey)}</div>
         </div>
       </button>
     );
@@ -105,7 +107,7 @@ const JsSandboxMode = ({ collection }) => {
 
   const triggerIcon = (
     <div>
-      <ToolHint text={`${selectedMode === 'developer' ? 'Developer Mode' : 'Safe Mode'}`} toolhintId="JavascriptSandboxToolhintId" place="bottom">
+      <ToolHint text={`${selectedMode === 'developer' ? t('MESSAGES.DEVELOPER_MODE') : t('MESSAGES.SAFE_MODE')}`} toolhintId="JavascriptSandboxToolhintId" place="bottom">
         <div className={`sandbox-icon ${selectedMode === 'developer' ? 'developer-mode' : 'safe-mode'}`} data-testid="sandbox-mode-selector">
           {selectedMode === 'developer' ? <IconCode size={14} strokeWidth={2} /> : <IconShieldCheck size={14} strokeWidth={2} />}
         </div>
@@ -117,7 +119,7 @@ const JsSandboxMode = ({ collection }) => {
     <StyledWrapper className="flex" onKeyDown={handleKeyDown}>
       <Dropdown onCreate={onDropdownCreate} icon={triggerIcon} placement="bottom-start">
         <div className="sandbox-dropdown">
-          <div className="sandbox-header">JavaScript Sandbox</div>
+          <div className="sandbox-header">{t('COLLECTION_SETTINGS.JAVASCRIPT_SANDBOX')}</div>
           {SANDBOX_OPTIONS.map(renderOption)}
         </div>
       </Dropdown>

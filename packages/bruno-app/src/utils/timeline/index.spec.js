@@ -13,7 +13,7 @@ const hop = (url, host) => [
   info(`Preparing request to ${url}`),
   { type: 'request', message: `GET ${url}` },
   header('Accept: application/json, text/plain, */*'),
-  header('User-Agent: bruno-runtime/2.0.0'),
+  header('User-Agent: restlab/1.0.0'),
   header('Accept-Encoding: gzip, compress, deflate, br'),
   header(`Host: ${host}`),
   header('Connection: keep-alive'),
@@ -31,7 +31,7 @@ describe('sentHeadersFromTimeline', () => {
   test('returns every header of the request block in wire order', () => {
     expect(sentHeadersFromTimeline(singleHop)).toEqual([
       { name: 'Accept', value: 'application/json, text/plain, */*' },
-      { name: 'User-Agent', value: 'bruno-runtime/2.0.0' },
+      { name: 'User-Agent', value: 'restlab/1.0.0' },
       { name: 'Accept-Encoding', value: 'gzip, compress, deflate, br' },
       { name: 'Host', value: 'localhost:6000' },
       { name: 'Connection', value: 'keep-alive' }

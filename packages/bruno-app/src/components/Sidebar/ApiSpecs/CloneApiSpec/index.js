@@ -13,10 +13,12 @@ import { formatIpcError } from 'utils/common/error';
 import path from 'utils/common/path';
 import { getApiSpecPathKey, hasUnsavedApiSpecChanges } from 'utils/api-specs';
 import { sanitizeName, validateName, validateNameError } from 'utils/common/regex';
+import { useTranslation } from 'react-i18next';
 
 const MAX_FILENAME_LENGTH = 255;
 
 const CloneApiSpec = ({ apiSpec, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const workspaceLocation = useDefaultApiSpecLocation();
   const sourceFolder = path.dirname(apiSpec.pathname);
@@ -32,20 +34,19 @@ const CloneApiSpec = ({ apiSpec, onClose }) => {
     validationSchema: Yup.object({
       name: Yup.string()
         .trim()
-        .max(maxNameLength, `must be ${maxNameLength} characters or less`)
+        .max(maxNameLength, t('SIDEBAR.MUST_BE_CHARACTERS_OR_LESS', { maxNameLength }))
         .test('is-valid-filename', function (value) {
           return validateName(value) ? true : this.createError({ message: validateNameError(value) });
         })
-        .required('name is required'),
-      location: Yup.string().test('has-location', 'location is required', (value) => Boolean(value || defaultLocation))
+        .required(t('COMMON.NAME_IS_REQUIRED_LOWER')),
+      location: Yup.string().test('has-location', t('SIDEBAR.LOCATION_IS_REQUIRED'), (value) => Boolean(value || defaultLocation))
     }),
     onSubmit: (values) =>
       dispatch(cloneApiSpec({ uid: apiSpec.uid, name: values.name.trim(), location: values.location || defaultLocation }))
         .then(() => {
-          toast.success('API Spec cloned');
           onClose();
         })
-        .catch((err) => toast.error(formatIpcError(err) || 'An error occurred while cloning the API Spec'))
+        .catch((err) => toast.error(formatIpcError(err) || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_CLONING_THE')))
   });
 
   const browse = () => {
@@ -63,13 +64,13 @@ const CloneApiSpec = ({ apiSpec, onClose }) => {
     ...(usesOtherFiles && getApiSpecPathKey(location) !== getApiSpecPathKey(sourceFolder)
       ? [{
           testId: 'api-spec-relative-refs-warning',
-          message: 'This spec uses other files through relative references, and only this file is copied. Clone it into the same folder to keep those references working.'
+          message: t('SIDEBAR.THIS_SPEC_USES_OTHER_FILES_THROUGH')
         }]
       : []),
     ...(hasUnsavedApiSpecChanges(apiSpec)
       ? [{
           testId: 'api-spec-unsaved-warning',
-          message: 'You have unsaved changes in this spec. The clone is made from the saved file, so those changes will not be included.'
+          message: t('SIDEBAR.YOU_HAVE_UNSAVED_CHANGES_IN_THIS')
         }]
       : [])
   ];
@@ -77,8 +78,8 @@ const CloneApiSpec = ({ apiSpec, onClose }) => {
   return (
     <Modal
       size="md"
-      title="Clone API Spec"
-      confirmText="Clone"
+      title={t('SIDEBAR.CLONE_API_SPEC')}
+      confirmText={t('SIDEBAR.CLONE')}
       confirmDisabled={formik.isSubmitting}
       handleConfirm={formik.handleSubmit}
       handleCancel={onClose}
@@ -86,7 +87,7 @@ const CloneApiSpec = ({ apiSpec, onClose }) => {
     >
       <form className="bruno-form" onSubmit={(e) => e.preventDefault()}>
         <label htmlFor="api-spec-clone-name" className="block font-semibold">
-          Name
+          {t('COMMON.NAME')}
         </label>
         <input
           id="api-spec-clone-name"

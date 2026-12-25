@@ -8,8 +8,11 @@ import filter from 'lodash/filter';
 import brunoPath from 'utils/common/path';
 import ConfirmMoveDrafts from './ConfirmMoveDrafts';
 import StyledWrapper from './StyledWrapper';
+import { getWorkspaceDisplayName } from 'utils/workspaces';
+import { useTranslation } from 'react-i18next';
 
 const MoveToWorkspace = ({ onClose, collectionUid }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const collection = useSelector((state) => findCollectionByUid(state.collections.collections, collectionUid));
   const activeWorkspace = useSelector((state) =>
@@ -26,7 +29,7 @@ const MoveToWorkspace = ({ onClose, collectionUid }) => {
 
   const onConfirm = () => {
     if (!collection) {
-      toast.error('Collection not found');
+      toast.error(t('SIDEBAR.COLLECTION_NOT_FOUND'));
       onClose();
       return;
     }
@@ -36,17 +39,17 @@ const MoveToWorkspace = ({ onClose, collectionUid }) => {
     setIsMoving(true);
     dispatch(moveCollectionToWorkspace(collection.uid))
       .then(() => {
-        toast.success('Collection moved into workspace');
+        toast.success(t('SIDEBAR.COLLECTION_MOVED_INTO_WORKSPACE'));
         onClose();
       })
       .catch((err) => {
-        toast.error(err?.message || 'An error occurred while moving the collection');
+        toast.error(err?.message || t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_MOVING_THE'));
         setIsMoving(false);
       });
   };
 
   if (!collection) {
-    return <div>Collection not found</div>;
+    return <div>{t('SIDEBAR.COLLECTION_NOT_FOUND')}</div>;
   }
 
   if (!activeWorkspace?.pathname) {
@@ -64,25 +67,25 @@ const MoveToWorkspace = ({ onClose, collectionUid }) => {
     <StyledWrapper>
       <Modal
         size="sm"
-        title="Move into Workspace"
-        confirmText={isMoving ? 'Moving...' : 'Move'}
+        title={t('SIDEBAR.MOVE_INTO_WORKSPACE')}
+        confirmText={isMoving ? 'Moving...' : t('SIDEBAR.MOVE')}
         confirmDisabled={isMoving}
         handleConfirm={onConfirm}
         handleCancel={onClose}
       >
         <p className="mb-4">
-          This will move the following collection's files into {activeWorkspace?.name} workspace.
+          {t('SIDEBAR.THIS_WILL_MOVE_THE_FOLLOWING_COLLECTION', { name: getWorkspaceDisplayName(activeWorkspace) })}
         </p>
         <div className="collection-info-card">
           <div className="collection-name">{collection.name}</div>
           <div className="collection-path">{collection.pathname}</div>
         </div>
         <div className="mt-3 collection-info-card">
-          <div className="collection-label">Destination</div>
+          <div className="collection-label">{t('SIDEBAR.DESTINATION')}</div>
           <div className="collection-path">{targetLocation}</div>
         </div>
         <p className="mt-4 text-muted text-sm">
-          The collection reloads from its new location, so any open request tabs will close.
+          {t('SIDEBAR.THE_COLLECTION_RELOADS_FROM_ITS_NEW')}
         </p>
       </Modal>
     </StyledWrapper>

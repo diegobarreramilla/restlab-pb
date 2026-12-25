@@ -1,0 +1,25 @@
+{
+  "RESPONSE_EXAMPLE": {
+    "EXAMPLE_NAME": "Nombre del ejemplo<c0>*</c0>",
+    "PRETTIFY": "Dar formato",
+    "ENTER_EXAMPLE_DESCRIPTION": "Escribe la descripción del ejemplo...",
+    "IS_ALREADY_ADDED": "«{{fileBasename}}» ya está añadido",
+    "QUERY_PARAMETERS": "Parámetros de consulta",
+    "PATH_PARAMETERS": "Parámetros de ruta",
+    "PATH_VARIABLES_ARE_AUTOMATICALLY_ADDED_WHENEVER": "Las variables de ruta se añaden solas cuando la URL usa la plantilla<c0>:name</c0>.",
+    "FOR_EXAMPLE": "Por ejemplo:",
+    "SELECT_STATUS": "Seleccionar estado",
+    "TRY_RESULT": "Resultado de la prueba",
+    "ENTER_EXAMPLE_NAME": "Escribe el nombre del ejemplo",
+    "ENTER_EXAMPLE_DESCRIPTION_2": "Escribe la descripción del ejemplo",
+    "EDIT_EXAMPLE": "Editar ejemplo",
+    "TRY": "Probar",
+    "OPEN_THIS_EXAMPLE_AS_A_NEW": "Abrir este ejemplo como una petición nueva y enviarla",
+    "FAILED_TO_TRY_EXAMPLE": "No se pudo probar el ejemplo",
+    "CREATE_RESPONSE_EXAMPLE": "Crear ejemplo de respuesta",
+    "CREATE_EXAMPLE": "Crear ejemplo",
+    "FILES_ALREADY_ADDED_SKIPPED_one": "{{count}} archivo ya estaba añadido y se omitió",
+    "FILES_ALREADY_ADDED_SKIPPED_other": "{{count}} archivos ya estaban añadidos y se omitieron",
+    "FILES_ALREADY_ADDED_SKIPPED_many": "{{count}} archivos ya estaban añadidos y se omitieron"
+  }
+}

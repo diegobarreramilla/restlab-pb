@@ -11,6 +11,7 @@ import {
 import get from 'lodash/get';
 import Button from 'ui/Button';
 import { getMockResponseDescriptionError, getMockResponseNameInputError } from 'utils/mock-server/mock-responses';
+import { useTranslation } from 'react-i18next';
 
 const MockResponseTopBar = ({
   item,
@@ -23,6 +24,7 @@ const MockResponseTopBar = ({
   onDelete,
   copiedFrom
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const example = useMemo(() => {
@@ -69,7 +71,7 @@ const MockResponseTopBar = ({
                     value={example?.name || ''}
                     onChange={handleNameChange}
                     className="example-input example-input-name"
-                    placeholder="Mock response name"
+                    placeholder={t('MOCK_SERVER.MOCK_RESPONSE_NAME')}
                     autoFocus
                     data-testid="mock-response-name-input"
                   />
@@ -82,7 +84,7 @@ const MockResponseTopBar = ({
                     value={example?.description || ''}
                     onChange={handleDescriptionChange}
                     className="example-input example-input-description"
-                    placeholder="Description"
+                    placeholder={t('COMMON.DESCRIPTION')}
                     rows={3}
                     data-testid="mock-response-description-input"
                   />
@@ -92,7 +94,7 @@ const MockResponseTopBar = ({
                 </div>
                 {copiedFrom?.exampleName ? (
                   <div className="text-xs opacity-60">
-                    Copied from example: {copiedFrom.exampleName}
+                    {t('MOCK_SERVER.COPIED_FROM_EXAMPLE', { exampleName: copiedFrom.exampleName })}
                   </div>
                 ) : null}
               </div>
@@ -105,7 +107,7 @@ const MockResponseTopBar = ({
                 onClick={onCancel}
                 data-testid="mock-response-cancel-btn"
               >
-                Cancel
+                {t('COMMON.CANCEL')}
               </Button>
               <Button
                 color="primary"
@@ -115,7 +117,7 @@ const MockResponseTopBar = ({
                 disabled={Boolean(nameError || descriptionError)}
                 data-testid="mock-response-save-btn"
               >
-                Save
+                {t('COMMON.SAVE')}
               </Button>
             </div>
           </div>
@@ -139,14 +141,14 @@ const MockResponseTopBar = ({
                 className="response-example-description-container max-w-full"
                 textClassName="response-example-description leading-relaxed max-w-full"
                 buttonClassName="text-blue-600 hover:text-blue-800 font-medium"
-                viewMoreText="View More"
-                viewLessText="View Less"
+                viewMoreText={t('COMMON.VIEW_MORE')}
+                viewLessText={t('COMMON.VIEW_LESS')}
                 dataTestId="mock-response-description"
               />
             ) : null}
             {copiedFrom?.exampleName ? (
               <div className="text-xs opacity-60 mt-1">
-                Copied from example: {copiedFrom.exampleName}
+                {t('MOCK_SERVER.COPIED_FROM_EXAMPLE', { exampleName: copiedFrom.exampleName })}
               </div>
             ) : null}
           </div>
@@ -159,7 +161,7 @@ const MockResponseTopBar = ({
               onClick={onEditToggle}
               data-testid="mock-response-edit-btn"
             >
-              Edit
+              {t('MOCK_SERVER.EDIT')}
             </Button>
             <Button
               variant="outline"
@@ -168,7 +170,7 @@ const MockResponseTopBar = ({
               onClick={onDelete}
               data-testid="mock-response-delete-btn"
             >
-              Delete
+              {t('COMMON.DELETE')}
             </Button>
           </div>
         </div>

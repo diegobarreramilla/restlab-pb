@@ -3,6 +3,15 @@ const path = require('path');
 const { execSync } = require('node:child_process');
 const isDev = require('electron-is-dev');
 const os = require('os');
+const { APP_NAME } = require('./branding');
+const { applyInstalledUserDataPath } = require('./utils/user-data-path');
+
+const { disableSpellcheckInEverySession } = require('./utils/spellcheck');
+
+// Before any require below can create a store under userData
+applyInstalledUserDataPath(require('electron').app, APP_NAME);
+// Before the first session exists, so none of them downloads dictionaries
+disableSpellcheckInEverySession(require('electron').app);
 const { initializeShellEnv, waitForShellEnv } = require('./store/shell-env-state');
 const { percentageToZoomLevel } = require('@usebruno/common');
 const { isBenchmarkEnabled } = require('./utils/benchmark');
@@ -41,7 +50,8 @@ if (isBenchmarkEnabled()) {
   app.commandLine.appendSwitch('enable-precise-memory-info');
 }
 
-const menuTemplate = require('./app/menu-template');
+const buildMenuTemplate = require('./app/menu-template');
+const { setLanguage } = require('./i18n');
 const { openCollection } = require('./app/collections');
 const registerNetworkIpc = require('./ipc/network');
 const registerCollectionsIpc = require('./ipc/collection');
@@ -73,6 +83,10 @@ const { clearAllRunnerResponses } = require('./services/runner-exchange');
 const { transientManager } = require('./services/transient');
 const { registerWsdlIpc } = require('./ipc/wsdl');
 const registerThemesIpc = require('./ipc/themes');
+const registerUpdatesIpc = require('./ipc/updates');
+const { registerAutoUpdate } = require('./app/auto-update');
+const registerDiagnosticsIpc = require('./ipc/diagnostics');
+const registerLicensesIpc = require('./ipc/licenses');
 const collectionWatcher = require('./app/collection-watcher');
 const WorkspaceWatcher = require('./app/workspace-watcher');
 const ApiSpecWatcher = require('./app/apiSpecsWatcher');
@@ -82,8 +96,6 @@ const { windowTranslucencyOptions } = require('./app/window-translucency');
 const { globalEnvironmentsManager } = require('./store/workspace-environments');
 const { registerStrictNetwork } = require('./app/strict-network');
 const registerNetworkStatusIpc = require('./ipc/network-status');
-const registerApiDocsAssetsIpc = require('./ipc/api-docs-assets');
-const { APP_NAME } = require('./branding');
 const registerGlobalEnvironmentsIpc = require('./ipc/global-environments');
 const registerAppDocumentIpc = require('./ipc/app-document');
 const AppDocuments = require('./app/app-documents');
@@ -115,8 +127,8 @@ const contentSecurityPolicy = [
   'script-src \'self\' data:',
   // this has been commented out to make oauth2 work
   // "form-action 'none'",
-  // we make an exception and allow http for images so that
-  // they can be used as link in the embedded markdown editors
+  // Images of other servers can be shown in the documentation, but only the ones the user asks to load:
+  // app/remote-images.js holds back the rest.
   'img-src \'self\' blob: data: http: https:',
   'media-src \'self\' blob: data: https:',
   'style-src \'self\' \'unsafe-inline\' https:'
@@ -124,7 +136,11 @@ const contentSecurityPolicy = [
 
 setContentSecurityPolicy(contentSecurityPolicy.join(';') + ';');
 
-const menu = Menu.buildFromTemplate(menuTemplate);
+// The menu speaks the language the window does: the preference, or the system's when RestLab has it.
+const refreshApplicationMenu = () => {
+  setLanguage(getPreferences().display?.language, app.getLocale());
+  Menu.setApplicationMenu(Menu.buildFromTemplate(buildMenuTemplate()));
+};
 const isMac = process.platform === 'darwin';
 const isWindows = process.platform === 'win32';
 const isLinux = process.platform === 'linux';
@@ -188,7 +204,8 @@ if (useSingleInstance && !gotTheLock) {
 
   if (isLinux) {
     try {
-      execSync('xdg-mime default bruno.desktop x-scheme-handler/restlab');
+      // The .desktop file is named after `executableName` in electron-builder-config.js.
+      execSync('xdg-mime default restlab.desktop x-scheme-handler/restlab');
     } catch (err) {}
   }
 
@@ -258,7 +275,8 @@ app.on('ready', async () => {
       });
     });
 
-  Menu.setApplicationMenu(menu);
+  refreshApplicationMenu();
+  ipcMain.on('main:preferences-saved', refreshApplicationMenu);
   const { maximized, x, y, width, height } = loadWindowState();
   const WindowStateStore = require('./store/window-state');
   const windowStateStore = new WindowStateStore();
@@ -584,7 +602,6 @@ app.on('ready', async () => {
   registerApiSpecIpc(mainWindow, apiSpecWatcher);
   registerStrictNetwork();
   registerNetworkStatusIpc();
-  registerApiDocsAssetsIpc();
   registerFilesystemIpc(mainWindow);
   registerSystemMonitorIpc(mainWindow, systemMonitor);
   registerGitIpc(mainWindow);
@@ -601,6 +618,10 @@ app.on('ready', async () => {
   registerAppDocumentIpc(appDocuments, mainWindow);
   registerWsdlIpc();
   registerThemesIpc(mainWindow);
+  registerUpdatesIpc();
+  registerAutoUpdate(mainWindow);
+  registerDiagnosticsIpc();
+  registerLicensesIpc();
 
   // Internal delegator
   ipcMain.handle('main:cache-clear', async () => {

@@ -17,16 +17,18 @@ import CopyErrorButton from './CopyErrorButton';
 import CollapsibleError from './CollapsibleError';
 import ErrorDetails from './ErrorDetails';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const ResponseErrorsCard = ({ errors, item, collection, isCardFullPane, onToggleCardFullPane, onClose }) => {
+  const { t } = useTranslation();
   const { isRowExpanded, areAllRowsExpanded, toggleRow, toggleAllRows } = useExpandedRows(errors.map((error) => error.id));
   const tooltipId = useTooltipId('response-errors-card');
 
   const isSingle = errors.length === 1;
-  const title = isSingle ? errors[0].title : `${errors.length} errors`;
+  const title = isSingle ? errors[0].title : t('RESPONSE_PANE.ERROR_COUNT', { count: errors.length });
 
-  const toggleAllLabel = areAllRowsExpanded ? 'Collapse all' : 'Expand all';
-  const cardFullPaneLabel = isCardFullPane ? 'Restore height' : 'Expand to full pane';
+  const toggleAllLabel = areAllRowsExpanded ? t('RESPONSE_PANE.COLLAPSE_ALL') : t('RESPONSE_PANE.EXPAND_ALL');
+  const cardFullPaneLabel = isCardFullPane ? t('RESPONSE_PANE.RESTORE_HEIGHT') : t('RESPONSE_PANE.EXPAND_TO_FULL_PANE');
 
   const body = isSingle ? (
     <ErrorDetails error={errors[0]} item={item} collection={collection} />
@@ -60,7 +62,7 @@ const ResponseErrorsCard = ({ errors, item, collection, isCardFullPane, onToggle
           <ActionIcon aria-label={cardFullPaneLabel} data-tooltip-id={tooltipId} data-tooltip-content={cardFullPaneLabel} data-testid="response-errors-full-pane-toggle" onClick={onToggleCardFullPane} aria-pressed={isCardFullPane}>
             {isCardFullPane ? <IconArrowsDiagonalMinimize2 size={16} strokeWidth={1.5} /> : <IconArrowsDiagonal size={16} strokeWidth={1.5} />}
           </ActionIcon>
-          <ActionIcon aria-label="Close" data-tooltip-id={tooltipId} data-tooltip-content="Close" data-testid="response-errors-close" onClick={onClose}>
+          <ActionIcon aria-label={t('COMMON.CLOSE')} data-tooltip-id={tooltipId} data-tooltip-content="Close" data-testid="response-errors-close" onClick={onClose}>
             <IconX size={16} strokeWidth={1.5} />
           </ActionIcon>
         </div>

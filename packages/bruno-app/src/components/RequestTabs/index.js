@@ -13,8 +13,10 @@ import CreateTransientRequest from 'components/CreateTransientRequest';
 import ActionIcon from 'ui/ActionIcon/index';
 import { selectCollectionByUid } from 'src/selectors/collections';
 import { selectActiveTab, selectActiveTabUid, makeSelectTabsForCollection } from 'src/selectors/tab';
+import { useTranslation } from 'react-i18next';
 
 const RequestTabs = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabsRef = useRef();
   const scrollContainerRef = useRef();
@@ -134,7 +136,7 @@ const RequestTabs = () => {
           {/* Hidden, not unmounted: each tab registers the Close Tab and Save keybindings of the active request. */}
           <div className={classnames('flex items-center gap-2 pl-2', { hidden: !showTabBar })} ref={collectionTabsRef} data-testid="request-tab-bar">
             <div className={classnames('scroll-chevrons', { hidden: !showChevrons })}>
-              <ActionIcon size="lg" onClick={leftSlide} aria-label="Left Chevron" style={{ marginBottom: '3px' }}>
+              <ActionIcon size="lg" onClick={leftSlide} aria-label={t('REQUEST_TABS.LEFT_CHEVRON')} style={{ marginBottom: '3px' }}>
                 <IconChevronLeft size={18} strokeWidth={1.5} />
               </ActionIcon>
             </div>
@@ -186,7 +188,7 @@ const RequestTabs = () => {
             )}
 
             <div className={classnames('scroll-chevrons', { hidden: !showChevrons })}>
-              <ActionIcon size="lg" onClick={rightSlide} aria-label="Right Chevron" style={{ marginBottom: '3px' }}>
+              <ActionIcon size="lg" onClick={rightSlide} aria-label={t('REQUEST_TABS.RIGHT_CHEVRON')} style={{ marginBottom: '3px' }}>
                 <IconChevronRight size={18} strokeWidth={1.5} />
               </ActionIcon>
             </div>

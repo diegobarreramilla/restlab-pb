@@ -2,6 +2,7 @@ import React, { useId, useState, useRef, useCallback, useLayoutEffect, useEffect
 import { createPortal } from 'react-dom';
 import { IconX, IconTag } from '@tabler/icons';
 import { StyledWrapper, Menu } from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const TAG_NAME_REGEX = /^[\p{L}\p{N}_-](?:[\p{L}\p{N}_\s-]*[\p{L}\p{N}_-])?$/u;
 
@@ -12,8 +13,9 @@ const TagPicker = ({
   handleRemoveTag,
   handleValidation,
   ariaLabel,
-  placeholder = 'e.g., smoke, regression'
+  placeholder
 }) => {
+  const { t } = useTranslation();
   const baseId = useId();
   const menuId = `${baseId}-listbox`;
   const optionId = (index) => `${baseId}-option-${index}`;
@@ -52,11 +54,11 @@ const TagPicker = ({
     const tag = rawTag.trim();
     if (!tag) return;
     if (!TAG_NAME_REGEX.test(tag)) {
-      setError('Tags must only contain letters, numbers, spaces, "-", "_"');
+      setError(t('MESSAGES.TAG_INVALID'));
       return;
     }
     if (tags.includes(tag)) {
-      setError(`Tag "${tag}" already exists`);
+      setError(t('MESSAGES.TAG_EXISTS', { tag }));
       return;
     }
     if (handleValidation) {
@@ -121,7 +123,7 @@ const TagPicker = ({
           type="text"
           className="tag-picker-input"
           value={text}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('UI.TAG_PLACEHOLDER_EXAMPLE')}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
           onFocus={() => setIsOpen(true)}
@@ -186,7 +188,7 @@ const TagPicker = ({
                 type="button"
                 className="tag-picker-remove"
                 data-testid="tag-picker-remove"
-                aria-label={`Remove ${tag}`}
+                aria-label={t('UI.REMOVE', { tag })}
                 onClick={() => handleRemoveTag(tag)}
               >
                 <IconX size={12} strokeWidth={1.5} aria-hidden="true" />

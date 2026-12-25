@@ -171,12 +171,18 @@ test.describe.serial('Mock Server', () => {
     expect(response.status).toBe(404);
   });
 
-  test('should include CORS headers on every response', async () => {
-    const matched = await mockFetch('/health');
-    expect(matched.headers.get('access-control-allow-origin')).toBe('*');
+  test('should include CORS headers on every response to a page from this machine', async () => {
+    const localOrigin = { headers: { Origin: 'http://localhost:5173' } };
+    const matched = await fetch(`${getMockBase()}/health`, localOrigin);
+    expect(matched.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
 
-    const unmatched = await mockFetch('/nonexistent');
-    expect(unmatched.headers.get('access-control-allow-origin')).toBe('*');
+    const unmatched = await fetch(`${getMockBase()}/nonexistent`, localOrigin);
+    expect(unmatched.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+  });
+
+  test('should not let a page from another site read the responses', async () => {
+    const res = await fetch(`${getMockBase()}/health`, { headers: { Origin: 'https://example.com' } });
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
   });
 
   test('should set application/json content-type for JSON examples', async () => {
@@ -198,10 +204,10 @@ test.describe.serial('Mock Server', () => {
   test('should handle OPTIONS preflight with 204', async () => {
     const res = await fetch(`${getMockBase()}/health`, {
       method: 'OPTIONS',
-      headers: { 'Origin': 'https://example.com', 'Access-Control-Request-Method': 'GET' }
+      headers: { 'Origin': 'http://localhost:5173', 'Access-Control-Request-Method': 'GET' }
     });
     expect(res.status).toBe(204);
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
   });
 
   test('should normalize trailing slash', async () => {

@@ -4,9 +4,15 @@
 
 RestLab es un cliente de escritorio para explorar y probar APIs. Esta guía cuenta en qué se diferencia y lo poco que puede hacer falta configurar. *Help › Documentation*, en la app, abre esta página.
 
-Los menús y las opciones se citan como aparecen con la app en inglés. Con la app en español, las pantallas propias de RestLab salen traducidas (por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*); las que vienen de Bruno siguen en inglés.
+Algunos menús y opciones se citan todavía como aparecen con la app en inglés. Con la app en español salen traducidos: por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*.
 
 - [La promesa local-first](#la-promesa-local-first)
+- [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
+- [Tu agente de código](#tu-agente-de-código)
+- [Probar la autorización](#probar-la-autorización)
+- [Git](#git)
+- [Modo Vim](#modo-vim)
+- [Respuestas grandes](#respuestas-grandes)
 - [Activar la IA y ver lo que envía](#activar-la-ia-y-ver-lo-que-envía)
 - [OAuth2: la dirección de retorno](#oauth2-la-dirección-de-retorno)
 - [Dónde está cada cosa en el disco](#dónde-está-cada-cosa-en-el-disco)
@@ -15,7 +21,7 @@ Los menús y las opciones se citan como aparecen con la app en inglés. Con la a
 ## La promesa local-first
 
 - **Sin cuenta y sin telemetría.** RestLab no mide nada de ti.
-- **Ninguna llamada de red que no hayas iniciado.** Las peticiones que envías van a los servidores que escribes. Lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
+- **Ninguna llamada de red que no hayas iniciado, salvo la búsqueda de actualizaciones.** Las peticiones que envías van a los servidores que escribes. Una vez al día RestLab pide a GitHub la lista de sus versiones, sin enviar nada sobre ti: las correcciones de seguridad siempre se instalan al cerrar la app, y las demás versiones también salvo que desactives *Preferencias › Actualizaciones › Instalar actualizaciones automáticamente*. El modo estricto de red detiene la búsqueda. Aparte de eso, lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
 - **Tus colecciones son archivos normales** (`.bru` o `.yml`) en una carpeta que eliges tú, listos para Git. Las colecciones hechas con Bruno se abren y se guardan sin cambios.
 
 Para comprobarlo, abre *Preferences › General › Privacy*:
@@ -25,6 +31,56 @@ Para comprobarlo, abre *Preferences › General › Privacy*:
 - **Strict network mode** impide que las ventanas de RestLab carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
 
 Todas las conexiones salientes, con el código del que salen, están en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).
+
+## Tu proyecto junto a tus peticiones
+
+El *Resumen* de una colección empieza por **Tu proyecto**. Cada fila es opcional, y no se lee nada hasta que lo eliges.
+
+- **El código.** Elige la carpeta de tu API. RestLab lee sus rutas (Express, FastAPI, Flask, Spring Boot, ASP.NET Core o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías. Si todas las peticiones añaden el mismo comienzo (`/api`) a las rutas del código, RestLab lo toma como puesto fuera de él, por ejemplo por un proxy; `restlab check --drift` lo dice.
+- **Los logs del servidor.** Elige un contenedor Docker o un archivo de log. Tras cada respuesta, la pestaña *Servidor* muestra solo lo que se escribió mientras respondía.
+- **Tu agente.** Enciende el servidor MCP local para que tu propio agente de programación lea el último fallo y las diferencias con el código.
+
+Cuando una respuesta es un **500**, RestLab ofrece conectar los logs ahí mismo. Con ellos conectados, envía otra vez: muestra la causa probable y abre la línea de código.
+
+La misma comparación funciona en una terminal o en CI, y sale con el código 14 cuando hay algo que revisar:
+
+```bash
+restlab check --drift ../mi-api
+```
+
+## Documentar tu API
+
+1. Abre el menú de la colección, o el de una carpeta, y elige **Generar documentación**.
+2. Marca los entornos que quieras incluir y pulsa **Generar**. Obtienes un solo archivo HTML.
+3. Ábrelo, mándalo o súbelo a cualquier servidor de archivos.
+
+La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados. Un token o una contraseña escritos a mano pasan a ser variables, pero revisa la página antes de publicarla: un secreto en un campo de nombre corriente puede pasar inadvertido. Para dejar algo fuera, ponle la etiqueta `no-docs`.
+
+En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
+
+## Tu agente de código
+
+*Preferencias › Agente* enciende un servidor MCP local que puede usar Claude Code, Codex, Cursor u otro agente que ya tengas. Está apagado por defecto, solo escucha en `127.0.0.1` y pide un token; la misma pantalla da la orden o la configuración para copiar.
+
+El agente puede leer la última petición que falló (con las líneas de log del servidor y la ruta en tu código) y las diferencias entre tus peticiones y el proyecto, con los valores secretos ocultos. También puede volver a enviar una petición tal como la enviaste, y proponer un cambio en ella. Un POST, PUT o DELETE reenviado vuelve a cambiar datos en tu servidor. Un cambio propuesto queda sin guardar hasta que lo revisas.
+
+## Probar la autorización
+
+**Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+
+## Git
+
+El módulo **Git** muestra los cambios, el historial y las ramas de la colección que tienes delante, y hace commit, fetch, pull y push con el `git` instalado en tu equipo. Los cambios se ven como peticiones; también puedes ver el archivo como texto. En un conflicto, elige un lado o mezcla los dos parte por parte.
+
+Si la configuración del propio repositorio, o la de un submódulo, ejecuta órdenes (filtros, hooks, ayudantes), RestLab las enumera y no usa git ahí hasta que confías en el repositorio. Hazlo solo si sabes de dónde viene la carpeta.
+
+## Modo Vim
+
+*Preferencias › Atajos de teclado › Modo Vim en los editores de código*. Cuerpos, scripts, pruebas, documentación y archivos se abren en el modo normal de Vim; los campos de texto no cambian.
+
+## Respuestas grandes
+
+Desde 10 MB, RestLab muestra al momento el principio de la respuesta. *Mostrar todo* carga el resto, hasta 50 MB, y *Guardar en un archivo* sirve para cualquier tamaño. El filtro busca en la respuesta entera.
 
 ## Activar la IA y ver lo que envía
 
@@ -84,6 +140,10 @@ La carpeta de datos de la app depende del sistema. *Preferences › General › 
 - macOS: `~/Library/Application Support/RestLab`
 - Windows: `%APPDATA%\RestLab`
 
+### Modo portátil
+
+Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`restlab-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `RestLab.app` en macOS. Si RestLab encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés, y las colecciones nuevas van a `restlab-data/collections`. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
+
 ## Reportar un problema
 
 Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
@@ -91,6 +151,6 @@ Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.
 - **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
 - **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.
 
-Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Indica la versión de RestLab (*Help › About RestLab*) y tu sistema operativo.
+Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Ayuda*) muestra tus versiones de RestLab, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
 
 Para reportar una vulnerabilidad de seguridad no abras un issue público: sigue [security.md](../security/security_es.md).

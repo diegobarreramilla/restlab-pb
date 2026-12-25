@@ -21,6 +21,7 @@ import {
   saveMockServerInstance,
   suggestAvailableMockServerPort
 } from 'utils/mock-server/mock-server-instances';
+import { useTranslation } from 'react-i18next';
 
 const CloneMockServerModal = ({
   instance,
@@ -29,6 +30,7 @@ const CloneMockServerModal = ({
   activeWorkspace,
   onClose
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const activeWorkspaceUid = useSelector((state) => state.workspaces.activeWorkspaceUid);
@@ -44,14 +46,14 @@ const CloneMockServerModal = ({
     validationSchema: Yup.object({
       name: Yup.string()
         .trim()
-        .min(1, 'Must be at least 1 character')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('is-valid-name', function (value) {
           const error = getMockServerNameError(value);
           return error ? this.createError({ message: error }) : true;
         })
-        .required('Name is required')
-        .test('duplicate-name', 'A mock server with this name already exists', (value) => (
+        .required(t('COMMON.NAME_IS_REQUIRED'))
+        .test('duplicate-name', t('MOCK_SERVER.A_MOCK_SERVER_WITH_THIS_NAME'), (value) => (
           !isMockServerNameTaken(existingInstances, value)
         )),
       port: Yup.mixed()
@@ -59,7 +61,7 @@ const CloneMockServerModal = ({
           const error = getMockServerPortRangeError(value);
           return error ? this.createError({ message: error }) : true;
         })
-        .test('duplicate-port', 'This port is already used by another mock server', (value) => {
+        .test('duplicate-port', t('MOCK_SERVER.THIS_PORT_IS_ALREADY_USED_BY'), (value) => {
           const normalizedPort = Number(value);
           if (!normalizedPort) {
             return true;
@@ -70,7 +72,7 @@ const CloneMockServerModal = ({
     }),
     onSubmit: async (values, { setFieldError }) => {
       if (!workspacePath) {
-        toast.error('Workspace path is required to clone mock responses');
+        toast.error(t('MOCK_SERVER.WORKSPACE_PATH_IS_REQUIRED_TO_CLONE'));
         return;
       }
 
@@ -83,7 +85,7 @@ const CloneMockServerModal = ({
           return;
         }
       } catch (err) {
-        setFieldError('port', err.message || 'Failed to validate port');
+        setFieldError('port', err.message || t('MESSAGES.VALIDATE_PORT_FAILED'));
         return;
       }
 
@@ -119,10 +121,9 @@ const CloneMockServerModal = ({
         });
 
         dispatch(openMockServerDashboard(savedInstance, tabCollectionUid));
-        toast.success('Mock server cloned');
         onClose();
       } catch (err) {
-        toast.error(err.message || 'Failed to clone mock server');
+        toast.error(err.message || t('MOCK_SERVER.FAILED_TO_CLONE_MOCK_SERVER'));
       }
     }
   });
@@ -152,8 +153,8 @@ const CloneMockServerModal = ({
     <Portal>
       <Modal
         size="md"
-        title="Clone Mock Server"
-        confirmText="Clone"
+        title={t('MOCK_SERVER.CLONE_MOCK_SERVER')}
+        confirmText={t('MOCK_SERVER.CLONE')}
         handleConfirm={async () => {
           const errors = await formik.validateForm();
           if (Object.keys(errors).length > 0) {
@@ -172,7 +173,7 @@ const CloneMockServerModal = ({
         <form className="bruno-form" onSubmit={(event) => event.preventDefault()}>
           <div>
             <label htmlFor="mock-server-clone-name" className="block font-medium">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <input
               id="mock-server-clone-name"
@@ -196,7 +197,7 @@ const CloneMockServerModal = ({
 
           <div className="mt-4">
             <label htmlFor="mock-server-clone-port" className="block font-medium">
-              Port
+              {t('COMMON.PORT')}
             </label>
             <input
               id="mock-server-clone-port"
@@ -221,7 +222,7 @@ const CloneMockServerModal = ({
           </div>
 
           <p className="text-xs opacity-70 mt-4">
-            Clones mock responses and server settings. The clone starts stopped.
+            {t('MOCK_SERVER.CLONES_MOCK_RESPONSES_AND_SERVER_SETTINGS')}
           </p>
         </form>
       </Modal>

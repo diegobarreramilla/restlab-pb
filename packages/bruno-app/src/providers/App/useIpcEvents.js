@@ -3,7 +3,9 @@ import {
   updateCookies,
   updatePreferences,
   setGitVersion,
-  setIsOpeningCollection
+  setIsOpeningCollection,
+  updateActivePreferencesTab,
+  updateStatusChanged
 } from 'providers/ReduxStore/slices/app';
 import {
   updateServerStatus,
@@ -51,8 +53,11 @@ import { migrationProgressEvent } from 'providers/ReduxStore/slices/collection-m
 import { addLog } from 'providers/ReduxStore/slices/logs';
 import { updateSystemResources } from 'providers/ReduxStore/slices/performance';
 import { apiSpecAddFileEvent, apiSpecChangeFileEvent } from 'providers/ReduxStore/slices/apiSpec';
+import { useTranslation } from 'react-i18next';
+import { applyLanguage } from 'src/i18n';
 
 const useIpcEvents = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const store = useStore();
 
@@ -234,10 +239,10 @@ const useIpcEvents = () => {
 
     const removeDisplayErrorListener = ipcRenderer.on('main:display-error', (error) => {
       if (typeof error === 'string') {
-        return toast.error(error || 'Something went wrong!');
+        return toast.error(error || t('APP.SOMETHING_WENT_WRONG'));
       }
       if (typeof error === 'object') {
-        return toast.error(error.message || 'Something went wrong!');
+        return toast.error(error.message || t('APP.SOMETHING_WENT_WRONG'));
       }
     });
 
@@ -331,7 +336,8 @@ const useIpcEvents = () => {
       dispatch(brunoConfigUpdateEvent(val))
     );
 
-    const removeShowPreferencesListener = ipcRenderer.on('main:open-preferences', () => {
+    const removeShowPreferencesListener = ipcRenderer.on('main:open-preferences', (options) => {
+      if (options?.tab) dispatch(updateActivePreferencesTab({ tab: options.tab }));
       const state = store.getState();
       const activeWorkspaceUid = state.workspaces?.activeWorkspaceUid;
       const workspaces = state.workspaces?.workspaces;
@@ -352,8 +358,17 @@ const useIpcEvents = () => {
     });
 
     const removePreferencesUpdatesListener = ipcRenderer.on('main:load-preferences', (val) => {
+      applyLanguage(val?.display?.language);
       dispatch(updatePreferences(val));
     });
+
+    const removeUpdateStatusListener = ipcRenderer.on('main:update-status', (val) => {
+      dispatch(updateStatusChanged(val));
+    });
+    // A status reported before this window listened (a reload, a check that finished early).
+    Promise.resolve(ipcRenderer.invoke('renderer:updates:status'))
+      .then((val) => val && dispatch(updateStatusChanged(val)))
+      .catch(() => {});
 
     const removeCookieUpdateListener = ipcRenderer.on('main:cookies-update', (val) => {
       dispatch(updateCookies(val));
@@ -437,6 +452,7 @@ const useIpcEvents = () => {
     });
 
     return () => {
+      removeUpdateStatusListener();
       removeCollectionTreeLoadedListener();
       removeCollectionLoadingStateV2Listener();
       removeBrunoConfigUpdateV2Listener();

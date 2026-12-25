@@ -1,6 +1,7 @@
 const { ipcMain } = require('electron');
 const { cloneGitRepository, getCollectionGitRepoUrl, listBranchesForRemoteUrl } = require('../utils/git');
 const { createDirectory, removeDirectory } = require('../utils/filesystem');
+const { t } = require('../i18n');
 
 const getCollectionGitRemoteUrl = async (collectionPath) => {
   try {
@@ -14,11 +15,11 @@ const getCollectionGitRemoteUrl = async (collectionPath) => {
 const handleListRemoteBranches = async (event, { url }) => {
   const repositoryUrl = typeof url === 'string' ? url.trim() : '';
   if (!repositoryUrl) {
-    throw new Error('Repository URL is required');
+    throw new Error(t('ERRORS.REPOSITORY_URL_IS_REQUIRED'));
   }
   // git reads a dash-leading url as a command option, not a repository
   if (repositoryUrl.startsWith('-')) {
-    throw new Error('Repository URL is not valid');
+    throw new Error(t('ERRORS.REPOSITORY_URL_IS_NOT_VALID'));
   }
 
   return listBranchesForRemoteUrl({ url: repositoryUrl });

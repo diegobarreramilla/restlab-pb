@@ -114,14 +114,18 @@ test.describe('Rich Text Editor - Keyboard Shortcut with Global Hotkeys (remappe
       await expect(prosemirror).toBeVisible();
       await prosemirror.click();
       await page.keyboard.type('Hello World');
+      await expect(prosemirror).toContainText('Hello World');
       await page.keyboard.down('Shift');
       for (let i = 0; i < 5; i++) {
         await page.keyboard.press('ArrowLeft');
       }
       await page.keyboard.up('Shift');
+      await expect.poll(() => page.evaluate(() => window.getSelection()?.toString())).toBe('World');
     });
 
     await test.step('Cmd/Ctrl+B only bolds the selection. it does not open Preferences', async () => {
+      // The editor learns of the browser's selection a moment later
+      await page.waitForTimeout(100);
       await pressShortcut(page, modifier, 'KeyB');
       await expect(prosemirror.locator('strong')).toHaveText('World');
       await expect(locators.tabs.requestTab('Preferences')).not.toBeVisible();

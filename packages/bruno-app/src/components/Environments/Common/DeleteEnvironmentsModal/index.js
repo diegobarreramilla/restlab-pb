@@ -3,28 +3,29 @@ import toast from 'react-hot-toast';
 import { IconAlertTriangle } from '@tabler/icons';
 import Portal from 'components/Portal/index';
 import Modal from 'components/Modal/index';
-import { pluralizeWord } from 'utils/common';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const DELETE_ENVIRONMENT_TYPE_CONFIG = {
   collection: {
     testIdPrefix: 'delete-environments',
-    scopeLabel: 'collection',
-    getDescription: (environments) =>
+    scopeLabelKey: 'ENVIRONMENTS.COLLECTION',
+    getDescription: (environments, t) =>
       environments.length === 1 ? (
-        <>This permanently deletes <span className="env-name">{environments[0].name}</span> and its file from disk. This cannot be undone.</>
+        <><Trans i18nKey="ENVIRONMENTS.THIS_PERMANENTLY_DELETES_AND_ITS_FILE" values={{ name: environments[0].name }} components={{ c0: <span className="env-name" /> }} /></>
       ) : (
-        'This permanently deletes the environment files from disk. This cannot be undone.'
+        t('ENVIRONMENTS.DELETES_ENVIRONMENT_FILES_FROM_DISK')
       )
   },
   global: {
     testIdPrefix: 'delete-global-environments',
-    scopeLabel: 'workspace',
-    getDescription: (environments) =>
+    scopeLabelKey: 'ENVIRONMENTS.WORKSPACE',
+    getDescription: (environments, t) =>
       environments.length === 1 ? (
-        <>This permanently deletes <span className="env-name">{environments[0].name}</span> from this workspace. This cannot be undone.</>
+        <><Trans i18nKey="ENVIRONMENTS.THIS_PERMANENTLY_DELETES_FROM_THIS_WORKSPACE" values={{ name: environments[0].name }} components={{ c0: <span className="env-name" /> }} /></>
       ) : (
-        'This permanently deletes the environments from this workspace. This cannot be undone.'
+        t('ENVIRONMENTS.DELETES_ENVIRONMENTS_FROM_WORKSPACE')
       )
   }
 };
@@ -46,13 +47,14 @@ const DeleteEnvironmentsModal = ({
   onDeleteEnvironment,
   onClose
 }) => {
+  const { t } = useTranslation();
   const [isDeleting, setIsDeleting] = useState(false);
 
   if (!environments?.length) {
     return null;
   }
 
-  const { testIdPrefix, scopeLabel, getDescription } = DELETE_ENVIRONMENT_TYPE_CONFIG[environmentType];
+  const { testIdPrefix, scopeLabelKey, getDescription } = DELETE_ENVIRONMENT_TYPE_CONFIG[environmentType];
   const isSingleEnv = environments.length === 1;
   const activeEnv = environments.find((env) => env.uid === activeEnvironmentUid);
 
@@ -65,16 +67,13 @@ const DeleteEnvironmentsModal = ({
         await onDeleteEnvironment(env);
       } catch (error) {
         failedCount += 1;
-        toast.error(`Failed to delete "${env.name}"`);
+        toast.error(t('ENVIRONMENTS.FAILED_TO_DELETE', { name: env.name }));
       }
     }
 
     setIsDeleting(false);
 
     const succeededCount = environments.length - failedCount;
-    if (succeededCount > 0) {
-      toast.success(`${succeededCount} ${pluralizeWord('environment', succeededCount)} deleted`);
-    }
 
     onClose();
   };
@@ -84,22 +83,21 @@ const DeleteEnvironmentsModal = ({
       <StyledWrapper>
         <Modal
           size="md"
-          title={isSingleEnv ? 'Delete environment?' : `Delete ${environments.length} environments?`}
-          confirmText={isSingleEnv ? 'Delete' : `Delete (${environments.length})`}
+          title={isSingleEnv ? t('ENVIRONMENTS.DELETE_ENVIRONMENT') : t('ENVIRONMENTS.DELETE_ENVIRONMENTS', { length: environments.length })}
+          confirmText={isSingleEnv ? t('COMMON.DELETE') : t('ENVIRONMENTS.DELETE', { length: environments.length })}
           handleConfirm={onConfirm}
           handleCancel={onClose}
           confirmButtonColor="danger"
           confirmDisabled={isDeleting}
           dataTestId={`${testIdPrefix}-modal`}
         >
-          <p>{getDescription(environments)}</p>
+          <p>{getDescription(environments, t)}</p>
 
           {activeEnv && (
             <div className="env-delete-warning" data-testid={`${testIdPrefix}-active-warning`}>
               <IconAlertTriangle size={16} strokeWidth={1.5} className="warning-icon" />
               <span>
-                <span className="font-medium">{activeEnv.name}</span> is your active environment. Deleting it leaves
-                the {scopeLabel} with no environment selected.
+                <Trans i18nKey="ENVIRONMENTS.IS_YOUR_ACTIVE_ENVIRONMENT_DELETING_IT" values={{ name: activeEnv.name, scopeLabel: t(scopeLabelKey) }} components={{ c0: <span className="font-medium" /> }} />
               </span>
             </div>
           )}

@@ -6,21 +6,18 @@ import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import SpecSourcePicker from 'components/OpenAPISyncTab/SpecSourcePicker';
 import { isSpecSourceReady } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
-const FEATURES = [
-  'Detect new, modified, and removed endpoints',
-  'Track local changes against the spec',
-  'Sync collection with a single click',
-  'Your tests, assertions, and scripts are preserved during sync'
-];
+const FEATURE_KEYS = ['MESSAGES.FEATURE_DETECT', 'MESSAGES.FEATURE_TRACK', 'MESSAGES.FEATURE_SYNC', 'MESSAGES.FEATURE_PRESERVED'];
 
-const SOURCE_HINTS = {
-  workspace: 'Select the spec from the active workspace',
-  url: 'Supports OpenAPI 3.x specifications in JSON or YAML format',
-  file: 'Select a local OpenAPI/Swagger JSON or YAML file'
+const SOURCE_HINT_KEYS = {
+  workspace: 'MESSAGES.SOURCE_HINT_WORKSPACE',
+  url: 'MESSAGES.SOURCE_HINT_URL',
+  file: 'MESSAGES.SOURCE_HINT_FILE'
 };
 
 const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, onConnect }) => {
+  const { t } = useTranslation();
   const [mode, setMode] = useState('workspace');
   const workspaceSpecs = useWorkspaceApiSpecs();
 
@@ -40,9 +37,9 @@ const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, 
     <StyledWrapper>
       <div className="setup-header">
         <OpenAPISyncIcon size={56} className="setup-icon" data-testid="openapi-connect-icon" />
-        <h2 className="setup-title">Connect to OpenAPI Spec</h2>
+        <h2 className="setup-title">{t('OPENAPI_SYNC.CONNECT_TO_OPENAPI_SPEC')}</h2>
         <p className="setup-description">
-          Keep your collection synchronized with an OpenAPI specification. Changes in the spec will be detected automatically.
+          {t('OPENAPI_SYNC.KEEP_YOUR_COLLECTION_SYNCHRONIZED_WITH_AN')}
         </p>
       </div>
 
@@ -67,18 +64,18 @@ const ConnectSpecForm = ({ sourceUrl, setSourceUrl, isLoading, error, setError, 
               disabled={!isSpecSourceReady(mode, sourceUrl, workspaceSpecs)}
               loading={isLoading}
             >
-              Connect
+              {t('OPENAPI_SYNC.CONNECT')}
             </Button>
           )}
         />
-        <p className="setup-hint">{SOURCE_HINTS[mode]}</p>
+        <p className="setup-hint">{t(SOURCE_HINT_KEYS[mode])}</p>
         {error && (
           <p className="setup-error" role="alert" data-testid="openapi-connect-error">{error}</p>
         )}
       </form>
 
       <div className="setup-features">
-        {FEATURES.map((text) => (
+        {FEATURE_KEYS.map((key) => t(key)).map((text) => (
           <div className="setup-feature" key={text}>
             <IconCheck size={16} />
             <span>{text}</span>

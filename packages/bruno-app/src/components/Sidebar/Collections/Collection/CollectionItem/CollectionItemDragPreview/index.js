@@ -5,6 +5,7 @@ import {
   IconBook
 } from '@tabler/icons';
 import StyledWrapper from './StyledWrapper';
+import i18n from 'src/i18n';
 
 function getItemStyles({ x, y }) {
   if (Number.isNaN(x) || Number.isNaN(y)) return { display: 'none' };
@@ -38,17 +39,13 @@ function getMultiDragLabel(multiSelectedItems) {
     { folder: 0, app: 0, request: 0, collection: 0 }
   );
 
-  const parts = [];
-  const keyOrder = ['collection', 'folder', 'app', 'request'];
-  for (const key of keyOrder) {
-    const value = itemsCount[key];
-    if (value > 0) {
-      parts.push(`${value} ${key}${value > 1 ? 's' : ''}`);
-    }
-  }
+  const countKeys = { collection: 'COMMON.COLLECTION_COUNT', folder: 'COMMON.FOLDER_COUNT', app: 'COMMON.APP_COUNT', request: 'COMMON.REQUEST_COUNT' };
+  const parts = Object.entries(countKeys)
+    .filter(([kind]) => itemsCount[kind] > 0)
+    .map(([kind, key]) => i18n.t(key, { count: itemsCount[kind] }));
 
-  if (parts.length === 0) return `${multiSelectedItems.length} items`;
-  return parts.join(', ').replace(/, ([^,]*)$/, ' and $1');
+  if (parts.length === 0) return i18n.t('COMMON.ITEM_COUNT', { count: multiSelectedItems.length });
+  return i18n.t('COMMON.LIST', { items: parts });
 }
 
 function getSingleDragIcon(itemType, itemData) {

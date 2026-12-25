@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { IconChevronDown, IconChevronRight } from '@tabler/icons';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const toEntries = (headers) => {
   if (!headers) return [];
@@ -10,6 +12,7 @@ const toEntries = (headers) => {
 };
 
 const Headers = ({ headers, variant }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(true);
   const entries = toEntries(headers);
   const count = entries.length;
@@ -26,12 +29,11 @@ const Headers = ({ headers, variant }) => {
         <span className="tl-block-chev">
           {isOpen ? <IconChevronDown size={12} strokeWidth={2} /> : <IconChevronRight size={12} strokeWidth={2} />}
         </span>
-        Headers
-        <span className="tl-block-count">({count})</span>
+        <Trans i18nKey="RESPONSE_PANE.HEADERS" values={{ count }} components={{ c0: <span className="tl-block-count" /> }} />
       </button>
       {isOpen && (
         count === 0
-          ? <div className="tl-empty">No Headers</div>
+          ? <div className="tl-empty">{t('RESPONSE_PANE.NO_HEADERS')}</div>
           : (
               <table className="tl-headers-table" data-testid={`tl-headers-table-${variant}`}>
                 <tbody>

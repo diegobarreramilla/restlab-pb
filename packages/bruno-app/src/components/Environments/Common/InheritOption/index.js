@@ -1,4 +1,5 @@
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 // Offered where an environment is copied: the copy can start empty and inherit from the source, so changing
 // the source later changes the copy too. Unchecked by default, which keeps the plain "copy" behavior.
 const InheritOption = ({ sourceName, checked, onChange }) => {

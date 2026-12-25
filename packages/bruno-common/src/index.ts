@@ -16,12 +16,12 @@ export { sortByNameThenSequence, resolveCollectionVersion } from './collection';
 export { normalizeLineEndings } from './utils/string';
 export { normalizeOpenApiSyncConfigs, AUTH_PLACEMENTS, REQUEST_NAME_SOURCES, DEFAULT_AUTH_PLACEMENT, DEFAULT_REQUEST_NAME_SOURCE } from './openapi-sync';
 
-export { generateApiDocsHtml, getApiDocsFileName, filterRequestItemsByTags } from './api-docs';
+export { generateApiDocs, getApiDocsFileName, filterRequestItemsByTags, selectDocsItems, HIDDEN_FROM_DOCS_TAG } from './api-docs';
 export type {
   GenerateApiDocsOptions,
+  GeneratedApiDocs,
   ApiDocsDependencies,
-  ApiDocsHtmlOptions,
-  ApiDocsMetadata,
+  ApiDocsViewer,
   DocsCollection,
   DocsOpenCollection,
   TaggedItem,
@@ -47,7 +47,7 @@ export {
   applyOmitHeaders,
   shouldOmitConnection,
   refreshExplicitHeaderNames,
-  getBrunoRuntimeUserAgent
+  getRuntimeUserAgent
 } from './headers/default-headers';
 export type {
   BrunoDefaultHeader,
@@ -66,5 +66,5 @@ export { checkCollection } from './collection-check';
 export type { CollectionCheckFinding, CollectionCheckKind, CollectionCheckLocationType, CollectionCheckOptions } from './collection-check';
 export { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName } from './security-probes';
 
-export { findDrift, proposeDriftFix } from './collection-drift';
-export type { DriftFinding, DriftFix, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';
+export { findDrift, findDescriptionDrift, compareWithDescription, proposeDriftFix } from './collection-drift';
+export type { ContractChange, ContractPlace, DriftFinding, DriftFix, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';

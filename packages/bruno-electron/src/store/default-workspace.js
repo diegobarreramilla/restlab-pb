@@ -5,6 +5,7 @@ const { generateUidBasedOnHash } = require('../utils/common');
 const { writeFile, isValidCollectionDirectory } = require('../utils/filesystem');
 const { getPreferences, savePreferences } = require('./preferences');
 const { globalEnvironmentsStore } = require('./global-environments');
+const { t } = require('../i18n');
 const {
   generateYamlContent,
   readWorkspaceConfig,
@@ -239,7 +240,7 @@ class DefaultWorkspaceManager {
     }
 
     if (counter >= MAX_WORKSPACE_CREATION_ATTEMPTS) {
-      throw new Error('Unable to create default workspace: too many existing workspace directories');
+      throw new Error(t('ERRORS.UNABLE_TO_CREATE_DEFAULT_WORKSPACE_TOO_MANY_EXISTING'));
     }
 
     fs.mkdirSync(workspacePath, { recursive: true });

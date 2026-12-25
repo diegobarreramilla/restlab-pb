@@ -30,15 +30,18 @@ const StyledMenuIcon = styled.button`
   }
 `;
 
-const MenuIcon = forwardRef((props, ref) => (
-  <StyledMenuIcon
-    ref={ref}
-    title="More actions"
-    {...props}
-  >
-    <IconDots size={16} strokeWidth={1.5} />
-  </StyledMenuIcon>
-));
+const MenuIcon = forwardRef((props, ref) => {
+  const { t } = useTranslation();
+  return (
+    <StyledMenuIcon
+      ref={ref}
+      title={t('COMMON.MORE_ACTIONS')}
+      {...props}
+    >
+      <IconDots size={16} strokeWidth={1.5} />
+    </StyledMenuIcon>
+  );
+});
 
 MenuIcon.displayName = 'MenuIcon';
 
@@ -63,7 +66,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
   const gqlMenuItems = [
     {
       id: 'copy-response',
-      label: 'Copy response',
+      label: t('RESPONSE_PANE.COPY_RESPONSE'),
       leftSection: IconCopy,
       get disabled() {
         return copyButtonRef.current?.isDisabled ?? false;
@@ -85,7 +88,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'download-response',
-      label: 'Download response',
+      label: t('RESPONSE_PANE.DOWNLOAD_RESPONSE'),
       leftSection: IconDownload,
       get disabled() {
         return downloadButtonRef.current?.isDisabled ?? false;
@@ -94,7 +97,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'clear-response',
-      label: 'Clear response',
+      label: t('RESPONSE_PANE.CLEAR_RESPONSE'),
       leftSection: IconEraser,
       get disabled() {
         return clearButtonRef.current?.isDisabled ?? false;
@@ -103,7 +106,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'change-layout',
-      label: 'Change layout',
+      label: t('RESPONSE_PANE.CHANGE_LAYOUT'),
       shortcut: getKeybindingDisplayText('changeLayout'),
       leftSection: orientation === 'vertical' ? IconLayoutColumns : IconLayoutRows,
       get disabled() {
@@ -116,7 +119,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
   const menuItems = [
     {
       id: 'copy-response',
-      label: 'Copy response',
+      label: t('RESPONSE_PANE.COPY_RESPONSE'),
       leftSection: IconCopy,
       get disabled() {
         return copyButtonRef.current?.isDisabled ?? false;
@@ -138,7 +141,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'save-response',
-      label: 'Save response',
+      label: t('RESPONSE_PANE.SAVE_RESPONSE'),
       leftSection: IconBookmark,
       get disabled() {
         return bookmarkButtonRef.current?.isDisabled ?? false;
@@ -147,7 +150,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'download-response',
-      label: 'Download response',
+      label: t('RESPONSE_PANE.DOWNLOAD_RESPONSE'),
       leftSection: IconDownload,
       get disabled() {
         return downloadButtonRef.current?.isDisabled ?? false;
@@ -156,7 +159,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'clear-response',
-      label: 'Clear response',
+      label: t('RESPONSE_PANE.CLEAR_RESPONSE'),
       leftSection: IconEraser,
       get disabled() {
         return clearButtonRef.current?.isDisabled ?? false;
@@ -165,7 +168,7 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
     },
     {
       id: 'change-layout',
-      label: 'Change layout',
+      label: t('RESPONSE_PANE.CHANGE_LAYOUT'),
       shortcut: getKeybindingDisplayText('changeLayout'),
       leftSection: orientation === 'vertical' ? IconLayoutColumns : IconLayoutRows,
       get disabled() {

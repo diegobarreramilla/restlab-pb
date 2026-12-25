@@ -32,6 +32,7 @@ import ErrorDetailsPanel from './ErrorDetailsPanel';
 import Performance from '../Performance';
 import StyledWrapper from './StyledWrapper';
 import { useResizablePanel } from 'hooks/useResizablePanel';
+import { useTranslation } from 'react-i18next';
 
 const MIN_DETAILS_PANEL_WIDTH = 280;
 const DETAILS_PANEL_MAX_RATIO = 0.7;
@@ -190,6 +191,7 @@ const LogMessage = ({ message, args }) => {
 };
 
 const ConsoleTab = ({ logs, filters, logCounts, onFilterToggle, onToggleAll, onClearLogs }) => {
+  const { t } = useTranslation();
   const logsEndRef = useRef(null);
   const prevLogsCountRef = useRef(0);
 
@@ -209,8 +211,8 @@ const ConsoleTab = ({ logs, filters, logCounts, onFilterToggle, onToggleAll, onC
         {filteredLogs.length === 0 ? (
           <div className="console-empty">
             <IconTerminal2 size={48} strokeWidth={1} />
-            <p>No logs to display</p>
-            <span>Logs will appear here as your application runs</span>
+            <p>{t('DEVTOOLS.NO_LOGS_TO_DISPLAY')}</p>
+            <span>{t('DEVTOOLS.LOGS_WILL_APPEAR_HERE_AS_YOUR')}</span>
           </div>
         ) : (
           <div className="logs-container">
@@ -232,6 +234,7 @@ const ConsoleTab = ({ logs, filters, logCounts, onFilterToggle, onToggleAll, onC
 };
 
 const Console = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { logs, filters, activeTab, selectedRequest, selectedError, networkFilters, debugErrors } = useSelector((state) => state.logs);
   const collections = useSelector((state) => state.collections.collections);
@@ -379,8 +382,8 @@ const Console = () => {
                 counts={logCounts}
                 onFilterToggle={handleFilterToggle}
                 onToggleAll={handleToggleAllFilters}
-                headerLabel="Filter by Type"
-                title="Filter logs by type"
+                headerLabel={t('DEVTOOLS.FILTER_BY_TYPE')}
+                title={t('DEVTOOLS.FILTER_LOGS_BY_TYPE')}
                 renderIcon={(type) => <LogIcon type={type} />}
               />
             </div>
@@ -388,7 +391,7 @@ const Console = () => {
               <button
                 className="control-button"
                 onClick={handleClearLogs}
-                title="Clear all logs"
+                title={t('DEVTOOLS.CLEAR_ALL_LOGS')}
               >
                 <IconTrash size={16} strokeWidth={1.5} />
               </button>
@@ -404,8 +407,8 @@ const Console = () => {
                 counts={requestCounts}
                 onFilterToggle={handleNetworkFilterToggle}
                 onToggleAll={handleToggleAllNetworkFilters}
-                headerLabel="Filter by Method"
-                title="Filter requests by method"
+                headerLabel={t('DEVTOOLS.FILTER_BY_METHOD')}
+                title={t('DEVTOOLS.FILTER_REQUESTS_BY_METHOD')}
               />
             </div>
           </div>
@@ -446,7 +449,7 @@ const Console = () => {
             onClick={() => handleTabChange('console')}
           >
             <IconTerminal2 size={16} strokeWidth={1.5} />
-            <span>Console</span>
+            <span>{t('DEVTOOLS.CONSOLE')}</span>
           </button>
 
           <button
@@ -455,7 +458,7 @@ const Console = () => {
             onClick={() => handleTabChange('network')}
           >
             <IconNetwork size={16} strokeWidth={1.5} />
-            <span>Network</span>
+            <span>{t('DEVTOOLS.NETWORK')}</span>
           </button>
 
           <button
@@ -463,7 +466,7 @@ const Console = () => {
             onClick={() => handleTabChange('performance')}
           >
             <IconDashboard size={16} strokeWidth={1.5} />
-            <span>Performance</span>
+            <span>{t('DEVTOOLS.PERFORMANCE')}</span>
           </button>
 
           <button
@@ -471,7 +474,7 @@ const Console = () => {
             onClick={() => handleTabChange('terminal')}
           >
             <IconTerminal2 size={16} strokeWidth={1.5} />
-            <span>Terminal</span>
+            <span>{t('DEVTOOLS.TERMINAL')}</span>
           </button>
 
           {/* <button
@@ -488,7 +491,7 @@ const Console = () => {
           <button
             className="control-button close-button"
             onClick={handlecloseConsole}
-            title="Close console"
+            title={t('DEVTOOLS.CLOSE_CONSOLE')}
           >
             <IconX size={16} strokeWidth={1.5} />
           </button>

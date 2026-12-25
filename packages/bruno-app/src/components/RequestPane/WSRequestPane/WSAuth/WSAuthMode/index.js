@@ -6,8 +6,10 @@ import { useDispatch } from 'react-redux';
 import { updateRequestAuthMode } from 'providers/ReduxStore/slices/collections';
 import { humanizeRequestAuthMode } from 'utils/collections';
 import StyledWrapper from '../../../Auth/AuthMode/StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const WSAuthMode = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const authMode = item.draft ? get(item, 'draft.request.auth.mode') : get(item, 'request.auth.mode');
 
@@ -22,17 +24,17 @@ const WSAuthMode = ({ item, collection }) => {
   const menuItems = useMemo(() => [
     {
       id: 'basic',
-      label: 'Basic Auth',
+      label: t('COMMON.BASIC_AUTH'),
       onClick: () => onModeChange('basic')
     },
     {
       id: 'bearer',
-      label: 'Bearer Token',
+      label: t('COMMON.BEARER_TOKEN'),
       onClick: () => onModeChange('bearer')
     },
     {
       id: 'apikey',
-      label: 'API Key',
+      label: t('COMMON.API_KEY'),
       onClick: () => onModeChange('apikey')
     },
     {
@@ -42,15 +44,15 @@ const WSAuthMode = ({ item, collection }) => {
     },
     {
       id: 'inherit',
-      label: 'Inherit',
+      label: t('COMMON.INHERIT'),
       onClick: () => onModeChange('inherit')
     },
     {
       id: 'none',
-      label: 'No Auth',
+      label: t('COMMON.NO_AUTH'),
       onClick: () => onModeChange('none')
     }
-  ], [onModeChange]);
+  ], [onModeChange, t]);
 
   return (
     <StyledWrapper>

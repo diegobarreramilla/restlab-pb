@@ -61,7 +61,7 @@ describe('the dialog for renaming an API spec', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(renameApiSpec).toHaveBeenCalledWith({ uid: 'runtime-uid', newName: 'Orders API' });
-    expect(toast.success).toHaveBeenCalledWith('API Spec renamed');
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('asks for a name instead of renaming to an empty one', async () => {

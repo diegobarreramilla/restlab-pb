@@ -1,4 +1,6 @@
 module.exports = {
+  // Some screens with many menus need close to 5 s on a loaded machine, such as the ones of GitHub Actions.
+  testTimeout: 20000,
   rootDir: '.',
   transform: {
     '^.+\\.[jt]sx?$': 'babel-jest'

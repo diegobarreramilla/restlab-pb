@@ -293,7 +293,7 @@ test.describe('Open Collection - selection flow', () => {
     await expect(modal).toBeVisible();
 
     // Skipped-paths warning is shown for the invalid collection.
-    await expect(modal.getByText(/were skipped because their config could not be read/)).toBeVisible();
+    await expect(modal.getByText(/(was|were) skipped because (its|their) config could not be read/)).toBeVisible();
 
     // The valid collection is still listed and selectable.
     await expect(buildCommonLocators(page).openCollectionPicker.count()).toHaveText('1');
@@ -361,7 +361,8 @@ test.describe('Open Collection - selection flow', () => {
     await mockPickerCancelWithFlag(electronApp);
 
     await expect(page.getByText('No collections found.')).toBeVisible();
-    await page.getByText('Open', { exact: true }).click();
+    // The API specs section below has an "Open" of its own when it is empty
+    await page.getByText('Open', { exact: true }).first().click();
 
     await expect.poll(() => wasPickerOpened(electronApp)).toBe(true);
     await expect(openCollectionModal(page)).toHaveCount(0);

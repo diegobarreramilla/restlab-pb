@@ -4,14 +4,15 @@ import Modal from 'components/Modal';
 import { useDispatch, useSelector } from 'react-redux';
 import { removeCollection } from 'providers/ReduxStore/slices/collections/actions';
 import { findCollectionByUid, getCollectionDrafts } from 'utils/collections/index';
-import { pluralizeWord } from 'utils/common';
 import ConfirmCollectionCloseDrafts from './ConfirmCollectionCloseDrafts';
 import StyledWrapper from './StyledWrapper';
 import { clearSidebarSelection } from 'providers/ReduxStore/slices/collections';
 import Portal from 'ui/Portal';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const allCollections = useSelector((state) => state.collections.collections || []);
 
@@ -33,7 +34,7 @@ const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
 
   const onConfirm = () => {
     if (!collections.length) {
-      toast.error('Collection not found');
+      toast.error(t('SIDEBAR.COLLECTION_NOT_FOUND'));
       onClose();
       return;
     }
@@ -50,18 +51,17 @@ const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
       });
 
       if (failedCollections.length === 0) {
-        toast.success(`${pluralizeWord('Collection', collections.length)} removed from workspace`);
         dispatch(clearSidebarSelection());
         onClose();
       } else {
         const failedNames = failedCollections.map((c) => c.name).join(', ');
-        toast.error(`Failed to remove: ${failedNames}`);
+        toast.error(t('SIDEBAR.FAILED_TO_REMOVE', { failedNames }));
       }
     });
   };
 
   if (!collections.length) {
-    return <div>Collection not found</div>;
+    return <div>{t('SIDEBAR.COLLECTION_NOT_FOUND')}</div>;
   }
 
   // If there are drafts, show the draft confirmation modal
@@ -77,16 +77,16 @@ const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
       <StyledWrapper>
         <Modal
           size="sm"
-          title={`Remove ${pluralizeWord('Collection', collections.length)}`}
-          confirmText={isMultiple ? 'Remove All' : 'Remove'}
+          title={t('SIDEBAR.REMOVE_COLLECTIONS', { count: collections.length })}
+          confirmText={isMultiple ? t('SIDEBAR.REMOVE_ALL') : t('COMMON.REMOVE')}
           confirmButtonColor="danger"
           handleConfirm={onConfirm}
           handleCancel={onClose}
         >
           <p className="mb-4">
             {isMultiple
-              ? `Are you sure you want to close all ${collections.length} collections from this workspace?`
-              : `Are you sure you want to close the following collection in ${APP_NAME}?`}
+              ? t('SIDEBAR.ARE_YOU_SURE_YOU_WANT_TO_5', { length: collections.length })
+              : t('SIDEBAR.ARE_YOU_SURE_YOU_WANT_TO_6', { APP_NAME })}
           </p>
 
           <div className="collections-list-container">
@@ -98,7 +98,7 @@ const RemoveCollections = ({ onClose, collectionUid, collectionUids }) => {
             ))}
           </div>
           <p className="mt-4 text-muted text-sm">
-            {isMultiple ? 'They' : 'It'} will still be available in the filesystem at the above location and can be re-opened later.
+            {t('SIDEBAR.STILL_AVAILABLE_ON_DISK', { count: collections.length })}
           </p>
         </Modal>
       </StyledWrapper>

@@ -2,6 +2,7 @@ import { Fragment, memo, useMemo } from 'react';
 import { IconAlertTriangle } from '@tabler/icons';
 import { getInheritedEnvironments } from '@usebruno/common/utils';
 import StyledWrapper from './StyledWrapper';
+import Trans from 'src/i18n/Trans';
 
 const EnvironmentName = ({ name }) => <span className="environment-name">{name}</span>;
 
@@ -11,7 +12,7 @@ const getInheritanceWarning = ({ missingInheritedEnvironmentName, cyclicInherita
       testId: 'env-missing-inherited-environment',
       content: (
         <>
-          Referenced parent environment not found: <EnvironmentName name={missingInheritedEnvironmentName} />
+          <Trans i18nKey="ENVIRONMENTS.PARENT_ENVIRONMENT_NOT_FOUND" components={{ name: <EnvironmentName name={missingInheritedEnvironmentName} /> }} />
         </>
       )
     };
@@ -22,13 +23,21 @@ const getInheritanceWarning = ({ missingInheritedEnvironmentName, cyclicInherita
       testId: 'env-cyclic-inherited-environment',
       content: (
         <>
-          Circular inheritance:{' '}
-          {cyclicInheritancePath.map((name, index) => (
-            <Fragment key={index}>
-              {index > 0 && ' → '}
-              <EnvironmentName name={name} />
-            </Fragment>
-          ))}
+          <Trans
+            i18nKey="ENVIRONMENTS.CIRCULAR_INHERITANCE_PATH"
+            components={{
+              path: (
+                <>
+                  {cyclicInheritancePath.map((name, index) => (
+                    <Fragment key={index}>
+                      {index > 0 && ' → '}
+                      <EnvironmentName name={name} />
+                    </Fragment>
+                  ))}
+                </>
+              )
+            }}
+          />
         </>
       )
     };

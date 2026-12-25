@@ -4,6 +4,7 @@ const { app, ipcMain } = require('electron');
 const { preferencesUtil, getPreferences, savePreferences } = require('../store/preferences');
 const { importCollection, findUniqueFolderName } = require('../utils/collection-import');
 const { resolveDefaultLocation } = require('../utils/default-location');
+const { t } = require('../i18n');
 
 let pendingSampleCollection = null;
 
@@ -28,7 +29,7 @@ async function importSampleCollection(collectionLocation, mainWindow) {
     : path.join(app.getAppPath(), 'resources', 'data', 'sample-collection.json');
 
   if (!fs.existsSync(sampleCollectionPath)) {
-    throw new Error(`Sample collection file not found at: ${sampleCollectionPath}`);
+    throw new Error(t('ERRORS.SAMPLE_COLLECTION_FILE_NOT_FOUND_AT', { sampleCollectionPath }));
   }
 
   const sampleCollectionData = fs.readFileSync(sampleCollectionPath, 'utf8');

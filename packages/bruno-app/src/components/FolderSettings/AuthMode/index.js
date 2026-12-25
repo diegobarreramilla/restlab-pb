@@ -7,8 +7,10 @@ import { useDispatch } from 'react-redux';
 import { updateFolderAuthMode } from 'providers/ReduxStore/slices/collections';
 import { humanizeRequestAuthMode } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const AuthMode = ({ collection, folder }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const authMode = folder.draft ? get(folder, 'draft.request.auth.mode') : get(folder, 'root.request.auth.mode');
 
@@ -30,22 +32,22 @@ const AuthMode = ({ collection, folder }) => {
     },
     {
       id: 'basic',
-      label: 'Basic Auth',
+      label: t('COMMON.BASIC_AUTH'),
       onClick: () => onModeChange('basic')
     },
     {
       id: 'bearer',
-      label: 'Bearer Token',
+      label: t('COMMON.BEARER_TOKEN'),
       onClick: () => onModeChange('bearer')
     },
     {
       id: 'digest',
-      label: 'Digest Auth',
+      label: t('COMMON.DIGEST_AUTH'),
       onClick: () => onModeChange('digest')
     },
     {
       id: 'ntlm',
-      label: 'NTLM Auth',
+      label: t('COMMON.NTLM_AUTH'),
       onClick: () => onModeChange('ntlm')
     },
     {
@@ -60,12 +62,12 @@ const AuthMode = ({ collection, folder }) => {
     },
     {
       id: 'wsse',
-      label: 'WSSE Auth',
+      label: t('COMMON.WSSE_AUTH'),
       onClick: () => onModeChange('wsse')
     },
     {
       id: 'apikey',
-      label: 'API Key',
+      label: t('COMMON.API_KEY'),
       onClick: () => onModeChange('apikey')
     },
     {
@@ -73,20 +75,20 @@ const AuthMode = ({ collection, folder }) => {
       label: (
         <span className="flex items-center gap-2">
           Akamai EdgeGrid
-          <StatusBadge status="info" size="xs">Beta</StatusBadge>
+          <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>
         </span>
       ),
-      ariaLabel: 'Akamai EdgeGrid (Beta)',
+      ariaLabel: t('REQUEST_PANE.AKAMAI_EDGEGRID_BETA'),
       onClick: () => onModeChange('akamai-edgegrid')
     },
     {
       id: 'inherit',
-      label: 'Inherit',
+      label: t('COMMON.INHERIT'),
       onClick: () => onModeChange('inherit')
     },
     {
       id: 'none',
-      label: 'No Auth',
+      label: t('COMMON.NO_AUTH'),
       onClick: () => onModeChange('none')
     }
   ], [onModeChange]);

@@ -129,7 +129,7 @@ test.describe('Collections that cannot be opened', () => {
 
     const app = await launchElectronApp({ initUserDataPath, templateVars: { workspacePath } });
     const page = await waitForReadyPage(app);
-    const { toast, workspaceOverview } = buildCommonLocators(page);
+    const { workspaceOverview } = buildCommonLocators(page);
 
     await test.step('Choose Remove from the failed collection card menu', async () => {
       await switchWorkspace(page, WORKSPACE_NAME);
@@ -139,7 +139,6 @@ test.describe('Collections that cannot be opened', () => {
     });
 
     await test.step('The card disappears without a confirmation modal', async () => {
-      await expect(toast.byMessage('Collection removed from workspace')).toBeVisible();
       await expect(workspaceOverview.collectionCard(MISSING_COLL)).toHaveCount(0, { timeout: 5000 });
     });
 

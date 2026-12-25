@@ -16,8 +16,10 @@ import { clearEnvironmentBoundPersistence, isObjectOrArray, secretRevealKey } fr
 import { useVariablesScroll } from './hooks/useVariablesScroll';
 import StyledWrapper from './StyledWrapper';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const VariablesEditor = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const persistenceScope = usePersistenceScope();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -202,7 +204,7 @@ const VariablesEditor = ({ collection }) => {
         <div className="variables-scroll" data-testid="variables-scroll-container">
           <VariablesSection
             icon={IconBolt}
-            title="Runtime Variables"
+            title={t('ENVIRONMENTS.RUNTIME_VARIABLES')}
             count={runtimeRows.length}
             expanded={isSectionExpanded('runtime')}
             onToggle={() => toggleSection('runtime')}
@@ -222,13 +224,13 @@ const VariablesEditor = ({ collection }) => {
                 testId="variables-runtime-table"
               />
             ) : (
-              <div className="muted text-xs px-2 py-1">No runtime variables found</div>
+              <div className="muted text-xs px-2 py-1">{t('ENVIRONMENTS.NO_RUNTIME_VARIABLES_FOUND')}</div>
             )}
           </VariablesSection>
 
           <VariablesSection
             icon={IconDatabase}
-            title="Environment Variables"
+            title={t('ENVIRONMENTS.ENVIRONMENT_VARIABLES')}
             count={envRows.length}
             subtitle={environment?.name}
             expanded={isSectionExpanded('environment')}
@@ -236,7 +238,7 @@ const VariablesEditor = ({ collection }) => {
             testId="variables-env-section"
           >
             {!environment ? (
-              <div className="muted text-xs px-2 py-1">No environment selected</div>
+              <div className="muted text-xs px-2 py-1">{t('ENVIRONMENTS.NO_ENVIRONMENT_SELECTED')}</div>
             ) : envRows.length > 0 ? (
               <VariablesTable
                 key={activeEnvironmentUid || 'no-env'}
@@ -253,7 +255,7 @@ const VariablesEditor = ({ collection }) => {
                 testId="variables-env-table"
               />
             ) : (
-              <div className="muted text-xs px-2 py-1">No environment variables found</div>
+              <div className="muted text-xs px-2 py-1">{t('ENVIRONMENTS.NO_ENVIRONMENT_VARIABLES_FOUND')}</div>
             )}
           </VariablesSection>
         </div>

@@ -4,6 +4,7 @@ const yaml = require('js-yaml');
 const { writeFile, validateName, isValidCollectionDirectory } = require('./filesystem');
 const { generateUidBasedOnHash } = require('./common');
 const { withLock, getWorkspaceLockKey } = require('./workspace-lock');
+const { t } = require('../i18n');
 
 // Normalize Windows backslash paths to forward slashes for cross-platform compatibility.
 const posixifyPath = (p) => (p ? p.replace(/\\/g, '/') : p);
@@ -181,16 +182,16 @@ const normalizeCollectionEntry = (workspacePath, collection) => {
 
 const validateWorkspacePath = (workspacePath) => {
   if (!workspacePath) {
-    throw new Error('Workspace path is required');
+    throw new Error(t('ERRORS.WORKSPACE_PATH_IS_REQUIRED'));
   }
 
   if (!fs.existsSync(workspacePath)) {
-    throw new Error(`Workspace path does not exist: ${workspacePath}`);
+    throw new Error(t('ERRORS.WORKSPACE_PATH_DOES_NOT_EXIST_2', { workspacePath }));
   }
 
   const workspaceFilePath = path.join(workspacePath, 'workspace.yml');
   if (!fs.existsSync(workspaceFilePath)) {
-    throw new Error('Invalid workspace: workspace.yml not found');
+    throw new Error(t('ERRORS.INVALID_WORKSPACE_WORKSPACE_YML_NOT_FOUND'));
   }
 
   return true;
@@ -198,7 +199,7 @@ const validateWorkspacePath = (workspacePath) => {
 
 const validateWorkspaceDirectory = (dirPath) => {
   if (!validateName(path.basename(dirPath))) {
-    throw new Error(`Invalid workspace directory name: ${dirPath}`);
+    throw new Error(t('ERRORS.INVALID_WORKSPACE_DIRECTORY_NAME', { dirPath }));
   }
   return true;
 };
@@ -235,14 +236,14 @@ const readWorkspaceConfig = (workspacePath) => {
   const workspaceFilePath = path.join(workspacePath, 'workspace.yml');
 
   if (!fs.existsSync(workspaceFilePath)) {
-    throw new Error('Invalid workspace: workspace.yml not found');
+    throw new Error(t('ERRORS.INVALID_WORKSPACE_WORKSPACE_YML_NOT_FOUND'));
   }
 
   const yamlContent = fs.readFileSync(workspaceFilePath, 'utf8');
   const workspaceConfig = yaml.load(yamlContent);
 
   if (!workspaceConfig || typeof workspaceConfig !== 'object') {
-    throw new Error('Invalid workspace: workspace.yml is malformed');
+    throw new Error(t('ERRORS.INVALID_WORKSPACE_WORKSPACE_YML_IS_MALFORMED'));
   }
 
   return normalizeWorkspaceConfig(workspaceConfig);
@@ -310,17 +311,17 @@ const writeWorkspaceConfig = async (workspacePath, config) => {
 
 const validateWorkspaceConfig = (config) => {
   if (!config || typeof config !== 'object') {
-    throw new Error('Workspace configuration must be an object');
+    throw new Error(t('ERRORS.WORKSPACE_CONFIGURATION_MUST_BE_AN_OBJECT'));
   }
 
   const type = config.info?.type || config.type;
   if (type !== WORKSPACE_TYPE) {
-    throw new Error('Invalid workspace: not a bruno workspace');
+    throw new Error(t('ERRORS.INVALID_WORKSPACE_NOT_A_BRUNO_WORKSPACE'));
   }
 
   const name = config.info?.name || config.name;
   if (!name || typeof name !== 'string') {
-    throw new Error('Workspace must have a valid name');
+    throw new Error(t('ERRORS.WORKSPACE_MUST_HAVE_A_VALID_NAME'));
   }
 
   return true;
@@ -351,7 +352,7 @@ const updateWorkspaceDocs = async (workspacePath, docs) => {
 
 const addCollectionToWorkspace = async (workspacePath, collection) => {
   if (!isValidCollectionEntry(collection)) {
-    throw new Error('Invalid collection: name and path are required');
+    throw new Error(t('ERRORS.INVALID_COLLECTION_NAME_AND_PATH_ARE_REQUIRED'));
   }
 
   return withLock(getWorkspaceLockKey(workspacePath), async () => {
@@ -457,7 +458,7 @@ const removeCollectionFromWorkspaceGitignore = async (workspacePath, collectionP
 
 const setCollectionGitRemote = async (workspacePath, collectionPath, remoteUrl) => {
   if (typeof remoteUrl !== 'string' || remoteUrl.trim() === '') {
-    throw new Error('A non-empty Git remote URL is required');
+    throw new Error(t('ERRORS.A_NON_EMPTY_GIT_REMOTE_URL_IS_REQUIRED'));
   }
   const trimmedUrl = remoteUrl.trim();
 
@@ -473,7 +474,7 @@ const setCollectionGitRemote = async (workspacePath, collectionPath, remoteUrl) 
     });
 
     if (!matched) {
-      throw new Error('Collection not found in workspace');
+      throw new Error(t('ERRORS.COLLECTION_NOT_FOUND_IN_WORKSPACE'));
     }
 
     await writeWorkspaceFileAtomic(workspacePath, generateYamlContent(config));
@@ -497,7 +498,7 @@ const clearCollectionGitRemote = async (workspacePath, collectionPath) => {
     });
 
     if (!matched) {
-      throw new Error('Collection not found in workspace');
+      throw new Error(t('ERRORS.COLLECTION_NOT_FOUND_IN_WORKSPACE'));
     }
 
     await writeWorkspaceFileAtomic(workspacePath, generateYamlContent(config));
@@ -666,10 +667,10 @@ const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f-\u009f]/;
 const assertWritableApiSpecName = (name) => {
   const trimmedName = typeof name === 'string' ? name.trim() : '';
   if (!trimmedName) {
-    throw new Error('API spec name is required');
+    throw new Error(t('ERRORS.API_SPEC_NAME_IS_REQUIRED'));
   }
   if (CONTROL_CHARACTERS.test(trimmedName)) {
-    throw new Error('API spec name cannot contain line breaks or control characters');
+    throw new Error(t('ERRORS.API_SPEC_NAME_CANNOT_CONTAIN_LINE_BREAKS_OR'));
   }
   return trimmedName;
 };
@@ -683,7 +684,7 @@ const renameApiSpecInWorkspace = async (workspacePath, apiSpecPath, newName) => 
     const spec = specs.find((a) => isSameApiSpecEntry(workspacePath, a, apiSpecPath));
 
     if (!spec) {
-      throw new Error('API spec not found in workspace');
+      throw new Error(t('ERRORS.API_SPEC_NOT_FOUND_IN_WORKSPACE'));
     }
 
     spec.name = trimmedName;
@@ -697,7 +698,7 @@ const renameApiSpecInWorkspace = async (workspacePath, apiSpecPath, newName) => 
 
 const addApiSpecToWorkspace = async (workspacePath, apiSpec) => {
   if (!isValidSpecEntry(apiSpec)) {
-    throw new Error('Invalid API spec: name and path are required');
+    throw new Error(t('ERRORS.INVALID_API_SPEC_NAME_AND_PATH_ARE_REQUIRED'));
   }
 
   return withLock(getWorkspaceLockKey(workspacePath), async () => {

@@ -10,62 +10,64 @@ import useAiPreview from 'hooks/useAiPreview';
 import useDebounce from 'hooks/useDebounce';
 import { aiGenerateScript, previewAiGeneration, stopAiGeneration } from 'utils/ai';
 import StyledWrapper, { PopupWrapper } from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const SUGGESTIONS = {
   'tests': [
-    { label: 'Status 200', prompt: 'Add a test asserting the response status code is 200' },
-    { label: 'JSON body', prompt: 'Add tests validating the JSON response body structure and key fields' },
-    { label: 'Headers', prompt: 'Add a test checking the content-type response header' },
-    { label: 'Response time', prompt: 'Add a test asserting the response time is below 1000ms' }
+    { labelKey: 'AI_ASSIST.STATUS_200', promptKey: 'AI_ASSIST.PROMPT_STATUS_200' },
+    { labelKey: 'AI_ASSIST.JSON_BODY', promptKey: 'AI_ASSIST.PROMPT_JSON_BODY' },
+    { labelKey: 'COMMON.HEADERS', promptKey: 'AI_ASSIST.PROMPT_HEADERS' },
+    { labelKey: 'AI_ASSIST.RESPONSE_TIME', promptKey: 'AI_ASSIST.PROMPT_RESPONSE_TIME' }
   ],
   'pre-request': [
-    { label: 'Auth header', prompt: 'Set an Authorization header from an environment token variable' },
-    { label: 'Timestamp', prompt: 'Set a variable named "timestamp" containing the current epoch ms' },
-    { label: 'Random ID', prompt: 'Set a variable named "requestId" containing a random UUID-style id' }
+    { labelKey: 'AI_ASSIST.AUTH_HEADER', promptKey: 'AI_ASSIST.PROMPT_AUTH_HEADER' },
+    { labelKey: 'COMMON.TIMESTAMP', promptKey: 'AI_ASSIST.PROMPT_TIMESTAMP' },
+    { labelKey: 'AI_ASSIST.RANDOM_ID', promptKey: 'AI_ASSIST.PROMPT_RANDOM_ID' }
   ],
   'post-response': [
-    { label: 'Save token', prompt: 'Extract a token from the response body and save it to an environment variable' },
-    { label: 'Save id', prompt: 'Extract the primary id from the response body and save it to a variable' },
-    { label: 'Log response', prompt: 'Log the response status and a short summary of the body' }
+    { labelKey: 'AI_ASSIST.SAVE_TOKEN', promptKey: 'AI_ASSIST.PROMPT_SAVE_TOKEN' },
+    { labelKey: 'AI_ASSIST.SAVE_ID', promptKey: 'AI_ASSIST.PROMPT_SAVE_ID' },
+    { labelKey: 'AI_ASSIST.LOG_RESPONSE', promptKey: 'AI_ASSIST.PROMPT_LOG_RESPONSE' }
   ],
   'docs': [
-    { label: 'Overview', prompt: 'Write an overview section describing the purpose and key features' },
-    { label: 'Request', prompt: 'Document the request method, URL, headers, parameters, and body' },
-    { label: 'Examples', prompt: 'Add request and response examples with sample JSON' },
-    { label: 'Errors', prompt: 'Document common error responses and status codes' }
+    { labelKey: 'COMMON.OVERVIEW', promptKey: 'AI_ASSIST.PROMPT_OVERVIEW' },
+    { labelKey: 'COMMON.REQUEST', promptKey: 'AI_ASSIST.PROMPT_REQUEST' },
+    { labelKey: 'AI_ASSIST.EXAMPLES', promptKey: 'AI_ASSIST.PROMPT_EXAMPLES' },
+    { labelKey: 'AI_ASSIST.ERRORS', promptKey: 'AI_ASSIST.PROMPT_ERRORS' }
   ],
   'app-request': [
-    { label: 'Send button', prompt: 'Add a button that calls bru.ctx.submitRequest() and displays the response status, headers, and pretty-printed body' },
-    { label: 'Form for body', prompt: 'Build a form whose fields override the request body, then send it with bru.ctx.submitRequest({ runtimeVariables }) and show the result' },
-    { label: 'Response viewer', prompt: 'Render bru.ctx.http.response with collapsible JSON and a banner showing status and response time; update on bru.ctx.http.onResponseChange' },
-    { label: 'Test results', prompt: 'List bru.ctx.tests and bru.ctx.assertions with pass/fail badges; refresh on bru.ctx.onTestsChange and bru.ctx.onAssertionsChange' }
+    { labelKey: 'AI_ASSIST.SEND_BUTTON', promptKey: 'AI_ASSIST.PROMPT_SEND_BUTTON' },
+    { labelKey: 'AI_ASSIST.FORM_FOR_BODY', promptKey: 'AI_ASSIST.PROMPT_FORM_FOR_BODY' },
+    { labelKey: 'AI_ASSIST.RESPONSE_VIEWER', promptKey: 'AI_ASSIST.PROMPT_RESPONSE_VIEWER' },
+    { labelKey: 'AI_ASSIST.TEST_RESULTS', promptKey: 'AI_ASSIST.PROMPT_TEST_RESULTS' }
   ],
   'app-collection': [
-    { label: 'Request list', prompt: 'List all requests from bru.ctx.listRequests() with their method and url, and a Run button next to each that calls bru.ctx.runRequest(pathname)' },
-    { label: 'Dashboard', prompt: 'Build a small dashboard that runs every request from bru.ctx.listRequests() on load and shows status code, response time, and a pass/fail dot for each' },
-    { label: 'Form runner', prompt: 'Render a form, and on submit call bru.ctx.runRequest(pathname, { runtimeVariables }) for a chosen request and display the response' },
-    { label: 'Variables panel', prompt: 'Show bru.ctx.variables.resolved in a table and allow editing values via bru.ctx.variables.runtime.set(name, value); react to bru.ctx.onVariablesChange' }
+    { labelKey: 'AI_ASSIST.REQUEST_LIST', promptKey: 'AI_ASSIST.PROMPT_REQUEST_LIST' },
+    { labelKey: 'AI_ASSIST.DASHBOARD', promptKey: 'AI_ASSIST.PROMPT_DASHBOARD' },
+    { labelKey: 'AI_ASSIST.FORM_RUNNER', promptKey: 'AI_ASSIST.PROMPT_FORM_RUNNER' },
+    { labelKey: 'AI_ASSIST.VARIABLES_PANEL', promptKey: 'AI_ASSIST.PROMPT_VARIABLES_PANEL' }
   ]
 };
 
-const TITLES = {
-  'tests': 'Generate Tests',
-  'pre-request': 'Generate Pre-Request Script',
-  'post-response': 'Generate Post-Response Script',
-  'docs': 'Generate Documentation',
-  'app-request': 'Generate App',
-  'app-collection': 'Generate App'
+const TITLE_KEYS = {
+  'tests': 'AI_ASSIST.GENERATE_TESTS',
+  'pre-request': 'AI_ASSIST.GENERATE_PRE_REQUEST_SCRIPT',
+  'post-response': 'AI_ASSIST.GENERATE_POST_RESPONSE_SCRIPT',
+  'docs': 'AI_ASSIST.GENERATE_DOCUMENTATION',
+  'app-request': 'AI_ASSIST.GENERATE_APP',
+  'app-collection': 'AI_ASSIST.GENERATE_APP'
 };
 
-const PREVIEW_LABELS = {
-  'docs': 'Preview · replaces current documentation',
-  'app-request': 'Preview · replaces current app',
-  'app-collection': 'Preview · replaces current app'
+const PREVIEW_LABEL_KEYS = {
+  'docs': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_DOCUMENTATION',
+  'app-request': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_APP',
+  'app-collection': 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_APP'
 };
 
 const isValidType = (t) => SUGGESTIONS[t] !== undefined;
 
 const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, variables, onApply }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -118,8 +120,8 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
   }, [isOpen, previewState, closePreview]);
 
   const suggestions = useMemo(() => SUGGESTIONS[scriptType] || [], [scriptType]);
-  const title = TITLES[scriptType] || 'Generate with AI';
-  const previewLabel = PREVIEW_LABELS[scriptType] || 'Preview · replaces current script';
+  const title = t(TITLE_KEYS[scriptType] ?? 'AI_ASSIST.GENERATE_WITH_AI');
+  const previewLabel = t(PREVIEW_LABEL_KEYS[scriptType] ?? 'AI_ASSIST.PREVIEW_REPLACES_CURRENT_SCRIPT');
 
   const close = useCallback(() => {
     tippyRef.current?.hide();
@@ -163,10 +165,10 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
         if (result?.content) {
           setGenerated(result.content);
         } else {
-          setError('No content was generated. Try rephrasing your prompt.');
+          setError(t('MESSAGES.NO_CONTENT_GENERATED'));
         }
       } catch (err) {
-        setError(err?.message || 'Failed to generate script');
+        setError(err?.message || t('MESSAGES.GENERATE_SCRIPT_FAILED'));
       } finally {
         streamIdRef.current = null;
         setIsLoading(false);
@@ -232,7 +234,7 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                 <IconSparkles size={12} strokeWidth={1.75} />
                 {title}
               </span>
-              <button className="popup-close" onClick={close} type="button" aria-label="Close">
+              <button className="popup-close" onClick={close} type="button" aria-label={t('COMMON.CLOSE')}>
                 <IconX size={14} />
               </button>
             </div>
@@ -245,8 +247,8 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                     preview={previewState.preview}
                     error={previewState.error}
                     isLoading={previewState.status === 'loading' && !previewState.preview}
-                    title={previewState.mode === 'review' ? 'Review before sending' : 'What will be sent'}
-                    confirmLabel="Generate"
+                    title={previewState.mode === 'review' ? t('AI_ASSIST.REVIEW_BEFORE_SENDING') : t('AI_ASSIST.WHAT_WILL_BE_SENT')}
+                    confirmLabel={t('AI_ASSIST.GENERATE')}
                     showClose={false}
                     onConfirm={previewState.mode === 'review' ? () => handleGenerate(previewState.arg, { reviewed: true }) : undefined}
                     onClose={closePreview}
@@ -256,7 +258,7 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                   <div className="popup-footer">
                     <button className="btn-secondary" type="button" onClick={closePreview} data-testid="ai-assist-preview-back">
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                        <IconArrowBackUp size={12} /> Back
+                        <IconArrowBackUp size={12} /> {t('COMMON.BACK')}
                       </span>
                     </button>
                   </div>
@@ -275,7 +277,7 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                         handleGenerate();
                       }
                     }}
-                    placeholder="Describe what you want to generate..."
+                    placeholder={t('AI_ASSIST.DESCRIBE_WHAT_YOU_WANT_TO_GENERATE')}
                     rows={3}
                     disabled={isLoading}
                   />
@@ -284,13 +286,13 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                     <div className="popup-suggestions">
                       {suggestions.map((s) => (
                         <button
-                          key={s.label}
+                          key={s.labelKey}
                           className="suggestion-chip"
                           type="button"
-                          onClick={() => handleGenerate(s.prompt)}
+                          onClick={() => handleGenerate(t(s.promptKey))}
                           disabled={isLoading}
                         >
-                          {s.label}
+                          {t(s.labelKey)}
                         </button>
                       ))}
                     </div>
@@ -307,15 +309,15 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                     </span>
                   ) : (
                     <span className="popup-hint-group">
-                      <span className="popup-hint">Enter to generate · Shift+Enter for newline</span>
+                      <span className="popup-hint">{t('AI_ASSIST.ENTER_TO_GENERATE_SHIFT_ENTER_FOR')}</span>
                       <button
                         type="button"
                         className="popup-link"
                         onClick={handleTogglePreview}
-                        title="See exactly what will be sent"
+                        title={t('AI_ASSIST.SEE_EXACTLY_WHAT_WILL_BE_SENT')}
                         data-testid="ai-assist-preview-toggle"
                       >
-                        {'What\'s sent'}
+                        {t('AI_ASSIST.WHAT_S_SENT')}
                       </button>
                     </span>
                   )}
@@ -327,9 +329,9 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                       rounded="sm"
                       icon={<IconPlayerStop size={12} />}
                       onClick={handleStop}
-                      title="Stop generating"
+                      title={t('AI_ASSIST.STOP_GENERATING')}
                     >
-                      Stop
+                      {t('AI_ASSIST.STOP')}
                     </Button>
                   ) : (
                     <button
@@ -338,7 +340,7 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                       onClick={() => handleGenerate()}
                       disabled={!prompt.trim()}
                     >
-                      Generate
+                      {t('AI_ASSIST.GENERATE')}
                     </button>
                   )}
                 </div>
@@ -357,11 +359,11 @@ const AIAssist = ({ scriptType, currentScript, requestContext, docsContext, vari
                 <div className="popup-footer">
                   <button className="btn-secondary" type="button" onClick={handleBackToPrompt}>
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      <IconArrowBackUp size={12} /> Back
+                      <IconArrowBackUp size={12} /> {t('COMMON.BACK')}
                     </span>
                   </button>
                   <button className="btn-generate" type="button" onClick={handleApply}>
-                    Apply
+                    {t('AI_ASSIST.APPLY')}
                   </button>
                 </div>
               </>

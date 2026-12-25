@@ -4,6 +4,8 @@ import { search } from 'fast-fuzzy';
 import StyledWrapper from './StyledWrapper';
 import { SELECTION_LIST_MAX_WIDTH } from './constants';
 import SelectionFooter from 'components/SelectionFooter';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 export { IMPORT_COLLECTION_SELECTION_WIDTH } from './constants';
 
@@ -22,11 +24,12 @@ const SelectionList = ({
   visibleRows = 8,
   rowHeight = 40,
   rowGap = 4,
-  emptyMessage = 'No items found',
+  emptyMessage,
   maxWidth = SELECTION_LIST_MAX_WIDTH,
   showSelectedCount = false,
   dataTestId
 }) => {
+  const { t } = useTranslation();
   const [searchText, setSearchText] = useState('');
   const selectAllRef = useRef(null);
   const trimmedSearchText = searchText.trim();
@@ -96,7 +99,7 @@ const SelectionList = ({
               type="text"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder={searchPlaceholder || `Search ${title}`}
+              placeholder={searchPlaceholder || t('UI.SEARCH', { title })}
             />
           </label>
           <label className="selection-toggle" data-testid="selection-select-all-toggle">
@@ -107,19 +110,19 @@ const SelectionList = ({
               checked={allSelected}
               onChange={handleSelectAll}
             />
-            Select all
+            {t('UI.SELECT_ALL')}
           </label>
         </div>
         <ul className="selection-list scrollbar-hover" data-testid="selection-list">
           {items.length === 0 && (
             <li className="selection-empty">
-              <span className="selection-empty-message">{emptyMessage}</span>
+              <span className="selection-empty-message">{emptyMessage ?? t('UI.NO_ITEMS_FOUND')}</span>
             </li>
           )}
           {showFilteredEmptyState && (
             <li className="selection-empty">
               <span className="selection-empty-message">
-                {`No matching ${typeof title === 'string' ? title.toLowerCase() : 'items'} found`}
+                {typeof title === 'string' ? t('UI.NO_MATCHING_NAMED_FOUND', { name: title.toLowerCase() }) : t('UI.NO_MATCHING_ITEMS_FOUND')}
               </span>
             </li>
           )}
@@ -146,7 +149,7 @@ const SelectionList = ({
       </div>
       {showSelectedCount && (
         <SelectionFooter className="selection-selected-count">
-          <span>{selectedItems.length}</span> of {items.length} selected
+          <Trans i18nKey="UI.SELECTED_OF_TOTAL" count={selectedItems.length} values={{ total: items.length }} components={{ count: <span /> }} />
         </SelectionFooter>
       )}
     </StyledWrapper>

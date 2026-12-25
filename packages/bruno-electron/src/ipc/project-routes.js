@@ -2,10 +2,10 @@ const fs = require('fs');
 const chokidar = require('chokidar');
 const jsyaml = require('js-yaml');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
-const { readProjectRoutes } = require('../services/project-routes');
+const { readProjectRoutes, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
-const { isRelevantPath, SKIPPED_DIRECTORIES } = require('../services/project-routes/scan');
+const { t } = require('../i18n');
 
 const REREAD_DELAY_MS = 400;
 
@@ -93,7 +93,7 @@ const registerProjectRoutesIpc = () => {
     if (!result?.spec) return { canceled: true };
 
     const { canceled, filePath } = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
-      title: 'Save OpenAPI file',
+      title: t('DIALOG.SAVE_OPENAPI_FILE'),
       defaultPath: 'openapi.yaml',
       filters: [{ name: 'OpenAPI', extensions: ['yaml', 'yml', 'json'] }]
     });

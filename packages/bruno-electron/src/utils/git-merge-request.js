@@ -6,6 +6,7 @@
  * one side touched has an obvious answer, a part both touched does not.
  */
 const { get, set, cloneDeep, isEqual } = require('lodash');
+const { t } = require('../i18n');
 
 const PARTS = [
   'name',
@@ -60,7 +61,7 @@ const mergeRequestParts = ({ base, ours, theirs }, choices) => {
   for (const { key } of listConflictParts({ base, ours, theirs })) {
     const choice = choices?.[key];
     if (choice !== 'ours' && choice !== 'theirs') {
-      throw new Error(`Choose a side for every part that differs (missing: ${key})`);
+      throw new Error(t('ERRORS.CHOOSE_A_SIDE_FOR_EVERY_PART_THAT_DIFFERS', { key }));
     }
     if (choice === 'theirs') {
       set(merged, key, cloneDeep(get(theirs, key)));

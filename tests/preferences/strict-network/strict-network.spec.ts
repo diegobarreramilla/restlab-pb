@@ -1,5 +1,5 @@
 import { test, expect } from '../../../playwright';
-import { openPreferences, closePreferences } from '../../utils/page';
+import { openPreferences, closePreferences, selectPreferencesTab } from '../../utils/page';
 
 // 203.0.113.0/24 is reserved for documentation and is never routed, so nothing leaves this machine even if
 // the block failed.
@@ -27,6 +27,8 @@ test.describe('Strict network mode', () => {
 
     await test.step('It is off by default and says nothing', async () => {
       await openPreferences(page);
+      await selectPreferencesTab(page, 'General');
+      await expect(toggle).toBeVisible({ timeout: 15000 });
       await expect(toggle).not.toBeChecked();
       await expect(status).toHaveCount(0);
     });

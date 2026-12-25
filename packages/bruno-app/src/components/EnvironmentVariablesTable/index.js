@@ -23,14 +23,16 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { BRUNO_VARIABLE_DATATYPES, valueToString, getDuplicateSecretNames } from '@usebruno/common/utils';
 import { variableNameRegex } from 'utils/common/regex';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import toast from 'react-hot-toast';
 import { Tooltip } from 'react-tooltip';
 import { getAllVariables, getGlobalEnvironmentVariables, getGlobalEnvironmentVariablesMasked } from 'utils/collections';
 import {
   stripEnvVarUid,
-  DUPLICATE_SECRET_NAMES_ERROR,
-  DUPLICATE_SECRET_NAME_FIELD_ERROR
+  duplicateSecretNamesError,
+  duplicateSecretNameFieldError,
+  EnvironmentValidationError,
+  ENVIRONMENT_DRAFT_SYNC_EVENT
 } from 'utils/environments';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
@@ -43,9 +45,12 @@ import { useReconcileSavedEnvironment } from './useReconcileSavedEnvironment';
 import InheritedVariableRow from './InheritedVariableRow';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const MIN_H = 35 * 2;
 const MIN_COLUMN_WIDTH = 80;
+// Rows drawn above and below the visible ones, so that scrolling a short window shows no blanks
+const ROWS_KEPT_BEYOND_VIEW_PX = 300;
 const MIN_ROW_HEIGHT = 35;
 // The "Inherited <tab>" and "<tab>" headers, rendered only when something is inherited.
 const SECTION_HEADER_ROWS = 2;
@@ -150,6 +155,7 @@ const EnvVarValueCell = ({
   handleSave,
   renderSensitiveWarning
 }) => {
+  const { t } = useTranslation();
   const editorRef = useRef(null);
   const [compact, setCompact] = useState(true);
 
@@ -182,7 +188,7 @@ const EnvVarValueCell = ({
             collection={collection}
             name={`${actualIndex}.value`}
             value={valueToString(variable.value, 2)}
-            placeholder={variable.value == null || (typeof variable.value === 'string' && variable.value.trim() === '') ? 'Value' : ''}
+            placeholder={variable.value == null || (typeof variable.value === 'string' && variable.value.trim() === '') ? t('COMMON.VALUE') : ''}
             isSecret={showAsSecret}
             hideSecretEye={showAsSecret}
             onMaskChange={setMasked}
@@ -257,6 +263,7 @@ const EnvironmentVariablesTable = ({
   searchQuery = '',
   variableType = 'variables'
 }) => {
+  const { t } = useTranslation();
   const isSecretTab = variableType === 'secrets';
   const { storedTheme } = useTheme();
   const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
@@ -431,10 +438,10 @@ const EnvironmentVariablesTable = ({
           then: (schema) => schema.optional(),
           otherwise: (schema) =>
             schema
-              .required('Name cannot be empty')
+              .required(t('ENVIRONMENTS.NAME_CANNOT_BE_EMPTY'))
               .matches(
                 variableNameRegex,
-                INVALID_VARIABLE_NAME_ERROR
+                invalidVariableNameError()
               )
               .trim()
         }),
@@ -460,14 +467,14 @@ const EnvironmentVariablesTable = ({
 
         if (!variable.name || variable.name.trim() === '') {
           if (!errors[index]) errors[index] = {};
-          errors[index].name = 'Name cannot be empty';
+          errors[index].name = t('MESSAGES.NAME_EMPTY');
         } else if (!variableNameRegex.test(variable.name)) {
           if (!errors[index]) errors[index] = {};
           errors[index].name
-            = INVALID_VARIABLE_NAME_ERROR;
+            = invalidVariableNameError();
         } else if (variable.secret && duplicateSecrets.has(variable.name.trim())) {
           if (!errors[index]) errors[index] = {};
-          errors[index].name = DUPLICATE_SECRET_NAME_FIELD_ERROR;
+          errors[index].name = duplicateSecretNameFieldError();
         }
       });
       return Object.keys(errors).length > 0 ? errors : {};
@@ -571,23 +578,27 @@ const EnvironmentVariablesTable = ({
   }, [formik.values, savedValuesJson, setIsModified]);
 
   // Sync draft state
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      const currentValues = formik.values.filter(hasVariableName);
-      const currentValuesJson = JSON.stringify(currentValues.map(stripEnvVarUid));
-      const hasActualChanges = currentValuesJson !== savedValuesJson;
+  const syncDraft = () => {
+    const currentValues = formik.values.filter(hasVariableName);
+    const currentValuesJson = JSON.stringify(currentValues.map(stripEnvVarUid));
+    const hasActualChanges = currentValuesJson !== savedValuesJson;
 
-      const existingDraftVariables = hasDraftForThisEnv ? draft?.variables : null;
-      const existingDraftJson = existingDraftVariables ? JSON.stringify(existingDraftVariables.map(stripEnvVarUid)) : null;
+    const existingDraftVariables = hasDraftForThisEnv ? draft?.variables : null;
+    const existingDraftJson = existingDraftVariables ? JSON.stringify(existingDraftVariables.map(stripEnvVarUid)) : null;
 
-      if (hasActualChanges) {
-        if (currentValuesJson !== existingDraftJson) {
-          onDraftChange(currentValues);
-        }
-      } else if (hasDraftForThisEnv) {
-        onDraftClear();
+    if (hasActualChanges) {
+      if (currentValuesJson !== existingDraftJson) {
+        onDraftChange(currentValues);
       }
-    }, 300);
+    } else if (hasDraftForThisEnv) {
+      onDraftClear();
+    }
+  };
+  const syncDraftRef = useRef(syncDraft);
+  syncDraftRef.current = syncDraft;
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => syncDraftRef.current(), 300);
 
     return () => clearTimeout(timeoutId);
   }, [formik.values, savedValuesJson, environment.uid, hasDraftForThisEnv, draft?.variables, onDraftChange, onDraftClear]);
@@ -689,7 +700,7 @@ const EnvironmentVariablesTable = ({
 
     const hasChanges = JSON.stringify(activeCurrent.map(stripEnvVarUid)) !== JSON.stringify(activeSaved.map(stripEnvVarUid));
     if (!hasChanges) {
-      toast.error('No changes to save');
+      toast.error(t('ENVIRONMENTS.NO_CHANGES_TO_SAVE'));
       return;
     }
 
@@ -704,12 +715,12 @@ const EnvironmentVariablesTable = ({
     });
 
     if (hasValidationErrors) {
-      toast.error('Please fix validation errors before saving');
+      toast.error(t('ENVIRONMENTS.PLEASE_FIX_VALIDATION_ERRORS_BEFORE_SAVING'));
       return;
     }
 
     if (getDuplicateSecretNames(activeCurrent).size > 0) {
-      toast.error(DUPLICATE_SECRET_NAMES_ERROR);
+      toast.error(duplicateSecretNamesError());
       return;
     }
 
@@ -718,7 +729,7 @@ const EnvironmentVariablesTable = ({
 
     onSave(cloneDeep(persistedVariables))
       .then(() => {
-        toast.success('Changes saved successfully');
+        toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY'));
 
         // Preserve unsaved edits on the other tab across the post-save reinit via the
         // draft: keep it if the other tab is still dirty, clear it otherwise.
@@ -752,7 +763,7 @@ const EnvironmentVariablesTable = ({
       })
       .catch((error) => {
         console.error(error);
-        toast.error('An error occurred while saving the changes');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_SAVING_THE'));
       });
   }, [formik.values, environment.variables, onSave, onDraftChange, onDraftClear, setIsModified, isSecretTab, buildSortOrder, sortMode]);
 
@@ -812,17 +823,17 @@ const EnvironmentVariablesTable = ({
     });
 
     if (hasValidationErrors) {
-      return Promise.reject(new Error('Please fix validation errors before saving'));
+      return Promise.reject(new Error(t('ERRORS.PLEASE_FIX_VALIDATION_ERRORS_BEFORE_SAVING')));
     }
 
     if (getDuplicateSecretNames(namedValues).size > 0) {
-      return Promise.reject(new Error(DUPLICATE_SECRET_NAMES_ERROR));
+      return Promise.reject(new EnvironmentValidationError(duplicateSecretNamesError()));
     }
 
     return onSave(cloneDeep(persistedVariables))
       .catch((error) => {
         console.error(error);
-        throw new Error('An error occurred while saving the changes');
+        throw new Error(t('ERRORS.AN_ERROR_OCCURRED_WHILE_SAVING_THE_CHANGES'));
       })
       .then(() => {
         onDraftClear();
@@ -855,12 +866,12 @@ const EnvironmentVariablesTable = ({
     const hasChanges
       = JSON.stringify(persistedVariables.map(stripEnvVarUid)) !== JSON.stringify(savedValues.map(stripEnvVarUid));
     if (!hasChanges) {
-      toast.error('No changes to save');
+      toast.error(t('ENVIRONMENTS.NO_CHANGES_TO_SAVE'));
       return;
     }
 
     validateAndSaveVariables(namedValues)
-      .then(() => toast.success('Changes saved successfully'))
+      .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
       .catch((error) => toast.error(error.message));
   }, [formik.values, environment.variables, validateAndSaveVariables]);
 
@@ -889,10 +900,16 @@ const EnvironmentVariablesTable = ({
       handleSaveAllRef.current();
     };
 
+    const handleDraftSyncEvent = () => {
+      syncDraftRef.current();
+    };
+
+    window.addEventListener(ENVIRONMENT_DRAFT_SYNC_EVENT, handleDraftSyncEvent);
     window.addEventListener('environment-save', handleSaveEvent);
     window.addEventListener('environment-save-all', handleSaveAllEvent);
 
     return () => {
+      window.removeEventListener(ENVIRONMENT_DRAFT_SYNC_EVENT, handleDraftSyncEvent);
       window.removeEventListener('environment-save', handleSaveEvent);
       window.removeEventListener('environment-save-all', handleSaveAllEvent);
     };
@@ -950,13 +967,13 @@ const EnvironmentVariablesTable = ({
     return matching.map((variable) => ({ type: ROW_INHERITED_VARIABLE, variable }));
   }, [inheritedEnvironmentVariables, searchQuery]);
 
-  const tabLabel = isSecretTab ? 'Secrets' : 'Variables';
+  const tabLabel = isSecretTab ? t('ENVIRONMENTS.SECRETS') : t('COMMON.VARIABLES');
   const variableRows = inheritedEnvironmentVariables.length
     ? [
         {
           type: ROW_SECTION_HEADER,
           section: 'inherited',
-          label: `Inherited ${tabLabel}`,
+          label: isSecretTab ? t('ENVIRONMENTS.INHERITED_SECRETS') : t('ENVIRONMENTS.INHERITED_VARIABLES'),
           count: inheritedVariableRows.length
         },
         ...(collapsedSections.inherited ? [] : inheritedVariableRows),
@@ -978,7 +995,7 @@ const EnvironmentVariablesTable = ({
     >
       {isSearchActive && displayedVariables.length === 0 && inheritedVariableRows.length === 0 ? (
         <div className="no-results" data-testid="env-vars-no-results">
-          No results found for &ldquo;{searchQuery.trim()}&rdquo;
+          {t('ENVIRONMENTS.NO_RESULTS_FOUND_FOR', { trim: searchQuery.trim() })}
         </div>
       ) : (
         <TableVirtuoso
@@ -986,7 +1003,7 @@ const EnvironmentVariablesTable = ({
           style={{ height: tableHeight }}
           scrollerRef={handleScrollerRef}
           initialTopMostItemIndex={initialTopMostItemIndex}
-          overscan={Math.min(30, variableRows.length)}
+          increaseViewportBy={ROWS_KEPT_BEYOND_VIEW_PX}
           components={{ TableRow }}
           context={dragContext}
           data={variableRows}
@@ -1000,7 +1017,7 @@ const EnvironmentVariablesTable = ({
                 className="sortable-header"
                 onClick={cycleSortMode}
               >
-                <ColumnSortHeader label="Name" SortIcon={SortIcon} sortLabel={sortLabel} />
+                <ColumnSortHeader label={t('COMMON.NAME')} SortIcon={SortIcon} sortLabel={sortLabel} />
                 <div
                   data-testid="env-vars-resize-handle-name"
                   className={`resize-handle ${resizingIdx === 0 ? 'resizing' : ''}`}
@@ -1009,7 +1026,7 @@ const EnvironmentVariablesTable = ({
                 />
               </td>
               <td data-testid="env-vars-header-value" style={{ width: columnWidths.value }}>
-                Value
+                {t('COMMON.VALUE')}
                 <div
                   data-testid="env-vars-resize-handle-value"
                   className={`resize-handle ${resizingIdx === 1 ? 'resizing' : ''}`}
@@ -1017,7 +1034,7 @@ const EnvironmentVariablesTable = ({
                   onMouseDown={(e) => handleResizeStart(e, 1)}
                 />
               </td>
-              <td data-testid="env-vars-header-description" style={{ width: columnWidths.description }}>Description</td>
+              <td data-testid="env-vars-header-description" style={{ width: columnWidths.description }}>{t('COMMON.DESCRIPTION')}</td>
               <td className="actions-column"></td>
             </tr>
           )}
@@ -1065,7 +1082,7 @@ const EnvironmentVariablesTable = ({
             const rowError = isLastEmptyRow
               ? null
               : formik.getFieldMeta(`${actualIndex}.name`).error
-                || (isDuplicateSecret ? DUPLICATE_SECRET_NAME_FIELD_ERROR : null);
+                || (isDuplicateSecret ? duplicateSecretNameFieldError() : null);
 
             return (
               <>
@@ -1105,7 +1122,7 @@ const EnvironmentVariablesTable = ({
                         name={`${actualIndex}.name`}
                         data-testid="env-var-name-input"
                         value={variable.name}
-                        placeholder={!variable.name || (typeof variable.name === 'string' && variable.name.trim() === '') ? 'Name' : ''}
+                        placeholder={!variable.name || (typeof variable.name === 'string' && variable.name.trim() === '') ? t('COMMON.NAME') : ''}
                         onChange={(e) => handleNameChange(actualIndex, e)}
                         onFocus={() => handleRowFocus(variable.uid)}
                         onBlur={() => {
@@ -1142,7 +1159,7 @@ const EnvironmentVariablesTable = ({
                     collection={_collection}
                     name={`${actualIndex}.description`}
                     value={variable.description ?? ''}
-                    placeholder={isLastEmptyRow && (!variable.description || (typeof variable.description === 'string' && variable.description.trim() === '')) ? 'Description' : ''}
+                    placeholder={isLastEmptyRow && (!variable.description || (typeof variable.description === 'string' && variable.description.trim() === '')) ? t('COMMON.DESCRIPTION') : ''}
                     onChange={(newValue) => {
                       formik.setFieldValue(`${actualIndex}.description`, newValue, false);
                       if (isLastRow) {
@@ -1180,10 +1197,10 @@ const EnvironmentVariablesTable = ({
       <div className="button-container">
         <div className="flex items-center">
           <button type="button" className="submit" onClick={handleSave} data-testid="save-env">
-            Save
+            {t('COMMON.SAVE')}
           </button>
           <button type="button" className="submit reset ml-2" onClick={handleReset} data-testid="reset-env">
-            Reset
+            {t('COMMON.RESET')}
           </button>
         </div>
       </div>

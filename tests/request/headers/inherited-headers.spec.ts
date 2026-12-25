@@ -200,7 +200,7 @@ test('keeps the pre-rename localStorage keys for the inherited accordion', async
     await headers.toggleInherited().click();
     await expect(headers.toggleInherited()).toHaveText('Hide Additional Headers');
 
-    const stored = await page.evaluate(() => {
+    const readStored = () => page.evaluate(() => {
       const showKeys = Object.keys(localStorage).filter((key) => key.includes('request-show-default-headers-'));
       const expandKeys = Object.keys(localStorage).filter((key) => key.includes('request-default-headers-expanded-'));
       return {
@@ -210,9 +210,9 @@ test('keeps the pre-rename localStorage keys for the inherited accordion', async
       };
     });
 
-    expect(stored.showKeys.length).toBeGreaterThan(0);
-    expect(stored.expandKeys.length).toBeGreaterThan(0);
-    expect(stored.showValue).toBe(true);
+    // The accordion opens before its state is written
+    await expect.poll(async () => (await readStored()).showValue).toBe(true);
+    expect((await readStored()).expandKeys.length).toBeGreaterThan(0);
   });
 });
 

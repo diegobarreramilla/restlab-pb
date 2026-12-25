@@ -234,7 +234,7 @@ const explainStatus = (status, headers, { method }) => {
         text: i18n.t('FAILURE.GATEWAY_TIMEOUT')
       };
     default:
-      return null;
+      return status >= 500 && status !== 501 ? { kind: 'server-error', text: i18n.t('FAILURE.SERVER_ERROR') } : null;
   }
 };
 

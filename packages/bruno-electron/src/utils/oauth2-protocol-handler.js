@@ -1,11 +1,12 @@
 const { getParamFromUrl } = require('./common');
+const { t } = require('../i18n');
 
 let oauth2AuthorizationRequest = null;
 
 const registerOauth2AuthorizationRequest = (resolve, reject, debugInfo = null, expectedState = null) => {
   // Cancel any existing pending request
   if (oauth2AuthorizationRequest) {
-    oauth2AuthorizationRequest.reject(new Error('Authorization cancelled: new request started'));
+    oauth2AuthorizationRequest.reject(new Error(t('ERRORS.AUTHORIZATION_CANCELLED_NEW_REQUEST_STARTED')));
   }
 
   oauth2AuthorizationRequest = {

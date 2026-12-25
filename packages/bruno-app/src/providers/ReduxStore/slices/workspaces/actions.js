@@ -42,6 +42,7 @@ import { hydrateMockServerInstances } from 'utils/mock-server/mock-server-instan
 import { hydrateTabs, getActiveTabFromSnapshot, hydrateSnapshotLookups, getCollectionSnapshotFromLookups, isActiveTab, WORKSPACE_TAB_UID_SUFFIX_BY_TYPE } from 'utils/snapshot';
 import toast from 'react-hot-toast';
 import { closeAiSidebar } from '../chat';
+import i18n from 'src/i18n';
 
 const { ipcRenderer } = window;
 let snapshotHydrationTimer = null;
@@ -92,7 +93,7 @@ const transformCollection = async (collection, type) => {
       return convertWsdlToBruno(collection);
     }
     default:
-      throw new Error(`Unsupported collection type: ${type}`);
+      throw new Error(i18n.t('ERRORS.UNSUPPORTED_COLLECTION_TYPE', { type }));
   }
 };
 
@@ -129,12 +130,12 @@ export const confirmWorkspaceCreation = (tempWorkspaceUid, workspaceName) => {
   return async (dispatch, getState) => {
     const tempWorkspace = getState().workspaces.workspaces.find((w) => w.uid === tempWorkspaceUid);
     if (!tempWorkspace) {
-      throw new Error('Temporary workspace not found');
+      throw new Error(i18n.t('ERRORS.TEMPORARY_WORKSPACE_NOT_FOUND'));
     }
 
     const location = tempWorkspace.creationLocation;
     if (!location) {
-      throw new Error('Workspace creation location not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_CREATION_LOCATION_NOT_FOUND'));
     }
 
     const baseFolderName = sanitizeName(workspaceName);
@@ -283,7 +284,7 @@ export const connectCollectionToGit = ({ workspaceUid, collectionPath, remoteUrl
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke(
@@ -295,7 +296,7 @@ export const connectCollectionToGit = ({ workspaceUid, collectionPath, remoteUrl
 
       return true;
     } catch (error) {
-      toast.error(error.message || 'Failed to connect Git remote');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_CONNECT_GIT_REMOTE'));
       throw error;
     }
   };
@@ -306,7 +307,7 @@ export const disconnectCollectionFromGit = ({ workspaceUid, collectionPath }) =>
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke(
@@ -317,7 +318,7 @@ export const disconnectCollectionFromGit = ({ workspaceUid, collectionPath }) =>
 
       return true;
     } catch (error) {
-      toast.error(error.message || 'Failed to remove Git remote');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_REMOVE_GIT_REMOTE'));
       throw error;
     }
   };
@@ -332,7 +333,7 @@ export const removeCollectionFromWorkspaceAction = (workspaceUid, collectionPath
       const workspace = workspacesState.workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const normalizedCollectionPath = normalizePath(collectionPath);
@@ -423,7 +424,7 @@ const loadWorkspaceCollectionsForSwitch = async (dispatch, workspace) => {
 
     if (unopenedCollectionPaths.size > 0) {
       const unopenedCount = unopenedCollectionPaths.size;
-      toast.error(`Failed to open ${unopenedCount} collection${unopenedCount === 1 ? '' : 's'}`);
+      toast.error(i18n.t('REDUX_STORE.FAILED_TO_OPEN_COLLECTIONS', { count: unopenedCount }));
     }
 
     // Load API specs for this workspace
@@ -860,7 +861,7 @@ export const loadWorkspaceCollections = (workspaceUid, force = false) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const hasProcessedCollections = workspace.collections
@@ -1109,11 +1110,11 @@ export const saveWorkspaceDocs = (workspaceUid, docs) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       if (!workspace.pathname) {
-        throw new Error('Workspace path not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:save-workspace-docs', workspace.pathname, docs || '');
@@ -1134,7 +1135,7 @@ export const createCollectionInWorkspace = (collectionName, collectionFolderName
   return async (dispatch, getState) => {
     const currentWorkspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
     if (!currentWorkspace) {
-      throw new Error('Workspace not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
     }
 
     const projectCollectionLocation = path.join(currentWorkspace.pathname, 'collections');
@@ -1145,17 +1146,6 @@ export const createCollectionInWorkspace = (collectionName, collectionFolderName
   };
 };
 
-const handleWorkspaceAction = async (action, workspaceUid, ...args) => {
-  try {
-    await action(workspaceUid, ...args);
-    return true;
-  } catch (error) {
-    const actionName = action.name.replace('renderer:', '').replace('-', ' ');
-    toast.error(error.message || `Failed to ${actionName} workspace`);
-    throw error;
-  }
-};
-
 export const renameWorkspaceAction = (workspaceUid, newName) => {
   return async (dispatch, getState) => {
     try {
@@ -1163,12 +1153,15 @@ export const renameWorkspaceAction = (workspaceUid, newName) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
-      await handleWorkspaceAction((...args) => ipcRenderer.invoke('renderer:rename-workspace', ...args),
-        workspace.pathname,
-        newName);
+      try {
+        await ipcRenderer.invoke('renderer:rename-workspace', workspace.pathname, newName);
+      } catch (error) {
+        toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_RENAME_WORKSPACE'));
+        throw error;
+      }
 
       dispatch(updateWorkspace({
         uid: workspaceUid,
@@ -1187,7 +1180,7 @@ export const closeWorkspaceAction = (workspaceUid) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:close-workspace', workspace.pathname);
@@ -1206,7 +1199,7 @@ export const closeWorkspaceAction = (workspaceUid) => {
         }
       }
     } catch (error) {
-      toast.error(error.message || 'Failed to close workspace');
+      toast.error(error.message || i18n.t('REDUX_STORE.FAILED_TO_CLOSE_WORKSPACE'));
       throw error;
     }
   };
@@ -1217,7 +1210,7 @@ export const importCollectionInWorkspace = (collection, workspaceUid, collection
     const currentWorkspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!currentWorkspace) {
-      throw new Error('Workspace not found');
+      throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
     }
 
     const location = collectionLocation || path.join(currentWorkspace.pathname, 'collections');
@@ -1240,7 +1233,7 @@ export const loadWorkspaceEnvironments = (workspaceUid) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environments = await ipcRenderer.invoke('renderer:load-workspace-environments', workspace.pathname);
@@ -1262,7 +1255,7 @@ export const createWorkspaceEnvironment = (workspaceUid, environmentName) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environment = await ipcRenderer.invoke('renderer:create-workspace-environment', workspace.pathname, environmentName);
@@ -1281,7 +1274,7 @@ export const deleteWorkspaceEnvironment = (workspaceUid, environmentUid) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:delete-workspace-environment', workspace.pathname, environmentUid);
@@ -1300,7 +1293,7 @@ export const importWorkspaceEnvironment = (workspaceUid, environmentData) => {
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const environment = await ipcRenderer.invoke('renderer:import-workspace-environment', workspace.pathname, environmentData);
@@ -1319,7 +1312,7 @@ export const updateWorkspaceEnvironment = (workspaceUid, environmentUid, environ
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:update-workspace-environment', workspace.pathname, environmentUid, environmentData);
@@ -1338,7 +1331,7 @@ export const renameWorkspaceEnvironment = (workspaceUid, environmentUid, newName
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       await ipcRenderer.invoke('renderer:rename-workspace-environment', workspace.pathname, environmentUid, newName);
@@ -1357,7 +1350,7 @@ export const copyWorkspaceEnvironment = (workspaceUid, environmentUid, newName) 
     try {
       const workspace = getState().workspaces.workspaces.find((w) => w.uid === workspaceUid);
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       const newEnvironment = await ipcRenderer.invoke('renderer:copy-workspace-environment', workspace.pathname, environmentUid, newName);
@@ -1378,11 +1371,11 @@ export const exportWorkspaceAction = (workspaceUid) => {
       const workspace = workspaces.find((w) => w.uid === workspaceUid);
 
       if (!workspace) {
-        throw new Error('Workspace not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND'));
       }
 
       if (!workspace.pathname) {
-        throw new Error('Workspace path not found');
+        throw new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND'));
       }
 
       const result = await ipcRenderer.invoke('renderer:export-workspace', workspace.pathname, workspace.name);
@@ -1426,11 +1419,11 @@ export const saveWorkspaceDotEnvVariables = (workspaceUid, variables, filename =
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1446,11 +1439,11 @@ export const saveWorkspaceDotEnvRaw = (workspaceUid, content, filename = '.env')
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1466,11 +1459,11 @@ export const createWorkspaceDotEnvFile = (workspaceUid, filename = '.env') => (d
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1486,11 +1479,11 @@ export const deleteWorkspaceDotEnvFile = (workspaceUid, filename = '.env') => (d
     const workspace = state.workspaces.workspaces.find((w) => w.uid === workspaceUid);
 
     if (!workspace) {
-      return reject(new Error('Workspace not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_NOT_FOUND')));
     }
 
     if (!workspace.pathname) {
-      return reject(new Error('Workspace path not found'));
+      return reject(new Error(i18n.t('ERRORS.WORKSPACE_PATH_NOT_FOUND')));
     }
 
     ipcRenderer
@@ -1615,7 +1608,7 @@ export const createScratchRequest = () => async (dispatch, getState) => {
   const workspace = state.workspaces.workspaces.find((w) => w.uid === state.workspaces.activeWorkspaceUid);
 
   if (!workspace) {
-    toast.error('Unable to create a quick request');
+    toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
     return null;
   }
 
@@ -1624,14 +1617,14 @@ export const createScratchRequest = () => async (dispatch, getState) => {
   if (!scratchCollection) {
     const mounted = await dispatch(mountScratchCollection(workspace.uid));
     if (!mounted) {
-      toast.error('Unable to create a quick request');
+      toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
       return null;
     }
     scratchCollection = getState().collections.collections.find((c) => c.uid === mounted.uid);
   }
 
   if (!scratchCollection) {
-    toast.error('Unable to create a quick request');
+    toast.error(i18n.t('REDUX_STORE.UNABLE_TO_CREATE_A_QUICK_REQUEST'));
     return null;
   }
 
@@ -1652,7 +1645,7 @@ export const createScratchRequest = () => async (dispatch, getState) => {
       })
     );
   } catch (error) {
-    toast.error('An error occurred while creating the request');
+    toast.error(i18n.t('REDUX_STORE.AN_ERROR_OCCURRED_WHILE_CREATING_THE'));
     return null;
   }
 

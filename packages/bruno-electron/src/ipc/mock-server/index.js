@@ -4,7 +4,9 @@ const path = require('path');
 const { getWorkspaceApiSpecs, validateWorkspacePath } = require('../../utils/workspace-config');
 const { parseAndValidateApiSpec } = require('../../utils/apiSpecs');
 const mockServer = require('../../app/mock-server/mock-server');
+const { preferencesUtil } = require('../../store/preferences');
 const { buildMockResponsesFromSpec } = require('../../app/mock-server/mock-spec-routes');
+const { t } = require('../../i18n');
 const {
   appendMockResponses,
   cloneMockServerResponses,
@@ -22,7 +24,7 @@ const getResponses = (location) => listMockResponses(location);
 
 const readWorkspaceSpec = (workspacePath, specPath) => {
   if (!specPath) {
-    throw new Error('API spec path is required.');
+    throw new Error(t('ERRORS.API_SPEC_PATH_IS_REQUIRED_2'));
   }
 
   validateWorkspacePath(workspacePath);
@@ -32,11 +34,11 @@ const readWorkspaceSpec = (workspacePath, specPath) => {
     .some((spec) => spec.path && path.resolve(spec.path) === resolvedPath);
 
   if (!isRegisteredSpec) {
-    throw new Error('API spec is not registered in this workspace.');
+    throw new Error(t('ERRORS.API_SPEC_IS_NOT_REGISTERED_IN_THIS_WORKSPACE'));
   }
 
   if (!fs.existsSync(resolvedPath)) {
-    throw new Error('API spec file not found.');
+    throw new Error(t('ERRORS.API_SPEC_FILE_NOT_FOUND'));
   }
 
   return parseAndValidateApiSpec(fs.readFileSync(resolvedPath, 'utf8'));
@@ -79,6 +81,9 @@ const registerMockServerIpc = (mainWindow) => {
   });
 
   ipcMain.handle('renderer:mock-server-start', async (_event, payload) => {
+    if (!preferencesUtil.isBetaFeatureEnabled('mock-server')) {
+      return { success: false, error: t('ERRORS.MOCK_SERVERS_ARE_NOT_AVAILABLE_IN_THIS_VERSION') };
+    }
     try {
       const result = await mockServer.start(payload);
       return { success: true, ...result };
@@ -260,7 +265,7 @@ const registerMockServerIpc = (mainWindow) => {
       const { sourceMockServerUid, targetMockServerUid, workspacePath } = payload;
 
       if (!sourceMockServerUid || !targetMockServerUid) {
-        throw new Error('Mock server id is required.');
+        throw new Error(t('ERRORS.MOCK_SERVER_ID_IS_REQUIRED'));
       }
 
       validateWorkspacePath(workspacePath);

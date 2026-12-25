@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 /**
  * MaskedEditor - A robust, multiline-capable masking system for CodeMirror editors
  *
@@ -420,7 +421,7 @@ export class MaskedEditor {
    */
   setMaskChar(newMaskChar) {
     if (typeof newMaskChar !== 'string' || newMaskChar.length !== 1) {
-      throw new Error('Mask character must be a single character string');
+      throw new Error(i18n.t('ERRORS.MASK_CHARACTER_MUST_BE_A_SINGLE_CHARACTER_STRING'));
     }
 
     this.maskChar = newMaskChar;

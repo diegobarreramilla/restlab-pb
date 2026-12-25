@@ -1,12 +1,12 @@
 name: 'Setup Node Dependencies'
-description: 'Install Node.js and npm dependencies'
+description: 'Install Node.js and npm dependencies, and build the shared libraries unless a cached build fits'
 inputs:
   skip-build:
     description: 'Skip building libraries'
     required: false
     default: 'false'
   shell:
-    description: 'Shell to use (bash, pwsh)'
+    description: 'Shell to install the dependencies with (bash, pwsh)'
     required: false
     default: 'bash'
 runs:
@@ -19,13 +19,68 @@ runs:
         cache: 'npm'
         cache-dependency-path: './package-lock.json'
 
+    # `npm ci` downloads Electron outside npm's own cache
+    - name: Cache the Electron download
+      uses: actions/cache@v5
+      with:
+        path: |
+          ~/.cache/electron
+          ~/Library/Caches/electron
+          ~/AppData/Local/electron/Cache
+        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/bruno-electron/package.json') }}
+
     - name: Install node dependencies
       shell: ${{ inputs.shell }}
       run: npm ci --legacy-peer-deps
 
-    - name: Build libraries
+    # The key covers everything the builds read: their sources and settings, and every installed version
+    - name: Cache the built libraries
+      id: libraries
       if: inputs.skip-build != 'true'
-      shell: ${{ inputs.shell }}
+      uses: actions/cache@v5
+      with:
+        path: |
+          packages/bruno-graphql-docs/dist
+          packages/bruno-query/dist
+          packages/bruno-common/dist
+          packages/bruno-converters/dist
+          packages/bruno-requests/dist
+          packages/bruno-schema-types/dist
+          packages/bruno-filestore/dist
+          packages/bruno-io/dist
+          packages/bruno-sqlite/dist
+          packages/bruno-js/src/sandbox/bundle-browser-rollup.js
+        key: >-
+          libraries-${{ runner.os }}-${{ hashFiles(
+          '.nvmrc',
+          'package-lock.json',
+          '.github/actions/common/setup-node-deps/action.yml',
+          'packages/bruno-*/package.json',
+          'packages/bruno-*/tsconfig*.json',
+          'packages/bruno-*/rollup.config.*',
+          'packages/bruno-*/babel.config.*',
+          'packages/bruno-*/.babelrc*',
+          'packages/bruno-graphql-docs/src/**',
+          'packages/bruno-query/src/**',
+          'packages/bruno-common/src/**',
+          'packages/bruno-converters/src/**',
+          'packages/bruno-converters/types/**',
+          'packages/bruno-requests/src/**',
+          'packages/bruno-schema-types/src/**',
+          'packages/bruno-filestore/src/**',
+          'packages/bruno-io/src/**',
+          'packages/bruno-sqlite/src/**',
+          'packages/bruno-sqlite/migrations/**',
+          'packages/bruno-sqlite/statements/**',
+          'packages/bruno-sqlite/scripts/**',
+          'packages/bruno-lang/**/src/**',
+          'packages/bruno-schema/src/**',
+          'packages/bruno-js/src/sandbox/bundle-libraries.js') }}
+
+    # bash on every system: it stops at the first build that fails, which PowerShell does not
+    - name: Build libraries
+      if: inputs.skip-build != 'true' && steps.libraries.outputs.cache-hit != 'true'
+      shell: bash
       run: |
         npm run build:graphql-docs
         npm run build:bruno-query

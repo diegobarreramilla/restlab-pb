@@ -1,0 +1,25 @@
+{
+  "COMPARE": {
+    "HEADER_ADDED": "added",
+    "HEADER_REMOVED": "removed",
+    "HEADER_CHANGED": "changed",
+    "LATEST": "latest",
+    "BODY_NOT_TEXT": "The body is not text",
+    "BODY_TOO_LONG": "The bodies are too long to compare line by line",
+    "BODY_SAME_SUFFIX": "it is the same in both.",
+    "BODY_DIFFERS_SUFFIX": "it differs.",
+    "BODY_SAME": "The body is the same in both.",
+    "UNCHANGED_LINES_one": "{{count}} unchanged line",
+    "UNCHANGED_LINES_other": "{{count}} unchanged lines",
+    "EMPTY": "Send this request at least twice to compare its answers.",
+    "COMPARE": "Compare",
+    "WITH": "with",
+    "IDENTICAL": "Both answers are the same: status, headers and body.",
+    "STATUS": "Status",
+    "STATUS_SAME": "{{status}}, the same in both.",
+    "HEADERS": "Headers",
+    "SAME": "The same in both.",
+    "BODY": "Body",
+    "BODY_COUNTS": "{{added}} added, {{removed}} removed"
+  }
+}

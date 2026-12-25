@@ -153,7 +153,7 @@ const assertVarsTableRendersAfterScroll = async (
   // on the first scroll, so a one-shot scroll can stop short of the bottom.
   await expect(async () => {
     await container.evaluate((el) => { el.scrollTop = el.scrollHeight; });
-    await expect(lastRow).toBeVisible({ timeout: 1000 });
+    await expect(lastRow).toBeVisible();
   }).toPass({ timeout: WINDOW_SETTLE_MS });
 
   // <prefix>_var_N sits at data-index N-1; the row shows the matching value on
@@ -488,7 +488,7 @@ test.describe('Scroll Position Persistence', () => {
         await selectRequestPaneTab(page, 'Body');
         await selectRequestPaneTab(page, 'Headers');
         const tableRow = page.getByRole('row', { name: 'Name Value' }).getByRole('cell').first();
-        await expect(tableRow).toBeVisible({ timeout: 2000 });
+        await expect(tableRow).toBeVisible();
       });
 
       await test.step('Verify scroll restored to ~row 50', async () => {
@@ -535,7 +535,7 @@ test.describe('Scroll Position Persistence', () => {
         await selectRequestPaneTab(page, 'Body');
         await selectRequestPaneTab(page, 'Assert');
         const header = page.getByTestId('assertions-table').locator('table thead tr').first();
-        await expect(header).toBeVisible({ timeout: 2000 });
+        await expect(header).toBeVisible();
       });
 
       await test.step('Verify scroll restored to ~row 30', async () => {
@@ -680,9 +680,9 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Send and cancel requests to generate timeline entries', async () => {
         const sendBtn = page.getByTestId('send-arrow-icon');
         for (let i = 0; i < 25; i++) {
-          await sendBtn.click({ timeout: 2000 });
+          await sendBtn.click();
           // Immediately cancel - we just need the timeline entry, not the response
-          await sendBtn.click({ timeout: 2000 });
+          await sendBtn.click();
         }
       });
 
@@ -749,12 +749,12 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Setup folder', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
       });
 
       await test.step('Navigate to Script tab pre-request', async () => {
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -765,9 +765,9 @@ test.describe('Scroll Position Persistence', () => {
       let saved: number;
 
       await test.step('Initialize hook via tab switch, then scroll', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
         await setEditorScroll(page, '.CodeMirror', 400);
       });
 
@@ -777,8 +777,8 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to post-response and back', async () => {
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-post-response').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -793,8 +793,8 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder and navigate to Tests tab', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('test').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('test').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -805,8 +805,8 @@ test.describe('Scroll Position Persistence', () => {
       let saved: number;
 
       await test.step('Initialize hook via tab switch, then scroll', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('test').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('test').click();
         await setEditorScroll(page, '.CodeMirror', 1500);
       });
 
@@ -816,8 +816,8 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to headers and back', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('test').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('test').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -837,14 +837,14 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder and navigate to Docs tab', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('docs').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('docs').click();
       });
 
       await test.step('Click Edit and switch to Markdown mode', async () => {
         const editToggle = page.getByTestId('settings-tab-bar').getByTestId('docs-edit-toggle');
-        await editToggle.click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await editToggle.click();
+        await markdownToggle().click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -855,9 +855,9 @@ test.describe('Scroll Position Persistence', () => {
       let saved: number;
 
       await test.step('Initialize hook via tab switch, then scroll', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('docs').click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('docs').click();
+        await markdownToggle().click();
         await setEditorScroll(page, '.CodeMirror', 1500);
       });
 
@@ -867,9 +867,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to headers and back to docs edit mode', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('docs').click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('docs').click();
+        await markdownToggle().click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -894,9 +894,9 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder, navigate to Docs, and enter edit mode', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('docs').click({ timeout: 2000 });
-        await page.getByTestId('settings-tab-bar').getByTestId('docs-edit-toggle').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('docs').click();
+        await page.getByTestId('settings-tab-bar').getByTestId('docs-edit-toggle').click();
       });
 
       await test.step('Reset to a known scroll baseline', async () => {
@@ -912,7 +912,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Add enough long content to make the rich text view scrollable', async () => {
-        await markdownToggle().click({ timeout: 2000 });
+        await markdownToggle().click();
         const longContent = Array.from(
           { length: 80 },
           (_, i) => `## Heading ${i + 1}\n\nSome paragraph content for line ${i + 1}.`
@@ -920,7 +920,7 @@ test.describe('Scroll Position Persistence', () => {
         await setEditorContent(page, '.CodeMirror', longContent);
         // Switching back also drops us into Rich Text mode, matching the
         // WYSIWYG-by-default behavior a fresh entry into edit mode gets.
-        await richTextToggle().click({ timeout: 2000 });
+        await richTextToggle().click();
         await page.waitForTimeout(200);
       });
 
@@ -938,8 +938,8 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to Headers then back to Docs (still in rich text edit mode)', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('docs').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('docs').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -957,9 +957,9 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder and navigate to pre-request', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -968,21 +968,21 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Init hook: switch tabs', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
       });
 
       await test.step('Scroll pre-request editor', async () => {
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-pre-request').click();
         await setEditorScroll(page, PRE_SELECTOR, 1500);
         saved = await getEditorScroll(page, PRE_SELECTOR);
         expectScrollRestored(saved, 1500);
       });
 
       await test.step('Switch to headers and back', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -1000,9 +1000,9 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder and navigate to post-response', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-post-response').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1011,9 +1011,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Init hook: switch tabs', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-post-response').click();
       });
 
       await test.step('Scroll post-response editor', async () => {
@@ -1023,9 +1023,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to headers and back', async () => {
-        await locators.paneTabs.folderSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await locators.paneTabs.folderSettingsTab('headers').click();
+        await locators.paneTabs.folderSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-post-response').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -1040,8 +1040,8 @@ test.describe('Scroll Position Persistence', () => {
 
       await test.step('Open folder settings and navigate to Vars tab', async () => {
         await openCollection(page, 'scroll-fixtures');
-        await locators.sidebar.folder('test-folder').click({ timeout: 2000 });
-        await locators.paneTabs.folderSettingsTab('vars').click({ timeout: 2000 });
+        await locators.sidebar.folder('test-folder').click();
+        await locators.paneTabs.folderSettingsTab('vars').click();
       });
 
       await assertVarsTableRendersAfterScroll(page, {
@@ -1071,8 +1071,8 @@ test.describe('Scroll Position Persistence', () => {
     const openCollectionSettings = async (page: Page, collName: string) => {
       const locators = buildCommonLocators(page);
       await locators.sidebar.collection(collName).hover();
-      await locators.actions.collectionActions(collName).click({ timeout: 2000 });
-      await locators.dropdown.item('Settings').click({ timeout: 2000 });
+      await locators.actions.collectionActions(collName).click();
+      await locators.dropdown.item('Settings').click();
     };
 
     test('Collection Script - pre-request and post-response scroll persists', async ({ pageWithUserData: page }) => {
@@ -1089,8 +1089,8 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Open collection settings and navigate to pre-request', async () => {
         await openCollection(page, 'scroll-fixtures');
         await openCollectionSettings(page, 'scroll-fixtures');
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1099,21 +1099,21 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Init pre-request hook: switch tabs', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('script').click();
       });
 
       await test.step('Scroll pre-request editor', async () => {
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-pre-request').click();
         await setEditorScroll(page, PRE_SELECTOR, 1500);
         preReqSaved = await getEditorScroll(page, PRE_SELECTOR);
         expectScrollRestored(preReqSaved, 1500);
       });
 
       await test.step('Verify pre-request: switch to headers and back', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-pre-request').click();
         const restored = await getEditorScroll(page, PRE_SELECTOR);
         expectScrollRestored(restored, preReqSaved);
       });
@@ -1121,7 +1121,7 @@ test.describe('Scroll Position Persistence', () => {
       // --- Post-response ---
 
       await test.step('Switch to post-response', async () => {
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-post-response').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1130,9 +1130,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Init post-response hook: switch tabs', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-post-response').click();
       });
 
       await test.step('Scroll post-response editor', async () => {
@@ -1142,9 +1142,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify post-response: switch to headers and back', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('script').click();
+        await page.getByTestId('tab-trigger-post-response').click();
         const restored = await getEditorScroll(page, POST_SELECTOR);
         expectScrollRestored(restored, postResSaved);
       });
@@ -1152,13 +1152,13 @@ test.describe('Scroll Position Persistence', () => {
       // --- Final cross-check ---
 
       await test.step('Verify pre-request still persisted', async () => {
-        await page.getByTestId('tab-trigger-pre-request').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-pre-request').click();
         const restored = await getEditorScroll(page, PRE_SELECTOR);
         expectScrollRestored(restored, preReqSaved);
       });
 
       await test.step('Verify post-response still persisted', async () => {
-        await page.getByTestId('tab-trigger-post-response').click({ timeout: 2000 });
+        await page.getByTestId('tab-trigger-post-response').click();
         const restored = await getEditorScroll(page, POST_SELECTOR);
         expectScrollRestored(restored, postResSaved);
       });
@@ -1171,7 +1171,7 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Open collection settings and navigate to Tests tab', async () => {
         await openCollection(page, 'scroll-fixtures');
         await openCollectionSettings(page, 'scroll-fixtures');
-        await locators.paneTabs.collectionSettingsTab('tests').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('tests').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1182,8 +1182,8 @@ test.describe('Scroll Position Persistence', () => {
       let saved: number;
 
       await test.step('Init hook via tab switch, then scroll', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('tests').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('tests').click();
         await setEditorScroll(page, '.CodeMirror', 1500);
       });
 
@@ -1193,8 +1193,8 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to headers and back', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('tests').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('tests').click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -1215,14 +1215,14 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Open collection settings and navigate to Docs tab', async () => {
         await openCollection(page, 'scroll-fixtures');
         await openCollectionSettings(page, 'scroll-fixtures');
-        await locators.paneTabs.collectionSettingsTab('overview').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('overview').click();
       });
 
       await test.step('Click Edit and switch to Markdown mode', async () => {
         // Collection docs has an edit icon button
         const editBtn = page.getByTestId('settings-tab-bar').getByTestId('docs-edit-toggle');
-        await editBtn.click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await editBtn.click();
+        await markdownToggle().click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1233,9 +1233,9 @@ test.describe('Scroll Position Persistence', () => {
       let saved: number;
 
       await test.step('Init hook via tab switch, then scroll', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('overview').click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('overview').click();
+        await markdownToggle().click();
         await setEditorScroll(page, '.CodeMirror', 1500);
       });
 
@@ -1245,9 +1245,9 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to headers and back to docs edit mode', async () => {
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('overview').click({ timeout: 2000 });
-        await markdownToggle().click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
+        await locators.paneTabs.collectionSettingsTab('overview').click();
+        await markdownToggle().click();
       });
 
       await test.step('Verify scroll restored', async () => {
@@ -1265,7 +1265,7 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Open collection settings and navigate to Headers tab', async () => {
         await openCollection(page, 'scroll-fixtures');
         await openCollectionSettings(page, 'scroll-fixtures');
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('headers').click();
       });
 
       await test.step('Verify initial scroll is 0', async () => {
@@ -1287,10 +1287,10 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Switch to script tab and back to headers', async () => {
-        await locators.paneTabs.collectionSettingsTab('script').click({ timeout: 2000 });
-        await locators.paneTabs.collectionSettingsTab('headers').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('script').click();
+        await locators.paneTabs.collectionSettingsTab('headers').click();
         const tableRow = page.getByRole('row', { name: 'Name Value' }).getByRole('cell').first();
-        await expect(tableRow).toBeVisible({ timeout: 2000 });
+        await expect(tableRow).toBeVisible();
       });
 
       await test.step('Verify scroll restored to ~row 50', async () => {
@@ -1309,7 +1309,7 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Open collection settings and navigate to Vars tab', async () => {
         await openCollection(page, 'scroll-fixtures');
         await openCollectionSettings(page, 'scroll-fixtures');
-        await locators.paneTabs.collectionSettingsTab('vars').click({ timeout: 2000 });
+        await locators.paneTabs.collectionSettingsTab('vars').click();
       });
 
       await assertVarsTableRendersAfterScroll(page, {

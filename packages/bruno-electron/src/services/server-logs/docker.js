@@ -80,10 +80,26 @@ const readDockerLogs = async ({ container, since, until }, run = runDocker) => {
   }
 };
 
+// "0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 0.0.0.0:9000-9001->9000-9001/tcp" -> [8080, 9000, 9001]
+const parsePublishedPorts = (ports = '') => {
+  const published = new Set();
+  for (const [, first, last] of ports.matchAll(/:(\d+)(?:-(\d+))?->/g)) {
+    // A container can publish thousands of ports as one range; the first ones are enough to recognize it.
+    const end = Math.min(Number(last || first), Number(first) + 100);
+    for (let port = Number(first); port <= end; port += 1) published.add(port);
+  }
+  return [...published];
+};
+
+/** The running containers, with the ports of this computer each one answers on. */
 const listDockerContainers = async (run = runDocker) => {
   try {
-    const { stdout } = await run(['ps', '--format', '{{.Names}}']);
-    return { containers: stdout.split(/\r?\n/).map((name) => name.trim()).filter(Boolean), error: null };
+    const { stdout } = await run(['ps', '--format', '{{.Names}}\t{{.Ports}}']);
+    const containers = stdout.split(/\r?\n/).filter((line) => line.trim()).map((line) => {
+      const [name, ports] = line.split('\t');
+      return { name: name.trim(), ports: parsePublishedPorts(ports) };
+    });
+    return { containers, error: null };
   } catch (error) {
     return { containers: [], error: describeDockerError(error) };
   }

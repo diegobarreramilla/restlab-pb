@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import importPostmanEnvironment from 'utils/importers/postman-environment';
@@ -15,6 +16,7 @@ import {
   RESOLUTION_TYPES
 } from '../../utils';
 import { useEnvironmentTarget } from '../useEnvironmentTarget';
+import { useTranslation } from 'react-i18next';
 
 export { ENV_STATUS, IMPORT_STEPS };
 
@@ -31,7 +33,7 @@ const parseEnvironmentFiles = async (parsedFiles) => {
       valid.push(...result.valid);
       invalid.push(...result.invalid);
     } catch (err) {
-      invalid.push({ fileName: file.fileName || 'Unknown', error: 'Could not be read' });
+      invalid.push({ fileName: file.fileName || 'Unknown', error: i18n.t('MESSAGES.COULD_NOT_BE_READ') });
     }
   }
 
@@ -39,6 +41,7 @@ const parseEnvironmentFiles = async (parsedFiles) => {
 };
 
 export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCreated) => {
+  const { t } = useTranslation();
   const [step, setStep] = useState(IMPORT_STEPS.UPLOAD);
   const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(new Set());
@@ -84,7 +87,7 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
               updateImportedNames(environment.name, existingEnv.name);
               importedCount++;
             } else {
-              throw new Error(`Environment ${environment.name} not found for replacement`);
+              throw new Error(t('ERRORS.ENVIRONMENT_NOT_FOUND_FOR_REPLACEMENT', { name: environment.name }));
             }
           } else {
             // copy
@@ -110,9 +113,9 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
     setIsImporting(false);
 
     if (failedCount > 0) {
-      toastError(new Error(`${failedCount} environment(s) failed to import`), `${importedCount} environment(s) imported successfully, but ${failedCount} failed.`);
+      toastError(new Error(t('ENVIRONMENTS.ENVIRONMENTS_FAILED_TO_IMPORT', { count: failedCount })), t('ENVIRONMENTS.ENVIRONMENTS_PARTLY_IMPORTED', { count: importedCount, failedCount }));
     } else if (importedCount > 0) {
-      toast.success(`${importedCount > 1 ? `${importedCount} environments` : 'Environment'} imported successfully`);
+      toast.success(t('ENVIRONMENTS.ENVIRONMENTS_IMPORTED', { count: importedCount }));
     }
 
     onClose();
@@ -140,7 +143,7 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
       setResolutions(initialResolutions(reviewItems));
       setStep(IMPORT_STEPS.REVIEW);
     } catch (err) {
-      toastError(err, 'Import environment failed');
+      toastError(err, t('MESSAGES.IMPORT_ENVIRONMENT_FAILED'));
     } finally {
       setIsImporting(false);
     }
@@ -151,7 +154,7 @@ export const useEnvironmentImport = (type, collection, onClose, onEnvironmentCre
     const environmentsToImport = items.filter((env) => (env.status === ENV_STATUS.NEW || env.status === ENV_STATUS.DUPLICATE) && selected.has(env.id));
 
     if (environmentsToImport.length === 0) {
-      toast.error('No environments selected to import');
+      toast.error(t('ENVIRONMENTS.NO_ENVIRONMENTS_SELECTED_TO_IMPORT'));
       return;
     }
 

@@ -4,7 +4,7 @@ const fsExtra = require('fs-extra');
 const os = require('os');
 const path = require('path');
 const archiver = require('archiver');
-const extractZip = require('extract-zip');
+const { extractZip } = require('../utils/extract-zip');
 const AdmZip = require('adm-zip');
 const { ipcMain, shell, dialog, app } = require('electron');
 const {
@@ -30,6 +30,7 @@ const { getWsClient } = require('../ipc/network/ws-event-handlers');
 const { hasSubDirectories } = require('../utils/filesystem');
 const { readCollectionForApiSpec } = require('../utils/collection-reader');
 const { transformProxyConfig } = require('@usebruno/requests');
+const { t, translatedError } = require('../i18n');
 
 const {
   DEFAULT_GITIGNORE,
@@ -173,7 +174,7 @@ const validatePathIsInsideCollection = (filePath) => {
   const collectionPath = findCollectionPathByItemPath(filePath);
 
   if (!collectionPath) {
-    throw new Error(`Path: ${filePath} should be inside a collection`);
+    throw new Error(t('ERRORS.PATH_SHOULD_BE_INSIDE_A_COLLECTION', { filePath }));
   }
 };
 
@@ -184,7 +185,7 @@ const resolveEnvironmentFilePath = (collectionPathname, environmentName, format)
   const envFilePath = path.join(envDirPath, `${environmentName}.${format}`);
 
   if (path.dirname(path.resolve(envFilePath)) !== path.resolve(envDirPath)) {
-    throw new Error(`environment: ${environmentName} is not a valid environment name`);
+    throw new Error(t('ERRORS.ENVIRONMENT_IS_NOT_A_VALID_ENVIRONMENT_NAME', { environmentName }));
   }
 
   return envFilePath;
@@ -245,7 +246,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
           const content = await stringifyJson(brunoConfig);
           await writeFile(path.join(dirPath, 'bruno.json'), content);
         } else {
-          throw new Error(`Invalid format: ${format}`);
+          throw new Error(t('ERRORS.INVALID_FORMAT', { format }));
         }
 
         await writeFile(path.join(dirPath, '.gitignore'), DEFAULT_GITIGNORE);
@@ -303,7 +304,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const newContent = await stringifyJson(brunoConfig);
         await writeFile(path.join(dirPath, 'bruno.json'), newContent);
       } else {
-        throw new Error(`Invalid collectionformat: ${format}`);
+        throw new Error(t('ERRORS.INVALID_COLLECTIONFORMAT', { format }));
       }
 
       // Now copy all the files matching the collection's filetype along with the dir
@@ -345,7 +346,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       validateWorkspacePath(workspacePath);
 
       if (!collectionPath || !isDirectory(collectionPath)) {
-        throw new Error(`Collection: ${collectionPath} does not exist`);
+        throw new Error(t('ERRORS.COLLECTION_DOES_NOT_EXIST', { collectionPath }));
       }
 
       // resolve a collision-free target folder inside `<workspace>/collections`
@@ -362,7 +363,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const newPath = path.join(collectionsDir, folderName);
 
       if (path.normalize(collectionPath) === path.normalize(newPath)) {
-        throw new Error('Collection is already inside the workspace');
+        throw new Error(t('ERRORS.COLLECTION_IS_ALREADY_INSIDE_THE_WORKSPACE'));
       }
 
       // tear down the old watcher before moving the collection directory
@@ -486,7 +487,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const newContent = await stringifyJson(brunoConfig);
         await writeFile(path.join(collectionPathname, 'bruno.json'), newContent);
       } else {
-        throw new Error(`Invalid format: ${format}`);
+        throw new Error(t('ERRORS.INVALID_FORMAT', { format }));
       }
 
       mainWindow.webContents.send('main:collection-renamed', {
@@ -544,14 +545,14 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
     try {
       const collectionPath = findCollectionPathByItemPath(pathname);
       if (!collectionPath) {
-        throw new Error('Collection not found for the given pathname');
+        throw new Error(t('ERRORS.COLLECTION_NOT_FOUND_FOR_THE_GIVEN_PATHNAME'));
       }
       const format = getCollectionFormat(collectionPath);
 
       // For the actual filename part, we want to be strict
       const baseFilename = request?.filename?.replace(`.${format}`, '');
       if (!validateName(baseFilename)) {
-        throw new Error(`${request.filename} is not a valid filename`);
+        throw new Error(t('ERRORS.IS_NOT_A_VALID_FILENAME', { filename: request.filename }));
       }
       validatePathIsInsideCollection(pathname);
 
@@ -574,7 +575,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:save-request', async (event, pathname, request, format) => {
     try {
       if (!fs.existsSync(pathname)) {
-        throw new Error(`path: ${pathname} does not exist`);
+        throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname }));
       }
 
       validatePathIsInsideCollection(pathname);
@@ -592,18 +593,18 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:save-transient-request', async (event, { sourcePathname, targetDirname, targetFilename, request, format, sourceFormat }) => {
     try {
       if (!fs.existsSync(sourcePathname)) {
-        throw new Error(`Source path: ${sourcePathname} does not exist`);
+        throw new Error(t('ERRORS.SOURCE_PATH_DOES_NOT_EXIST', { sourcePathname }));
       }
 
       if (!fs.existsSync(targetDirname)) {
-        throw new Error(`Target directory: ${targetDirname} does not exist`);
+        throw new Error(t('ERRORS.TARGET_DIRECTORY_DOES_NOT_EXIST', { targetDirname }));
       }
 
       validatePathIsInsideCollection(targetDirname);
 
       const collectionPath = findCollectionPathByItemPath(targetDirname);
       if (!collectionPath) {
-        throw new Error('Could not determine collection for target directory');
+        throw new Error(t('ERRORS.COULD_NOT_DETERMINE_COLLECTION_FOR_TARGET_DIRECTORY'));
       }
       const targetFormat = getCollectionFormat(collectionPath);
 
@@ -611,7 +612,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const filenameWithoutExt = filename.replace(/\.(bru|yml)$/, '');
 
       if (!validateName(filenameWithoutExt)) {
-        throw new Error(`${filenameWithoutExt} is not a valid filename`);
+        throw new Error(t('ERRORS.IS_NOT_A_VALID_FILENAME', { filename: filenameWithoutExt }));
       }
 
       const actualSourceFormat = sourceFormat || 'yml';
@@ -646,7 +647,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const pathname = r.pathname;
 
         if (!fs.existsSync(pathname)) {
-          throw new Error(`path: ${pathname} does not exist`);
+          throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname }));
         }
 
         validatePathIsInsideCollection(pathname);
@@ -664,7 +665,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       validatePathIsInsideCollection(pathname);
 
       if (!fs.existsSync(pathname)) {
-        throw new Error(`path: ${pathname} does not exist`);
+        throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname }));
       }
 
       await writeFile(pathname, content);
@@ -683,7 +684,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       case 'collection':
         return parseCollection(fileContent, { format });
       default:
-        throw new Error(`Invalid scope type: ${scopeType}`);
+        throw new Error(t('ERRORS.INVALID_SCOPE_TYPE', { scopeType }));
     }
   };
 
@@ -696,7 +697,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       case 'collection':
         return stringifyCollection(collectionRoot, data, { format });
       default:
-        throw new Error(`Invalid scope type: ${scopeType}`);
+        throw new Error(t('ERRORS.INVALID_SCOPE_TYPE', { scopeType }));
     }
   };
 
@@ -719,7 +720,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       validatePathIsInsideCollection(pathname);
 
       if (!fs.existsSync(pathname)) {
-        throw new Error(`path: ${pathname} does not exist`);
+        throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname }));
       }
 
       // Read and parse the file
@@ -798,7 +799,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       }
 
       if (!fs.existsSync(envFilePath)) {
-        throw new Error(`environment: ${envFilePath} does not exist`);
+        throw new Error(t('ERRORS.ENVIRONMENT_DOES_NOT_EXIST', { envFilePath }));
       }
 
       // Serialize concurrent saves to the same env file. Without the lock the
@@ -828,12 +829,12 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const envFilePath = resolveEnvironmentFilePath(collectionPathname, environmentName, format);
 
       if (!fs.existsSync(envFilePath)) {
-        throw new Error(`environment: ${envFilePath} does not exist`);
+        throw new Error(t('ERRORS.ENVIRONMENT_DOES_NOT_EXIST', { envFilePath }));
       }
 
       const newEnvFilePath = resolveEnvironmentFilePath(collectionPathname, newName, format);
       if (!safeToRename(envFilePath, newEnvFilePath)) {
-        throw new Error(`environment: ${newEnvFilePath} already exists`);
+        throw new Error(t('ERRORS.ENVIRONMENT_ALREADY_EXISTS', { newEnvFilePath }));
       }
 
       moveRequestUid(envFilePath, newEnvFilePath);
@@ -869,7 +870,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const format = getCollectionFormat(collectionPathname);
       const envFilePath = resolveEnvironmentFilePath(collectionPathname, environmentName, format);
       if (!fs.existsSync(envFilePath)) {
-        throw new Error(`environment: ${envFilePath} does not exist`);
+        throw new Error(t('ERRORS.ENVIRONMENT_DOES_NOT_EXIST', { envFilePath }));
       }
 
       fs.unlinkSync(envFilePath);
@@ -884,7 +885,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:save-dotenv-variables', async (event, collectionPathname, variables, filename = '.env') => {
     try {
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       validatePathIsInsideCollection(collectionPathname);
@@ -904,7 +905,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:save-dotenv-raw', async (event, collectionPathname, content, filename = '.env') => {
     try {
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       validatePathIsInsideCollection(collectionPathname);
@@ -922,7 +923,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:create-dotenv-file', async (event, collectionPathname, filename = '.env') => {
     try {
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       validatePathIsInsideCollection(collectionPathname);
@@ -930,7 +931,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const dotEnvPath = path.join(collectionPathname, filename);
 
       if (fs.existsSync(dotEnvPath)) {
-        throw new Error(`${filename} file already exists`);
+        throw new Error(t('ERRORS.FILE_ALREADY_EXISTS', { filename }));
       }
 
       await writeFile(dotEnvPath, '');
@@ -946,7 +947,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:delete-dotenv-file', async (event, collectionPathname, filename = '.env') => {
     try {
       if (!isValidDotEnvFilename(filename)) {
-        throw new Error('Invalid .env filename');
+        throw new Error(t('ERRORS.INVALID_ENV_FILENAME'));
       }
 
       validatePathIsInsideCollection(collectionPathname);
@@ -954,7 +955,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const dotEnvPath = path.join(collectionPathname, filename);
 
       if (!fs.existsSync(dotEnvPath)) {
-        throw new Error(`${filename} file does not exist`);
+        throw new Error(t('ERRORS.FILE_DOES_NOT_EXIST', { filename }));
       }
 
       fs.unlinkSync(dotEnvPath);
@@ -973,7 +974,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const envFilePath = resolveEnvironmentFilePath(collectionPathname, environmentName, format);
 
       if (!fs.existsSync(envFilePath)) {
-        throw new Error(`environment: ${envFilePath} does not exist`);
+        throw new Error(t('ERRORS.ENVIRONMENT_DOES_NOT_EXIST', { envFilePath }));
       }
 
       await withFileLock(envFilePath, async () => {
@@ -1001,7 +1002,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const envFilePath = resolveEnvironmentFilePath(collectionPathname, environmentName, format);
 
       if (!fs.existsSync(envFilePath)) {
-        throw new Error(`environment: ${envFilePath} does not exist`);
+        throw new Error(t('ERRORS.ENVIRONMENT_DOES_NOT_EXIST', { envFilePath }));
       }
 
       await withFileLock(envFilePath, async () => {
@@ -1020,17 +1021,17 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:export-environment', async (event, { environments, environmentType, filePath, exportFormat = 'folder' }) => {
     try {
       if (!filePath || typeof filePath !== 'string' || !path.isAbsolute(filePath)) {
-        throw new Error('Export path must be an absolute directory path');
+        throw new Error(t('ERRORS.EXPORT_PATH_MUST_BE_AN_ABSOLUTE_DIRECTORY_PATH'));
       }
       if (!fs.existsSync(filePath) || !isDirectory(filePath)) {
-        throw new Error(`Export path: ${filePath} is not an existing directory`);
+        throw new Error(t('ERRORS.EXPORT_PATH_IS_NOT_AN_EXISTING_DIRECTORY', { filePath }));
       }
       if (environmentType !== 'collection' && environmentType !== 'global') {
-        throw new Error(`Unsupported environment type: ${environmentType}`);
+        throw new Error(t('ERRORS.UNSUPPORTED_ENVIRONMENT_TYPE', { environmentType }));
       }
 
       const { app } = require('electron');
-      const appVersion = app?.getVersion() || '2.0.0';
+      const appVersion = app?.getVersion() || '1.0.0';
 
       // For single environments and folder exports, include info in each environment
       const environmentWithInfo = (environment) => ({
@@ -1082,7 +1083,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       } else if (exportFormat === 'single-object') {
         // single environment json file
         if (environments.length !== 1) {
-          throw new Error('Single object export requires exactly one environment');
+          throw new Error(t('ERRORS.SINGLE_OBJECT_EXPORT_REQUIRES_EXACTLY_ONE_ENVIRONMENT'));
         }
 
         const environment = environments[0];
@@ -1092,7 +1093,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const jsonContent = JSON.stringify(environmentWithInfo(environment), null, 2);
         await fs.promises.writeFile(fullPath, jsonContent, 'utf8');
       } else {
-        throw new Error(`Unsupported export format: ${exportFormat}`);
+        throw new Error(t('ERRORS.UNSUPPORTED_EXPORT_FORMAT', { exportFormat }));
       }
     } catch (error) {
       return Promise.reject(error);
@@ -1105,7 +1106,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       validatePathIsInsideCollection(itemPath);
 
       if (!fs.existsSync(itemPath)) {
-        throw new Error(`path: ${itemPath} does not exist`);
+        throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname: itemPath }));
       }
 
       if (isDirectory(itemPath)) {
@@ -1132,7 +1133,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       const format = getCollectionFormat(collectionPathname);
       if (!hasRequestExtension(itemPath, format)) {
-        throw new Error(`path: ${itemPath} is not a valid request file`);
+        throw new Error(t('ERRORS.PATH_IS_NOT_A_VALID_REQUEST_FILE', { itemPath }));
       }
 
       const data = fs.readFileSync(itemPath, 'utf8');
@@ -1155,13 +1156,13 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       // Check if the old path exists
       if (!fs.existsSync(oldPath)) {
-        throw new Error(`path: ${oldPath} does not exist`);
+        throw new Error(t('ERRORS.PATH_DOES_NOT_EXIST', { pathname: oldPath }));
       }
 
       const format = getCollectionFormat(collectionPathname);
 
       if (!validateName(newFilename)) {
-        throw new Error(`${newFilename} is not a valid filename`);
+        throw new Error(t('ERRORS.IS_NOT_A_VALID_FILENAME', { filename: newFilename }));
       }
       const derivedFilename = isDirectory(oldPath) ? newFilename : `${newFilename}.${format}`;
       newPath = getUniqueRenamePath(oldPath, path.join(path.dirname(oldPath), derivedFilename));
@@ -1218,7 +1219,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       }
 
       if (!hasRequestExtension(oldPath, format)) {
-        throw new Error(`path: ${oldPath} is not a valid request file`);
+        throw new Error(t('ERRORS.PATH_IS_NOT_A_VALID_REQUEST_FILE', { itemPath: oldPath }));
       }
 
       // update name in file and save new copy, then delete old copy
@@ -1279,7 +1280,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       if (type === 'folder') {
         if (!fs.existsSync(pathname)) {
-          return Promise.reject(new Error('The directory does not exist'));
+          return Promise.reject(new Error(t('ERRORS.THE_DIRECTORY_DOES_NOT_EXIST')));
         }
 
         // delete the request uid mappings
@@ -1291,7 +1292,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         fs.rmSync(pathname, { recursive: true, force: true });
       } else if (['http-request', 'graphql-request', 'grpc-request', 'ws-request'].includes(type)) {
         if (!fs.existsSync(pathname)) {
-          return Promise.reject(new Error('The file does not exist'));
+          return Promise.reject(new Error(t('ERRORS.THE_FILE_DOES_NOT_EXIST')));
         }
 
         deleteRequestUid(pathname);
@@ -1300,12 +1301,12 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       } else if (type === 'app') {
         // Standalone app items are single files with no per-line uid mapping.
         if (!fs.existsSync(pathname)) {
-          return Promise.reject(new Error('The file does not exist'));
+          return Promise.reject(new Error(t('ERRORS.THE_FILE_DOES_NOT_EXIST')));
         }
 
         fs.unlinkSync(pathname);
       } else {
-        return Promise.reject(new Error(`Unsupported item type for delete: ${type}`));
+        return Promise.reject(new Error(t('ERRORS.UNSUPPORTED_ITEM_TYPE_FOR_DELETE', { type })));
       }
     } catch (error) {
       return Promise.reject(error);
@@ -1535,7 +1536,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
           const collectionContent = await stringifyCollection(coll.root, brunoConfig, { format });
           await writeFile(path.join(collectionPath, 'collection.bru'), collectionContent);
         } else {
-          throw new Error(`Invalid format: ${format}`);
+          throw new Error(t('ERRORS.INVALID_FORMAT', { format }));
         }
 
         // create folder and files based on collection
@@ -1617,7 +1618,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
             const baseName = path.parse(item.filename).name;
 
             if (!validateName(baseName)) {
-              throw new Error(`${baseName} is not a valid filename`);
+              throw new Error(t('ERRORS.IS_NOT_A_VALID_FILENAME', { filename: baseName }));
             }
 
             const newFilename = format === 'yml' ? `${baseName}.yml` : `${baseName}.bru`;
@@ -1630,7 +1631,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
             const folderName = path.basename(item.filename);
 
             if (!validateName(folderName)) {
-              throw new Error(`${folderName} is not a valid folder name`);
+              throw new Error(t('ERRORS.IS_NOT_A_VALID_FOLDER_NAME', { folderName }));
             }
 
             const folderPath = path.join(currentPath, folderName);
@@ -1761,7 +1762,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
     return withDirLock(targetDirname, async () => {
       try {
         if (!fs.existsSync(targetDirname)) {
-          throw new Error(`Target directory: ${targetDirname} does not exist`);
+          throw new Error(t('ERRORS.TARGET_DIRECTORY_DOES_NOT_EXIST', { targetDirname }));
         }
 
         // No-op if the item is already in the destination directory (e.g. a
@@ -1808,10 +1809,10 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
     return withDirLock(targetDirname, async () => {
       try {
         if (!fs.existsSync(sourcePathname)) {
-          throw new Error('The item you are moving no longer exists.');
+          throw new Error(t('ERRORS.THE_ITEM_YOU_ARE_MOVING_NO_LONGER_EXISTS'));
         }
         if (!fs.existsSync(targetDirname)) {
-          throw new Error('The destination folder no longer exists.');
+          throw new Error(t('ERRORS.THE_DESTINATION_FOLDER_NO_LONGER_EXISTS'));
         }
 
         const sourceBasename = path.basename(sourcePathname);
@@ -1852,11 +1853,11 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const newFolderPath = path.join(destinationPath, folderName);
 
       if (!fs.existsSync(folderPath)) {
-        throw new Error(`folder: ${folderPath} does not exist`);
+        throw new Error(t('ERRORS.FOLDER_DOES_NOT_EXIST', { folderPath }));
       }
 
       if (fs.existsSync(newFolderPath)) {
-        throw new Error(`folder: ${newFolderPath} already exists`);
+        throw new Error(t('ERRORS.FOLDER_ALREADY_EXISTS', { newFolderPath }));
       }
 
       const requestFilesAtSource = await searchForRequestFiles(folderPath);
@@ -1895,7 +1896,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const content = await stringifyCollection(rootToWrite, transformedBrunoConfig, { format });
       await writeFile(path.join(collectionPath, 'opencollection.yml'), content);
     } else {
-      throw new Error(`Invalid collection format: ${format}`);
+      throw new Error(t('ERRORS.INVALID_COLLECTION_FORMAT', { format }));
     }
   };
 
@@ -1942,7 +1943,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const jsonData = fs.readFileSync(filePaths[0], 'utf8');
       return safeParseJSON(jsonData);
     } catch (err) {
-      return Promise.reject(new Error('Failed to load GraphQL schema file'));
+      return Promise.reject(new Error(t('ERRORS.FAILED_TO_LOAD_GRAPHQL_SCHEMA_FILE')));
     }
   });
 
@@ -2172,7 +2173,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
           default:
             return {
-              error: `Unsupported grant type: ${grantType}`,
+              error: t('ERRORS.UNSUPPORTED_GRANT_TYPE', { grantType }),
               credentials: null,
               url: null,
               collectionUid,
@@ -2484,18 +2485,18 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:save-scratch-request', async (event, { sourcePathname, targetDirname, targetFilename, request }) => {
     try {
       if (!fs.existsSync(sourcePathname)) {
-        throw new Error(`Source path: ${sourcePathname} does not exist`);
+        throw new Error(t('ERRORS.SOURCE_PATH_DOES_NOT_EXIST', { sourcePathname }));
       }
 
       if (!fs.existsSync(targetDirname)) {
-        throw new Error(`Target directory: ${targetDirname} does not exist`);
+        throw new Error(t('ERRORS.TARGET_DIRECTORY_DOES_NOT_EXIST', { targetDirname }));
       }
 
       validatePathIsInsideCollection(targetDirname);
 
       const collectionPath = findCollectionPathByItemPath(targetDirname);
       if (!collectionPath) {
-        throw new Error('Could not determine collection for target directory');
+        throw new Error(t('ERRORS.COULD_NOT_DETERMINE_COLLECTION_FOR_TARGET_DIRECTORY'));
       }
       const format = getCollectionFormat(collectionPath);
 
@@ -2503,7 +2504,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const filenameWithoutExt = filename.replace(/\.(bru|yml)$/, '');
 
       if (!validateName(filenameWithoutExt)) {
-        throw new Error(`${filenameWithoutExt} is not a valid filename`);
+        throw new Error(t('ERRORS.IS_NOT_A_VALID_FILENAME', { filename: filenameWithoutExt }));
       }
 
       const content = await stringifyRequestViaWorker(request, { format });
@@ -2524,7 +2525,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:show-in-folder', async (event, filePath) => {
     try {
       if (!filePath) {
-        throw new Error('File path is required');
+        throw new Error(t('ERRORS.FILE_PATH_IS_REQUIRED'));
       }
       shell.showItemInFolder(filePath);
     } catch (error) {
@@ -2555,12 +2556,12 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       throw new Error('packages must be a non-empty array');
     }
     if (!fs.existsSync(collectionPathname) || !fs.statSync(collectionPathname).isDirectory()) {
-      throw new Error(`Collection path does not exist: ${collectionPathname}`);
+      throw new Error(t('ERRORS.COLLECTION_PATH_DOES_NOT_EXIST', { collectionPathname }));
     }
 
     const invalid = packages.filter((p) => !isValidNpmPackageName(p));
     if (invalid.length > 0) {
-      throw new Error(`Invalid package name(s): ${invalid.join(', ')}`);
+      throw new Error(t('ERRORS.INVALID_PACKAGE_NAME_S', { names: invalid.join(', ') }));
     }
 
     await waitForShellEnv();
@@ -2572,7 +2573,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       throw new Error('collectionPath is required');
     }
     if (!fs.existsSync(collectionPath) || !fs.statSync(collectionPath).isDirectory()) {
-      throw new Error(`Collection path does not exist: ${collectionPath}`);
+      throw new Error(t('ERRORS.COLLECTION_PATH_DOES_NOT_EXIST', { collectionPathname: collectionPath }));
     }
 
     return readCollectionForApiSpec(collectionPath);
@@ -2581,14 +2582,14 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:export-collection-zip', async (event, collectionPath, collectionName) => {
     try {
       if (!collectionPath || !fs.existsSync(collectionPath)) {
-        throw new Error('Collection path does not exist');
+        throw new Error(t('ERRORS.COLLECTION_PATH_DOES_NOT_EXIST_2'));
       }
 
       const defaultFileName = `${sanitizeName(collectionName)}.zip`;
       const { filePath, canceled } = await dialog.showSaveDialog(mainWindow, {
-        title: 'Export Collection as ZIP',
+        title: t('DIALOG.EXPORT_COLLECTION_AS_ZIP'),
         defaultPath: defaultFileName,
-        filters: [{ name: 'Zip Files', extensions: ['zip'] }]
+        filters: [{ name: t('DIALOG.ZIP_FILES'), extensions: ['zip'] }]
       });
 
       if (canceled || !filePath) {
@@ -2641,18 +2642,18 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:export-collection-postman', async (event, dirPath, fileName, content, overwrite = false) => {
     try {
       if (!dirPath || !fs.existsSync(dirPath)) {
-        throw new Error('Export location does not exist');
+        throw new Error(t('ERRORS.EXPORT_LOCATION_DOES_NOT_EXIST'));
       }
 
       // ensure the resolved path is inside the export directory
       const resolvedDir = path.resolve(dirPath);
       const filePath = path.resolve(resolvedDir, fileName);
       if (!filePath.startsWith(resolvedDir + path.sep) && filePath !== resolvedDir) {
-        throw new Error('Invalid file name');
+        throw new Error(t('ERRORS.INVALID_FILE_NAME'));
       }
 
       if (!overwrite && fs.existsSync(filePath)) {
-        throw new Error(`path: ${filePath} already exists`);
+        throw translatedError('AlreadyExists', 'ERRORS.PATH_ALREADY_EXISTS', { targetPathname: filePath });
       }
 
       await writeFile(filePath, content);
@@ -2683,41 +2684,18 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
   ipcMain.handle('renderer:import-collection-zip', async (event, zipFilePath, collectionLocation) => {
     try {
       if (!fs.existsSync(zipFilePath)) {
-        throw new Error('ZIP file does not exist');
+        throw new Error(t('ERRORS.ZIP_FILE_DOES_NOT_EXIST_2'));
       }
 
       if (!collectionLocation || !fs.existsSync(collectionLocation)) {
-        throw new Error('Collection location does not exist');
+        throw new Error(t('ERRORS.COLLECTION_LOCATION_DOES_NOT_EXIST'));
       }
 
       const tempDir = path.join(os.tmpdir(), `bruno_zip_import_${Date.now()}`);
       await fsExtra.ensureDir(tempDir);
 
-      // Validates that no symlinks point outside the base directory
-      const validateNoExternalSymlinks = (dir, baseDir) => {
-        const entries = fs.readdirSync(dir, { withFileTypes: true });
-        for (const entry of entries) {
-          const fullPath = path.join(dir, entry.name);
-          const stat = fs.lstatSync(fullPath);
-
-          if (stat.isSymbolicLink()) {
-            const linkTarget = fs.readlinkSync(fullPath);
-            const resolvedTarget = path.resolve(path.dirname(fullPath), linkTarget);
-            if (!resolvedTarget.startsWith(baseDir + path.sep) && resolvedTarget !== baseDir) {
-              throw new Error(`Security error: Symlink "${entry.name}" points outside extraction directory`);
-            }
-          }
-
-          if (stat.isDirectory() && !stat.isSymbolicLink()) {
-            validateNoExternalSymlinks(fullPath, baseDir);
-          }
-        }
-      };
-
       try {
-        await extractZip(zipFilePath, { dir: tempDir });
-
-        validateNoExternalSymlinks(tempDir, tempDir);
+        await extractZip(zipFilePath, tempDir);
         await removeGitMetadata(tempDir);
 
         const extractedItems = fs.readdirSync(tempDir);
@@ -2735,15 +2713,15 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const openCollectionYmlPath = path.join(collectionDir, 'opencollection.yml');
 
         if (!fs.existsSync(brunoJsonPath) && !fs.existsSync(openCollectionYmlPath)) {
-          throw new Error('Invalid collection: Neither bruno.json nor opencollection.yml found in the ZIP file');
+          throw new Error(t('ERRORS.INVALID_COLLECTION_NEITHER_BRUNO_JSON_NOR_OPENCOLLECTION_YML'));
         }
 
         // Ensure config files are not symlinks
         if (fs.existsSync(brunoJsonPath) && fs.lstatSync(brunoJsonPath).isSymbolicLink()) {
-          throw new Error('Security error: bruno.json cannot be a symbolic link');
+          throw new Error(t('ERRORS.SECURITY_ERROR_BRUNO_JSON_CANNOT_BE_A_SYMBOLIC'));
         }
         if (fs.existsSync(openCollectionYmlPath) && fs.lstatSync(openCollectionYmlPath).isSymbolicLink()) {
-          throw new Error('Security error: opencollection.yml cannot be a symbolic link');
+          throw new Error(t('ERRORS.SECURITY_ERROR_OPENCOLLECTION_YML_CANNOT_BE_A_SYMBOLIC'));
         }
 
         let collectionName = 'Imported Collection';

@@ -2,6 +2,7 @@ import camelCase from 'lodash/camelCase';
 import { SCRIPT_TYPES } from '@usebruno/common';
 import { findItemInCollectionByPathname } from 'utils/collections';
 import path, { normalizePath } from 'utils/common/path';
+import i18n from 'src/i18n';
 
 export const getErrorSourceTabUid = (source, item, collection) => {
   if (!source || !collection?.uid) return null;
@@ -22,45 +23,46 @@ const getErrorSourceInfo = (filePath, collection) => {
   if (!filePath) return null;
 
   if (collectionFileNames.includes(filePath)) {
-    return { sourceType: 'collection', label: 'Collection' };
+    return { sourceType: 'collection', label: i18n.t('COMMON.COLLECTION') };
   }
 
   if (!folderYmlOrBruPattern.test(filePath)) {
-    return { sourceType: 'request', label: 'Request' };
+    return { sourceType: 'request', label: i18n.t('COMMON.REQUEST') };
   }
 
   // Located the way collectionAddFileEvent locates the folder a folder.bru or folder.yml belongs to
   const folder = findItemInCollectionByPathname(collection, path.dirname(path.join(collection.pathname, filePath)));
 
   if (!folder) {
-    return { sourceType: 'folder', label: 'Folder' };
+    return { sourceType: 'folder', label: i18n.t('APP.FOLDER') };
   }
 
-  return { sourceType: 'folder', label: `Folder: ${folder.name}`, sourceUid: folder.uid };
+  return { sourceType: 'folder', label: i18n.t('APP.FOLDER_2', { name: folder.name }), sourceUid: folder.uid };
 };
 
-const SCRIPT_ERROR_LABELS = {
-  [SCRIPT_TYPES.PRE_REQUEST]: 'Pre-Request',
-  [SCRIPT_TYPES.POST_RESPONSE]: 'Post-Response',
-  [SCRIPT_TYPES.TEST]: 'Test',
-  [SCRIPT_TYPES.BEFORE_CALL_START]: 'Before Call Start',
-  [SCRIPT_TYPES.BEFORE_MESSAGE_SEND]: 'Before Message Send',
-  [SCRIPT_TYPES.AFTER_MESSAGE_RECEIVE]: 'After Message Receive',
-  [SCRIPT_TYPES.AFTER_CALL_END]: 'After Call End'
+const SCRIPT_ERROR_LABEL_KEYS = {
+  [SCRIPT_TYPES.PRE_REQUEST]: 'APP.SCRIPT_PRE_REQUEST',
+  [SCRIPT_TYPES.POST_RESPONSE]: 'APP.SCRIPT_POST_RESPONSE',
+  [SCRIPT_TYPES.TEST]: 'APP.SCRIPT_TEST',
+  [SCRIPT_TYPES.BEFORE_CALL_START]: 'APP.SCRIPT_BEFORE_CALL_START',
+  [SCRIPT_TYPES.BEFORE_MESSAGE_SEND]: 'APP.SCRIPT_BEFORE_MESSAGE_SEND',
+  [SCRIPT_TYPES.AFTER_MESSAGE_RECEIVE]: 'APP.SCRIPT_AFTER_MESSAGE_RECEIVE',
+  [SCRIPT_TYPES.AFTER_CALL_END]: 'APP.SCRIPT_AFTER_CALL_END'
 };
 
-export const ERROR_DETAILS_HEADINGS = {
-  script: 'Stack trace'
+export const ERROR_DETAILS_HEADING_KEYS = {
+  script: 'APP.STACK_TRACE'
 };
 
-const getScriptErrors = (item, collection) => Object.entries(SCRIPT_ERROR_LABELS)
-  .map(([scriptType, label]) => {
+const getScriptErrors = (item, collection) => Object.entries(SCRIPT_ERROR_LABEL_KEYS)
+  .map(([scriptType, labelKey]) => {
+    const label = i18n.t(labelKey);
     const keyPrefix = camelCase(scriptType);
     const message = item[`${keyPrefix}ScriptErrorMessage`];
     if (!message) return null;
 
     const errorContext = item[`${keyPrefix}ScriptErrorContext`];
-    const entry = { id: scriptType, kind: 'script', scriptType, title: `${label} Script Error`, label, message, preview: message.split(/\r?\n/, 1)[0] };
+    const entry = { id: scriptType, kind: 'script', scriptType, title: i18n.t('APP.SCRIPT_ERROR', { label }), label, message, preview: message.split(/\r?\n/, 1)[0] };
 
     if (!errorContext) {
       return { ...entry, source: null, errorType: null, filePath: null, line: null, location: null, lines: null, details: null, displayMessage: message, clipboardText: message };
@@ -85,9 +87,9 @@ const getScriptErrors = (item, collection) => Object.entries(SCRIPT_ERROR_LABELS
       displayMessage,
       get clipboardText() {
         return [
-          filePath && `File: ${location}`,
+          filePath && i18n.t('APP.FILE_LOCATION', { location }),
           displayMessage,
-          details && `${ERROR_DETAILS_HEADINGS.script}:\n${details}`
+          details && `${i18n.t(ERROR_DETAILS_HEADING_KEYS.script)}:\n${details}`
         ]
           .filter(Boolean)
           .join('\n\n');

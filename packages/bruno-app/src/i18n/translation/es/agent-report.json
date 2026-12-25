@@ -1,0 +1,20 @@
+{
+  "AGENT_REPORT": {
+    "MENU": "Copiar para el agente",
+    "FAILURE_ACTION": "Copiar para tu agente",
+    "TITLE": "Para tu agente",
+    "HINT": "Esto es lo que se copiará: la petición tal como se envió, la respuesta, lo que registró el servidor y dónde está la ruta en el código. Pégalo en tu agente de código (Claude Code, Codex, Cursor…). RestLab no envía nada.",
+    "HIDDEN_NONE": "No se encontraron valores secretos.",
+    "HIDDEN_one": "Se ocultaron valores secretos en {{count}} lugar.",
+    "HIDDEN_other": "Se ocultaron valores secretos en {{count}} lugares.",
+    "HIDDEN_many": "Se ocultaron valores secretos en {{count}} lugares.",
+    "COPY": "Copiar",
+    "SAVE": "Guardar como archivo",
+    "CLOSE": "Cerrar",
+    "COPIED": "Copiado para tu agente",
+    "SAVED": "Guardado",
+    "BUILD_FAILED": "No se pudo preparar lo que hay que copiar.",
+    "COPY_FAILED": "No se pudo copiar al portapapeles.",
+    "SAVE_FAILED": "No se pudo guardar el archivo."
+  }
+}

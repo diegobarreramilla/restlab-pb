@@ -6,6 +6,7 @@ const { preferencesUtil } = require('../../store/preferences');
 const { getBrunoConfig } = require('../../store/bruno-config');
 const { getCachedSystemProxy } = require('../../store/system-proxy');
 const { interpolateString, interpolateObject } = require('./interpolate-string');
+const { t } = require('../../i18n');
 
 /**
  * Gets certificates and proxy configuration for a request
@@ -94,7 +95,7 @@ const getCertsAndProxyConfig = async ({
             httpsAgentRequestFields['key'] = fs.readFileSync(keyFilePath);
           } catch (err) {
             console.error('Error reading cert/key file', err);
-            throw new Error('Error reading cert/key file' + err);
+            throw new Error(t('ERRORS.ERROR_READING_CERT_KEY_FILE') + err);
           }
         } else if (type === 'pfx') {
           try {
@@ -103,7 +104,7 @@ const getCertsAndProxyConfig = async ({
             httpsAgentRequestFields['pfx'] = fs.readFileSync(pfxFilePath);
           } catch (err) {
             console.error('Error reading pfx file', err);
-            throw new Error('Error reading pfx file' + err);
+            throw new Error(t('ERRORS.ERROR_READING_PFX_FILE') + err);
           }
         }
         httpsAgentRequestFields['passphrase'] = interpolateString(clientCert.passphrase, interpolationOptions);

@@ -1,5 +1,5 @@
 import classnames from 'classnames';
-import React from 'react';
+import React, { useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
@@ -9,9 +9,10 @@ import Themes from './Themes';
 import Proxy from './ProxySettings';
 import Display from './Display';
 import Keybindings from './Keybindings';
-import Beta from './Beta';
+import Beta, { visibleBetaFeatures } from './Beta';
 import AI from './AI';
 import AgentServer from './AgentServer';
+import Updates from './Updates';
 
 import ClientCertSettings from './ClientCertSettings';
 
@@ -19,17 +20,18 @@ import StyledWrapper from './StyledWrapper';
 import Cache from './Cache/index';
 
 const PREFERENCE_TABS = [
-  { key: 'general', label: 'General' },
-  { key: 'themes', label: 'Themes' },
-  { key: 'display', label: 'Display' },
-  { key: 'proxy', label: 'Proxy' },
-  { key: 'clientCert', label: 'Client Certificates' },
-  { key: 'keybindings', label: 'Keybindings' },
-  { key: 'ai', label: 'AI' },
+  { key: 'general', labelKey: 'PREFERENCES.GENERAL' },
+  { key: 'themes', labelKey: 'PREFERENCES.THEMES' },
+  { key: 'display', labelKey: 'PREFERENCES.DISPLAY' },
+  { key: 'proxy', labelKey: 'COMMON.PROXY' },
+  { key: 'clientCert', labelKey: 'PREFERENCES.CLIENT_CERTIFICATES' },
+  { key: 'keybindings', labelKey: 'PREFERENCES.KEYBINDINGS' },
+  { key: 'ai', labelKey: 'PREFERENCES.AI' },
   { key: 'agent', labelKey: 'AGENT_SERVER.TAB' },
-  { key: 'cache', label: 'Cache' },
-  { key: 'support', label: 'Support' },
-  { key: 'beta', label: 'Beta' }
+  { key: 'cache', labelKey: 'PREFERENCES.CACHE' },
+  { key: 'updates', labelKey: 'UPDATES.TAB' },
+  { key: 'support', labelKey: 'PREFERENCES.SUPPORT' },
+  { key: 'beta', labelKey: 'COMMON.BETA' }
 ];
 
 const NEXT_TAB_KEYS = { ArrowDown: 1, ArrowUp: -1 };
@@ -38,6 +40,8 @@ const Preferences = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const tab = useSelector((state) => state.app.activePreferencesTab);
+  // The Beta section only appears while it has something to offer.
+  const tabs = useMemo(() => PREFERENCE_TABS.filter(({ key }) => key !== 'beta' || visibleBetaFeatures().length > 0), []);
 
   const setTab = (tab) => {
     dispatch(updateActivePreferencesTab({ tab }));
@@ -53,8 +57,8 @@ const Preferences = () => {
     const step = NEXT_TAB_KEYS[event.key];
     if (!step) return;
     event.preventDefault();
-    const index = PREFERENCE_TABS.findIndex(({ key }) => key === tab);
-    const next = PREFERENCE_TABS[(index + step + PREFERENCE_TABS.length) % PREFERENCE_TABS.length].key;
+    const index = tabs.findIndex(({ key }) => key === tab);
+    const next = tabs[(index + step + tabs.length) % tabs.length].key;
     setTab(next);
     event.currentTarget.querySelector(`#${next}-tab`)?.focus();
   };
@@ -101,6 +105,10 @@ const Preferences = () => {
         return <Cache />;
       }
 
+      case 'updates': {
+        return <Updates />;
+      }
+
       case 'clientCert': {
         return <ClientCertSettings />;
       }
@@ -111,7 +119,7 @@ const Preferences = () => {
     <StyledWrapper className="h-full">
       <div className="flex flex-row gap-2 h-full">
         <div className="flex flex-col items-center tabs tablist" role="tablist" aria-orientation="vertical" onKeyDown={moveFocus}>
-          {PREFERENCE_TABS.map(({ key, label, labelKey }) => (
+          {tabs.map(({ key, label, labelKey }) => (
             <div
               key={key}
               id={`${key}-tab`}

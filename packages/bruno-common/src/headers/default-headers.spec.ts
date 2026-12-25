@@ -2,7 +2,7 @@ import {
   applyOmitHeaders,
   shouldOmitConnection,
   getBrunoDefaultHeaderNames,
-  getBrunoRuntimeUserAgent,
+  getRuntimeUserAgent,
   BRUNO_DEFAULT_HEADERS
 } from './default-headers';
 
@@ -38,7 +38,7 @@ describe('bruno default headers catalog', () => {
   });
 
   it('builds the runtime User-Agent', () => {
-    expect(getBrunoRuntimeUserAgent('2.14.0')).toBe('bruno-runtime/2.14.0');
+    expect(getRuntimeUserAgent('2.14.0')).toBe('restlab/2.14.0');
   });
 });
 

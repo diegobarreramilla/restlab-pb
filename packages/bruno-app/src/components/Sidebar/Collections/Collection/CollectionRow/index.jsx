@@ -59,10 +59,12 @@ import CreateMockServerModal from 'components/MockServer/CreateMockServerModal';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
 import { lazyScreen } from 'utils/lazy-screen';
+import { useTranslation } from 'react-i18next';
 
 const GenerateDocumentation = lazyScreen(() => import('../GenerateDocumentation'));
 
 const CollectionRow = ({ collection, searchText, openBulkMenu, children, isCollectionMultiDragDisabled, multiDragCollections }) => {
+  const { t } = useTranslation();
   const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
   const { dropdownContainerRef } = useSidebarAccordion();
   const [showNewFolderModal, setShowNewFolderModal] = useState(false);
@@ -228,17 +230,17 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
   const handleShowInFolder = () => {
     dispatch(showInFolder(collection.pathname)).catch((error) => {
       console.error('Error opening the folder', error);
-      toast.error('Error opening the folder');
+      toast.error(t('COMMON.ERROR_OPENING_THE_FOLDER'));
     });
   };
 
   const handlePasteItem = () => {
     dispatch(pasteItem(collection.uid, null))
       .then(() => {
-        toast.success('Item pasted successfully');
+        toast.success(t('SIDEBAR.ITEM_PASTED_SUCCESSFULLY'));
       })
       .catch((err) => {
-        toast.error(err ? err.message : 'An error occurred while pasting the item');
+        toast.error(err ? err.message : t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_PASTING_THE'));
       });
   };
 
@@ -389,7 +391,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'new-request',
       leftSection: IconFilePlus,
-      label: 'New Request',
+      label: t('COMMON.NEW_REQUEST'),
       shortcut: getKeybindingDisplayText('newRequest'),
       onClick: () => {
         ensureCollectionIsMounted();
@@ -399,7 +401,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'new-folder',
       leftSection: IconFolderPlus,
-      label: 'New Folder',
+      label: t('SIDEBAR.NEW_FOLDER'),
       onClick: () => {
         ensureCollectionIsMounted();
         setShowNewFolderModal(true);
@@ -408,7 +410,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'new-app',
       leftSection: IconAppWindow,
-      label: 'New App',
+      label: t('SIDEBAR.NEW_APP'),
       onClick: () => {
         ensureCollectionIsMounted();
         setShowNewAppModal(true);
@@ -417,7 +419,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'run',
       leftSection: IconPlayerPlay,
-      label: 'Run',
+      label: t('SIDEBAR.RUN'),
       onClick: () => {
         ensureCollectionIsMounted();
         handleRun();
@@ -426,7 +428,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'clone',
       leftSection: IconCopy,
-      label: 'Clone',
+      label: t('SIDEBAR.CLONE'),
       testId: 'clone-collection',
       shortcut: getKeybindingDisplayText('cloneItem'),
       onClick: () => {
@@ -444,7 +446,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
           {
             id: 'paste',
             leftSection: IconClipboard,
-            label: 'Paste',
+            label: t('SIDEBAR.PASTE'),
             shortcut: getKeybindingDisplayText('pasteItem'),
             onClick: handlePasteItem
           }
@@ -453,7 +455,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'rename',
       leftSection: IconEdit,
-      label: 'Rename',
+      label: t('COMMON.RENAME'),
       shortcut: getKeybindingDisplayText('renameItem'),
       onClick: () => {
         setShowRenameCollectionModal(true);
@@ -462,7 +464,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'share',
       leftSection: IconShare,
-      label: 'Share',
+      label: t('COMMON.SHARE'),
       onClick: () => {
         ensureCollectionIsMounted();
         setShowShareCollectionModal(true);
@@ -471,7 +473,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'generate-docs',
       leftSection: IconBook,
-      label: 'Generate Docs',
+      label: t('SIDEBAR.GENERATE_DOCS'),
       onClick: () => {
         ensureCollectionIsMounted();
         setShowGenerateDocumentationModal(true);
@@ -480,7 +482,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'collapse',
       leftSection: IconFoldDown,
-      label: 'Collapse',
+      label: t('SIDEBAR.COLLAPSE'),
       onClick: handleCollapseFullCollection
     },
     {
@@ -492,8 +494,8 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     ...(isMockServerEnabled ? [{
       id: 'create-mock-server',
       leftSection: IconServer,
-      label: 'Create Mock server',
-      rightSection: <StatusBadge status="info" size="xs">Beta</StatusBadge>,
+      label: t('SIDEBAR.CREATE_MOCK_SERVER'),
+      rightSection: <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>,
       onClick: openMockServerDashboard
     }] : []),
     {
@@ -503,13 +505,13 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'settings',
       leftSection: IconSettings,
-      label: 'Settings',
+      label: t('COMMON.SETTINGS'),
       onClick: viewCollectionSettings
     },
     {
       id: 'terminal',
       leftSection: IconTerminal2,
-      label: 'Open in Terminal',
+      label: t('SIDEBAR.OPEN_IN_TERMINAL'),
       shortcut: getKeybindingDisplayText('openTerminal'),
       onClick: async () => {
         const collectionCwd = collection.pathname;
@@ -521,7 +523,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
           {
             id: 'move-to-workspace',
             leftSection: IconFileArrowRight,
-            label: 'Move into Workspace',
+            label: t('SIDEBAR.MOVE_INTO_WORKSPACE'),
             testId: 'move-collection-to-workspace',
             onClick: () => {
               setShowMoveToWorkspaceModal(true);
@@ -532,7 +534,7 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
     {
       id: 'remove',
       leftSection: IconX,
-      label: 'Remove',
+      label: t('COMMON.REMOVE'),
       onClick: () => {
         setShowRemoveCollectionModal(true);
       }

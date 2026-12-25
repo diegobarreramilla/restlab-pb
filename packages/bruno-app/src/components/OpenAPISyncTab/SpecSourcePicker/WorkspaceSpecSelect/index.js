@@ -4,11 +4,13 @@ import { IconChevronDown } from '@tabler/icons';
 import MenuDropdown from 'ui/MenuDropdown';
 import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import { findApiSpecByPathname, getSpecLabel } from 'utils/api-specs';
-import { FILE_PARSE_ERROR } from 'utils/importers/file-reader';
+import { fileParseError } from 'utils/importers/file-reader';
 import { getOpenApiSpecError } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
+  const { t } = useTranslation();
   const workspaceSpecs = useWorkspaceApiSpecs();
   const selectedSpec = findApiSpecByPathname(workspaceSpecs, value);
   const idPrefix = useId();
@@ -16,7 +18,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
   const valueId = `${idPrefix}-value`;
 
   const handleSelect = (spec) => {
-    const error = isPlainObject(spec.json) ? getOpenApiSpecError(spec.json) : FILE_PARSE_ERROR;
+    const error = isPlainObject(spec.json) ? getOpenApiSpecError(spec.json) : fileParseError();
     onError(error);
     if (!error) onChange(spec.pathname);
   };
@@ -37,8 +39,8 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
   if (!workspaceSpecs.length) {
     return (
       <StyledWrapper>
-        <span id={labelId} className="sr-only">API spec</span>
-        {renderTrigger('No API specs in this workspace', { disabled: true, isPlaceholder: true })}
+        <span id={labelId} className="sr-only">{t('OPENAPI_SYNC.API_SPEC')}</span>
+        {renderTrigger(t('MESSAGES.NO_SPECS_IN_WORKSPACE'), { disabled: true, isPlaceholder: true })}
       </StyledWrapper>
     );
   }
@@ -51,7 +53,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
 
   return (
     <StyledWrapper>
-      <span id={labelId} className="sr-only">API spec</span>
+      <span id={labelId} className="sr-only">{t('OPENAPI_SYNC.API_SPEC')}</span>
       <MenuDropdown
         items={items}
         selectedItemId={selectedSpec?.uid}
@@ -65,7 +67,7 @@ const WorkspaceSpecSelect = ({ value, onChange, onError }) => {
       >
         {selectedSpec
           ? renderTrigger(getSpecLabel(selectedSpec))
-          : renderTrigger('Select an API spec', { isPlaceholder: true })}
+          : renderTrigger(t('MESSAGES.SELECT_SPEC'), { isPlaceholder: true })}
       </MenuDropdown>
     </StyledWrapper>
   );

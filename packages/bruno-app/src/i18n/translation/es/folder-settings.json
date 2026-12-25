@@ -1,0 +1,11 @@
+{
+  "FOLDER_SETTINGS": {
+    "TBD": "Por definir",
+    "CONFIGURES_AUTHENTICATION_FOR_THE_ENTIRE_FOLDER": "Configura la autenticación de toda la carpeta. Se aplica a todas las peticiones que usan la opción <c0>Heredar</c0> en la pestaña <c1>Autenticación</c1>.",
+    "REQUEST_HEADERS_THAT_WILL_BE_SENT": "Cabeceras que se enviarán con cada petición de esta carpeta.",
+    "PRE_AND_POST_REQUEST_SCRIPTS_THAT": "Scripts previos y posteriores que se ejecutan antes y después de enviar cualquier petición de esta carpeta.",
+    "CONFIGURE_SETTINGS_FOR_THIS_FOLDER": "Configura los ajustes de esta carpeta.",
+    "THESE_TESTS_WILL_RUN_ANY_TIME": "Estos tests se ejecutan cada vez que se envía una petición de esta carpeta.",
+    "TEST": "Test"
+  }
+}

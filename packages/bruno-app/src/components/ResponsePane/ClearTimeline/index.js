@@ -2,8 +2,10 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import StyledWrapper from './StyledWrapper';
 import { clearRequestTimeline } from 'providers/ReduxStore/slices/collections/index';
+import { useTranslation } from 'react-i18next';
 
 const ClearTimeline = ({ collection, item }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const clearResponse = () =>
@@ -16,8 +18,8 @@ const ClearTimeline = ({ collection, item }) => {
 
   return (
     <StyledWrapper className="flex items-center">
-      <button type="button" onClick={clearResponse} className="text-link hover:underline whitespace-nowrap" title="Clear Timeline">
-        Clear Timeline
+      <button type="button" onClick={clearResponse} className="text-link hover:underline whitespace-nowrap" title={t('RESPONSE_PANE.CLEAR_TIMELINE')}>
+        {t('RESPONSE_PANE.CLEAR_TIMELINE')}
       </button>
     </StyledWrapper>
   );

@@ -11,7 +11,10 @@ jest.mock('ui/ActionIcon', () => ({ children, onClick, label }) => (
 ));
 jest.mock('components/ResponsePane/ResponseLayoutToggle', () => () => null);
 jest.mock('./AgentConnect', () => () => null);
+jest.mock('./ThemeDropdown', () => ({ children }) => <div>{children}</div>);
+jest.mock('hooks/useKeybindingDisplayText', () => () => () => 'Ctrl K');
 
+import { HotkeysContext } from 'providers/Hotkeys';
 import AppTitleBar from './index';
 
 const theme = {
@@ -37,7 +40,9 @@ const mockStore = configureStore({
 const renderWithProviders = () => render(
   <Provider store={mockStore}>
     <ThemeProvider theme={theme}>
-      <AppTitleBar />
+      <HotkeysContext.Provider value={{ runCommand: jest.fn() }}>
+        <AppTitleBar />
+      </HotkeysContext.Provider>
     </ThemeProvider>
   </Provider>
 );

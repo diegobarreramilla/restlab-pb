@@ -1,0 +1,31 @@
+{
+  "UI": {
+    "HIDE_VALUE": "Ocultar valor",
+    "SHOW_VALUE": "Mostrar valor",
+    "CLEAR_SELECTION": "Borrar la selección",
+    "CHANGE_COLOR": "Cambiar color",
+    "NO_COLOR": "Sin color",
+    "CUSTOM_COLOR": "Color personalizado",
+    "ADJUST_COLOR": "Ajustar color",
+    "SEARCH": "Buscar {{title}}",
+    "SELECT_ALL": "Seleccionar todo",
+    "E_G_PRODUCTION_READY": "p. ej., Listo para producción",
+    "REMOVE_TAG": "Quitar etiqueta",
+    "INHERITED_FROM_FOLDER": "Heredada de la carpeta «{{name}}»",
+    "REMOVE": "Quitar {{tag}}",
+    "INCLUDE_TAGS": "Incluir etiquetas",
+    "EXCLUDE_TAGS": "Excluir etiquetas",
+    "E_G_WORK_IN_PROGRESS": "p. ej., En curso",
+    "SELECTED_OF_TOTAL_one": "<count>{{count}}</count> de {{total}} seleccionado",
+    "SELECTED_OF_TOTAL_other": "<count>{{count}}</count> de {{total}} seleccionados",
+    "SELECTED_OF_TOTAL_many": "<count>{{count}}</count> de {{total}} seleccionados",
+    "INHERITED_FROM_PARENT_one": "{{count}} heredada del nivel superior",
+    "INHERITED_FROM_PARENT_other": "{{count}} heredadas del nivel superior",
+    "INHERITED_FROM_PARENT_many": "{{count}} heredadas del nivel superior",
+    "NO_ITEMS_FOUND": "No se encontraron elementos",
+    "NO_MATCHING_ITEMS_FOUND": "Ningún elemento coincide",
+    "NO_MATCHING_NAMED_FOUND": "Ningún resultado coincide en {{name}}",
+    "NO_OPTIONS_FOUND": "No se encontraron opciones",
+    "TAG_PLACEHOLDER_EXAMPLE": "p. ej., smoke, regression"
+  }
+}

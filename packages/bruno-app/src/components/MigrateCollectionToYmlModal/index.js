@@ -27,19 +27,19 @@ import {
   hasRequestChanges,
   isItemARequest
 } from 'utils/collections';
-import { pluralizeWord } from 'utils/common';
 import { getInvalidVariableNames } from 'utils/common/variables';
 import { isEnvironmentValidationError } from 'utils/environments';
 import Modal from 'components/Modal';
 import Button from 'ui/Button';
 import useYmlMigrationBackup from 'hooks/useYmlMigrationBackup';
 import StyledWrapper from './StyledWrapper';
-import { Trans } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
+import { useTranslation } from 'react-i18next';
 
-const PHASE_LABELS = {
-  parsing: 'Converting files',
-  writing: 'Writing yml files',
-  finalizing: 'Removing bru files'
+const PHASE_LABEL_KEYS = {
+  parsing: 'MIGRATION.PHASE_PARSING',
+  writing: 'MIGRATION.PHASE_WRITING',
+  finalizing: 'MIGRATION.PHASE_FINALIZING'
 };
 
 const MAX_UNSAVED_ITEMS_TO_SHOW = 5;
@@ -105,6 +105,7 @@ const collectCollectionDrafts = (collection) => {
 // collection is removed from the store while it migrates, so a modal hosted under the
 // collection UI would unmount mid-migration.
 const MigrateCollectionToYmlModal = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const migration = useSelector((state) => state.collectionMigration);
   // Present while confirming; gone during migration — name/pathname come from the slice.
@@ -166,10 +167,10 @@ const MigrateCollectionToYmlModal = () => {
         migration.collectionName
       );
       if (result?.success) {
-        toast.success('Collection backup exported');
+        toast.success(t('MIGRATION.COLLECTION_BACKUP_EXPORTED'));
       }
     } catch (error) {
-      toast.error('Failed to export backup: ' + error.message);
+      toast.error(t('ERRORS.FAILED_TO_EXPORT_BACKUP', { message: error.message }));
     } finally {
       setIsExporting(false);
     }
@@ -236,7 +237,7 @@ const MigrateCollectionToYmlModal = () => {
         const invalidNames = getInvalidVariableNames(draft.variables);
         if (invalidNames.length > 0) {
           hasSkippedEnvs = true;
-          toast.error(`Cannot save environment "${draft.name}": invalid variable name(s) — ${invalidNames.join(', ')}`);
+          toast.error(t('APP.CANNOT_SAVE_ENVIRONMENT_INVALID_NAMES', { name: draft.name, names: invalidNames, count: invalidNames.length }));
           continue;
         }
 
@@ -246,8 +247,8 @@ const MigrateCollectionToYmlModal = () => {
           hasSkippedEnvs = true;
           toast.error(
             isEnvironmentValidationError(err)
-              ? `Cannot save environment "${draft.name}": ${err.message}`
-              : `Failed to save environment "${draft.name}"`
+              ? t('APP.CANNOT_SAVE_ENVIRONMENT', { name: draft.name, message: err.message })
+              : t('APP.FAILED_TO_SAVE_ENVIRONMENT', { name: draft.name })
           );
         }
       }
@@ -259,7 +260,7 @@ const MigrateCollectionToYmlModal = () => {
       setShowDraftsStep(false);
       startMigration();
     } catch (error) {
-      toast.error('Failed to save changes');
+      toast.error(t('MIGRATION.FAILED_TO_SAVE_CHANGES'));
     } finally {
       setIsResolvingDrafts(false);
     }
@@ -293,7 +294,7 @@ const MigrateCollectionToYmlModal = () => {
       <StyledWrapper>
         <Modal
           size="md"
-          title="Unsaved changes"
+          title={t('COMMON.UNSAVED_CHANGES')}
           dataTestId="migration-drafts-step"
           handleCancel={handleBackToConfirm}
           disableEscapeKey={true}
@@ -303,11 +304,10 @@ const MigrateCollectionToYmlModal = () => {
         >
           <div className="flex items-center">
             <IconAlertTriangle size={32} strokeWidth={1.5} className="warning-text" />
-            <h1 className="ml-2 text-lg font-medium" data-testid="migration-drafts-title">Hold on..</h1>
+            <h1 className="ml-2 text-lg font-medium" data-testid="migration-drafts-title">{t('COMMON.HOLD_ON')}</h1>
           </div>
           <p className="mt-4" data-testid="migration-drafts-summary">
-            You have unsaved changes in <span className="font-medium">{totalDraftsCount}</span>{' '}
-            {pluralizeWord('item', totalDraftsCount)}. Save or discard them before migrating.
+            <Trans i18nKey="MIGRATION.UNSAVED_ITEMS_BEFORE_MIGRATING" count={totalDraftsCount} components={{ count: <span className="font-medium" /> }} />
           </p>
 
           <ul className="mt-4 ml-2">
@@ -320,15 +320,14 @@ const MigrateCollectionToYmlModal = () => {
 
           {totalDraftsCount > MAX_UNSAVED_ITEMS_TO_SHOW && (
             <p className="ml-2 mt-1 text-xs">
-              ...{totalDraftsCount - MAX_UNSAVED_ITEMS_TO_SHOW} additional{' '}
-              {pluralizeWord('item', totalDraftsCount - MAX_UNSAVED_ITEMS_TO_SHOW)} not shown
+              {t('MIGRATION.MORE_ITEMS_NOT_SHOWN', { count: totalDraftsCount - MAX_UNSAVED_ITEMS_TO_SHOW })}
             </p>
           )}
 
           {hasBlockingTransients && (
             <div className="mt-4">
               <p className="text-xs mb-2">
-                Transient requests need to be saved individually before migrating.
+                {t('MIGRATION.TRANSIENT_REQUESTS_NEED_TO_BE_SAVED')}
               </p>
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {transientRequestDrafts.map((item) => (
@@ -347,7 +346,7 @@ const MigrateCollectionToYmlModal = () => {
                       onClick={() => handleSaveTransient(item)}
                       icon={<IconDeviceFloppy size={14} strokeWidth={1.5} />}
                     >
-                      Save
+                      {t('COMMON.SAVE')}
                     </Button>
                   </div>
                 ))}
@@ -363,7 +362,7 @@ const MigrateCollectionToYmlModal = () => {
                 onClick={handleDiscardAllDrafts}
                 disabled={isResolvingDrafts}
               >
-                Discard All
+                {t('MIGRATION.DISCARD_ALL')}
               </Button>
             </div>
             <div className="flex gap-2">
@@ -374,15 +373,15 @@ const MigrateCollectionToYmlModal = () => {
                 onClick={handleBackToConfirm}
                 disabled={isResolvingDrafts}
               >
-                Back
+                {t('COMMON.BACK')}
               </Button>
               <Button
                 data-testid="migration-drafts-save-all"
                 onClick={handleSaveAllDrafts}
                 disabled={isResolvingDrafts || hasBlockingTransients}
-                title={hasBlockingTransients ? 'Save transient requests individually first' : ''}
+                title={hasBlockingTransients ? t('MIGRATION.SAVE_TRANSIENT_REQUESTS_INDIVIDUALLY_FIRST') : ''}
               >
-                {isResolvingDrafts ? 'Saving…' : totalDraftsCount > 1 ? 'Save All and Migrate' : 'Save and Migrate'}
+                {isResolvingDrafts ? t('MIGRATION.SAVING') : totalDraftsCount > 1 ? t('MIGRATION.SAVE_ALL_AND_MIGRATE') : t('MIGRATION.SAVE_AND_MIGRATE')}
               </Button>
             </div>
           </div>
@@ -394,16 +393,16 @@ const MigrateCollectionToYmlModal = () => {
   const confirmDisabled = isMigrating ? isCancelling : isExporting || !isCollectionMounted;
   const progressPercent = migration.total ? Math.round((migration.current / migration.total) * 100) : 0;
   const progressLabel = migration.phase
-    ? `${PHASE_LABELS[migration.phase] || migration.phase}: ${migration.current}/${migration.total}`
-    : 'Preparing…';
+    ? `${PHASE_LABEL_KEYS[migration.phase] ? t(PHASE_LABEL_KEYS[migration.phase]) : migration.phase}: ${migration.current}/${migration.total}`
+    : t('MIGRATION.PREPARING');
 
   return (
     <StyledWrapper>
       <Modal
         size="md"
-        title="Migrate to YML format"
+        title={t('MIGRATION.MIGRATE_TO_YML_FORMAT')}
         dataTestId="migrate-to-yml-modal"
-        confirmText={isMigrating ? (isCancelling ? 'Cancelling…' : 'Cancel') : 'Migrate'}
+        confirmText={isMigrating ? (isCancelling ? t('MIGRATION.CANCELLING') : t('COMMON.CANCEL')) : t('MIGRATION.MIGRATE')}
         confirmButtonColor={isMigrating ? 'danger' : 'primary'}
         confirmDisabled={confirmDisabled}
         handleConfirm={isMigrating ? handleCancelMigration : handleMigrateClick}
@@ -415,7 +414,7 @@ const MigrateCollectionToYmlModal = () => {
       >
         <div>
           <p>
-            This will convert all files in <strong data-testid="migrate-to-yml-collection-name">{migration.collectionName}</strong> from <code>.bru</code> format to <code>.yml</code> format.
+            <Trans i18nKey="MIGRATION.THIS_WILL_CONVERT_ALL_FILES_IN" values={{ collectionName: migration.collectionName }} components={{ c0: <strong data-testid="migrate-to-yml-collection-name" />, c1: <code />, c2: <code /> }} />
           </p>
           {isMigrating ? (
             <div
@@ -425,7 +424,7 @@ const MigrateCollectionToYmlModal = () => {
               aria-valuenow={progressPercent}
               aria-valuemin={0}
               aria-valuemax={100}
-              aria-label={isCancelling ? 'Cancelling and restoring the collection' : progressLabel}
+              aria-label={isCancelling ? t('MIGRATION.CANCELLING_AND_RESTORING_THE_COLLECTION') : progressLabel}
             >
               <div className="migration-progress-track">
                 <div
@@ -435,29 +434,29 @@ const MigrateCollectionToYmlModal = () => {
                 />
               </div>
               <div className="migration-progress-label" data-testid="migration-progress-label">
-                {isCancelling ? 'Cancelling and restoring the collection…' : progressLabel}
+                {isCancelling ? t('MIGRATION.CANCELLING_AND_RESTORING_THE_COLLECTION_2') : progressLabel}
               </div>
             </div>
           ) : (
             <>
               <div className="mt-4 text-sm text-muted">
-                <p className="font-medium mb-2">What will happen:</p>
+                <p className="font-medium mb-2">{t('MIGRATION.WHAT_WILL_HAPPEN')}</p>
                 <ul className="list-disc ml-5 flex flex-col gap-1">
-                  <li>All <code>.bru</code> request files will be converted to <code>.yml</code></li>
-                  <li>Environment files will be converted to YML format</li>
-                  <li><code>bruno.json</code> will be replaced with <code>opencollection.yml</code></li>
-                  <li>Open tabs will be closed and the collection will be reloaded</li>
+                  <li><Trans i18nKey="MIGRATION.ALL_BRU_REQUEST_FILES_WILL_BE" components={{ c0: <code />, c1: <code /> }} /></li>
+                  <li>{t('MIGRATION.ENVIRONMENT_FILES_WILL_BE_CONVERTED_TO')}</li>
+                  <li><Trans i18nKey="MIGRATION.BRUNO_JSON_WILL_BE_REPLACED_WITH" components={{ c0: <code />, c1: <code /> }} /></li>
+                  <li>{t('MIGRATION.OPEN_TABS_WILL_BE_CLOSED_AND')}</li>
                 </ul>
                 {!isCollectionMounted && (
-                  <p className="mt-3">Waiting for the collection to finish loading before migration can start…</p>
+                  <p className="mt-3">{t('MIGRATION.WAITING_FOR_THE_COLLECTION_TO_FINISH')}</p>
                 )}
               </div>
               <div className="backup-section mt-4">
                 <div className="backup-section-head">
-                  <span className="backup-section-title">Backup</span>
+                  <span className="backup-section-title">{t('MIGRATION.BACKUP')}</span>
                 </div>
                 <p className="backup-section-help">
-                  Export this collection as a ZIP archive before migrating, in case you want to restore it later.
+                  {t('MIGRATION.EXPORT_THIS_COLLECTION_AS_A_ZIP')}
                 </p>
                 <p className="backup-section-help" data-testid="migration-backup-notice">
                   <Trans
@@ -475,7 +474,7 @@ const MigrateCollectionToYmlModal = () => {
                     onClick={handleExportBackup}
                     disabled={isExporting}
                   >
-                    {isExporting ? 'Exporting…' : 'Export Collection'}
+                    {isExporting ? t('MIGRATION.EXPORTING') : t('MIGRATION.EXPORT_COLLECTION')}
                   </Button>
                 </div>
               </div>

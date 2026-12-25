@@ -9,8 +9,7 @@ export const buildCollectionLocators = (page: Page) => {
     removeModalPath: () => removeModal().locator('.collection-path'),
     removeButton: () => removeModal().getByRole('button', { name: 'Remove', exact: true }),
     cancelButton: () => removeModal().getByRole('button', { name: 'Cancel', exact: true }),
-    discardAllAndRemoveButton: () => page.getByRole('button', { name: 'Discard All and Remove' }),
-    removedFromWorkspaceToast: () => page.getByText('Collection removed from workspace')
+    discardAllAndRemoveButton: () => page.getByRole('button', { name: 'Discard All and Remove' })
   };
 };
 

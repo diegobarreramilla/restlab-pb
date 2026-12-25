@@ -11,8 +11,10 @@ import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
 import { formatSize } from 'utils/common';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 
 const Cache = () => {
+  const { t } = useTranslation();
   const preferences = useSelector((state) => state.app.preferences);
   const dispatch = useDispatch();
   const { theme } = useTheme();
@@ -24,7 +26,7 @@ const Cache = () => {
 
   const persist = (next) => {
     dispatch(savePreferences({ ...preferences, cache: next })).catch(() => {
-      toast.error('Failed to update cache preferences');
+      toast.error(t('PREFERENCES.FAILED_TO_UPDATE_CACHE_PREFERENCES'));
     });
   };
 
@@ -49,27 +51,27 @@ const Cache = () => {
   const handleClearFileCache = async () => {
     try {
       await clearFileCache();
-      toast.success('File cache cleared');
+      toast.success(t('PREFERENCES.FILE_CACHE_CLEARED'));
     } catch (error) {
-      toast.error('Failed to clear file cache');
+      toast.error(t('PREFERENCES.FAILED_TO_CLEAR_FILE_CACHE'));
     }
   };
 
   const handleClearSslSession = () => {
     dispatch(clearHttpHttpsAgentCache())
-      .then(() => toast.success('SSL session cache cleared'))
-      .catch(() => toast.error('Failed to clear SSL session cache'));
+      .then(() => toast.success(t('PREFERENCES.SSL_SESSION_CACHE_CLEARED')))
+      .catch(() => toast.error(t('PREFERENCES.FAILED_TO_CLEAR_SSL_SESSION_CACHE')));
   };
 
   return (
     <StyledWrapper className="w-full">
-      <div className="cache-section-title">Cache</div>
+      <div className="cache-section-title">{t('PREFERENCES.CACHE')}</div>
 
       <div className="cache-item">
         <div className="cache-item-header">
           <div className="cache-item-title-group">
-            <span className="cache-item-title">File cache</span>
-            <span className="beta-badge">Beta</span>
+            <span className="cache-item-title">{t('PREFERENCES.FILE_CACHE')}</span>
+            <span className="beta-badge">{t('COMMON.BETA')}</span>
           </div>
           <ToggleSwitch
             data-testid="cache.file.enabled"
@@ -82,15 +84,14 @@ const Cache = () => {
         <div className="cache-item-body">
           <div className="cache-item-body-text">
             <p className="cache-item-description">
-              Loads your workspace faster by caching opened collections. {APP_NAME} refreshes the cache when your collection
-              changes. Clearing it won't affect your original files.
+              {t('PREFERENCES.LOADS_YOUR_WORKSPACE_FASTER_BY_CACHING', { APP_NAME })}
             </p>
             <p className="cache-item-size">
-              Cache size <strong>{fileCacheSize == null ? '—' : formatSize(fileCacheSize)}</strong>
+              {t('PREFERENCES.CACHE_SIZE')} <strong>{fileCacheSize == null ? '—' : formatSize(fileCacheSize)}</strong>
             </p>
           </div>
           <ActionIcon
-            label="Clear cache"
+            label={t('PREFERENCES.CLEAR_CACHE')}
             onClick={handleClearFileCache}
             disabled={!fileCacheSize}
             colorOnHover={theme.colors.text.danger}
@@ -103,7 +104,7 @@ const Cache = () => {
       <div className="cache-item">
         <div className="cache-item-header">
           <div className="cache-item-title-group">
-            <span className="cache-item-title">SSL session cache</span>
+            <span className="cache-item-title">{t('PREFERENCES.SSL_SESSION_CACHE')}</span>
           </div>
           <ToggleSwitch
             data-testid="sslSession.enabled"
@@ -116,12 +117,11 @@ const Cache = () => {
         <div className="cache-item-body">
           <div className="cache-item-body-text">
             <p className="cache-item-description">
-              Reuses TLS sessions and connections across requests for faster handshakes. Disable to create a fresh
-              connection for every request.
+              {t('PREFERENCES.REUSES_TLS_SESSIONS_AND_CONNECTIONS_ACROSS')}
             </p>
           </div>
           <ActionIcon
-            label="Clear cache"
+            label={t('PREFERENCES.CLEAR_CACHE')}
             onClick={handleClearSslSession}
             colorOnHover={theme.colors.text.danger}
           >

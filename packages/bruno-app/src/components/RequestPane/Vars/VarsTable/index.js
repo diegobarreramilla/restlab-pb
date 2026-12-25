@@ -18,8 +18,10 @@ import { getAllVariables } from 'utils/collections';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { findUsedVarsRowUids, plainVariableUsageWarning } from 'utils/sensitive-fields';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -64,7 +66,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
     if (key !== 'name') return null;
     if (!row.name || row.name.trim() === '') return null;
     if (!variableNameRegex.test(row.name)) {
-      return 'Variable contains invalid characters. Must only contain alphanumeric characters, "-", "_", "."';
+      return t('MESSAGES.VARIABLE_NAME_INVALID');
     }
     return null;
   }, []);
@@ -81,21 +83,21 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '20%'
     },
     {
       key: 'value',
-      name: varType === 'request' ? 'Value' : (
+      name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
-          <span>Expr</span>
-          <InfoTip className="tooltip-mod" content="You can write any valid JS expression here" infotipId={`request-${varType}-var`} />
+          <span>{t('COMMON.EXPR')}</span>
+          <InfoTip className="tooltip-mod" content={t('MESSAGES.JS_EXPRESSION_HINT')} infotipId={`request-${varType}-var`} />
         </div>
       ),
-      placeholder: varType === 'request' ? 'Value' : 'Expr',
+      placeholder: varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR'),
       render: ({ row, value, onChange, isLastEmptyRow, rowIndex }) => (
         <VarValueCell
           editor={(
@@ -108,7 +110,7 @@ const VarsTable = ({ item, collection, vars, varType, initialScroll = 0, isDraft
               onRun={handleRun}
               collection={collection}
               item={item}
-              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? 'Value' : 'Expr') : ''}
+              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR')) : ''}
               variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
             />
           )}

@@ -12,6 +12,7 @@ const {
   PatchedHttpsProxyAgent
 } = require('@usebruno/requests');
 const { preferencesUtil } = require('../store/preferences');
+const { t } = require('../i18n');
 
 const DEFAULT_PORTS = {
   ftp: 21,
@@ -190,7 +191,7 @@ async function setupProxyAgents({
             requestConfig.httpAgent = getOrCreateHttpAgent({ AgentClass: HttpProxyAgent, options: systemHttpProxyAgentOptions, proxyUri: http_proxy, timeline, disableCache, hostname });
           }
         } catch (error) {
-          throw new Error(`Invalid system http_proxy "${http_proxy}": ${error.message}`);
+          throw new Error(t('ERRORS.INVALID_SYSTEM_HTTP_PROXY', { http_proxy, message: error.message }));
         }
         try {
           if (https_proxy?.length && isHttpsRequest) {
@@ -205,7 +206,7 @@ async function setupProxyAgents({
             requestConfig.httpsAgent = getOrCreateHttpsAgent({ AgentClass: PatchedHttpsProxyAgent, options: tlsOptions, proxyUri: https_proxy, timeline, disableCache, hostname });
           }
         } catch (error) {
-          throw new Error(`Invalid system https_proxy "${https_proxy}": ${error.message}`);
+          throw new Error(t('ERRORS.INVALID_SYSTEM_HTTPS_PROXY', { https_proxy, message: error.message }));
         }
       }
     }

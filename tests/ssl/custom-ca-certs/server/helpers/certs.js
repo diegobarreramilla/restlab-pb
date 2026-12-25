@@ -87,6 +87,19 @@ IP.3 = ::ffff:127.0.0.1`;
   fs.writeFileSync(path.join(certsDir, 'localhost.conf'), serverConfigContent);
   execCommand('openssl x509 -req -in localhost.csr -CA ca-cert.pem -CAkey ca-key.pem -CAcreateserial -out localhost-cert.pem -days 730 -extensions v3_req -extfile localhost.conf', certsDir);
 
+  // A certificate of its own, outside the CA
+  fs.writeFileSync(path.join(certsDir, 'self-signed.conf'), `[req]
+distinguished_name = dn
+x509_extensions = v3
+prompt = no
+
+[dn]
+CN = localhost
+
+[v3]
+subjectAltName = DNS:localhost, IP:127.0.0.1, IP:::1`);
+  execCommand('openssl req -x509 -newkey rsa:2048 -nodes -keyout self-signed-key.pem -out self-signed-cert.pem -days 730 -config self-signed.conf', certsDir);
+
   const platform = detectPlatform();
   if (platform === 'windows') {
     execCommand('openssl x509 -in ca-cert.pem -outform DER -out ca-cert.der', certsDir);
@@ -99,7 +112,7 @@ IP.3 = ::ffff:127.0.0.1`;
     execCommand('chmod 644 ca-cert.pem localhost-cert.pem', certsDir);
   }
 
-  ['localhost.csr', 'localhost.conf', 'localhost-csr.conf', 'ca.conf', 'ca-cert.srl'].forEach((file) => {
+  ['localhost.csr', 'localhost.conf', 'localhost-csr.conf', 'self-signed.conf', 'ca.conf', 'ca-cert.srl'].forEach((file) => {
     const filePath = path.join(certsDir, file);
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
   });
@@ -192,7 +205,7 @@ function addCAToTruststore(certsDir) {
 function verifyCertificates(certsDir) {
   const platform = detectPlatform();
   // Core PEM files required for all platforms
-  const requiredFiles = ['ca-cert.pem', 'ca-key.pem', 'localhost-cert.pem', 'localhost-key.pem'];
+  const requiredFiles = ['ca-cert.pem', 'ca-key.pem', 'localhost-cert.pem', 'localhost-key.pem', 'self-signed-cert.pem', 'self-signed-key.pem'];
 
   // Verify required PEM files exist
   for (const file of requiredFiles) {

@@ -1,0 +1,13 @@
+{
+  "MODULES": {
+    "NAV": "Módulos",
+    "REQUESTS": "Peticiones",
+    "ENVIRONMENTS": "Entornos",
+    "SPECIFICATION": "Especificación",
+    "SIMULATOR": "Simulador",
+    "RUNNER": "Ejecuciones",
+    "GIT": "Git",
+    "APPS": "Apps",
+    "GENERAL": "General"
+  }
+}

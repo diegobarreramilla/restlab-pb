@@ -1,12 +1,13 @@
 import { BrunoError } from 'utils/common/error';
 import { openApiToBruno, openApiToBrunoWithReport } from '@usebruno/converters';
+import i18n from 'src/i18n';
 
 export const convertOpenapiToBruno = (data, options = {}) => {
   try {
     return openApiToBruno(data, options);
   } catch (err) {
     console.error('Error converting OpenAPI to Bruno:', err);
-    throw new BrunoError('Import collection failed: ' + err.message);
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_COLLECTION_FAILED_2') + err.message);
   }
 };
 
@@ -16,7 +17,7 @@ export const convertOpenapiToBrunoWithReport = (data, options = {}) => {
     return openApiToBrunoWithReport(data, options);
   } catch (err) {
     console.error('Error converting OpenAPI to Bruno:', err);
-    throw new BrunoError('Import collection failed: ' + err.message);
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_COLLECTION_FAILED_2') + err.message);
   }
 };
 
@@ -44,7 +45,7 @@ export const isSwagger2Spec = (spec) => Boolean(spec?.swagger) && String(spec.sw
 
 export const buildOpenApiSyncBrunoConfig = (collection, { sourceUrl, groupBy, authPlacement, requestNameSource }) => ({
   version: collection.version || '1',
-  name: collection.name || 'Untitled Collection',
+  name: collection.name || i18n.t('REQUEST_TABS.UNTITLED_COLLECTION'),
   type: 'collection',
   ignore: ['node_modules', '.git'],
   ...collection.brunoConfig,

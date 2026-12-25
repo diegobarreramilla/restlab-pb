@@ -30,8 +30,11 @@ import Button from 'ui/Button';
 import ActionIcon from 'ui/ActionIcon';
 import ListGroup from 'ui/ListGroup';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const MockResponsesList = ({ instance, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [isGenerating, setIsGenerating] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -96,7 +99,7 @@ const MockResponsesList = ({ instance, collection }) => {
         })).unwrap();
 
         openResponseTab(result.response);
-        toast.success('Mock response created from example');
+        toast.success(t('MOCK_SERVER.MOCK_RESPONSE_CREATED_FROM_EXAMPLE'));
         return;
       }
 
@@ -110,7 +113,7 @@ const MockResponsesList = ({ instance, collection }) => {
 
       openResponseTab(result.response);
     } catch (err) {
-      toast.error(err.message || 'Failed to create mock response');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_CREATE_MOCK_RESPONSE'));
       // rethrow so CreateMockResponseModal keeps itself open with the entered values
       throw err;
     }
@@ -118,7 +121,7 @@ const MockResponsesList = ({ instance, collection }) => {
 
   const handleGenerateFromSpec = () => {
     if (!spec?.pathname) {
-      toast.error('Open the API spec in this workspace first.');
+      toast.error(t('MOCK_SERVER.OPEN_THE_API_SPEC_IN_THIS'));
       return;
     }
 
@@ -135,9 +138,9 @@ const MockResponsesList = ({ instance, collection }) => {
       })).unwrap();
 
       setShowGenerateModal(false);
-      toast.success(`Generated ${result.createdCount} mock response(s) from API spec`);
+      toast.success(t('MOCK_SERVER.GENERATED_MOCK_RESPONSE_S_FROM_API', { count: result.createdCount }));
     } catch (err) {
-      toast.error(err.message || 'Failed to generate mock responses from spec');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_GENERATE_MOCK_RESPONSES_FROM'));
     } finally {
       setIsGenerating(false);
     }
@@ -162,7 +165,7 @@ const MockResponsesList = ({ instance, collection }) => {
 
   const handleConfirmSync = async () => {
     if (!resolvedCollection?.items?.length) {
-      toast.error('Collection is not loaded. Open the linked collection first.');
+      toast.error(t('MOCK_SERVER.COLLECTION_IS_NOT_LOADED_OPEN_THE'));
       return;
     }
 
@@ -189,9 +192,9 @@ const MockResponsesList = ({ instance, collection }) => {
       }
 
       setShowSyncModal(false);
-      toast.success('Mock responses synced with collection examples');
+      toast.success(t('MOCK_SERVER.MOCK_RESPONSES_SYNCED_WITH_COLLECTION_EXAMPLES'));
     } catch (err) {
-      toast.error(err.message || 'Failed to sync mock responses');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_SYNC_MOCK_RESPONSES'));
     } finally {
       setIsSyncing(false);
     }
@@ -199,7 +202,7 @@ const MockResponsesList = ({ instance, collection }) => {
 
   const handleSyncWithSpec = () => {
     if (!spec?.pathname) {
-      toast.error('Open the API spec in this workspace first.');
+      toast.error(t('MOCK_SERVER.OPEN_THE_API_SPEC_IN_THIS'));
       return;
     }
 
@@ -222,9 +225,9 @@ const MockResponsesList = ({ instance, collection }) => {
       })).unwrap();
 
       setShowSyncSpecModal(false);
-      toast.success('Mock responses synced with spec');
+      toast.success(t('MOCK_SERVER.MOCK_RESPONSES_SYNCED_WITH_SPEC'));
     } catch (err) {
-      toast.error(err.message || 'Failed to sync mock responses with spec');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_SYNC_MOCK_RESPONSES_WITH'));
     } finally {
       setIsSyncingSpec(false);
     }
@@ -245,9 +248,8 @@ const MockResponsesList = ({ instance, collection }) => {
       dispatch(closeTabs({ tabUids: [deletingResponse.uid] }));
       dispatch(removeMockResponseEditor({ responseUid: deletingResponse.uid }));
       setDeletingResponse(null);
-      toast.success('Mock response deleted');
     } catch (err) {
-      toast.error(err.message || 'Failed to delete mock response');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_RESPONSE'));
     } finally {
       setIsDeleting(false);
     }
@@ -261,9 +263,9 @@ const MockResponsesList = ({ instance, collection }) => {
         params: response.request?.params
       });
       await navigator.clipboard.writeText(url);
-      toast.success('URL copied');
+      toast.success(t('MOCK_SERVER.URL_COPIED'));
     } catch {
-      toast.error('Failed to copy URL');
+      toast.error(t('COMMON.FAILED_TO_COPY_URL'));
     }
   };
 
@@ -271,8 +273,8 @@ const MockResponsesList = ({ instance, collection }) => {
     <StyledWrapper>
       {deletingResponse ? (
         <MockConfirmModal
-          title="Delete Mock Response"
-          confirmText={isDeleting ? 'Deleting...' : 'Delete'}
+          title={t('MOCK_SERVER.DELETE_MOCK_RESPONSE')}
+          confirmText={isDeleting ? 'Deleting...' : t('COMMON.DELETE')}
           confirmDisabled={isDeleting}
           confirmButtonColor="danger"
           dataTestId="delete-mock-response-modal"
@@ -283,10 +285,7 @@ const MockResponsesList = ({ instance, collection }) => {
           }}
           onConfirm={handleConfirmDelete}
         >
-          Are you sure you want to delete the mock response
-          {' '}
-          <span className="font-medium">{deletingResponse?.name}</span>
-          ?
+          <Trans i18nKey="MOCK_SERVER.ARE_YOU_SURE_YOU_WANT_TO_2" values={{ name: deletingResponse?.name }} components={{ c0: <span className="font-medium" /> }} />
         </MockConfirmModal>
       ) : null}
 
@@ -305,8 +304,8 @@ const MockResponsesList = ({ instance, collection }) => {
 
       {showSyncModal ? (
         <MockConfirmModal
-          title="Sync with Collection Examples"
-          confirmText={isSyncing ? 'Syncing...' : 'Sync'}
+          title={t('MOCK_SERVER.SYNC_WITH_COLLECTION_EXAMPLES')}
+          confirmText={isSyncing ? 'Syncing...' : t('MOCK_SERVER.SYNC')}
           confirmDisabled={isSyncing}
           dataTestId="sync-mock-examples-modal"
           onClose={() => {
@@ -317,18 +316,18 @@ const MockResponsesList = ({ instance, collection }) => {
           onConfirm={handleConfirmSync}
         >
           <p>
-            Mock responses that match collection examples will be overwritten with the latest example data.
+            {t('MOCK_SERVER.MOCK_RESPONSES_THAT_MATCH_COLLECTION_EXAMPLES')}
           </p>
           <p className="mt-3 text-sm opacity-80">
-            Custom mock responses without a matching example will be kept.
+            {t('MOCK_SERVER.CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING')}
           </p>
         </MockConfirmModal>
       ) : null}
 
       {showSyncSpecModal ? (
         <MockConfirmModal
-          title="Sync with API Spec"
-          confirmText={isSyncingSpec ? 'Syncing...' : 'Sync'}
+          title={t('MOCK_SERVER.SYNC_WITH_API_SPEC')}
+          confirmText={isSyncingSpec ? 'Syncing...' : t('MOCK_SERVER.SYNC')}
           confirmDisabled={isSyncingSpec}
           dataTestId="mock-response-sync-spec-modal"
           onClose={() => {
@@ -339,14 +338,14 @@ const MockResponsesList = ({ instance, collection }) => {
           onConfirm={handleConfirmSyncWithSpec}
         >
           <p>
-            Mock responses matching an endpoint in
-            {' '}
-            <span className="font-medium">{spec?.name || instance.specPath || 'this API spec'}</span>
-            {' '}
-            will be overwritten with the latest spec data (bodies generated from schema).
+            <Trans
+              i18nKey="MOCK_SERVER.SYNC_WITH_SPEC_OVERWRITES"
+              values={{ specName: spec?.name || instance.specPath || t('MOCK_SERVER.THIS_API_SPEC') }}
+              components={{ name: <span className="font-medium" /> }}
+            />
           </p>
           <p className="mt-3 text-sm opacity-80">
-            Custom mock responses without a matching endpoint will be kept.
+            {t('MOCK_SERVER.CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING_2')}
           </p>
         </MockConfirmModal>
       ) : null}
@@ -368,7 +367,7 @@ const MockResponsesList = ({ instance, collection }) => {
             onClick={() => setShowCreateModal(true)}
             data-testid="mock-response-create-btn"
           >
-            New Mock Response
+            {t('MOCK_SERVER.NEW_MOCK_RESPONSE')}
           </Button>
 
           {isCollectionServer ? (
@@ -379,7 +378,7 @@ const MockResponsesList = ({ instance, collection }) => {
               disabled={!resolvedCollection}
               data-testid="mock-response-sync-examples-btn"
             >
-              Sync with Examples
+              {t('MOCK_SERVER.SYNC_WITH_EXAMPLES')}
             </Button>
           ) : null}
 
@@ -391,7 +390,7 @@ const MockResponsesList = ({ instance, collection }) => {
               disabled={isGenerating || !spec?.pathname}
               data-testid="mock-response-generate-from-spec-btn"
             >
-              {isGenerating ? 'Generating...' : 'Generate from API Spec'}
+              {isGenerating ? 'Generating...' : t('MOCK_SERVER.GENERATE_FROM_API_SPEC')}
             </Button>
           ) : null}
 
@@ -403,7 +402,7 @@ const MockResponsesList = ({ instance, collection }) => {
               disabled={!spec?.pathname}
               data-testid="mock-response-sync-spec-btn"
             >
-              Sync with Spec
+              {t('MOCK_SERVER.SYNC_WITH_SPEC')}
             </Button>
           ) : null}
         </div>
@@ -413,7 +412,7 @@ const MockResponsesList = ({ instance, collection }) => {
             className="response-search"
             value={searchQuery}
             onChange={setSearchQuery}
-            placeholder="Search by name, method, or endpoint"
+            placeholder={t('MOCK_SERVER.SEARCH_BY_NAME_METHOD_OR_ENDPOINT')}
             data-testid="mock-response-search-input"
           />
         ) : null}
@@ -425,12 +424,12 @@ const MockResponsesList = ({ instance, collection }) => {
         getKey={(response) => response.uid}
         emptyState={{
           icon: <IconServer2 size={22} stroke={1.5} aria-hidden="true" />,
-          title: responses.length ? 'No matching mock responses' : 'No mock responses yet',
+          title: responses.length ? t('MOCK_SERVER.NO_MATCHING_MOCK_RESPONSES') : t('MOCK_SERVER.NO_MOCK_RESPONSES_YET'),
           text: responses.length
-            ? 'No mock response matches your search.'
+            ? t('MESSAGES.NO_MOCK_RESPONSE_MATCHES')
             : isSpecServer
-              ? 'Generate them from your API spec, or create one manually and add rules to match requests.'
-              : 'Create one to define the routes and responses this mock server serves.'
+              ? t('MESSAGES.MOCK_RESPONSES_HINT_SPEC')
+              : t('MESSAGES.MOCK_RESPONSES_HINT')
         }}
         renderItem={(response) => (
           <ListGroup.Item
@@ -438,14 +437,14 @@ const MockResponsesList = ({ instance, collection }) => {
             actions={(
               <>
                 <ActionIcon
-                  label="Copy mock URL"
+                  label={t('MOCK_SERVER.COPY_MOCK_URL')}
                   onClick={() => handleCopyUrl(response)}
                   data-testid={`mock-response-copy-${response.uid}`}
                 >
                   <IconCopy size={15} stroke={1.5} aria-hidden="true" />
                 </ActionIcon>
                 <ActionIcon
-                  label="Delete mock response"
+                  label={t('MOCK_SERVER.DELETE_MOCK_RESPONSE_2')}
                   onClick={() => setDeletingResponse(response)}
                   data-testid={`mock-response-delete-${response.uid}`}
                 >
@@ -467,8 +466,8 @@ const MockResponsesList = ({ instance, collection }) => {
               </div>
               <div className="response-item-rules">
                 {response.rules?.conditions?.length
-                  ? `${response.rules.conditions.length} rule(s), ${response.rules.operator || 'AND'}`
-                  : 'No rules (default match)'}
+                  ? t('MOCK_SERVER.RULE_COUNT_WITH_OPERATOR', { count: response.rules.conditions.length, operator: response.rules.operator || 'AND' })
+                  : t('MOCK_SERVER.NO_RULES_DEFAULT_MATCH')}
               </div>
             </button>
           </ListGroup.Item>

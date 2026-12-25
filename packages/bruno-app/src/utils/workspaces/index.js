@@ -1,4 +1,11 @@
+import i18n from 'src/i18n';
 // Utility functions for workspace pinning and reordering
+
+/** The default workspace has no name of its own, so it is told in the interface's language. */
+export const getWorkspaceDisplayName = (workspace) => {
+  if (workspace?.type === 'default') return i18n.t('WORKSPACES.MY_WORKSPACE');
+  return workspace?.name || i18n.t('REQUEST_TABS.UNTITLED_WORKSPACE');
+};
 
 export const sortWorkspaces = (workspaces, preferences) => {
   const pinnedUids = preferences?.workspaces?.pinnedWorkspaceUids || [];

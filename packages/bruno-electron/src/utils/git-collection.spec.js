@@ -5,6 +5,7 @@ const { execFileSync } = require('child_process');
 // The trust list lives in the app's profile; the tests must neither read nor write the real one.
 jest.mock('../store/git-trust', () => ({ isRepositoryTrusted: () => false, trustRepository: () => {} }));
 
+const git = require('./git');
 const gitCollection = require('./git-collection');
 
 // Real repositories in a temp folder: the point is to know the engine works with the git on this machine.
@@ -308,6 +309,27 @@ describe('the remote in the overview', () => {
   });
 });
 
+describe('the branches of a remote', () => {
+  const withEnvironment = async (values, run) => {
+    const before = Object.fromEntries(Object.keys(values).map((name) => [name, process.env[name]]));
+    Object.assign(process.env, values);
+    try {
+      return await run();
+    } finally {
+      Object.entries(before).forEach(([name, value]) => value === undefined ? delete process.env[name] : (process.env[name] = value));
+    }
+  };
+
+  it('are listed before cloning it, also when the user has an editor of their own', async () => {
+    const remote = await makeCommittedCollection();
+    runGit(remote, 'branch', 'feature');
+
+    const listing = await withEnvironment({ EDITOR: 'vim', GIT_EDITOR: 'vim' }, () => git.listBranchesForRemoteUrl({ url: remote }));
+
+    expect(listing).toEqual({ branches: ['feature', 'main'], defaultBranch: 'main' });
+  });
+});
+
 describe('connecting a remote', () => {
   it('adds a remote, points it somewhere else and removes it', async () => {
     const collectionPath = await makeCommittedCollection();
@@ -516,6 +538,26 @@ describe('branches', () => {
     const collectionPath = await makeCommittedCollection();
 
     await expect(gitCollection.checkoutBranch(fakeWindow, collectionPath, { branchName, create: true })).rejects.toThrow('Branch name is not valid');
+  });
+});
+
+describe('the current branch, for the status bar', () => {
+  it('names the branch the collection is on', async () => {
+    const collectionPath = await makeCommittedCollection();
+    await gitCollection.checkoutBranch(fakeWindow, collectionPath, { branchName: 'feature/login', create: true });
+
+    expect(await gitCollection.getCurrentBranch(collectionPath)).toBe('feature/login');
+  });
+
+  it('answers no branch for a plain folder', async () => {
+    expect(await gitCollection.getCurrentBranch(makeTmpDir())).toBeNull();
+  });
+
+  it('answers no branch for a repository that runs its own commands', async () => {
+    const collectionPath = await makeCommittedCollection();
+    runGit(collectionPath, 'config', 'filter.lfs.clean', 'echo');
+
+    expect(await gitCollection.getCurrentBranch(collectionPath)).toBeNull();
   });
 });
 

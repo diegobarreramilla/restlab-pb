@@ -21,7 +21,7 @@ test.describe('Naming collisions - clone request', () => {
   });
 
   test('clones a request as "<name> copy" with no collision', async ({ page, createTmpDir }) => {
-    const { toast, sidebar } = buildCommonLocators(page);
+    const { sidebar } = buildCommonLocators(page);
     const testDir = await createTmpDir('clone-request-basic');
 
     await createCollection(page, 'Clone Basic', testDir, 'bru');
@@ -29,8 +29,7 @@ test.describe('Naming collisions - clone request', () => {
 
     await cloneItem(page, 'login');
 
-    await test.step('Success toast is shown and the "login copy" clone appears', async () => {
-      await expect(toast.byMessage('Request cloned!').first()).toBeVisible({ timeout: 5000 });
+    await test.step('The "login copy" clone appears', async () => {
       await expect(sidebar.request('login copy')).toBeVisible();
     });
 
@@ -216,7 +215,7 @@ test.describe('Naming collisions - clone request', () => {
   });
 
   test('clones a request via the keyboard shortcut', async ({ page, createTmpDir }) => {
-    const { toast, sidebar } = buildCommonLocators(page);
+    const { sidebar } = buildCommonLocators(page);
     const testDir = await createTmpDir('clone-request-keybinding');
 
     await createCollection(page, 'Clone Keys', testDir, 'bru');
@@ -230,7 +229,6 @@ test.describe('Naming collisions - clone request', () => {
     });
 
     await test.step('Clone is created just like the menu path', async () => {
-      await expect(toast.byMessage('Request cloned!').first()).toBeVisible({ timeout: 5000 });
       await expect(sidebar.request('login copy')).toBeVisible();
       const files = listRequestFiles(testDir);
       expect(files).toContain('login.bru');

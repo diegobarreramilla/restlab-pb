@@ -25,6 +25,15 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.text};
   }
 
+  .source-setup {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+
+  .source-setup-action {
+    color: ${(props) => props.theme.textLink};
+  }
+
   .source-details {
     margin-top: 0.5rem;
     padding-left: 1.5rem;
@@ -34,26 +43,6 @@ const StyledWrapper = styled.div`
   .source-row {
     padding: 0.125rem 0;
     overflow-wrap: anywhere;
-  }
-
-  .source-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-top: 0.375rem;
-
-    button {
-      padding: 0;
-      background: transparent;
-      border: none;
-      color: ${(props) => props.theme.textLink};
-      font: inherit;
-      cursor: pointer;
-
-      &:hover {
-        text-decoration: underline;
-      }
-    }
   }
 `;
 

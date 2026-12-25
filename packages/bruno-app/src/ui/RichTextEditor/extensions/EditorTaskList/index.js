@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import BulletList from '@tiptap/extension-bullet-list';
 import ListItem from '@tiptap/extension-list-item';
 import OrderedList from '@tiptap/extension-ordered-list';
@@ -160,7 +161,7 @@ const EditorTaskItem = TaskItem.extend({
 
       const updateA11Y = () => {
         checkbox.ariaLabel = this.options?.a11y?.checkboxLabel?.(node, checkbox.checked)
-          || `Task item checkbox for ${node.textContent || 'empty task item'}`;
+          || i18n.t('MESSAGES.TASK_CHECKBOX', { task: node.textContent || i18n.t('MESSAGES.EMPTY_TASK') });
       };
 
       updateA11Y();

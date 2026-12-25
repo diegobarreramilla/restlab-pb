@@ -19,8 +19,10 @@ import { findUsedVarsRowUids, plainVariableUsageWarning } from 'utils/sensitive-
 import { setFolderVars, moveFolderVar } from 'providers/ReduxStore/slices/collections/index';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDraft }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -59,7 +61,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
     if (key !== 'name') return null;
     if (!row.name || row.name.trim() === '') return null;
     if (!variableNameRegex.test(row.name)) {
-      return 'Variable contains invalid characters. Must only contain alphanumeric characters, "-", "_", "."';
+      return t('MESSAGES.VARIABLE_NAME_INVALID');
     }
     return null;
   }, []);
@@ -75,21 +77,21 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
       sortable: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '25%'
     },
     {
       key: 'value',
-      name: varType === 'request' ? 'Value' : (
+      name: varType === 'request' ? t('COMMON.VALUE') : (
         <div className="flex items-center">
-          <span>Expr</span>
-          <InfoTip content="You can write any valid JS expression here" infotipId={`folder-${varType}-var`} />
+          <span>{t('COMMON.EXPR')}</span>
+          <InfoTip content={t('MESSAGES.JS_EXPRESSION_HINT')} infotipId={`folder-${varType}-var`} />
         </div>
       ),
-      placeholder: varType === 'request' ? 'Value' : 'Expr',
+      placeholder: varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR'),
       render: ({ row, value, onChange, isLastEmptyRow, rowIndex }) => (
         <VarValueCell
           editor={(
@@ -101,7 +103,7 @@ const VarsTable = ({ folder, collection, vars, varType, initialScroll = 0, isDra
               onChange={onChange}
               collection={collection}
               item={folder}
-              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? 'Value' : 'Expr') : ''}
+              placeholder={value == null || (typeof value === 'string' && value.trim() === '') ? (varType === 'request' ? t('COMMON.VALUE') : t('COMMON.EXPR')) : ''}
               variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
             />
           )}

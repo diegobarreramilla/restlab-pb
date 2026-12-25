@@ -19,6 +19,7 @@ import { applyThemeVariables } from 'themes/css-variables';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
 import { useSelector } from 'react-redux';
 import { ThemeProvider as SCThemeProvider } from 'styled-components';
+import { useTranslation } from 'react-i18next';
 
 const validator = new Validator();
 
@@ -74,6 +75,7 @@ const useUserThemes = () => {
 export const ThemeContext = createContext();
 // `appearance` and `codeFont` are the user's preferences; without them the defaults apply.
 export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, windowTranslucent = false, ...props }) => {
+  const { t } = useTranslation();
   // A new install starts on RestLab's own themes; whoever ran the app before has these keys saved and keeps them.
   const [storedTheme, setStoredTheme] = useLocalStorage('bruno.theme', DEFAULT_THEME_MODE);
   const [displayedTheme, setDisplayedTheme] = useState(() => getEffectiveTheme(storedTheme));
@@ -140,7 +142,7 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
     if (!selectedTheme) {
       // Imported themes are still being read at startup; until then a missing one is not an error.
       if (variantName !== fallbackName && userThemesLoaded && !RETIRED_THEME_IDS.includes(variantName)) {
-        toast.error(`Theme "${variantName}" not found. Using default ${fallbackName} theme.`, {
+        toast.error(t('APP.THEME_NOT_FOUND_USING_DEFAULT_THEME', { variantName, context: fallbackName.toUpperCase() }), {
           duration: 4000,
           id: `theme-not-found-${variantName}` // Prevent duplicate toasts
         });
@@ -151,9 +153,9 @@ export const ThemeProvider = ({ appearance: appearancePreferences, codeFont, win
     // Validate the theme against the schema
     const validationResult = validator.validate(selectedTheme, themeSchema);
     if (!validationResult.valid) {
-      const errors = validationResult.errors?.map((e) => e.stack).join(', ') || 'Unknown validation error';
+      const errors = validationResult.errors?.map((e) => e.stack).join(', ') || t('MESSAGES.UNKNOWN_VALIDATION_ERROR');
       console.error(`Theme "${variantName}" validation failed:`, errors);
-      toast.error(`Invalid theme "${variantName}". Using default ${fallbackName} theme.`, {
+      toast.error(t('APP.INVALID_THEME_USING_DEFAULT_THEME', { variantName, context: fallbackName.toUpperCase() }), {
         duration: 4000,
         id: `theme-invalid-${variantName}` // Prevent duplicate toasts
       });

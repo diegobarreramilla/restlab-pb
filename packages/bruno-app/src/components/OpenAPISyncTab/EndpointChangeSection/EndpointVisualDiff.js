@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import isEqual from 'lodash/isEqual';
 import get from 'lodash/get';
 import VisualDiffUrlBar from 'components/Git/VisualDiffViewer/VisualDiffUrlBar';
@@ -97,10 +98,10 @@ const openAPIDiffHasContent = {
 
 const openAPIDiffSections = [
   { key: 'url', title: 'URL', Component: VisualDiffUrlBar, hasContent: openAPIDiffHasContent.url },
-  { key: 'params', title: 'Parameters', Component: VisualDiffParams, hasContent: openAPIDiffHasContent.params },
-  { key: 'headers', title: 'Headers', Component: VisualDiffHeaders, hasContent: openAPIDiffHasContent.headers },
-  { key: 'auth', title: 'Authentication', Component: VisualDiffAuth, hasContent: openAPIDiffHasContent.auth },
-  { key: 'body', title: 'Body', Component: VisualDiffBody, hasContent: openAPIDiffHasContent.body }
+  { key: 'params', titleKey: 'OPENAPI_SYNC.PARAMETERS', Component: VisualDiffParams, hasContent: openAPIDiffHasContent.params },
+  { key: 'headers', titleKey: 'COMMON.HEADERS', Component: VisualDiffHeaders, hasContent: openAPIDiffHasContent.headers },
+  { key: 'auth', titleKey: 'OPENAPI_SYNC.AUTHENTICATION', Component: VisualDiffAuth, hasContent: openAPIDiffHasContent.auth },
+  { key: 'body', titleKey: 'COMMON.BODY', Component: VisualDiffBody, hasContent: openAPIDiffHasContent.body }
 ];
 
 /**
@@ -115,11 +116,12 @@ const openAPIDiffSections = [
 const EndpointVisualDiff = ({
   oldData,
   newData,
-  leftLabel = 'Current (in collection)',
-  rightLabel = 'Expected (from spec)',
+  leftLabel,
+  rightLabel,
   swapSides = false
 }) => {
-  const sections = openAPIDiffSections;
+  const { t } = useTranslation();
+  const sections = openAPIDiffSections.map((section) => (section.titleKey ? { ...section, title: t(section.titleKey) } : section));
 
   // Determine which data goes on which side based on swapSides
   const displayOldData = swapSides ? newData : oldData;
@@ -131,8 +133,8 @@ const EndpointVisualDiff = ({
       newData={displayNewData}
       sections={sections}
       sectionHasChanges={openAPISectionHasChanges}
-      oldLabel={leftLabel}
-      newLabel={rightLabel}
+      oldLabel={leftLabel ?? t('OPENAPI_SYNC.CURRENT_IN_COLLECTION')}
+      newLabel={rightLabel ?? t('OPENAPI_SYNC.EXPECTED_FROM_SPEC')}
       hideUnchanged={true}
     />
   );

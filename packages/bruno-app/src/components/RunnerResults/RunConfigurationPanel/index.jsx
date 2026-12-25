@@ -11,6 +11,7 @@ import path from 'utils/common/path';
 import { cloneDeep, get } from 'lodash';
 import Button from 'ui/Button/index';
 import { isRequestTagsIncluded, getEffectiveTags, getOwnTags, getFolderTags } from '@usebruno/common';
+import { useTranslation } from 'react-i18next';
 
 const isRequestDisabled = (item, tags) => {
   // WS and gRPC are not supported by the collection runner
@@ -173,6 +174,7 @@ const RequestItem = ({ item, index, moveItem, isSelected, onSelect, onDrop, isDi
 };
 
 const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, tags }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const [flattenedRequests, setFlattenedRequests] = useState([]);
   const [originalRequests, setOriginalRequests] = useState([]);
@@ -398,7 +400,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
     <StyledWrapper data-testid="runner-config-panel">
       <div className="header">
         <div className="counter" data-testid="runner-config-counter">
-          {selectedItems.length} of {enabledCount} selected
+          {t('RUNNER_RESULTS.SELECTED_OF_TOTAL', { count: selectedItems.length, total: enabledCount })}
         </div>
         <div className="actions">
           <Button
@@ -406,24 +408,24 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
             onClick={handleSelectAll}
             data-testid="runner-select-all"
           >
-            {selectedItems.length === enabledCount ? 'Deselect All' : 'Select All'}
+            {selectedItems.length === enabledCount ? t('RUNNER_RESULTS.DESELECT_ALL') : t('RUNNER_RESULTS.SELECT_ALL')}
           </Button>
           <Button
             variant="ghost"
             onClick={handleReset}
-            title="Reset selection and order"
+            title={t('RUNNER_RESULTS.RESET_SELECTION_AND_ORDER')}
             data-testid="runner-config-reset"
           >
-            Reset
+            {t('COMMON.RESET')}
           </Button>
         </div>
       </div>
 
       <div className="request-list">
         {isLoading ? (
-          <div className="loading-message">Loading requests...</div>
+          <div className="loading-message">{t('RUNNER_RESULTS.LOADING_REQUESTS')}</div>
         ) : flattenedRequests.length === 0 ? (
-          <div className="empty-message">No requests found in this collection</div>
+          <div className="empty-message">{t('RUNNER_RESULTS.NO_REQUESTS_FOUND_IN_THIS_COLLECTION')}</div>
         ) : (
           <div className="requests-container">
             {flattenedRequests.map((item, idx) => {

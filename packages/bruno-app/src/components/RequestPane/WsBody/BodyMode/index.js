@@ -3,6 +3,7 @@ import { IconCaretDown } from '@tabler/icons';
 import Dropdown from 'components/Dropdown';
 import { humanizeRequestBodyMode } from 'utils/collections';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const RAW_MODES = [
   {
@@ -14,12 +15,13 @@ const RAW_MODES = [
     key: 'xml'
   },
   {
-    label: 'TEXT',
+    labelKey: 'REQUEST_PANE.TEXT',
     key: 'text'
   }
 ];
 
 const WSRequestBodyMode = ({ mode, onModeChange }) => {
+  const { t } = useTranslation();
   const dropdownTippyRef = useRef();
   const onDropdownCreate = (ref) => (dropdownTippyRef.current = ref);
 
@@ -46,7 +48,7 @@ const WSRequestBodyMode = ({ mode, onModeChange }) => {
           placement="bottom-end"
           appendTo={() => document.body}
         >
-          <div className="label-item font-medium">Raw</div>
+          <div className="label-item font-medium">{t('COMMON.RAW')}</div>
           {RAW_MODES.map((d) => (
             <div
               className="dropdown-item"
@@ -57,7 +59,7 @@ const WSRequestBodyMode = ({ mode, onModeChange }) => {
                 onModeChange(d.key);
               }}
             >
-              {d.label}
+              {d.labelKey ? t(d.labelKey) : d.label}
             </div>
           ))}
         </Dropdown>

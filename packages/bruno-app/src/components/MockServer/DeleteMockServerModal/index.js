@@ -2,33 +2,35 @@ import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import MockConfirmModal from 'components/MockServer/MockConfirmModal';
 import { deleteMockServerInstance } from 'utils/mock-server/mock-server-instances';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const DeleteMockServerModal = ({ instance, onClose, onDeleted }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const handleConfirm = async () => {
     try {
       await dispatch(deleteMockServerInstance(instance.uid));
-      toast.success('Mock server deleted');
       onDeleted?.();
       onClose();
     } catch {
-      toast.error('Failed to delete mock server');
+      toast.error(t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_SERVER'));
     }
   };
 
   return (
     <MockConfirmModal
-      title="Delete Mock Server"
-      confirmText="Delete"
+      title={t('MOCK_SERVER.DELETE_MOCK_SERVER')}
+      confirmText={t('COMMON.DELETE')}
       onConfirm={handleConfirm}
       onClose={onClose}
       confirmButtonColor="danger"
       dataTestId="delete-mock-server-modal"
     >
-      Are you sure you want to delete <span className="font-medium">{instance.name}</span>?
+      <Trans i18nKey="MOCK_SERVER.ARE_YOU_SURE_YOU_WANT_TO" values={{ name: instance.name }} components={{ c0: <span className="font-medium" /> }} />
       {instance.sourceType === 'spec' ? (
-        <div className="text-xs mt-3 opacity-70">This removes the mock server configuration only. Your API spec file is not deleted.</div>
+        <div className="text-xs mt-3 opacity-70">{t('MOCK_SERVER.THIS_REMOVES_THE_MOCK_SERVER_CONFIGURATION')}</div>
       ) : null}
     </MockConfirmModal>
   );

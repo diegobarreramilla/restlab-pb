@@ -9,6 +9,7 @@ import { isBrunoCollection } from 'utils/importers/bruno-collection';
 import { isOpenCollection } from 'utils/importers/opencollection';
 import { parseFileText } from 'utils/importers/file-reader';
 import { useTheme } from 'providers/Theme';
+import { useTranslation } from 'react-i18next';
 
 const convertFileToObject = async (file) => parseFileText(await file.text(), file);
 
@@ -17,6 +18,7 @@ const FileTab = ({
   handleSubmit,
   setErrorMessage
 }) => {
+  const { t } = useTranslation();
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef(null);
   const { theme } = useTheme();
@@ -63,9 +65,9 @@ const FileTab = ({
         return;
       }
 
-      toastError(new Error('The ZIP file is not a valid Bruno collection'));
+      toastError(new Error(t('ERRORS.THE_ZIP_FILE_IS_NOT_A_VALID_BRUNO')));
     } catch (err) {
-      toastError(err, 'Import ZIP file failed');
+      toastError(err, t('MESSAGES.IMPORT_ZIP_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -116,10 +118,10 @@ const FileTab = ({
         // Pass raw filesData to be processed in BulkImportCollectionLocation
         handleSubmit({ filesData, type: 'multiple' });
       } else {
-        throw new Error('No valid collections found in the selected files');
+        throw new Error(t('ERRORS.NO_VALID_COLLECTIONS_FOUND_IN_THE_SELECTED_FILES'));
       }
     } catch (err) {
-      toastError(err, 'Import multiple files failed');
+      toastError(err, t('MESSAGES.IMPORT_FILES_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -131,7 +133,7 @@ const FileTab = ({
       const data = await convertFileToObject(file);
 
       if (!data) {
-        throw new Error('Failed to parse file content');
+        throw new Error(t('ERRORS.FAILED_TO_PARSE_FILE_CONTENT'));
       }
 
       let type = null;
@@ -149,7 +151,7 @@ const FileTab = ({
       } else if (isBrunoCollection(data)) {
         type = 'bruno';
       } else {
-        throw new Error('Unsupported collection format');
+        throw new Error(t('ERRORS.UNSUPPORTED_COLLECTION_FORMAT'));
       }
 
       if (type === 'openapi') {
@@ -163,7 +165,7 @@ const FileTab = ({
         await handleSubmit({ rawData: data, type });
       }
     } catch (err) {
-      toastError(err, 'Import collection failed');
+      toastError(err, t('ERRORS.IMPORT_COLLECTION_FAILED'));
     } finally {
       setIsLoading(false);
     }
@@ -177,12 +179,12 @@ const FileTab = ({
 
     // If both ZIP and non-ZIP files are selected, show error
     if (zipFiles.length && (fileArray.length - zipFiles.length > 0)) {
-      setErrorMessage('Cannot mix ZIP files with other file types. Please select either a single ZIP file OR collection files (JSON/YAML)');
+      setErrorMessage(t('MESSAGES.ZIP_MIXED'));
       return;
     }
 
     if (zipFiles.length > 1) {
-      setErrorMessage('Multiple ZIP files selected. Please select only one ZIP file at a time for import.');
+      setErrorMessage(t('MESSAGES.ZIP_SEVERAL'));
       return;
     }
 
@@ -250,18 +252,18 @@ const FileTab = ({
             accept={acceptedFileTypes.join(',')}
           />
           <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-            Drop file(s) to import or{' '}
+            {t('SIDEBAR.DROP_FILE_S_TO_IMPORT_OR')}{' '}
             <button
               className="underline cursor-pointer"
               data-testid="choose-files-button"
               onClick={handleBrowseFiles}
               style={{ color: theme.textLink }}
             >
-              choose file(s)
+              {t('SIDEBAR.CHOOSE_FILE_S')}
             </button>
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400 text-center">
-            Supports Bruno, OpenCollection, Postman, Insomnia, OpenAPI 3.x / Swagger 2.0, WSDL, and ZIP formats
+            {t('SIDEBAR.SUPPORTS_BRUNO_OPENCOLLECTION_POSTMAN_INSOMNIA_OPENAPI')}
           </p>
         </div>
       </div>

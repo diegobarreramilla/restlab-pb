@@ -21,15 +21,18 @@ import AuthPlacementOption from 'components/Sidebar/ImportSettings/AuthPlacement
 import RequestNameSourceOption from 'components/Sidebar/ImportSettings/RequestNameSourceOption';
 import ImportOptionsMenu from 'components/Sidebar/ImportSettings/ImportOptionsMenu';
 import { postmanToBruno } from 'utils/importers/postman-collection';
-import { convertInsomniaToBruno } from 'utils/importers/insomnia-collection';
+import { convertInsomniaToBrunoWithReport } from 'utils/importers/insomnia-collection';
 import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
 import StyledWrapper from './StyledWrapper';
 import toast from 'react-hot-toast';
 import { showImportIssuesToast } from 'components/Toast/ImportIssuesToast';
+import { getImportReportSourceLabel, summarizeImportIssues } from 'utils/importers/import-report';
 import get from 'lodash/get';
 import { DEFAULT_COLLECTION_FORMAT } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
+import i18n from 'src/i18n';
 
 const STATUS = {
   LOADING: 'loading',
@@ -50,7 +53,7 @@ const getCollectionName = (format, rawData) => {
     case 'openapi':
       return rawData.info?.title || 'OpenAPI Collection';
     case 'postman':
-      return rawData.info?.name || rawData.collection?.info?.name || 'Postman Collection';
+      return rawData.info?.name || rawData.collection?.info?.name || rawData.name || 'Postman Collection';
     case 'insomnia':
       // For Insomnia v4 format, name is in the workspace resource
       if (rawData.resources && Array.isArray(rawData.resources)) {
@@ -70,17 +73,33 @@ const getCollectionName = (format, rawData) => {
   }
 };
 
+// Null for a converter that does not count what it read.
+const pickImportReport = ({ totalItems, importedItems, importedBreakdown }) =>
+  Number.isFinite(totalItems) && Number.isFinite(importedItems) ? { totalItems, importedItems, importedBreakdown } : null;
+
+// One count for several files.
+const addImportReports = (reports) => reports.filter(Boolean).reduce((sum, report) => ({
+  totalItems: (sum?.totalItems || 0) + report.totalItems,
+  importedItems: (sum?.importedItems || 0) + report.importedItems,
+  importedBreakdown: ['requests', 'folders', 'environments'].reduce((breakdown, kind) => ({
+    ...breakdown,
+    [kind]: (sum?.importedBreakdown?.[kind] || 0) + (report.importedBreakdown?.[kind] || 0)
+  }), {})
+}), null);
+
 // Convert raw data to Bruno collection format
-// Returns { collection, issues } where issues tracks items that were skipped or degraded
+// Returns { collection, issues, report } where issues tracks items that were skipped or degraded
 const convertCollection = async (format, rawData, { groupingType, authPlacement, requestNameSource, filePath }) => {
   let collection;
   let issues = [];
+  let report = null;
 
   switch (format) {
     case 'openapi': {
       const result = convertOpenapiToBrunoWithReport(rawData, { groupBy: groupingType, authPlacement, requestNameSource });
       collection = result.collection;
       issues = result.issues || [];
+      report = pickImportReport(result);
       break;
     }
     case 'wsdl':
@@ -90,19 +109,24 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
       const result = await postmanToBruno(rawData);
       collection = result.collection;
       issues = result.issues || [];
+      report = pickImportReport(result);
       break;
     }
-    case 'insomnia':
-      collection = convertInsomniaToBruno(rawData);
+    case 'insomnia': {
+      const result = convertInsomniaToBrunoWithReport(rawData);
+      collection = result.collection;
+      issues = result.issues || [];
+      report = pickImportReport(result);
       break;
+    }
     case 'bruno':
       collection = await processBrunoCollection(rawData);
       break;
     default:
-      throw new Error('Unknown collection format');
+      throw new Error(i18n.t('ERRORS.UNKNOWN_COLLECTION_FORMAT'));
   }
 
-  return { collection, issues };
+  return { collection, issues, report };
 };
 
 const DEFAULT_OPENAPI_SETTINGS = { groupingType: 'tags', authPlacement: DEFAULT_AUTH_PLACEMENT, requestNameSource: DEFAULT_REQUEST_NAME_SOURCE };
@@ -146,6 +170,7 @@ export const BulkImportCollectionLocation = ({
   handleSubmit,
   importData
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const { workspaces, activeWorkspaceUid } = useSelector((state) => state.workspaces);
@@ -314,9 +339,9 @@ export const BulkImportCollectionLocation = ({
     },
     validationSchema: Yup.object({
       collectionLocation: Yup.string()
-        .min(1, 'must be at least 1 character')
-        .max(500, 'must be 500 characters or less')
-        .required('Location is required')
+        .min(1, t('COMMON.MIN_1_CHARACTER_LOWER'))
+        .max(500, t('SIDEBAR.MUST_BE_500_CHARACTERS_OR_LESS'))
+        .required(t('COMMON.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       let filteredCollections = [];
@@ -326,14 +351,17 @@ export const BulkImportCollectionLocation = ({
       if (isMultipleImport) {
         // Convert selected files to collections at submit time
         const collectedIssues = {};
+        const reports = [];
+        const failedFiles = [];
         for (const item of selectedItems) {
           try {
-            const { collection, issues } = await convertCollection(item._fileData.type, item._fileData.data, { groupingType, authPlacement, requestNameSource, filePath: item._fileData.filePath });
+            const { collection, issues, report } = await convertCollection(item._fileData.type, item._fileData.data, { groupingType, authPlacement, requestNameSource, filePath: item._fileData.filePath });
             if (collection) {
               // Preserve the synthetic UID so status tracking, rename tracking,
               // and UI rendering all use the same key
               collection.uid = item.uid;
               filteredCollections.push(collection);
+              reports.push(report);
               if (enableCheckForSpecUpdates && canSyncSpec(item._fileData)) {
                 rawOpenAPISpecs[item.uid] = item._fileData.rawContent;
               }
@@ -343,13 +371,15 @@ export const BulkImportCollectionLocation = ({
             }
           } catch (err) {
             console.warn(`Failed to convert file ${item._fileData.file.name}:`, err);
+            failedFiles.push({ severity: 'error', path: item._fileData.file.name, message: err.message });
           }
         }
-        if (Object.keys(collectedIssues).length > 0) {
+        if (Object.keys(collectedIssues).length > 0 || failedFiles.length > 0) {
           setImportIssues(collectedIssues);
 
-          const allIssues = [];
+          const allIssues = [...failedFiles];
           const timestamp = new Date().toISOString();
+          failedFiles.forEach((issue) => dispatch(addLog({ type: 'error', args: [`[${issue.path}] ${issue.message}`], timestamp })));
           Object.entries(collectedIssues).forEach(([uid, issues]) => {
             const item = selectedItems.find((s) => s.uid === uid);
             const name = item?.name || uid;
@@ -373,7 +403,13 @@ export const BulkImportCollectionLocation = ({
           });
 
           // Single toast for all collections
-          showImportIssuesToast(allIssues);
+          const report = addImportReports(reports);
+          const isSingle = selectedItems.length === 1;
+          showImportIssuesToast(allIssues, report && {
+            ...report,
+            collectionName: isSingle ? selectedItems[0].name : t('IMPORT_REPORT.SEVERAL_FILES', { count: selectedItems.length }),
+            format: [...new Set(selectedItems.map((item) => getImportReportSourceLabel(item._fileData.type)))].join(', ')
+          });
         }
       } else if (isBulkImport) {
         // For bulk import, use selected collections directly
@@ -496,7 +532,7 @@ export const BulkImportCollectionLocation = ({
             .then(() => setEnvironmentStatus((prev) => ({ ...prev, [originalUid]: STATUS.SUCCESS })))
             .catch((error) => {
               setEnvironmentStatus((prev) => ({ ...prev, [originalUid]: STATUS.ERROR }));
-              setErrorMessages((prev) => ({ ...prev, [originalUid]: error.message || 'Failed to add environment' }));
+              setErrorMessages((prev) => ({ ...prev, [originalUid]: error.message || t('MESSAGES.ADD_ENVIRONMENT_FAILED') }));
             });
         });
       }
@@ -509,7 +545,7 @@ export const BulkImportCollectionLocation = ({
             console.error('Failed to import collections', err);
             filteredCollections.forEach((collection) => {
               setStatus((prev) => ({ ...prev, [collection.uid]: STATUS.ERROR }));
-              setErrorMessages((prev) => ({ ...prev, [collection.uid]: err.message || 'Failed to import collection' }));
+              setErrorMessages((prev) => ({ ...prev, [collection.uid]: err.message || t('MESSAGES.IMPORT_COLLECTION_FAILED') }));
             });
           });
       } else {
@@ -569,7 +605,12 @@ export const BulkImportCollectionLocation = ({
     const allCollectionsImportCompleted = ipcRenderer.on(
       'main:all-collections-import-ended',
       (report) => {
-        toast.success(report?.message);
+        const { total = 0, succeeded = 0, failed = 0 } = report?.status || {};
+        if (failed > 0) {
+          toast.error(i18n.t('IMPORT_REPORT.SOME_IMPORTED', { succeeded, total }));
+        } else {
+          toast.success(i18n.t('IMPORT_REPORT.ALL_IMPORTED', { count: succeeded }));
+        }
       }
     );
     return () => {
@@ -596,7 +637,7 @@ export const BulkImportCollectionLocation = ({
   const ErrorModal = ({ error, onClose }) => (
     <Modal
       size="sm"
-      title="Error Details"
+      title={t('SIDEBAR.ERROR_DETAILS')}
       handleConfirm={onClose}
       handleCancel={onClose}
       showCancelButton={false}
@@ -614,9 +655,9 @@ export const BulkImportCollectionLocation = ({
       <StyledWrapper>
         <Modal
           size="md"
-          title="Bulk Import"
+          title={t('SIDEBAR.BULK_IMPORT')}
           dataTestId="bulk-import-collection-location-modal"
-          confirmText={importStarted ? 'Close' : 'Import'}
+          confirmText={importStarted ? t('COMMON.CLOSE') : t('SIDEBAR.IMPORT')}
           confirmDisabled={Boolean(!selectedCollections?.length)}
           handleConfirm={onSubmit}
           handleCancel={onClose}
@@ -636,20 +677,20 @@ export const BulkImportCollectionLocation = ({
                 <>
                   <div className="mb-6">
                     <div className="flex items-center justify-between relative mb-5 w-full">
-                      <div className="font-semibold">Location</div>
+                      <div className="font-semibold">{t('COMMON.LOCATION')}</div>
                       <div className="text-sm border border-slate-600 rounded px-3 py-1.5 ml-4 flex-1">
                         {formik.values.collectionLocation
-                          || 'No location selected'}
+                          || t('SIDEBAR.NO_LOCATION_SELECTED')}
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between mb-2">
                       <div className="font-semibold">
-                        Importing Collections ({importStatus.totalSelected})
+                        {t('SIDEBAR.IMPORTING_COLLECTIONS', { totalSelected: importStatus.totalSelected })}
                       </div>
                       {importStatus.failedCount > 0 && importStatus.totalSelected > 0 && (
                         <div className="text-sm text-red-500">
-                          ({importStatus.failedCount}/{importStatus.totalSelected} failed)
+                          ({importStatus.failedCount}/{importStatus.totalSelected} {' '}{t('SIDEBAR.FAILED')}
                         </div>
                       )}
                     </div>
@@ -698,13 +739,13 @@ export const BulkImportCollectionLocation = ({
                                   )}
                                 className="text-red-500 text-sm hover:underline"
                               >
-                                See error
+                                {t('SIDEBAR.SEE_ERROR')}
                               </button>
                             )}
                             {status[collection.uid] === STATUS.SUCCESS && importIssues[collection.uid] && (
                               <div className="flex items-center gap-2">
                                 <span className="text-yellow-600 text-xs">
-                                  {importIssues[collection.uid].filter((i) => i.severity === 'error').length} item(s) skipped
+                                  {summarizeImportIssues(importIssues[collection.uid])}
                                 </span>
                                 <button
                                   onClick={async () => {
@@ -713,14 +754,14 @@ export const BulkImportCollectionLocation = ({
                                       .join('\n');
                                     try {
                                       await navigator.clipboard.writeText(text);
-                                      toast.success('Copied to clipboard', { duration: 2000 });
+                                      toast.success(t('SIDEBAR.COPIED_TO_CLIPBOARD'), { duration: 2000 });
                                     } catch (err) {
-                                      toast.error('Failed to copy to clipboard', { duration: 3000 });
+                                      toast.error(t('COMMON.FAILED_TO_COPY_TO_CLIPBOARD'), { duration: 3000 });
                                     }
                                   }}
                                   className="text-yellow-600 text-xs hover:underline"
                                 >
-                                  Copy
+                                  {t('COMMON.COPY')}
                                 </button>
                               </div>
                             )}
@@ -732,7 +773,7 @@ export const BulkImportCollectionLocation = ({
                   {selectedEnvironments.length > 0 && (
                     <div className="mb-6">
                       <div className="font-semibold mb-2">
-                        Importing Environments ({selectedEnvironments.length})
+                        {t('SIDEBAR.IMPORTING_ENVIRONMENTS', { length: selectedEnvironments.length })}
                       </div>
                       <div className="max-h-[180px] overflow-y-scroll border border-slate-600 rounded-md py-2 scrollbar-visible">
                         {sortedEnvironments
@@ -775,7 +816,7 @@ export const BulkImportCollectionLocation = ({
                                     )}
                                   className="text-red-500 text-sm hover:underline"
                                 >
-                                  See error
+                                  {t('SIDEBAR.SEE_ERROR')}
                                 </button>
                               )}
                             </div>
@@ -789,8 +830,8 @@ export const BulkImportCollectionLocation = ({
                   <div className="w-full mb-6">
                     <SelectionList
                       dataTestId="selection-section-collections"
-                      title="Collections"
-                      searchPlaceholder="Search Collections"
+                      title={t('COMMON.COLLECTIONS')}
+                      searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
                       items={sortedCollections}
                       selectedItems={selectedCollections}
                       onSelectAll={handleSelectAllCollections}
@@ -801,7 +842,7 @@ export const BulkImportCollectionLocation = ({
                       visibleRows={5}
                       rowHeight={isMultipleImport ? 60 : 30}
                       rowGap={4}
-                      emptyMessage="No collections found"
+                      emptyMessage={t('SIDEBAR.NO_COLLECTIONS_FOUND_2')}
                       showSelectedCount={true}
                     />
                   </div>
@@ -811,8 +852,8 @@ export const BulkImportCollectionLocation = ({
                       <div className="w-full mb-6">
                         <SelectionList
                           dataTestId="selection-section-environments"
-                          title="Environments"
-                          searchPlaceholder="Search Environments"
+                          title={t('COMMON.ENVIRONMENTS')}
+                          searchPlaceholder={t('SIDEBAR.SEARCH_ENVIRONMENTS')}
                           items={sortedEnvironments}
                           selectedItems={selectedEnvironments}
                           onSelectAll={handleSelectAllEnvironments}
@@ -822,14 +863,14 @@ export const BulkImportCollectionLocation = ({
                           visibleRows={4}
                           rowHeight={30}
                           rowGap={4}
-                          emptyMessage="No environments found"
+                          emptyMessage={t('SIDEBAR.NO_ENVIRONMENTS_FOUND')}
                           showSelectedCount={true}
                         />
                       </div>
 
                       <div className="mb-6">
                         <div className="font-semibold mb-2">
-                          Environment Assignment
+                          {t('SIDEBAR.ENVIRONMENT_ASSIGNMENT')}
                         </div>
                         <div className="flex gap-8 mt-2 ml-2">
                           <label className="flex items-center">
@@ -840,9 +881,9 @@ export const BulkImportCollectionLocation = ({
                               className="mr-2"
                             />
                             <span className="ml-2">
-                              Global Environment
+                              {t('SIDEBAR.GLOBAL_ENVIRONMENT')}
                               <InfoTip
-                                content="Environments will be imported and stored as global, accessible across collections."
+                                content={t('MESSAGES.IMPORT_ENVIRONMENTS_GLOBAL')}
                                 infotipId="apply-to-global-infotip"
                               />
                             </span>
@@ -856,9 +897,9 @@ export const BulkImportCollectionLocation = ({
                               className="mr-2"
                             />
                             <span className="ml-2">
-                              Duplicate Across Collections
+                              {t('SIDEBAR.DUPLICATE_ACROSS_COLLECTIONS')}
                               <InfoTip
-                                content="Each imported collection will receive its own copy of the environments."
+                                content={t('MESSAGES.IMPORT_ENVIRONMENTS_COPY')}
                                 infotipId="apply-to-each-infotip"
                               />
                             </span>
@@ -869,12 +910,12 @@ export const BulkImportCollectionLocation = ({
                   )}
 
                   <div className="flex items-start flex-col relative">
-                    <div className="font-semibold mb-2">Location</div>
+                    <div className="font-semibold mb-2">{t('COMMON.LOCATION')}</div>
                     <input
                       id="collection-location"
                       data-testid="bulk-import-collection-location-input"
                       type="text"
-                      placeholder="Select a location to save the collection"
+                      placeholder={t('SIDEBAR.SELECT_A_LOCATION_TO_SAVE_THE')}
                       name="collectionLocation"
                       className="block textbox w-full cursor-pointer"
                       autoComplete="off"
@@ -894,7 +935,7 @@ export const BulkImportCollectionLocation = ({
                     ) : null}
                     <div className="mt-1">
                       <span className="text-link cursor-pointer hover:underline" onClick={browse}>
-                        Browse
+                        {t('COMMON.BROWSE')}
                       </span>
                     </div>
                   </div>
@@ -902,14 +943,14 @@ export const BulkImportCollectionLocation = ({
                   {showFileFormat && (
                     <div className="mt-4">
                       <label htmlFor="format" className="flex items-center font-semibold">
-                        File Format
+                        {t('SIDEBAR.FILE_FORMAT')}
                         <Help width="300">
-                          <p>Choose the file format for storing requests in this collection.</p>
+                          <p>{t('SIDEBAR.CHOOSE_THE_FILE_FORMAT_FOR_STORING')}</p>
                           <p className="mt-2">
-                            <strong>OpenCollection (YAML):</strong> Industry-standard YAML format (.yml files)
+                            <strong>{t('SIDEBAR.OPENCOLLECTION_YAML')}</strong> {' '}{t('SIDEBAR.INDUSTRY_STANDARD_YAML_FORMAT_YML_FILES')}
                           </p>
                           <p className="mt-1">
-                            <strong>BRU:</strong> Bruno's native file format (.bru files)
+                            <strong>BRU:</strong> {' '}{t('SIDEBAR.BRUNO_S_NATIVE_FILE_FORMAT_BRU')}
                           </p>
                         </Help>
                       </label>
@@ -921,14 +962,14 @@ export const BulkImportCollectionLocation = ({
                         value={collectionFormat}
                         onChange={(e) => setCollectionFormat(e.target.value)}
                       >
-                        <option value="yml">OpenCollection (YAML)</option>
-                        <option value="bru">BRU Format (.bru)</option>
+                        <option value="yml">{t('SIDEBAR.OPENCOLLECTION_YAML_2')}</option>
+                        <option value="bru">{t('SIDEBAR.BRU_FORMAT_BRU')}</option>
                       </select>
                     </div>
                   )}
 
                   {showOpenApiOptions && (
-                    <ImportAdvancedSection title="OpenAPI Import configuration">
+                    <ImportAdvancedSection title={t('SIDEBAR.OPENAPI_IMPORT_CONFIGURATION')}>
                       <FolderArrangementOption
                         value={groupingType}
                         onChange={changeOpenApiSetting('groupingType')}
@@ -946,7 +987,7 @@ export const BulkImportCollectionLocation = ({
                         <div role="status">
                           {enableCheckForSpecUpdates && hasSelectedSwagger2Spec && (
                             <p className="swagger2-sync-note mt-2" data-testid="bulk-import-swagger2-sync-note">
-                              Swagger 2.0 specs are not supported in OpenAPI sync.
+                              {t('SIDEBAR.SWAGGER_2_0_SPECS_ARE_NOT')}
                             </p>
                           )}
                         </div>

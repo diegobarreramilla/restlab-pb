@@ -14,8 +14,10 @@ import StyledWrapper from './StyledWrapper';
 import Button from 'ui/Button';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useFocusErrorLine } from 'hooks/useFocusErrorLine';
+import { useTranslation } from 'react-i18next';
 
 const Script = ({ collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const preRequestEditorRef = useRef(null);
   const postResponseEditorRef = useRef(null);
@@ -103,19 +105,19 @@ const Script = ({ collection }) => {
   return (
     <StyledWrapper className="w-full flex flex-col h-full">
       <div className="text-xs mb-4 text-muted">
-        Write pre and post-request scripts that will run before and after any request in this collection is sent.
+        {t('COLLECTION_SETTINGS.WRITE_PRE_AND_POST_REQUEST_SCRIPTS')}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList dataTestId="script-sub-tabs">
           <TabsTrigger value="pre-request">
-            Pre Request
+            {t('COMMON.PRE_REQUEST')}
             {requestScript && requestScript.trim().length > 0 && (
               <StatusDot type={hasPreRequestScriptError ? 'error' : 'default'} />
             )}
           </TabsTrigger>
           <TabsTrigger value="post-response">
-            Post Response
+            {t('COMMON.POST_RESPONSE')}
             {responseScript && responseScript.trim().length > 0 && (
               <StatusDot type={hasPostResponseScriptError ? 'error' : 'default'} />
             )}
@@ -167,7 +169,7 @@ const Script = ({ collection }) => {
 
       <div className="mt-12">
         <Button type="submit" size="sm" onClick={handleSave}>
-          Save
+          {t('COMMON.SAVE')}
         </Button>
       </div>
     </StyledWrapper>

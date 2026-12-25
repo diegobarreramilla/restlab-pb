@@ -7,7 +7,7 @@ import get from 'lodash/get';
 import { showHomePage } from 'providers/ReduxStore/slices/app';
 import { createWorkspaceWithUniqueName, switchWorkspace } from 'providers/ReduxStore/slices/workspaces/actions';
 import { showInFolder } from 'providers/ReduxStore/slices/collections/actions';
-import { sortWorkspaces } from 'utils/workspaces';
+import { getWorkspaceDisplayName, sortWorkspaces } from 'utils/workspaces';
 
 import CreateWorkspace from 'components/WorkspaceSidebar/CreateWorkspace';
 import RenameWorkspace from './RenameWorkspace';
@@ -17,8 +17,10 @@ import MenuDropdown from 'ui/MenuDropdown/index';
 import Button from 'ui/Button';
 import { getRevealInFolderLabel } from 'utils/common/platform';
 import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
+import { useTranslation } from 'react-i18next';
 
 const ManageWorkspace = () => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { workspaces, activeWorkspaceUid } = useSelector((state) => state.workspaces);
   const preferences = useSelector((state) => state.app.preferences);
@@ -44,7 +46,7 @@ const ManageWorkspace = () => {
   const handleShowInFolder = (workspace) => {
     if (workspace.pathname) {
       dispatch(showInFolder(workspace.pathname)).catch(() => {
-        toast.error('Error opening the folder');
+        toast.error(t('COMMON.ERROR_OPENING_THE_FOLDER'));
       });
     }
   };
@@ -55,7 +57,7 @@ const ManageWorkspace = () => {
 
   const handleCloseClick = (workspace) => {
     if (workspace.type === 'default') {
-      toast.error('Cannot remove the default workspace');
+      toast.error(t('WORKSPACES.CANNOT_REMOVE_THE_DEFAULT_WORKSPACE'));
       return;
     }
     setDeleteWorkspaceModal({ open: true, workspace });
@@ -71,7 +73,7 @@ const ManageWorkspace = () => {
     try {
       await dispatch(createWorkspaceWithUniqueName(defaultLocation));
     } catch (error) {
-      toast.error(error?.message || 'Failed to create workspace');
+      toast.error(error?.message || t('WORKSPACES.FAILED_TO_CREATE_WORKSPACE'));
     }
   };
 
@@ -100,7 +102,7 @@ const ManageWorkspace = () => {
           <div className="back-button" onClick={handleBack} data-testid="manage-workspace-back-btn">
             <IconArrowLeft size={18} strokeWidth={1.5} />
           </div>
-          <span className="header-title" data-testid="manage-workspace-title">Manage Workspace</span>
+          <span className="header-title" data-testid="manage-workspace-title">{t('WORKSPACES.MANAGE_WORKSPACE')}</span>
         </div>
         <Button
           size="sm"
@@ -108,14 +110,14 @@ const ManageWorkspace = () => {
           icon={<IconPlus size={14} strokeWidth={2} />}
           data-testid="manage-workspace-create"
         >
-          Create Workspace
+          {t('WORKSPACES.CREATE_WORKSPACE')}
         </Button>
       </div>
 
       <div className="workspace-list">
         {sortedWorkspaces.length === 0 ? (
           <div className="empty-state">
-            <span>No workspaces found</span>
+            <span>{t('WORKSPACES.NO_WORKSPACES_FOUND')}</span>
           </div>
         ) : (
           sortedWorkspaces.map((workspace) => {
@@ -133,8 +135,8 @@ const ManageWorkspace = () => {
                         <IconCategory size={14} strokeWidth={1.5} />
                       )}
                     </span>
-                    <span className="workspace-name" data-testid="workspace-row-name">{workspace.name}</span>
-                    {isDefault && <span className="default-badge" data-testid="workspace-default-badge">Default</span>}
+                    <span className="workspace-name" data-testid="workspace-row-name">{getWorkspaceDisplayName(workspace)}</span>
+                    {isDefault && <span className="default-badge" data-testid="workspace-default-badge">{t('WORKSPACES.DEFAULT')}</span>}
                   </div>
                   {workspace.pathname && (
                     <div className="workspace-path" data-testid="workspace-path">{workspace.pathname}</div>
@@ -147,7 +149,7 @@ const ManageWorkspace = () => {
                     onClick={() => handleOpenWorkspace(workspace)}
                   >
                     <IconLogin size={14} strokeWidth={1.5} />
-                    <span>Open</span>
+                    <span>{t('COMMON.OPEN')}</span>
                   </button>
                   {workspace.pathname && workspace.type !== 'default' && (
                     <button
@@ -162,9 +164,9 @@ const ManageWorkspace = () => {
                     <MenuDropdown
                       placement="bottom-end"
                       items={[
-                        { id: 'open-in-terminal', label: 'Open in Terminal', onClick: () => openDevtoolsAndSwitchToTerminal(dispatch, workspace.pathname) },
-                        { id: 'rename', label: 'Rename', onClick: () => handleRenameClick(workspace) },
-                        { id: 'remove', label: 'Remove', onClick: () => handleCloseClick(workspace) }
+                        { id: 'open-in-terminal', label: t('WORKSPACES.OPEN_IN_TERMINAL'), onClick: () => openDevtoolsAndSwitchToTerminal(dispatch, workspace.pathname) },
+                        { id: 'rename', label: t('COMMON.RENAME'), onClick: () => handleRenameClick(workspace) },
+                        { id: 'remove', label: t('COMMON.REMOVE'), onClick: () => handleCloseClick(workspace) }
                       ]}
                     >
                       <button className="more-actions-btn" data-testid="workspace-actions-trigger">

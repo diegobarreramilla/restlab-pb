@@ -1,33 +1,41 @@
 const fs = require('fs');
 const path = require('path');
 const chalk = require('chalk');
-const jsyaml = require('js-yaml');
-const jsesc = require('jsesc');
 const { brunoToOpenCollection } = require('@usebruno/converters');
-const { generateApiDocsHtml, getApiDocsFileName, resolveCollectionVersion } = require('@usebruno/common');
+const { generateApiDocs, getApiDocsFileName, resolveCollectionVersion, utils } = require('@usebruno/common');
+const viewer = require('@usebruno/common/api-docs-viewer');
 const { createCollectionJsonFromPathname } = require('../../utils/collection');
 const { loadEnvironments } = require('../../utils/environment');
 const { parseListOption, pluralizeWord, stripRequestItems } = require('../../utils/common');
 const { getGitRemoteUrl } = require('../../utils/git');
-const { CLI_VERSION, EXIT_STATUS } = require('../../constants');
+const { EXIT_STATUS } = require('../../constants');
 
-// The viewer the generated page embeds. It lives with the app (bruno-app/public/api-docs); keeping one
-// copy means this command works from a checkout of the repository, and says so when it cannot find it.
-const readViewerAssets = () => {
-  const directory = path.join(__dirname, '../../../../bruno-app/public/api-docs');
-  try {
-    return {
-      js: fs.readFileSync(path.join(directory, 'api-docs.js'), 'utf8'),
-      css: fs.readFileSync(path.join(directory, 'api-docs.css'), 'utf8')
-    };
-  } catch (error) {
-    console.error(chalk.red(`Could not find the API docs viewer files in ${directory}.`));
-    process.exit(EXIT_STATUS.ERROR_GENERIC);
+const { resolveEnvironmentInheritance } = utils;
+
+// The nearest folder above with a workspace.yml, whose environments are the global ones
+const findWorkspace = (directory) => {
+  if (fs.existsSync(path.join(directory, 'workspace.yml'))) return directory;
+  const parent = path.dirname(directory);
+  return parent === directory ? null : findWorkspace(parent);
+};
+
+const loadGlobalVariables = async (collectionPath, name) => {
+  const workspace = findWorkspace(collectionPath);
+  if (!workspace) {
+    console.error(chalk.red('--global-env needs the collection to be inside a workspace folder.'));
+    process.exit(EXIT_STATUS.ERROR_GLOBAL_ENV_REQUIRES_WORKSPACE);
   }
+  const environments = await loadEnvironments(workspace, 'yml');
+  const environment = environments.find((candidate) => candidate.name === name);
+  if (!environment) {
+    console.error(chalk.red('Global environment not found: ') + chalk.dim(name));
+    process.exit(EXIT_STATUS.ERROR_GLOBAL_ENV_NOT_FOUND);
+  }
+  return resolveEnvironmentInheritance({ environments, targetEnvironment: environment, merge: true }).variables;
 };
 
 const command = 'generate';
-const desc = 'Generate a standalone HTML documentation page for the collection';
+const desc = 'Generate the documentation of the collection as one HTML file, or as Markdown';
 
 const builder = (yargs) => {
   return yargs
@@ -61,6 +69,31 @@ const builder = (yargs) => {
       type: 'boolean',
       description: 'Add a link to the git repo (on by default; --no-git-link to skip)'
     })
+    .option('folder', {
+      type: 'string',
+      description: 'Document only this folder, by its names from the collection down (e.g. Users/Admin)'
+    })
+    .option('format', {
+      choices: ['html', 'markdown'],
+      default: 'html',
+      description: 'A web page, or Markdown for a repository or an AI agent'
+    })
+    .option('global-env', {
+      type: 'string',
+      description: 'Add the variables of this environment of the workspace'
+    })
+    .option('scripts', {
+      type: 'boolean',
+      default: false,
+      description: 'Include scripts and tests'
+    })
+    .option('try-it', {
+      type: 'boolean',
+      default: true,
+      description: 'Let readers send requests from the page (--no-try-it for a page that connects to nothing)'
+    })
+    .example('$0 docs generate --folder Users/Admin', 'Document only one folder')
+    .example('$0 docs generate --format markdown -o API.md', 'Write Markdown')
     .example('$0 docs generate', 'Document the collection in the current folder')
     .example('$0 docs generate -o docs/api.html', 'Save the page to a specific path')
     .example('$0 docs generate --envs Production', 'Include just the Production environment')
@@ -128,7 +161,10 @@ const handler = async (argv) => {
       console.error(envResolution.error.message);
       process.exit(envResolution.error.exitCode);
     }
-    collection.environments = envResolution.environments;
+    collection.environments = envResolution.environments.map((environment) =>
+      resolveEnvironmentInheritance({ environments: collection.environments, targetEnvironment: environment, merge: true })
+    );
+    const globalVariables = argv.globalEnv ? await loadGlobalVariables(collectionPath, argv.globalEnv) : undefined;
 
     const gitLinkEnabled = argv.gitLink !== false;
     const gitCollectionUrl = gitLinkEnabled ? getGitRemoteUrl(collectionPath) : undefined;
@@ -136,24 +172,31 @@ const handler = async (argv) => {
       console.error(chalk.yellow('No git remote \'origin\' found; the git link was omitted.'));
     }
 
-    const html = generateApiDocsHtml(
+    const { content, hiddenSecrets } = generateApiDocs(
       collection,
       {
         tags: { include: includeTags, exclude: excludeTags },
         gitCollectionUrl,
         collectionVersion: resolveCollectionVersion(collection.brunoConfig, collection.format === 'yml'),
         exportedAt: new Date().toISOString(),
-        exportedUsing: `restlab-cli/${CLI_VERSION}`,
-        inlineAssets: readViewerAssets()
+        folderPath: argv.folder ? argv.folder.split('/').filter(Boolean) : undefined,
+        format: argv.format,
+        globalVariables,
+        includeScripts: argv.scripts,
+        tryIt: argv.tryIt !== false,
+        viewer
       },
-      { brunoToOpenCollection, dumpYaml: jsyaml.dump, escapeString: jsesc }
+      { brunoToOpenCollection }
     );
 
-    const outputPath = path.resolve(argv.output || getApiDocsFileName(collection.name));
+    const outputPath = path.resolve(argv.output || getApiDocsFileName(collection.name, argv.format));
     fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-    fs.writeFileSync(outputPath, html);
+    fs.writeFileSync(outputPath, content);
 
     console.log(chalk.green(`Documentation generated: ${outputPath}`));
+    if (hiddenSecrets > 0) {
+      console.log(chalk.yellow(`${hiddenSecrets} ${pluralizeWord(hiddenSecrets, 'value')} that looked like a secret left out.`));
+    }
     if (global.brunoSkippedFiles.length > 0) {
       console.error(
         chalk.yellow(`${global.brunoSkippedFiles.length} file(s) could not be parsed and were left out of the documentation.`)

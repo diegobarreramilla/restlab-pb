@@ -6,7 +6,8 @@ import { configureStore, createSlice } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import * as FileSaver from 'file-saver';
-import { generateApiDocsHtml } from '@usebruno/common';
+import toast from 'react-hot-toast';
+import { generateApiDocs } from '@usebruno/common';
 import GenerateDocumentation from './index';
 
 let mockGitRemote = { gitCollectionUrl: null, isResolved: true };
@@ -16,10 +17,7 @@ jest.mock('hooks/useCollectionGitRemoteUrl', () => ({
   default: () => mockGitRemote
 }));
 
-jest.mock('providers/App', () => ({
-  useApp: () => ({ version: '1.2.3' })
-}));
-
+jest.mock('@usebruno/common/api-docs-viewer', () => ({ js: 'js', css: 'css' }));
 jest.mock('components/Portal', () => ({
   __esModule: true,
   default: ({ children }) => <div>{children}</div>
@@ -55,7 +53,7 @@ jest.mock('utils/collections/index', () => ({
 
 jest.mock('@usebruno/common', () => ({
   ...jest.requireActual('@usebruno/common'),
-  generateApiDocsHtml: jest.fn(() => '<html>docs</html>')
+  generateApiDocs: jest.fn(() => ({ content: '<html>docs</html>', hiddenSecrets: 0 }))
 }));
 
 const buildCollection = (overrides = {}) => ({
@@ -108,14 +106,14 @@ const expectSummary = (folders, requests) => {
   expect(summary.getByText(requests)).toBeInTheDocument();
 };
 
-const renderModal = (collection, onClose = jest.fn()) => {
+const renderModal = (collection, onClose = jest.fn(), { folderUid, globalEnvironments = { globalEnvironments: [], activeGlobalEnvironmentUid: null } } = {}) => {
   const collections = collection ? [collection] : [];
   const slice = createSlice({ name: 'collections', initialState: { collections }, reducers: {} });
-  const store = configureStore({ reducer: { collections: slice.reducer } });
+  const store = configureStore({ reducer: { collections: slice.reducer, globalEnvironments: () => globalEnvironments } });
   const utils = render(
     <Provider store={store}>
       <ThemeProvider theme={themes.light}>
-        <GenerateDocumentation collectionUid="col-1" onClose={onClose} />
+        <GenerateDocumentation collectionUid="col-1" folderUid={folderUid} onClose={onClose} />
       </ThemeProvider>
     </Provider>
   );
@@ -123,9 +121,8 @@ const renderModal = (collection, onClose = jest.fn()) => {
 };
 
 beforeEach(() => {
-  window.ipcRenderer = { invoke: jest.fn(async () => ({ js: 'js', css: 'css' })) };
   mockGitRemote = { gitCollectionUrl: null, isResolved: true };
-  generateApiDocsHtml.mockClear();
+  generateApiDocs.mockClear();
   FileSaver.saveAs.mockClear();
 });
 
@@ -153,13 +150,14 @@ describe('GenerateDocumentation', () => {
     const { onClose } = renderModal(buildCollection({ name: 'My Collection' }));
 
     fireEvent.click(screen.getByTestId('generate-btn'));
-    await waitFor(() => expect(generateApiDocsHtml).toHaveBeenCalled());
+    await waitFor(() => expect(generateApiDocs).toHaveBeenCalled());
 
-    expect(generateApiDocsHtml).toHaveBeenCalledTimes(1);
-    const [, options] = generateApiDocsHtml.mock.calls[0];
+    expect(generateApiDocs).toHaveBeenCalledTimes(1);
+    const [, options] = generateApiDocs.mock.calls[0];
     expect(options.gitCollectionUrl).toBe('https://github.com/org/repo.git');
     expect(options.collectionVersion).toBe('2.0');
-    expect(options.inlineAssets).toEqual({ js: 'js', css: 'css' });
+    expect(options.viewer).toMatchObject({ js: 'js', css: 'css' });
+    expect(options).toMatchObject({ tryIt: true, includeScripts: false, globalVariables: undefined, folderPath: [] });
     expect(options.tags).toEqual({ include: [], exclude: [] });
     expect(FileSaver.saveAs).toHaveBeenCalledWith(expect.any(Blob), 'My Collection-documentation.html');
     expect(onClose).toHaveBeenCalled();
@@ -173,9 +171,9 @@ describe('GenerateDocumentation', () => {
     fireEvent.click(screen.getByTestId('docs-git-link-toggle').querySelector('input[type="checkbox"]'));
 
     fireEvent.click(screen.getByTestId('generate-btn'));
-    await waitFor(() => expect(generateApiDocsHtml).toHaveBeenCalled());
+    await waitFor(() => expect(generateApiDocs).toHaveBeenCalled());
 
-    const [, options] = generateApiDocsHtml.mock.calls[0];
+    const [, options] = generateApiDocs.mock.calls[0];
     expect(options.gitCollectionUrl).toBeUndefined();
   });
 
@@ -196,6 +194,40 @@ describe('GenerateDocumentation', () => {
 
     expect(screen.getByTestId('docs-git-link')).toBeInTheDocument();
     expect(screen.getByTestId('docs-git-link-toggle').querySelector('input[type="checkbox"]')).toBeChecked();
+  });
+
+  it('documents only the folder it was opened from, and says so', async () => {
+    renderModal(buildTaggedCollection(), jest.fn(), { folderUid: 'folder-users' });
+    expect(screen.getByTestId('collection-name')).toHaveTextContent('My Collection / Users');
+    expectSummary('1 Folder', '2 requests');
+    fireEvent.click(screen.getByTestId('generate-btn'));
+    await waitFor(() => expect(FileSaver.saveAs).toHaveBeenCalledWith(expect.any(Blob), 'My Collection - Users-documentation.html'));
+    expect(generateApiDocs.mock.calls[0][1].folderPath).toEqual(['Users']);
+  });
+
+  it('adds the variables of the global environment, inherited ones too, only when asked for', async () => {
+    const variable = (name, value) => ({ name, value, enabled: true, secret: false });
+    renderModal(buildCollection(), jest.fn(), {
+      globalEnvironments: {
+        activeGlobalEnvironmentUid: 'g2',
+        globalEnvironments: [
+          { uid: 'g1', name: 'Base', variables: [variable('host', 'https://x.test')] },
+          { uid: 'g2', name: 'Dev', extends: 'Base', variables: [variable('page', '1')] }
+        ]
+      }
+    });
+    fireEvent.click(screen.getByTestId('docs-advanced-toggle'));
+    fireEvent.click(screen.getByTestId('docs-globals-toggle').querySelector('input[type="checkbox"]'));
+    fireEvent.click(screen.getByTestId('generate-btn'));
+    await waitFor(() => expect(generateApiDocs).toHaveBeenCalled());
+    expect(generateApiDocs.mock.calls[0][1].globalVariables.map(({ name }) => name).sort()).toEqual(['host', 'page']);
+  });
+
+  it('says how many secrets were left out', async () => {
+    generateApiDocs.mockReturnValueOnce({ content: '', hiddenSecrets: 2 });
+    renderModal(buildCollection());
+    fireEvent.click(screen.getByTestId('generate-btn'));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('2 values that looked like secrets')));
   });
 
   describe('folder and request counts', () => {
@@ -236,9 +268,9 @@ describe('GenerateDocumentation', () => {
       expectSummary('1 Folder', '2 requests');
 
       fireEvent.click(screen.getByTestId('generate-btn'));
-      await waitFor(() => expect(generateApiDocsHtml).toHaveBeenCalled());
+      await waitFor(() => expect(generateApiDocs).toHaveBeenCalled());
 
-      const [, options] = generateApiDocsHtml.mock.calls[0];
+      const [, options] = generateApiDocs.mock.calls[0];
       expect(options.tags).toEqual({ include: ['smoke'], exclude: ['wip'] });
     });
   });

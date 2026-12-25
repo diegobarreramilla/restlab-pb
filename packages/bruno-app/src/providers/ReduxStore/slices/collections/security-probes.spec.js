@@ -1,6 +1,13 @@
 import path from 'path';
 import { saveSecurityProbeRequest } from './actions';
 
+// jsdom does not tell which system it runs on, and the app builds its paths for the one it finds
+jest.mock('platform', () => ({
+  os: {
+    family: process.platform === 'win32' ? 'Windows' : 'Linux'
+  }
+}));
+
 jest.mock('nanoid', () => {
   let counter = 0;
   const next = () => String(++counter).padStart(21, 'u');

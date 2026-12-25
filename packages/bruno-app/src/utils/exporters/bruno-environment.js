@@ -1,4 +1,5 @@
 import { buildEnvVariable } from 'utils/environments';
+import i18n from 'src/i18n';
 
 export const exportBrunoEnvironment = async ({ environments, environmentType, filePath, exportFormat = 'folder' }) => {
   try {
@@ -20,6 +21,6 @@ export const exportBrunoEnvironment = async ({ environments, environmentType, fi
     });
   } catch (error) {
     console.error(`Error exporting ${environmentType} environment as .json:`, error);
-    throw new Error(`Failed to export ${environmentType} environments.`);
+    throw new Error(i18n.t('ERRORS.FAILED_TO_EXPORT_ENVIRONMENTS', { environmentType }));
   }
 };

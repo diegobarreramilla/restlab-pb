@@ -1,7 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import translationEn from './translation/en.json';
-import translationEs from './translation/es.json';
+import translations from './translation';
 
 /**
  * The languages RestLab is translated into. A text missing from one of them falls back to English, so
@@ -26,14 +25,37 @@ export const resolveLanguage = (preference, systemLanguage = typeof navigator !=
   return SUPPORTED_CODES.includes(system) ? system : 'en';
 };
 
+const REMEMBERED_LANGUAGE_KEY = 'restlab.language';
+
+// The preferences arrive from the main process after the first screen is drawn, so the last language used is
+// remembered here and the app opens in it.
+const rememberedPreference = () => {
+  try {
+    return window.localStorage.getItem(REMEMBERED_LANGUAGE_KEY) || 'system';
+  } catch (error) {
+    return 'system';
+  }
+};
+
+/**
+ * Puts the interface in the language of the `display.language` preference. Call it before the state that
+ * draws new screens changes: a component that is mounting while the language changes can miss the change.
+ */
+export const applyLanguage = (preference) => {
+  try {
+    window.localStorage.setItem(REMEMBERED_LANGUAGE_KEY, preference || 'system');
+  } catch (error) {
+    // Storage can be blocked; the next start then waits for the preferences.
+  }
+  const language = resolveLanguage(preference);
+  if (i18n.language !== language) i18n.changeLanguage(language);
+};
+
 i18n
   .use(initReactI18next) // passes i18n down to react-i18next
   .init({
-    resources: {
-      en: { translation: translationEn },
-      es: { translation: translationEs }
-    },
-    lng: resolveLanguage('system'),
+    resources: Object.fromEntries(SUPPORTED_CODES.map((code) => [code, { translation: translations[code] }])),
+    lng: resolveLanguage(rememberedPreference()),
     fallbackLng: 'en',
 
     ns: 'translation', // Use translation as the default Namespace that will be loaded by default

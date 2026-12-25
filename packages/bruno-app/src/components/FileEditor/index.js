@@ -1,4 +1,5 @@
 import get from 'lodash/get';
+import useEditorKeyMap from 'hooks/useEditorKeyMap';
 import { useTheme } from 'providers/Theme';
 import { useDispatch, useSelector } from 'react-redux';
 import CodeEditor from './CodeEditor/index';
@@ -8,6 +9,7 @@ import { toggleCollectionFileMode, updateFileContent } from 'providers/ReduxStor
 import { usePersistedState } from 'hooks/usePersistedState';
 
 const FileEditor = ({ item, collection }) => {
+  const editorKeyMap = useEditorKeyMap();
   const dispatch = useDispatch();
   const { displayedTheme, theme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
@@ -41,6 +43,7 @@ const FileEditor = ({ item, collection }) => {
   return (
     <div className="flex flex-grow relative h-full">
       <CodeEditor
+        keyMap={editorKeyMap}
         collection={collection}
         theme={displayedTheme}
         value={content}

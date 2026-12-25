@@ -1,0 +1,17 @@
+{
+  "IMPORT_REPORT": {
+    "SAVED": "Report saved",
+    "SAVE_FAILED": "Failed to save the report",
+    "SAVE": "Save report",
+    "IMPORTED_COUNT": "{{imported}} of {{total}} items imported",
+    "SKIPPED_one": "{{count}} item skipped",
+    "SKIPPED_other": "{{count}} items skipped",
+    "WARNINGS_one": "{{count}} warning",
+    "WARNINGS_other": "{{count}} warnings",
+    "ALL_IMPORTED_one": "{{count}} collection imported",
+    "ALL_IMPORTED_other": "{{count}} collections imported",
+    "SOME_IMPORTED": "{{succeeded}} of {{total}} collections imported",
+    "SEVERAL_FILES_one": "{{count}} file",
+    "SEVERAL_FILES_other": "{{count}} files"
+  }
+}

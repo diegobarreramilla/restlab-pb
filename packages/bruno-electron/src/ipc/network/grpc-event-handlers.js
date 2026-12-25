@@ -15,6 +15,7 @@ const { getPacResolver } = require('@usebruno/requests');
 const { getBrunoConfig } = require('../../store/bruno-config');
 const { getJsSandboxRuntime } = require('../../utils/collection');
 const { createGrpcScriptOrchestration } = require('./grpc-script-orchestration');
+const { t } = require('../../i18n');
 
 // Creating grpcClient at module level so it can be accessed from window-all-closed event
 let grpcClient;
@@ -340,10 +341,10 @@ const registerGrpcEventHandlers = (window) => {
       // Parsed up front so a malformed message fails here.
       data = typeof message === 'string' ? JSON.parse(message) : message;
     } catch (error) {
-      return { success: false, error: `Failed to parse request body: ${error.message}` };
+      return { success: false, error: t('ERRORS.FAILED_TO_PARSE_REQUEST_BODY', { message: error.message }) };
     }
 
-    const streamNotOpen = { success: false, error: 'Cannot send message: the gRPC stream is not open' };
+    const streamNotOpen = { success: false, error: t('ERRORS.CANNOT_SEND_MESSAGE_THE_GRPC_STREAM_IS_NOT') };
 
     if (!grpcClient.isConnectionActive(requestId)) {
       return streamNotOpen;
@@ -377,7 +378,7 @@ const registerGrpcEventHandlers = (window) => {
     try {
       const { requestId } = params || {};
       if (!requestId) {
-        throw new Error('Request ID is required');
+        throw new Error(t('ERRORS.REQUEST_ID_IS_REQUIRED'));
       }
       grpcClient.end(requestId);
       return { success: true };
@@ -392,7 +393,7 @@ const registerGrpcEventHandlers = (window) => {
     try {
       const { requestId } = params || {};
       if (!requestId) {
-        throw new Error('Request ID is required');
+        throw new Error(t('ERRORS.REQUEST_ID_IS_REQUIRED'));
       }
       grpcClient.cancel(requestId);
       return { success: true };

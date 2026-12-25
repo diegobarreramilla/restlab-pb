@@ -11,6 +11,7 @@ import { Tooltip } from 'react-tooltip';
 import { BRUNO_VARIABLE_DATATYPES, validateVariableType } from '@usebruno/common/utils';
 import MenuDropdown from 'ui/MenuDropdown';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const TYPE_ICONS = {
   string: IconLetterT,
@@ -27,6 +28,7 @@ const TYPE_ICONS_SIZES = {
 };
 
 const DataTypeSelector = ({ variable, resolvableVariables, onChange, compact = false }) => {
+  const { t } = useTranslation();
   const selectedType = variable.dataType || 'string';
   const typeError = validateVariableType(variable.value, selectedType, resolvableVariables);
 
@@ -56,7 +58,7 @@ const DataTypeSelector = ({ variable, resolvableVariables, onChange, compact = f
           <div
             className="flex items-center cursor-pointer select-none"
             data-selected-type={selectedType}
-            aria-label={`Data type: ${selectedType}`}
+            aria-label={t('REQUEST_PANE.DATA_TYPE', { selectedType })}
           >
             {compact ? (
               <TypeIcon className="type-icon" size={TYPE_ICONS_SIZES[selectedType]} strokeWidth={2} />

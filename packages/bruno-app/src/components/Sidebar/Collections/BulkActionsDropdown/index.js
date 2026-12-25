@@ -8,6 +8,7 @@ import { collapseCollection, collapseItem, expandCollection, expandItem, clearSi
 import toast from 'react-hot-toast';
 import { getBulkActionsSelection, isSelectionEntryCollapsed } from 'utils/collections/index';
 import { mountCollection } from 'providers/ReduxStore/slices/collections/actions';
+import { useTranslation } from 'react-i18next';
 
 const selectBulkActionsSelection = createSelector(
   [
@@ -19,6 +20,7 @@ const selectBulkActionsSelection = createSelector(
     getBulkActionsSelection({ collections, workspaces, selectedUids })
 );
 const BulkActionsDropdown = ({ visible, onClose, position, onRequestRemoveCollections, onRequestDeleteItems }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const {
@@ -80,26 +82,19 @@ const BulkActionsDropdown = ({ visible, onClose, position, onRequestRemoveCollec
       });
       clearAndClose();
     } catch (err) {
-      toast.error('An error occurred while toggling collections');
+      toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_TOGGLING_COLLECTIONS'));
     }
-  }, [dispatch, clearAndClose]);
+  }, [dispatch, clearAndClose, t]);
 
-  const getCollapseDisplay = (isCollapsed, suffix = '') => {
-    const action = isCollapsed ? 'Expand' : 'Collapse';
-    return {
-      Icon: isCollapsed ? IconFoldUp : IconFoldDown,
-      label: `${action}${suffix ? ` ${suffix}` : ''}`
-    };
-  };
-
-  const { Icon: CollapseIcon, label: collapseLabel } = getCollapseDisplay(allCollapsed, 'Selected');
+  const CollapseIcon = allCollapsed ? IconFoldUp : IconFoldDown;
+  const collapseLabel = allCollapsed ? t('SIDEBAR.EXPAND_SELECTED') : t('SIDEBAR.COLLAPSE_SELECTED');
 
   const menuItems = useMemo(() => {
     if (isPureCollectionSelection) {
       const items = [
         {
           id: 'remove',
-          label: 'Remove Selected',
+          label: t('SIDEBAR.REMOVE_SELECTED'),
           leftSection: IconX,
           onClick: () => closeCollections(effectiveSelection)
         },
@@ -126,7 +121,7 @@ const BulkActionsDropdown = ({ visible, onClose, position, onRequestRemoveCollec
     if (canDelete) {
       items.push({
         id: 'delete',
-        label: 'Delete',
+        label: t('COMMON.DELETE'),
         leftSection: IconTrash,
         className: 'delete-item',
         onClick: () => {
@@ -149,8 +144,7 @@ const BulkActionsDropdown = ({ visible, onClose, position, onRequestRemoveCollec
     collapsibleEntries,
     allCollapsed,
     onRequestDeleteItems,
-    onClose
-  ]);
+    onClose, t]);
 
   return (
     <MenuDropdown

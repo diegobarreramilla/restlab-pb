@@ -93,10 +93,15 @@ describe('docker logs', () => {
     expect((await readDockerLogs({ container: 'api', since: 0, until: 1 }, run)).error).toBe(expected);
   });
 
-  it('lists running containers by name', async () => {
-    const run = jest.fn().mockResolvedValue({ stdout: 'api\r\ndb\n\n' });
-    expect(await listDockerContainers(run)).toEqual({ containers: ['api', 'db'], error: null });
-    expect(run).toHaveBeenCalledWith(['ps', '--format', '{{.Names}}']);
+  it('lists running containers with the ports of this computer they answer on', async () => {
+    const run = jest.fn().mockResolvedValue({
+      stdout: 'api\t0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 127.0.0.1:9000-9001->9000-9001/tcp\r\ndb\t5432/tcp\n\n'
+    });
+    expect(await listDockerContainers(run)).toEqual({
+      containers: [{ name: 'api', ports: [8080, 9000, 9001] }, { name: 'db', ports: [] }],
+      error: null
+    });
+    expect(run).toHaveBeenCalledWith(['ps', '--format', '{{.Names}}\t{{.Ports}}']);
   });
 
   it('keeps a line without a timestamp, at the time of the line before it', () => {

@@ -6,10 +6,13 @@ import { dismissUnresolvedVariables } from 'providers/ReduxStore/slices/collecti
 import useCopyToClipboard from 'hooks/useCopyToClipboard';
 import ActionIcon from 'ui/ActionIcon';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const MAX_INLINE_NAMES_LENGTH = 40;
 
 const UnresolvedVariableCount = ({ names, popoverId }) => {
+  const { t } = useTranslation();
   const { copied, copyToClipboard } = useCopyToClipboard(1500);
   const [isHovered, setIsHovered] = useState(false);
   const [hasFocusWithin, setHasFocusWithin] = useState(false);
@@ -36,7 +39,7 @@ const UnresolvedVariableCount = ({ names, popoverId }) => {
         aria-controls={popoverId}
         data-testid="unresolved-variables-count"
       >
-        {names.length} {names.length === 1 ? 'variable' : 'variables'}
+        {t('RESPONSE_PANE.VARIABLE_COUNT', { count: names.length })}
       </button>
       <Tooltip
         id={popoverId}
@@ -50,13 +53,13 @@ const UnresolvedVariableCount = ({ names, popoverId }) => {
         isOpen={isPopoverOpen}
       >
         <div className="popover-header">
-          <span>Unresolved variables</span>
+          <span>{t('RESPONSE_PANE.UNRESOLVED_VARIABLES')}</span>
           <ActionIcon
             size="xs"
             data-testid="unresolved-variables-copy"
             onClick={() => copyToClipboard(names.join('\n'))}
-            aria-label="Copy unresolved variable names"
-            label={copied ? 'Copied' : 'Copy variable names'}
+            aria-label={t('RESPONSE_PANE.COPY_UNRESOLVED_VARIABLE_NAMES')}
+            label={copied ? t('RESPONSE_PANE.COPIED') : t('RESPONSE_PANE.COPY_VARIABLE_NAMES')}
           >
             {copied ? <IconCheck size={14} strokeWidth={1.5} /> : <IconCopy size={14} strokeWidth={1.5} />}
           </ActionIcon>
@@ -72,6 +75,7 @@ const UnresolvedVariableCount = ({ names, popoverId }) => {
 };
 
 const UnresolvedVariablesInfo = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const names = item.unresolvedVariables;
@@ -89,20 +93,28 @@ const UnresolvedVariablesInfo = ({ item, collection }) => {
       <div className="info-message">
         {joinedNamesLength <= MAX_INLINE_NAMES_LENGTH ? (
           <>
-            This request uses variables that could not be resolved:{' '}
-            <span className="variable-names" data-testid="unresolved-variables-names">
-              {names.map((name, index) => (
-                <React.Fragment key={name}>
-                  {index > 0 && ', '}
-                  <code>{name}</code>
-                </React.Fragment>
-              ))}
-            </span>.
+            <Trans
+              i18nKey="RESPONSE_PANE.UNRESOLVED_VARIABLES_INLINE"
+              components={{
+                names: (
+                  <span className="variable-names" data-testid="unresolved-variables-names">
+                    {names.map((name, index) => (
+                      <React.Fragment key={name}>
+                        {index > 0 && ', '}
+                        <code>{name}</code>
+                      </React.Fragment>
+                    ))}
+                  </span>
+                )
+              }}
+            />
           </>
         ) : (
           <>
-            This request uses <UnresolvedVariableCount names={names} popoverId={`unresolved-variables-${item.uid}`} />{' '}
-            that could not be resolved.
+            <Trans
+              i18nKey="RESPONSE_PANE.UNRESOLVED_VARIABLES_COUNTED"
+              components={{ count: <UnresolvedVariableCount names={names} popoverId={`unresolved-variables-${item.uid}`} /> }}
+            />
           </>
         )}
       </div>
@@ -111,7 +123,7 @@ const UnresolvedVariablesInfo = ({ item, collection }) => {
         className="close-button"
         data-testid="unresolved-variables-info-close"
         onClick={handleClose}
-        aria-label="Dismiss unresolved variables info"
+        aria-label={t('RESPONSE_PANE.DISMISS_UNRESOLVED_VARIABLES_INFO')}
       >
         <IconX size={16} strokeWidth={1.5} />
       </ActionIcon>

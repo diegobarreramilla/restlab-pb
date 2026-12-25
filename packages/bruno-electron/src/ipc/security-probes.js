@@ -5,6 +5,7 @@ const { configureRequest, finishRequestForSending } = require('./network');
 const { getEnvVars } = require('../utils/collection');
 const { getProcessEnvVars } = require('../store/process-env');
 const { createSecurityProbeHostsStore } = require('../store/security-probe-hosts');
+const { t } = require('../i18n');
 const {
   changesData,
   isLocalHostname,
@@ -174,7 +175,7 @@ const createSecurityProbeHandlers = ({
   return {
     run,
     declareHost: ({ collectionPath, host } = {}) => {
-      if (typeof collectionPath !== 'string' || !collectionPath) throw new Error('A collection path is required');
+      if (typeof collectionPath !== 'string' || !collectionPath) throw new Error(t('ERRORS.A_COLLECTION_PATH_IS_REQUIRED'));
       return hostsStore.add(collectionPath, host);
     }
   };

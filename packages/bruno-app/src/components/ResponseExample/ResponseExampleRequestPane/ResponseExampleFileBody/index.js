@@ -14,8 +14,10 @@ import SingleLineEditor from 'components/SingleLineEditor/index';
 import RadioButton from 'components/RadioButton';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = false }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -131,9 +133,9 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
   const columns = [
     {
       key: 'filePath',
-      name: 'File',
+      name: t('COMMON.FILE'),
       isKeyField: true,
-      placeholder: 'File',
+      placeholder: t('COMMON.FILE'),
       width: '30%',
       readOnly: !editMode,
       render: ({ row, value, onChange }) => (
@@ -150,7 +152,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
     {
       key: 'contentType',
       name: 'Content-Type',
-      placeholder: 'Auto',
+      placeholder: t('COMMON.AUTO'),
       width: '20%',
       readOnly: !editMode,
       render: ({ value, onChange }) => (
@@ -158,7 +160,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
           className="flex items-center justify-center"
           onSave={() => {}}
           theme={storedTheme}
-          placeholder={!value ? 'Auto' : ''}
+          placeholder={!value ? t('COMMON.AUTO') : ''}
           value={value || ''}
           onChange={onChange}
           onRun={() => {}}
@@ -170,7 +172,7 @@ const ResponseExampleFileBody = ({ item, collection, exampleUid, editMode = fals
     },
     {
       key: 'selected',
-      name: 'Selected',
+      name: t('COMMON.SELECTED'),
       width: '15%',
       readOnly: !editMode,
       render: ({ row, rowIndex }) => (

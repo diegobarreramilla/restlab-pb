@@ -1,6 +1,7 @@
 import { cloneDeep, isEqual } from 'lodash';
 import { findCollectionByUid, findItemInCollection } from 'utils/collections';
 import { extractMockResponseRoutePath } from 'utils/mock-server/mock-responses';
+import i18n from 'src/i18n';
 
 export const MOCK_RESPONSE_ITEM_UID_PREFIX = 'mock-response-item-';
 
@@ -77,7 +78,7 @@ export const mockResponseFromEditorItem = (item, responseUid, rules, savedMockRe
   const example = examples.find((entry) => entry.uid === responseUid);
 
   if (!example) {
-    throw new Error('Mock response draft not found');
+    throw new Error(i18n.t('ERRORS.MOCK_RESPONSE_DRAFT_NOT_FOUND'));
   }
 
   return {

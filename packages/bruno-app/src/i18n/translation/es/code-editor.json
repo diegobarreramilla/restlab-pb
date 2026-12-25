@@ -1,0 +1,21 @@
+{
+  "CODE_EDITOR": {
+    "ENABLE_FULL_EDITOR": "activar el editor completo",
+    "DISABLE_FULL_EDITOR": "desactivar el editor completo",
+    "PLAIN_TEXT": "texto sin formato",
+    "HIDE_REPLACE": "Ocultar reemplazar",
+    "SHOW_REPLACE": "Mostrar reemplazar",
+    "N0_RESULTS": "0 resultados",
+    "REGEX_SEARCH": "Búsqueda con regex",
+    "CASE_SENSITIVE": "Distinguir mayúsculas",
+    "WHOLE_WORD": "Palabra completa",
+    "PREVIOUS_SHIFT_ENTER": "Anterior (Mayús+Intro)",
+    "NEXT_ENTER": "Siguiente (Intro)",
+    "REPLACE": "Reemplazar",
+    "REPLACE_ALL": "Reemplazar todo",
+    "STATUS": "{{size}} · modo {{mode}}",
+    "STATUS_DEGRADED": "{{size}} · modo {{mode}} · funciones del editor desactivadas por rendimiento",
+    "FORM_MODE": "formulario",
+    "CODE_EDITOR": "Editor de código"
+  }
+}

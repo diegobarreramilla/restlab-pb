@@ -1,10 +1,16 @@
 import path from 'path';
 import { test, expect } from '../../../playwright';
 import { createWorkspace } from '../../utils/page';
+import { closeDevToolsConsole } from '../../utils/page/devtools-console';
 import { buildCommonLocators } from '../../utils/page/locators';
 import { goToManageWorkspace, openWorkspaceActionsMenu } from '../../utils/page/workspace/manage-workspace';
 
 test.describe('Manage Workspace', () => {
+  // The app is shared with the specs that follow: an open panel leaves them half the window
+  test.afterEach(async ({ page }) => {
+    await closeDevToolsConsole(page);
+  });
+
   test('TC-3109: should open terminal from the workspace actions menu', { tag: '@sanity' }, async ({ page }) => {
     const { manageWorkspace, devtools } = buildCommonLocators(page);
 

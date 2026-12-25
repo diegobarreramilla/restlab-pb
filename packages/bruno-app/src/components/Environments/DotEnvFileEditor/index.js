@@ -3,7 +3,7 @@ import { useTheme } from 'providers/Theme';
 import { uuid } from 'utils/common';
 import { useFormik } from 'formik';
 import { variableNameRegex } from 'utils/common/regex';
-import { INVALID_VARIABLE_NAME_ERROR } from 'utils/common/variables';
+import { invalidVariableNameError } from 'utils/common/variables';
 import toast from 'react-hot-toast';
 import useDeferredLoading from 'hooks/useDeferredLoading';
 
@@ -12,6 +12,7 @@ import DotEnvTableView from './DotEnvTableView';
 import DotEnvRawView from './DotEnvRawView';
 import DotEnvEmptyState from './DotEnvEmptyState';
 import { variablesToRaw, rawToVariables, MIN_TABLE_HEIGHT } from './utils';
+import { useTranslation } from 'react-i18next';
 
 const DotEnvFileEditor = ({
   variables,
@@ -25,6 +26,7 @@ const DotEnvFileEditor = ({
   collection,
   item
 }) => {
+  const { t } = useTranslation();
   const { displayedTheme } = useTheme();
   const [tableHeight, setTableHeight] = useState(MIN_TABLE_HEIGHT);
   // Derive a single baseline raw value for consistent dirty-tracking
@@ -67,11 +69,11 @@ const DotEnvFileEditor = ({
 
         if (!variable.name || variable.name.trim() === '') {
           if (!errors[index]) errors[index] = {};
-          errors[index].name = 'Name cannot be empty';
+          errors[index].name = t('MESSAGES.NAME_EMPTY');
         } else if (!variableNameRegex.test(variable.name)) {
           if (!errors[index]) errors[index] = {};
           errors[index].name
-            = INVALID_VARIABLE_NAME_ERROR;
+            = invalidVariableNameError();
         }
       });
       return Object.keys(errors).length > 0 ? errors : {};
@@ -206,14 +208,14 @@ const DotEnvFileEditor = ({
     });
 
     if (hasValidationErrors) {
-      toast.error('Please fix validation errors before saving');
+      toast.error(t('ENVIRONMENTS.PLEASE_FIX_VALIDATION_ERRORS_BEFORE_SAVING'));
       return;
     }
 
     setIsSaving(true);
     onSave(variablesToSave)
       .then(() => {
-        toast.success('Changes saved successfully');
+        toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY'));
         const newValues = [
           ...variablesToSave,
           { uid: uuid(), name: '', value: '' }
@@ -224,7 +226,7 @@ const DotEnvFileEditor = ({
       })
       .catch((error) => {
         console.error(error);
-        toast.error('An error occurred while saving the changes');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_SAVING_THE'));
         window.dispatchEvent(new Event('dotenv-save-failed'));
       })
       .finally(() => {
@@ -236,26 +238,26 @@ const DotEnvFileEditor = ({
     if (isSaving) return;
 
     if (!onSaveRaw) {
-      toast.error('Raw save is not supported');
+      toast.error(t('ENVIRONMENTS.RAW_SAVE_IS_NOT_SUPPORTED'));
       return;
     }
 
     setIsSaving(true);
     onSaveRaw(rawValue)
       .then(() => {
-        toast.success('Changes saved successfully');
+        toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY'));
         setIsModified(false);
         window.dispatchEvent(new Event('dotenv-save-complete'));
       })
       .catch((error) => {
         console.error(error);
-        toast.error('An error occurred while saving the changes');
+        toast.error(t('ENVIRONMENTS.AN_ERROR_OCCURRED_WHILE_SAVING_THE'));
         window.dispatchEvent(new Event('dotenv-save-failed'));
       })
       .finally(() => {
         setIsSaving(false);
       });
-  }, [isSaving, rawValue, onSaveRaw, setIsModified]);
+  }, [isSaving, rawValue, onSaveRaw, setIsModified, t]);
 
   const handleReset = useCallback(() => {
     if (viewMode === 'raw') {

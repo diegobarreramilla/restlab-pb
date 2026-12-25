@@ -21,7 +21,7 @@ it before non-trivial cross-package or architectural work.
   as devDep); bruno-filestore → (common, lang; schema-types as devDep); bruno-io → (filestore,
   common; schema-types as devDep).
 - **Top consumers (things flow *into* them, never out):** bruno-cli → (common, converters,
-  filestore, io, js, lang, requests); bruno-electron → (common, converters, filestore, js, lang,
+  filestore, io, js, lang, requests); bruno-electron → (common, converters, filestore, io, js, lang,
   requests, schema, sqlite); bruno-app → (common, converters, graphql-docs, schema).
 
 Guardrails this enforces:

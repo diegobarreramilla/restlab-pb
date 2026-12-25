@@ -1,0 +1,7 @@
+{
+  "STRICT_NETWORK": {
+    "NOTHING_BLOCKED": "Nothing has been blocked since RestLab started.",
+    "BLOCKED_one": "Blocked since RestLab started: {{count}} connection to {{hosts}}.",
+    "BLOCKED_other": "Blocked since RestLab started: {{count}} connections to {{hosts}}."
+  }
+}

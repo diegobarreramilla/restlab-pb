@@ -5,6 +5,12 @@
 RestLab is a desktop client for exploring and testing APIs. This guide covers what makes it different and the few things you may need to set up. *Help › Documentation* in the app opens this page.
 
 - [The local-first promise](#the-local-first-promise)
+- [Your project next to your requests](#your-project-next-to-your-requests)
+- [Your coding agent](#your-coding-agent)
+- [Testing authorization](#testing-authorization)
+- [Git](#git)
+- [Vim mode](#vim-mode)
+- [Large responses](#large-responses)
 - [Turning on AI and seeing what it sends](#turning-on-ai-and-seeing-what-it-sends)
 - [OAuth2: the callback address](#oauth2-the-callback-address)
 - [Where everything lives on disk](#where-everything-lives-on-disk)
@@ -13,7 +19,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 ## The local-first promise
 
 - **No account and no telemetry.** RestLab measures nothing about you.
-- **No network call you did not start.** The requests you send go to the servers you enter. The only thing that repeats in the background is the OpenAPI sync of a collection, and only when you gave it a URL. AI and looking up a server's routes stay off until you use them.
+- **No network call you did not start, except the update check.** The requests you send go to the servers you enter. Once a day RestLab asks GitHub for the list of its releases, sending nothing about you: security fixes always install when you close the app, and other versions do too unless you turn off *Preferences › Updates › Install updates automatically*. Strict network mode stops the check. Apart from that, the only thing that repeats in the background is the OpenAPI sync of a collection, and only when you gave it a URL. AI and looking up a server's routes stay off until you use them.
 - **Your collections are plain files** (`.bru` or `.yml`) in a folder you choose, ready for Git. Collections made with Bruno open and save without changes.
 
 To check it yourself, open *Preferences › General › Privacy*:
@@ -23,6 +29,56 @@ To check it yourself, open *Preferences › General › Privacy*:
 - **Strict network mode** stops RestLab's windows from loading anything from another machine (a remote image in the docs, a page shown as HTML) and pauses the OpenAPI sync. The requests you send, token requests and Git keep working. Privacy counts what was blocked since the app started; normally it is zero.
 
 Every outbound connection and the code it comes from is listed in [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md) (in Spanish).
+
+## Your project next to your requests
+
+A collection's *Overview* starts with **Your project**. Each row is optional, and nothing is read until you choose it.
+
+- **The code.** Choose your API's folder. RestLab reads its routes (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file) to suggest them as you type an address, and lists the saved requests that no longer match. With an OpenAPI description it also compares query parameters, headers and body fields: what is missing, unknown or of another type. It never shows the values you send. If every request adds the same start (`/api`) to the routes in the code, RestLab takes it as set outside it, by a proxy for example; `restlab check --drift` says so.
+- **The server's logs.** Choose a Docker container or a log file. After each response, the *Server* tab shows only what was written while the server was answering.
+- **Your agent.** Turn on the local MCP server so your own coding agent can read the last failure and the differences with the code.
+
+When a response is a **500**, RestLab offers to connect the logs right there. Once connected, send again: it shows the likely cause and opens the line of code.
+
+The same comparison runs in a terminal or in CI, and exits with code 14 when there is something to review:
+
+```bash
+restlab check --drift ../my-api
+```
+
+## Documenting your API
+
+1. Open the menu of the collection, or of a folder, and choose **Generate Docs**.
+2. Tick the environments to include and press **Generate**. You get a single HTML file.
+3. Open it, send it, or upload it to any file server.
+
+The page has search, code in four languages and your saved examples. A token or password written by hand becomes a variable, but look at the page before you publish it: a secret in a field with an ordinary name can go unnoticed. To leave something out, give it the tag `no-docs`.
+
+From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
+
+## Your coding agent
+
+*Preferences › Agent* turns on a local MCP server that Claude Code, Codex, Cursor or another agent you already use can call. It is off by default, listens only on `127.0.0.1` and asks for a token; the same screen gives the command or the configuration to copy.
+
+The agent can read the last failed request (with the server's log lines and the route in your code) and the differences between your requests and the project, with secret values hidden. It can also send a request again exactly as you last sent it, and propose a change to one. A sent POST, PUT or DELETE changes data on your server again. A proposed change stays unsaved until you review it.
+
+## Testing authorization
+
+**Test authorization…**, in a request's menu, sends it again without credentials, or with the credentials of another environment (another user). It shows only the status and size of each answer, runs no script and leaves your cookies alone. It works against your computer; for any other host, RestLab asks you to say it is yours. *Save as a request in Security* keeps the test in the collection.
+
+## Git
+
+The **Git** module shows the changes, history and branches of the collection in front of you, and can commit, fetch, pull and push with the `git` installed on your computer. Changes are shown as requests; *Show as text* gives the raw file. In a conflict, choose a side or mix both part by part.
+
+If the repository's own configuration, or that of a submodule, runs commands (filters, hooks, helpers), RestLab lists them and runs no git there until you press *Trust this repository*. Do it only if you know where the folder came from.
+
+## Vim mode
+
+*Preferences › Keybindings › Vim mode in code editors*. Bodies, scripts, tests, documentation and files open in Vim's normal mode; text fields stay as they are.
+
+## Large responses
+
+From 10 MB, RestLab shows the first part of the response at once. *Show all* loads the rest, up to 50 MB, and *Save to file* works at any size. The filter searches the whole response.
 
 ## Turning on AI and seeing what it sends
 
@@ -82,6 +138,10 @@ The app data folder depends on your system. *Preferences › General › Privacy
 - macOS: `~/Library/Application Support/RestLab`
 - Windows: `%APPDATA%\RestLab`
 
+### Portable mode
+
+To carry RestLab on a USB drive, or use it on a computer without leaving anything behind, create a folder named **`restlab-data`** next to the app: beside the `.exe` on Windows (the `…_win_portable.exe` download runs without installing), beside the `.AppImage` file on Linux, or beside `RestLab.app` on macOS. When RestLab starts and finds that folder, it keeps everything there instead of the folders above: preferences, environments, secrets, history and caches, and new collections go to `restlab-data/collections`. Secrets stay encrypted with the system's keychain, so they only open on the computer that saved them. A portable copy does not install updates by itself; it tells you when there is one.
+
 ## Reporting a problem
 
 Open an issue at **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* goes to the same place, and some screens open it with the details already filled in:
@@ -89,6 +149,6 @@ Open an issue at **[github.com/diegobarreramilla/restlab/issues](https://github.
 - **The developer console** (the *Dev Tools* button in the status bar): an error's details have a *Report Issue* button, with the message and stack trace filled in.
 - **The import report** for Postman and Insomnia: *Report on GitHub* lists what could not be imported. Checking *Include failed request data* adds those requests too.
 
-Before you send it, read what was filled in and remove anything private: an error message or a request can contain a URL, a header or a token. Say which RestLab version you use (*Help › About RestLab*) and your operating system.
+Before you send it, read what was filled in and remove anything private: an error message or a request can contain a URL, a header or a token. Add the diagnostic information: *Help › Copy Diagnostic Information…* (or *Preferences › Support*) shows your RestLab, Electron and system versions and a few settings, never addresses, paths, names or keys, and copies that text once you have read it.
 
 To report a security vulnerability, do not open a public issue: follow [security.md](../../security.md).

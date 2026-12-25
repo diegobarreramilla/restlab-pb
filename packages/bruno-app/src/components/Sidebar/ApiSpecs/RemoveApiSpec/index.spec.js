@@ -83,7 +83,7 @@ describe('the dialog for removing an API spec from the workspace', () => {
     expect(screen.queryByTestId('api-spec-unsaved-warning')).not.toBeInTheDocument();
   });
 
-  it('removes the spec on confirm, then reports success and closes', async () => {
+  it('removes the spec on confirm, then closes without a notice', async () => {
     removeApiSpecFromWorkspace.mockReturnValue(() => Promise.resolve());
     const { onClose } = renderModal();
 
@@ -91,7 +91,7 @@ describe('the dialog for removing an API spec from the workspace', () => {
 
     expect(removeApiSpecFromWorkspace).toHaveBeenCalledWith({ uid: 'runtime-uid' });
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(toast.success).toHaveBeenCalledWith('API Spec removed from workspace');
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('reports a failure and stays open', async () => {

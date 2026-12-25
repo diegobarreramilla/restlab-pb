@@ -4,6 +4,7 @@ import { test, expect, Page, ElectronApplication, closeElectronApp } from '../..
 import {
   createCollection,
   createRequest,
+  openCollectionActions,
   openRequest,
   openWorkspaceFromDialog,
   waitForReadyPage
@@ -14,15 +15,6 @@ const workspaceYml = (name: string) =>
   ['opencollection: 1.0.0', 'info:', `  name: ${name}`, '  type: workspace', 'collections:', 'specs: []', 'docs: \'\'', ''].join(
     '\n'
   );
-
-// Open a collection's context menu in the sidebar.
-const openCollectionMenu = async (page: Page, collectionName: string) => {
-  const locators = buildCommonLocators(page);
-  await locators.sidebar.collection(collectionName).hover();
-  const collectionAction = locators.actions.collectionActions(collectionName);
-  await expect(collectionAction).toBeVisible({ timeout: 2000 });
-  await collectionAction.click();
-};
 
 test.describe('Move collection into workspace', () => {
   test('moves an external collection into workspace/collections directory and reopens it there', async ({
@@ -57,7 +49,7 @@ test.describe('Move collection into workspace', () => {
       });
 
       await test.step('Move the collection into the workspace', async () => {
-        await openCollectionMenu(page, collectionName);
+        await openCollectionActions(page, collectionName);
         await page.getByTestId('collection-actions-move-to-workspace').click();
 
         const moveModal = locators.modal.byTitle('Move into Workspace');
@@ -106,7 +98,7 @@ test.describe('Move collection into workspace', () => {
       await expect(page.getByTestId('workspace-name')).toHaveText('InternalWS', { timeout: 10000 });
 
       await createCollection(page, internalName, path.join(workspacePath, 'collections'));
-      await openCollectionMenu(page, internalName);
+      await openCollectionActions(page, internalName);
 
       // The remove action confirms the menu is open
       await expect(page.getByTestId('collection-actions-remove')).toBeVisible({ timeout: 5000 });
@@ -146,7 +138,7 @@ test.describe('Move collection into workspace', () => {
       });
 
       await test.step('Move shows the drafts confirmation, then discard and move', async () => {
-        await openCollectionMenu(page, collectionName);
+        await openCollectionActions(page, collectionName);
         await page.getByTestId('collection-actions-move-to-workspace').click();
 
         // Drafts confirmation modal appears instead of the plain move modal

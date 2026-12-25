@@ -131,6 +131,8 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
 
     const lookUp = async (cm, origin) => {
       const host = hostOf(origin);
+      // Choosing the row took the focus for a moment. A server that answers before it is back got no list.
+      cm.focus();
       const { routes, error } = await lookForRoutes(origin, { collection: latest.current.collection });
       if (error) {
         toast((LOOKUP_FAILURES[error] || LOOKUP_FAILURES['not-found'])(host));

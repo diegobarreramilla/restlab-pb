@@ -1,4 +1,5 @@
 const { initializeShellEnv: _initializeShellEnv } = require('@usebruno/requests');
+const { t } = require('../i18n');
 
 const TIMEOUT_MS = 60_000;
 
@@ -15,7 +16,7 @@ const _initWithTimeout = () => {
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => {
       _promise = null;
-      reject(new Error('Shell environment initialization timed out'));
+      reject(new Error(t('ERRORS.SHELL_ENVIRONMENT_INITIALIZATION_TIMED_OUT')));
     }, TIMEOUT_MS);
   });
   return Promise.race([_initializeShellEnv(), timeout]).finally(() => clearTimeout(timer));

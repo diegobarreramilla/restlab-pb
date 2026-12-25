@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
 import WSRequestBodyMode from '../BodyMode/index';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const codemirrorMode = {
   text: 'application/text',
@@ -44,6 +45,7 @@ export const SingleWSMessage = ({
   onSelect,
   paneHeight
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { displayedTheme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
@@ -111,9 +113,10 @@ export const SingleWSMessage = ({
 
   const HEADER_ALLOWANCE = 44;
   const SEARCH_BAR_MIN_HEIGHT = 110;
-  const maxEditorHeight = paneHeight
-    ? Math.max(160, paneHeight - HEADER_ALLOWANCE)
-    : Math.round((typeof window !== 'undefined' ? window.innerHeight : 900) * 0.6);
+  const MIN_EDITOR_HEIGHT = 160;
+  // Until the pane is measured the editor stays low: created taller than it ends up, it would cut short the
+  // scroll position it restores.
+  const maxEditorHeight = Math.max(MIN_EDITOR_HEIGHT, paneHeight - HEADER_ALLOWANCE);
   const editorHeight = useMemo(() => {
     const lineCount = (content || '').split('\n').length;
     const lines = lineCount + 1;
@@ -174,10 +177,10 @@ export const SingleWSMessage = ({
 
       const result = await queueWsMessage(item, col, environment, col?.runtimeVariables, index);
       if (!result.success) {
-        toast.error(result.error || 'Failed to send message');
+        toast.error(result.error || t('REQUEST_PANE.FAILED_TO_SEND_MESSAGE'));
       }
     } catch (err) {
-      toast.error(err.message || 'Failed to send message');
+      toast.error(err.message || t('REQUEST_PANE.FAILED_TO_SEND_MESSAGE'));
     }
   }, [collections]);
 
@@ -244,13 +247,13 @@ export const SingleWSMessage = ({
         </div>
         <div className="accordion-actions" onClick={(e) => e.stopPropagation()}>
           <div className="hover-actions">
-            <ToolHint text="Send" toolhintId={`send-msg-${index}`} place="bottom">
+            <ToolHint text={t('REQUEST_PANE.SEND_2')} toolhintId={`send-msg-${index}`} place="bottom">
               <button onClick={onSendMessage} className="hover-action-btn" data-testid={`ws-send-msg-${index}`}>
                 <IconSend size={14} strokeWidth={1.5} />
               </button>
             </ToolHint>
             {(body.ws || []).length > 1 && (
-              <ToolHint text="Delete" toolhintId={`delete-msg-${index}`} place="bottom">
+              <ToolHint text={t('COMMON.DELETE')} toolhintId={`delete-msg-${index}`} place="bottom">
                 <button onClick={onDeleteMessage} className="hover-action-btn delete" data-testid={`ws-delete-msg-${index}`}>
                   <IconTrash size={14} strokeWidth={1.5} />
                 </button>

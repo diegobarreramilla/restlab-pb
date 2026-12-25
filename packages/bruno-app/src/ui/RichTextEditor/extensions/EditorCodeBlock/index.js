@@ -6,6 +6,7 @@ import { lowlight } from 'lowlight';
 import protobuf from 'highlight.js/lib/languages/protobuf';
 import useCopyToClipboard from 'hooks/useCopyToClipboard';
 import { EDITOR_MENU_DROPDOWN_PROPS } from '../../utils/editorToolbarUi';
+import { useTranslation } from 'react-i18next';
 
 lowlight.registerLanguage('protobuf', protobuf);
 
@@ -34,6 +35,7 @@ const LANGUAGES = [
 ];
 
 const EditorCodeBlock = ({ node, updateAttributes, editor }) => {
+  const { t } = useTranslation();
   const language = node.attrs.language || 'auto';
   const isAutoLanguage = language === 'auto';
   const preRef = useRef(null);
@@ -89,7 +91,7 @@ const EditorCodeBlock = ({ node, updateAttributes, editor }) => {
     return (result && result.data && result.data.language) || null;
   }, [isAutoLanguage, node.textContent]);
 
-  const autoLabel = guessedLanguage ? `auto (${guessedLanguage})` : 'auto';
+  const autoLabel = guessedLanguage ? t('RICH_TEXT_EDITOR.AUTO_WITH_LANGUAGE', { language: guessedLanguage }) : t('RICH_TEXT_EDITOR.AUTO');
   const languageLabel = isAutoLanguage ? autoLabel : language;
 
   const languageItems = useMemo(() => (
@@ -135,8 +137,8 @@ const EditorCodeBlock = ({ node, updateAttributes, editor }) => {
           className="editor-code-block-copy flex items-center justify-center cursor-pointer p-1 rounded transition-colors duration-150"
           data-testid="code-block-copy-btn"
           onClick={handleCopy}
-          title="Copy code"
-          aria-label="Copy code"
+          title={t('RICH_TEXT_EDITOR.COPY_CODE')}
+          aria-label={t('RICH_TEXT_EDITOR.COPY_CODE')}
         >
           {copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
         </button>

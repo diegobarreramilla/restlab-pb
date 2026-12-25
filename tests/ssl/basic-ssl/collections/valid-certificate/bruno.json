@@ -1,0 +1,6 @@
+{
+  "version": "1",
+  "name": "valid-certificate",
+  "type": "collection",
+  "ignore": ["node_modules", ".git"]
+} 

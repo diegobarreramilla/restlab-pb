@@ -20,6 +20,11 @@
       "require": "./dist/utils/cjs/index.js",
       "import": "./dist/utils/esm/index.js",
       "types": "./dist/utils/index.d.ts"
+    },
+    "./api-docs-viewer": {
+      "require": "./dist/api-docs-viewer/cjs/index.js",
+      "import": "./dist/api-docs-viewer/esm/index.js",
+      "types": "./dist/api-docs-viewer/index.d.ts"
     }
   },
   "files": [
@@ -47,9 +52,12 @@
     "@rollup/plugin-terser": "^1.0.0",
     "@rollup/plugin-typescript": "^12.1.2",
     "@types/jest": "^29.5.14",
+    "@types/markdown-it": "^12.2.3",
     "babel-jest": "^29.7.0",
+    "dompurify": "^3.5.2",
     "form-data": "4.0.6",
     "is-ip": "^5.0.1",
+    "markdown-it": "14.3.3",
     "moment": "^2.29.4",
     "rollup": "3.30.0",
     "rollup-plugin-dts": "^5.0.0",

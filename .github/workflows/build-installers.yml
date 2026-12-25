@@ -1,0 +1,145 @@
+name: Build Installers
+
+# Builds RestLab's installers on Linux, macOS and Windows.
+# - Run by hand (workflow_dispatch): the installers are kept as workflow artifacts.
+# - Push a tag vX.Y.Z (or vX.Y.Z-beta.N, marked as a prerelease): the same, plus a DRAFT GitHub release with the installers
+#   and a SHA256SUMS file. A draft is visible only to maintainers until someone
+#   publishes it by hand.
+# Signing uses the project's own secrets when they exist (see ROADMAP 8.2 step 5);
+# without them macOS gets an ad-hoc signature and Windows is unsigned.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux
+            os: ubuntu-latest
+          - name: macos
+            os: macos-latest
+          - name: windows
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check the tag matches the app version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          version=$(node -p "require('./packages/bruno-electron/package.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match packages/bruno-electron version ${version}"
+            exit 1
+          fi
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/common/setup-node-deps
+
+      - name: Build the web app
+        run: npm run build:web
+
+      - name: Install rpm tooling
+        if: matrix.name == 'linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+
+      # build-electron.js copies the web build into the electron package and runs
+      # the platform's default target (AppImage, dmg/zip or nsis).
+      - name: Build installers
+        shell: bash
+        env:
+          RESTLAB_MAC_SIGNING_IDENTITY: ${{ secrets.RESTLAB_MAC_SIGNING_IDENTITY }}
+          CSC_LINK: ${{ secrets.RESTLAB_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.RESTLAB_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RESTLAB_WIN_PUBLISHER_NAME: ${{ secrets.RESTLAB_WIN_PUBLISHER_NAME }}
+        run: node scripts/build-electron.js --publish never
+
+      # Each electron-builder run rewrites latest-linux.yml for the packages it built; the updater needs the
+      # AppImage's, so it is kept aside while deb and rpm build.
+      - name: Build deb and rpm
+        if: matrix.name == 'linux'
+        run: |
+          cp packages/bruno-electron/out/latest-linux.yml "${RUNNER_TEMP}/latest-linux.yml"
+          npm run dist:deb --workspace=packages/bruno-electron -- --publish never
+          npm run dist:rpm --workspace=packages/bruno-electron -- --publish never
+          cp "${RUNNER_TEMP}/latest-linux.yml" packages/bruno-electron/out/latest-linux.yml
+
+      - name: List installers
+        shell: bash
+        run: ls -la packages/bruno-electron/out/restlab_*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            packages/bruno-electron/out/restlab_*.AppImage
+            packages/bruno-electron/out/restlab_*.deb
+            packages/bruno-electron/out/restlab_*.rpm
+            packages/bruno-electron/out/restlab_*.dmg
+            packages/bruno-electron/out/restlab_*.pkg
+            packages/bruno-electron/out/restlab_*.zip
+            packages/bruno-electron/out/restlab_*.exe
+            packages/bruno-electron/out/restlab_*.blockmap
+            packages/bruno-electron/out/latest.yml
+            packages/bruno-electron/out/latest-linux.yml
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    name: Draft release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Checkout first: it cleans the workspace, which would delete the downloaded installers.
+      - uses: actions/checkout@v4
+
+      - name: Setup Node Dependencies
+        uses: ./.github/actions/common/setup-node-deps
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: installers-*
+          path: installers
+          merge-multiple: true
+
+      # The list of components shipped in the app (CycloneDX), for anyone who wants to check what they install.
+      - name: Software bill of materials
+        run: npx --yes @cyclonedx/cyclonedx-npm@7 --ignore-npm-errors --omit dev --workspace packages/bruno-electron --output-format JSON --output-file installers/restlab_${GITHUB_REF_NAME#v}_sbom.cdx.json
+
+      - name: Checksums
+        working-directory: installers
+        run: sha256sum restlab_* latest*.yml | tee SHA256SUMS
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # A tag with a suffix (v1.0.0-beta.1, v1.0.0-rc.1) is marked as a prerelease
+        run: |
+          prerelease=()
+          case "${GITHUB_REF_NAME}" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "${GITHUB_REF_NAME}" installers/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --draft \
+            "${prerelease[@]}" \
+            --title "RestLab ${GITHUB_REF_NAME}" \
+            --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS; the components inside are listed in the SBOM (CycloneDX)."

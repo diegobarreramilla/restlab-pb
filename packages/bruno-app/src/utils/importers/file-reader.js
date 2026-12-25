@@ -1,7 +1,8 @@
 import jsyaml from 'js-yaml';
 import { BrunoError } from 'utils/common/error';
+import i18n from 'src/i18n';
 
-export const FILE_PARSE_ERROR = 'Failed to parse the file – ensure it is valid JSON or YAML';
+export const fileParseError = () => i18n.t('ERRORS.FAILED_TO_PARSE_THE_FILE_ENSURE_IT_IS');
 
 /**
  * Parse a File object as JSON or YAML and return the parsed object.
@@ -17,11 +18,11 @@ export const parseFileAsJsonOrYaml = async (file) => {
       parsed = jsyaml.load(text);
     }
     if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
-      throw new Error('Document root must be an object');
+      throw new Error(i18n.t('ERRORS.DOCUMENT_ROOT_MUST_BE_AN_OBJECT'));
     }
     return parsed;
   } catch {
-    throw new Error(FILE_PARSE_ERROR);
+    throw new Error(fileParseError());
   }
 };
 
@@ -42,7 +43,7 @@ export const parseFileText = (text, file) => {
     }
     return parsed;
   } catch {
-    throw new Error('Failed to parse the file – ensure it is valid JSON or YAML');
+    throw new Error(fileParseError());
   }
 };
 
@@ -53,22 +54,22 @@ const readFile = (file) => {
       try {
         const parsed = JSON.parse(e.target.result);
         if (parsed === null || typeof parsed !== 'object') {
-          reject(new BrunoError('Unable to parse JSON'));
+          reject(new BrunoError(i18n.t('ERRORS.UNABLE_TO_PARSE_JSON')));
           return;
         }
         resolve({ fileName: file.name, filePath: file.path || file.webkitRelativePath || '', content: parsed });
       } catch (err) {
-        reject(new BrunoError('Unable to parse JSON'));
+        reject(new BrunoError(i18n.t('ERRORS.UNABLE_TO_PARSE_JSON')));
       }
     };
-    fileReader.onerror = () => reject(new BrunoError('Unable to read file'));
+    fileReader.onerror = () => reject(new BrunoError(i18n.t('ERRORS.UNABLE_TO_READ_FILE')));
     fileReader.readAsText(file);
   });
 };
 
 export const readMultipleFiles = async (files) => {
   if (!files || files.length === 0) {
-    throw new BrunoError('No files selected');
+    throw new BrunoError(i18n.t('ERRORS.NO_FILES_SELECTED'));
   }
 
   const parsedFiles = [];
@@ -76,7 +77,7 @@ export const readMultipleFiles = async (files) => {
 
   for (const file of files) {
     if (!file.name.toLowerCase().endsWith('.json')) {
-      invalidFiles.push({ fileName: file.name, error: 'Only JSON files are supported' });
+      invalidFiles.push({ fileName: file.name, error: i18n.t('MESSAGES.ONLY_JSON') });
       continue;
     }
 

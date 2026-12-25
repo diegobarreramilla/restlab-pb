@@ -663,8 +663,10 @@ for (const mode of ['safe', 'developer'] as const) {
         const collectionMenu = commonLocators.sidebar.rowMenu('script-errors-test', 'collection');
 
         await commonLocators.tabs.closeTab('Runner').click({ force: true });
-        await commonLocators.sidebar.collectionRow('script-errors-test').hover();
-        await collectionMenu.trigger().click();
+        await expect(async () => {
+          await commonLocators.sidebar.collectionRow('script-errors-test').hover();
+          await collectionMenu.trigger().click({ timeout: 1000 });
+        }).toPass({ timeout: 10000 });
         await collectionMenu.item('run').click();
         await expect(buildRunnerLocators(page).runAgainButton()).toBeVisible();
         await openRunnerResult(page, 'multiple-errors');

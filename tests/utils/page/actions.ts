@@ -86,40 +86,44 @@ const closeAllCollections = async (page, options: { timeout?: number } = {}) => 
   // Playwright's default for clicks and the original 5s for the modal to close.
   const { timeout } = options;
   await test.step('Close all collections', async () => {
-    const numberOfCollections = await page.locator('[data-testid="collections"] .collection-name').count();
+    const openCollections = page.locator('[data-testid="collections"] .collection-name');
 
-    for (let i = 0; i < numberOfCollections; i++) {
-      const firstCollection = page.locator('[data-testid="collections"] .collection-name').first();
-      await firstCollection.scrollIntoViewIfNeeded();
+    // The sidebar only draws the rows on screen: below an expanded collection others can be left out of the
+    // count, and appear once it is closed.
+    for (let pass = 0; pass < 10 && (await openCollections.count()) > 0; pass++) {
+      const numberOfCollections = await openCollections.count();
 
-      const removeMenuItem = page.locator('.dropdown-item').getByText('Remove', { exact: true });
-      await expect(async () => {
-        await firstCollection.hover();
-        await firstCollection.locator('.collection-actions .icon').click({ force: true });
-        await expect(removeMenuItem).toBeVisible({ timeout: 2000 });
-      }).toPass({ timeout: 15000 });
-      await removeMenuItem.click({ timeout });
+      for (let i = 0; i < numberOfCollections; i++) {
+        const firstCollection = openCollections.first();
+        await firstCollection.scrollIntoViewIfNeeded();
 
-      // Wait for modal to appear - could be either regular remove or drafts confirmation
-      const removeModal = page.locator('.bruno-modal').filter({ hasText: /Remove Collections?/ });
-      await removeModal.waitFor({ state: 'visible', timeout: 5000 });
+        const removeMenuItem = page.locator('.dropdown-item').getByText('Remove', { exact: true });
+        await expect(async () => {
+          await firstCollection.hover();
+          await firstCollection.locator('.collection-actions .icon').click({ force: true });
+          await expect(removeMenuItem).toBeVisible({ timeout: 2000 });
+        }).toPass({ timeout: 15000 });
+        await removeMenuItem.click({ timeout });
 
-      // Check if it's the drafts confirmation modal (has "Discard All and Remove" button)
-      const hasDiscardButton = await page.getByRole('button', { name: 'Discard All and Remove' }).isVisible().catch(() => false);
+        // Wait for modal to appear - could be either regular remove or drafts confirmation
+        const removeModal = page.locator('.bruno-modal').filter({ hasText: /Remove Collections?/ });
+        await removeModal.waitFor({ state: 'visible', timeout: 5000 });
 
-      if (hasDiscardButton) {
-        // Drafts modal - the modal animates in and the footer can shift mid-frame,
-        // causing Playwright's "element is stable" actionability check to fail
-        // intermittently on slower machines. Use force to skip the stability check;
-        // visibility is already verified above via waitFor.
-        await page.getByRole('button', { name: 'Discard All and Remove' }).click({ force: true, timeout });
-      } else {
-        // Regular modal - click the submit button
-        await page.locator('.bruno-modal-footer .submit').click({ timeout });
+        // The drafts confirmation offers "Discard All and Remove"; it becomes the regular modal if a draft is
+        // saved meanwhile, so the button is looked up again on each try. Forced: the modal animates in and the
+        // footer can shift mid-frame.
+        await expect(async () => {
+          const discardButton = page.getByRole('button', { name: 'Discard All and Remove' });
+          const button = (await discardButton.isVisible()) ? discardButton : page.locator('.bruno-modal-footer .submit');
+          await button.click({ force: true, timeout: 2000 });
+        }).toPass({ timeout: timeout ?? 15000 });
+
+        // Wait for modal to close
+        await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
       }
 
-      // Wait for modal to close
-      await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
+      // The rows go a moment after the dialog; what is still there is a collection that was out of sight
+      await expect(openCollections).toHaveCount(0, { timeout: 1000 }).catch(() => {});
     }
 
     // Wait until no collections are left open (check sidebar only)
@@ -143,8 +147,13 @@ const revealCollectionsTop = async (page: Page) => {
 
 const openCollection = async (page: Page, collectionName: string, options: { timeout?: number } = {}) => {
   await test.step(`Open collection "${collectionName}"`, async () => {
-    await revealCollectionsTop(page);
-    await page.locator('#sidebar-collection-name').filter({ hasText: collectionName }).click({ timeout: options.timeout });
+    const row = page.locator('#sidebar-collection-name').filter({ hasText: collectionName });
+    // The list draws only the rows near its window, and it may still be moving: a row seen now can be gone
+    // when the click arrives
+    await expect(async () => {
+      await scrollSidebarListTo(page, row);
+      await row.click({ timeout: 2000 });
+    }).toPass({ timeout: options.timeout ?? 20000 });
   });
 };
 
@@ -239,6 +248,8 @@ const createCollection = async (
       await formatSelect.selectOption(format);
     }
 
+    // A notice of an earlier step can cover the button, and it stays for as long as the pointer is over it
+    await page.mouse.move(0, 0);
     await createCollectionModal.getByRole('button', { name: 'Create', exact: true }).click();
 
     // The modal closes via `onClose()` in the form's `onSubmit` success path,
@@ -485,6 +496,19 @@ const fillRequestUrl = async (page: Page, url: string, { replace = false } = {})
 };
 
 /**
+ * Open the "..." menu of a collection in the sidebar. CSS `:hover` shows the button, and a sidebar re-render
+ * (e.g. workspace snapshot hydration) can move the row away from the pointer, so both steps are tried again.
+ */
+const openCollectionActions = async (page: Page, collectionName: string) => {
+  const { sidebar, actions } = buildCommonLocators(page);
+  await expect(async () => {
+    await scrollSidebarListTo(page, sidebar.collection(collectionName));
+    await sidebar.collection(collectionName).hover({ timeout: 2000 });
+    await actions.collectionActions(collectionName).click({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
+};
+
+/**
  * Create a request in a collection or folder
  * @param page - The page object
  * @param requestName - The name of the request to create
@@ -509,15 +533,7 @@ const createRequest = async (
       await locators.sidebar.folder(parentName).hover();
       await locators.actions.collectionItemActions(parentName).click();
     } else {
-      const collectionRow = locators.sidebar.collection(parentName);
-      const collectionAction = locators.actions.collectionActions(parentName);
-      // Re-hover on each poll: CSS `:hover` reveals `.collection-actions`, but sidebar
-      // re-renders (e.g. workspace snapshot hydration) can shift the row out from under a one-shot hover().
-      await expect(async () => {
-        await collectionRow.hover();
-        await expect(collectionAction).toBeVisible({ timeout: 1000 });
-      }).toPass({ timeout: 10000 });
-      await collectionAction.click();
+      await openCollectionActions(page, parentName);
     }
 
     await locators.dropdown.item('New Request').click();
@@ -552,8 +568,15 @@ const createRequest = async (
     if (inFolder) {
       await expect(locators.sidebar.folderRequest(parentName, requestName)).toBeVisible();
     } else {
-      await expect(locators.sidebar.request(requestName)).toBeVisible();
+      // Other collections may have requests of the same name; the open tab below is the one just created
+      const row = locators.sidebar.request(requestName).first();
+      // In a short window the new row may be further down than the list draws
+      await row.waitFor({ state: 'visible', timeout: 2000 }).catch(() => scrollSidebarListTo(page, row));
+      await expect(row).toBeVisible();
     }
+    // The tab opens a moment after the request shows up in the sidebar. A test that went on before would
+    // have it cover whatever it opened next.
+    await expect(locators.tabs.activeRequestTabLabel()).toContainText(requestName);
   });
 };
 
@@ -839,8 +862,7 @@ const createFolder = async (
     const locators = buildCommonLocators(page);
 
     if (isCollection) {
-      await locators.sidebar.collection(parentName).hover();
-      await locators.actions.collectionActions(parentName).click();
+      await openCollectionActions(page, parentName);
     } else {
       await locators.sidebar.folder(parentName).hover();
       await locators.actions.collectionItemActions(parentName).click();
@@ -867,8 +889,14 @@ const expandFolder = async (page: Page, folderName: string) => {
     const locators = buildCommonLocators(page);
     const chevron = locators.folder.chevron(folderName);
     await chevron.waitFor({ state: 'visible', timeout: 5000 });
-    const isExpanded = await chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
-    if (!isExpanded) await chevron.click();
+    const isExpanded = () => chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
+    // The app opens the folder by itself when something is created in it, so a click may land on a folder that
+    // has just opened and close it: look again after clicking.
+    await expect(async () => {
+      if (!(await isExpanded())) await chevron.click();
+      await page.waitForTimeout(150);
+      expect(await isExpanded()).toBe(true);
+    }).toPass({ timeout: 5000 });
   });
 };
 
@@ -2301,7 +2329,7 @@ const saveRequest = async (page: Page) => {
   await test.step('Save request', async () => {
     const saveShortcut = process.platform === 'darwin' ? 'Meta+s' : 'Control+s';
     await page.keyboard.press(saveShortcut);
-    await expect(page.getByText('Request saved successfully').last()).toBeVisible({ timeout: 3000 });
+    await expect(page.getByText('Request saved successfully').last()).toBeVisible({ timeout: 10000 });
     await page.waitForTimeout(200);
   });
 };
@@ -2495,8 +2523,7 @@ const createWorkspace = async (page: Page, workspaceName: string) => {
     await renameInput.fill(workspaceName);
     await renameInput.press('Enter');
 
-    await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByTestId('workspace-name')).toHaveText(workspaceName, { timeout: 5000 });
+    await expect(page.getByTestId('workspace-name')).toHaveText(workspaceName, { timeout: 10000 });
   });
 };
 
@@ -3184,10 +3211,7 @@ const generateCollectionDocs = async (
     await waitForCollectionMount(page, collectionName);
 
     // Open the collection's context menu and click "Generate Docs"
-    await locators.sidebar.collection(collectionName).hover();
-    const collectionAction = locators.actions.collectionActions(collectionName);
-    await expect(collectionAction).toBeVisible({ timeout: 2000 });
-    await collectionAction.click();
+    await openCollectionActions(page, collectionName);
     await locators.generateDocs.menuItem().click();
 
     // Wait for the Generate Documentation modal to reach its ready (non-loading)
@@ -3253,10 +3277,7 @@ const openShareCollectionModal = async (page: Page, collectionName: string) => {
 
     await openCollection(page, collectionName);
 
-    const collectionAction = locators.actions.collectionActions(collectionName);
-    await locators.sidebar.collection(collectionName).hover();
-    await expect(collectionAction).toBeVisible({ timeout: 2000 });
-    await collectionAction.click();
+    await openCollectionActions(page, collectionName);
     await locators.dropdown.item('Share').click();
     await expect(locators.modal.title('Share Collection')).toBeVisible();
   });
@@ -3294,7 +3315,8 @@ const closeExportToPostmanModal = async (page: Page) => {
 const dismissModalIfOpen = async (page: Page) => {
   const { modal } = buildCommonLocators(page);
   if (await modal.closeButton().isVisible()) {
-    await modal.closeButton().click({ force: true });
+    // It may be closing by itself, and go before the click arrives
+    await modal.closeButton().click({ force: true, timeout: 2000 }).catch(() => {});
     await expect(modal.card()).toBeHidden();
   }
 };
@@ -3617,10 +3639,7 @@ const createApp = async (
       await folderRow.hover();
       await folderRow.locator('.menu-icon').click();
     } else {
-      await locators.sidebar.collection(parent.collectionName).hover();
-      const collectionAction = locators.actions.collectionActions(parent.collectionName);
-      await expect(collectionAction).toBeVisible({ timeout: 2000 });
-      await collectionAction.click();
+      await openCollectionActions(page, parent.collectionName);
     }
 
     await page.locator('.tippy-box:visible .dropdown-item').filter({ hasText: 'New App' }).click();
@@ -3743,12 +3762,14 @@ const openUrlVarTooltip = async (
   state?: 'valid' | 'invalid'
 ): Promise<Locator> => {
   const { request, varInfoPopup } = buildCommonLocators(page);
-  // Dismiss any previously-open tooltip first.
-  await page.mouse.move(0, 0);
-  await request.urlVariableToken(varName, state).hover();
-
   const tooltip = varInfoPopup.all().first();
-  await expect(tooltip).toBeVisible();
+  // The address may scroll under the pointer, which then opens the tooltip of the variable next to it
+  await expect(async () => {
+    // Dismiss any previously-open tooltip first.
+    await page.mouse.move(0, 0);
+    await request.urlVariableToken(varName, state).hover({ timeout: 2000 });
+    await expect(varInfoPopup.name(tooltip)).toHaveText(varName, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   return tooltip;
 };
 
@@ -3771,12 +3792,14 @@ const openEnvValueVarTooltip = async (
 ): Promise<Locator> => {
   const { environment, varInfoPopup } = buildCommonLocators(page);
   const selector = state ? `.cm-variable-${state}` : '.cm-variable-valid, .cm-variable-invalid';
-  // Dismiss any previously-open tooltip first.
-  await page.mouse.move(0, 0);
-  await environment.varRowValueEditor(rowName).locator(selector).filter({ hasText: tokenName }).first().hover();
-
+  const token = environment.varRowValueEditor(rowName).locator(selector).filter({ hasText: tokenName }).first();
   const tooltip = varInfoPopup.all().first();
-  await expect(tooltip).toBeVisible();
+  await expect(async () => {
+    // Dismiss any previously-open tooltip first.
+    await page.mouse.move(0, 0);
+    await token.hover({ timeout: 2000 });
+    await expect(varInfoPopup.name(tooltip)).toHaveText(tokenName, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   return tooltip;
 };
 
@@ -3832,12 +3855,13 @@ const openCollectionActionsMenu = async (page: Page, collectionName: string) => 
 
 const cloneItem = async (page: Page, name: string) => {
   await test.step(`Clone item "${name}"`, async () => {
-    const { dropdown, toast } = buildCommonLocators(page);
+    const { dropdown } = buildCommonLocators(page);
+    const rows = page.getByTestId('sidebar-collection-item-row');
+    const rowsBefore = await rows.count();
     await openItemActionsMenu(page, name);
     await dropdown.item('Clone').click();
-    // Synchronize on completion (a "… cloned!" toast). `.first()` so a still-visible
-    // toast from a prior clone is not the one we wait on.
-    await toast.byMessage(/cloned!/).first().waitFor({ state: 'visible' });
+    // Synchronize on completion: the copy's own row appears in the sidebar.
+    await expect(rows).toHaveCount(rowsBefore + 1);
   });
 };
 
@@ -4064,6 +4088,7 @@ const setWindowContentSize = async (app: ElectronApplication, page: Page, size: 
 };
 
 export {
+  openCollectionActions,
   waitForReadyPage,
   readClipboard,
   setRequestUrlAndSave,

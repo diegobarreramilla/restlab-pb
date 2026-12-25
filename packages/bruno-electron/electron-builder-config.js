@@ -1,18 +1,29 @@
 require('dotenv').config({ path: process.env.DOTENV_PATH });
 
 const isBenchmark = process.env.BRUNO_BENCHMARK === 'true';
-const { APP_NAME } = require('./src/branding');
+const { APP_NAME, REPOSITORY_URL } = require('./src/branding');
+const { writeNotices } = require('../../scripts/third-party-notices');
+
+// Installers are named after RestLab; the workspace package keeps its historical name, `bruno`.
+const ARTIFACT_PREFIX = 'restlab';
+
+// Signing uses RestLab's own certificates, given through the environment. Without them macOS gets an ad-hoc
+// signature (the app runs on the machine that built it) and Windows is left unsigned.
+const macSigningIdentity = process.env.RESTLAB_MAC_SIGNING_IDENTITY || '-';
+const windowsPublisherName = process.env.RESTLAB_WIN_PUBLISHER_NAME;
 
 const config = {
   appId: 'com.restlab.app',
   productName: isBenchmark ? `${APP_NAME} Benchmark` : APP_NAME,
+  // Names the Linux binary, its .desktop file and icon, and the Windows .exe (they would follow the package name, `bruno`).
+  executableName: ARTIFACT_PREFIX,
   extraMetadata: {
     brunoBuild: {
       benchmark: isBenchmark,
       builtAt: new Date().toISOString()
     }
   },
-  electronVersion: '43.8.4',
+  electronVersion: '43.10.1',
   directories: {
     buildResources: 'resources',
     output: 'out'
@@ -21,12 +32,26 @@ const config = {
     {
       from: 'resources/data/sample-collection.json',
       to: 'data/sample-collection.json'
+    },
+    {
+      from: 'resources/data/third-party-notices.txt',
+      to: 'data/third-party-notices.txt'
     }
   ],
-  files: ['**/*'],
+  files: ['**/*', '!resources/data/third-party-notices.txt'],
+  // Every installer carries the licences of what it ships; a package whose licence does not allow it stops the build
+  beforePack: () => writeNotices(),
   afterSign: 'notarize.js',
+  // Writes latest.yml / latest-linux.yml (version, file names and SHA-512) beside the installers. The app's
+  // updater (src/app/auto-update.js) reads them from the release it chose to install; nothing is uploaded here.
+  publish: [
+    {
+      provider: 'generic',
+      url: `${REPOSITORY_URL}/releases/latest/download`
+    }
+  ],
   mac: {
-    artifactName: '${name}_${version}_${arch}_${os}.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_\${os}.\${ext}`,
     category: 'public.app-category.developer-tools',
     target: [
       {
@@ -44,11 +69,10 @@ const config = {
     ],
     icon: 'resources/icons/mac/icon.icns',
     hardenedRuntime: true,
-    identity: 'Anoop MD (W7LPPWA48L)',
+    identity: macSigningIdentity,
     entitlements: 'resources/entitlements.mac.plist',
     entitlementsInherit: 'resources/entitlements.mac.plist',
     notarize: false,
-    requirements: 'resources/app-requirements.txt',
     protocols: [
       {
         name: APP_NAME,
@@ -59,7 +83,7 @@ const config = {
     ]
   },
   linux: {
-    artifactName: '${name}_${version}_${arch}_${os}.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_\${os}.\${ext}`,
     icon: 'resources/icons/png',
     target: [
       {
@@ -82,6 +106,9 @@ const config = {
       }
     ],
     category: 'Development',
+    synopsis: 'Local-first API client',
+    // Window association: WM_CLASS must match restlab.desktop
+    syncDesktopName: true,
     desktop: {
       entry: {
         MimeType: 'x-scheme-handler/restlab;'
@@ -90,6 +117,9 @@ const config = {
   },
   deb: {
     // Docs: https://www.electron.build/configuration/linux#debian-package-options
+    // The workspace package is still named `bruno`; the system package must not
+    // take Bruno's name, or installing one would replace the other.
+    packageName: ARTIFACT_PREFIX,
     depends: [
       'libgtk-3-0',
       'libnotify4',
@@ -100,8 +130,14 @@ const config = {
       'libatspi2.0-0',
       'libuuid1',
       'libsecret-1-0',
-      'libasound2' // #1036
+      // Ubuntu 24.04 renamed the library to libasound2t64; a bare `libasound2` is
+      // then satisfied by OSS4's partial emulation and the app dies on start
+      // (undefined symbol snd_device_name_get_hint). Prefer the real one.
+      'libasound2t64 | libasound2' // #1036
     ]
+  },
+  rpm: {
+    packageName: ARTIFACT_PREFIX
   },
   // Bundle git so Snap/sandbox installs can find it (#5667)
   snap: {
@@ -113,17 +149,24 @@ const config = {
     }
   },
   win: {
-    artifactName: '${name}_${version}_${arch}_win.${ext}',
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_win.\${ext}`,
     icon: 'resources/icons/win/icon.ico',
     target: [
       {
         target: 'nsis',
         arch: ['x64', 'arm64']
+      },
+      {
+        target: 'portable',
+        arch: ['x64']
       }
     ],
-    signtoolOptions: {
-      publisherName: 'Bruno Software Inc'
-    }
+    ...(windowsPublisherName ? { signtoolOptions: { publisherName: windowsPublisherName } } : {})
+  },
+  // A single .exe that runs without installing; with a restlab-data folder beside it, it keeps its data there
+  // (src/utils/user-data-path.js).
+  portable: {
+    artifactName: `${ARTIFACT_PREFIX}_\${version}_\${arch}_win_portable.\${ext}`
   },
   nsis: {
     include: 'resources/installer.nsh',

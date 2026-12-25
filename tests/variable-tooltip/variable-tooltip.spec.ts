@@ -85,7 +85,9 @@ test.describe('Variable Tooltip', () => {
       await page.keyboard.type('Bearer {{secretToken}}');
       await page.keyboard.press(saveShortcut);
 
-      // Hover the secret token in the header value editor.
+      // Hover the secret token in the header value editor. The pointer leaves first: on a narrow window it is
+      // already over the token, and only entering it opens the tooltip.
+      await page.mouse.move(0, 0);
       await request.headerVariableToken(headerRow, 'secretToken').hover();
 
       const tooltip = varInfoPopup.all().first();
@@ -233,6 +235,9 @@ test.describe('Variable Tooltip', () => {
       await request.urlInput().click();
       await page.keyboard.press('End');
       await page.keyboard.type('/users/{{myApiKey}}');
+      // The suggestions open under the address and would cover the tooltip
+      await page.keyboard.press('Escape');
+      await expect(page.locator('.CodeMirror-hints')).toHaveCount(0);
 
       // Verify draft indicator appears (unsaved changes) in the request tab.
       await expect(requestTab.locator('.has-changes-icon')).toBeVisible();

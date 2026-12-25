@@ -101,9 +101,9 @@ const Themes = () => {
   const handleRemove = (id) => removeTheme(id).catch((error) => toast.error(t('THEMES.REMOVE_FAILED', { reason: error.message })));
 
   const themeModes = [
-    { key: 'light', label: 'Light', icon: IconBrightnessUp },
-    { key: 'dark', label: 'Dark', icon: IconMoon },
-    { key: 'system', label: 'System', icon: IconDeviceDesktop }
+    { key: 'light', label: t('COMMON.LIGHT'), icon: IconBrightnessUp },
+    { key: 'dark', label: t('COMMON.DARK'), icon: IconMoon },
+    { key: 'system', label: t('COMMON.SYSTEM'), icon: IconDeviceDesktop }
   ];
 
   const handleModeChange = (mode) => {
@@ -131,7 +131,7 @@ const Themes = () => {
     <StyledWrapper>
       <div className="flex flex-col gap-4 w-full appearance-container">
         <div>
-          <div className="section-header">Appearance</div>
+          <div className="section-header">{t('COMMON.APPEARANCE')}</div>
         </div>
 
         <AppearanceSettings />
@@ -162,21 +162,21 @@ const Themes = () => {
 
         {storedTheme === 'light' && (
           <>
-            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, 'Light Theme')}
+            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, t('MESSAGES.LIGHT_THEME_TITLE'))}
           </>
         )}
 
         {storedTheme === 'dark' && (
           <>
-            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, 'Dark Theme')}
+            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, t('MESSAGES.DARK_THEME_TITLE'))}
           </>
         )}
 
         {storedTheme === 'system' && (
           <>
-            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, 'Light Theme')}
+            {renderThemeVariants(lightThemes, themeVariantLight, setThemeVariantLight, t('MESSAGES.LIGHT_THEME_TITLE'))}
             <div className="section-divider" />
-            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, 'Dark Theme')}
+            {renderThemeVariants(darkThemes, themeVariantDark, setThemeVariantDark, t('MESSAGES.DARK_THEME_TITLE'))}
           </>
         )}
 

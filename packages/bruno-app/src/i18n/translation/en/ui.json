@@ -1,0 +1,29 @@
+{
+  "UI": {
+    "HIDE_VALUE": "Hide value",
+    "SHOW_VALUE": "Show value",
+    "CLEAR_SELECTION": "Clear selection",
+    "CHANGE_COLOR": "Change color",
+    "NO_COLOR": "No color",
+    "CUSTOM_COLOR": "Custom color",
+    "ADJUST_COLOR": "Adjust color",
+    "SEARCH": "Search {{title}}",
+    "SELECT_ALL": "Select all",
+    "E_G_PRODUCTION_READY": "e.g. Production ready",
+    "REMOVE_TAG": "Remove tag",
+    "INHERITED_FROM_FOLDER": "Inherited from folder \"{{name}}\"",
+    "REMOVE": "Remove {{tag}}",
+    "INCLUDE_TAGS": "Include Tags",
+    "EXCLUDE_TAGS": "Exclude Tags",
+    "E_G_WORK_IN_PROGRESS": "e.g. Work in progress",
+    "SELECTED_OF_TOTAL_one": "<count>{{count}}</count> of {{total}} selected",
+    "SELECTED_OF_TOTAL_other": "<count>{{count}}</count> of {{total}} selected",
+    "INHERITED_FROM_PARENT_one": "{{count}} Inherited from parent",
+    "INHERITED_FROM_PARENT_other": "{{count}} Inherited from parent",
+    "NO_ITEMS_FOUND": "No items found",
+    "NO_MATCHING_ITEMS_FOUND": "No matching items found",
+    "NO_MATCHING_NAMED_FOUND": "No matching {{name}} found",
+    "NO_OPTIONS_FOUND": "No options found",
+    "TAG_PLACEHOLDER_EXAMPLE": "e.g., smoke, regression"
+  }
+}

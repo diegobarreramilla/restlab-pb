@@ -479,6 +479,8 @@ test.describe('Sidebar multi-select and bulk actions', () => {
     await locators.sidebar.itemRow('Req Root').dragTo(locators.sidebar.folder('Folder A'));
 
     await expandFolder(page, 'Folder A');
+    // The moved file is seen in its new place a moment before the old one is seen to be gone
+    await expect(locators.sidebar.itemRowIn(collectionAName, 'Req Root')).toHaveCount(1);
     await expect(locators.sidebar.itemRowIn(collectionAName, 'Req Root')).not.toHaveAttribute('data-selected', 'true');
   });
 

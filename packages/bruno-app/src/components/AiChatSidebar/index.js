@@ -60,8 +60,9 @@ import { buildAiVariablesPayload, buildAiRequestsPayload, getAiStatus } from 'ut
 import StyledWrapper from './StyledWrapper';
 import DiffView from './DiffView';
 import AssistantCodeBlock from './AssistantCodeBlock';
-import { PROCESSING_STAGES, CONTENT_TYPE_LABELS, SUGGESTIONS_BY_TYPE, PLACEHOLDER_BY_TYPE } from './constants';
+import { PROCESSING_STAGES, CONTENT_TYPE_LABEL_KEYS, SUGGESTIONS_BY_TYPE, PLACEHOLDER_KEYS_BY_TYPE } from './constants';
 import { renderMarkdown, parseMessageSegments } from './utils';
+import { useTranslation } from 'react-i18next';
 
 const SELECTED_MODEL_LS_KEY = 'bruno.ai.chat.selectedModel';
 const AUTO_MODEL_ID = '';
@@ -139,6 +140,7 @@ const formatRelativeTime = (timestamp) => {
 };
 
 const HistoryPopover = ({ items, activeId, onPick, onDelete, onClose }) => {
+  const { t } = useTranslation();
   const popoverRef = useRef(null);
 
   useEffect(() => {
@@ -164,7 +166,7 @@ const HistoryPopover = ({ items, activeId, onPick, onDelete, onClose }) => {
   return (
     <div className="history-popover" ref={popoverRef} role="menu">
       {items.length === 0 ? (
-        <div className="history-popover__empty">No past conversations</div>
+        <div className="history-popover__empty">{t('AI_CHAT_SIDEBAR.NO_PAST_CONVERSATIONS')}</div>
       ) : (
         items.map((item) => (
           <div
@@ -173,7 +175,7 @@ const HistoryPopover = ({ items, activeId, onPick, onDelete, onClose }) => {
             role="menuitem"
           >
             <button className="history-popover__title" onClick={() => onPick(item.id)} title={item.title}>
-              <span className="history-popover__title-text">{item.title || '(untitled)'}</span>
+              <span className="history-popover__title-text">{item.title || t('AI_CHAT_SIDEBAR.UNTITLED')}</span>
               <span className="history-popover__meta">{formatRelativeTime(item.updatedAt)}</span>
             </button>
             <button
@@ -181,8 +183,8 @@ const HistoryPopover = ({ items, activeId, onPick, onDelete, onClose }) => {
               onClick={(e) => {
                 e.stopPropagation(); onDelete(item.id);
               }}
-              title="Delete conversation"
-              aria-label="Delete conversation"
+              title={t('AI_CHAT_SIDEBAR.DELETE_CONVERSATION')}
+              aria-label={t('AI_CHAT_SIDEBAR.DELETE_CONVERSATION')}
             >
               <IconTrash size={12} />
             </button>
@@ -194,6 +196,7 @@ const HistoryPopover = ({ items, activeId, onPick, onDelete, onClose }) => {
 };
 
 const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const isPopout = variant === 'popout';
   const [input, _setInput] = useState(() => draftInputCache);
@@ -248,7 +251,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
     // Anything else (collection-settings, runner, variables, openapi-sync,
     // .js files in File Mode …) falls back to the collection root so the AI
     // button always opens a useful chat instead of a no-op.
-    return { kind: 'collection', pathname: collection.pathname || '', name: collection.name || 'Untitled Collection' };
+    return { kind: 'collection', pathname: collection.pathname || '', name: collection.name || t('REQUEST_TABS.UNTITLED_COLLECTION') };
   }, [focusedTab, collection, activeItem]);
 
   const currentChat = allChats[activeTabUid] || { messages: [], isLoading: false, error: null, historyList: [] };
@@ -459,7 +462,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
       .filter(([, chat]) => chat.messages?.length > 0)
       .map(([tabUid, chat]) => {
         if (tabUid === collection.uid) {
-          return { id: tabUid, name: collection.name || 'Untitled Collection', method: 'ROOT', messageCount: chat.messages.length };
+          return { id: tabUid, name: collection.name || t('REQUEST_TABS.UNTITLED_COLLECTION'), method: 'ROOT', messageCount: chat.messages.length };
         }
         const item = findItemInCollection(collection, tabUid);
         if (!item) return null;
@@ -707,8 +710,8 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
   };
 
   const selectedModelLabel = useMemo(() => {
-    if (selectedModel === AUTO_MODEL_ID) return 'Auto';
-    return availableModels.find((m) => m.id === selectedModel)?.label || 'Auto';
+    if (selectedModel === AUTO_MODEL_ID) return t('COMMON.AUTO');
+    return availableModels.find((m) => m.id === selectedModel)?.label || t('COMMON.AUTO');
   }, [availableModels, selectedModel]);
 
   const ModelSelectorTrigger = forwardRef((props, ref) => (
@@ -722,7 +725,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
 
   const modelMenuItems = useMemo(
     () => [
-      { id: AUTO_MODEL_ID, label: 'Auto', onClick: () => handleModelSelect(AUTO_MODEL_ID) },
+      { id: AUTO_MODEL_ID, label: t('COMMON.AUTO'), onClick: () => handleModelSelect(AUTO_MODEL_ID) },
       ...availableModels.map((model) => ({
         id: model.id,
         label: model.label,
@@ -746,7 +749,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
             {stage.icon === 'code' && <IconCode size={12} />}
             {stage.icon === 'send' && <IconCornerDownLeft size={12} />}
           </div>
-          <span className="processing-label">{stage.label}</span>
+          <span className="processing-label">{t(stage.labelKey)}</span>
           <div className="processing-dots"><span></span><span></span><span></span></div>
         </div>
         <div className="processing-bar"><div className="processing-bar-fill"></div></div>
@@ -773,7 +776,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
               {showThinking && (
                 <div className="message-status">
                   <span className="message-status__spinner" />
-                  <span>Thinking…</span>
+                  <span>{t('AI_CHAT_SIDEBAR.THINKING')}</span>
                 </div>
               )}
 
@@ -813,7 +816,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
               {showWorking && (
                 <div className="message-status">
                   <span className="message-status__spinner" />
-                  <span>Working…</span>
+                  <span>{t('AI_CHAT_SIDEBAR.WORKING')}</span>
                 </div>
               )}
 
@@ -827,10 +830,10 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                     key={`write-${writeIdx}`}
                     originalCode={write.originalContent || ''}
                     newCode={write.content}
-                    contentTypeLabel={CONTENT_TYPE_LABELS[write.type] || write.type}
+                    contentTypeLabel={CONTENT_TYPE_LABEL_KEYS[write.type] ? t(CONTENT_TYPE_LABEL_KEYS[write.type]) : write.type}
                     warning={
-                      notRead ? 'Content was not read first — changes may overwrite unrelated edits'
-                        : isStale ? 'Content has been modified since AI read it'
+                      notRead ? t('MESSAGES.CONTENT_NOT_READ')
+                        : isStale ? t('MESSAGES.CONTENT_CHANGED_SINCE_READ')
                           : null
                     }
                     disableAccept={isStale || notRead}
@@ -852,7 +855,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
               )}
 
               {!isStreaming && msg.cancelled && (
-                <div className="message-cancelled"><em>Cancelled</em></div>
+                <div className="message-cancelled"><em>{t('AI_CHAT_SIDEBAR.CANCELLED')}</em></div>
               )}
             </>
           )}
@@ -866,14 +869,14 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
     return (
       <div className="empty-state">
         <div className="empty-icon"><IconSparkles size={20} /></div>
-        <h3>AI Assistant</h3>
-        <p>Ask me to generate or modify code, tests, scripts, and docs.</p>
+        <h3>{t('AI_CHAT_SIDEBAR.AI_ASSISTANT')}</h3>
+        <p>{t('AI_CHAT_SIDEBAR.ASK_ME_TO_GENERATE_OR_MODIFY')}</p>
         <div className="suggestions">
-          <p className="suggestions-title">Try asking:</p>
+          <p className="suggestions-title">{t('AI_CHAT_SIDEBAR.TRY_ASKING')}</p>
           <div className="suggestion-chips">
             {suggestions.map((s, i) => (
-              <button key={i} className="suggestion-chip" onClick={() => handleSuggestionClick(s.prompt)}>
-                {s.label}
+              <button key={i} className="suggestion-chip" onClick={() => handleSuggestionClick(t(s.promptKey))}>
+                {t(s.labelKey)}
               </button>
             ))}
           </div>
@@ -885,8 +888,8 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
   if (!isOpen) return null;
   if (!aiContext) return null;
 
-  const placeholders = PLACEHOLDER_BY_TYPE[contentType] || PLACEHOLDER_BY_TYPE.app;
-  const placeholder = currentContent ? placeholders.filled : placeholders.empty;
+  const placeholderKeys = PLACEHOLDER_KEYS_BY_TYPE[contentType] || PLACEHOLDER_KEYS_BY_TYPE.app;
+  const placeholder = t(currentContent ? placeholderKeys.filled : placeholderKeys.empty);
   const historyCount = historyList?.length || 0;
 
   return (
@@ -901,7 +904,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
           onMouseDown={handleResizeStart}
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize AI sidebar"
+          aria-label={t('AI_CHAT_SIDEBAR.RESIZE_AI_SIDEBAR')}
         >
           <div className="drag-border" />
         </div>
@@ -922,7 +925,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                 placement="bottom-start"
                 selectedItemId={activeTabUid}
               >
-                <button className="chat-switcher-btn" title="Switch chat">
+                <button className="chat-switcher-btn" title={t('AI_CHAT_SIDEBAR.SWITCH_CHAT')}>
                   <IconChevronDown size={14} />
                 </button>
               </MenuDropdown>
@@ -932,7 +935,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
             <button
               className="icon-btn"
               onClick={handleNewChat}
-              title="New Session"
+              title={t('AI_CHAT_SIDEBAR.NEW_SESSION')}
               disabled={isLoading || messages.length === 0}
             >
               <IconPlus size={14} />
@@ -941,7 +944,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
               <button
                 className={`icon-btn ${historyOpen ? 'is-active' : ''}`}
                 onClick={() => setHistoryOpen((v) => !v)}
-                title="History"
+                title={t('AI_CHAT_SIDEBAR.HISTORY')}
                 disabled={historyCount === 0}
               >
                 <IconHistory size={14} />
@@ -959,12 +962,12 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
             <button
               className="icon-btn"
               onClick={handleTogglePopout}
-              title={isPopout ? 'Dock to sidebar' : 'Open in new window'}
+              title={isPopout ? t('AI_CHAT_SIDEBAR.DOCK_TO_SIDEBAR') : t('AI_CHAT_SIDEBAR.OPEN_IN_NEW_WINDOW')}
               data-testid="ai-popout-toggle"
             >
               {isPopout ? <IconLayoutSidebarRightExpand size={14} /> : <IconExternalLink size={14} />}
             </button>
-            <button className="icon-btn close-btn" onClick={handleClose} title="Close">
+            <button className="icon-btn close-btn" onClick={handleClose} title={t('COMMON.CLOSE')}>
               <IconX size={14} />
             </button>
           </div>
@@ -989,7 +992,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
         <div className="ai-sidebar-input">
           {availableModels.length === 0 ? (
             <div className="no-models-warning">
-              No AI models available. Configure a provider and enable models in Preferences &gt; AI.
+              {t('AI_CHAT_SIDEBAR.NO_AI_MODELS_AVAILABLE_CONFIGURE_A')}
             </div>
           ) : (
             <>
@@ -999,7 +1002,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                     preview={previewState.preview}
                     error={previewState.error}
                     isLoading={previewState.status === 'loading' && !previewState.preview}
-                    title={previewState.mode === 'review' ? 'Review before sending' : 'What will be sent'}
+                    title={previewState.mode === 'review' ? t('AI_CHAT_SIDEBAR.REVIEW_BEFORE_SENDING') : t('AI_CHAT_SIDEBAR.WHAT_WILL_BE_SENT')}
                     onConfirm={previewState.mode === 'review' ? () => sendMessage(previewState.arg) : undefined}
                     onClose={closePreview}
                   />
@@ -1027,10 +1030,10 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                       className="preview-btn"
                       onClick={handleTogglePreview}
                       aria-pressed={previewState?.mode === 'look'}
-                      title="See exactly what will be sent"
+                      title={t('AI_CHAT_SIDEBAR.SEE_EXACTLY_WHAT_WILL_BE_SENT')}
                       data-testid="ai-preview-toggle"
                     >
-                      <IconEye size={12} /> {'What\'s sent'}
+                      <IconEye size={12} /> {t('AI_CHAT_SIDEBAR.WHAT_S_SENT')}
                     </button>
                   )}
                   {isLoading ? (
@@ -1041,18 +1044,18 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                       rounded="sm"
                       icon={<IconPlayerStop size={12} />}
                       onClick={handleStop}
-                      title="Stop generating"
+                      title={t('AI_CHAT_SIDEBAR.STOP_GENERATING')}
                     >
-                      Stop
+                      {t('AI_CHAT_SIDEBAR.STOP')}
                     </Button>
                   ) : (
                     <button
                       className="send-btn"
                       onClick={handleSubmit}
-                      title="Send (Enter)"
+                      title={t('AI_CHAT_SIDEBAR.SEND_ENTER')}
                       disabled={!input.trim() || previewState?.mode === 'review'}
                     >
-                      Send <IconCornerDownLeft size={12} />
+                      {t('AI_CHAT_SIDEBAR.SEND')} <IconCornerDownLeft size={12} />
                     </button>
                   )}
                 </div>

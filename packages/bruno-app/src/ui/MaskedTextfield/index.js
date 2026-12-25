@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { IconEye, IconEyeOff } from '@tabler/icons';
 import InputWrapper from 'ui/InputWrapper';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 /**
  * MaskedTextfield - A multiline secret input with visibility toggle
@@ -44,6 +45,7 @@ const MaskedTextfield = ({
   className,
   'data-testid': testId
 }) => {
+  const { t } = useTranslation();
   const [internalVisible, setInternalVisible] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
 
@@ -94,7 +96,7 @@ const MaskedTextfield = ({
             onBlur={() => setIsFocused(false)}
           />
           {!disabled && (
-            <button type="button" className="masked-textfield-toggle" onClick={handleToggle} aria-label={isVisible ? 'Hide value' : 'Show value'}>
+            <button type="button" className="masked-textfield-toggle" onClick={handleToggle} aria-label={isVisible ? t('UI.HIDE_VALUE') : t('UI.SHOW_VALUE')}>
               {isVisible ? <IconEyeOff size={16} strokeWidth={2} /> : <IconEye size={16} strokeWidth={2} />}
             </button>
           )}

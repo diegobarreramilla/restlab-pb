@@ -1,0 +1,24 @@
+{
+  "RESPONSE_EXAMPLE": {
+    "EXAMPLE_NAME": "Example Name<c0>*</c0>",
+    "PRETTIFY": "Prettify",
+    "ENTER_EXAMPLE_DESCRIPTION": "Enter example description...",
+    "IS_ALREADY_ADDED": "\"{{fileBasename}}\" is already added",
+    "QUERY_PARAMETERS": "Query parameters",
+    "PATH_PARAMETERS": "Path parameters",
+    "PATH_VARIABLES_ARE_AUTOMATICALLY_ADDED_WHENEVER": "Path variables are automatically added whenever the<c0>:name</c0>template is used in the URL.",
+    "FOR_EXAMPLE": "For example:",
+    "SELECT_STATUS": "Select status",
+    "TRY_RESULT": "Try Result",
+    "ENTER_EXAMPLE_NAME": "Enter example name",
+    "ENTER_EXAMPLE_DESCRIPTION_2": "Enter example description",
+    "EDIT_EXAMPLE": "Edit Example",
+    "TRY": "Try",
+    "OPEN_THIS_EXAMPLE_AS_A_NEW": "Open this example as a new request and send it",
+    "FAILED_TO_TRY_EXAMPLE": "Failed to try example",
+    "CREATE_RESPONSE_EXAMPLE": "Create Response Example",
+    "CREATE_EXAMPLE": "Create Example",
+    "FILES_ALREADY_ADDED_SKIPPED_one": "{{count}} file is already added — skipped",
+    "FILES_ALREADY_ADDED_SKIPPED_other": "{{count}} files are already added — skipped"
+  }
+}

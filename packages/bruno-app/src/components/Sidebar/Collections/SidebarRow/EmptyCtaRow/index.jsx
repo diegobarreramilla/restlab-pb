@@ -5,8 +5,10 @@ import MenuDropdown from 'ui/MenuDropdown';
 import { useSidebarAccordion } from 'components/Sidebar/SidebarAccordionContext';
 import { createEmptyStateMenuItems } from 'utils/collections/emptyStateRequest';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const EmptyCtaRow = ({ collection, itemUid = null, depth = 1 }) => {
+  const { t } = useTranslation();
   const { dropdownContainerRef } = useSidebarAccordion();
   const dispatch = useDispatch();
 
@@ -31,7 +33,7 @@ const EmptyCtaRow = ({ collection, itemUid = null, depth = 1 }) => {
             appendTo={dropdownContainerRef?.current || document.body}
             popperOptions={{ strategy: 'fixed' }}
           >
-            <button className="ml-1 add-request-link">+ Add request</button>
+            <button className="ml-1 add-request-link">{t('SIDEBAR.ADD_REQUEST')}</button>
           </MenuDropdown>
         </div>
       </div>

@@ -1,4 +1,5 @@
 const { app } = require('electron');
+const { t } = require('../i18n');
 
 class SystemMonitor {
   constructor() {
@@ -47,7 +48,7 @@ class SystemMonitor {
       const currentTime = new Date();
 
       if (metrics.length === 0) {
-        throw new Error('No metrics found');
+        throw new Error(t('ERRORS.NO_METRICS_FOUND'));
       }
 
       if (this.startTime == null) {
@@ -69,7 +70,7 @@ class SystemMonitor {
       }
 
       const uptime = (currentTime - this.startTime) / 1000;
-      var processes = metrics.map((metric) => ({
+      let processes = metrics.map((metric) => ({
         pid: metric.pid,
         title: metric.title,
         memory: metric.memory.workingSetSize * 1024,

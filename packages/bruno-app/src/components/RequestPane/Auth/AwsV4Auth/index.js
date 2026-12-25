@@ -7,8 +7,10 @@ import { updateAuth } from 'providers/ReduxStore/slices/collections';
 import { sendRequest, saveRequest } from 'providers/ReduxStore/slices/collections/actions';
 import StyledWrapper from './StyledWrapper';
 import SensitiveFieldWarning from 'components/SensitiveFieldWarning';
+import { useTranslation } from 'react-i18next';
 
 const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
 
@@ -130,7 +132,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
 
   return (
     <StyledWrapper className="mt-2 w-full">
-      <label className="block mb-1">Access Key ID</label>
+      <label className="block mb-1">{t('REQUEST_PANE.ACCESS_KEY_ID')}</label>
       <div className="single-line-editor-wrapper mb-3">
         <SingleLineEditor
           value={awsv4Auth.accessKeyId || ''}
@@ -145,7 +147,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
         />
       </div>
 
-      <label className="block mb-1">Secret Access Key</label>
+      <label className="block mb-1">{t('REQUEST_PANE.SECRET_ACCESS_KEY')}</label>
       <div className="single-line-editor-wrapper mb-3 flex items-center">
         <SingleLineEditor
           value={awsv4Auth.secretAccessKey || ''}
@@ -163,7 +165,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
         <SensitiveFieldWarning fieldName="awsv4-secret-access-key" secretName="secretAccessKey" value={awsv4Auth?.secretAccessKey} collection={collection} item={item} fieldKey="secretAccessKey" onReplaceValue={handleSecretAccessKeyChange} />
       </div>
 
-      <label className="block mb-1">Session Token</label>
+      <label className="block mb-1">{t('REQUEST_PANE.SESSION_TOKEN')}</label>
       <div className="single-line-editor-wrapper mb-3 flex items-center">
         <SingleLineEditor
           value={awsv4Auth.sessionToken || ''}
@@ -180,7 +182,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
         <SensitiveFieldWarning fieldName="awsv4-session-token" secretName="sessionToken" value={awsv4Auth?.sessionToken} collection={collection} item={item} fieldKey="sessionToken" onReplaceValue={handleSessionTokenChange} />
       </div>
 
-      <label className="block mb-1">Service</label>
+      <label className="block mb-1">{t('REQUEST_PANE.SERVICE')}</label>
       <div className="single-line-editor-wrapper mb-3">
         <SingleLineEditor
           value={awsv4Auth.service || ''}
@@ -195,7 +197,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
         />
       </div>
 
-      <label className="block mb-1">Region</label>
+      <label className="block mb-1">{t('REQUEST_PANE.REGION')}</label>
       <div className="single-line-editor-wrapper mb-3">
         <SingleLineEditor
           value={awsv4Auth.region || ''}
@@ -210,7 +212,7 @@ const AwsV4Auth = ({ item, collection, updateAuth, request, save, readOnly }) =>
         />
       </div>
 
-      <label className="block mb-1">Profile Name</label>
+      <label className="block mb-1">{t('REQUEST_PANE.PROFILE_NAME')}</label>
       <div className="single-line-editor-wrapper">
         <SingleLineEditor
           value={awsv4Auth.profileName || ''}

@@ -64,6 +64,7 @@
     "dev:watch": "node ./scripts/dev-hot-reload.js",
     "dev:web": "npm run dev --workspace=packages/bruno-app",
     "build:web": "npm run build --workspace=packages/bruno-app",
+    "pack:cli": "node scripts/pack-cli.js",
     "dev:electron": "npm run dev --workspace=packages/bruno-electron",
     "dev:electron:debug": "npm run debug --workspace=packages/bruno-electron",
     "storybook": "npm run storybook --workspace=packages/bruno-app",
@@ -106,13 +107,13 @@
     ]
   },
   "overrides": {
-    "axios": "1.21.0",
-    "tar": "7.5.22",
+    "axios": "1.22.0",
+    "tar": "7.5.24",
     "app-builder-lib": {
-      "tar": "7.5.22"
+      "tar": "7.5.24"
     },
     "@mapbox/node-pre-gyp": {
-      "tar": "7.5.22"
+      "tar": "7.5.24"
     },
     "brace-expansion@5": "5.0.12",
     "minimatch@10": {
@@ -125,6 +126,7 @@
       "diff": "5.2.2"
     },
     "swagger-ui-react": {
+      "dompurify": "3.5.2",
       "js-yaml": "4.3.2"
     },
     "httpsnippet": {

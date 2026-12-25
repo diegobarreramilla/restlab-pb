@@ -23,8 +23,10 @@ import StyledWrapper from './StyledWrapper';
 import { useSidebarAccordion } from 'components/Sidebar/SidebarAccordionContext';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
+import { useTranslation } from 'react-i18next';
 
 const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMenu, isItemMultiDragDisabled, multiDragCollections, multiDragItems }) => {
+  const { t } = useTranslation();
   const { dropdownContainerRef } = useSidebarAccordion();
   const dispatch = useDispatch();
   const activeTabUid = useSelector((state) => state.tabs?.activeTabUid);
@@ -146,7 +148,7 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
     ) {
       setGenerateCodeItemModalOpen(true);
     } else {
-      toast.error('URL is required');
+      toast.error(t('SIDEBAR.URL_IS_REQUIRED'));
     }
   };
 
@@ -162,7 +164,6 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
     }));
     dispatch(saveRequest(item.uid, collection.uid, true))
       .then(() => {
-        toast.success(`Example renamed to "${newName}"`);
         setShowRenameModal(false);
       });
   };
@@ -173,21 +174,21 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
       {
         id: 'rename',
         leftSection: IconEdit,
-        label: 'Rename',
+        label: t('COMMON.RENAME'),
         onClick: handleRename,
         testId: 'response-example-rename-option'
       },
       {
         id: 'clone',
         leftSection: IconCopy,
-        label: 'Clone',
+        label: t('SIDEBAR.CLONE'),
         onClick: handleClone,
         testId: 'response-example-clone-option'
       },
       {
         id: 'generate-code',
         leftSection: IconCode,
-        label: 'Generate Code',
+        label: t('COMMON.GENERATE_CODE'),
         onClick: handleGenerateCode,
         testId: 'response-example-generate-code-option'
       },
@@ -195,7 +196,7 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
       {
         id: 'delete',
         leftSection: IconTrash,
-        label: 'Delete',
+        label: t('COMMON.DELETE'),
         className: 'delete-item',
         onClick: handleDelete,
         testId: 'response-example-delete-option'
@@ -270,19 +271,19 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
       {showRenameModal && (
         <Modal
           size="sm"
-          title="Rename Example"
+          title={t('SIDEBAR.RENAME_EXAMPLE')}
           handleCancel={() => {
             setShowRenameModal(false);
             setEditName(example.name); // Reset to original name on cancel
           }}
           handleConfirm={() => handleRenameConfirm(editName)}
-          confirmText="Rename"
-          cancelText="Cancel"
+          confirmText={t('COMMON.RENAME')}
+          cancelText={t('COMMON.CANCEL')}
           confirmDisabled={!editName || !editName.trim()}
         >
           <div>
             <label htmlFor="renameExampleName" className="block font-medium">
-              Example Name
+              {t('SIDEBAR.EXAMPLE_NAME')}
             </label>
             <input
               data-testid="rename-example-name-input"
@@ -291,7 +292,7 @@ const ExampleItem = ({ example, item, collection, depth, searchText, openBulkMen
               className="textbox mt-2"
               value={editName}
               onChange={(e) => setEditName(e.target.value)}
-              placeholder="Enter example name..."
+              placeholder={t('SIDEBAR.ENTER_EXAMPLE_NAME')}
               autoFocus
               required
             />

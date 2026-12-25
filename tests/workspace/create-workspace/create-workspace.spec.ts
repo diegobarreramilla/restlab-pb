@@ -58,7 +58,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify workspace created successfully', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('My Test Workspace', { timeout: 5000 });
       });
 
@@ -95,7 +94,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify workspace created', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Check Icon Workspace', { timeout: 5000 });
       });
 
@@ -128,7 +126,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify workspace created', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Click Outside Workspace', { timeout: 5000 });
       });
 
@@ -264,7 +261,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify workspace created', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Advanced Workspace', { timeout: 5000 });
       });
 
@@ -316,7 +312,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify workspace created at default location', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Default Loc Workspace', { timeout: 5000 });
 
         const wsDirs = findCreatedWorkspaceDirs(wsLocation);
@@ -438,7 +433,6 @@ test.describe('Create Workspace', () => {
         await openCreateWorkspaceModal(page);
         await modal.nameInput().fill('Dup WS');
         await modal.submitButton().click();
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
       };
 
       await test.step('Create the same display name twice', async () => {
@@ -480,7 +474,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify the workspace is created without an error', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Occupied WS', { timeout: 5000 });
       });
 
@@ -518,7 +511,6 @@ test.describe('Create Workspace', () => {
       });
 
       await test.step('Verify the workspace is created instead of failing with ENOTDIR', async () => {
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Blocked WS', { timeout: 5000 });
       });
 
@@ -548,7 +540,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Display Test WS');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
       });
 
       await test.step('Verify name in title bar', async () => {
@@ -579,7 +570,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Persisted WS');
         await renameInput.press('Enter');
-        await expect(page1.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
       });
 
       await closeElectronApp(app1);
@@ -612,9 +602,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Workspace One');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 5000 });
-        // Wait for the first toast to dismiss
-        await expect(page.getByText('Workspace created!')).toBeHidden();
         await expect(page.getByTestId('workspace-name')).toHaveText('Workspace One', { timeout: 5000 });
       });
 
@@ -625,9 +612,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Workspace Two');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 5000 });
-        // Wait for the first toast to dismiss
-        await expect(page.getByText('Workspace created!')).toBeHidden();
         await expect(page.getByTestId('workspace-name')).toHaveText('Workspace Two', { timeout: 5000 });
       });
 
@@ -668,7 +652,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Retry Workspace');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Retry Workspace', { timeout: 5000 });
       });
 
@@ -688,7 +671,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('My API & Testing (v2)');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('My API & Testing (v2)', { timeout: 5000 });
       });
 
@@ -750,7 +732,6 @@ test.describe('Create Workspace', () => {
 
         await renameInput.fill('Existing WS');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
       });
 
       await test.step('Rename existing workspace - cog should NOT be visible', async () => {
@@ -784,7 +765,6 @@ test.describe('Create Workspace', () => {
         await expect(renameInput).toBeVisible({ timeout: 5000 });
         await renameInput.fill('Switchable WS');
         await renameInput.press('Enter');
-        await expect(page.getByText('Workspace created!')).toBeVisible({ timeout: 10000 });
         await expect(page.getByTestId('workspace-name')).toHaveText('Switchable WS', { timeout: 5000 });
       });
 

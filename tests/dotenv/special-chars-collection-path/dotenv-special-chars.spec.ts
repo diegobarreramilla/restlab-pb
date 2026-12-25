@@ -34,9 +34,6 @@ test.describe('DotEnv file in collection with special characters in path', () =>
       // Type the .env file name and press Enter
       const nameInput = page.locator('.environment-name-input');
       await nameInput.press('Enter');
-
-      // Wait for success toast
-      await expect(page.getByText('.env file created!')).toBeVisible();
     });
 
     await test.step('Verify .env file is detected by watcher and shown in UI', async () => {

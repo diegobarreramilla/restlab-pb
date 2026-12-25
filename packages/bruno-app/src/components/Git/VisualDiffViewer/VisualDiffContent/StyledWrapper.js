@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import styled from 'styled-components';
 
 const StyledWrapper = styled.div`
@@ -109,7 +110,7 @@ const StyledWrapper = styled.div`
   }
 
   .empty-placeholder::after {
-    content: 'No content';
+    content: '${() => i18n.t('MESSAGES.NO_CONTENT')}';
   }
 
   .diff-section {

@@ -13,8 +13,10 @@ import {
   saveMockServerInstance,
   updateMockServerTabName
 } from 'utils/mock-server/mock-server-instances';
+import { useTranslation } from 'react-i18next';
 
 const RenameMockServerModal = ({ instance, onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const inputRef = useRef();
   const activeWorkspaceUid = useSelector((state) => state.workspaces.activeWorkspaceUid);
@@ -31,14 +33,14 @@ const RenameMockServerModal = ({ instance, onClose }) => {
     validationSchema: Yup.object({
       name: Yup.string()
         .trim()
-        .min(1, 'Must be at least 1 character')
-        .max(255, 'Must be 255 characters or less')
+        .min(1, t('COMMON.MIN_1_CHARACTER'))
+        .max(255, t('COMMON.MAX_255_CHARACTERS'))
         .test('is-valid-name', function (value) {
           const error = getMockServerNameError(value);
           return error ? this.createError({ message: error }) : true;
         })
-        .required('Name is required')
-        .test('duplicate-name', 'A mock server with this name already exists', (value) => (
+        .required(t('COMMON.NAME_IS_REQUIRED'))
+        .test('duplicate-name', t('MOCK_SERVER.A_MOCK_SERVER_WITH_THIS_NAME'), (value) => (
           !isMockServerNameTaken(existingInstances, value, storedInstance.uid)
         ))
     }),
@@ -51,10 +53,9 @@ const RenameMockServerModal = ({ instance, onClose }) => {
       try {
         await dispatch(saveMockServerInstance(nextInstance));
         dispatch(updateMockServerTabName(nextInstance));
-        toast.success('Mock server renamed');
         onClose();
       } catch (err) {
-        toast.error(err?.message || 'Failed to rename mock server');
+        toast.error(err?.message || t('MOCK_SERVER.FAILED_TO_RENAME_MOCK_SERVER'));
       }
     }
   });
@@ -75,8 +76,8 @@ const RenameMockServerModal = ({ instance, onClose }) => {
     <Portal>
       <Modal
         size="md"
-        title="Rename Mock Server"
-        confirmText="Rename"
+        title={t('MOCK_SERVER.RENAME_MOCK_SERVER')}
+        confirmText={t('COMMON.RENAME')}
         handleConfirm={() => formik.handleSubmit()}
         handleCancel={handleCancel}
         dataTestId="mock-server-rename-modal"
@@ -84,7 +85,7 @@ const RenameMockServerModal = ({ instance, onClose }) => {
         <form className="bruno-form" onSubmit={(event) => event.preventDefault()}>
           <div>
             <label htmlFor="mock-server-rename-name" className="block font-medium">
-              Name
+              {t('COMMON.NAME')}
             </label>
             <input
               id="mock-server-rename-name"

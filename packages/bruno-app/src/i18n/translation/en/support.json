@@ -1,0 +1,22 @@
+{
+  "SUPPORT": {
+    "HELP": "Help",
+    "COMMUNITY": "Community",
+    "DOCUMENTATION_DESCRIPTION": "Guides, references and examples",
+    "REPORT_ISSUES_DESCRIPTION": "File a bug or request a feature",
+    "DISCORD_DESCRIPTION": "Ask questions, talk to the team",
+    "GITHUB_DESCRIPTION": "Source, releases and discussions",
+    "TWITTER_DESCRIPTION": "Release notes and announcements",
+    "LINKEDIN_DESCRIPTION": "Company news and updates",
+    "DIAGNOSTICS": "Diagnostic information",
+    "DIAGNOSTICS_DESCRIPTION": "RestLab collects nothing about you, so a bug report depends on what you tell us. This text lists your RestLab, Electron and system versions and a few settings (on or off, never addresses, paths, names or keys). Read it, copy it and paste it into the report.",
+    "DIAGNOSTICS_SHOW": "Show diagnostic information",
+    "DIAGNOSTICS_COPY": "Copy",
+    "DIAGNOSTICS_COPIED": "Diagnostic information copied",
+    "DIAGNOSTICS_COPY_FAILED": "Could not copy the text",
+    "DIAGNOSTICS_FAILED": "Could not gather the diagnostic information",
+    "LICENSES": "Third-party licenses",
+    "LICENSES_DESCRIPTION": "The open source packages RestLab includes, with their licenses",
+    "LICENSES_FAILED": "Could not open the licenses"
+  }
+}

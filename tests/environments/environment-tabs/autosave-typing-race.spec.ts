@@ -30,6 +30,8 @@ test.describe('Autosave does not clobber in-flight environment edits', () => {
   test.afterEach(async ({ page }) => {
     if (!page.isClosed()) {
       await closeAllCollections(page);
+      // The tests that run next in this app count on unsaved edits staying unsaved
+      await setAutoSave(page, { enabled: false });
     }
   });
 

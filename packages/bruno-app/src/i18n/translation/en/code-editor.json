@@ -1,0 +1,21 @@
+{
+  "CODE_EDITOR": {
+    "ENABLE_FULL_EDITOR": "enable full editor",
+    "DISABLE_FULL_EDITOR": "disable full editor",
+    "PLAIN_TEXT": "plain text",
+    "HIDE_REPLACE": "Hide replace",
+    "SHOW_REPLACE": "Show replace",
+    "N0_RESULTS": "0 results",
+    "REGEX_SEARCH": "Regex search",
+    "CASE_SENSITIVE": "Case sensitive",
+    "WHOLE_WORD": "Whole word",
+    "PREVIOUS_SHIFT_ENTER": "Previous (Shift+Enter)",
+    "NEXT_ENTER": "Next (Enter)",
+    "REPLACE": "Replace",
+    "REPLACE_ALL": "Replace all",
+    "STATUS": "{{size}} · {{mode}} mode",
+    "STATUS_DEGRADED": "{{size}} · {{mode}} mode · editor features turned off for performance",
+    "FORM_MODE": "form",
+    "CODE_EDITOR": "Code Editor"
+  }
+}

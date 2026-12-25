@@ -3,6 +3,7 @@ import { merge } from 'lodash-es';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
+import { spawnSync, type ChildProcess } from 'child_process';
 import { version } from '../packages/bruno-app/package.json';
 
 const electronAppPath = path.join(__dirname, '../packages/bruno-electron');
@@ -21,7 +22,8 @@ const defaultPreferences = {
     onboarding: {
       hasLaunchedBefore: true,
       hasSeenWelcomeModal: true,
-      lastSeenVersion: version
+      lastSeenVersion: version,
+      importCardDismissed: true
     },
     ai: {
       enabled: false
@@ -34,6 +36,18 @@ const defaultPreferences = {
 };
 
 const existsAsync = (filepath: string) => fs.promises.access(filepath).then(() => true).catch(() => false);
+
+// Some specs write in the fixture folder of the repository, so a file can go while another worker copies it.
+async function copyFixture(src: string, dest: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fs.promises.cp(src, dest, { recursive: true });
+    } catch (error) {
+      if (attempt === 5 || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
 
 async function recursiveCopy(src: string, dest: string) {
   if (!await existsAsync(src)) {
@@ -165,8 +179,29 @@ export async function closeElectronApp(app: ElectronApplication) {
   );
 
   if (closed === WITH_TIMEOUT) {
-    try { app.process()?.kill('SIGKILL'); } catch { /* already dead */ }
+    const child = app.process();
+    // Playwright sees the app as closed once nothing holds its output open, helpers and children included
+    const outputClosed = new Promise<void>((resolve) => child.once('close', () => resolve()));
+    killProcessTree(child);
+    await withTimeout(outputClosed, 5000);
   }
+}
+
+/**
+ * Kill the app with everything it started. `child.kill()` ends the main process only, and marks it as killed:
+ * Playwright then skips its own forced kill and waits, until the worker teardown times out, for children that
+ * still hold the output open.
+ */
+function killProcessTree({ pid }: ChildProcess) {
+  if (!pid) return;
+  try {
+    if (process.platform === 'win32') {
+      spawnSync('taskkill', ['/pid', String(pid), '/T', '/F']);
+    } else {
+      // Playwright starts the app as the leader of its own process group
+      process.kill(-pid, 'SIGKILL');
+    }
+  } catch { /* already dead */ }
 }
 
 export type FakeClipboard = {
@@ -227,7 +262,7 @@ export const test = baseTest.extend<
 
     if (srcPath) {
       const tmpDir = await createTmpDir(path.basename(srcPath));
-      await fs.promises.cp(srcPath, tmpDir, { recursive: true });
+      await copyFixture(srcPath, tmpDir);
       // Normalize to forward slashes so the path is valid JSON when substituted
       // into template files (e.g. preferences.json). Windows paths with backslashes
       // produce invalid JSON escape sequences such as \U, \A, \T, etc.
@@ -244,7 +279,7 @@ export const test = baseTest.extend<
     const srcPath = path.join(testDir, 'fixtures', 'workspace');
     if (fs.existsSync(srcPath)) {
       const tmpDir = await createTmpDir('workspace');
-      await fs.promises.cp(srcPath, tmpDir, { recursive: true });
+      await copyFixture(srcPath, tmpDir);
       await use(tmpDir);
     } else {
       await use(null);
@@ -313,6 +348,9 @@ export const test = baseTest.extend<
             DISABLE_SAMPLE_COLLECTION_IMPORT: 'true',
             PLAYWRIGHT: 'true',
             DISABLE_SINGLE_INSTANCE: 'true',
+            // RestLab hides Bruno's mock servers (bruno-electron/src/store/hidden-features.js); the suite keeps
+            // testing them. tests/mock-server/mock-server-hidden.spec.ts checks the app as shipped.
+            RESTLAB_SHOW_HIDDEN_FEATURES: 'true',
             ...dotEnv
           }
         });

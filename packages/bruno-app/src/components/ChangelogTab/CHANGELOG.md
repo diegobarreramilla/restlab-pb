@@ -6,8 +6,44 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 
 * **No telemetry.** The analytics code was removed, not just switched off.
 * **No announcements.** The notifications bell, which only showed announcements from another project's server, is gone.
+* **One exception, once a day.** RestLab reads the list of its own releases to find updates, and sends nothing about you. Strict network mode stops it.
+* **Images from other servers wait for you.** A collection's documentation loads them only when you press Load.
 * **OAuth2 works on your machine.** The sign-in redirect returns to a short-lived local address, so no web page has to hand the code back to the app.
-* **Generated API docs are self-contained.** The file embeds its viewer and opens with no internet connection.
+
+### A failed request points at the cause
+
+* **A 500 offers a way forward.** Connect your server's logs from the response itself. Send again and RestLab shows the likely cause and opens the line of code.
+* **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
+* **`restlab check`** looks for problems in a collection from the terminal, and `--drift` compares it with your project. Its exit code makes a CI job fail.
+
+### Your own coding agent can use RestLab
+
+* **A local MCP server.** Turn it on in Preferences › Agent and Claude Code, Codex, Cursor or another agent can read the last failed request, with its server log lines and the route in your code. It listens only on your computer and is off until you turn it on.
+* **It proposes, you decide.** The agent can send a request again to check its fix, and leaves its changes to your requests unsaved for you to review. Secret values stay hidden from it.
+
+### Test who can read what
+
+Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.
+
+### Git, without leaving the app
+
+* **Changes, history and branches** of a collection, shown as requests instead of raw text.
+* **Conflicts part by part.** Keep your headers and their body, and see who changed each one.
+* **Nothing runs by surprise.** A repository whose own configuration runs commands is not touched until you trust it.
+
+### Come from Postman without losing work
+
+Collections in the v2.0, v2.1 and v3 formats are imported, with a report of anything that could not be carried over.
+
+### Documentation you can hand over
+
+* **One light file, no connection.** Generate Docs writes a page with search, code samples, your saved examples and an environment switch. It works for one folder too, and prints to PDF.
+* **Secrets stay out.** Tokens and passwords written by hand become variables, and RestLab tells you how many.
+* **From the terminal.** `restlab docs generate` writes the same page, or Markdown for a repository or an AI agent.
+
+### Large responses open at once
+
+The first part of a response over 10 MB shows immediately, with buttons to show it all or save it to a file.
 
 ### You always know when you are offline
 
@@ -22,8 +58,15 @@ A short label at the top of the window says when the computer has no route to th
 * **Secrets are hidden, and put back for you.** Tokens, passwords and keys in your requests are replaced with numbered placeholders before sending. When the assistant rewrites a script, the real values return when you apply the change.
 * **Autocomplete is a separate switch** and stays off until you enable it.
 
+### The app adapts to you
+
+* **English and Spanish**, themes you can import, and Vim mode in the code editors (Preferences › Keybindings).
+* **Portable mode.** Create a `restlab-data` folder next to the app and everything stays in it, ready for a USB drive.
+* **Updates on your terms.** Install, postpone or skip a version. Security fixes always install, when you close the app.
+
 ### Housekeeping
 
+* The licences of everything RestLab is built with are in Preferences › Support.
 * The app is now called RestLab. Collection files keep the same formats and still open in other tools that read them.
 * Help, Support and the error screens link to RestLab's own guide, issue tracker and source code, and to no other project.
 * RestLab has its own application icon.

@@ -89,7 +89,12 @@ test.describe('Welcome Modal', () => {
       await expect(welcomeModal.getByText('Where should we store your collections?')).toBeVisible();
       await welcomeModal.getByRole('button', { name: 'Next' }).click();
 
-      // Step 4: Actions
+      // Step 4: Updates, on by default
+      await expect(welcomeModal.getByText('Keep RestLab up to date?')).toBeVisible();
+      await expect(welcomeModal.getByTestId('welcome-automatic-updates')).toBeChecked();
+      await welcomeModal.getByRole('button', { name: 'Next' }).click();
+
+      // Step 5: Actions
       await expect(welcomeModal.getByText('Ready to go!')).toBeVisible();
     } finally {
       if (app) {
@@ -109,6 +114,7 @@ test.describe('Welcome Modal', () => {
 
       // Navigate to last step
       await welcomeModal.getByRole('button', { name: 'Get Started' }).click();
+      await welcomeModal.getByRole('button', { name: 'Next' }).click();
       await welcomeModal.getByRole('button', { name: 'Next' }).click();
       await welcomeModal.getByRole('button', { name: 'Next' }).click();
 

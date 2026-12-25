@@ -25,10 +25,12 @@ import GitNotFoundModal from 'components/Git/GitNotFoundModal/index';
 import SkippedPathsWarning from 'components/SkippedPathsWarning';
 import toast from 'react-hot-toast';
 import get from 'lodash/get';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY_BRANCH_LISTING = { branches: [], defaultBranch: '', loading: false, failed: false };
 
 const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null }) => {
+  const { t } = useTranslation();
   const [collectionPaths, setCollectionPaths] = useState([]);
   const [skippedCollectionPaths, setSkippedCollectionPaths] = useState([]);
   const [selectedCollectionPaths, setSelectedCollectionPaths] = useState([]);
@@ -54,7 +56,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
       setSteps((prev) =>
         prev.map((step) =>
           step.step === 'clone' && !step?.completed
-            ? { ...step, title: 'Cloning repository', completed: false, info: progressData.progressData }
+            ? { ...step, title: t('SIDEBAR.CLONING_REPOSITORY'), completed: false, info: progressData.progressData }
             : step
         )
       );
@@ -86,18 +88,18 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
       ...prev,
       {
         step: 'clone',
-        title: 'Cloning repository',
+        title: t('SIDEBAR.CLONING_REPOSITORY'),
         completed: false
       }
     ]);
   };
 
   const cloneFinished = () => {
-    toast.success('Repository cloned successfully');
+    toast.success(t('SIDEBAR.REPOSITORY_CLONED_SUCCESSFULLY'));
     setSteps((prev) =>
       prev.map((step) =>
         step.step === 'clone'
-          ? { ...step, title: 'Cloning successful', completed: true, info: '' }
+          ? { ...step, title: t('SIDEBAR.CLONING_SUCCESSFUL'), completed: true, info: '' }
           : step
       )
     );
@@ -107,7 +109,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
     setSteps((prev) =>
       prev.map((step) =>
         step.step === 'clone'
-          ? { ...step, title: 'Cloning failed', completed: true, error: true }
+          ? { ...step, title: t('SIDEBAR.CLONING_FAILED'), completed: true, error: true }
           : step
       )
     );
@@ -118,17 +120,17 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
       ...prev,
       {
         step: 'scan',
-        title: 'Scanning for collections',
+        title: t('SIDEBAR.SCANNING_FOR_COLLECTIONS'),
         completed: false
       }
     ]);
   };
 
   const scanFinished = () => {
-    toast.success('Repository scanned successfully');
+    toast.success(t('SIDEBAR.REPOSITORY_SCANNED_SUCCESSFULLY'));
     setSteps((prev) =>
       prev.map((step) =>
-        step.step === 'scan' ? { ...step, title: 'Scan successful', completed: true, info: '' } : step
+        step.step === 'scan' ? { ...step, title: t('SIDEBAR.SCAN_SUCCESSFUL'), completed: true, info: '' } : step
       )
     );
   };
@@ -141,8 +143,8 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
       branch: ''
     },
     validationSchema: Yup.object({
-      repositoryUrl: Yup.string().required('Repository URL is required'),
-      collectionLocation: Yup.string().min(1, 'Location is required').required('Location is required')
+      repositoryUrl: Yup.string().required(t('SIDEBAR.REPOSITORY_URL_IS_REQUIRED')),
+      collectionLocation: Yup.string().min(1, t('COMMON.LOCATION_IS_REQUIRED')).required(t('COMMON.LOCATION_IS_REQUIRED'))
     }),
     onSubmit: async (values) => {
       try {
@@ -232,14 +234,14 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
           onClick={handleBackButtonClick}
           data-testid="clone-git-repository-modal-back-btn"
         >
-          Back
+          {t('COMMON.BACK')}
         </Button>
       );
     }
     if (isScanCompleted() && collectionPaths?.length > 0) {
       return (
         <SelectionFooter>
-          <span>{selectedCollectionPaths.length}</span> of {collectionPaths.length} selected
+          <span>{selectedCollectionPaths.length}</span> {' '}{t('SIDEBAR.OF_SELECTED', { length: collectionPaths.length })}
         </SelectionFooter>
       );
     }
@@ -269,10 +271,10 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
 
   const getConfirmText = () =>
     !steps.length
-      ? 'Clone'
+      ? t('GIT.CLONE')
       : steps.some((step) => !step.completed || step.error || (isScanCompleted() && !collectionPaths?.length))
-        ? 'Close'
-        : 'Open';
+        ? t('COMMON.CLOSE')
+        : t('COMMON.OPEN');
 
   if (!gitVersion) {
     return <GitNotFoundModal onClose={onClose} />;
@@ -282,7 +284,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
     <Portal id="clone-repository-portal">
       <Modal
         size="md"
-        title="Clone Git Repository"
+        title={t('SIDEBAR.CLONE_GIT_REPOSITORY')}
         confirmText={getConfirmText()}
         handleConfirm={handleConfirm}
         handleCancel={onClose}
@@ -312,7 +314,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                   : (
                       <>
                         <label htmlFor="repository-url" className="flex items-center font-semibold">
-                          Git Repository URL
+                          {t('SIDEBAR.GIT_REPOSITORY_URL')}
                         </label>
                         <input
                           id="repository-url"
@@ -333,7 +335,7 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                   <div className="text-red-500">{formik.errors.repositoryUrl}</div>
                 )}
                 <label htmlFor="collection-location" className="block font-semibold mt-3">
-                  Location
+                  {t('COMMON.LOCATION')}
                 </label>
                 <input
                   id="collection-location"
@@ -353,12 +355,12 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                 )}
                 <div className="mt-1">
                   <span className="text-link cursor-pointer hover:underline" onClick={browse}>
-                    Browse
+                    {t('COMMON.BROWSE')}
                   </span>
                 </div>
                 <Select
                   className="branch-select mt-5"
-                  label="Branch"
+                  label={t('SIDEBAR.BRANCH')}
                   data={branchListing.branches}
                   value={formik.values.branch || branchListing.defaultBranch}
                   onChange={(branch) => formik.setFieldValue('branch', branch || '')}
@@ -367,13 +369,13 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
                   loading={branchListing.loading}
                   rightSection={branchListing.loading ? undefined : <IconChevronDown size={12} strokeWidth={2} />}
                   disabled={!branchListing.branches.length}
-                  placeholder={branchListing.loading ? 'Loading branches...' : 'Repository default'}
-                  nothingFoundMessage="No branches match your search"
+                  placeholder={branchListing.loading ? t('SIDEBAR.LOADING_BRANCHES') : t('SIDEBAR.REPOSITORY_DEFAULT')}
+                  nothingFoundMessage={t('SIDEBAR.NO_BRANCHES_MATCH_YOUR_SEARCH')}
                   data-testid="clone-git-repository-branch-select"
                 />
                 {branchListing.failed && (
                   <div className="text-muted text-xs mt-1">
-                    Branches could not be listed for this repository. Cloning will use the default branch.
+                    {t('SIDEBAR.BRANCHES_COULD_NOT_BE_LISTED_FOR')}
                   </div>
                 )}
               </div>
@@ -406,17 +408,17 @@ const CloneGitRepository = ({ onClose, onFinish, collectionRepositoryUrl = null 
               )}
               {isScanCompleted() && (
                 <div className="w-full min-w-0 flex flex-col gap-3">
-                  <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
+                  <SkippedPathsWarning paths={skippedCollectionPaths} />
                   {collectionPaths.length === 0 && (
                     <div className="scan-warning flex items-start gap-2">
                       <IconAlertCircle className="scan-warning-icon" size={18} strokeWidth={1.5} />
-                      <div>No collections were found in this repository.</div>
+                      <div>{t('SIDEBAR.NO_COLLECTIONS_WERE_FOUND_IN_THIS')}</div>
                     </div>
                   )}
                   {collectionPaths.length > 0 && (
                     <SelectionList
-                      title="Collections"
-                      searchPlaceholder="Search Collections"
+                      title={t('COMMON.COLLECTIONS')}
+                      searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
                       items={collectionPaths}
                       selectedItems={selectedCollectionPaths}
                       onSelectAll={handleSelectAllCollections}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import VariableScopeIcon from 'components/VariableScopeIcon';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Row for a scope with no active environment. `isEditing` and `isSubmitting` are owned by
@@ -16,6 +17,7 @@ const InlineEnvironmentCreator = ({
   onCreate,
   testIdPrefix
 }) => {
+  const { t } = useTranslation();
   const [environmentName, setEnvironmentName] = useState('');
   const [error, setError] = useState(null);
 
@@ -30,14 +32,14 @@ const InlineEnvironmentCreator = ({
   const createEnvironment = () => {
     if (isSubmitting) return;
     if (!environmentName.trim()) {
-      setError('Environment name is required');
+      setError(t('MESSAGES.ENVIRONMENT_NAME_REQUIRED'));
       return;
     }
 
     setError(null);
     onCreate(scope, environmentName)
       .then(onCloseEdit)
-      .catch((createError) => setError(createError.message || 'Failed to create environment'));
+      .catch((createError) => setError(createError.message || t('MESSAGES.CREATE_ENVIRONMENT_FAILED')));
   };
 
   const handleKeyDown = (event) => {
@@ -59,8 +61,8 @@ const InlineEnvironmentCreator = ({
             type="text"
             autoFocus
             disabled={isSubmitting}
-            placeholder="Enter environment name"
-            aria-label={`${scope.label} name`}
+            placeholder={t('ENVIRONMENTS.ENTER_ENVIRONMENT_NAME')}
+            aria-label={t('ENVIRONMENTS.SCOPE_ENVIRONMENT_NAME', { context: scope.type.toUpperCase() })}
             className="create-env-input"
             value={environmentName}
             onChange={(event) => {
@@ -77,13 +79,13 @@ const InlineEnvironmentCreator = ({
             onClick={createEnvironment}
             data-testid={testId('create-env-submit')}
           >
-            {isSubmitting ? 'Creating…' : 'Create'}
+            {isSubmitting ? t('ENVIRONMENTS.CREATING') : t('COMMON.CREATE')}
           </button>
         </div>
       ) : (
         <div className="var-add-to-option scope-row">
           <VariableScopeIcon scopeType={scope.type} muted />
-          <span className="create-env-note" data-testid={testId('no-env')}>{`No ${scope.label} selected`}</span>
+          <span className="create-env-note" data-testid={testId('no-env')}>{t('ENVIRONMENTS.SCOPE_NO_ENVIRONMENT_SELECTED', { context: scope.type.toUpperCase() })}</span>
           <button
             type="button"
             className="var-add-to-link-button"
@@ -91,7 +93,7 @@ const InlineEnvironmentCreator = ({
             onClick={startEditing}
             data-testid={testId('create-env-link')}
           >
-            Create One
+            {t('ENVIRONMENTS.CREATE_ONE')}
           </button>
         </div>
       )}

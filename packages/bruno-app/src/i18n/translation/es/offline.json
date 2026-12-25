@@ -1,0 +1,9 @@
+{
+  "OFFLINE": {
+    "OFFLINE_TITLE": "Sin conexión de red. Tus colecciones y las peticiones a servidores locales siguen funcionando.",
+    "RESTORED_TITLE": "Conexión recuperada.",
+    "OFFLINE": "Sin conexión",
+    "BACK_ONLINE": "Conexión recuperada",
+    "WORKING_LOCALLY": "Trabajando en local"
+  }
+}

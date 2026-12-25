@@ -1,11 +1,12 @@
 import { get } from 'lodash';
 import { updateRequestBody } from 'providers/ReduxStore/slices/collections';
 import { IconPlus } from '@tabler/icons';
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { usePersistedState } from 'hooks/usePersistedState';
 import StyledWrapper from './StyledWrapper';
 import { SingleWSMessage } from './SingleWSMessage/index';
+import { useTranslation } from 'react-i18next';
 
 const getSelectedIndex = (messages) => {
   const idx = messages.findIndex((msg) => msg.selected);
@@ -13,6 +14,7 @@ const getSelectedIndex = (messages) => {
 };
 
 const WSBody = ({ item, collection, handleRun, onAddMessage }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const messagesContainerRef = useRef(null);
   const pinScrollRef = useRef(null);
@@ -48,7 +50,8 @@ const WSBody = ({ item, collection, handleRun, onAddMessage }) => {
   // inside it. A taller editor would overflow the pane and produce a second
   // scrollbar (the list) on top of the editor's own scroll.
   const [paneHeight, setPaneHeight] = useState(0);
-  useEffect(() => {
+  // Measured before the first paint, so the editors do not show at their provisional height
+  useLayoutEffect(() => {
     const el = messagesContainerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => setPaneHeight(el.clientHeight));
@@ -242,10 +245,10 @@ const WSBody = ({ item, collection, handleRun, onAddMessage }) => {
     return (
       <StyledWrapper>
         <div className="empty-state">
-          <p>No WebSocket messages available</p>
+          <p>{t('REQUEST_PANE.NO_WEBSOCKET_MESSAGES_AVAILABLE')}</p>
           <button className="add-message-link" data-testid="ws-add-message" onClick={onAddMessage}>
             <IconPlus size={14} strokeWidth={1.5} />
-            <span>Add message</span>
+            <span>{t('REQUEST_PANE.ADD_MESSAGE_2')}</span>
           </button>
         </div>
       </StyledWrapper>

@@ -109,6 +109,9 @@ const verifyPlacement = async (page, collectionName: string, requestName: string
   }
 };
 
+// One worker runs the file in order: run in parts, `afterAll` would close the collections between two tests
+test.describe.configure({ mode: 'default' });
+
 test.describe('OAuth 1.0 Runner', () => {
   test.afterAll(async ({ pageWithUserData: page }) => {
     await closeAllCollections(page);

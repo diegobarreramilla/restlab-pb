@@ -1,6 +1,8 @@
 import { IconChevronDown } from '@tabler/icons';
 import ToggleSwitch from 'components/ToggleSwitch';
 import { getPlatformModifierKey } from 'utils/common/platform';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 /**
  * Autocomplete tab content. Sibling of the Configuration tab inside
@@ -15,18 +17,18 @@ import { getPlatformModifierKey } from 'utils/common/platform';
 const TRIGGER_MODES = [
   {
     value: 'aggressive',
-    label: 'Aggressive',
-    description: 'Suggest after every keystroke'
+    labelKey: 'PREFERENCES.AGGRESSIVE',
+    descriptionKey: 'PREFERENCES.SUGGEST_AFTER_EVERY_KEYSTROKE'
   },
   {
     value: 'debounced',
-    label: 'Debounced',
-    description: 'Suggest after you pause typing (default)'
+    labelKey: 'PREFERENCES.DEBOUNCED',
+    descriptionKey: 'PREFERENCES.SUGGEST_AFTER_YOU_PAUSE_TYPING_DEFAULT'
   },
   {
     value: 'manual',
-    label: 'Manual',
-    description: `Only on ${getPlatformModifierKey()}+\\`
+    labelKey: 'PREFERENCES.MANUAL',
+    descriptionKey: 'PREFERENCES.ONLY_ON_SHORTCUT'
   }
 ];
 
@@ -41,11 +43,12 @@ const AutocompletePane = ({
   onChangeModel,
   onChangeTriggerMode
 }) => {
+  const { t } = useTranslation();
   if (!aiEnabled) {
     return (
       <div className="autocomplete-tab flex flex-col gap-3">
         <div className="ai-empty-notice px-3.5 py-3 text-xs">
-          Turn on AI in the Configuration tab to use autocomplete.
+          {t('PREFERENCES.TURN_ON_AI_IN_THE_CONFIGURATION')}
         </div>
       </div>
     );
@@ -59,9 +62,9 @@ const AutocompletePane = ({
   // get suggestions yet.
   let blockerMessage = null;
   if (!hasConfiguredProvider) {
-    blockerMessage = 'Add a provider API key in the Configuration tab to enable autocomplete.';
+    blockerMessage = t('PREFERENCES.ADD_A_PROVIDER_API_KEY_IN');
   } else if (!hasUsableModel) {
-    blockerMessage = 'No models are available. Enable a model on its provider card in Configuration.';
+    blockerMessage = t('PREFERENCES.NO_MODELS_ARE_AVAILABLE_ENABLE_A');
   }
 
   return (
@@ -69,9 +72,9 @@ const AutocompletePane = ({
       <div className="autocomplete-card">
         <div className="autocomplete-header flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">Inline Autocomplete</span>
+            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.INLINE_AUTOCOMPLETE')}</span>
             <span className="autocomplete-sub text-[11px]">
-              Ghost-text suggestions in Pre-Request, Post-Response, and Tests scripts
+              {t('PREFERENCES.GHOST_TEXT_SUGGESTIONS_IN_PRE_REQUEST')}
             </span>
           </div>
           <ToggleSwitch
@@ -92,11 +95,11 @@ const AutocompletePane = ({
 
         <div className="autocomplete-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[11.5px] font-medium">Model</span>
+            <span className="text-[11.5px] font-medium">{t('PREFERENCES.MODEL')}</span>
             <span className="autocomplete-sub text-[10.5px]">
               {hasUsableModel
-                ? 'Lightweight models are recommended for speed'
-                : 'No model available yet'}
+                ? t('PREFERENCES.LIGHTWEIGHT_MODELS_ARE_RECOMMENDED_FOR_SPEED')
+                : t('PREFERENCES.NO_MODEL_AVAILABLE_YET')}
             </span>
           </div>
           <div className="model-select-wrap relative inline-flex items-center">
@@ -105,10 +108,10 @@ const AutocompletePane = ({
               value={model || ''}
               disabled={!isInteractive}
               onChange={(e) => onChangeModel(e.target.value)}
-              aria-label="Autocomplete model"
+              aria-label={t('PREFERENCES.AUTOCOMPLETE_MODEL')}
               data-testid="ai-autocomplete-model-select"
             >
-              <option value="">Auto (fastest available)</option>
+              <option value="">{t('PREFERENCES.AUTO_FASTEST_AVAILABLE')}</option>
               {availableModels.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
               ))}
@@ -119,12 +122,12 @@ const AutocompletePane = ({
 
         <div className="autocomplete-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[11.5px] font-medium">Trigger</span>
+            <span className="text-[11.5px] font-medium">{t('PREFERENCES.TRIGGER')}</span>
             <span className="autocomplete-sub text-[10.5px]">
-              {activeTrigger?.description}
+              {activeTrigger && t(activeTrigger.descriptionKey, { shortcut: `${getPlatformModifierKey()}+\\` })}
             </span>
           </div>
-          <div className="trigger-pills inline-flex" role="radiogroup" aria-label="Trigger mode">
+          <div className="trigger-pills inline-flex" role="radiogroup" aria-label={t('PREFERENCES.TRIGGER_MODE')}>
             {TRIGGER_MODES.map((m) => {
               const isSelected = (triggerMode || 'debounced') === m.value;
               return (
@@ -138,7 +141,7 @@ const AutocompletePane = ({
                   onClick={() => onChangeTriggerMode(m.value)}
                   data-testid={`ai-autocomplete-trigger-${m.value}`}
                 >
-                  {m.label}
+                  {t(m.labelKey)}
                 </button>
               );
             })}
@@ -147,9 +150,12 @@ const AutocompletePane = ({
 
         <div className="autocomplete-row px-3.5 py-3">
           <div className="flex flex-col gap-1">
-            <span className="text-[11.5px] font-medium">Keymap</span>
+            <span className="text-[11.5px] font-medium">{t('PREFERENCES.KEYMAP')}</span>
             <div className="autocomplete-keymap text-[10.5px]">
-              <kbd>Tab</kbd> accept · <kbd>{getPlatformModifierKey()}</kbd>+<kbd>→</kbd> accept word · <kbd>Esc</kbd> dismiss · <kbd>{getPlatformModifierKey()}</kbd>+<kbd>\</kbd> trigger
+              <Trans
+                i18nKey="PREFERENCES.AUTOCOMPLETE_KEYMAP"
+                components={{ tab: <kbd />, mod: <kbd>{getPlatformModifierKey()}</kbd>, right: <kbd />, esc: <kbd />, backslash: <kbd /> }}
+              />
             </div>
           </div>
         </div>

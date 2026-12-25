@@ -161,7 +161,7 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         + '(read from the code or from an OpenAPI file in the folder) no longer agree: routes with no request, requests whose '
         + 'route is gone, changed methods, renamed path parameters and routes most likely renamed, with the file and line '
         + 'of each route, the last commit of that file when the project is a Git repository, and the RestLab request id. '
-        + 'Methods and paths only; bodies and headers are not compared.',
+        + 'With an OpenAPI file, also the query parameters, headers and body fields a request lacks, sends without the description having them, or sends with another type.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       call: async () => {
         const answer = await askRenderer('main:agent-server:collect-drift');

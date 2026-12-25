@@ -7,6 +7,7 @@ import ResponseExampleFormUrlEncodedParams from '../ResponseExampleFormUrlEncode
 import ResponseExampleMultipartFormParams from '../ResponseExampleMultipartFormParams';
 import ResponseExampleFileBody from '../ResponseExampleFileBody';
 import { REQUEST_BODY_EDITOR_CLASS } from 'utils/common/constants';
+import { useTranslation } from 'react-i18next';
 
 const ResponseExampleBodyRenderer = ({
   bodyMode,
@@ -18,6 +19,7 @@ const ResponseExampleBodyRenderer = ({
   onBodyEdit,
   onSave
 }) => {
+  const { t } = useTranslation();
   const { displayedTheme } = useTheme();
   const preferences = useSelector((state) => state.app.preferences);
 
@@ -53,7 +55,7 @@ const ResponseExampleBodyRenderer = ({
       case 'none':
         return (
           <div className="no-body-text">
-            No Body
+            {t('COMMON.NO_BODY')}
           </div>
         );
 
@@ -93,7 +95,7 @@ const ResponseExampleBodyRenderer = ({
       default:
         return (
           <div className="no-body-text">
-            No Body
+            {t('COMMON.NO_BODY')}
           </div>
         );
     }

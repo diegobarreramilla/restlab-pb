@@ -15,8 +15,10 @@ import ResponseAlertsSection from 'components/ResponsePane/ResponseAlertsSection
 import ResponseErrorsIcon from 'components/ResponsePane/ResponseErrorsIcon';
 import useStoredRunnerExchange from 'hooks/useStoredRunnerExchange';
 import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
+import { useTranslation } from 'react-i18next';
 
 const ResponsePane = ({ rightPaneWidth, item, collection }) => {
+  const { t } = useTranslation();
   const [selectedTab, setSelectedTab] = useState('response');
 
   const { testResults, assertionResults, preRequestTestResults, postResponseTestResults, error } = item;
@@ -79,7 +81,7 @@ const ResponsePane = ({ rightPaneWidth, item, collection }) => {
       }
 
       default: {
-        return <div>404 | Not found</div>;
+        return <div>{t('COMMON.NOT_FOUND_404')}</div>;
       }
     }
   };
@@ -112,14 +114,14 @@ const ResponsePane = ({ rightPaneWidth, item, collection }) => {
     <StyledWrapper className="flex flex-col h-full relative overflow-auto">
       <div className="flex items-center tabs overflow-visible" role="tablist">
         <div className={getTabClassname('response')} role="tab" onClick={() => selectTab('response')}>
-          Response
+          {t('COMMON.RESPONSE')}
         </div>
         <div className={getTabClassname('headers')} role="tab" onClick={() => selectTab('headers')}>
-          Headers
+          {t('COMMON.HEADERS')}
           {headers?.length > 0 && <sup className="ml-1 font-medium">{headers.length}</sup>}
         </div>
         <div className={getTabClassname('timeline')} role="tab" onClick={() => selectTab('timeline')}>
-          Timeline
+          {t('RUNNER_RESULTS.TIMELINE')}
         </div>
         <div className={getTabClassname('tests')} role="tab" onClick={() => selectTab('tests')}>
           <TestResultsLabel

@@ -24,17 +24,18 @@ import '@fontsource/inter/800.css';
 import '@fontsource/inter/900.css';
 import { setupPolyfills } from 'utils/common/setupPolyfills';
 import { APP_NAME } from 'utils/branding';
+import { useTranslation } from 'react-i18next';
 setupPolyfills();
 
 function Main({ children }) {
+  const { t } = useTranslation();
   if (!window.ipcRenderer) {
     return (
       <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 mx-10 my-10 rounded relative" role="alert">
         <strong class="font-bold">ERROR:</strong>
-        <span className="block inline ml-1">"ipcRenderer" not found in window object.</span>
+        <span className="block inline ml-1">{t('APP.IPCRENDERER_NOT_FOUND_IN_WINDOW_OBJECT')}</span>
         <div>
-          You most likely opened {APP_NAME} inside your web browser. {APP_NAME} only works within Electron, you can start Electron
-          in an adjacent terminal using "npm run dev:electron".
+          {t('APP.YOU_MOST_LIKELY_OPENED_INSIDE_YOUR', { APP_NAME })}
         </div>
       </div>
     );

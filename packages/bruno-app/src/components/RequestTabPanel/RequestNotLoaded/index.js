@@ -2,8 +2,10 @@ import { IconLoader2, IconFile, IconAlertTriangle } from '@tabler/icons';
 import { loadLargeRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { useDispatch } from 'react-redux';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const RequestNotLoaded = ({ collection, item }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const handleLoadLargeRequest = () => {
@@ -17,39 +19,39 @@ const RequestNotLoaded = ({ collection, item }) => {
           <div>
             <div className="font-medium flex items-center gap-2 pb-4">
               <IconFile size={16} strokeWidth={1.5} className="text-gray-400" />
-              File Info
+              {t('REQUEST_PANE.FILE_INFO')}
             </div>
             <div className="hr" />
 
             <div className="flex items-center mt-2">
-              <span className="w-12 mr-2 text-muted">Name:</span>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.NAME')}:</span>
               <div>{item?.name}</div>
             </div>
 
             <div className="flex items-center mt-1">
-              <span className="w-12 mr-2 text-muted">Path:</span>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.PATH')}:</span>
               <div className="break-all">{item?.pathname}</div>
             </div>
 
             <div className="flex items-center mt-1 pb-4">
-              <span className="w-12 mr-2 text-muted">Size:</span>
-              <div>{item?.size?.toFixed?.(2)} MB</div>
+              <span className="w-12 mr-2 text-muted">{t('COMMON.SIZE')}:</span>
+              <div>{`${item?.size?.toFixed?.(2)} MB`}</div>
             </div>
 
             {!item?.error && (
               <div className="flex flex-col">
                 <div className="flex items-center gap-2 px-3 py-2 title bg-yellow-50 dark:bg-yellow-900/20">
                   <IconAlertTriangle size={16} className="text-yellow-500" />
-                  <span>The request wasn't loaded due to its large size. Please try again with the following options:</span>
+                  <span>{t('REQUEST_PANE.THE_REQUEST_WASN_T_LOADED_DUE')}</span>
                 </div>
                 <div className="flex flex-row mt-6 items-center gap-2 w-full">
                   <button
                     className={`submit btn btn-sm btn-secondary w-fit h-fit flex flex-row gap-2 ${item?.loading ? 'opacity-50 cursor-blocked' : ''}`}
                     onClick={handleLoadLargeRequest}
                   >
-                    Load Request
+                    {t('REQUEST_PANE.LOAD_REQUEST')}
                   </button>
-                  <p>(Uses a regex based parsing approach)</p>
+                  <p>{t('REQUEST_PANE.USES_A_REGEX_BASED_PARSING_APPROACH')}</p>
                 </div>
               </div>
             )}

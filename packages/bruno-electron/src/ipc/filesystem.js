@@ -11,6 +11,7 @@ const {
   isDirectory
 } = require('../utils/filesystem');
 const { findUniqueFolderName } = require('../utils/collection-import');
+const { t } = require('../i18n');
 
 const registerFilesystemIpc = (mainWindow) => {
   ipcMain.handle('renderer:browse-directory', async (event, pathname, request) => {
@@ -40,7 +41,7 @@ const registerFilesystemIpc = (mainWindow) => {
   ipcMain.handle('renderer:browse-pac-file', async () => {
     const { filePaths } = await dialog.showOpenDialog(mainWindow, {
       properties: ['openFile'],
-      filters: [{ name: 'PAC Files', extensions: ['pac', 'js'] }]
+      filters: [{ name: t('DIALOG.PAC_FILES'), extensions: ['pac', 'js'] }]
     });
     if (!filePaths || filePaths.length === 0) return null;
     return pathToFileURL(filePaths[0]).href;

@@ -9,8 +9,11 @@ import { IconAlertTriangle } from '@tabler/icons';
 import { getInheritedEnvironments } from '@usebruno/common/utils';
 import StyledWrapper from './StyledWrapper';
 import Button from 'ui/Button';
+import { useTranslation } from 'react-i18next';
+import Trans from 'src/i18n/Trans';
 
 const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, preselectedEnvironmentUids }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   // empty or missing list means no preselection, so everything starts selected.
@@ -144,41 +147,41 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
 
     if (isMultiple) {
       return [
-        { value: 'single-file', label: 'Single JSON file', description: 'All environments in one JSON array' },
-        { value: 'folder', label: 'Separate files in folder', description: 'Each environment as a separate JSON file', disabled: false }
+        { value: 'single-file', label: t('ENVIRONMENTS.SINGLE_JSON_FILE'), description: t('ENVIRONMENTS.ALL_ENVIRONMENTS_IN_ONE_JSON_ARRAY') },
+        { value: 'folder', label: t('ENVIRONMENTS.SEPARATE_FILES_IN_FOLDER'), description: t('ENVIRONMENTS.EACH_ENVIRONMENT_AS_A_SEPARATE_JSON'), disabled: false }
       ];
     }
 
     return [
-      { value: 'single-object', label: 'Single JSON file', description: 'Export as a single environment JSON object' },
-      { value: 'folder', label: 'Separate files in folder', description: 'Each environment as a separate JSON file', disabled: true }
+      { value: 'single-object', label: t('ENVIRONMENTS.SINGLE_JSON_FILE'), description: t('ENVIRONMENTS.EXPORT_AS_A_SINGLE_ENVIRONMENT_JSON') },
+      { value: 'folder', label: t('ENVIRONMENTS.SEPARATE_FILES_IN_FOLDER'), description: t('ENVIRONMENTS.EACH_ENVIRONMENT_AS_A_SEPARATE_JSON'), disabled: true }
     ];
-  }, [selectedCount, exportFormat]);
+  }, [selectedCount, exportFormat, t]);
 
   const handleExport = async () => {
     try {
       setIsExporting(true);
 
       if (!filePath) {
-        toast.error('Please select a location to save the files');
+        toast.error(t('ENVIRONMENTS.PLEASE_SELECT_A_LOCATION_TO_SAVE'));
         return;
       }
 
       if (selectedCount === 0) {
-        toast.error('Please select at least one environment to export');
+        toast.error(t('ENVIRONMENTS.PLEASE_SELECT_AT_LEAST_ONE_ENVIRONMENT'));
         return;
       }
 
       await exportBrunoEnvironment({ environments: selectedEnvs, environmentType, filePath, exportFormat });
 
       const successMessage = exportFormat === 'folder'
-        ? `Environments exported successfully to bruno-${environmentType}-environments folder`
-        : 'Environment(s) exported successfully';
+        ? t('ENVIRONMENTS.EXPORTED_TO_FOLDER', { folder: `bruno-${environmentType}-environments` })
+        : t('ENVIRONMENTS.ENVIRONMENTS_EXPORTED_SUCCESSFULLY');
       toast.success(successMessage);
       onClose();
     } catch (error) {
       console.error('Export error:', error);
-      toast.error(error.message || 'Failed to export environments');
+      toast.error(error.message || t('ENVIRONMENTS.FAILED_TO_EXPORT_ENVIRONMENTS'));
     } finally {
       setIsExporting(false);
     }
@@ -189,7 +192,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
       <StyledWrapper>
         <Modal
           size="md"
-          title="Export Environments"
+          title={t('ENVIRONMENTS.EXPORT_ENVIRONMENTS')}
           hideFooter={true}
           handleCancel={onClose}
         >
@@ -200,14 +203,14 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                 <div className="flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2 pb-1">
                     <h3 className="font-medium text-theme">
-                      {environmentType === 'global' ? 'Global Environments' : 'Collection Environments'}
+                      {environmentType === 'global' ? t('ENVIRONMENTS.GLOBAL_ENVIRONMENTS') : t('ENVIRONMENTS.COLLECTION_ENVIRONMENTS')}
                     </h3>
                     <button
                       type="button"
                       onClick={handleSelectAll}
                       className="text-xs text-link px-1 py-0.5 rounded transition-colors"
                     >
-                      {visibleEnvironments.every((env) => selectedEnvironments[env.uid]) ? 'Deselect All' : 'Select All'}
+                      {visibleEnvironments.every((env) => selectedEnvironments[env.uid]) ? t('ENVIRONMENTS.DESELECT_ALL') : t('ENVIRONMENTS.SELECT_ALL_2')}
                     </button>
                   </div>
                   <div className="environment-list flex flex-col gap-1 flex-1 overflow-y-auto">
@@ -230,8 +233,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                             <div className="inheritance-warning" data-testid="env-export-inheritance-warning">
                               <IconAlertTriangle size={14} strokeWidth={1.5} className="warning-icon" />
                               <span>
-                                inherits{' '}
-                                <span className="inherited-name">{unselectedInheritedEnvironmentNames.join(', ')}</span>
+                                <Trans i18nKey="ENVIRONMENTS.INHERITS" values={{ join: unselectedInheritedEnvironmentNames.join(', ') }} components={{ c0: <span className="inherited-name" /> }} />
                               </span>
                             </div>
                           )}
@@ -244,12 +246,12 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                 <div className="flex flex-col h-full">
                   <div className="flex justify-between items-center mb-2 pb-1">
                     <h3 className="font-medium text-theme">
-                      {environmentType === 'global' ? 'Global Environments' : 'Collection Environments'}
+                      {environmentType === 'global' ? t('ENVIRONMENTS.GLOBAL_ENVIRONMENTS') : t('ENVIRONMENTS.COLLECTION_ENVIRONMENTS')}
                     </h3>
                   </div>
                   <div className="flex items-center justify-center flex-1 p-4 text-center">
                     <span className="text-xs text-muted">
-                      No {environmentType === 'global' ? 'global' : 'collection'} environments
+                      {environmentType === 'global' ? t('ENVIRONMENTS.NO_GLOBAL_ENVIRONMENTS') : t('ENVIRONMENTS.NO_COLLECTION_ENVIRONMENTS')}
                     </span>
                   </div>
                 </div>
@@ -260,7 +262,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
             {selectedCount > 0 && (
               <div className="mb-4">
                 <label className="block font-medium mb-2 text-theme">
-                  Export Format
+                  {t('ENVIRONMENTS.EXPORT_FORMAT')}
                 </label>
                 <div className="space-y-2">
                   {exportFormatOptions.map((option) => (
@@ -287,7 +289,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
             {/* Location Input Section */}
             <div className="mb-4">
               <label htmlFor="export-location" className="block font-medium mb-2 text-theme">
-                Location
+                {t('COMMON.LOCATION')}
               </label>
               <div className="flex flex-col relative items-center">
                 <input
@@ -299,7 +301,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                   onClick={browse}
                   onChange={(e) => setFilePath(e.target.value)}
                   disabled={isExporting || selectedCount <= 0}
-                  placeholder="Select a target location"
+                  placeholder={t('ENVIRONMENTS.SELECT_A_TARGET_LOCATION')}
                   autoComplete="off"
                   autoCorrect="off"
                   autoCapitalize="off"
@@ -319,7 +321,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                 disabled={isExporting}
                 className="mt-2 mr-2"
               >
-                Cancel
+                {t('COMMON.CANCEL')}
               </Button>
               <Button
                 type="button"
@@ -328,7 +330,7 @@ const ExportEnvironmentModal = ({ onClose, environments = [], environmentType, p
                 disabled={isExporting || selectedCount === 0}
                 className="mt-2"
               >
-                {isExporting ? 'Exporting...' : `Export ${selectedCount || ''} Environment${selectedCount !== 1 ? 's' : ''}`}
+                {isExporting ? t('ENVIRONMENTS.EXPORTING') : t('ENVIRONMENTS.EXPORT_ENVIRONMENTS', { count: selectedCount })}
               </Button>
             </div>
           </div>

@@ -66,10 +66,24 @@ can't mechanically repair still warrant attention.
 RestLab ships in English and Spanish (`packages/bruno-app/src/i18n`). Any user-facing text added to
 `bruno-app` — labels, hints, notices, placeholders, `title`/`aria-label`, Yup messages shown in a form —
 goes through react-i18next (`useTranslation` in components, `i18n.t` from `src/i18n` in utilities and
-middleware), with the key added to **both** `translation/en.json` and `translation/es.json`.
+middleware), with the key added in **every** language: `src/i18n/translation/<language>/<section>.json`, one
+file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that language's `index.js`.
 
-- Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's `_one`/`_other` suffixes
-  with `count`, never `count === 1 ? … : …` in code. Inline markup uses `<Trans>` with named components.
+- Keys are `SECTION.UPPER_SNAKE` (`GIT.COMMIT_FILES`); plurals use i18next's suffixes with `count`, never
+  `count === 1 ? … : …` or `pluralizeWord` in code. Each language needs every plural form it uses
+  (`_one`/`_other` in English; Spanish adds `_many`, the same text as `_other`), or i18next shows the bare key.
+  Counted nouns reused across screens are in `COMMON` (`COMMON.FOLDER_COUNT` → "3 folders").
+  Where zero reads differently ("Export Environments", not "Export 0 Environments"), add `_zero` in every language.
+- Lists are joined by i18next's formatter, `{{items, list}}` ("a, b, and c" / "a, b y c"), never `join(' and ')`.
+- A sentence naming a kind of thing takes the kind as `context`, one key per kind
+  (`t('SIDEBAR.ITEM_CLONED', { context: getItemKind(item) })` → `ITEM_CLONED_FOLDER`), so Spanish can agree
+  gender ("Carpeta clonada"); never paste a translated noun into a sentence.
+- Option lists defined at module level hold a `labelKey` and are translated where they render, so they follow
+  a language switch; never call `t` at module level.
+- Never split one sentence into several keys around an inline element: one key with `<Trans>` components keeps
+  the word order free for each language. Inline markup uses `<Trans>` with named components, imported from
+  `src/i18n/Trans` (never from react-i18next): it shows values such as a name holding `<` as text, not markup.
+  A component with its own content (`<code>{'<string>'}</code>`) goes in self-closed: `<c0/>`.
   Never name one after an HTML void element (`link`, `img`, `br`, `input`, `meta`, `source`…): the
   parser closes it at once, so `<link>text</link>` renders an empty `<a>` followed by the bare text.
 - Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface
@@ -77,7 +91,29 @@ middleware), with the key added to **both** `translation/en.json` and `translati
   and the tests that assert it, stay the same.
 - `src/i18n/index.spec.js` fails when a key is missing in one language or the two disagree on
   `{{variables}}` or tags. The e2e suite pins English (`display.language: 'en'` in `playwright/index.ts`).
-- Bruno's own screens are still English-only; translating one is welcome but is a change of its own.
+- Words used across screens (Cancel, Save, Name, Delete…) live in `COMMON`; reuse them instead of a new key.
+- Interface text is more than JSX text: table column headers (`name` in `{ key, name, width }`), any prop or
+  variable named `…Label`, `…Text`, `…Title`, `…Message`, `…Placeholder`, and a prop's default value. A default
+  can't call `t`: leave the prop undefined and fall back where it renders (`title ?? t('COMMON.ADVANCED')`).
+- `src/i18n/hardcoded-text.spec.js` runs `scripts/i18n-audit.js` and holds each file's count of text written
+  straight into the source to `src/i18n/hardcoded-text-baseline.json`: it may only go down. After translating,
+  run `node packages/bruno-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every
+  language (protocols, formats, products) go in `src/i18n/untranslatable.json`, nothing a translator could reword.
+- Text the main process shows itself (application menu, native file dialogs, About window) uses `t` from
+  `bruno-electron/src/i18n`, with every key in `translation/en.json` and each other language (its spec checks
+  keys and `{{variables}}`). The menu is rebuilt when preferences are saved, so it follows the language. Electron
+  does not translate its role labels on Linux and Windows: give each `role` entry its own `label`.
+- Error messages are interface text too. In the main process, a message the user can see goes through `t` under
+  `ERRORS.*`; machine codes the renderer maps to its own text (`STRICT_NETWORK`, `invalid-url`) and messages for
+  an external agent (the MCP server) stay as they are. In bruno-app, `new Error(...)` messages use `ERRORS.*`
+  (`errors.json`) and the audit flags a literal one; a message naming code (`useApp must be used within…`) is for
+  developers and stays English.
+- Never tell errors apart by their text, which is translated. In the renderer, throw a class
+  (`EnvironmentValidationError`) and test `instanceof`. Across IPC only the message survives: the main process
+  throws `translatedError('AlreadyExists', key, values)`, and the renderer checks `isIpcErrorOfKind(err, 'AlreadyExists')`.
+- Adding a language: copy `translation/en/` to `translation/<code>/`, translate it, add it to
+  `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`)
+  and translations (`bruno-electron/src/i18n/translation/<code>.json`, required in its `index.js`).
 
 ## Beyond comments
 

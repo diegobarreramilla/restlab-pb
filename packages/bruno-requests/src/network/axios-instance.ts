@@ -13,7 +13,7 @@ import https from 'node:https';
  *   maxRedirects: 0,
  *   proxy: false,
  *   headers: {
- *       "User-Agent": `bruno-runtime/_version_`
+ *       "User-Agent": `restlab/_version_`
  *   },
  * });
  */

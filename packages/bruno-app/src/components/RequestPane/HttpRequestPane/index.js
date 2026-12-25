@@ -22,19 +22,20 @@ import HeightBoundContainer from 'ui/HeightBoundContainer';
 import TabBarAiAssist from '../TabBarAiAssist';
 import { hasEffectiveAuth } from 'utils/auth';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const TAB_CONFIG = [
-  { key: 'params', label: 'Params' },
-  { key: 'body', label: 'Body' },
-  { key: 'headers', label: 'Headers' },
-  { key: 'auth', label: 'Auth' },
-  { key: 'vars', label: 'Vars' },
-  { key: 'script', label: 'Script' },
-  { key: 'assert', label: 'Assert' },
-  { key: 'tests', label: 'Tests' },
-  { key: 'docs', label: 'Docs' },
-  { key: 'app', label: 'App' },
-  { key: 'settings', label: 'Settings' }
+  { key: 'params', labelKey: 'COMMON.PARAMS' },
+  { key: 'body', labelKey: 'COMMON.BODY' },
+  { key: 'headers', labelKey: 'COMMON.HEADERS' },
+  { key: 'auth', labelKey: 'COMMON.AUTH' },
+  { key: 'vars', labelKey: 'COMMON.VARS' },
+  { key: 'script', labelKey: 'COMMON.SCRIPT' },
+  { key: 'assert', labelKey: 'COMMON.ASSERT' },
+  { key: 'tests', labelKey: 'COMMON.TESTS' },
+  { key: 'docs', labelKey: 'COMMON.DOCS' },
+  { key: 'app', labelKey: 'COMMON.APP' },
+  { key: 'settings', labelKey: 'COMMON.SETTINGS' }
 ];
 
 const TAB_PANELS = {
@@ -52,6 +53,7 @@ const TAB_PANELS = {
 };
 
 const HttpRequestPane = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const tabs = useSelector((state) => state.tabs.tabs);
   const activeTabUid = usePaneTabUid();
@@ -123,17 +125,17 @@ const HttpRequestPane = ({ item, collection }) => {
   const allTabs = useMemo(
     () => TAB_CONFIG
       .filter(({ key }) => key !== 'app' || appTabEnabled)
-      .map(({ key, label }) => ({ key, label, indicator: indicators[key] })),
-    [indicators, appTabEnabled]
+      .map(({ key, labelKey }) => ({ key, label: t(labelKey), indicator: indicators[key] })),
+    [indicators, appTabEnabled, t]
   );
 
   const tabPanel = useMemo(() => {
     const Component = TAB_PANELS[effectiveTab];
-    return Component ? <Component key={item.uid} item={item} collection={collection} /> : <div className="mt-4">404 | Not found</div>;
-  }, [effectiveTab, item, collection]);
+    return Component ? <Component key={item.uid} item={item} collection={collection} /> : <div className="mt-4">{t('COMMON.NOT_FOUND_404')}</div>;
+  }, [effectiveTab, item, collection, t]);
 
   if (!activeTabUid || !focusedTab?.uid || !requestPaneTab) {
-    return <div className="pb-4 px-4">An error occurred!</div>;
+    return <div className="pb-4 px-4">{t('COMMON.AN_ERROR_OCCURRED')}</div>;
   }
 
   let rightContent = null;

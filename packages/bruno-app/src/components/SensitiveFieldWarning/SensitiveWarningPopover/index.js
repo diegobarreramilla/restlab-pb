@@ -9,7 +9,7 @@ import {
   removeVariableFromScope
 } from 'providers/ReduxStore/slices/collections/actions';
 import { getEffectiveActiveEnvironmentUid } from 'utils/collections';
-import { SCOPE_LABEL, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
+import { VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import {
   PLAINTEXT_SCOPE,
   findOverridingVariableScope,
@@ -20,25 +20,26 @@ import {
 import SecretVariableForm from './SecretVariableForm';
 import WarningMessage from './WarningMessage';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const HOVER_CLOSE_DELAY_MS = 150;
 const POPOVER_Z_INDEX = 15;
 
-const ACTION_LABELS = {
-  [PLAINTEXT_SCOPE]: 'Save as secret variable',
-  [VARIABLE_ADD_SCOPES.ENVIRONMENT]: 'Mark as secret',
-  [VARIABLE_ADD_SCOPES.GLOBAL]: 'Mark as secret',
-  [VARIABLE_ADD_SCOPES.REQUEST]: 'Move to environment',
-  [VARIABLE_ADD_SCOPES.FOLDER]: 'Move to environment',
-  [VARIABLE_ADD_SCOPES.COLLECTION]: 'Move to environment'
+const ACTION_LABEL_KEYS = {
+  [PLAINTEXT_SCOPE]: 'ENVIRONMENTS.SAVE_AS_SECRET_VARIABLE',
+  [VARIABLE_ADD_SCOPES.ENVIRONMENT]: 'ENVIRONMENTS.MARK_AS_SECRET',
+  [VARIABLE_ADD_SCOPES.GLOBAL]: 'ENVIRONMENTS.MARK_AS_SECRET',
+  [VARIABLE_ADD_SCOPES.REQUEST]: 'ENVIRONMENTS.MOVE_TO_ENVIRONMENT',
+  [VARIABLE_ADD_SCOPES.FOLDER]: 'ENVIRONMENTS.MOVE_TO_ENVIRONMENT',
+  [VARIABLE_ADD_SCOPES.COLLECTION]: 'ENVIRONMENTS.MOVE_TO_ENVIRONMENT'
 };
 
-const SCOPE_DISPLAY_NAME = {
-  [VARIABLE_ADD_SCOPES.REQUEST]: `${SCOPE_LABEL[VARIABLE_ADD_SCOPES.REQUEST]} Vars`,
-  [VARIABLE_ADD_SCOPES.FOLDER]: `${SCOPE_LABEL[VARIABLE_ADD_SCOPES.FOLDER]} Vars`,
-  [VARIABLE_ADD_SCOPES.COLLECTION]: `${SCOPE_LABEL[VARIABLE_ADD_SCOPES.COLLECTION]} Vars`,
-  [VARIABLE_ADD_SCOPES.ENVIRONMENT]: 'Collection Environment',
-  [VARIABLE_ADD_SCOPES.GLOBAL]: 'Global Environment'
+const SCOPE_DISPLAY_NAME_KEYS = {
+  [VARIABLE_ADD_SCOPES.REQUEST]: 'ENVIRONMENTS.REQUEST_VARS',
+  [VARIABLE_ADD_SCOPES.FOLDER]: 'ENVIRONMENTS.FOLDER_VARS',
+  [VARIABLE_ADD_SCOPES.COLLECTION]: 'ENVIRONMENTS.COLLECTION_VARS',
+  [VARIABLE_ADD_SCOPES.ENVIRONMENT]: 'APP.COLLECTION_ENVIRONMENT',
+  [VARIABLE_ADD_SCOPES.GLOBAL]: 'APP.GLOBAL_ENVIRONMENT'
 };
 
 const MOVE_SCOPES = [VARIABLE_ADD_SCOPES.REQUEST, VARIABLE_ADD_SCOPES.FOLDER, VARIABLE_ADD_SCOPES.COLLECTION];
@@ -94,6 +95,7 @@ const SensitiveWarningPopover = ({
   onReplaceValue,
   onMarkAsSecret
 }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const closeTimerRef = useRef(null);
   const popoverRef = useRef(null);
@@ -143,7 +145,7 @@ const SensitiveWarningPopover = ({
     }
     const target = getMarkAsSecretTarget({ collection, item, scope, variableName });
     if (!target) {
-      return Promise.reject(new Error(`"${variableName}" was not found`));
+      return Promise.reject(new Error(t('ERRORS.WAS_NOT_FOUND', { variableName })));
     }
     return dispatch(markEnvironmentVariableAsSecret(target));
   };
@@ -159,7 +161,7 @@ const SensitiveWarningPopover = ({
       const moved = findVariableToMove({ collection, item, variableName, variableUid, value });
       if (!moved) {
         close();
-        toast.error(`"${variableName}" was not found`);
+        toast.error(t('ENVIRONMENTS.WAS_NOT_FOUND', { variableName }));
         return;
       }
       setSecretFormState({ name: variableName, value: replaceWithVariableValues(moved.value, { collection, item }), movedVariable: moved });
@@ -167,14 +169,14 @@ const SensitiveWarningPopover = ({
     }
     close();
     markAsSecret()
-      .then(() => toast.success(`"${variableName}" is moved to Secrets`))
+      .then(() => toast.success(t('ENVIRONMENTS.IS_MOVED_TO_SECRETS', { variableName })))
       .catch((error) => toast.error(error.message));
   };
 
   /** Adds the secret to the environment, then points the field to it and deletes the moved var. */
   const saveSecret = ({ name, value: secretValue, targetType }) => {
     if (!movedVariable && !onReplaceValue) {
-      return Promise.reject(new Error('This field cannot be updated'));
+      return Promise.reject(new Error(t('ERRORS.THIS_FIELD_CANNOT_BE_UPDATED')));
     }
 
     const overridingScope = findOverridingVariableScope(name, {
@@ -184,7 +186,7 @@ const SensitiveWarningPopover = ({
       ignoreVariableUid: movedVariable?.uid
     });
     if (overridingScope) {
-      return Promise.reject(new Error(`"${name}" already exists in ${SCOPE_DISPLAY_NAME[overridingScope]}. Use a different name.`));
+      return Promise.reject(new Error(t('ENVIRONMENTS.NAME_EXISTS_IN_SCOPE', { name, scope: t(SCOPE_DISPLAY_NAME_KEYS[overridingScope]) })));
     }
 
     return dispatch(addSecretToEnvironment({ collectionUid, environmentScope: targetType, name, value: secretValue }))
@@ -203,13 +205,13 @@ const SensitiveWarningPopover = ({
           variableUid: movedVariable.uid
         }));
       })
-      .then(() => toast.success(`Secret "${name}" created`));
+      .then(() => toast.success(t('ENVIRONMENTS.SECRET_CREATED', { name })));
   };
 
   const popoverContent = secretFormState ? (
     <SecretVariableForm
       collection={collection}
-      sourceLabel={movedVariable ? SCOPE_DISPLAY_NAME[scope] : null}
+      sourceLabel={movedVariable ? t(SCOPE_DISPLAY_NAME_KEYS[scope]) : null}
       defaultName={secretFormState.name}
       defaultValue={secretFormState.value}
       onSave={saveSecret}
@@ -219,7 +221,7 @@ const SensitiveWarningPopover = ({
     <WarningMessage
       fieldName={fieldName}
       message={warningMessage}
-      actionLabel={ACTION_LABELS[scope]}
+      actionLabel={t(ACTION_LABEL_KEYS[scope])}
       onAction={handleAction}
     />
   );

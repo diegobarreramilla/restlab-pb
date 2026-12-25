@@ -3,17 +3,19 @@ import { useTheme } from 'providers/Theme/index';
 import React, { useMemo, useState } from 'react';
 import { formatResponse, getContentType } from 'utils/common';
 import { getDefaultResponseFormat, detectContentTypeFromBase64 } from 'utils/response';
-import LargeResponseWarning from '../LargeResponseWarning';
+import LargeResponseBar from '../LargeResponseBar';
 import FailureExplanation from '../FailureExplanation';
 import { explainRequestFailure } from 'utils/request-failures';
+import { isLargeResponse, previewLargeResponse } from 'utils/large-response';
 import QueryResultFilter from './QueryResultFilter';
 import QueryResultPreview from './QueryResultPreview';
 import StyledWrapper from './StyledWrapper';
 import useJavaScriptFormatter from 'hooks/useJavaScriptFormatter';
+import i18n from 'src/i18n';
 
 // Raw format options (for byte format types)
 const RAW_FORMAT_OPTIONS = [
-  { id: 'raw', label: 'Raw', type: 'item', codeMirrorMode: 'text/plain' },
+  { id: 'raw', labelKey: 'COMMON.RAW', type: 'item', codeMirrorMode: 'text/plain' },
   { id: 'hex', label: 'Hex', type: 'item', codeMirrorMode: 'text/plain' },
   { id: 'base64', label: 'Base64', type: 'item', codeMirrorMode: 'text/plain' }
 ];
@@ -32,7 +34,7 @@ const PREVIEW_FORMAT_OPTIONS = [
 ];
 
 const formatErrorMessage = (error) => {
-  if (!error) return 'Something went wrong';
+  if (!error) return i18n.t('COMMON.SOMETHING_WENT_WRONG');
 
   const remoteMethodError = 'Error invoking remote method \'send-http-request\':';
 
@@ -126,22 +128,28 @@ const QueryResult = ({
     return 0;
   }, [dataBuffer, item.response]);
 
-  const isLargeResponse = responseSize > 10 * 1024 * 1024; // 10 MB
+  const showsStartOnly = isLargeResponse(responseSize) && !showLargeResponse;
 
   const detectedContentType = useMemo(() => {
     return detectContentTypeFromBase64(dataBuffer);
-  }, [dataBuffer, isLargeResponse]);
+  }, [dataBuffer]);
 
+  // A JSON filter runs over the whole body and its result is usually small, so it is shown as it is.
+  const isFiltered = Boolean(filter) && selectedFormat === 'json';
   const javaScriptFormatterReady = useJavaScriptFormatter();
   const formattedData = useMemo(
     () => {
-      if (isLargeResponse && !showLargeResponse) {
+      if (showsStartOnly && !isFiltered) {
         return '';
       }
       return formatResponse(data, dataBuffer, selectedFormat, filter);
     },
     // javaScriptFormatterReady: a JavaScript body is shown unformatted until prettier loads, then formatted.
-    [data, dataBuffer, selectedFormat, filter, isLargeResponse, showLargeResponse, javaScriptFormatterReady]
+    [data, dataBuffer, selectedFormat, filter, isFiltered, showsStartOnly, javaScriptFormatterReady]
+  );
+  const largePreview = useMemo(
+    () => (showsStartOnly && !isFiltered ? previewLargeResponse(dataBuffer, selectedFormat) : null),
+    [showsStartOnly, isFiltered, dataBuffer, selectedFormat]
   );
 
   const handleFilterChange = (value) => {
@@ -171,6 +179,9 @@ const QueryResult = ({
     }
     return 'preview-text';
   }, [selectedFormat, detectedContentType]);
+
+  // An image or a video is drawn from its bytes, so its size does not hold the window.
+  const showsMedia = selectedTab === 'preview' && ['preview-image', 'preview-pdf', 'preview-audio', 'preview-video'].includes(previewMode);
 
   const codeMirrorMode = useMemo(() => {
     // Find the codeMirrorMode from PREVIEW_FORMAT_OPTIONS (contains all format options)
@@ -202,21 +213,25 @@ const QueryResult = ({
             </div>
           ) : null}
         </div>
-      ) : isLargeResponse && !showLargeResponse ? (
-        <LargeResponseWarning
-          item={item}
-          responseSize={responseSize}
-          onRevealResponse={() => setShowLargeResponse(true)}
-        />
+      ) : showsStartOnly && !dataBuffer ? (
+        <LargeResponseBar item={item} responseSize={responseSize} shownBytes={null} />
       ) : (
         <div className="h-full flex flex-col">
+          {largePreview && !showsMedia && (
+            <LargeResponseBar
+              item={item}
+              responseSize={responseSize}
+              shownBytes={largePreview.bytes}
+              onShowAll={() => setShowLargeResponse(true)}
+            />
+          )}
           <div className="flex-1 relative">
             <div className="absolute top-0 left-0 h-full w-full" data-testid="response-preview-container">
               <QueryResultPreview
-                selectedTab={selectedTab}
+                selectedTab={showsStartOnly && !showsMedia ? 'editor' : selectedTab}
                 data={data}
                 dataBuffer={dataBuffer}
-                formattedData={formattedData}
+                formattedData={largePreview ? largePreview.text : formattedData}
                 item={item}
                 contentType={detectedContentType ?? contentType}
                 previewMode={previewMode}

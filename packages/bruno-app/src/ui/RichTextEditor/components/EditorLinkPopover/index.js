@@ -9,6 +9,7 @@ import EditorLinkEditPopover from '../EditorLinkEditPopover';
 import StyledWrapper from './StyledWrapper';
 import Portal from 'ui/Portal';
 import { createPopper } from '@popperjs/core';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Resolves link text + doc range from the TipTap document for a given anchor element.
@@ -31,6 +32,7 @@ function resolveLinkText(editor, anchorEl) {
 }
 
 const EditorLinkPopover = ({ editor, onSubmit, onUnlink, containerEl, onLinkClick }) => {
+  const { t } = useTranslation();
   // --- Hover View Popover ---
   const [hoverOpen, setHoverOpen] = useState(false);
   const [hoverLink, setHoverLink] = useState({ text: '', url: '' });
@@ -286,7 +288,7 @@ const EditorLinkPopover = ({ editor, onSubmit, onUnlink, containerEl, onLinkClic
             <div className="view-separator" />
             <div className="action-icons">
               {isEditable && (
-                <ToolHint text="Edit link" toolhintId="edit-link">
+                <ToolHint text={t('RICH_TEXT_EDITOR.EDIT_LINK')} toolhintId="edit-link">
                   <button
                     type="button"
                     className="action-icon-btn"
@@ -303,7 +305,7 @@ const EditorLinkPopover = ({ editor, onSubmit, onUnlink, containerEl, onLinkClic
                 </ToolHint>
               )}
               {isEditable && (
-                <ToolHint text="Remove link" toolhintId="remove-link">
+                <ToolHint text={t('RICH_TEXT_EDITOR.REMOVE_LINK')} toolhintId="remove-link">
                   <button
                     type="button"
                     className="action-icon-btn"
@@ -327,13 +329,13 @@ const EditorLinkPopover = ({ editor, onSubmit, onUnlink, containerEl, onLinkClic
                   </button>
                 </ToolHint>
               )}
-              <ToolHint text="Copy link" toolhintId="copy-link">
+              <ToolHint text={t('RICH_TEXT_EDITOR.COPY_LINK')} toolhintId="copy-link">
                 <button
                   type="button"
                   className="action-icon-btn"
                   onClick={() => {
                     navigator.clipboard.writeText(hoverLink.url).then(() => {
-                      toast.success('Link copied to clipboard');
+                      toast.success(t('RICH_TEXT_EDITOR.LINK_COPIED_TO_CLIPBOARD'));
                     });
                     setHoverOpen(false);
                   }}

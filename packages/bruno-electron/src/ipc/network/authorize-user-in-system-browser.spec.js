@@ -53,6 +53,12 @@ describe('authorizeUserInSystemBrowser with a loopback callback URL', () => {
     expect(new URL(shell.openExternal.mock.calls[0][0]).searchParams.get('redirect_uri')).toBe(callbackUrl);
   });
 
+  it('never hands a non-web authorization URL to the system', async () => {
+    await expect(authorizeUserInSystemBrowser({ authorizeUrl: 'file:///etc/passwd?x=1', callbackUrl, expectedState: 'good-state' }))
+      .rejects.toThrow('must start with http');
+    expect(shell.openExternal).not.toHaveBeenCalled();
+  });
+
   it('rejects a response whose state does not match', async () => {
     simulateBrowser({ code: 'the-code', state: 'forged-state' });
 

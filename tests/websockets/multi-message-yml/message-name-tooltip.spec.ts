@@ -21,13 +21,18 @@ test.describe('websocket message name tooltip (yml format)', () => {
 
     const messageLabel = websocket.message.label(0);
     const tooltip = websocket.message.nameTooltip();
+    // The label may still be moving into place, and a pointer that is already over it triggers nothing
+    const showTooltip = () => expect(async () => {
+      await page.mouse.move(0, 0);
+      await messageLabel.hover();
+      await expect(tooltip).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
 
     await test.step('short name → tooltip shows the name on hover', async () => {
       await renameWsMessage(page, 0, 'hi');
       await expect(messageLabel).toHaveText('hi');
 
-      await messageLabel.hover();
-      await expect(tooltip).toBeVisible({ timeout: 15000 });
+      await showTooltip();
       await expect(tooltip).toContainText('hi');
     });
 
@@ -38,8 +43,7 @@ test.describe('websocket message name tooltip (yml format)', () => {
       await expect(messageLabel).toHaveCSS('text-overflow', 'ellipsis');
 
       // ...and hovering surfaces the full name in the tooltip
-      await messageLabel.hover();
-      await expect(tooltip).toBeVisible({ timeout: 15000 });
+      await showTooltip();
       await expect(tooltip).toContainText(LONG_NAME);
     });
   });

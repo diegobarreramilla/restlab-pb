@@ -1,6 +1,7 @@
 const Yup = require('yup');
 const Store = require('electron-store');
 const { get, merge } = require('lodash');
+const { withHiddenFeaturesOff } = require('./hidden-features');
 
 /**
  * The preferences are stored in the electron store 'preferences.json'.
@@ -55,13 +56,14 @@ const defaultPreferences = {
     instances: []
   },
   beta: {
-    'openapi-sync': false,
     'mock-server': true
   },
   onboarding: {
     hasLaunchedBefore: false,
     hasSeenWelcomeModal: true,
-    lastSeenVersion: null
+    lastSeenVersion: null,
+    // The home screen's "Coming from Postman, Insomnia or Bruno?" card, set aside after an import or when closed.
+    importCardDismissed: false
   },
   general: {
     defaultLocation: '',
@@ -72,6 +74,14 @@ const defaultPreferences = {
   autoSave: {
     enabled: false,
     interval: 1000
+  },
+  // 'vim' turns on Vim key bindings in the code editors (Preferences › Keybindings).
+  editor: {
+    keyMap: 'default'
+  },
+  // Optional updates only; mandatory (security) updates are always looked for (app/auto-update.js).
+  updates: {
+    automatic: true
   },
   display: {
     zoomPercentage: 100,
@@ -193,13 +203,13 @@ const preferencesSchema = Yup.object().shape({
     })).optional()
   }),
   beta: Yup.object({
-    'openapi-sync': Yup.boolean(),
     'mock-server': Yup.boolean()
   }),
   onboarding: Yup.object({
     hasLaunchedBefore: Yup.boolean(),
     hasSeenWelcomeModal: Yup.boolean(),
-    lastSeenVersion: Yup.string().nullable()
+    lastSeenVersion: Yup.string().nullable(),
+    importCardDismissed: Yup.boolean()
   }),
   general: Yup.object({
     defaultLocation: Yup.string().max(1024).nullable(),
@@ -212,6 +222,12 @@ const preferencesSchema = Yup.object().shape({
     enabled: Yup.boolean(),
     interval: Yup.number().min(100)
   }),
+  editor: Yup.object({
+    keyMap: Yup.string().oneOf(['default', 'vim'])
+  }).optional(),
+  updates: Yup.object({
+    automatic: Yup.boolean()
+  }).optional(),
   display: Yup.object({
     zoomPercentage: Yup.number().min(50).max(150),
     // Same codes as SUPPORTED_LANGUAGES in bruno-app/src/i18n/index.js, plus 'system'; a new language goes in both.
@@ -430,7 +446,7 @@ class PreferencesStore {
       this.store.set('preferences', preferences);
     }
 
-    return merge({}, defaultPreferences, preferences);
+    return withHiddenFeaturesOff(merge({}, defaultPreferences, preferences));
   }
 
   savePreferences(newPreferences) {
@@ -499,6 +515,9 @@ const preferencesUtil = {
   },
   isStrictNetworkEnabled: () => {
     return get(getPreferences(), 'general.strictNetwork', false);
+  },
+  getUpdateSettings: () => {
+    return { automatic: get(getPreferences(), 'updates.automatic', true) };
   },
   getZoomPercentage: () => {
     return get(getPreferences(), 'display.zoomPercentage', 100);

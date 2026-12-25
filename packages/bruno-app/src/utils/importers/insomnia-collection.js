@@ -1,12 +1,13 @@
 import { BrunoError } from 'utils/common/error';
 import { insomniaToBruno, insomniaToBrunoWithReport } from '@usebruno/converters';
+import i18n from 'src/i18n';
 
 export const convertInsomniaToBruno = (data) => {
   try {
     return insomniaToBruno(data);
   } catch (err) {
     console.error('Error converting Insomnia to Bruno:', err);
-    throw new BrunoError('Import collection failed: ' + err.message);
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_COLLECTION_FAILED_2') + err.message);
   }
 };
 
@@ -16,7 +17,7 @@ export const convertInsomniaToBrunoWithReport = (data) => {
     return insomniaToBrunoWithReport(data);
   } catch (err) {
     console.error('Error converting Insomnia to Bruno:', err);
-    throw new BrunoError('Import collection failed: ' + err.message);
+    throw new BrunoError(i18n.t('ERRORS.IMPORT_COLLECTION_FAILED_2') + err.message);
   }
 };
 

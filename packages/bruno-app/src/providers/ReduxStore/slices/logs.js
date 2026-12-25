@@ -1,4 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
+import i18n from 'src/i18n';
 
 export const TABS = {
   CONSOLE: 'console',
@@ -62,7 +63,7 @@ export const logsSlice = createSlice({
       const { message, stack, filename, lineno, colno, args, timestamp } = action.payload;
       const newError = {
         id: Date.now() + Math.random(),
-        message: message || 'Unknown error',
+        message: message || i18n.t('COMMON.UNKNOWN_ERROR'),
         stack: stack,
         filename: filename,
         lineno: lineno,

@@ -6,6 +6,15 @@ const {
   handleOauth2ProtocolUrl
 } = require('../../utils/oauth2-protocol-handler');
 const { parseLoopbackCallbackUrl, startOauth2LoopbackServer } = require('../../utils/oauth2-loopback-server');
+const { t } = require('../../i18n');
+
+const isWebUrl = (url) => {
+  try {
+    return ['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+};
 
 const authorizeUserInSystemBrowser = ({ authorizeUrl, callbackUrl, grantType = 'authorization_code', expectedState = null }) => {
   return new Promise((resolve, reject) => {
@@ -70,6 +79,11 @@ const authorizeUserInSystemBrowser = ({ authorizeUrl, callbackUrl, grantType = '
     registerOauth2AuthorizationRequest(wrappedResolve, wrappedReject, debugInfo, expectedState);
 
     const openSystemBrowser = () => {
+      // The authorization URL comes from the collection; only a web address may reach the system's opener.
+      if (!isWebUrl(modifiedAuthorizeUrl)) {
+        rejectOauth2AuthorizationRequest(new Error(t('ERRORS.AUTHORIZATION_URL_NOT_WEB')));
+        return;
+      }
       shell.openExternal(modifiedAuthorizeUrl).catch((error) => {
         rejectOauth2AuthorizationRequest(error);
       });

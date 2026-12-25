@@ -36,6 +36,8 @@ const initialState = {
   isEnvironmentSettingsModalOpen: false,
   isGlobalEnvironmentSettingsModalOpen: false,
   activePreferencesTab: 'general',
+  // What the automatic updater is doing, as the main process reports it (app/auto-update.js).
+  updateStatus: null,
   preferences: {
     request: {
       sslVerification: true,
@@ -131,6 +133,9 @@ export const appSlice = createSlice({
   reducers: {
     idbConnectionReady: (state) => {
       state.idbConnectionReady = true;
+    },
+    updateStatusChanged: (state, action) => {
+      state.updateStatus = action.payload;
     },
     setSnapshotReady: (state, action) => {
       state.snapshotReady = action.payload;
@@ -292,6 +297,7 @@ export const appSlice = createSlice({
 
 export const {
   idbConnectionReady,
+  updateStatusChanged,
   setSnapshotReady,
   setSidebarState,
   startSnapshotHydrationSession,

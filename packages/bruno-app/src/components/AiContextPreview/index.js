@@ -5,6 +5,27 @@ import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import i18n from 'src/i18n';
 
+// The main process titles each section in English for its own logs and tests; the interface picks the
+// translation from the section's id (the open tab's section by its content type, a message by who wrote it).
+const SECTION_TITLE_KEYS = {
+  'instructions': 'AI_PREVIEW.SECTION_INSTRUCTIONS',
+  'notice': 'AI_PREVIEW.SECTION_NOTICE',
+  'request': 'AI_PREVIEW.SECTION_REQUEST',
+  'variables': 'AI_PREVIEW.SECTION_VARIABLES',
+  'requests': 'AI_PREVIEW.SECTION_REQUESTS',
+  'active-content': 'AI_PREVIEW.SECTION_ACTIVE_CONTENT',
+  'other-content': 'AI_PREVIEW.SECTION_OTHER_CONTENT'
+};
+
+const sectionTitle = (section, t) => {
+  if (section.kind === 'conversation') {
+    return t('AI_PREVIEW.SECTION_MESSAGE', { context: section.role === 'user' ? 'USER' : 'ASSISTANT' });
+  }
+  const key = SECTION_TITLE_KEYS[section.id];
+  if (!key) return section.title;
+  return t(key, { context: section.contentType?.toUpperCase().replace(/-/g, '_') });
+};
+
 export const formatTokens = (tokens) => {
   if (tokens < 1000) return String(tokens);
   return `${(tokens / 1000).toFixed(1).replace(/\.0$/, '')}k`;
@@ -76,7 +97,7 @@ const AiContextPreview = ({
             data-testid={`ai-context-section-${section.id}`}
           >
             <summary>
-              <span className="ctx-section-title">{section.title}</span>
+              <span className="ctx-section-title">{sectionTitle(section, t)}</span>
               <span className="ctx-section-meta">
                 {t('AI_PREVIEW.CHARACTERS', { count: section.characters, formatted: section.characters.toLocaleString('en-US') })}
                 {section.hidden > 0 && <span className="ctx-section-hidden">{` · ${t('AI_PREVIEW.SECTION_HIDDEN', { count: section.hidden })}`}</span>}

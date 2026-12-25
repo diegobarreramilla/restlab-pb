@@ -1,6 +1,6 @@
 {
   "maximized": false,
-  "lastOpenedCollections": ["{{projectRoot}}/tests/ssl/basic-ssl/collections/self-signed-badssl"],
+  "lastOpenedCollections": ["{{projectRoot}}/tests/ssl/basic-ssl/collections/self-signed"],
   "preferences": {
     "onboarding": {
       "hasLaunchedBefore": true,

@@ -27,10 +27,11 @@ import { defineCodeMirrorBrunoVariablesMode } from 'utils/common/codemirror';
 import { MaskedEditor } from 'utils/common/masked-editor';
 import { setupAutoComplete } from 'utils/codemirror/autocomplete';
 import { variableNameRegex } from 'utils/common/regex';
-import { SCOPE_LABEL, COPY_SUCCESS_TIMEOUT } from 'utils/common/constants';
+import { SCOPE_LABEL_KEYS, COPY_SUCCESS_TIMEOUT } from 'utils/common/constants';
 import { SCOPE_ICON } from 'utils/codemirror/scopeIcons';
 import { createAddToScopeSwitcher } from 'utils/codemirror/addToScopeSwitcher';
 import { goToVariableDefinition } from 'utils/codemirror/goToVariableDefinition';
+import i18n from 'src/i18n';
 
 let CodeMirror;
 const SERVER_RENDERED = typeof window === 'undefined' || global['PREVENT_CODEMIRROR_RENDER'] === true;
@@ -92,14 +93,17 @@ const EYE_OFF_ICON_SVG = `
   </svg>
 `;
 
-// Labels for states only the popover has (everything else comes from the shared SCOPE_LABEL).
-const POPOVER_ONLY_SCOPE_LABEL = {
-  undefined: 'Undefined',
-  unresolved: 'New',
-  pathParam: 'Path Param'
+// Labels for states only the popover has (everything else comes from the shared SCOPE_LABEL_KEYS).
+const POPOVER_ONLY_SCOPE_LABEL_KEYS = {
+  undefined: 'APP.UNDEFINED',
+  unresolved: 'APP.NEW',
+  pathParam: 'APP.PATH_PARAM'
 };
 
-const getScopeLabel = (scopeType) => SCOPE_LABEL[scopeType] || POPOVER_ONLY_SCOPE_LABEL[scopeType] || scopeType;
+const getScopeLabel = (scopeType) => {
+  const key = SCOPE_LABEL_KEYS[scopeType] || POPOVER_ONLY_SCOPE_LABEL_KEYS[scopeType];
+  return key ? i18n.t(key) : scopeType;
+};
 
 const setScopeBadgeContent = (scopeBadge, scopeType, label) => {
   scopeBadge.innerHTML = '';
@@ -397,7 +401,7 @@ export const renderVarInfo = (token, options) => {
     const warningNote = document.createElement('div');
     warningNote.className = 'var-warning-note';
     warningNote.setAttribute('data-testid', 'var-info-warning-note');
-    warningNote.textContent = 'Invalid variable name! Variables must only contain alpha-numeric characters, "-", "_", "."';
+    warningNote.textContent = i18n.t('MESSAGES.VARIABLE_POPUP_INVALID');
     into.appendChild(warningNote);
 
     // Don't show value or any other content for invalid variable names
@@ -409,7 +413,7 @@ export const renderVarInfo = (token, options) => {
     const warningNote = document.createElement('div');
     warningNote.className = 'var-warning-note';
     warningNote.setAttribute('data-testid', 'var-info-warning-note');
-    warningNote.textContent = `Unknown dynamic variable "${variableName}". Check the variable name.`;
+    warningNote.textContent = i18n.t('MESSAGES.UNKNOWN_DYNAMIC_VARIABLE', { name: variableName });
     into.appendChild(warningNote);
     return into;
   }
@@ -420,8 +424,8 @@ export const renderVarInfo = (token, options) => {
     readOnlyNote.className = 'var-readonly-note';
     readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
     readOnlyNote.textContent = scopeInfo.isTimeBased
-      ? 'Generates current timestamp on each request'
-      : 'Generates random value on each request';
+      ? i18n.t('MESSAGES.DYNAMIC_TIMESTAMP')
+      : i18n.t('MESSAGES.DYNAMIC_RANDOM');
     into.appendChild(readOnlyNote);
     return into;
   }
@@ -680,7 +684,7 @@ export const renderVarInfo = (token, options) => {
         })
         .catch((err) => {
           console.error('Failed to update variable:', err);
-          toast.error(err?.message || 'Failed to update variable');
+          toast.error(err?.message || i18n.t('APP.FAILED_TO_UPDATE_VARIABLE'));
         });
     });
 
@@ -859,31 +863,31 @@ export const renderVarInfo = (token, options) => {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'read-only';
+      readOnlyNote.textContent = i18n.t('MESSAGES.READ_ONLY');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'runtime' || hasRuntimeVariable) {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'Set by scripts (read-only)';
+      readOnlyNote.textContent = i18n.t('MESSAGES.SET_BY_SCRIPTS');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'oauth2') {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'read-only';
+      readOnlyNote.textContent = i18n.t('MESSAGES.READ_ONLY');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.type === 'undefined') {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = 'No active environment';
+      readOnlyNote.textContent = i18n.t('MESSAGES.NO_ACTIVE_ENVIRONMENT');
       into.appendChild(readOnlyNote);
     } else if (scopeInfo.inheritedFrom) {
       const readOnlyNote = document.createElement('div');
       readOnlyNote.className = 'var-readonly-note';
       readOnlyNote.setAttribute('data-testid', 'var-info-readonly-note');
-      readOnlyNote.textContent = `Inherited from ${scopeInfo.inheritedFrom.name} (read-only)`;
+      readOnlyNote.textContent = i18n.t('MESSAGES.INHERITED_READ_ONLY', { name: scopeInfo.inheritedFrom.name });
       into.appendChild(readOnlyNote);
     }
   }
@@ -1175,7 +1179,7 @@ if (!SERVER_RENDERED) {
         const valueContainer = popup.querySelector('.var-value-container');
         if (valueContainer && typeof valueContainer._persistNewVariable === 'function') {
           valueContainer._persistNewVariable().catch((err) => {
-            toast.error(err?.message || 'Failed to save variable');
+            toast.error(err?.message || i18n.t('APP.FAILED_TO_SAVE_VARIABLE'));
           });
         }
 

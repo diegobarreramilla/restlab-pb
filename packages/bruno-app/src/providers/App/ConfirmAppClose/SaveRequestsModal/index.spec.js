@@ -137,7 +137,7 @@ describe('the unsaved changes dialog shown while quitting', () => {
     fireEvent.click(screen.getByText('Save All'));
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
-    expect(toast.error).toHaveBeenCalledWith('Failed to save API specs: Petstore, Orders');
+    expect(toast.error).toHaveBeenCalledWith('Failed to save API specs: Petstore and Orders');
     expect(window.ipcRenderer.invoke).not.toHaveBeenCalledWith('main:complete-quit-flow');
     expect(onClose).not.toHaveBeenCalled();
   });

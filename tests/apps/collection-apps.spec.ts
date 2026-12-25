@@ -128,6 +128,23 @@ test.describe('Collection apps', () => {
     });
   });
 
+  test('the save shortcut saves the first change even if it comes at once', async ({ page, createTmpDir }) => {
+    const collectionPath = await createTmpDir('collection-apps-save');
+    await createCollection(page, 'col-apps-save', collectionPath);
+    await createApp(page, 'Save App', { collectionName: 'col-apps-save' });
+    await selectAppView(page, 'code');
+
+    const editor = activeAppPreviewSlot(page).getByTestId('collection-app-code').locator('.CodeMirror').first();
+    // Both in one step of the page, so the app cannot draw anything between the change and the shortcut
+    await editor.evaluate((element, isMac) => {
+      (element as any).CodeMirror.setValue('<p>first change</p>');
+      const key = { key: 's', keyCode: 83, which: 83, ctrlKey: !isMac, metaKey: isMac, bubbles: true, cancelable: true };
+      document.body.dispatchEvent(new KeyboardEvent('keydown', key));
+    }, process.platform === 'darwin');
+
+    await expect(page.getByText('Request saved successfully').last()).toBeVisible();
+  });
+
   test('bru.ctx.listRequests sees every request in the collection', async ({ page, electronApp, createTmpDir }) => {
     const collectionPath = await createTmpDir('collection-apps-list');
     await createCollection(page, 'col-apps-list', collectionPath);

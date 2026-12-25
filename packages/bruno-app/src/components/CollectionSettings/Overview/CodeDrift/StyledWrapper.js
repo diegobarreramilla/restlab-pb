@@ -55,6 +55,12 @@ const StyledWrapper = styled.div`
     font-family: ${(props) => props.theme.font.monospace};
   }
 
+  .drift-changes {
+    margin: 0;
+    padding-left: 1rem;
+    list-style: disc;
+  }
+
   .drift-commit {
     margin-left: 0.5rem;
   }

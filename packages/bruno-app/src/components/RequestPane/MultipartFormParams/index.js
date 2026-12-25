@@ -26,11 +26,13 @@ import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
 import { findRoute } from 'utils/openapi-routes';
 import { suggestFileFieldName } from 'utils/multipart-field-name';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const fileBasename = (filePath) =>
   filePath ? path.basename(normalizePath(String(filePath))) : '';
 
 const MultipartFormParams = ({ item, collection }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const wrapperRef = useRef(null);
@@ -109,9 +111,9 @@ const MultipartFormParams = ({ item, collection }) => {
         }
 
         if (skipped.length === 1) {
-          toast(`"${fileBasename(skipped[0])}" is already added`);
+          toast(t('REQUEST_PANE.FILE_ALREADY_ADDED', { name: fileBasename(skipped[0]) }));
         } else if (skipped.length > 1) {
-          toast(`${skipped.length} files are already added — skipped`);
+          toast(t('REQUEST_PANE.FILES_ARE_ALREADY_ADDED_SKIPPED', { length: skipped.length }));
         }
 
         const autoContentType = getMultipartAutoContentType(merged);
@@ -137,7 +139,7 @@ const MultipartFormParams = ({ item, collection }) => {
       .catch((error) => {
         console.error(error);
       });
-  }, [dispatch, collection.pathname, item, suggestKey, handleParamsChange]);
+  }, [dispatch, collection.pathname, item, suggestKey, handleParamsChange, t]);
 
   const handleRemoveFile = useCallback((row, filePathToRemove) => {
     const currentParams = params || [];
@@ -185,15 +187,15 @@ const MultipartFormParams = ({ item, collection }) => {
   const columns = [
     {
       key: 'name',
-      name: 'Key',
+      name: t('COMMON.KEY'),
       isKeyField: true,
-      placeholder: 'Key',
+      placeholder: t('COMMON.KEY'),
       width: '20%'
     },
     {
       key: 'value',
-      name: 'Value',
-      placeholder: 'Value',
+      name: t('COMMON.VALUE'),
+      placeholder: t('COMMON.VALUE'),
       width: '35%',
       render: ({ row, value, onChange }) => {
         const files = row.type === 'file' ? getFileList(value) : [];
@@ -219,7 +221,7 @@ const MultipartFormParams = ({ item, collection }) => {
                 allowNewlines={true}
                 collection={collection}
                 item={item}
-                placeholder={!value ? 'Value' : ''}
+                placeholder={!value ? t('COMMON.VALUE') : ''}
                 variableAutocomplete={AUTOCOMPLETE_TRIGGER.DOUBLE_BRACE}
               />
             </div>
@@ -227,7 +229,7 @@ const MultipartFormParams = ({ item, collection }) => {
               data-testid="multipart-file-upload"
               className="upload-btn ml-1"
               onClick={() => handleBrowseFiles(row, onChange)}
-              title="Select File"
+              title={t('COMMON.SELECT_FILE')}
             >
               <IconUpload size={16} />
             </button>
@@ -238,13 +240,13 @@ const MultipartFormParams = ({ item, collection }) => {
     {
       key: 'contentType',
       name: 'Content-Type',
-      placeholder: 'Auto',
+      placeholder: t('COMMON.AUTO'),
       width: '20%',
       render: ({ value, onChange }) => (
         <SingleLineEditor
           onSave={onSave}
           theme={storedTheme}
-          placeholder={!value ? 'Auto' : ''}
+          placeholder={!value ? t('COMMON.AUTO') : ''}
           value={value || ''}
           onChange={onChange}
           onRun={handleRun}

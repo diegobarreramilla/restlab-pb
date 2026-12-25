@@ -25,6 +25,7 @@ import ResponseExampleResponsePane from 'components/ResponseExample/ResponseExam
 import MockResponseTopBar from './MockResponseTopBar';
 import MockResponseRequestPane from './MockResponseRequestPane';
 import StyledWrapper from 'components/ResponseExample/StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const MIN_LEFT_PANE_WIDTH = 300;
 const MIN_RIGHT_PANE_WIDTH = 350;
@@ -32,6 +33,7 @@ const MIN_TOP_PANE_HEIGHT = 210;
 const MIN_BOTTOM_PANE_HEIGHT = 150;
 
 const MockResponse = ({ instance, collection, responseUid }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const collections = useSelector((state) => state.collections.collections);
   const workspaces = useSelector((state) => state.workspaces.workspaces);
@@ -109,7 +111,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         await dispatch(loadMockResponses(location)).unwrap();
       } catch (err) {
         if (!cancelled) {
-          toast.error(err.message || 'Failed to load mock response');
+          toast.error(err.message || t('MOCK_SERVER.FAILED_TO_LOAD_MOCK_RESPONSE'));
         }
       } finally {
         if (!cancelled) {
@@ -220,9 +222,9 @@ const MockResponse = ({ instance, collection, responseUid }) => {
     try {
       await dispatch(saveMockResponseEditor(responseUid));
       dispatch(setMockResponseEditMode({ responseUid, editMode: false }));
-      toast.success('Mock response saved');
+      toast.success(t('MOCK_SERVER.MOCK_RESPONSE_SAVED'));
     } catch (err) {
-      toast.error(err.message || 'Failed to save mock response');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_SAVE_MOCK_RESPONSE'));
     } finally {
       setIsSaving(false);
     }
@@ -243,9 +245,8 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         responseUid
       })).unwrap();
       dispatch(closeTabs({ tabUids: [responseUid] }));
-      toast.success('Mock response deleted');
     } catch (err) {
-      toast.error(err.message || 'Failed to delete mock response');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_DELETE_MOCK_RESPONSE'));
     }
   };
 
@@ -273,15 +274,15 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         workspacePath: resolveMockServerWorkspacePath(storedInstance, workspaces, activeWorkspace)
       }))).unwrap();
       await dispatch(syncMockServerState(location));
-      toast.success(`Mock server started at ${result.baseUrl}`);
+      toast.success(t('MOCK_SERVER.MOCK_SERVER_STARTED_AT', { baseUrl: result.baseUrl }));
     } catch (err) {
-      toast.error(err.message || 'Failed to start mock server');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_START_MOCK_SERVER'));
     }
   };
 
   const handleTry = async () => {
     if (!isServerRunning || !mockServerPort) {
-      toast.error('Start the mock server before trying this response');
+      toast.error(t('MOCK_SERVER.START_THE_MOCK_SERVER_BEFORE_TRYING'));
       return;
     }
 
@@ -289,7 +290,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
       || item?.examples?.find((entry) => entry.uid === responseUid);
 
     if (!example?.request?.url) {
-      toast.error('Set a request URL before trying this response');
+      toast.error(t('MOCK_SERVER.SET_A_REQUEST_URL_BEFORE_TRYING'));
       return;
     }
 
@@ -305,9 +306,9 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         uid: responseUid,
         responsePaneTab: 'try-result'
       }));
-      toast.success(`Mock returned ${result.status} ${result.statusText || ''}`.trim());
+      toast.success(t('MOCK_SERVER.MOCK_RETURNED', { status: `${result.status} ${result.statusText || ''}`.trim() }));
     } catch (err) {
-      toast.error(err.message || 'Could not reach the mock server');
+      toast.error(err.message || t('MOCK_SERVER.COULD_NOT_REACH_THE_MOCK_SERVER'));
     } finally {
       setIsTrying(false);
     }
@@ -335,12 +336,12 @@ const MockResponse = ({ instance, collection, responseUid }) => {
       || item?.examples?.find((entry) => entry.uid === responseUid);
 
     if (!example?.request?.url) {
-      toast.error('Set a request URL before opening it as a request');
+      toast.error(t('MOCK_SERVER.SET_A_REQUEST_URL_BEFORE_OPENING'));
       return;
     }
 
     if (!resolvedCollection?.uid) {
-      toast.error('Open a collection in this workspace to create a request');
+      toast.error(t('MOCK_SERVER.OPEN_A_COLLECTION_IN_THIS_WORKSPACE_2'));
       return;
     }
 
@@ -350,7 +351,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
       requestUrl: demoRequest.url,
       params: demoRequest.params
     });
-    const requestName = resolveTransientRequestName(resolvedCollection, storedResponse?.name || 'Mock Request');
+    const requestName = resolveTransientRequestName(resolvedCollection, storedResponse?.name || t('MESSAGES.MOCK_REQUEST'));
 
     try {
       await dispatch(newHttpRequest({
@@ -365,29 +366,29 @@ const MockResponse = ({ instance, collection, responseUid }) => {
         headers: demoRequest.headers,
         ...(demoRequest.body ? { body: { mode: 'json', json: demoRequest.body.content } } : {})
       }));
-      toast.success('Opened demo request in a new tab');
+      toast.success(t('MOCK_SERVER.OPENED_DEMO_REQUEST_IN_A_NEW'));
     } catch (err) {
-      toast.error(err.message || 'Failed to open the demo request');
+      toast.error(err.message || t('MOCK_SERVER.FAILED_TO_OPEN_THE_DEMO_REQUEST'));
     }
   };
 
   if (isLoading) {
-    return <div className="p-4 text-sm opacity-70">Loading mock response...</div>;
+    return <div className="p-4 text-sm opacity-70">{t('MOCK_SERVER.LOADING_MOCK_RESPONSE')}</div>;
   }
 
   if (!storedResponse) {
     return (
       <div className="p-4">
-        <div className="font-medium">Mock response not found</div>
+        <div className="font-medium">{t('MOCK_SERVER.MOCK_RESPONSE_NOT_FOUND')}</div>
         <div className="text-sm mt-2 opacity-70">
-          It may have been deleted. Return to the mock server dashboard and refresh responses.
+          {t('MOCK_SERVER.IT_MAY_HAVE_BEEN_DELETED_RETURN')}
         </div>
       </div>
     );
   }
 
   if (!item || !editorCollection) {
-    return <div className="p-4 text-sm opacity-70">Loading mock response...</div>;
+    return <div className="p-4 text-sm opacity-70">{t('MOCK_SERVER.LOADING_MOCK_RESPONSE')}</div>;
   }
 
   return (
@@ -448,7 +449,7 @@ const MockResponse = ({ instance, collection, responseUid }) => {
             editMode={editMode}
             exampleUid={exampleUid}
             onSave={handleSave}
-            expectedResponseLabel="Expected"
+            expectedResponseLabel={t('MOCK_SERVER.EXPECTED')}
             tryResult={tryResult}
           />
         </section>

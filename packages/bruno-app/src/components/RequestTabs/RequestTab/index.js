@@ -8,7 +8,7 @@ import { deleteRequestDraft, deleteCollectionDraft, deleteFolderDraft, clearEnvi
 import { clearGlobalEnvironmentDraft } from 'providers/ReduxStore/slices/global-environments';
 import { saveGlobalEnvironment } from 'providers/ReduxStore/slices/global-environments';
 import { useTheme } from 'providers/Theme';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch, useSelector, useStore } from 'react-redux';
 import { findItemInCollection, findItemInCollectionByPathname, hasRequestChanges, areItemsLoading, isItemTransientRequest } from 'utils/collections';
 import { resolveNewRequestTarget } from './resolveNewRequestTarget';
 import ConfirmRequestClose from './ConfirmRequestClose';
@@ -27,7 +27,7 @@ import GradientCloseButton from './GradientCloseButton';
 import { flattenItems } from 'utils/collections/index';
 import { closeWsConnection } from 'utils/network/index';
 import { getInvalidVariableNames, invalidVariableNamesError } from 'utils/common/variables';
-import { isEnvironmentValidationError } from 'utils/environments';
+import { isEnvironmentValidationError, ENVIRONMENT_DRAFT_SYNC_EVENT } from 'utils/environments';
 import ExampleTab from '../ExampleTab';
 import MockResponseTab from 'components/MockServer/RequestTabs/MockResponseTab';
 import ConfirmApiSpecClose from './ConfirmApiSpecClose';
@@ -36,8 +36,10 @@ import { clearApiSpecDraft, saveApiSpecTabDraft } from 'providers/ReduxStore/sli
 import SaveRequestsModal from 'providers/App/ConfirmAppClose/SaveRequestsModal';
 import Portal from 'ui/Portal';
 import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUid, hasOverflow, setHasOverflow, dropdownContainerRef }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { theme } = useTheme();
   const tabNameRef = useRef(null);
@@ -240,6 +242,16 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
   // new-request shortcut (with folder targeting), so the tab handler yields to them.
   const focusedSidebarPath = useSelector((state) => state.app.focusedSidebarPath);
 
+  const store = useStore();
+  const readLatestEnvironmentDrafts = () => {
+    window.dispatchEvent(new Event(ENVIRONMENT_DRAFT_SYNC_EVENT));
+    const { collections, globalEnvironments } = store.getState();
+    return {
+      collectionDraft: collections.collections.find(({ uid }) => uid === tab.collectionUid)?.environmentsDraft,
+      globalDraft: globalEnvironments.globalEnvironmentDraft
+    };
+  };
+
   // Close tab shortcut — draft-aware, only active for the focused tab
   useKeybinding('closeTab', () => {
     if (tab.type === 'request' || tab.type === 'http-request' || tab.type === 'grpc-request' || tab.type === 'ws-request' || tab.type === 'graphql-request') {
@@ -264,13 +276,13 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
         dispatch(closeTabs({ tabUids: [tab.uid] }));
       }
     } else if (tab.type === 'environment-settings') {
-      if (collection?.environmentsDraft) {
+      if (readLatestEnvironmentDrafts().collectionDraft) {
         setShowConfirmEnvironmentClose(true);
       } else {
         dispatch(closeTabs({ tabUids: [tab.uid] }));
       }
     } else if (tab.type === 'global-environment-settings') {
-      if (globalEnvironmentDraft) {
+      if (readLatestEnvironmentDrafts().globalDraft) {
         setShowConfirmGlobalEnvironmentClose(true);
       } else {
         dispatch(closeTabs({ tabUids: [tab.uid] }));
@@ -293,25 +305,27 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
   // Save shortcut — tab-type-aware, only active for the focused tab
   useKeybinding('save', () => {
     if (tab.type === 'environment-settings') {
-      if (collection?.environmentsDraft) {
-        const { environmentUid, variables } = collection.environmentsDraft;
+      const { collectionDraft } = readLatestEnvironmentDrafts();
+      if (collectionDraft) {
+        const { environmentUid, variables } = collectionDraft;
         if (environmentUid?.startsWith('dotenv:')) {
           window.dispatchEvent(new Event('dotenv-save'));
         } else {
-          dispatch(saveEnvironment(variables, environmentUid, collection.uid))
-            .then(() => toast.success('Changes saved successfully'))
-            .catch(saveErrorHandler('Failed to save environment'));
+          dispatch(saveEnvironment(variables, environmentUid, tab.collectionUid))
+            .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
+            .catch(saveErrorHandler(t('MESSAGES.SAVE_ENVIRONMENT_FAILED')));
         }
       }
     } else if (tab.type === 'global-environment-settings' || tab.type === 'workspaceEnvironments') {
-      if (globalEnvironmentDraft) {
-        const { environmentUid, variables } = globalEnvironmentDraft;
+      const { globalDraft } = readLatestEnvironmentDrafts();
+      if (globalDraft) {
+        const { environmentUid, variables } = globalDraft;
         if (environmentUid?.startsWith('dotenv:')) {
           window.dispatchEvent(new Event('dotenv-save'));
         } else {
           dispatch(saveGlobalEnvironment({ variables, environmentUid }))
-            .then(() => toast.success('Changes saved successfully'))
-            .catch(saveErrorHandler('Failed to save global environment'));
+            .then(() => toast.success(t('COMMON.CHANGES_SAVED_SUCCESSFULLY')))
+            .catch(saveErrorHandler(t('MESSAGES.SAVE_GLOBAL_ENVIRONMENT_FAILED')));
         }
       }
     } else if (tab.type === 'folder-settings') {
@@ -323,9 +337,12 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
     } else if (tab.type === 'api-spec') {
       dispatch(saveApiSpecTabDraft(tab.uid)).catch(() => {});
     } else if (item && item.uid) {
-      if (hasChanges || isItemTransientRequest(item)) {
-        if (item.type === 'js' || collection.fileMode) {
-          dispatch(saveFile(item.draft?.raw ?? item.raw, tab.uid, tab.collectionUid));
+      // Read now: right after the first change the tab has not been drawn again and would save nothing
+      const latestCollection = store.getState().collections.collections.find(({ uid }) => uid === tab.collectionUid);
+      const latestItem = findItemInCollection(latestCollection, item.uid) ?? item;
+      if (hasRequestChanges(latestItem) || isItemTransientRequest(latestItem)) {
+        if (latestItem.type === 'js' || collection.fileMode) {
+          dispatch(saveFile(latestItem.draft?.raw ?? latestItem.raw, tab.uid, tab.collectionUid));
         } else {
           dispatch(saveRequest(tab.uid, tab.collectionUid));
         }
@@ -490,9 +507,9 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
                     dispatch(clearEnvironmentsDraft({ collectionUid: collection.uid }));
                     dispatch(closeTabs({ tabUids: [tab.uid] }));
                     setShowConfirmEnvironmentClose(false);
-                    toast.success('Environment saved');
+                    toast.success(t('REQUEST_TABS.ENVIRONMENT_SAVED'));
                   })
-                  .catch(saveErrorHandler('Failed to save environment'));
+                  .catch(saveErrorHandler(t('MESSAGES.SAVE_ENVIRONMENT_FAILED')));
               }
             }}
           />
@@ -538,9 +555,9 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
                     dispatch(clearGlobalEnvironmentDraft());
                     dispatch(closeTabs({ tabUids: [tab.uid] }));
                     setShowConfirmGlobalEnvironmentClose(false);
-                    toast.success('Global environment saved');
+                    toast.success(t('REQUEST_TABS.GLOBAL_ENVIRONMENT_SAVED'));
                   })
-                  .catch(saveErrorHandler('Failed to save global environment'));
+                  .catch(saveErrorHandler(t('MESSAGES.SAVE_GLOBAL_ENVIRONMENT_FAILED')));
               }
             }}
           />
@@ -638,7 +655,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
       {showConfirmClose && (
         <ConfirmRequestClose
           name={item.name}
-          type="request"
+          kind="REQUEST"
           onCancel={() => setShowConfirmClose(false)}
           onCloseWithoutSave={() => {
             isWS && closeWsConnection(item.uid);
@@ -698,7 +715,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
         }}
       >
         {item.type === 'app' ? (
-          <span className="tab-method flex items-center" aria-label="App">
+          <span className="tab-method flex items-center" aria-label={t('COMMON.APP')}>
             <IconAppWindow size={14} strokeWidth={1.5} />
           </span>
         ) : (
@@ -740,6 +757,7 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
 };
 
 function RequestTabMenu({ menuDropdownRef, tabLabelRef, collectionRequestTabs, tabIndex, isActive, showNewRequestShortcut, onNewRequest, collection, dispatch, dropdownContainerRef }) {
+  const { t } = useTranslation();
   const [showCloneRequestModal, setShowCloneRequestModal] = useState(false);
   const [tabUidsToClose, setTabUidsToClose] = useState([]);
   const getKeybindingDisplayText = useKeybindingDisplayText();
@@ -830,55 +848,55 @@ function RequestTabMenu({ menuDropdownRef, tabLabelRef, collectionRequestTabs, t
   const menuItems = useMemo(() => [
     {
       id: 'new-request',
-      label: 'New Request',
+      label: t('COMMON.NEW_REQUEST'),
       // newRequest fires only for the active tab while no sidebar item is focused; otherwise it targets a different folder
       shortcut: showNewRequestShortcut ? getKeybindingDisplayText('newRequest') : '',
       onClick: onNewRequest
     },
     {
       id: 'clone-request',
-      label: 'Clone Request',
+      label: t('REQUEST_TABS.CLONE_REQUEST'),
       onClick: () => setShowCloneRequestModal(true)
     },
     {
       id: 'revert-changes',
-      label: 'Revert Changes',
+      label: t('REQUEST_TABS.REVERT_CHANGES'),
       onClick: handleRevertChanges,
       disabled: !currentTabItem?.draft
     },
     {
       id: 'close',
-      label: 'Close',
+      label: t('COMMON.CLOSE'),
       // closeTab only fires for the active tab, so a background tab's hint would close a different tab
       shortcut: isActive ? getKeybindingDisplayText('closeTab') : '',
       onClick: () => handleCloseTab(currentTabUid)
     },
     {
       id: 'close-others',
-      label: 'Close Others',
+      label: t('REQUEST_TABS.CLOSE_OTHERS'),
       onClick: handleCloseOtherTabs,
       disabled: !hasOtherTabs
     },
     {
       id: 'close-left',
-      label: 'Close to the Left',
+      label: t('REQUEST_TABS.CLOSE_TO_THE_LEFT'),
       onClick: handleCloseTabsToTheLeft,
       disabled: !hasLeftTabs
     },
     {
       id: 'close-right',
-      label: 'Close to the Right',
+      label: t('REQUEST_TABS.CLOSE_TO_THE_RIGHT'),
       onClick: handleCloseTabsToTheRight,
       disabled: !hasRightTabs
     },
     {
       id: 'close-saved',
-      label: 'Close Saved',
+      label: t('REQUEST_TABS.CLOSE_SAVED'),
       onClick: handleCloseSavedTabs
     },
     {
       id: 'close-all',
-      label: 'Close All',
+      label: t('REQUEST_TABS.CLOSE_ALL'),
       shortcut: getKeybindingDisplayText('closeAllTabs'),
       onClick: handleCloseAllTabs
     }

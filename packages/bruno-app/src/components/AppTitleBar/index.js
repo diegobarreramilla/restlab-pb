@@ -1,20 +1,21 @@
 import React from 'react';
-import { IconCheck, IconChevronDown, IconFolder, IconHome, IconPin, IconPinned, IconPlus, IconDownload, IconSettings, IconMinus, IconSquare, IconX, IconCopy } from '@tabler/icons';
-import { forwardRef, useCallback, useEffect, useMemo, useState } from 'react';
+import { IconCheck, IconChevronDown, IconFolder, IconPin, IconPinned, IconPlus, IconDownload, IconSettings, IconMinus, IconSquare, IconX, IconCopy } from '@tabler/icons';
+import { forwardRef, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { savePreferences, showManageWorkspacePage, toggleSidebarCollapse } from 'providers/ReduxStore/slices/app';
+import { savePreferences, showManageWorkspacePage, toggleSidebarCollapse, updateActivePreferencesTab } from 'providers/ReduxStore/slices/app';
 import { setLocalStorageValue, SIDEBAR_COLLAPSED_KEY } from 'utils/common/localStorage';
 import { closeConsole, openConsole } from 'providers/ReduxStore/slices/logs';
 import { createWorkspaceWithUniqueName, openWorkspaceDialog, switchWorkspace } from 'providers/ReduxStore/slices/workspaces/actions';
-import { sortWorkspaces, toggleWorkspacePin } from 'utils/workspaces';
+import { getWorkspaceDisplayName, sortWorkspaces, toggleWorkspacePin } from 'utils/workspaces';
 import { focusTab } from 'providers/ReduxStore/slices/tabs';
 import get from 'lodash/get';
 
-import BrandLogo from 'components/BrandLogo';
 import MenuDropdown from 'ui/MenuDropdown';
 import ActionIcon from 'ui/ActionIcon';
+import BrandWordmark from 'components/BrandWordmark';
 import IconSidebarToggle from 'components/Icons/IconSidebarToggle';
 import CreateWorkspace from 'components/WorkspaceSidebar/CreateWorkspace';
 import ImportWorkspace from 'components/WorkspaceSidebar/ImportWorkspace';
@@ -26,9 +27,12 @@ import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
 import AgentConnect from './AgentConnect';
+import UpdateNotice from './UpdateNotice';
+import ThemeDropdown from './ThemeDropdown';
+import { HotkeysContext } from 'providers/Hotkeys';
+import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import { isMacOS, isWindowsOS, isLinuxOS } from 'utils/common/platform';
 import classNames from 'classnames';
-import { APP_NAME } from 'utils/branding';
 
 const getOsClass = () => {
   if (isMacOS()) return 'os-mac';
@@ -37,14 +41,12 @@ const getOsClass = () => {
   return 'os-other';
 };
 
-// Helper to get display name for workspace
-export const getWorkspaceDisplayName = (name) => {
-  if (!name) return 'Untitled Workspace';
-  return name;
-};
-
 const AppTitleBar = () => {
   const dispatch = useDispatch();
+  const { t } = useTranslation();
+  const { runCommand } = useContext(HotkeysContext);
+  const shortcutText = useKeybindingDisplayText();
+  const searchShortcut = shortcutText('globalSearch');
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const osClass = getOsClass();
@@ -138,7 +140,7 @@ const AppTitleBar = () => {
   const WorkspaceName = forwardRef((props, ref) => {
     return (
       <div ref={ref} className="workspace-name-container" {...props}>
-        <span data-testid="workspace-name" className={classNames('workspace-name', { 'italic text-muted': !activeWorkspace?.name })}>{getWorkspaceDisplayName(activeWorkspace?.name)}</span>
+        <span data-testid="workspace-name" className={classNames('workspace-name', { 'italic text-muted': !activeWorkspace?.name })}>{getWorkspaceDisplayName(activeWorkspace)}</span>
         <IconChevronDown size={14} stroke={1.5} className="chevron-icon" />
       </div>
     );
@@ -151,6 +153,11 @@ const AppTitleBar = () => {
     }
   };
 
+  const openAppearanceSettings = () => {
+    dispatch(updateActivePreferencesTab({ tab: 'themes' }));
+    runCommand('preferences.open');
+  };
+
   const handleWorkspaceSwitch = (workspaceUid) => {
     if (workspaceUid === activeWorkspaceUid) return;
 
@@ -161,7 +168,7 @@ const AppTitleBar = () => {
     try {
       await dispatch(openWorkspaceDialog());
     } catch (error) {
-      toast.error(error.message || 'Failed to open workspace');
+      toast.error(error.message || t('TITLE_BAR.FAILED_TO_OPEN_WORKSPACE'));
     }
   };
 
@@ -175,7 +182,7 @@ const AppTitleBar = () => {
     try {
       await dispatch(createWorkspaceWithUniqueName(defaultLocation));
     } catch (error) {
-      toast.error(error?.message || 'Failed to create workspace');
+      toast.error(error?.message || t('TITLE_BAR.FAILED_TO_CREATE_WORKSPACE'));
     }
   }, [preferences, dispatch]);
 
@@ -215,7 +222,7 @@ const AppTitleBar = () => {
 
       return {
         id: workspace.uid,
-        label: getWorkspaceDisplayName(workspace.name),
+        label: getWorkspaceDisplayName(workspace),
         onClick: () => handleWorkspaceSwitch(workspace.uid),
         className: `workspace-item ${isActive ? 'active' : ''}`,
         rightSection: (
@@ -224,7 +231,7 @@ const AppTitleBar = () => {
               <ActionIcon
                 className={`pin-btn ${isPinned ? 'pinned' : ''}`}
                 onClick={(e) => handlePinWorkspace(workspace.uid, e)}
-                label={isPinned ? 'Unpin workspace' : 'Pin workspace'}
+                label={isPinned ? t('TITLE_BAR.UNPIN_WORKSPACE') : t('TITLE_BAR.PIN_WORKSPACE')}
                 size="sm"
               >
                 {isPinned ? <IconPinned size={14} stroke={1.5} /> : <IconPin size={14} stroke={1.5} />}
@@ -238,29 +245,29 @@ const AppTitleBar = () => {
 
     // Add label and action items
     items.push(
-      { type: 'label', label: 'Workspaces' },
+      { type: 'label', label: t('TITLE_BAR.WORKSPACES') },
       {
         id: 'create-workspace',
         leftSection: IconPlus,
-        label: 'Create workspace',
+        label: t('TITLE_BAR.CREATE_WORKSPACE'),
         onClick: handleCreateWorkspace
       },
       {
         id: 'open-workspace',
         leftSection: IconFolder,
-        label: 'Open workspace',
+        label: t('TITLE_BAR.OPEN_WORKSPACE'),
         onClick: handleOpenWorkspace
       },
       {
         id: 'import-workspace',
         leftSection: IconDownload,
-        label: 'Import workspace',
+        label: t('TITLE_BAR.IMPORT_WORKSPACE'),
         onClick: handleImportWorkspace
       },
       {
         id: 'manage-workspaces',
         leftSection: IconSettings,
-        label: 'Manage workspaces',
+        label: t('TITLE_BAR.MANAGE_WORKSPACES'),
         onClick: handleManageWorkspaces
       }
     );
@@ -281,9 +288,9 @@ const AppTitleBar = () => {
         <div className="titlebar-left">
           {showWindowControls && <AppMenu />}
 
-          <ActionIcon onClick={handleHomeClick} label="Home" size="lg" className="home-button">
-            <IconHome size={16} stroke={1.5} />
-          </ActionIcon>
+          <button type="button" onClick={handleHomeClick} aria-label={t('TITLE_BAR.HOME')} title={t('TITLE_BAR.HOME')} className="home-button wordmark">
+            <BrandWordmark height={15} />
+          </button>
 
           {/* Workspace Dropdown */}
           <MenuDropdown
@@ -296,26 +303,31 @@ const AppTitleBar = () => {
           </MenuDropdown>
         </div>
 
-        {hasActiveCollection ? (
+        {hasActiveCollection && (
           <div className="titlebar-center modules">
             <ModuleNav />
-          </div>
-        ) : (
-          <div className="titlebar-center">
-            <BrandLogo width={18} />
-            <span className="bruno-text">{APP_NAME}</span>
           </div>
         )}
 
         {/* Right section: Action buttons */}
         <div className="titlebar-right">
           <OfflineBadge />
+          <UpdateNotice />
           <AgentConnect />
+          <button type="button" className="titlebar-text-button go-to" onClick={() => runCommand('search.open')} data-testid="titlebar-go-to">
+            {t('TITLE_BAR.GO_TO')}
+            {searchShortcut && <kbd className="titlebar-shortcut">{searchShortcut}</kbd>}
+          </button>
+          <ThemeDropdown onMoreSettings={openAppearanceSettings}>
+            <button type="button" className="titlebar-text-button" data-testid="titlebar-appearance">
+              {t('TITLE_BAR.APPEARANCE')}
+            </button>
+          </ThemeDropdown>
           <div className="titlebar-actions">
             {/* Toggle sidebar */}
             <ActionIcon
               onClick={handleToggleSidebar}
-              label={sidebarCollapsed ? 'Show sidebar' : 'Hide sidebar'}
+              label={sidebarCollapsed ? t('TITLE_BAR.SHOW_SIDEBAR') : t('TITLE_BAR.HIDE_SIDEBAR')}
               size="lg"
               data-testid="toggle-sidebar-button"
             >
@@ -325,7 +337,7 @@ const AppTitleBar = () => {
             {/* Toggle devtools */}
             <ActionIcon
               onClick={handleToggleDevtools}
-              label={isConsoleOpen ? 'Hide devtools' : 'Show devtools'}
+              label={isConsoleOpen ? t('TITLE_BAR.HIDE_DEVTOOLS') : t('TITLE_BAR.SHOW_DEVTOOLS')}
               size="lg"
               data-testid="toggle-devtools-button"
             >
@@ -340,21 +352,21 @@ const AppTitleBar = () => {
               <button
                 className="window-control-btn minimize"
                 onClick={handleMinimize}
-                aria-label="Minimize"
+                aria-label={t('TITLE_BAR.MINIMIZE')}
               >
                 <IconMinus size={16} stroke={1} />
               </button>
               <button
                 className="window-control-btn maximize"
                 onClick={handleMaximize}
-                aria-label={isMaximized ? 'Restore' : 'Maximize'}
+                aria-label={isMaximized ? t('TITLE_BAR.RESTORE') : t('TITLE_BAR.MAXIMIZE')}
               >
                 {isMaximized ? <IconCopy size={14} stroke={1} /> : <IconSquare size={14} stroke={1} />}
               </button>
               <button
                 className="window-control-btn close"
                 onClick={handleClose}
-                aria-label="Close"
+                aria-label={t('COMMON.CLOSE')}
               >
                 <IconX size={16} stroke={1} />
               </button>

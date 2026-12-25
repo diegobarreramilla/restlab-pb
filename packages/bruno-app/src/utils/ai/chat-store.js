@@ -1,4 +1,5 @@
 import { openDB } from 'idb';
+import i18n from 'src/i18n';
 
 const DB_NAME = 'bruno-ai-chats';
 const STORE = 'conversations';
@@ -102,7 +103,7 @@ export const listConversationsForPath = async (pathname) => {
     return all
       .map((c) => ({
         id: c.id,
-        title: c.title || '(untitled)',
+        title: c.title || i18n.t('APP.UNTITLED'),
         contentType: c.contentType,
         messageCount: c.messages?.length || 0,
         createdAt: c.createdAt,

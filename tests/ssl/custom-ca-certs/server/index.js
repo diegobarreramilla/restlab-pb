@@ -80,6 +80,19 @@ function createServer(certsDir, port = 8090) {
   });
 }
 
+// Its certificate is signed by nobody but itself, so no client trusts it whatever CAs it has
+function createSelfSignedServer(certsDir, port) {
+  const server = https.createServer({
+    key: fs.readFileSync(path.join(certsDir, 'self-signed-key.pem')),
+    cert: fs.readFileSync(path.join(certsDir, 'self-signed-cert.pem'))
+  }, (req, res) => res.end('helloworld'));
+
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, () => resolve(server));
+  });
+}
+
 function createHttpRedirectServer(httpsPort, httpPort = 8091) {
   const server = http.createServer((req, res) => {
     const redirectUrl = `https://localhost:${httpsPort}${req.url}`;
@@ -115,12 +128,14 @@ function shutdownServer(server, cleanup) {
 async function startServer() {
   const certsDir = path.join(__dirname, 'certs');
   const port = 8090;
+  const selfSignedPort = 8092;
 
   console.log('🚀 Starting HTTPS test server');
 
   try {
     killProcessOnPort(port);
     killProcessOnPort(8091);
+    killProcessOnPort(selfSignedPort);
 
     console.log(`🌐 Creating server on port ${port}`);
     const server = await createServer(certsDir, port);
@@ -128,8 +143,12 @@ async function startServer() {
     console.log(`🌐 Creating HTTP redirect server on port 8091 → ${port}`);
     const httpRedirectServer = await createHttpRedirectServer(port);
 
+    console.log(`🌐 Creating self-signed server on port ${selfSignedPort}`);
+    const selfSignedServer = await createSelfSignedServer(certsDir, selfSignedPort);
+
     shutdownServer(server, () => {
       httpRedirectServer.close();
+      selfSignedServer.close();
       console.log('✨ Server cleanup completed');
     });
   } catch (error) {

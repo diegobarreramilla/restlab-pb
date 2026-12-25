@@ -101,7 +101,7 @@ describe('formatPackageReport', () => {
   it('prints unsupported packages', () => {
     expect(formatPackageReport(report({ unsupported: ['postman-collection'] }))).toEqual([
       'Packages referenced by scripts:',
-      '  unsupported:          postman-collection   (no Bruno equivalent; scripts using it will fail)'
+      '  unsupported:          postman-collection   (no RestLab equivalent; scripts using it will fail)'
     ]);
   });
 

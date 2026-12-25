@@ -1,57 +1,59 @@
 import React, { useMemo } from 'react';
 import get from 'lodash/get';
 import isEqual from 'lodash/isEqual';
+import { useTranslation } from 'react-i18next';
 
-const AUTH_TYPE_LABELS = {
-  awsv4: 'AWS Signature v4',
-  basic: 'Basic Auth',
-  bearer: 'Bearer Token',
-  digest: 'Digest Auth',
-  ntlm: 'NTLM',
-  oauth2: 'OAuth 2.0',
-  wsse: 'WSSE',
-  apikey: 'API Key'
+const AUTH_TYPE_LABEL_KEYS = {
+  awsv4: 'GIT.AWS_SIGNATURE_V4',
+  basic: 'COMMON.BASIC_AUTH',
+  bearer: 'COMMON.BEARER_TOKEN',
+  digest: 'COMMON.DIGEST_AUTH',
+  ntlm: 'GIT.NTLM',
+  oauth2: 'GIT.OAUTH_2_0',
+  wsse: 'GIT.WSSE',
+  apikey: 'COMMON.API_KEY'
 };
 
-const AUTH_FIELD_LABELS = {
+const AUTH_FIELD_LABEL_KEYS = {
   // AWS v4
-  accessKeyId: 'Access Key ID',
-  secretAccessKey: 'Secret Access Key',
-  sessionToken: 'Session Token',
-  service: 'Service',
-  region: 'Region',
-  profileName: 'Profile Name',
+  accessKeyId: 'GIT.ACCESS_KEY_ID',
+  secretAccessKey: 'GIT.SECRET_ACCESS_KEY',
+  sessionToken: 'GIT.SESSION_TOKEN',
+  service: 'GIT.SERVICE',
+  region: 'GIT.REGION',
+  profileName: 'GIT.PROFILE_NAME',
   // Basic/Digest/NTLM/WSSE
-  username: 'Username',
-  password: 'Password',
-  domain: 'Domain',
+  username: 'COMMON.USERNAME',
+  password: 'COMMON.PASSWORD',
+  domain: 'COMMON.DOMAIN',
   // Bearer
-  token: 'Token',
+  token: 'GIT.TOKEN',
   // API Key
-  key: 'Key',
-  value: 'Value',
-  placement: 'Placement',
+  key: 'COMMON.KEY',
+  value: 'COMMON.VALUE',
+  placement: 'GIT.PLACEMENT',
   // OAuth2
-  grantType: 'Grant Type',
-  callbackUrl: 'Callback URL',
-  authorizationUrl: 'Authorization URL',
-  accessTokenUrl: 'Access Token URL',
-  refreshTokenUrl: 'Refresh Token URL',
-  clientId: 'Client ID',
-  clientSecret: 'Client Secret',
-  scope: 'Scope',
-  state: 'State',
-  pkce: 'PKCE',
-  credentialsPlacement: 'Credentials Placement',
-  credentialsId: 'Credentials ID',
-  tokenPlacement: 'Token Placement',
-  tokenHeaderPrefix: 'Token Header Prefix',
-  tokenQueryKey: 'Token Query Key',
-  autoFetchToken: 'Auto Fetch Token',
-  autoRefreshToken: 'Auto Refresh Token'
+  grantType: 'GIT.GRANT_TYPE',
+  callbackUrl: 'GIT.CALLBACK_URL',
+  authorizationUrl: 'GIT.AUTHORIZATION_URL',
+  accessTokenUrl: 'GIT.ACCESS_TOKEN_URL',
+  refreshTokenUrl: 'GIT.REFRESH_TOKEN_URL',
+  clientId: 'GIT.CLIENT_ID',
+  clientSecret: 'GIT.CLIENT_SECRET',
+  scope: 'GIT.SCOPE',
+  state: 'GIT.STATE',
+  pkce: 'GIT.PKCE',
+  credentialsPlacement: 'GIT.CREDENTIALS_PLACEMENT',
+  credentialsId: 'GIT.CREDENTIALS_ID',
+  tokenPlacement: 'GIT.TOKEN_PLACEMENT',
+  tokenHeaderPrefix: 'GIT.TOKEN_HEADER_PREFIX',
+  tokenQueryKey: 'GIT.TOKEN_QUERY_KEY',
+  autoFetchToken: 'GIT.AUTO_FETCH_TOKEN',
+  autoRefreshToken: 'GIT.AUTO_REFRESH_TOKEN'
 };
 
 const VisualDiffAuth = ({ oldData, newData, showSide }) => {
+  const { t } = useTranslation();
   const oldAuth = get(oldData, 'request.auth', {});
   const newAuth = get(newData, 'request.auth', {});
 
@@ -105,7 +107,7 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
         }
 
         return {
-          key: AUTH_FIELD_LABELS[field] || field,
+          key: (AUTH_FIELD_LABEL_KEYS[field] ? t(AUTH_FIELD_LABEL_KEYS[field]) : field),
           value: String(displayValue),
           status
         };
@@ -113,12 +115,12 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
 
       return {
         type: authType,
-        label: AUTH_TYPE_LABELS[authType] || authType,
+        label: (AUTH_TYPE_LABEL_KEYS[authType] ? t(AUTH_TYPE_LABEL_KEYS[authType]) : authType),
         status: sectionStatus,
         fields
       };
     }).filter(Boolean);
-  }, [authTypes, currentAuth, otherAuth, showSide]);
+  }, [authTypes, currentAuth, otherAuth, showSide, t]);
 
   const currentMode = currentAuth.mode;
   const otherMode = otherAuth.mode;
@@ -136,8 +138,8 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
             <thead>
               <tr>
                 <th style={{ width: '30px' }}></th>
-                <th style={{ width: '40%' }}>Field</th>
-                <th>Value</th>
+                <th style={{ width: '40%' }}>{t('GIT.FIELD')}</th>
+                <th>{t('COMMON.VALUE')}</th>
               </tr>
             </thead>
             <tbody>
@@ -149,8 +151,8 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
                     </span>
                   )}
                 </td>
-                <td className="key-cell">Auth Mode</td>
-                <td className="value-cell">{AUTH_TYPE_LABELS[currentMode] || currentMode}</td>
+                <td className="key-cell">{t('GIT.AUTH_MODE')}</td>
+                <td className="value-cell">{(AUTH_TYPE_LABEL_KEYS[currentMode] ? t(AUTH_TYPE_LABEL_KEYS[currentMode]) : currentMode)}</td>
               </tr>
             </tbody>
           </table>
@@ -170,8 +172,8 @@ const VisualDiffAuth = ({ oldData, newData, showSide }) => {
             <thead>
               <tr>
                 <th style={{ width: '30px' }}></th>
-                <th style={{ width: '40%' }}>Field</th>
-                <th>Value</th>
+                <th style={{ width: '40%' }}>{t('GIT.FIELD')}</th>
+                <th>{t('COMMON.VALUE')}</th>
               </tr>
             </thead>
             <tbody>

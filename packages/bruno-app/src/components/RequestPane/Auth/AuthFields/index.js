@@ -9,13 +9,15 @@ import OAuth1 from '../OAuth1';
 import ApiKeyAuth from '../ApiKeyAuth';
 import EdgeGridAuth from '../EdgeGridAuth';
 import OAuth2 from '../OAuth2/index';
+import { useTranslation } from 'react-i18next';
 
 const AuthFields = ({ authMode, collection, item, request, save, updateAuth, readOnly }) => {
+  const { t } = useTranslation();
   const authProps = { collection, item, request, save, updateAuth, readOnly };
 
   switch (authMode) {
     case 'none': {
-      return <div className="mt-2">No Auth</div>;
+      return <div className="mt-2">{t('COMMON.NO_AUTH')}</div>;
     }
     case 'awsv4': {
       return <AwsV4Auth {...authProps} />;

@@ -86,7 +86,7 @@ describe('the dialog for cloning an API spec', () => {
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(cloneApiSpec).toHaveBeenCalledWith({ uid: 'runtime-uid', name: 'Orders', location: DEFAULT_LOCATION });
-    expect(toast.success).toHaveBeenCalledWith('API Spec cloned');
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it('keeps a typed name when the suggested folder arrives after the dialog opened', async () => {

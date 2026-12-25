@@ -10,6 +10,7 @@ import { getLanguages } from 'utils/codegenerator/targets';
 import { useSelector } from 'react-redux';
 import { getAllVariables, getGlobalEnvironmentVariables } from 'utils/collections/index';
 import { resolveInheritedAuth } from 'utils/auth';
+import { useTranslation } from 'react-i18next';
 
 const TEMPLATE_VAR_PATTERN = /\{\{([^}]+)\}\}/;
 
@@ -20,6 +21,7 @@ const validateURLWithVars = (url) => {
 };
 
 const GenerateCodeItem = ({ collectionUid, item, onClose, isExample = false, exampleUid = null }) => {
+  const { t } = useTranslation();
   const languages = getLanguages();
   const collection = useSelector((state) => state.collections.collections?.find((c) => c.uid === collectionUid));
   const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
@@ -108,8 +110,9 @@ const GenerateCodeItem = ({ collectionUid, item, onClose, isExample = false, exa
     }
   };
 
-  // Update modal title based on mode
-  const modalTitle = isExample ? `Generate Code - ${get(item, 'draft.examples', []).find((e) => e.uid === exampleUid)?.name || 'Example'}` : 'Generate Code';
+  const modalTitle = isExample
+    ? t('SIDEBAR.GENERATE_CODE_FOR_EXAMPLE', { name: get(item, 'draft.examples', []).find((e) => e.uid === exampleUid)?.name || t('COMMON.EXAMPLE') })
+    : t('COMMON.GENERATE_CODE');
 
   return (
     <Modal size="lg" title={modalTitle} handleCancel={onClose} hideFooter={true}>
@@ -125,8 +128,8 @@ const GenerateCodeItem = ({ collectionUid, item, onClose, isExample = false, exa
               />
             ) : (
               <div className="error-message">
-                <h1>Invalid URL: {validationUrl}</h1>
-                <p>Please check the URL and try again</p>
+                <h1>{t('SIDEBAR.INVALID_URL')} {validationUrl}</h1>
+                <p>{t('SIDEBAR.PLEASE_CHECK_THE_URL_AND_TRY')}</p>
               </div>
             )}
           </div>

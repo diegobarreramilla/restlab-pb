@@ -7,23 +7,28 @@ const notarizeApp = async function (params) {
     return;
   }
 
-  let appId = 'com.usebruno.app';
+  // Notarization needs RestLab's own Apple developer account; a build without it is simply not notarized.
+  const { APPLE_ID, APPLE_ID_PASSWORD, APPLE_TEAM_ID: teamId } = process.env;
+  if (!APPLE_ID || !APPLE_ID_PASSWORD || !teamId) {
+    console.log('Skipping notarization: APPLE_ID, APPLE_ID_PASSWORD and APPLE_TEAM_ID are not all set.');
+    return;
+  }
 
-  let appPath = path.join(params.appOutDir, `${params.packager.appInfo.productFilename}.app`);
+  const appId = params.packager.appInfo.id;
+  const appPath = path.join(params.appOutDir, `${params.packager.appInfo.productFilename}.app`);
   if (!fs.existsSync(appPath)) {
     console.error(`Cannot find application at: ${appPath}`);
     return;
   }
 
-  console.log(`Notarizing ${appId} found at ${appPath} using Apple ID ${process.env.APPLE_ID}`);
-  const teamId = 'W7LPPWA48L';
+  console.log(`Notarizing ${appId} found at ${appPath} using Apple ID ${APPLE_ID}`);
   try {
     // @electron/notarize is ESM-only
     const { notarize } = await import('@electron/notarize');
     await notarize({
       appPath: appPath,
-      appleId: process.env.APPLE_ID,
-      appleIdPassword: process.env.APPLE_ID_PASSWORD,
+      appleId: APPLE_ID,
+      appleIdPassword: APPLE_ID_PASSWORD,
       teamId: teamId
     });
   } catch (error) {

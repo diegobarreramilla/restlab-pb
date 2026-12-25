@@ -3,13 +3,15 @@ import ErrorBanner from 'ui/ErrorBanner';
 import { useChunkedReveal } from 'hooks/useChunkedReveal';
 import { isHttpUrl } from 'utils/url';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 // The expected "data" prop must be an XML string.
 export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }) {
+  const { t } = useTranslation();
   const parsedResult = useMemo(() => {
     if (typeof data !== 'string') {
       return {
-        error: 'Invalid input. Expected an XML string.',
+        error: t('MESSAGES.XML_EXPECTED'),
         data: null
       };
     }
@@ -18,7 +20,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
 
     if (parsed === null) {
       return {
-        error: 'Failed to parse XML string. Invalid XML format.',
+        error: t('MESSAGES.XML_INVALID'),
         data: null
       };
     }
@@ -33,7 +35,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
     return (
       <div className="px-2">
         <ErrorBanner
-          errors={[{ title: 'Cannot preview as XML', message: parsedResult.error }]}
+          errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_XML'), message: parsedResult.error }]}
         />
       </div>
     );
@@ -52,7 +54,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
   if (!isValidTreeData(parsedData)) {
     return (
       <div className="px-2">
-        <ErrorBanner errors={[{ title: 'Cannot preview as XML', message: 'Data cannot be rendered as a tree. Expected a valid XML string.' }]} />
+        <ErrorBanner errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_XML'), message: t('RESPONSE_PANE.DATA_CANNOT_BE_RENDERED_AS_A_2') }]} />
       </div>
     );
   }
@@ -70,7 +72,7 @@ export default function XmlPreview({ data, defaultExpanded = true, onLinkClick }
       // Empty object with no children
       return (
         <div className="px-2">
-          <ErrorBanner errors={[{ title: 'Cannot preview as XML', message: 'Cannot render XML tree. Root object is empty.' }]} />
+          <ErrorBanner errors={[{ title: t('RESPONSE_PANE.CANNOT_PREVIEW_AS_XML'), message: t('RESPONSE_PANE.CANNOT_RENDER_XML_TREE_ROOT_OBJECT') }]} />
         </div>
       );
     }

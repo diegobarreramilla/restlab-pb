@@ -6,10 +6,10 @@ test.describe.serial('basic ssl success', () => {
     test.setTimeout(2 * 60 * 1000);
 
     // Set up developer mode
-    await setSandboxMode(page, 'badssl', 'developer');
+    await setSandboxMode(page, 'valid-certificate', 'developer');
 
     // Run the collection
-    await runCollection(page, 'badssl');
+    await runCollection(page, 'valid-certificate');
 
     // Validate test results
     await validateRunnerResults(page, {
@@ -24,10 +24,10 @@ test.describe.serial('basic ssl success', () => {
     test.setTimeout(2 * 60 * 1000);
 
     // Set up safe mode
-    await setSandboxMode(page, 'badssl', 'safe');
+    await setSandboxMode(page, 'valid-certificate', 'safe');
 
     // Run the collection
-    await runCollection(page, 'badssl');
+    await runCollection(page, 'valid-certificate');
 
     // Validate test results
     await validateRunnerResults(page, {

@@ -4,6 +4,7 @@ const { buildAgentReport, parseLocation } = require('../services/agent-report');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { lastCommitOf } = require('../services/project-routes/last-commit');
 const { getPreferences } = require('../store/preferences');
+const { t } = require('../i18n');
 
 const MAX_SAVED_CHARS = 2 * 1024 * 1024;
 const MAX_VARIABLES = 2000;
@@ -24,8 +25,8 @@ const variablesOf = (variables) => (Array.isArray(variables)
 
 const createAgentReportHandlers = ({ projectLinks, getSecurity = () => null, findLastCommit = lastCommitOf, chooseSavePath, writeFile = fs.promises.writeFile }) => ({
   build: async ({ collectionPath, input, variables } = {}) => {
-    if (typeof collectionPath !== 'string' || !collectionPath) throw new Error('A collection path is required');
-    if (!input || typeof input !== 'object') throw new Error('Nothing to describe');
+    if (typeof collectionPath !== 'string' || !collectionPath) throw new Error(t('ERRORS.A_COLLECTION_PATH_IS_REQUIRED'));
+    if (!input || typeof input !== 'object') throw new Error(t('ERRORS.NOTHING_TO_DESCRIBE'));
 
     const projectPath = projectLinks.get(collectionPath);
     const location = parseLocation(input.route?.location);
@@ -33,7 +34,7 @@ const createAgentReportHandlers = ({ projectLinks, getSecurity = () => null, fin
     return buildAgentReport(input, { lastCommit, security: getSecurity(), variables: variablesOf(variables) });
   },
   save: async ({ text, requestName } = {}, window) => {
-    if (typeof text !== 'string' || !text || text.length > MAX_SAVED_CHARS) throw new Error('Nothing to save');
+    if (typeof text !== 'string' || !text || text.length > MAX_SAVED_CHARS) throw new Error(t('ERRORS.NOTHING_TO_SAVE'));
     const filePath = await chooseSavePath(window, safeFileName(requestName));
     if (!filePath) return { saved: false };
     await writeFile(filePath, text, 'utf8');

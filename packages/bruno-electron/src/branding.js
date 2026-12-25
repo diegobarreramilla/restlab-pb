@@ -6,11 +6,12 @@ const APP_NAME = 'RestLab';
 const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
 const DOCS_URL = `${REPOSITORY_URL}/tree/main/docs/guide`;
 
-// PLACEHOLDER MARK: there is no official RestLab logo yet. Replace this drawing when it exists,
-// together with bruno-app/src/components/BrandLogo. See docs/branding.md for the full list.
-const logoMarkSvg = (width) => `<svg width="${width}" viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">`
-  + '<rect x="6" y="6" width="60" height="60" rx="16" stroke="currentColor" stroke-width="4"/>'
-  + '<path d="M26 52V20h13a9 9 0 0 1 0 18H26m13 0l10 14" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+// RestLab's mark: the same drawing as BrandLogo in bruno-app, with the brand's fixed colors.
+const R_PATH = 'M36.56 54.44V46.31H49.08Q52.92 46.31 55.03 44.34Q57.14 42.38 57.14 38.92Q57.14 35.75 55.06 33.64Q52.98 31.53 49.14 31.53H36.56V23H50.04Q55.26 23 59.22 25.05Q63.17 27.09 65.37 30.63Q67.57 34.18 67.57 38.75Q67.57 43.49 65.36 47Q63.15 50.52 59.16 52.48Q55.17 54.44 49.85 54.44ZM28.9 77V23H39.36V77ZM58.39 77 40.55 53.65 50.17 50.65 71.1 77Z';
+const logoMarkSvg = (width) => `<svg width="${width}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">`
+  + '<rect width="100" height="100" rx="28" fill="#111318"/>'
+  + `<path transform="translate(2.5 2.5)" d="${R_PATH}" fill="#4F46E5"/>`
+  + `<path transform="translate(-2 -2)" d="${R_PATH}" fill="#FFFFFF"/>`
   + '</svg>';
 
 module.exports = { APP_NAME, REPOSITORY_URL, DOCS_URL, logoMarkSvg };

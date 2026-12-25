@@ -4,6 +4,7 @@ const { dialog, ipcMain } = require('electron');
 const { normalizeAndResolvePath } = require('../utils/filesystem');
 const { generateUidBasedOnHash } = require('../utils/common');
 const { parseApiSpecContent, resolveExternalApiSpecRefs, getApiSpecDisplayName } = require('../utils/apiSpecs');
+const { t } = require('../i18n');
 const {
   addApiSpecToWorkspace,
   findApiSpecEntry,
@@ -46,7 +47,7 @@ const broadcastWorkspaceConfig = (win, workspacePath, config) => {
 const openApiSpecDialog = async (win, watcher, options = {}) => {
   const { filePaths } = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'createFile'],
-    filters: [{ name: 'OpenAPI Spec', extensions: ['yaml', 'yml', 'json'] }]
+    filters: [{ name: t('DIALOG.OPENAPI_SPEC'), extensions: ['yaml', 'yml', 'json'] }]
   });
 
   if (filePaths && filePaths[0]) {
@@ -69,7 +70,7 @@ const openApiSpec = async (win, watcher, apiSpecPath, options = {}) => {
 
     if (hasWorkspaceFile(options.workspacePath) && !findApiSpecEntry(options.workspacePath, apiSpecPath)) {
       if (!fs.existsSync(apiSpecPath)) {
-        throw new Error(`API spec file not found: ${apiSpecPath}`);
+        throw new Error(t('ERRORS.API_SPEC_FILE_NOT_FOUND_2', { apiSpecPath }));
       }
       const apiSpecContent = parseApiSpecContent(fs.readFileSync(apiSpecPath, 'utf8'), path.extname(apiSpecPath));
       await addApiSpecToWorkspace(options.workspacePath, {

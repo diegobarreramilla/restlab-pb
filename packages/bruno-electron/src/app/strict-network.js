@@ -1,6 +1,7 @@
 const { ipcMain, session } = require('electron');
 const { preferencesUtil } = require('../store/preferences');
 const { APP_PARTITION } = require('./app-documents');
+const { createRemoteImageGate } = require('./remote-images');
 
 /**
  * Strict network mode: while it is on, the app's own windows cannot load anything from another machine.
@@ -67,12 +68,21 @@ const decide = ({ url, isEnabled, log }) => {
 const registerStrictNetwork = () => {
   const log = createBlockedLog();
   const isEnabled = () => preferencesUtil.isStrictNetworkEnabled();
+  const imageGate = createRemoteImageGate();
 
   for (const windowSession of [session.defaultSession, session.fromPartition(APP_PARTITION)]) {
     windowSession.webRequest.onBeforeRequest((details, callback) => {
-      callback(decide({ url: details.url, isEnabled, log }));
+      // A session takes a single listener, so both filters run here.
+      const decision = decide({ url: details.url, isEnabled, log });
+      callback(decision.cancel ? decision : { cancel: imageGate.holds(details) });
     });
   }
+
+  ipcMain.handle('renderer:allow-remote-images', (event, urls) => {
+    const strict = isEnabled();
+    if (!strict) imageGate.allow(urls);
+    return { strict };
+  });
 
   ipcMain.handle('renderer:get-strict-network-status', () => ({ enabled: isEnabled(), ...log.snapshot() }));
 };

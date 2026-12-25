@@ -1,0 +1,11 @@
+{
+  "MIGRATION_BACKUPS": {
+    "TITLE": "Migration backups",
+    "DESCRIPTION": "When a collection is migrated from BRU to YML, a copy of its .bru files is kept so nothing is lost. Older copies are deleted when RestLab starts.",
+    "KEEP_DAYS": "Keep copies for (days)",
+    "ERROR_NUMBER": "Must be a number of days",
+    "ERROR_WHOLE": "Must be a whole number of days",
+    "ERROR_MIN": "Must be at least 1 day",
+    "ERROR_MAX": "Must be 365 days or less"
+  }
+}

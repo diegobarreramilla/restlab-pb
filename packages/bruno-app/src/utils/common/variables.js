@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { variableNameRegex } from './regex';
 
 /**
@@ -20,13 +21,7 @@ export const hasInvalidVariableNames = (variables) => {
   return getInvalidVariableNames(variables).length > 0;
 };
 
-/**
- * The save rejection raised for badly named variables. Callers match on the prefix to decide that a
- * rejection is safe to show verbatim, so build the message here rather than formatting it per site.
- */
-export const INVALID_VARIABLE_NAMES_ERROR_PREFIX = 'Invalid variable name(s):';
+/** The message for badly named variables, as a save rejection or a toast. */
+export const invalidVariableNamesError = (names) => i18n.t('ENVIRONMENTS.INVALID_VARIABLE_NAMES', { names: names.join(', ') });
 
-export const invalidVariableNamesError = (names) => `${INVALID_VARIABLE_NAMES_ERROR_PREFIX} ${names.join(', ')}`;
-
-export const INVALID_VARIABLE_NAME_ERROR
-  = 'Variable contains invalid characters. Must only contain alphanumeric characters, "-", "_", "."';
+export const invalidVariableNameError = () => i18n.t('ENVIRONMENTS.INVALID_VARIABLE_NAME_CHARACTERS');

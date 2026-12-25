@@ -1,6 +1,7 @@
 import React from 'react';
 import TagPicker from 'components/TagPicker';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const IncludeExcludeTags = ({
   tags = { include: [], exclude: [] },
@@ -9,6 +10,7 @@ const IncludeExcludeTags = ({
   dataTestId,
   className = ''
 }) => {
+  const { t } = useTranslation();
   const include = tags.include || [];
   const exclude = tags.exclude || [];
   const tagsHintList = availableTags.filter((tag) => !exclude.includes(tag) && !include.includes(tag));
@@ -16,13 +18,13 @@ const IncludeExcludeTags = ({
   const handleValidation = (tag) => {
     const trimmedTag = tag.trim();
     if (!availableTags.includes(trimmedTag)) {
-      return 'Tag does not exist';
+      return t('MESSAGES.TAG_UNKNOWN');
     }
     if (include.includes(trimmedTag)) {
-      return 'Tag is already in the include list';
+      return t('MESSAGES.TAG_INCLUDED');
     }
     if (exclude.includes(trimmedTag)) {
-      return 'Tag is already in the exclude list';
+      return t('MESSAGES.TAG_EXCLUDED');
     }
   };
 
@@ -45,27 +47,27 @@ const IncludeExcludeTags = ({
     <StyledWrapper className={className} data-testid={dataTestId}>
       <div className="tags-columns">
         <div className="tags-column" data-testid="include-tags">
-          <span className="tags-label">Include Tags</span>
+          <span className="tags-label">{t('UI.INCLUDE_TAGS')}</span>
           <TagPicker
             tags={include}
             tagsHintList={tagsHintList}
             handleAddTag={(tag) => handleAddTag(tag, 'include')}
             handleRemoveTag={(tag) => handleRemoveTag(tag, 'include')}
             handleValidation={handleValidation}
-            ariaLabel="Include Tags"
-            placeholder="e.g. Production ready"
+            ariaLabel={t('UI.INCLUDE_TAGS')}
+            placeholder={t('UI.E_G_PRODUCTION_READY')}
           />
         </div>
         <div className="tags-column" data-testid="exclude-tags">
-          <span className="tags-label">Exclude Tags</span>
+          <span className="tags-label">{t('UI.EXCLUDE_TAGS')}</span>
           <TagPicker
             tags={exclude}
             tagsHintList={tagsHintList}
             handleAddTag={(tag) => handleAddTag(tag, 'exclude')}
             handleRemoveTag={(tag) => handleRemoveTag(tag, 'exclude')}
             handleValidation={handleValidation}
-            ariaLabel="Exclude Tags"
-            placeholder="e.g. Work in progress"
+            ariaLabel={t('UI.EXCLUDE_TAGS')}
+            placeholder={t('UI.E_G_WORK_IN_PROGRESS')}
           />
         </div>
       </div>

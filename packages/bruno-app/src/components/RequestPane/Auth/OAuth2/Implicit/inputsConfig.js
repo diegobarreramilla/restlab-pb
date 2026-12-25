@@ -1,19 +1,19 @@
 const inputsConfig = [
   {
     key: 'authorizationUrl',
-    label: 'Authorization URL'
+    labelKey: 'REQUEST_PANE.AUTHORIZATION_URL'
   },
   {
     key: 'clientId',
-    label: 'Client ID'
+    labelKey: 'REQUEST_PANE.CLIENT_ID'
   },
   {
     key: 'scope',
-    label: 'Scope'
+    labelKey: 'REQUEST_PANE.SCOPE'
   },
   {
     key: 'state',
-    label: 'State'
+    labelKey: 'REQUEST_PANE.STATE'
   }
 ];
 

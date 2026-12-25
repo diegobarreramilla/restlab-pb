@@ -24,6 +24,7 @@ import {
   useAppWebview,
   useAppDocumentUrl
 } from './webview-bridge';
+import { useTranslation } from 'react-i18next';
 
 // Request-level ctx bootstrap. Injected into the guest so window.bru exists
 // before user scripts run.
@@ -146,6 +147,7 @@ const REQUEST_CTX_BOOTSTRAP = `<script>
 </script>`;
 
 const AppView = ({ item, collection, code }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { displayedTheme, theme, themeVariantLight, themeVariantDark } = useTheme();
   const { url: src, error: appDocumentError } = useAppDocumentUrl(`request:${item.uid}`, REQUEST_CTX_BOOTSTRAP, code);
@@ -207,7 +209,7 @@ const AppView = ({ item, collection, code }) => {
         if (result?.error) {
           const errorMessage = typeof result.error === 'string'
             ? result.error
-            : result.error?.message || 'Request failed';
+            : result.error?.message || t('COLLECTION_APPS.REQUEST_FAILED');
           push({ type: 'response', requestId, error: errorMessage });
           return;
         }
@@ -231,7 +233,7 @@ const AppView = ({ item, collection, code }) => {
 
         push({ type: 'response', requestId, response: projectResponse(result) });
       } catch (err) {
-        push({ type: 'response', requestId, error: err?.message || 'Request failed' });
+        push({ type: 'response', requestId, error: err?.message || t('MESSAGES.REQUEST_FAILED') });
       }
     },
     [item, collection, environment, dispatch]
@@ -302,9 +304,9 @@ const AppView = ({ item, collection, code }) => {
   return (
     <StyledWrapper data-testid="app-view">
       <div className="app-view-toolbar">
-        <span>App mode - {item.name}</span>
+        <span>{t('COLLECTION_APPS.APP_MODE', { name: item.name })}</span>
         <button type="button" className="app-exit-btn" data-testid="app-exit-button" onClick={disableApp}>
-          Exit to editor
+          {t('COLLECTION_APPS.EXIT_TO_EDITOR')}
         </button>
       </div>
       {code && code.trim().length ? (
@@ -313,7 +315,7 @@ const AppView = ({ item, collection, code }) => {
         </div>
       ) : (
         <EmptyAppState
-          hint="Add HTML/JS in the App tab to render a custom UI for this request."
+          hint={t('MESSAGES.APP_EMPTY_REQUEST')}
           onAddCode={goToAppTab}
         />
       )}

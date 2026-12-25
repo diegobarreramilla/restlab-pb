@@ -3,7 +3,7 @@ jest.mock('nanoid', () => ({
   customAlphabet: () => () => 'aaaaaaaaaaaaaaaaaaaa1'
 }));
 
-import { applyScriptEnvVars, buildEnvVariable, stripEnvVarUid, writesCollidingSecrets, orderEnvironmentsByInheritance, isEnvironmentValidationError, DUPLICATE_SECRET_NAMES_ERROR, generateCopyName } from './environments';
+import { applyScriptEnvVars, buildEnvVariable, stripEnvVarUid, writesCollidingSecrets, orderEnvironmentsByInheritance, isEnvironmentValidationError, EnvironmentValidationError, duplicateSecretNamesError, generateCopyName } from './environments';
 import { invalidVariableNamesError } from './common/variables';
 
 describe('buildEnvVariable — dataType preservation for env export/import', () => {
@@ -543,11 +543,15 @@ describe('Env export → import round-trip via JSON', () => {
 
 describe('isEnvironmentValidationError', () => {
   it('recognises the duplicate-secret-names rejection', () => {
-    expect(isEnvironmentValidationError(new Error(DUPLICATE_SECRET_NAMES_ERROR))).toBe(true);
+    expect(isEnvironmentValidationError(new EnvironmentValidationError(duplicateSecretNamesError()))).toBe(true);
   });
 
   it('recognises an invalid-variable-names rejection regardless of the names listed', () => {
-    expect(isEnvironmentValidationError(new Error(invalidVariableNamesError(['my var', 'a b'])))).toBe(true);
+    expect(isEnvironmentValidationError(new EnvironmentValidationError(invalidVariableNamesError(['my var', 'a b'])))).toBe(true);
+  });
+
+  it('does not take a plain error with the same text for a validation failure', () => {
+    expect(isEnvironmentValidationError(new Error(duplicateSecretNamesError()))).toBe(false);
   });
 
   it('does not claim an unrelated save failure', () => {

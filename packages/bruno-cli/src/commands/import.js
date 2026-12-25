@@ -356,7 +356,7 @@ const writeBrunoCollection = async (collection, { output, outputFile, collection
     }
     const outputPath = path.resolve(outputFile);
     fs.writeFileSync(outputPath, JSON.stringify(collectionToSave, null, 2));
-    console.log(chalk.green(`Bruno collection saved as JSON to ${outputPath}`));
+    console.log(chalk.green(`Collection saved as JSON to ${outputPath}`));
     return;
   }
 
@@ -364,7 +364,7 @@ const writeBrunoCollection = async (collection, { output, outputFile, collection
   await writeCollectionLegacy(collection, outputDir, {
     format: collectionFormat === 'opencollection' ? 'yml' : 'bru'
   });
-  console.log(chalk.green(`Bruno collection created at ${outputDir}`));
+  console.log(chalk.green(`Collection created at ${outputDir}`));
 };
 
 /**
@@ -432,7 +432,7 @@ const handler = async (argv) => {
         process.exit(1);
       }
 
-      console.log(chalk.yellow('Converting OpenAPI specification to Bruno format...'));
+      console.log(chalk.yellow('Converting the OpenAPI specification to a collection...'));
 
       const { collection, issues, totalItems, importedItems } = openApiToBrunoWithReport(openApiSpec, {
         groupBy,
@@ -456,9 +456,8 @@ const handler = async (argv) => {
         process.exit(1);
       }
 
-      console.log(chalk.yellow('Converting WSDL to Bruno format...'));
+      console.log(chalk.yellow('Converting the WSDL to a collection...'));
 
-      // Convert WSDL to Bruno format
       const wsdlImportOptions = isUrl(source)
         ? {}
         : { uri: path.resolve(source), resolve: resolveLocalWsdlSchemaRef };

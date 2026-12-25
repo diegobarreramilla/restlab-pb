@@ -8,6 +8,7 @@ import { findApiSpecByPathname } from 'utils/api-specs';
 import useWorkspaceApiSpecs from 'hooks/useWorkspaceApiSpecs';
 import SpecSourcePicker from 'components/OpenAPISyncTab/SpecSourcePicker';
 import { isSpecSourceReady } from 'components/OpenAPISyncTab/SpecSourcePicker/utils';
+import { useTranslation } from 'react-i18next';
 
 const resolveInitialSource = (sourceUrl, collectionPath, workspaceSpecs) => {
   const source = (sourceUrl || '').trim();
@@ -23,6 +24,7 @@ const resolveInitialSource = (sourceUrl, collectionPath, workspaceSpecs) => {
 };
 
 const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, onClose }) => {
+  const { t } = useTranslation();
   const openApiSyncConfig = collection?.brunoConfig?.openapi?.[0];
   const workspaceSpecs = useWorkspaceApiSpecs();
   const [editedSource, setEditedSource] = useState(null);
@@ -54,7 +56,7 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
   return (
     <Modal
       size="md"
-      title="Connection Settings"
+      title={t('OPENAPI_SYNC.CONNECTION_SETTINGS')}
       dataTestId="connection-settings-modal"
       hideFooter={true}
       handleCancel={onClose}
@@ -62,7 +64,7 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
       <div className="settings-modal">
         <div className="settings-body">
           <div className="settings-field">
-            <div className="settings-label">Spec Source</div>
+            <div className="settings-label">{t('OPENAPI_SYNC.SPEC_SOURCE')}</div>
             <SpecSourcePicker
               variant="settings"
               mode={mode}
@@ -77,11 +79,11 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
           </div>
 
           <div className="settings-field">
-            <label className="settings-label">Auto-check for updates</label>
+            <label className="settings-label">{t('OPENAPI_SYNC.AUTO_CHECK_FOR_UPDATES')}</label>
             <div className="settings-toggle-row">
               <div className="toggle-info">
                 <div className="toggle-description">
-                  Automatically check for spec changes at a regular interval
+                  {t('OPENAPI_SYNC.AUTOMATICALLY_CHECK_FOR_SPEC_CHANGES_AT')}
                 </div>
               </div>
               <button
@@ -96,7 +98,7 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
 
           {autoCheck && (
             <div className="settings-field">
-              <label className="settings-label">Check interval</label>
+              <label className="settings-label">{t('OPENAPI_SYNC.CHECK_INTERVAL')}</label>
               <div className="interval-buttons">
                 {intervals.map((mins) => (
                   <button
@@ -105,7 +107,7 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
                     className={checkInterval === mins ? 'active' : ''}
                     onClick={() => setCheckInterval(mins)}
                   >
-                    {mins} min
+                    {t('OPENAPI_SYNC.MIN', { count: mins })}
                   </button>
                 ))}
               </div>
@@ -115,11 +117,11 @@ const ConnectionSettingsModal = ({ collection, sourceUrl, onSave, onDisconnect, 
 
         <div className="settings-footer">
           <button className="disconnect-link" onClick={onDisconnect} type="button">
-            Disconnect sync
+            {t('OPENAPI_SYNC.DISCONNECT_SYNC')}
           </button>
           <div className="settings-actions">
-            <Button variant="ghost" color="secondary" size="sm" onClick={onClose}>Cancel</Button>
-            <Button size="sm" onClick={handleSave} loading={isSaving} disabled={!canSave || isSaving}>Save</Button>
+            <Button variant="ghost" color="secondary" size="sm" onClick={onClose}>{t('COMMON.CANCEL')}</Button>
+            <Button size="sm" onClick={handleSave} loading={isSaving} disabled={!canSave || isSaving}>{t('COMMON.SAVE')}</Button>
           </div>
         </div>
       </div>

@@ -14,8 +14,10 @@ import SelectionFooter from 'components/SelectionFooter';
 import SkippedPathsWarning from 'components/SkippedPathsWarning';
 import { getRelativePath, normalizePath } from 'utils/common/path';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 const OpenCollectionModal = ({ onClose }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
 
   const [showSelection, setShowSelection] = useState(false);
@@ -26,11 +28,8 @@ const OpenCollectionModal = ({ onClose }) => {
   const notifyOpenResult = (result) => {
     const openedCount = result?.opened?.length || 0;
     const failedCount = (result?.failed?.length || 0) + (result?.invalid?.length || 0);
-    if (openedCount > 0) {
-      toast.success(`${openedCount === 1 ? 'Collection' : 'Collections'} added to workspace`);
-    }
     if (failedCount > 0) {
-      toast.error(`Failed to open ${failedCount} collection${failedCount === 1 ? '' : 's'}`);
+      toast.error(t('SIDEBAR.COLLECTIONS_OPEN_FAILED', { count: failedCount }));
     }
   };
 
@@ -73,18 +72,18 @@ const OpenCollectionModal = ({ onClose }) => {
 
         if (items.length === 0) {
           if (failedScans.length) {
-            toast.error(`Failed to scan ${failedScans.length} folder${failedScans.length === 1 ? '' : 's'} for collections`);
+            toast.error(t('SIDEBAR.FOLDERS_SCAN_FAILED', { count: failedScans.length }));
           } else if (skippedItems.length) {
-            toast.error(`No collections found. ${skippedItems.length} skipped, config could not be read`);
+            toast.error(t('SIDEBAR.NO_COLLECTIONS_FOUND_SKIPPED_CONFIG_COULD', { length: skippedItems.length }));
           } else {
-            toast.error('No collections found. Couldn\'t find a bruno.json or opencollection.yml');
+            toast.error(t('SIDEBAR.NO_COLLECTIONS_FOUND_COULDN_T_FIND'));
           }
           onClose();
           return;
         }
 
         if (failedScans.length) {
-          toast.error(`Failed to scan ${failedScans.length} folder${failedScans.length === 1 ? '' : 's'} for collections`);
+          toast.error(t('SIDEBAR.FOLDERS_SCAN_FAILED', { count: failedScans.length }));
         }
 
         // If all selected folders are collections, open them directly
@@ -100,7 +99,7 @@ const OpenCollectionModal = ({ onClose }) => {
             const result = await dispatch(openMultipleCollections(items.map((item) => item.pathname), { silent: true }));
             notifyOpenResult(result);
           } catch {
-            toast.error('An error occurred while opening the collections');
+            toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_OPENING_THE_2'));
           }
           onClose();
           return;
@@ -112,7 +111,7 @@ const OpenCollectionModal = ({ onClose }) => {
         setShowSelection(true);
       } catch (err) {
         console.error(err);
-        toast.error('An error occurred while scanning for collections');
+        toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_SCANNING_FOR'));
         onClose();
       }
     })();
@@ -145,7 +144,7 @@ const OpenCollectionModal = ({ onClose }) => {
         onClose();
       }
     } catch {
-      toast.error('An error occurred while opening the collections');
+      toast.error(t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_OPENING_THE_2'));
     }
   };
 
@@ -164,26 +163,26 @@ const OpenCollectionModal = ({ onClose }) => {
     <Portal id="open-collection-portal">
       <Modal
         size="md"
-        title="Open Collection"
-        confirmText="Open"
+        title={t('COMMON.OPEN_COLLECTION')}
+        confirmText={t('COMMON.OPEN')}
         handleConfirm={handleConfirm}
         handleCancel={onClose}
         confirmDisabled={selectedCollectionPaths.length === 0}
         footerLeft={(
           <SelectionFooter>
-            <span>{selectedCollectionPaths.length}</span> of {collectionPaths.length} selected
+            <span>{selectedCollectionPaths.length}</span> {' '}{t('SIDEBAR.OF_SELECTED', { length: collectionPaths.length })}
           </SelectionFooter>
         )}
       >
         <StyledWrapper>
           <p className="modal-description">
-            These collections were found inside your selection. Choose which ones to open.
+            {t('SIDEBAR.THESE_COLLECTIONS_WERE_FOUND_INSIDE_YOUR')}
           </p>
           <div className="w-full min-w-0 flex flex-col gap-3">
-            <SkippedPathsWarning paths={skippedCollectionPaths} itemNoun="collections" />
+            <SkippedPathsWarning paths={skippedCollectionPaths} />
             <SelectionList
-              title="Collections"
-              searchPlaceholder="Search Collections"
+              title={t('COMMON.COLLECTIONS')}
+              searchPlaceholder={t('SIDEBAR.SEARCH_COLLECTIONS')}
               items={collectionPaths}
               selectedItems={selectedCollectionPaths}
               onSelectAll={handleSelectAllCollections}

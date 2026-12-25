@@ -13,21 +13,22 @@ import {
   IconStrikethrough,
   IconTable
 } from '@tabler/icons';
+import i18n from 'src/i18n';
 
 export const HEADING_OPTIONS = [
-  { id: 'normal', label: 'Normal', level: 0 },
-  { id: 'h1', label: 'Heading 1', level: 1 },
-  { id: 'h2', label: 'Heading 2', level: 2 },
-  { id: 'h3', label: 'Heading 3', level: 3 },
-  { id: 'h4', label: 'Heading 4', level: 4 },
-  { id: 'h5', label: 'Heading 5', level: 5 },
-  { id: 'h6', label: 'Heading 6', level: 6 }
+  { id: 'normal', labelKey: 'RICH_TEXT_EDITOR.NORMAL', level: 0 },
+  { id: 'h1', labelKey: 'RICH_TEXT_EDITOR.HEADING_1', level: 1 },
+  { id: 'h2', labelKey: 'RICH_TEXT_EDITOR.HEADING_2', level: 2 },
+  { id: 'h3', labelKey: 'RICH_TEXT_EDITOR.HEADING_3', level: 3 },
+  { id: 'h4', labelKey: 'RICH_TEXT_EDITOR.HEADING_4', level: 4 },
+  { id: 'h5', labelKey: 'RICH_TEXT_EDITOR.HEADING_5', level: 5 },
+  { id: 'h6', labelKey: 'RICH_TEXT_EDITOR.HEADING_6', level: 6 }
 ];
 
 export const buildToolbarActions = (onLinkClick) => [
   {
     id: 'bold',
-    tooltip: 'Bold',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.BOLD'),
     Icon: IconBold,
     run: (editor) => editor.chain().focus().toggleBold().run(),
     isActive: (editor) => editor.isActive('bold'),
@@ -35,7 +36,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'italic',
-    tooltip: 'Italic',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.ITALIC'),
     Icon: IconItalic,
     run: (editor) => editor.chain().focus().toggleItalic().run(),
     isActive: (editor) => editor.isActive('italic'),
@@ -43,7 +44,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'strike',
-    tooltip: 'Strikethrough',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.STRIKETHROUGH'),
     Icon: IconStrikethrough,
     run: (editor) => editor.chain().focus().toggleStrike().run(),
     isActive: (editor) => editor.isActive('strike'),
@@ -51,7 +52,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'link',
-    tooltip: 'Link',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.LINK'),
     Icon: IconLink,
     run: (editor) => onLinkClick(editor),
     isActive: (editor) => editor.isActive('link'),
@@ -60,7 +61,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'bulletList',
-    tooltip: 'Bullet list',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.BULLET_LIST'),
     Icon: IconList,
     run: (editor) => editor.chain().focus().toggleBulletList().run(),
     isActive: (editor) => editor.isActive('bulletList'),
@@ -68,7 +69,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'orderedList',
-    tooltip: 'Numbered list',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.NUMBERED_LIST'),
     Icon: IconListNumbers,
     run: (editor) => editor.chain().focus().toggleOrderedList().run(),
     isActive: (editor) => editor.isActive('orderedList'),
@@ -76,7 +77,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'taskList',
-    tooltip: 'Task list',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.TASK_LIST'),
     Icon: IconListCheck,
     run: (editor) => editor.chain().focus().toggleTaskList().run(),
     isActive: (editor) => editor.isActive('taskList'),
@@ -84,7 +85,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'table',
-    tooltip: 'Table',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.TABLE'),
     Icon: IconTable,
     run: (editor) => {
       const inserted = editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
@@ -103,7 +104,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'code',
-    tooltip: 'Inline code',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.INLINE_CODE'),
     Icon: IconCode,
     run: (editor) => editor.chain().focus().toggleCode().run(),
     isActive: (editor) => editor.isActive('code'),
@@ -114,7 +115,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'codeBlock',
-    tooltip: 'Code block',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.CODE_BLOCK'),
     Icon: IconSourceCode,
     run: (editor) => editor.chain().focus().toggleCodeBlock().run(),
     isActive: (editor) => editor.isActive('codeBlock'),
@@ -123,7 +124,7 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'blockquote',
-    tooltip: 'Quote',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.QUOTE'),
     Icon: IconQuote,
     run: (editor) => {
       if (editor.isActive('blockquote')) {
@@ -177,14 +178,14 @@ export const buildToolbarActions = (onLinkClick) => [
   },
   {
     id: 'undo',
-    tooltip: 'Undo',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.UNDO'),
     Icon: IconArrowBackUp,
     run: (editor) => editor.chain().focus().undo().run(),
     canRun: (editor) => editor.can().chain().focus().undo().run()
   },
   {
     id: 'redo',
-    tooltip: 'Redo',
+    tooltip: i18n.t('RICH_TEXT_EDITOR.REDO'),
     Icon: IconArrowForwardUp,
     run: (editor) => editor.chain().focus().redo().run(),
     canRun: (editor) => editor.can().chain().focus().redo().run()

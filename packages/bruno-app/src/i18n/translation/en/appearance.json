@@ -1,0 +1,18 @@
+{
+  "APPEARANCE": {
+    "INTERFACE_FONT": "Interface font",
+    "FONT_SYSTEM": "System",
+    "TEXT_SIZE": "Text size",
+    "DENSITY": "Density",
+    "DENSITY_COMFORTABLE": "Comfortable",
+    "DENSITY_COMPACT": "Compact",
+    "RADIUS": "Corner radius",
+    "PANE_GAP": "Gap between panes",
+    "MOSAICO": "Mosaico",
+    "MOSAICO_HINT": "Panes float apart with rounded corners, like a tiling desktop.",
+    "TRANSPARENT_WINDOW": "Transparent window",
+    "TRANSPARENT_WINDOW_HINT": "Lets the desktop show through the window. Takes effect after restarting RestLab, and stays off when the system asks for reduced transparency.",
+    "WINDOW_OPACITY": "Window opacity",
+    "SAVE_FAILED": "Could not save the appearance"
+  }
+}

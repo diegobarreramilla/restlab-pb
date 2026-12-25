@@ -1,4 +1,6 @@
 import isRequestTagsIncluded, { getEffectiveTags, getSavedFolderTags } from '../tags';
+import { collectionToMarkdown } from './markdown';
+import { prepareForSharing } from './prepare';
 
 export interface TaggedItem {
   type?: string;
@@ -25,41 +27,42 @@ export interface DocsOpenCollection {
   [key: string]: unknown;
 }
 
-export interface ApiDocsMetadata {
-  collectionVersion?: string | number | null;
-  exportedAt?: string;
-  exportedUsing?: string;
-}
-
-/** The viewer's script and stylesheet, embedded in the file so it opens with no network */
-export interface ApiDocsInlineAssets {
+/** The page's script and styles, from `@usebruno/common/api-docs-viewer` */
+export interface ApiDocsViewer {
   js: string;
   css: string;
 }
 
-export interface ApiDocsHtmlOptions {
+export interface GenerateApiDocsOptions {
+  /** `markdown` writes a text for a repository or an AI agent instead of a page */
+  format?: 'html' | 'markdown';
+  viewer?: ApiDocsViewer;
+  tags?: { include?: string[]; exclude?: string[] };
+  /** Names from the collection down to one folder, to document only that part */
+  folderPath?: string[];
+  environments?: { include?: string[]; exclude?: string[] };
+  /** Variables of the workspace's environment */
+  globalVariables?: { name?: string; value?: unknown; secret?: boolean; enabled?: boolean }[];
   gitCollectionUrl?: string | null;
-  /** Load the viewer from this server instead of embedding it. Used only when `inlineAssets` is absent */
-  rendererBaseUrl?: string;
-  inlineAssets?: ApiDocsInlineAssets;
+  collectionVersion?: string | number | null;
+  exportedAt?: string;
+  /** Lets the reader send requests from the page. Without it the browser blocks every connection */
+  tryIt?: boolean;
+  includeScripts?: boolean;
 }
 
-export interface GenerateApiDocsOptions extends ApiDocsMetadata {
-  tags?: { include?: string[]; exclude?: string[] };
-  environments?: { include?: string[]; exclude?: string[] };
-  gitCollectionUrl?: string | null;
-  rendererBaseUrl?: string;
-  inlineAssets?: ApiDocsInlineAssets;
+export interface GeneratedApiDocs {
+  content: string;
+  /** Credentials written by hand that were left out */
+  hiddenSecrets: number;
 }
 
 export interface ApiDocsDependencies {
   brunoToOpenCollection: (collection: DocsCollection) => DocsOpenCollection;
-  dumpYaml: (value: DocsOpenCollection, options: object) => string;
-  escapeString: (value: string, options: object) => string;
 }
 
-const YAML_DUMP_OPTIONS = { indent: 2, lineWidth: -1, noRefs: true, sortKeys: false };
-const JSESC_OPTIONS = { quotes: 'double', wrap: true };
+/** A request or folder with this tag never reaches the documentation */
+export const HIDDEN_FROM_DOCS_TAG = 'no-docs';
 
 const isFolder = (item: TaggedItem): boolean => item.type === 'folder' || Array.isArray(item.items);
 const isRequestItem = (item: TaggedItem): boolean =>
@@ -108,32 +111,32 @@ export const selectEnvironmentsByName = <E extends NamedEnvironment>(
   return environments.filter((env) => env.name != null && include.has(env.name) && !exclude.has(env.name));
 };
 
+/** Keeps one folder and the ones it hangs from, which hold the headers and authentication it inherits */
+export const keepOnlyFolder = <T extends TaggedItem>(items: T[], folderPath: string[]): T[] => {
+  const [name, ...rest] = folderPath;
+  const folder = items.find((item) => isFolder(item) && item.name === name);
+  if (!folder) throw new Error(`Folder not found: ${name}`);
+  return [rest.length ? { ...folder, items: keepOnlyFolder((folder.items ?? []) as T[], rest) } : folder];
+};
+
+const withoutHidden = <T extends TaggedItem>(items: T[]): T[] =>
+  items
+    .filter((item) => !(isFolder(item) ? getSavedFolderTags(item) : item.tags ?? []).includes(HIDDEN_FROM_DOCS_TAG))
+    .map((item) => (item.items ? { ...item, items: withoutHidden(item.items as T[]) } : item));
+
+/** What of a collection goes into its documentation, for the page and for whoever announces how much that is */
+export const selectDocsItems = <T extends TaggedItem>(items: T[], { folderPath, tags }: Pick<GenerateApiDocsOptions, 'folderPath' | 'tags'>): T[] =>
+  filterRequestItemsByTags(
+    withoutHidden(folderPath?.length ? keepOnlyFolder(items, folderPath) : items),
+    tags?.include ?? [],
+    tags?.exclude ?? []
+  );
+
 const escapeHtmlText = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const hardenScriptSequences = (value: string): string =>
-  value.replace(/<\//g, '<\\/').replace(/<!--/g, '<\\!--');
-
-const augmentDocsMetadata = (openCollection: DocsOpenCollection, metadata: ApiDocsMetadata): DocsOpenCollection => {
-  const { collectionVersion, exportedAt, exportedUsing } = metadata;
-
-  if (collectionVersion != null && collectionVersion !== '') {
-    openCollection.info = { ...openCollection.info, version: String(collectionVersion) };
-  } else if (openCollection.info) {
-    delete openCollection.info.version;
-  }
-
-  openCollection.extensions = {
-    ...openCollection.extensions,
-    bruno: {
-      ...openCollection.extensions?.bruno,
-      ...(exportedAt ? { exportedAt } : {}),
-      ...(exportedUsing ? { exportedUsing } : {})
-    }
-  };
-
-  return openCollection;
-};
+// Inside a script element only `<` can end the data early
+const embedJson = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export const stripGitCredentials = (url: string): string => {
   try {
@@ -149,49 +152,42 @@ export const stripGitCredentials = (url: string): string => {
   }
 };
 
-export const buildApiDocsHtml = (
-  collectionName: string,
-  embeddedCollectionData: string,
-  options: ApiDocsHtmlOptions = {}
-): string => {
-  const assets = options.inlineAssets;
-  if (!assets && !options.rendererBaseUrl) {
-    throw new Error('API docs need the viewer files: pass inlineAssets, or rendererBaseUrl to load them from a server you run.');
-  }
-  // The file is one HTML page, so a closing script tag inside the bundle would end it early
-  const embed = (code: string): string => code.replace(/<\/(script|style)/gi, '<\\/$1');
-  const viewerTags = assets
-    ? `<style>${embed(assets.css)}</style>
-    <script>${embed(assets.js)}</script>`
-    : `<link rel="stylesheet" href="${options.rendererBaseUrl}/api-docs/api-docs.css">
-    <script src="${options.rendererBaseUrl}/api-docs/api-docs.js"></script>`;
-  const gitLine = options.gitCollectionUrl
-    ? `\n            repositoryUrl: ${hardenScriptSequences(JSON.stringify(stripGitCredentials(options.gitCollectionUrl)))},`
-    : '';
+interface PageOptions {
+  viewer: ApiDocsViewer;
+  tryIt?: boolean;
+  gitCollectionUrl?: string | null;
+  exportedAt?: string;
+}
+
+export const buildApiDocsHtml = (openCollection: DocsOpenCollection, options: PageOptions): string => {
+  const { viewer, tryIt, gitCollectionUrl, exportedAt } = options;
+  const pageOptions = {
+    tryIt: Boolean(tryIt),
+    ...(gitCollectionUrl ? { repositoryUrl: stripGitCredentials(gitCollectionUrl) } : {}),
+    ...(exportedAt ? { exportedAt } : {})
+  };
+  // The browser itself enforces it: the page connects to nothing, or only to send what the reader asks for
+  const policy = `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: http: https:; media-src data: http: https:; connect-src ${tryIt ? 'http: https:' : '\'none\''}; base-uri 'none'; form-action 'none'`;
+  const embed = (code: string): string => code.replace(/<\/(script|style)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtmlText(collectionName)} - API Documentation</title>
-    <style>
-        body { margin: 0; padding: 0; }
-        #opencollection-container { width: 100vw; height: 100vh; }
-    </style>
-    ${viewerTags}
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="${policy}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="RestLab">
+<title>${escapeHtmlText(openCollection.info?.name || 'API')}</title>
+<style>${embed(viewer.css)}</style>
 </head>
 <body>
-    <div id="opencollection-container"></div>
-    <script>
-        const collectionData = ${embeddedCollectionData};
-        Bruno.apiDocs(document.getElementById('opencollection-container'), {
-            content: collectionData,${gitLine}
-            theme: 'light'
-        });
-    </script>
+<div id="docs"><noscript>This page needs JavaScript. / Esta página necesita JavaScript.</noscript></div>
+<script type="application/json" id="collection-data">${embedJson(openCollection)}</script>
+<script type="application/json" id="docs-options">${embedJson(pageOptions)}</script>
+<script>${embed(viewer.js)}</script>
 </body>
-</html>`;
+</html>
+`;
 };
 
 const sanitizeDocsFileName = (name: string): string =>
@@ -200,37 +196,37 @@ const sanitizeDocsFileName = (name: string): string =>
     .replace(/^[.\s-]+/, '')
     .replace(/[.\s]+$/, '');
 
-export const getApiDocsFileName = (collectionName: string | null | undefined): string =>
-  `${sanitizeDocsFileName(collectionName ?? '') || 'collection'}-documentation.html`;
+export const getApiDocsFileName = (collectionName: string | null | undefined, format: 'html' | 'markdown' = 'html'): string =>
+  `${sanitizeDocsFileName(collectionName ?? '') || 'collection'}-documentation.${format === 'markdown' ? 'md' : 'html'}`;
 
-export const generateApiDocsHtml = (
+export const generateApiDocs = (
   collection: DocsCollection,
   options: GenerateApiDocsOptions,
   deps: ApiDocsDependencies
-): string => {
-  const items = collection.items
-    ? filterRequestItemsByTags(collection.items, options.tags?.include ?? [], options.tags?.exclude ?? [])
-    : collection.items;
+): GeneratedApiDocs => {
+  const { environments, collectionVersion, format = 'html' } = options;
+  const scopedCollection: DocsCollection = {
+    ...collection,
+    items: selectDocsItems(collection.items ?? [], options),
+    environments: environments
+      ? selectEnvironmentsByName(collection.environments ?? [], environments.include ?? [], environments.exclude ?? [])
+      : collection.environments
+  };
 
-  const environments = options.environments
-    ? selectEnvironmentsByName(
-        collection.environments ?? [],
-        options.environments.include ?? [],
-        options.environments.exclude ?? []
-      )
-    : collection.environments;
+  const converted = deps.brunoToOpenCollection(scopedCollection);
+  const { version, ...info } = converted.info ?? {};
+  converted.info = collectionVersion != null && collectionVersion !== '' ? { ...info, version: String(collectionVersion) } : info;
 
-  const scopedCollection: DocsCollection = { ...collection, items, environments };
-
-  const openCollection = augmentDocsMetadata(deps.brunoToOpenCollection(scopedCollection), options);
-
-  const yaml = deps.dumpYaml(openCollection, YAML_DUMP_OPTIONS);
-  const embeddedCollectionData = hardenScriptSequences(deps.escapeString(yaml, JSESC_OPTIONS));
-
-  const collectionName = openCollection.info?.name || collection.name || 'Untitled Collection';
-  return buildApiDocsHtml(collectionName, embeddedCollectionData, {
-    gitCollectionUrl: options.gitCollectionUrl,
-    rendererBaseUrl: options.rendererBaseUrl,
-    inlineAssets: options.inlineAssets
+  const { openCollection, hiddenSecrets } = prepareForSharing(converted, {
+    includeScripts: options.includeScripts,
+    globalVariables: options.globalVariables?.map(({ name, value, secret, enabled }) => ({
+      name,
+      ...(secret ? { secret: true } : { value }),
+      ...(enabled === false ? { disabled: true } : {})
+    }))
   });
+
+  if (format === 'markdown') return { content: collectionToMarkdown(openCollection), hiddenSecrets };
+  if (!options.viewer) throw new Error('The documentation page needs its viewer: pass the one from @usebruno/common/api-docs-viewer.');
+  return { content: buildApiDocsHtml(openCollection, { ...options, viewer: options.viewer }), hiddenSecrets };
 };

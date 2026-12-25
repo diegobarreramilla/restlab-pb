@@ -9,7 +9,7 @@ import {
   IconEyeOff,
   IconInfoCircle
 } from '@tabler/icons';
-import { BRUNO_DEFAULT_HEADERS, getBrunoRuntimeUserAgent } from '@usebruno/common';
+import { BRUNO_DEFAULT_HEADERS, getRuntimeUserAgent } from '@usebruno/common';
 import { useTheme } from 'providers/Theme';
 import {
   moveRequestHeader,
@@ -35,6 +35,7 @@ import { useTrackScroll } from 'hooks/useTrackScroll';
 import { version as appVersion } from '../../../../package.json';
 import { filterUnclaimedHeaders, getInheritedHeaders } from './getInheritedHeaders';
 import { usePaneTabUid } from 'hooks/usePaneTab';
+import { useTranslation } from 'react-i18next';
 
 const headerAutoCompleteList = StandardHTTPHeaders.map((e) => e.header);
 
@@ -77,13 +78,14 @@ const HeaderHint = ({ id, text, className, place = 'top', testId, tooltipTestId,
 
 const getDefaultHeaderValue = (header, requestUrl) => {
   if (header.name === 'User-Agent') {
-    return getBrunoRuntimeUserAgent(appVersion);
+    return getRuntimeUserAgent(appVersion);
   }
 
   return header.previewValue || '';
 };
 
 const RequestHeaders = ({ item, collection, addHeaderText }) => {
+  const { t } = useTranslation();
   const dispatch = useDispatch();
   const { storedTheme } = useTheme();
   const tabs = useSelector((state) => state.tabs.tabs);
@@ -203,7 +205,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
         uid: 'inherited-headers-section',
         rowType: ROW_TYPE.SECTION,
         section: ROW_TYPE.INHERITED,
-        label: 'Inherited & Runtime Headers',
+        label: t('REQUEST_PANE.INHERITED_RUNTIME_HEADERS'),
         count: allInheritedHeaders.length,
         expanded: isInheritedHeadersExpanded
       },
@@ -212,7 +214,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
         uid: 'request-headers-section',
         rowType: ROW_TYPE.SECTION,
         section: ROW_TYPE.REQUEST,
-        label: 'Request Headers',
+        label: t('REQUEST_PANE.REQUEST_HEADERS'),
         count: (headers || []).length,
         expanded: isRequestHeadersExpanded
       },
@@ -224,8 +226,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
     isInheritedHeadersExpanded,
     isHttpRequest,
     isRequestHeadersExpanded,
-    showInheritedHeaders
-  ]);
+    showInheritedHeaders, t]);
 
   const updateOmitHeaders = useCallback((headerName, enabled) => {
     const normalizedName = headerName.toLowerCase();
@@ -295,13 +296,13 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
     if (key === 'name') {
       if (!row.name || row.name.trim() === '') return null;
       if (!headerNameRegex.test(row.name)) {
-        return 'Header name cannot contain spaces or newlines';
+        return t('MESSAGES.HEADER_NAME_INVALID');
       }
     }
     if (key === 'value') {
       if (!row.value) return null;
       if (!headerValueRegex.test(row.value)) {
-        return 'Header value cannot contain newlines';
+        return t('MESSAGES.HEADER_VALUE_INVALID');
       }
     }
     return null;
@@ -361,21 +362,21 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
 
   const renderInheritedHeaderAction = useCallback((row) => {
     if (row.rowType === ROW_TYPE.INHERITED) {
-      const sourceName = row.source.name || 'Unnamed';
+      const sourceName = row.source.name || t('COMMON.UNNAMED');
       const sourceLabel = row.source.type === 'folder'
-        ? `folder “${sourceName}”`
-        : `collection “${sourceName}”`;
+        ? t('REQUEST_PANE.FOLDER_NAMED', { name: sourceName })
+        : t('REQUEST_PANE.COLLECTION_NAMED', { name: sourceName });
 
       return (
         <HeaderHint
           id={`inherited-header-source-hint-${row.uid}`}
-          text={`Open headers in ${sourceLabel}`}
+          text={t('REQUEST_PANE.OPEN_HEADERS_IN', { sourceLabel })}
           className="inherited-header-source"
           place="top-end"
         >
           <button
             type="button"
-            aria-label={`Open headers in ${sourceLabel}`}
+            aria-label={t('REQUEST_PANE.OPEN_HEADERS_IN', { sourceLabel })}
             data-testid={`inherited-header-source-${(row.name || 'unnamed').toLowerCase()}`}
             onClick={() => navigateToHeaderSource(row.source, row)}
           >
@@ -393,8 +394,8 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
       <HeaderHint
         id={`default-header-info-hint-${row.uid}`}
         text={row.omittable
-          ? 'Automatically added at runtime'
-          : 'Automatically added at runtime. Required by HTTP, cannot be omitted'}
+          ? t('REQUEST_PANE.AUTOMATICALLY_ADDED_AT_RUNTIME')
+          : t('REQUEST_PANE.AUTOMATICALLY_ADDED_AT_RUNTIME_REQUIRED_BY')}
         className="default-header-info"
         testId={`default-header-info-${row.name.toLowerCase()}`}
         tooltipTestId={`default-header-info-tooltip-${row.name.toLowerCase()}`}
@@ -403,14 +404,14 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
         <button
           type="button"
           aria-label={row.omittable
-            ? 'Automatically added at runtime'
-            : 'Automatically added at runtime. Required by HTTP, cannot be omitted'}
+            ? t('REQUEST_PANE.AUTOMATICALLY_ADDED_AT_RUNTIME')
+            : t('REQUEST_PANE.AUTOMATICALLY_ADDED_AT_RUNTIME_REQUIRED_BY')}
         >
           <IconInfoCircle size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </HeaderHint>
     );
-  }, [navigateToHeaderSource]);
+  }, [navigateToHeaderSource, t]);
 
   const rowConfig = useMemo(() => ({
     isEditable: isRequestRow,
@@ -443,9 +444,9 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
   const columns = [
     {
       key: 'name',
-      name: 'Name',
+      name: t('COMMON.NAME'),
       isKeyField: true,
-      placeholder: 'Name',
+      placeholder: t('COMMON.NAME'),
       width: '20%',
       render: ({ row, value, onChange }) => {
         if (row.rowType === ROW_TYPE.INHERITED || row.rowType === ROW_TYPE.DEFAULT) {
@@ -466,15 +467,15 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
             onRun={handleRun}
             collection={collection}
             item={item}
-            placeholder={!value ? 'Name' : ''}
+            placeholder={!value ? t('COMMON.NAME') : ''}
           />
         );
       }
     },
     {
       key: 'value',
-      name: 'Value',
-      placeholder: 'Value',
+      name: t('COMMON.VALUE'),
+      placeholder: t('COMMON.VALUE'),
       render: ({ row, value, onChange }) => {
         if (row.rowType === ROW_TYPE.INHERITED || row.rowType === ROW_TYPE.DEFAULT) {
           return renderInheritedValue(value);
@@ -490,7 +491,7 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
             autocomplete={MimeTypes}
             collection={collection}
             item={item}
-            placeholder={!value ? 'Value' : ''}
+            placeholder={!value ? t('COMMON.VALUE') : ''}
           />
         );
       }
@@ -570,14 +571,14 @@ const RequestHeaders = ({ item, collection, addHeaderText }) => {
                 : <IconEye size={16} strokeWidth={1.5} />}
               <span>
                 {showInheritedHeaders
-                  ? 'Hide Additional Headers'
-                  : `Show Additional Headers (${allInheritedHeaders.length})`}
+                  ? t('REQUEST_PANE.HIDE_ADDITIONAL_HEADERS')
+                  : t('REQUEST_PANE.SHOW_ADDITIONAL_HEADERS', { length: allInheritedHeaders.length })}
               </span>
             </button>
           )}
         </div>
         <button className="btn-action text-link select-none" data-testid="bulk-edit-toggle" onClick={toggleBulkEditMode}>
-          Bulk Edit
+          {t('COMMON.BULK_EDIT')}
         </button>
       </div>
     </StyledWrapper>

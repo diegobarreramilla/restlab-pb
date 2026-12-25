@@ -1,6 +1,12 @@
 import { test, expect } from '../../../playwright';
+import { closeDevToolsConsole } from '../../utils/page/devtools-console';
 
 test.describe('DevTools Performance Tab', () => {
+  // The app is shared with the specs that follow: an open panel leaves them half the window
+  test.afterEach(async ({ page }) => {
+    await closeDevToolsConsole(page);
+  });
+
   test('should display performance metrics when Performance tab is opened', async ({ page }) => {
     const devToolsButton = page.locator('button[data-trigger="dev-tools"]');
     await expect(devToolsButton).toBeVisible();

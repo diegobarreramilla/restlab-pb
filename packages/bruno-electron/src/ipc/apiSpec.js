@@ -19,6 +19,7 @@ const { defaultWorkspaceManager } = require('../store/default-workspace');
 const path = require('path');
 const fs = require('fs');
 const { APP_NAME } = require('../branding');
+const { t, translatedError } = require('../i18n');
 
 const MAX_FILENAME_LENGTH = 255;
 
@@ -36,16 +37,16 @@ const isOpenedWorkspace = (lastOpenedWorkspaces, workspacePath) => {
 
 const assertKnownApiSpec = ({ lastOpenedWorkspaces }, pathname, workspacePath) => {
   if (typeof pathname !== 'string' || !pathname) {
-    throw new Error('API spec path is required');
+    throw new Error(t('ERRORS.API_SPEC_PATH_IS_REQUIRED'));
   }
   validateApiSpec(pathname);
 
   if (!isOpenedWorkspace(lastOpenedWorkspaces, workspacePath) || !hasWorkspaceFile(workspacePath)) {
-    throw new Error(`workspace: ${workspacePath} is not an open workspace`);
+    throw new Error(t('ERRORS.WORKSPACE_IS_NOT_AN_OPEN_WORKSPACE', { workspacePath }));
   }
 
   if (!findApiSpecEntry(workspacePath, pathname)) {
-    throw new Error(`api spec: ${pathname} is not listed in this workspace`);
+    throw new Error(t('ERRORS.API_SPEC_IS_NOT_LISTED_IN_THIS_WORKSPACE', { pathname }));
   }
 };
 
@@ -63,22 +64,22 @@ const cloneApiSpec = async (deps, sourcePathname, newName, targetLocation, works
   }
   const extension = path.extname(sourcePathname);
   if (filename.length + extension.length > MAX_FILENAME_LENGTH) {
-    throw new Error(`API spec name must be at most ${MAX_FILENAME_LENGTH - extension.length} characters`);
+    throw new Error(t('ERRORS.API_SPEC_NAME_MUST_BE_AT_MOST_CHARACTERS', { max: MAX_FILENAME_LENGTH - extension.length }));
   }
   const targetFilename = `${filename}${extension}`;
 
   assertKnownApiSpec(deps, sourcePathname, workspacePath);
   if (!fs.statSync(sourcePathname, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error(`api spec: ${sourcePathname} does not exist`);
+    throw new Error(t('ERRORS.API_SPEC_DOES_NOT_EXIST', { sourcePathname }));
   }
 
   if (typeof targetLocation !== 'string' || !isDirectory(targetLocation)) {
-    throw new Error(`path: ${targetLocation} is not an existing directory`);
+    throw new Error(t('ERRORS.PATH_IS_NOT_AN_EXISTING_DIRECTORY', { targetLocation }));
   }
 
   const targetPathname = path.join(targetLocation, targetFilename);
   if (fs.existsSync(targetPathname)) {
-    throw new Error(`path: ${targetPathname} already exists`);
+    throw translatedError('AlreadyExists', 'ERRORS.PATH_ALREADY_EXISTS', { targetPathname });
   }
 
   await fs.promises.copyFile(sourcePathname, targetPathname, fs.constants.COPYFILE_EXCL);
@@ -157,17 +158,17 @@ const registerRendererEventHandlers = (mainWindow, watcher, lastOpenedApiSpecs) 
   ipcMain.handle('renderer:create-api-spec', async (event, apiSpecName, apiSpecLocation, content = '', workspacePath = null) => {
     try {
       if (typeof apiSpecName !== 'string' || apiSpecName !== path.basename(apiSpecName)) {
-        throw new Error(`api spec: ${apiSpecName} is not a valid filename`);
+        throw new Error(t('ERRORS.API_SPEC_IS_NOT_A_VALID_FILENAME', { apiSpecName }));
       }
       validateApiSpec(apiSpecName);
 
       if (typeof apiSpecLocation !== 'string' || !isDirectory(apiSpecLocation)) {
-        throw new Error(`path: ${apiSpecLocation} is not an existing directory`);
+        throw new Error(t('ERRORS.PATH_IS_NOT_AN_EXISTING_DIRECTORY', { targetLocation: apiSpecLocation }));
       }
 
       let pathname = path.join(apiSpecLocation, apiSpecName);
       if (fs.existsSync(pathname)) {
-        throw new Error(`path: ${pathname} already exists`);
+        throw translatedError('AlreadyExists', 'ERRORS.PATH_ALREADY_EXISTS', { targetPathname: pathname });
       }
       await writeFile(pathname, content);
       await openApiSpec(mainWindow, watcher, pathname, { workspacePath });

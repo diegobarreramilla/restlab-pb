@@ -1,6 +1,7 @@
 import toast from 'react-hot-toast';
 import i18n from 'src/i18n';
 import { ISSUES_URL } from 'utils/branding';
+import { callIpc } from 'utils/common/ipc';
 
 // GitHub refuses /issues/new links much longer than this, so a longer report travels through the
 // clipboard instead of the URL.
@@ -19,7 +20,19 @@ export const isIssueUrlTooLong = (report) => buildNewIssueUrl(report).length > M
  * Opens a new issue with the report filled in. When the report does not fit in the URL, the body is
  * copied to the clipboard and the issue opens with the title only, so nothing in the report is lost.
  */
-export const openIssueReport = async ({ title, body, labels }) => {
+export const openIssueReport = async (report) => {
+  // A report can carry a URL, a header or a token from the error it describes; the main process masks
+  // credential-shaped values with the same rules as the AI redaction before anything leaves the app.
+  let title;
+  let body;
+  try {
+    ({ title, body } = await callIpc('renderer:redact-report-text', { title: report.title, body: report.body }));
+  } catch (err) {
+    toast.error(i18n.t('ISSUE_REPORT.REDACTION_FAILED'), { duration: 3000 });
+    return;
+  }
+  const { labels } = report;
+
   if (!isIssueUrlTooLong({ title, body, labels })) {
     window.open(buildNewIssueUrl({ title, body, labels }), '_blank');
     return;

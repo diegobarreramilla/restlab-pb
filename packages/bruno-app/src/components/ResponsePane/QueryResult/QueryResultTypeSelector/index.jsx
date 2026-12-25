@@ -4,6 +4,7 @@ import classnames from 'classnames';
 import MenuDropdown from 'ui/MenuDropdown';
 import ToggleSwitch from 'components/ToggleSwitch';
 import StyledWrapper from './StyledWrapper';
+import { useTranslation } from 'react-i18next';
 
 // Icon mapping for format options
 const FORMAT_ICONS = {
@@ -49,6 +50,7 @@ const QueryResultTypeSelector = ({
   isActiveTab,
   onTabSelect
 }) => {
+  const { t } = useTranslation();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   // Handle dropdown state change - only allow opening when active tab
@@ -64,7 +66,7 @@ const QueryResultTypeSelector = ({
   const findSelectedLabel = () => {
     if (formatValue != null) {
       const selectedItem = formatOptions.find((item) => item.id === formatValue && (item.type === 'item' || !item.type));
-      if (selectedItem) return selectedItem.label;
+      if (selectedItem) return selectedItem.labelKey ? t(selectedItem.labelKey) : selectedItem.label;
     }
     return formatValue;
   };
@@ -90,6 +92,7 @@ const QueryResultTypeSelector = ({
     const IconComponent = FORMAT_ICONS[item.id];
     return {
       ...item,
+      label: item.labelKey ? t(item.labelKey) : item.label,
       leftSection: IconComponent ? <IconComponent size={14} strokeWidth={1.5} /> : null,
       onClick: () => {
         if (onFormatChange) {
@@ -101,7 +104,7 @@ const QueryResultTypeSelector = ({
 
   const header = (
     <div className="flex items-center justify-between gap-3 py-[0.35rem] px-[0.6rem]">
-      <span className="text-[0.8125rem] preview-response-tab-label">Preview</span>
+      <span className="text-[0.8125rem] preview-response-tab-label">{t('COMMON.PREVIEW')}</span>
       <ToggleSwitch
         isOn={selectedTab === 'preview'}
         handleToggle={(e) => {
@@ -111,7 +114,7 @@ const QueryResultTypeSelector = ({
         }}
         size="2xs"
         data-testid="preview-response-tab"
-        title={selectedTab === 'preview' ? 'Turn off Preview Mode' : 'Turn on Preview Mode'}
+        title={selectedTab === 'preview' ? t('RESPONSE_PANE.TURN_OFF_PREVIEW_MODE') : t('RESPONSE_PANE.TURN_ON_PREVIEW_MODE')}
       />
     </div>
   );

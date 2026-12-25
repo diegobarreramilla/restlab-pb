@@ -1,6 +1,7 @@
 import { mockDataFunctions } from '@usebruno/common';
 import { GRPC_API_HINTS } from 'utils/codemirror/grpcAutocompleteHints';
-import { AUTOCOMPLETE_SCOPES, AUTOCOMPLETE_TRIGGER, SCOPE_LABEL } from 'utils/common/constants';
+import { AUTOCOMPLETE_SCOPES, AUTOCOMPLETE_TRIGGER, SCOPE_LABEL_KEYS } from 'utils/common/constants';
+import i18n from 'src/i18n';
 import { SCOPE_ICON } from 'utils/codemirror/scopeIcons';
 
 const CodeMirror = require('codemirror');
@@ -791,7 +792,7 @@ const renderVariableHint = (li, self, completion) => {
   li.setAttribute('data-testid', 'autocomplete-variable-item');
   li.appendChild(icon);
   li.appendChild(label);
-  li.title = SCOPE_LABEL[completion.scope] || '';
+  li.title = SCOPE_LABEL_KEYS[completion.scope] ? i18n.t(SCOPE_LABEL_KEYS[completion.scope]) : '';
 };
 
 /**

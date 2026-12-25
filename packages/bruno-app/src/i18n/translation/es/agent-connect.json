@@ -1,0 +1,23 @@
+{
+  "AGENT_CONNECT": {
+    "TITLE": "Conecta tu agente de código",
+    "WHAT": "Claude Code, Codex, Cursor u otro agente que uses llama a RestLab desde tu terminal por MCP: lee tu última petición fallida con los secretos ocultos, hace que RestLab vuelva a enviar una petición y propone cambios que tú revisas.",
+    "NOTHING_TO_INSTALL": "No hay nada que descargar: el servidor es parte de RestLab. Enciéndelo y copia una línea en tu agente.",
+    "OFF_LINE": "Apagado: ningún programa puede llamar a RestLab.",
+    "WAITING": "esperando",
+    "CONNECTED_LINE": "Conectado: {{agent}}, según el nombre que da el agente. Última llamada a las {{time}}.",
+    "NOT_RUNNING": "sin arrancar",
+    "AN_AGENT": "Un agente",
+    "CLIENT": "Agente",
+    "OTHERS": "Otros",
+    "HINT_CLAUDE_CODE": "Ejecuta una vez en una terminal",
+    "HINT_CODEX": "Añade a config.toml, en la carpeta .codex de tu carpeta personal",
+    "HINT_MCP_JSON": "Añade a mcp.json (Cursor y otros)",
+    "TOKEN_NOTE": "Lo que copias lleva tu token, que deja usar estas herramientas a cualquier programa que lo tenga: queda en el historial de tu terminal y en la configuración del agente, así que no lo pongas en archivos compartidos. Un token nuevo, creado en Preferencias, anula el anterior al instante; después vuelve a añadir el servidor a tu agente.",
+    "MORE": "Puerto y token en Preferencias › Agente",
+    "WAITING_LINE_one": "Escuchando en {{url}}. Ningún agente ha llamado en el último minuto.",
+    "WAITING_LINE_other": "Escuchando en {{url}}. Ningún agente ha llamado en los últimos {{count}} minutos.",
+    "WAITING_LINE_many": "Escuchando en {{url}}. Ningún agente ha llamado en los últimos {{count}} minutos.",
+    "ARIA_DETAIL": "MCP: {{detail}}"
+  }
+}

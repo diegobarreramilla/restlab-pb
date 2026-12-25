@@ -6,9 +6,11 @@ const net = require('net');
 const { BrowserWindow } = require('electron');
 const { v4: uuidv4 } = require('uuid');
 const { preferencesUtil } = require('../../store/preferences');
+const { staysOnThisMachine } = require('../strict-network');
 const { buildRouteMapFromMockResponses, countRouteResponses } = require('./mock-response-routes');
 const { buildRequestContext, evaluateResponseCandidates } = require('./mock-rule-matcher');
 const { APP_NAME } = require('../../branding');
+const { t } = require('../../i18n');
 const DEFAULT_GATEWAY_PORT = 4000;
 
 const MAX_LOG_ENTRIES = 500;
@@ -148,14 +150,14 @@ const assertIsolatedPortAvailable = async (requestedPort, mockServerUid) => {
 
   if (!result.available) {
     if (result.reason === 'bruno' || result.reason === 'bruno-config') {
-      throw new Error(`Port ${port} is already used by another mock server in ${APP_NAME}.`);
+      throw new Error(t('ERRORS.PORT_IS_ALREADY_USED_BY_ANOTHER_MOCK_SERVER', { port, APP_NAME }));
     }
 
     if (result.reason === 'system') {
-      throw new Error(`Port ${port} is already in use on this system.`);
+      throw new Error(t('ERRORS.PORT_IS_ALREADY_IN_USE_ON_THIS_SYSTEM', { port }));
     }
 
-    throw new Error(`Port ${port} is not available.`);
+    throw new Error(t('ERRORS.PORT_IS_NOT_AVAILABLE', { port }));
   }
 
   return port;
@@ -179,7 +181,7 @@ const suggestPort = async (startPort = DEFAULT_GATEWAY_PORT, { additionalUsedPor
   while (used.has(port) || !(await isPortAvailable(port))) {
     port += 1;
     if (port > 65535) {
-      throw new Error('No available ports found for the mock server.');
+      throw new Error(t('ERRORS.NO_AVAILABLE_PORTS_FOUND_FOR_THE_MOCK_SERVER'));
     }
   }
 
@@ -312,7 +314,7 @@ const respondToOptions = (collection, mockServerUid, { req, reqPath, startTime, 
 const handleRequest = (mockServerUid, req, res) => {
   const collection = collections.get(mockServerUid);
   if (!collection) {
-    res.status(500).json({ error: 'Mock server state not found' });
+    res.status(500).json({ error: t('ERRORS.MOCK_SERVER_STATE_NOT_FOUND') });
     return;
   }
 
@@ -348,7 +350,7 @@ const handleRequest = (mockServerUid, req, res) => {
     });
 
     res.status(404).json({
-      error: 'No mock response found',
+      error: t('ERRORS.NO_MOCK_RESPONSE_FOUND'),
       method: req.method,
       path: reqPath,
       hint: 'Create a mock response for this route',
@@ -383,7 +385,7 @@ const handleRequest = (mockServerUid, req, res) => {
     });
 
     res.status(404).json({
-      error: 'No matching mock response',
+      error: t('ERRORS.NO_MATCHING_MOCK_RESPONSE'),
       method: req.method,
       path: reqPath,
       hint: 'Add or adjust mock response rules for this route',
@@ -478,9 +480,13 @@ const handleRequest = (mockServerUid, req, res) => {
   }
 };
 
+// Only pages served from this machine (a front end in development on localhost) may read the simulated
+// responses from a browser; with `*`, any website the user visits could read them while the server runs.
+const allowedCorsOrigin = (origin) => (/^https?:\/\//i.test(origin || '') && staysOnThisMachine(origin) ? origin : false);
+
 const applyMockMiddleware = (app) => {
   app.use(cors((req, callback) => callback(null, {
-    origin: '*',
+    origin: allowedCorsOrigin(req.headers.origin),
     methods: req.headers['access-control-request-method'] || DEFAULT_CORS_METHODS,
     preflightContinue: true
   })));
@@ -494,7 +500,7 @@ const tryMockRequest = ({ url, method = 'GET', headers = {}, body = null }) => n
   try {
     parsedUrl = new URL(url);
   } catch (err) {
-    reject(new Error('Invalid try URL'));
+    reject(new Error(t('ERRORS.INVALID_TRY_URL')));
     return;
   }
 
@@ -544,7 +550,7 @@ const listenOnPort = (app, port) => new Promise((resolve, reject) => {
   const server = app.listen(port, LOCALHOST_IPV4, () => resolve(server));
   server.once('error', (err) => {
     if (err.code === 'EADDRINUSE') {
-      reject(new Error(`Port ${port} is already in use. Choose a different port.`));
+      reject(new Error(t('ERRORS.PORT_IS_ALREADY_IN_USE_CHOOSE_A_DIFFERENT', { port })));
       return;
     }
     reject(err);
@@ -582,7 +588,7 @@ const start = async ({
   }
 
   if (!mockServerUid) {
-    throw new Error('Mock server id is required.');
+    throw new Error(t('ERRORS.MOCK_SERVER_ID_IS_REQUIRED'));
   }
 
   if (collections.has(mockServerUid)) {
@@ -763,5 +769,6 @@ module.exports = {
   checkPortAvailable,
   getRunningMockServerUids,
   reloadRoutesFromStore,
-  tryMockRequest
+  tryMockRequest,
+  allowedCorsOrigin
 };

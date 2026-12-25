@@ -3,6 +3,7 @@ import { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName }
 import { resolveEnvironmentInheritance } from '@usebruno/common/utils';
 import i18n from 'src/i18n';
 import { findEnvironmentInCollection, getGlobalEnvironmentVariables, getTreePathFromCollectionToItem } from 'utils/collections';
+import { cloneForSending } from 'utils/collections/clone-for-sending';
 import { uuid } from 'utils/common';
 
 export const SECURITY_FOLDER_NAME = 'Security';
@@ -42,11 +43,11 @@ const resolvedEnvironment = (collection, environmentUid) => resolveEnvironmentIn
 
 /** The parameters of `renderer:security-probe:run`, built from the collection as a normal send builds them. */
 export const buildProbeParams = ({ item, collection, globalEnvironments, mode, otherEnvironmentUid, allowDataChange }) => {
-  const collectionCopy = cloneDeep(collection);
+  const collectionCopy = cloneForSending(collection);
   collectionCopy.globalEnvironmentVariables = getGlobalEnvironmentVariables(globalEnvironments);
   return {
     mode,
-    item: cloneDeep(item),
+    item: cloneForSending(item),
     collection: collectionCopy,
     environment: resolvedEnvironment(collectionCopy, collectionCopy.activeEnvironmentUid),
     otherEnvironment: mode === 'other-environment' ? resolvedEnvironment(collectionCopy, otherEnvironmentUid) : undefined,
