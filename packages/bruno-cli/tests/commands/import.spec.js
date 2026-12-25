@@ -291,3 +291,39 @@ describe('import --output', () => {
     expect(lastError()).toContain('Invalid collection name');
   });
 });
+
+describe('import har', () => {
+  let dir;
+
+  beforeEach(() => {
+    dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'bruno-cli-har-')));
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`process.exit(${code})`);
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  });
+
+  const recording = path.resolve(__dirname, '../../../../tests/import/har/fixtures/chrome.har');
+
+  it.each(['bru', 'opencollection'])('writes a recording as %s without its credentials and says which are missing', async (collectionFormat) => {
+    await handler({ type: 'har', source: recording, output: dir, collectionFormat });
+
+    const saved = fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => fs.readFileSync(path.join(entry.parentPath, entry.name), 'utf8'))
+      .join('\n');
+    expect(saved).toContain('{{baseUrl}}/orders?page=1');
+    expect(saved).not.toMatch(/recorded-(session|password)/);
+    expect(console.log.mock.calls.flat().join('\n')).toMatch(/password, token, cookie/);
+  });
+
+  it('only reads a recording from a file', async () => {
+    await expect(handler({ type: 'har', source: 'https://example.com/a.har', output: dir })).rejects.toThrow('process.exit(1)');
+  });
+});

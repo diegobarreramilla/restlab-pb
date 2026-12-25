@@ -1,3 +1,4 @@
+import { getGlobalEnvironmentUids } from '@usebruno/common/utils';
 import { createSelector } from '@reduxjs/toolkit';
 import {
   findCollectionByUid,
@@ -53,7 +54,8 @@ export const makeSelectCollectionWithGlobals = () =>
         globalEnvironmentVariables: getGlobalEnvironmentVariables({ globalEnvironments, activeGlobalEnvironmentUid }),
         globalEnvSecrets: getGlobalEnvironmentVariablesMasked({ globalEnvironments, activeGlobalEnvironmentUid }),
         globalEnvironments,
-        activeGlobalEnvironmentUid
+        activeGlobalEnvironmentUid,
+        globalEnvironmentUids: getGlobalEnvironmentUids({ globalEnvironments, activeGlobalEnvironmentUid })
       };
     }
   );

@@ -1,5 +1,5 @@
 import { collectionSchema, environmentSchema, itemSchema } from '@usebruno/schema';
-import { parseQueryParams, extractPromptVariables, getDataTypeFromValue, nextCopyName, resolveEnvironmentInheritance } from '@usebruno/common/utils';
+import { parseQueryParams, extractPromptVariables, getDataTypeFromValue, getGlobalEnvironmentUids, hasProductionGlobal, isProductionEnvironment, mayChangeData, nextCopyName, resolveEnvironmentInheritance } from '@usebruno/common/utils';
 import { DEFAULT_HTTP_ITEM_SETTINGS } from '@usebruno/common';
 import { REQUEST_TYPES, DEFAULT_COLLECTION_FORMAT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import cloneDeep from 'lodash/cloneDeep';
@@ -75,6 +75,7 @@ import {
   agentChangeProposed,
   driftFixApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
+  updateRunnerData,
   updateActiveConnections,
   saveRequest as _saveRequest,
   saveEnvironment as _saveEnvironment,
@@ -517,6 +518,7 @@ export const wsConnectOnly = (item, collectionUid) => (dispatch, getState) => {
       activeGlobalEnvironmentUid
     });
     collectionCopy.globalEnvironmentVariables = globalEnvironmentVariables;
+    collectionCopy.globalEnvironmentUids = getGlobalEnvironmentUids({ globalEnvironments, activeGlobalEnvironmentUid });
 
     const environment = resolveEnvironmentInheritance({
       environments: collectionCopy.environments,
@@ -612,7 +614,7 @@ const markServerLogs = (collectionPath, requestId) => {
   return callIpc('renderer:server-logs:mark', { collectionPath, requestId }).catch(() => null);
 };
 
-export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
+export const sendRequest = (item, collectionUid, { byAgent = false } = {}) => (dispatch, getState) => {
   const state = getState();
   const { globalEnvironments, activeGlobalEnvironmentUid } = state.globalEnvironments;
   const collection = findCollectionByUid(state.collections.collections, collectionUid);
@@ -637,9 +639,11 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
       activeGlobalEnvironmentUid
     });
     collectionCopy.globalEnvironmentVariables = globalEnvironmentVariables;
+    collectionCopy.globalEnvironmentUids = getGlobalEnvironmentUids({ globalEnvironments, activeGlobalEnvironmentUid });
 
     const requestUid = uuid();
     itemCopy.requestUid = requestUid;
+    itemCopy.sentByAgent = byAgent;
 
     try {
       const promptVariables = await extractPromptVariablesForRequest(itemCopy, collectionCopy);
@@ -772,7 +776,7 @@ export const cancelRunnerExecution = (cancelTokenUid) => (dispatch) => {
 };
 
 export const runCollectionFolder
-  = (collectionUid, folderUid, recursive, delay, tags, selectedRequestUids) => (dispatch, getState) => {
+  = (collectionUid, folderUid, recursive, delay, tags, selectedRequestUids, runData) => (dispatch, getState) => {
     const state = getState();
     const { globalEnvironments, activeGlobalEnvironmentUid } = state.globalEnvironments;
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
@@ -790,6 +794,7 @@ export const runCollectionFolder
         activeGlobalEnvironmentUid
       });
       collectionCopy.globalEnvironmentVariables = globalEnvironmentVariables;
+      collectionCopy.globalEnvironmentUids = getGlobalEnvironmentUids({ globalEnvironments, activeGlobalEnvironmentUid });
 
       const folder = findItemInCollection(collectionCopy, folderUid);
 
@@ -819,9 +824,13 @@ export const runCollectionFolder
           recursive,
           delay,
           tags,
-          selectedRequestUids
+          selectedRequestUids,
+          runData
         )
-        .then(resolve)
+        .then((result) => {
+          if (result?.error) toast.error(result.error);
+          resolve(result);
+        })
         .catch((err) => {
           toast.error(get(err, 'error.message') || i18n.t('REDUX_STORE.SOMETHING_WENT_WRONG'));
           reject(err);
@@ -3697,6 +3706,20 @@ export const showInFolder = (collectionPath) => () => {
   });
 };
 
+const RUN_DATA_FILTERS = [{ name: 'CSV, JSON', extensions: ['csv', 'tsv', 'json'] }];
+
+/** Asks for the data file of the runner and keeps what the screen shows of it. The rows are read when the run starts. */
+export const chooseRunData = (collectionUid) => async (dispatch) => {
+  const [filePath] = (await dispatch(browseFiles(RUN_DATA_FILTERS, ['openFile']))) || [];
+  if (!filePath) return;
+  const { error, columns, rowCount } = await window.ipcRenderer.invoke('renderer:describe-run-data', filePath);
+  if (error) {
+    toast.error(error);
+    return;
+  }
+  dispatch(updateRunnerData({ collectionUid, data: { filePath, columns, rowCount } }));
+};
+
 export const updateRunnerConfiguration
   = (collectionUid, selectedRequestItems, requestItemsOrder, delay) => (dispatch) => {
     dispatch(
@@ -4196,7 +4219,21 @@ const RERUN_ERRORS = {
   cancelled: 'The send was cancelled in RestLab.',
   replaced: 'The request was sent again from RestLab before this send finished.',
   failed: 'RestLab could not send the request.',
+  production: 'The active environment is marked as production in RestLab, and this request can change data there. RestLab only lets '
+    + 'an agent read in production: ask the user to send it.',
   slow: 'The request did not finish in time.'
+};
+
+const writesInProduction = ({ app, globalEnvironments }, collection, item) => {
+  const marks = app.productionMarks;
+  const isProduction = hasProductionGlobal(marks, getGlobalEnvironmentUids(globalEnvironments)) || isProductionEnvironment({
+    marks,
+    folder: collection.pathname,
+    environments: collection.environments,
+    environment: findEnvironmentInCollection(collection, collection.activeEnvironmentUid)
+  });
+  const { method, body } = (item.draft || item).request;
+  return isProduction && mayChangeData({ method, isGraphql: item.type === 'graphql-request', data: body?.graphql });
 };
 
 /**
@@ -4218,6 +4255,9 @@ export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatc
     const globalVariables = getGlobalEnvironmentVariables(globalEnvironments);
     if (item.sentFingerprint !== sendFingerprint(collection, item, globalVariables)) return await refuse('changed');
 
+    // The main process refuses too, whatever the scripts do; here the agent gets the reason at once.
+    if (writesInProduction(getState(), collection, item)) return await refuse('production');
+
     const previousResponse = item.response;
     const previousRequestUid = item.requestUid;
     dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item) }));
@@ -4226,7 +4266,7 @@ export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatc
     // fails; the request's own state says when it is over.
     let settled = false;
     let sendError = null;
-    dispatch(sendRequest(item, collection.uid))
+    dispatch(sendRequest(item, collection.uid, { byAgent: true }))
       .catch((error) => {
         sendError = error;
       })

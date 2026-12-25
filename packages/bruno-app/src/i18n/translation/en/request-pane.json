@@ -173,7 +173,7 @@
     "FAILED_TO_PARSE_GRAPHQL_QUERY": "Failed to parse GraphQL query",
     "CURL_COMMAND_IMPORTED_SUCCESSFULLY": "cURL command imported successfully",
     "FAILED_TO_PARSE_CURL_COMMAND": "Failed to parse cURL command",
-    "ENTER_URL_OR_PASTE_A_CURL": "Enter URL or paste a cURL request",
+    "ENTER_URL_OR_PASTE_A_CURL": "Enter a URL, or paste a cURL, a fetch or a log line",
     "INHERITED_RUNTIME_HEADERS": "Inherited & Runtime Headers",
     "REQUEST_HEADERS": "Request Headers",
     "OPEN_HEADERS_IN": "Open headers in {{sourceLabel}}",
@@ -308,6 +308,7 @@
     "MORE_COUNT_one": "+{{count}} more",
     "MORE_COUNT_other": "+{{count}} more",
     "MORE_FILES_one": "{{count}} more file",
-    "MORE_FILES_other": "{{count}} more files"
+    "MORE_FILES_other": "{{count}} more files",
+    "PASTED_REQUEST_READ": "Request read from the pasted text"
   }
 }

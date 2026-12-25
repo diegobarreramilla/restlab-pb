@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import {
   updateCookies,
   updatePreferences,
+  productionMarksLoaded,
   setGitVersion,
   setIsOpeningCollection,
   updateActivePreferencesTab,
@@ -362,6 +363,10 @@ const useIpcEvents = () => {
       dispatch(updatePreferences(val));
     });
 
+    const removeProductionMarksListener = ipcRenderer.on('main:load-production-environments', (val) => {
+      dispatch(productionMarksLoaded(val));
+    });
+
     const removeUpdateStatusListener = ipcRenderer.on('main:update-status', (val) => {
       dispatch(updateStatusChanged(val));
     });
@@ -484,6 +489,7 @@ const useIpcEvents = () => {
       removeConfigUpdatesListener();
       removeShowPreferencesListener();
       removePreferencesUpdatesListener();
+      removeProductionMarksListener();
       removeCookieUpdateListener();
       removeGlobalEnvironmentsUpdatesListener();
       removeSnapshotHydrationListener();

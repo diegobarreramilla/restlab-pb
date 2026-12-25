@@ -29,6 +29,18 @@
     "RUN_REQUESTS_many": "Ejecutar {{count}} peticiones",
     "SELECTED_OF_TOTAL_one": "{{count}} de {{total}} seleccionada",
     "SELECTED_OF_TOTAL_other": "{{count}} de {{total}} seleccionadas",
-    "SELECTED_OF_TOTAL_many": "{{count}} de {{total}} seleccionadas"
+    "SELECTED_OF_TOTAL_many": "{{count}} de {{total}} seleccionadas",
+    "DATA": "Datos",
+    "DATA_FILE": "Archivo de datos",
+    "CHOOSE_DATA_FILE": "Elegir un archivo CSV o JSON",
+    "DATA_FILE_HINT": "La ejecución se repite por cada fila, con sus columnas como variables.",
+    "REMOVE_DATA_FILE": "Quitar el archivo de datos",
+    "DATA_ROWS_one": "{{count}} fila",
+    "DATA_ROWS_other": "{{count}} filas",
+    "DATA_ROWS_many": "{{count}} filas",
+    "ITERATIONS": "Iteraciones",
+    "ROWS_TO_RUN": "Filas que ejecutar",
+    "ALL_ROWS": "Todas ({{count}})",
+    "ITERATION_OF": "Iteración {{number}} de {{total}}"
   }
 }

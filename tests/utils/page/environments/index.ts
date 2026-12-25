@@ -114,6 +114,8 @@ export const buildEnvironmentLocators = (page: Page) => ({
       .getByTestId('color-badge'),
   currentEnvironment: () => page.getByTestId('environment-selector-trigger'),
   configureButton: () => page.getByTestId('configure-env'),
+  // Marks the environment open in the editor as production.
+  productionToggle: () => page.getByTestId('env-production-toggle'),
   saveButton: () => page.getByTestId('save-env'),
   varRow: (name: string) => page.getByTestId(`env-var-row-${name}`),
   // Every row's testid carries its variable name, so the prefix matches them all.

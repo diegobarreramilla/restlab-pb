@@ -12,7 +12,7 @@ import { newHttpRequest, newGrpcRequest, newWsRequest } from 'providers/ReduxSto
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import HttpMethodSelector from 'components/RequestPane/QueryUrl/HttpMethodSelector';
 import { getDefaultRequestPaneTab } from 'utils/collections';
-import { getRequestFromCurlCommand } from 'utils/curl';
+import { getPastedRequest, isCurlCommand } from 'utils/pasted-request';
 import { IconArrowBackUp, IconCaretDown, IconEdit } from '@tabler/icons';
 import { sanitizeName, validateName, validateNameError } from 'utils/common/regex';
 import Dropdown from 'components/Dropdown';
@@ -57,7 +57,7 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
     );
   });
 
-  // This function analyzes a given cURL command string and determines whether the request is a GraphQL or HTTP request.
+  // This function analyzes a request that was pasted and determines whether the request is a GraphQL or HTTP request.
   const identifyCurlRequestType = (url, headers, body) => {
     if (url.endsWith('/graphql')) {
       setCurlRequestTypeDetected('graphql-request');
@@ -145,7 +145,7 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
           .test({
             name: 'curlCommand',
             message: t('SIDEBAR.INVALID_CURL_COMMAND'),
-            test: (value) => getRequestFromCurlCommand(value) !== null
+            test: (value) => getPastedRequest(value) !== null
           })
       })
     }),
@@ -210,7 +210,7 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
           })
           .catch((err) => toast.error(err ? err.message : t('SIDEBAR.AN_ERROR_OCCURRED_WHILE_ADDING_THE_2')));
       } else if (values.requestType === 'from-curl') {
-        const request = getRequestFromCurlCommand(values.curlCommand, curlRequestTypeDetected);
+        const request = getPastedRequest(values.curlCommand, { requestType: curlRequestTypeDetected });
         const settings = { encodeUrl: false, forwardAuthorizationHeader: false };
 
         dispatch(
@@ -265,15 +265,13 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
       const clipboardData = event.clipboardData || window.clipboardData;
       const pastedData = clipboardData.getData('Text');
 
-      // Check if pasted data looks like a cURL command
-      const curlCommandRegex = /^\s*curl\s/i;
-      if (curlCommandRegex.test(pastedData)) {
+      const request = getPastedRequest(pastedData);
+      if (request || isCurlCommand(pastedData)) {
         // Switch to the 'from-curl' request type
         formik.setFieldValue('requestType', 'from-curl');
         formik.setFieldValue('curlCommand', pastedData);
 
         // Identify the request type
-        const request = getRequestFromCurlCommand(pastedData);
         if (request) {
           identifyCurlRequestType(request.url, request.headers, request.body);
         }
@@ -290,7 +288,7 @@ const NewRequest = ({ collectionUid, item, isEphemeral, onClose }) => {
 
     if (event.target.name === 'curlCommand') {
       const curlCommand = event.target.value;
-      const request = getRequestFromCurlCommand(curlCommand);
+      const request = getPastedRequest(curlCommand);
       if (request) {
         identifyCurlRequestType(request.url, request.headers, request.body);
       }

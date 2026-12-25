@@ -24,6 +24,7 @@ import { postmanToBruno } from 'utils/importers/postman-collection';
 import { convertInsomniaToBrunoWithReport } from 'utils/importers/insomnia-collection';
 import { convertOpenapiToBrunoWithReport, isSwagger2Spec, buildOpenApiSyncBrunoConfig } from 'utils/importers/openapi-collection';
 import { processBrunoCollection } from 'utils/importers/bruno-collection';
+import { convertHarToBrunoWithReport, getHarCollectionName } from 'utils/importers/har-collection';
 import { convertWsdlToBruno } from 'utils/importers/wsdl-collection';
 import StyledWrapper from './StyledWrapper';
 import toast from 'react-hot-toast';
@@ -68,6 +69,8 @@ const getCollectionName = (format, rawData) => {
       return rawData.name || 'Bruno Collection';
     case 'wsdl':
       return 'WSDL Collection';
+    case 'har':
+      return getHarCollectionName(rawData) || 'HAR';
     default:
       return 'Collection';
   }
@@ -109,6 +112,13 @@ const convertCollection = async (format, rawData, { groupingType, authPlacement,
       const result = await postmanToBruno(rawData);
       collection = result.collection;
       issues = result.issues || [];
+      report = pickImportReport(result);
+      break;
+    }
+    case 'har': {
+      const result = convertHarToBrunoWithReport(rawData);
+      collection = result.collection;
+      issues = result.issues;
       report = pickImportReport(result);
       break;
     }

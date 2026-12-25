@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, forwardRef } from 'react';
 import find from 'lodash/find';
 import Dropdown from 'components/Dropdown';
-import { IconWorld, IconDatabase, IconCaretDown } from '@tabler/icons';
+import { IconWorld, IconDatabase, IconCaretDown, IconShieldLock } from '@tabler/icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { selectEnvironment } from 'providers/ReduxStore/slices/collections/actions';
@@ -15,6 +15,8 @@ import ToolHint from 'components/ToolHint';
 import StyledWrapper from './StyledWrapper';
 import { transparentize } from 'polished';
 import { useTranslation } from 'react-i18next';
+import { useTheme } from 'providers/Theme';
+import useIsProduction from 'hooks/useIsProduction';
 
 const TABS = [
   { id: 'collection', labelKey: 'COMMON.COLLECTION', icon: <IconDatabase size={16} strokeWidth={1.5} /> },
@@ -80,10 +82,11 @@ const calculateDropdownWidth = (environments, globalEnvironments) => {
 /**
  * Displays a single environment with icon, name, and optional color styling
  */
-const EnvironmentBadge = ({ environment, icon: Icon }) => {
+const EnvironmentBadge = ({ environment, icon }) => {
   if (!environment) return null;
 
   const colorStyle = environment.color ? { color: environment.color } : {};
+  const Icon = environment.isProduction ? IconShieldLock : icon;
 
   return (
     <>
@@ -95,7 +98,7 @@ const EnvironmentBadge = ({ environment, icon: Icon }) => {
         delayShow={1000}
         hidden={environment.name?.length < 7}
       >
-        <span className="env-text max-w-24 truncate overflow-hidden" style={colorStyle}>
+        <span className="env-text max-w-24 truncate overflow-hidden" style={colorStyle} data-production={environment.isProduction || undefined}>
           {environment.name}
         </span>
       </ToolHint>
@@ -206,6 +209,12 @@ const EnvironmentSelector = ({ collection }) => {
     ? find(environments, (e) => e.uid === activeEnvironmentUid)
     : null;
 
+  const { theme } = useTheme();
+  const collectionProduction = useIsProduction({ environment: activeCollectionEnvironment, environments, collectionPath: collection?.pathname });
+  const globalProduction = useIsProduction({ environment: activeGlobalEnvironment, environments: globalEnvironments });
+  // Production is always red and has a shield, whatever color the user gave the environment.
+  const badgeOf = (environment, { isProduction }) => (isProduction ? { ...environment, isProduction, color: theme.colors.text.danger } : environment);
+
   const dropdownWidth = useMemo(
     () => calculateDropdownWidth(environments, globalEnvironments),
     [environments, globalEnvironments]
@@ -276,7 +285,7 @@ const EnvironmentSelector = ({ collection }) => {
         <Dropdown
           onCreate={(ref) => (dropdownTippyRef.current = ref)}
           onHidden={() => setSearchText('')}
-          icon={<DropdownTrigger collectionEnv={activeCollectionEnvironment} globalEnv={activeGlobalEnvironment} />}
+          icon={<DropdownTrigger collectionEnv={badgeOf(activeCollectionEnvironment, collectionProduction)} globalEnv={badgeOf(activeGlobalEnvironment, globalProduction)} />}
           placement="bottom-end"
           popperOptions={{ strategy: 'fixed' }}
         >
@@ -309,6 +318,7 @@ const EnvironmentSelector = ({ collection }) => {
               searchText={searchText}
               setSearchText={setSearchText}
               environments={activeTab === 'collection' ? environments : globalEnvironments}
+              collectionPath={activeTab === 'collection' ? collection?.pathname : undefined}
               activeEnvironmentUid={activeTab === 'collection' ? activeEnvironmentUid : activeGlobalEnvironmentUid}
               description={description}
               onEnvironmentSelect={handleEnvironmentSelect}

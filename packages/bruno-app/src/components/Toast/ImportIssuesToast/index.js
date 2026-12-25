@@ -11,6 +11,8 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
   const { t } = useTranslation();
   const [includeItems, setIncludeItems] = useState(false);
   const hasSourceItems = issues.some((i) => i.sourceItem);
+  // Written for the user, as a recording's are: they say what to do next, and there is nothing to report to anyone
+  const areNotices = issues.every((issue) => issue.code);
   const sourceLabel = report?.format ? getImportReportSourceLabel(report.format) : t('COMMON.COLLECTION');
 
   const issuesSummary = issues.map((i) => `[${i.severity.toUpperCase()}] ${i.path} — ${i.message}`).join('\n');
@@ -98,7 +100,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
         transform: toastInstance.visible ? 'translateX(0)' : 'translateX(100%)'
       }}
     >
-      <div className="toast-accent" />
+      <div className={`toast-accent ${areNotices ? 'is-notice' : ''}`} />
       <div className="toast-body">
         <button
           type="button"
@@ -112,7 +114,13 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
         <div className="toast-title" data-testid="import-issues-toast-title">
           {report ? `${formatImportedCount(report)}: ${summary}` : t('APP.IMPORTED_WITH_ISSUES', { summary })}
         </div>
-        <div className="toast-hint">{t('APP.OPEN_DEVTOOLS_CONSOLE_TO_SEE_WHICH')}</div>
+        {areNotices ? (
+          <ul className="toast-notices" data-testid="import-issues-notices">
+            {issues.map((issue, index) => <li key={index}>{issue.message}</li>)}
+          </ul>
+        ) : (
+          <div className="toast-hint">{t('APP.OPEN_DEVTOOLS_CONSOLE_TO_SEE_WHICH')}</div>
+        )}
         {hasSourceItems && (
           <label className="toast-checkbox">
             <input
@@ -134,7 +142,7 @@ const ImportIssuesToastContent = ({ toastInstance, issues, summary, report }) =>
           </div>
         )}
         <div className="toast-actions">
-          {ISSUES_URL && (
+          {ISSUES_URL && !areNotices && (
             <button className="toast-btn" onClick={handleReport} data-testid="import-issues-report-btn">
               <IconBrandGithub size={13} />
               {t('APP.REPORT_ISSUE')}

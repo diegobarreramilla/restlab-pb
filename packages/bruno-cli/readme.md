@@ -129,6 +129,12 @@ You can also export the collection as a JSON file:
 restlab import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
 ```
 
+Import a browser recording (HAR). Cookies, tokens and passwords are left out, and listed so you can fill them in:
+
+```bash
+restlab import har --source recording.har --output ~/Desktop/my-collections
+```
+
 Import Options:
 
 | Option                    | Details                                            |
@@ -164,6 +170,9 @@ Import Options:
 | --reporter-skip-headers      | Skip specific headers in the report                                           |
 | --client-cert-config         | Client certificate configuration by passing a JSON file                       |
 | --delay [number]             | Add delay to each request                                                     |
+| --csv-file-path [string]     | Repeat the run for each row of a CSV file, with its columns as variables      |
+| --json-file-path [string]    | The same with a JSON file that holds a list of objects                        |
+| --iteration-count [number]   | Repeat the run this many times, or use only the first rows of the data file   |
 
 ## Scripting
 

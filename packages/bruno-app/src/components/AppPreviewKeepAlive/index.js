@@ -1,3 +1,4 @@
+import { getGlobalEnvironmentUids } from '@usebruno/common/utils';
 import React, { useMemo, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import find from 'lodash/find';
@@ -36,7 +37,8 @@ const AppPreviewKeepAlive = () => {
     globalEnvironmentVariables: getGlobalEnvironmentVariables({ globalEnvironments, activeGlobalEnvironmentUid }),
     globalEnvSecrets: getGlobalEnvironmentVariablesMasked({ globalEnvironments, activeGlobalEnvironmentUid }),
     globalEnvironments,
-    activeGlobalEnvironmentUid
+    activeGlobalEnvironmentUid,
+    globalEnvironmentUids: getGlobalEnvironmentUids({ globalEnvironments, activeGlobalEnvironmentUid })
   }), [globalEnvironments, activeGlobalEnvironmentUid]);
 
   // The apps read the global environments from their collection. Each keystroke in a draft replaces only the

@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { IconPlus, IconDownload, IconSettings } from '@tabler/icons';
 import ToolHint from 'components/ToolHint';
 import ColorBadge from 'components/ColorBadge';
+import ProductionMark from 'components/Environments/Common/ProductionMark';
 import SearchInput from 'components/SearchInput';
 import { useTranslation } from 'react-i18next';
 
 const EnvironmentListContent = ({
   environments,
+  collectionPath,
   activeEnvironmentUid,
   description,
   onEnvironmentSelect,
@@ -119,6 +121,7 @@ const EnvironmentListContent = ({
                     >
                       <ColorBadge color={env.color} size={8} />
                       <span className="max-w-100% truncate no-wrap">{env.name}</span>
+                      <ProductionMark environment={env} environments={environments} collectionPath={collectionPath} />
                     </div>
                   ))
                 )}

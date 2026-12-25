@@ -125,6 +125,7 @@ describe('answerAgentServerDrift', () => {
 describe('answerAgentServerRerun', () => {
   let invoke;
   let collection;
+  let productionMarks;
   const answerOf = (id) => invoke.mock.calls.find(([channel, params]) => channel === 'renderer:agent-server:answer' && params.id === id)[1];
 
   beforeEach(() => {
@@ -132,6 +133,7 @@ describe('answerAgentServerRerun', () => {
     window.ipcRenderer = { invoke };
     toast.success.mockClear();
     toast.error.mockClear();
+    productionMarks = null;
     collection = {
       uid: 'c1',
       name: 'shop',
@@ -146,7 +148,8 @@ describe('answerAgentServerRerun', () => {
   const storeWith = (onSend) => {
     const getState = () => ({
       collections: { collections: [collection] },
-      globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null }
+      globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null },
+      app: { productionMarks }
     });
     const actions = [];
     const dispatch = jest.fn((action) => {
@@ -219,6 +222,25 @@ describe('answerAgentServerRerun', () => {
     await answerAgentServerRerun('q6', { requestId: 'i1' })(failing.dispatch, failing.getState);
     expect(answerOf('q6')).toEqual({ id: 'q6', error: 'RestLab could not send the request.' });
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('does not send a write again with an environment marked as production, and still sends a read', async () => {
+    productionMarks = { collections: { [collection.pathname]: ['prod'] }, globals: [] };
+    collection.environments = [{ uid: 'e1', name: 'prod', variables: [] }];
+    collection.activeEnvironmentUid = 'e1';
+    const [item] = collection.items;
+    item.request = { ...item.request, method: 'DELETE' };
+    item.sentFingerprint = sendFingerprint(collection, item, {});
+    const write = storeWith(jest.fn());
+    await answerAgentServerRerun('p1', { requestId: 'i1' })(write.dispatch, write.getState);
+    expect(answerOf('p1').error).toMatch(/marked as production/);
+    expect(write.dispatch).not.toHaveBeenCalled();
+
+    item.request = { ...item.request, method: 'GET' };
+    item.sentFingerprint = sendFingerprint(collection, item, {});
+    const read = storeWith((sent) => answered(sent, { status: 200, statusText: 'OK', headers: {}, data: 'fine' }));
+    await answerAgentServerRerun('p2', { requestId: 'i1' })(read.dispatch, read.getState);
+    expect(answerOf('p2').error).toBeUndefined();
   });
 
   it('sends again only what the user last sent, and nothing already on its way', async () => {

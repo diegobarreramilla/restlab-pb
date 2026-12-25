@@ -2,18 +2,23 @@ import '@testing-library/jest-dom';
 import React, { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
+import { Provider } from 'react-redux';
+import { configureStore } from '@reduxjs/toolkit';
 import EnvironmentListContent from './index';
 import themes from 'themes/index';
 import userEvent from '@testing-library/user-event';
 import { ThemeContext } from 'providers/Theme';
 
-const renderWithTheme = (component) => {
+const renderWithTheme = (component, productionMarks = null) => {
+  const store = configureStore({ reducer: { app: () => ({ productionMarks }) } });
   return render(
-    <ThemeContext.Provider value={{ theme: themes.dark }}>
-      <ThemeProvider theme={themes.dark}>
-        {component}
-      </ThemeProvider>
-    </ThemeContext.Provider>
+    <Provider store={store}>
+      <ThemeContext.Provider value={{ theme: themes.dark }}>
+        <ThemeProvider theme={themes.dark}>
+          {component}
+        </ThemeProvider>
+      </ThemeContext.Provider>
+    </Provider>
   );
 };
 
@@ -52,6 +57,12 @@ describe('EnvironmentListContent', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('puts a shield on the environments marked as production', () => {
+    renderWithTheme(<EnvironmentListContentWrapper {...defaultProps} collectionPath="/shop" />, { collections: { '/shop': ['Production'] }, globals: ['env-1'] });
+    const items = screen.getAllByTestId('env-list-item').filter((item) => item.querySelector('[data-testid="env-production-mark"]'));
+    expect(items.map((item) => item.textContent)).toEqual(['Production']);
   });
 
   describe('Initial Render', () => {

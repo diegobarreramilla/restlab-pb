@@ -53,6 +53,21 @@ const Wrapper = styled.div`
       color: ${(props) => props.theme.textLink};
     }
   }
+  .iteration-title {
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid ${(props) => props.theme.border.border1};
+    font-size: ${(props) => props.theme.font.size.sm};
+    font-weight: 500;
+    color: ${(props) => props.theme.colors.text.subtext1};
+  }
+
+  .runner-data-file {
+    padding: 0.4rem 0.5rem;
+    border: 1px solid ${(props) => props.theme.input.border};
+    border-radius: ${(props) => props.theme.border.radius.sm};
+    font-size: ${(props) => props.theme.font.size.sm};
+  }
+
   .danger {
     color: ${(props) => props.theme.colors.text.danger};
   }

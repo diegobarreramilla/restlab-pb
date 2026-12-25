@@ -11,6 +11,7 @@ import useOverflowCollapse from 'hooks/useOverflowCollapse';
 import ResponsePane from './ResponsePane';
 import StyledWrapper from './StyledWrapper';
 import RunnerTags from './RunnerTags/index';
+import RunnerData from './RunnerData';
 import RunnerFilter from './RunnerFilter';
 import RunConfigurationPanel from './RunConfigurationPanel';
 import Button from 'ui/Button/index';
@@ -188,13 +189,16 @@ export default function RunnerResults({ collection }) {
     }));
   };
 
+  const { filePath, iterationCount } = collection.runnerData || {};
+  const runData = filePath || iterationCount ? { filePath, iterationCount } : undefined;
+
   const runCollection = async () => {
     shouldAutoScrollRef.current = true;
     lastScrollTopRef.current = 0;
     const savedOrder = get(collection, 'runnerConfiguration.requestItemsOrder', selectedRequestItems);
     dispatch(updateRunnerConfiguration(collection.uid, selectedRequestItems, savedOrder, delay));
     await clearStoredRunnerExchanges();
-    dispatch(runCollectionFolder(collection.uid, null, true, Number(delay), tags, selectedRequestItems));
+    dispatch(runCollectionFolder(collection.uid, null, true, Number(delay), tags, selectedRequestItems, runData));
   };
 
   const runAgain = async () => {
@@ -214,7 +218,8 @@ export default function RunnerResults({ collection }) {
         true,
         Number(savedDelay),
         tags,
-        savedSelectedItems
+        savedSelectedItems,
+        runData
       )
     );
   };
@@ -283,6 +288,12 @@ export default function RunnerResults({ collection }) {
                 value={delay}
                 onChange={(e) => setDelay(e.target.value)}
               />
+            </div>
+
+            {/* Data */}
+            <div className="runner-section-title mt-6">{t('RUNNER_RESULTS.DATA')}</div>
+            <div className="runner-section mt-2">
+              <RunnerData collection={collection} />
             </div>
 
             {/* Filters */}
@@ -406,9 +417,15 @@ export default function RunnerResults({ collection }) {
 
           {/* Items list */}
           <div className="overflow-y-auto flex-1 " ref={runnerBodyRef} onScroll={handleRunnerBodyScroll}>
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, index) => {
+              const startsIteration = runnerInfo.iterationCount > 1 && item.iterationIndex !== filteredItems[index - 1]?.iterationIndex;
               return (
-                <div key={item.uid}>
+                <div key={item.requestUid || item.uid}>
+                  {startsIteration ? (
+                    <div className="iteration-title mt-4" data-testid="runner-iteration-title">
+                      {t('RUNNER_RESULTS.ITERATION_OF', { number: item.iterationIndex + 1, total: runnerInfo.iterationCount })}
+                    </div>
+                  ) : null}
                   <div className="item-path mt-2" data-testid="runner-result-item">
                     <div className="flex items-center">
                       <span>

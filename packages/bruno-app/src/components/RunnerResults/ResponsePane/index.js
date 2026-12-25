@@ -52,7 +52,7 @@ const ResponsePane = ({ rightPaneWidth, item, collection }) => {
             dataBuffer={responseReceived.dataBuffer}
             headers={responseReceived.headers}
             error={error}
-            key={item.filename}
+            key={item.requestUid || item.filename}
           />
         );
       }

@@ -125,3 +125,15 @@ export const parseMaxRedirects = (value: unknown): number | undefined => {
 };
 
 export const toMaxRedirects = (value: unknown): number => parseMaxRedirects(value) ?? DEFAULT_MAX_REDIRECTS;
+
+export {
+  ProductionMarks,
+  productionFolderKey,
+  isProductionEnvironment,
+  getGlobalEnvironmentUids,
+  hasProductionGlobal,
+  mayChangeData
+} from './production-guard';
+
+export { parseRunData, planIterations, isValidIterationCount, RunDataError } from './run-data';
+export type { RunData, RunDataRow, RunDataErrorCode } from './run-data';

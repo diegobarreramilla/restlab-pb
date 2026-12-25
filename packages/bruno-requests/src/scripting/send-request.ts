@@ -11,7 +11,10 @@ type T_SendRequestCallback = (error: any, response: any) => void;
  * This is the same config used by getHttpHttpsAgents, minus requestUrl which is
  * extracted from the actual request.
  */
-type SendRequestConfig = Omit<GetHttpHttpsAgentsParams, 'requestUrl'>;
+type SendRequestConfig = Omit<GetHttpHttpsAgentsParams, 'requestUrl'> & {
+  /** Called before each send; the send does not go out if it rejects. */
+  beforeSend?: (requestConfig: AxiosRequestConfig) => Promise<void> | void;
+};
 
 type SendRequestEntry = {
   request: { method: string; url: string | undefined; headers: Record<string, any>; data: any };
@@ -191,6 +194,8 @@ const createSendRequest = (config?: SendRequestConfig, options?: SendRequestOpti
     const normalizedConfig: AxiosRequestConfig = typeof requestConfig === 'string'
       ? { url: requestConfig }
       : { ...requestConfig };
+
+    await config?.beforeSend?.(normalizedConfig);
 
     // If config is provided, create agents with the request URL for proper proxy bypass
     if (config) {

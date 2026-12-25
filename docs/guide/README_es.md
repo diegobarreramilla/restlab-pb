@@ -10,6 +10,9 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 - [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
 - [Tu agente de código](#tu-agente-de-código)
 - [Probar la autorización](#probar-la-autorización)
+- [Importar lo que grabó el navegador](#importar-lo-que-grabó-el-navegador)
+- [Ejecutar una colección con datos](#ejecutar-una-colección-con-datos)
+- [Marcar un entorno como producción](#marcar-un-entorno-como-producción)
 - [Git](#git)
 - [Modo Vim](#modo-vim)
 - [Respuestas grandes](#respuestas-grandes)
@@ -69,6 +72,43 @@ El agente puede leer la última petición que falló (con las líneas de log del
 ## Probar la autorización
 
 **Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+
+## Importar lo que grabó el navegador
+
+Graba una web en las herramientas de desarrollo del navegador (*Red*), guarda la grabación como archivo HAR e impórtala como cualquier otra colección, o con `restlab import har --source grabacion.har --output .`
+
+- **Solo llegan las llamadas a la API**, una vez cada una. Las imágenes, los estilos, los scripts y las páginas se quedan fuera. Si hay varios servidores, cada uno tiene su carpeta.
+- **No se importa ninguna cookie, token ni contraseña.** Una grabación lleva dentro tu sesión, así que RestLab pone en su lugar una variable secreta, vacía, y te dice cuáles rellenar. Las reconoce por su nombre y por su forma: revisa las peticiones antes de compartir la colección.
+- **Los archivos que subiste** no están en la grabación. Elígelos otra vez.
+
+### Pegar una petición
+
+Pega cualquiera de estos textos en la barra de la URL, o en *Nueva petición › De un texto copiado*, y RestLab rellena la petición: un comando cURL, una llamada `fetch` (del navegador o de tu código), una petición HTTP en crudo, una entrada de un HAR o una línea del log de un servidor. Un log solo trae la ruta, así que la petición conserva el servidor que tenía. El código se lee, nunca se ejecuta: un valor que no se conoce pasa a ser una variable, como `{{userId}}`. Cualquier otro texto se pega tal cual.
+
+## Ejecutar una colección con datos
+
+En el ejecutor, *Datos › Elegir un archivo CSV o JSON* repite la ejecución una vez por fila. Cada columna es una variable: con una columna `user`, escribe `{{user}}` en la petición o `bru.getVar("user")` en un script. Desde la terminal:
+
+```bash
+restlab run --csv-file-path usuarios.csv
+restlab run carpeta --json-file-path usuarios.json --iteration-count 5
+```
+
+- **El archivo.** Un CSV lleva los nombres de las columnas en la primera línea, separados por comas, puntos y comas o tabuladores. Un JSON es una lista de objetos. La app y la terminal lo leen igual.
+- **Cada fila empieza de cero.** Lo que un script guarda con `bru.setVar` desaparece en la fila siguiente. Lo que guarda en un entorno se queda, como en cualquier ejecución, y las cookies también.
+- **Menos filas, o sin archivo.** Con un archivo, el número de iteraciones dice cuántas de las primeras filas se ejecutan. Sin archivo, repite la ejecución ese número de veces.
+- **Informes.** Los informes JSON, JUnit y HTML dicen a qué iteración pertenece cada resultado. No copian las filas, pero sí las peticiones enviadas con sus valores.
+
+## Marcar un entorno como producción
+
+En el editor de entornos, el escudo junto al nombre de un entorno lo marca como producción. Desde entonces se ve en rojo allí donde se elige, y RestLab pregunta antes de enviar con él algo que pueda cambiar datos:
+
+- POST, PUT, PATCH, DELETE y las mutaciones de GraphQL, también cuando las envía un script con `bru.sendRequest`. Las lecturas salen sin preguntar.
+- Las llamadas gRPC y los WebSocket, siempre: nada en ellos dice si escriben.
+- Al ejecutar una carpeta o colección pregunta una vez, y la respuesta vale para toda la ejecución.
+- Tu agente de código solo puede leer en producción.
+
+Un entorno que hereda de otro marcado también cuenta. La marca es tuya: se guarda en la carpeta de datos de la app, así que tu equipo no la ve y el comando `restlab` no pregunta. No cubre un script en modo desarrollador que use su propia librería HTTP.
 
 ## Git
 

@@ -282,5 +282,31 @@
     "NOT_SENT": "The request was not sent: it uploads files from outside the collection folder.",
     "MESSAGE_ONE_FILE": "This request uploads a file from outside the “{{collection}}” collection folder.",
     "MESSAGE_SEVERAL_FILES": "This request uploads {{count}} files from outside the “{{collection}}” collection folder."
+  },
+  "PRODUCTION_GUARD": {
+    "SEND": "Send",
+    "CANCEL": "Cancel",
+    "DETAIL": "This environment is marked as production, and what this sends can change real data.",
+    "DETAIL_RUN": "This environment is marked as production. If you accept, the rest of this run sends without asking again.",
+    "REMEMBER_SCRIPT": "Do not ask again for this script call until RestLab closes",
+    "GLOBAL_ENVIRONMENT": "global environment",
+    "NOT_SENT": "Not sent: you did not confirm it for production.",
+    "AGENT_BLOCKED": "Not sent: the agent cannot change data in an environment marked as production.",
+    "MESSAGE_REQUEST": "Send {{method}} to production ({{environment}})?",
+    "MESSAGE_SCRIPT": "A script wants to send {{method}} to production ({{environment}}). Send it?",
+    "MESSAGE_GRPC": "Call this gRPC method in production ({{environment}})?",
+    "MESSAGE_WS": "Open this WebSocket in production ({{environment}})? Its messages will not ask again."
+  },
+  "RUN_DATA": {
+    "EMPTY": "The data file has no rows",
+    "UNCLOSED_QUOTE": "Line {{line}} of the data file has a quote that is never closed",
+    "EMPTY_COLUMN": "Column {{column}} of the data file has no name in the first line",
+    "REPEATED_COLUMN": "The column \"{{name}}\" is repeated in the data file",
+    "EXTRA_VALUES": "Line {{line}} of the data file has {{values}} values for {{columns}} columns",
+    "INVALID_JSON": "The data file is not valid JSON: {{reason}}",
+    "NOT_A_LIST": "The JSON must be a list of objects, one per iteration",
+    "NOT_FOUND": "The data file is no longer there",
+    "TOO_LARGE": "The data file is over {{size}} MB",
+    "UNREADABLE": "The data file could not be read: {{reason}}"
   }
 }

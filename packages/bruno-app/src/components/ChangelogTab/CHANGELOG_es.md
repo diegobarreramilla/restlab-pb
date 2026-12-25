@@ -25,6 +25,16 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 
 Probar la autorización, en el menú de una petición, la envía otra vez sin credenciales o como otro entorno, y muestra si el servidor la rechaza. Funciona contra tu equipo y los servidores que indiques que son tuyos.
 
+### Ejecuta con datos
+
+* **Una vez por fila.** Elige un archivo CSV o JSON en el ejecutor y sus columnas pasan a ser variables. Cada fila tiene sus resultados, y empieza sin las variables de la anterior.
+* **Igual en la terminal** con `--csv-file-path`, `--json-file-path` e `--iteration-count`.
+
+### Producción pregunta antes de cambiar nada
+
+* **Marca un entorno como producción** con el escudo del editor de entornos. Se ve en rojo, y RestLab pregunta antes de enviar con él un POST, PUT, PATCH, DELETE, una mutación de GraphQL, una llamada gRPC o un WebSocket, también desde un script.
+* **Una ejecución pregunta una sola vez**, y tu agente de código solo puede leer ahí.
+
 ### Git sin salir de la app
 
 * **Cambios, historial y ramas** de una colección, mostrados como peticiones y no como texto.
@@ -34,6 +44,12 @@ Probar la autorización, en el menú de una petición, la envía otra vez sin cr
 ### Ven de Postman sin perder trabajo
 
 Se importan colecciones en los formatos v2.0, v2.1 y v3, con un informe de lo que no se pudo traer.
+
+### Trae lo que grabó el navegador
+
+* **Importa un archivo HAR** y recibe sus llamadas a la API como colección, una vez cada una y sin imágenes, estilos ni scripts.
+* **Tu sesión se queda fuera.** Las cookies, los tokens y las contraseñas pasan a ser variables secretas vacías, y RestLab te dice cuáles rellenar.
+* **Pega lo que tengas.** La barra de la URL y la ventana de petición nueva leen un comando cURL, una llamada `fetch`, una petición HTTP en crudo, una entrada de un HAR o una línea del log de tu servidor.
 
 ### Documentación lista para entregar
 

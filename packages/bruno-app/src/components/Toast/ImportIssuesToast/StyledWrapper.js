@@ -23,6 +23,22 @@ const StyledWrapper = styled.div`
     background: ${(props) => props.theme.colors.text.danger};
   }
 
+  .toast-accent.is-notice {
+    background: ${(props) => props.theme.status.warning.text};
+  }
+
+  .toast-notices {
+    max-height: 180px;
+    margin-bottom: 10px;
+    padding-left: 14px;
+    overflow-y: auto;
+    list-style: disc;
+    font-size: 12px;
+    line-height: 1.45;
+    color: ${(props) => props.theme.colors.text.subtext1};
+    overflow-wrap: anywhere;
+  }
+
   .toast-body {
     flex: 1;
     padding: 12px 14px;

@@ -25,6 +25,16 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 
 Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.
 
+### Run with data
+
+* **Once for each row.** Choose a CSV or JSON file in the runner and its columns become variables. Each row has its own results, and starts without the variables of the one before.
+* **The same in the terminal** with `--csv-file-path`, `--json-file-path` and `--iteration-count`.
+
+### Production asks before it changes
+
+* **Mark an environment as production** with the shield in the environments editor. It shows in red, and RestLab asks before a POST, PUT, PATCH, DELETE, GraphQL mutation, gRPC call or WebSocket goes out with it, scripts included.
+* **A run asks once**, and your coding agent can only read there.
+
 ### Git, without leaving the app
 
 * **Changes, history and branches** of a collection, shown as requests instead of raw text.
@@ -34,6 +44,12 @@ Test authorization, in a request's menu, sends it again without credentials or a
 ### Come from Postman without losing work
 
 Collections in the v2.0, v2.1 and v3 formats are imported, with a report of anything that could not be carried over.
+
+### Bring in what the browser recorded
+
+* **Import a HAR file** and get its API calls as a collection, once each and without images, styles or scripts.
+* **Your session stays out.** Cookies, tokens and passwords become empty secret variables, and RestLab tells you which to fill in.
+* **Paste what you have.** The URL bar and the new request dialog read a cURL command, a `fetch` call, a raw HTTP request, an entry of a HAR or a line of your server's log.
 
 ### Documentation you can hand over
 

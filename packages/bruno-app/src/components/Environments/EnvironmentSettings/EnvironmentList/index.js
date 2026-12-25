@@ -14,6 +14,7 @@ import CollapsibleSection from 'components/Environments/CollapsibleSection';
 import DotEnvFileEditor from 'components/Environments/DotEnvFileEditor';
 import DotEnvFileDetails from 'components/Environments/DotEnvFileDetails';
 import ColorBadge from 'components/ColorBadge';
+import ProductionMark from 'components/Environments/Common/ProductionMark';
 import CopyEnvironment from '../CopyEnvironment';
 import DeleteCollectionEnvironments from '../DeleteCollectionEnvironments';
 import ExportEnvironmentModal from 'components/Environments/Common/ExportEnvironmentModal';
@@ -834,6 +835,7 @@ const EnvironmentList = ({
                         <>
                           <ColorBadge color={env.color} size={8} />
                           <span className="environment-name" data-testid="collection-env-name">{env.name}</span>
+                          <ProductionMark environment={env} environments={environments} collectionPath={collection.pathname} />
                           <InheritanceHint environment={env} />
                           <div className="environment-actions">
                             {!isEnvMultiSelected && (

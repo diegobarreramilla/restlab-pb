@@ -1,0 +1,37 @@
+meta {
+  name: login
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:8081/api/echo/json
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "user": "{{user}}",
+    "plan": "{{plan}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("leaked", bru.getVar("mark") || "nothing");
+  if (bru.getVar("user") === "ana") {
+    bru.setVar("mark", "from ana");
+  }
+}
+
+tests {
+  test("nothing of another row is here", function() {
+    expect(bru.getVar("leaked")).to.equal("nothing");
+  });
+  test(`is ${bru.getVar("user")}`, function() {
+    expect(res.getBody().user).to.equal(bru.getVar("user"));
+  });
+  test("plan is not blocked", function() {
+    expect(res.getBody().plan).to.not.equal("blocked");
+  });
+}
