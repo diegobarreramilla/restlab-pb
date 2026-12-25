@@ -109,19 +109,14 @@ const closeAllCollections = async (page, options: { timeout?: number } = {}) => 
         const removeModal = page.locator('.bruno-modal').filter({ hasText: /Remove Collections?/ });
         await removeModal.waitFor({ state: 'visible', timeout: 5000 });
 
-        // Check if it's the drafts confirmation modal (has "Discard All and Remove" button)
-        const hasDiscardButton = await page.getByRole('button', { name: 'Discard All and Remove' }).isVisible().catch(() => false);
-
-        if (hasDiscardButton) {
-          // Drafts modal - the modal animates in and the footer can shift mid-frame,
-          // causing Playwright's "element is stable" actionability check to fail
-          // intermittently on slower machines. Use force to skip the stability check;
-          // visibility is already verified above via waitFor.
-          await page.getByRole('button', { name: 'Discard All and Remove' }).click({ force: true, timeout });
-        } else {
-          // Regular modal - click the submit button
-          await page.locator('.bruno-modal-footer .submit').click({ timeout });
-        }
+        // The drafts confirmation offers "Discard All and Remove"; it becomes the regular modal if a draft is
+        // saved meanwhile, so the button is looked up again on each try. Forced: the modal animates in and the
+        // footer can shift mid-frame.
+        await expect(async () => {
+          const discardButton = page.getByRole('button', { name: 'Discard All and Remove' });
+          const button = (await discardButton.isVisible()) ? discardButton : page.locator('.bruno-modal-footer .submit');
+          await button.click({ force: true, timeout: 2000 });
+        }).toPass({ timeout: timeout ?? 15000 });
 
         // Wait for modal to close
         await removeModal.waitFor({ state: 'hidden', timeout: timeout ?? 5000 });
@@ -494,6 +489,18 @@ const fillRequestUrl = async (page: Page, url: string, { replace = false } = {})
 };
 
 /**
+ * Open the "..." menu of a collection in the sidebar. CSS `:hover` shows the button, and a sidebar re-render
+ * (e.g. workspace snapshot hydration) can move the row away from the pointer, so both steps are tried again.
+ */
+const openCollectionActions = async (page: Page, collectionName: string) => {
+  const { sidebar, actions } = buildCommonLocators(page);
+  await expect(async () => {
+    await sidebar.collection(collectionName).hover();
+    await actions.collectionActions(collectionName).click({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
+};
+
+/**
  * Create a request in a collection or folder
  * @param page - The page object
  * @param requestName - The name of the request to create
@@ -518,15 +525,7 @@ const createRequest = async (
       await locators.sidebar.folder(parentName).hover();
       await locators.actions.collectionItemActions(parentName).click();
     } else {
-      const collectionRow = locators.sidebar.collection(parentName);
-      const collectionAction = locators.actions.collectionActions(parentName);
-      // Re-hover on each poll: CSS `:hover` reveals `.collection-actions`, but sidebar
-      // re-renders (e.g. workspace snapshot hydration) can shift the row out from under a one-shot hover().
-      await expect(async () => {
-        await collectionRow.hover();
-        await expect(collectionAction).toBeVisible({ timeout: 1000 });
-      }).toPass({ timeout: 10000 });
-      await collectionAction.click();
+      await openCollectionActions(page, parentName);
     }
 
     await locators.dropdown.item('New Request').click();
@@ -561,8 +560,12 @@ const createRequest = async (
     if (inFolder) {
       await expect(locators.sidebar.folderRequest(parentName, requestName)).toBeVisible();
     } else {
-      await expect(locators.sidebar.request(requestName)).toBeVisible();
+      // Other collections may have requests of the same name; the open tab below is the one just created
+      await expect(locators.sidebar.request(requestName).first()).toBeVisible();
     }
+    // The tab opens a moment after the request shows up in the sidebar. A test that went on before would
+    // have it cover whatever it opened next.
+    await expect(locators.tabs.activeRequestTabLabel()).toContainText(requestName);
   });
 };
 
@@ -848,8 +851,7 @@ const createFolder = async (
     const locators = buildCommonLocators(page);
 
     if (isCollection) {
-      await locators.sidebar.collection(parentName).hover();
-      await locators.actions.collectionActions(parentName).click();
+      await openCollectionActions(page, parentName);
     } else {
       await locators.sidebar.folder(parentName).hover();
       await locators.actions.collectionItemActions(parentName).click();
@@ -3198,10 +3200,7 @@ const generateCollectionDocs = async (
     await waitForCollectionMount(page, collectionName);
 
     // Open the collection's context menu and click "Generate Docs"
-    await locators.sidebar.collection(collectionName).hover();
-    const collectionAction = locators.actions.collectionActions(collectionName);
-    await expect(collectionAction).toBeVisible({ timeout: 2000 });
-    await collectionAction.click();
+    await openCollectionActions(page, collectionName);
     await locators.generateDocs.menuItem().click();
 
     // Wait for the Generate Documentation modal to reach its ready (non-loading)
@@ -3267,10 +3266,7 @@ const openShareCollectionModal = async (page: Page, collectionName: string) => {
 
     await openCollection(page, collectionName);
 
-    const collectionAction = locators.actions.collectionActions(collectionName);
-    await locators.sidebar.collection(collectionName).hover();
-    await expect(collectionAction).toBeVisible({ timeout: 2000 });
-    await collectionAction.click();
+    await openCollectionActions(page, collectionName);
     await locators.dropdown.item('Share').click();
     await expect(locators.modal.title('Share Collection')).toBeVisible();
   });
@@ -3631,10 +3627,7 @@ const createApp = async (
       await folderRow.hover();
       await folderRow.locator('.menu-icon').click();
     } else {
-      await locators.sidebar.collection(parent.collectionName).hover();
-      const collectionAction = locators.actions.collectionActions(parent.collectionName);
-      await expect(collectionAction).toBeVisible({ timeout: 2000 });
-      await collectionAction.click();
+      await openCollectionActions(page, parent.collectionName);
     }
 
     await page.locator('.tippy-box:visible .dropdown-item').filter({ hasText: 'New App' }).click();

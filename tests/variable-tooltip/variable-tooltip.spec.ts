@@ -85,7 +85,9 @@ test.describe('Variable Tooltip', () => {
       await page.keyboard.type('Bearer {{secretToken}}');
       await page.keyboard.press(saveShortcut);
 
-      // Hover the secret token in the header value editor.
+      // Hover the secret token in the header value editor. The pointer leaves first: on a narrow window it is
+      // already over the token, and only entering it opens the tooltip.
+      await page.mouse.move(0, 0);
       await request.headerVariableToken(headerRow, 'secretToken').hover();
 
       const tooltip = varInfoPopup.all().first();

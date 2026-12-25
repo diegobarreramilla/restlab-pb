@@ -43,12 +43,13 @@ test.describe('Environment variables table - column resize', () => {
     });
 
     await test.step('Dragging the Value divider resizes only Value and Description', async () => {
+      // A short distance: on a narrow window Value is close to its minimum
       const before = await getEnvironmentColumnWidths(page);
-      await dragEnvironmentColumnDivider(page, 'value', -50);
+      await dragEnvironmentColumnDivider(page, 'value', -30);
       const after = await getEnvironmentColumnWidths(page);
 
-      expectClose(after.value, before.value - 50);
-      expectClose(after.description, before.description + 50);
+      expectClose(after.value, before.value - 30);
+      expectClose(after.description, before.description + 30);
       expectClose(after.name, before.name);
     });
 
@@ -81,10 +82,10 @@ test.describe('Environment variables table - column resize', () => {
       // Keeps Alpha clearly different from Beta's default layout, so they can't match by chance
       const current = await getEnvironmentColumnWidths(page);
       const defaultName = ((current.name + current.value + current.description) * DEFAULT_COLUMN_PROPORTIONS.name) / 100;
-      await dragEnvironmentColumnDivider(page, 'name', defaultName + 100 - current.name);
+      await dragEnvironmentColumnDivider(page, 'name', defaultName + 50 - current.name);
 
       resized = await getEnvironmentColumnWidths(page);
-      expectClose(resized.name, defaultName + 100);
+      expectClose(resized.name, defaultName + 50);
     });
 
     await test.step('Switch to the Beta environment', async () => {
