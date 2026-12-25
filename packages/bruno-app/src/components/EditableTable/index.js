@@ -12,6 +12,8 @@ import StyledWrapper from './StyledWrapper';
 
 const MIN_COLUMN_WIDTH = 80;
 const ROW_HEIGHT = 35;
+// Rows drawn below the visible ones, so that scrolling a short window shows no blanks
+const ROWS_KEPT_BELOW_VIEW = { top: 0, bottom: 300 };
 const DEFAULT_ROW_CONFIG = {};
 const defaultIsRowEditable = () => true;
 const defaultIsCheckboxDisabled = () => false;
@@ -593,6 +595,7 @@ const EditableTable = React.forwardRef(({
           components={{ TableRow }}
           context={virtuosoContext}
           defaultItemHeight={ROW_HEIGHT}
+          increaseViewportBy={ROWS_KEPT_BELOW_VIEW}
           initialTopMostItemIndex={initialTopMostItemIndex}
           totalListHeightChanged={handleTotalHeightChanged}
           computeItemKey={(_, item) => item.uid}

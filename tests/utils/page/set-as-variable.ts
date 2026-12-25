@@ -39,9 +39,11 @@ const selectWordAt = async (page: Page, target: Locator, offsetX = 12) => {
   const x = box!.x + offsetX;
   const y = box!.y + box!.height / 2;
 
-  await page.mouse.dblclick(x, y);
-
-  await expect(page.locator('.CodeMirror-selected').first()).toBeVisible();
+  // An editor that has just been drawn can miss the double click
+  await expect(async () => {
+    await page.mouse.dblclick(x, y);
+    await expect(page.locator('.CodeMirror-selected').first()).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000, intervals: [DOUBLE_CLICK_RESET_MS] });
 
   await page.waitForTimeout(DOUBLE_CLICK_RESET_MS);
   return { x, y };

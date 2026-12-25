@@ -55,3 +55,5 @@ export const rawToVariables = (rawContent) => {
 };
 
 export const MIN_TABLE_HEIGHT = 35 * 2;
+// Rows drawn below the visible ones, so that scrolling a short window shows no blanks
+export const ROWS_KEPT_BELOW_VIEW = { top: 0, bottom: 300 };

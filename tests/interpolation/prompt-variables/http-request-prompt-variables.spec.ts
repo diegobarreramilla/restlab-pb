@@ -2,6 +2,9 @@ import { test, expect } from '../../../playwright';
 import { closeAllCollections } from '../../utils/page';
 
 test.describe('Prompt Variables Interpolation', () => {
+  // One worker, in order: closing the collections at the end would leave the next test of this file without them
+  test.describe.configure({ mode: 'default' });
+
   test.afterAll(async ({ pageWithUserData: page }) => {
     // cleanup: close all collections
     await closeAllCollections(page);

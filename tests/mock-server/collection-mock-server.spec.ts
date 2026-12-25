@@ -264,8 +264,8 @@ test.describe.serial('Mock Server', () => {
     });
 
     await test.step('Log table should have rows with data', async () => {
-      expect(await ms.logMethodBadges().count()).toBeGreaterThan(0);
-      expect(await ms.logPaths().count()).toBeGreaterThan(0);
+      await expect(ms.logMethodBadges()).not.toHaveCount(0);
+      await expect(ms.logPaths()).not.toHaveCount(0);
     });
   });
 
@@ -288,7 +288,7 @@ test.describe.serial('Mock Server', () => {
       await ms.matchFilter().click();
       await ms.filterOption('Unmatched').click();
 
-      expect(await ms.logNoMatchLabels().count()).toBeGreaterThan(0);
+      await expect(ms.logNoMatchLabels()).not.toHaveCount(0);
 
       const statusCodes = ms.logStatusCodes();
       const count = await statusCodes.count();

@@ -106,6 +106,13 @@ const expectScrollRestored = (restored: number, original: number) => {
   expect(restored).toBeLessThan(original + tolerance);
 };
 
+// The editor goes back to its position a moment after it is drawn again
+const expectEditorScrollRestored = async (page: Page, selector: string, original: number) => {
+  await expect(async () => {
+    expectScrollRestored(await getEditorScroll(page, selector), original);
+  }).toPass({ timeout: 3000 });
+};
+
 // For virtualised tables: assert the first-visible row index is near the expected
 // row, tolerating TableVirtuoso's buffer drift (±a few rows).
 const expectRowNear = (actual: number, expected: number, tolerance: number = 5) => {
@@ -264,8 +271,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.request-pane .CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.request-pane .CodeMirror', saved);
       });
     });
 
@@ -312,8 +318,7 @@ test.describe('Scroll Position Persistence', () => {
 
         await selectScriptSubTab(page, 'pre-request');
 
-        const restored = await getEditorScroll(page, PRE_SELECTOR);
-        expectScrollRestored(restored, preReqSaved);
+        await expectEditorScrollRestored(page, PRE_SELECTOR, preReqSaved);
       });
 
       // --- Post-response: add content, init hook, scroll, verify ---
@@ -348,8 +353,7 @@ test.describe('Scroll Position Persistence', () => {
 
         await selectScriptSubTab(page, 'post-response');
 
-        const restored = await getEditorScroll(page, POST_SELECTOR);
-        expectScrollRestored(restored, postResSaved);
+        await expectEditorScrollRestored(page, POST_SELECTOR, postResSaved);
       });
 
       // --- Final check: both persist across pre/post sub-tab switch ---
@@ -357,15 +361,13 @@ test.describe('Scroll Position Persistence', () => {
       await test.step('Verify pre-request still persisted after post-response check', async () => {
         await selectScriptSubTab(page, 'pre-request');
 
-        const restored = await getEditorScroll(page, PRE_SELECTOR);
-        expectScrollRestored(restored, preReqSaved);
+        await expectEditorScrollRestored(page, PRE_SELECTOR, preReqSaved);
       });
 
       await test.step('Verify post-response still persisted after pre-request check', async () => {
         await selectScriptSubTab(page, 'post-response');
 
-        const restored = await getEditorScroll(page, POST_SELECTOR);
-        expectScrollRestored(restored, postResSaved);
+        await expectEditorScrollRestored(page, POST_SELECTOR, postResSaved);
       });
     });
 
@@ -404,8 +406,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '[data-testid="test-script-editor"] .CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '[data-testid="test-script-editor"] .CodeMirror', saved);
       });
     });
 
@@ -450,8 +451,7 @@ test.describe('Scroll Position Persistence', () => {
         await openRequest(page, 'scroll-fixtures', 'req-a');
         await selectRequestPaneTab(page, 'Body');
 
-        const restored = await getEditorScroll(page, '.request-pane .CodeMirror');
-        expectScrollRestored(restored, scrollA);
+        await expectEditorScrollRestored(page, '.request-pane .CodeMirror', scrollA);
       });
     });
 
@@ -616,8 +616,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, responseEditor);
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, responseEditor, saved);
       });
     });
 
@@ -782,8 +781,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.CodeMirror', saved);
       });
     });
 
@@ -821,8 +819,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.CodeMirror', saved);
       });
     });
 
@@ -873,8 +870,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.CodeMirror', saved);
       });
     });
 
@@ -986,8 +982,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, PRE_SELECTOR);
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, PRE_SELECTOR, saved);
       });
     });
 
@@ -1029,8 +1024,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, POST_SELECTOR);
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, POST_SELECTOR, saved);
       });
     });
 
@@ -1114,8 +1108,7 @@ test.describe('Scroll Position Persistence', () => {
         await locators.paneTabs.collectionSettingsTab('headers').click();
         await locators.paneTabs.collectionSettingsTab('script').click();
         await page.getByTestId('tab-trigger-pre-request').click();
-        const restored = await getEditorScroll(page, PRE_SELECTOR);
-        expectScrollRestored(restored, preReqSaved);
+        await expectEditorScrollRestored(page, PRE_SELECTOR, preReqSaved);
       });
 
       // --- Post-response ---
@@ -1145,22 +1138,19 @@ test.describe('Scroll Position Persistence', () => {
         await locators.paneTabs.collectionSettingsTab('headers').click();
         await locators.paneTabs.collectionSettingsTab('script').click();
         await page.getByTestId('tab-trigger-post-response').click();
-        const restored = await getEditorScroll(page, POST_SELECTOR);
-        expectScrollRestored(restored, postResSaved);
+        await expectEditorScrollRestored(page, POST_SELECTOR, postResSaved);
       });
 
       // --- Final cross-check ---
 
       await test.step('Verify pre-request still persisted', async () => {
         await page.getByTestId('tab-trigger-pre-request').click();
-        const restored = await getEditorScroll(page, PRE_SELECTOR);
-        expectScrollRestored(restored, preReqSaved);
+        await expectEditorScrollRestored(page, PRE_SELECTOR, preReqSaved);
       });
 
       await test.step('Verify post-response still persisted', async () => {
         await page.getByTestId('tab-trigger-post-response').click();
-        const restored = await getEditorScroll(page, POST_SELECTOR);
-        expectScrollRestored(restored, postResSaved);
+        await expectEditorScrollRestored(page, POST_SELECTOR, postResSaved);
       });
     });
 
@@ -1198,8 +1188,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.CodeMirror', saved);
       });
     });
 
@@ -1251,8 +1240,7 @@ test.describe('Scroll Position Persistence', () => {
       });
 
       await test.step('Verify scroll restored', async () => {
-        const restored = await getEditorScroll(page, '.CodeMirror');
-        expectScrollRestored(restored, saved);
+        await expectEditorScrollRestored(page, '.CodeMirror', saved);
       });
     });
 
