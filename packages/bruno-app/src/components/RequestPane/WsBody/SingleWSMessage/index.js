@@ -113,9 +113,10 @@ export const SingleWSMessage = ({
 
   const HEADER_ALLOWANCE = 44;
   const SEARCH_BAR_MIN_HEIGHT = 110;
-  const maxEditorHeight = paneHeight
-    ? Math.max(160, paneHeight - HEADER_ALLOWANCE)
-    : Math.round((typeof window !== 'undefined' ? window.innerHeight : 900) * 0.6);
+  const MIN_EDITOR_HEIGHT = 160;
+  // Until the pane is measured the editor stays low: created taller than it ends up, it would cut short the
+  // scroll position it restores.
+  const maxEditorHeight = Math.max(MIN_EDITOR_HEIGHT, paneHeight - HEADER_ALLOWANCE);
   const editorHeight = useMemo(() => {
     const lineCount = (content || '').split('\n').length;
     const lines = lineCount + 1;

@@ -1,7 +1,7 @@
 import { get } from 'lodash';
 import { updateRequestBody } from 'providers/ReduxStore/slices/collections';
 import { IconPlus } from '@tabler/icons';
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
 import { usePersistedState } from 'hooks/usePersistedState';
 import StyledWrapper from './StyledWrapper';
@@ -50,7 +50,8 @@ const WSBody = ({ item, collection, handleRun, onAddMessage }) => {
   // inside it. A taller editor would overflow the pane and produce a second
   // scrollbar (the list) on top of the editor's own scroll.
   const [paneHeight, setPaneHeight] = useState(0);
-  useEffect(() => {
+  // Measured before the first paint, so the editors do not show at their provisional height
+  useLayoutEffect(() => {
     const el = messagesContainerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => setPaneHeight(el.clientHeight));
