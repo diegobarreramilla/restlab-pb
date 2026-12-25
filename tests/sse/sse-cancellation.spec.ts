@@ -22,6 +22,9 @@ test.describe('SSE Connection Cancellation', () => {
       return data.connectionIds;
     }, { timeout: 5000 }).toStrictEqual([1]);
 
+    // The server knows of the stream a moment before the app does; a resend before that has nothing to cancel
+    await expect(page.getByTestId('response-status-code')).toContainText('200');
+
     // Resend the request (this should cancel the old connection and start a new one)
     const resendShortcut = process.platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter';
     await page.keyboard.press(resendShortcut);
