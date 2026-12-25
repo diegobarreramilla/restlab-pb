@@ -337,9 +337,12 @@ const RequestTab = ({ tab, collection, tabIndex, collectionRequestTabs, folderUi
     } else if (tab.type === 'api-spec') {
       dispatch(saveApiSpecTabDraft(tab.uid)).catch(() => {});
     } else if (item && item.uid) {
-      if (hasChanges || isItemTransientRequest(item)) {
-        if (item.type === 'js' || collection.fileMode) {
-          dispatch(saveFile(item.draft?.raw ?? item.raw, tab.uid, tab.collectionUid));
+      // Read now: right after the first change the tab has not been drawn again and would save nothing
+      const latestCollection = store.getState().collections.collections.find(({ uid }) => uid === tab.collectionUid);
+      const latestItem = findItemInCollection(latestCollection, item.uid) ?? item;
+      if (hasRequestChanges(latestItem) || isItemTransientRequest(latestItem)) {
+        if (latestItem.type === 'js' || collection.fileMode) {
+          dispatch(saveFile(latestItem.draft?.raw ?? latestItem.raw, tab.uid, tab.collectionUid));
         } else {
           dispatch(saveRequest(tab.uid, tab.collectionUid));
         }
