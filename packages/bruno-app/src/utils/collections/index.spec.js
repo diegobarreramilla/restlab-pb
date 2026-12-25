@@ -1,5 +1,6 @@
 const { describe, it, expect } = require('@jest/globals');
 import {
+  findItemInCollectionByPathname,
   mergeHeaders,
   transformRequestToSaveToFilesystem,
   getCollectionItemCounts,
@@ -23,6 +24,17 @@ import {
   getCloneDisplayName
 } from './index';
 import * as platformUtils from 'utils/common/platform';
+
+describe('findItemInCollectionByPathname', () => {
+  it('finds the item', () => {
+    const item = { uid: 'r1', pathname: '/c/get.bru' };
+    expect(findItemInCollectionByPathname({ items: [item] }, '/c/get.bru')).toBe(item);
+  });
+
+  it('finds nothing in a collection that is being closed and opened again', () => {
+    expect(findItemInCollectionByPathname(undefined, '/c/get.bru')).toBeNull();
+  });
+});
 
 describe('mergeHeaders', () => {
   it('should include headers from collection, folder and request (with correct precedence)', () => {

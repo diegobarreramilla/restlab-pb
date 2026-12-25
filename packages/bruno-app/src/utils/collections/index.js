@@ -97,6 +97,10 @@ export const findItemByPathname = (items = [], pathname) => {
 };
 
 export const findItemInCollectionByPathname = (collection, pathname) => {
+  // A tab outlives its collection for a moment while the collection is closed and opened again
+  if (!collection?.items) {
+    return null;
+  }
   let flattenedItems = flattenItems(collection.items);
 
   return findItemByPathname(flattenedItems, pathname);
