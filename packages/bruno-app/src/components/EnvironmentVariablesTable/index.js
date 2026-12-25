@@ -49,6 +49,8 @@ import { useTranslation } from 'react-i18next';
 
 const MIN_H = 35 * 2;
 const MIN_COLUMN_WIDTH = 80;
+// Rows drawn above and below the visible ones, so that scrolling a short window shows no blanks
+const ROWS_KEPT_BEYOND_VIEW_PX = 300;
 const MIN_ROW_HEIGHT = 35;
 // The "Inherited <tab>" and "<tab>" headers, rendered only when something is inherited.
 const SECTION_HEADER_ROWS = 2;
@@ -1001,7 +1003,7 @@ const EnvironmentVariablesTable = ({
           style={{ height: tableHeight }}
           scrollerRef={handleScrollerRef}
           initialTopMostItemIndex={initialTopMostItemIndex}
-          overscan={Math.min(30, variableRows.length)}
+          increaseViewportBy={ROWS_KEPT_BEYOND_VIEW_PX}
           components={{ TableRow }}
           context={dragContext}
           data={variableRows}
