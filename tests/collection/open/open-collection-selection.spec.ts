@@ -361,7 +361,8 @@ test.describe('Open Collection - selection flow', () => {
     await mockPickerCancelWithFlag(electronApp);
 
     await expect(page.getByText('No collections found.')).toBeVisible();
-    await page.getByText('Open', { exact: true }).click();
+    // The API specs section below has an "Open" of its own when it is empty
+    await page.getByText('Open', { exact: true }).first().click();
 
     await expect.poll(() => wasPickerOpened(electronApp)).toBe(true);
     await expect(openCollectionModal(page)).toHaveCount(0);

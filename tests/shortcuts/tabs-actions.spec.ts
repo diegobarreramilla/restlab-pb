@@ -42,7 +42,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await expect(reqTab).toHaveClass(/active/, { timeout: 2000 });
 
         await pressShortcut(page, modifier, 'KeyW');
-        await expect(reqTab).not.toBeVisible({ timeout: 3000 });
+        await expect(reqTab).not.toBeVisible();
       });
 
       test('Close active tab customized (Shift+X)', async ({ pageWithUserData: page }) => {
@@ -52,7 +52,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await row.hover();
         await page.getByTestId(`keybinding-edit-closeTab`).click();
         // Wait for input to enter recording mode
-        await expect(page.getByTestId(`keybinding-input-closeTab`)).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId(`keybinding-input-closeTab`)).toBeVisible();
 
         // Remove the old keybindings
         await page.keyboard.press('Backspace');
@@ -62,10 +62,10 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await closePreferencesTab(page);
 
         await openRequest(page, collectionName, 'req-1', { persist: true });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible();
 
         await pressShortcut(page, 'Shift', 'KeyX');
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible();
       });
     });
 
@@ -83,7 +83,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         // Open a request and make an unsaved change (edit the URL → draft)
         await openRequest(page, collectionName, 'req-1', { persist: true });
         const requestTab = page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) });
-        await expect(requestTab).toBeVisible({ timeout: 2000 });
+        await expect(requestTab).toBeVisible();
 
         await page.locator('#request-url .CodeMirror').click();
         await page.keyboard.type('/users');
@@ -93,7 +93,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         // The request "Unsaved changes" modal should appear
         const modal = page.locator('.bruno-modal-card').filter({ has: page.getByText('Unsaved changes', { exact: true }) });
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await expect(modal).toContainText('You have unsaved changes in request');
         await expect(modal).toContainText('req-1');
         await expect(modal.getByRole('button', { name: 'Don\'t Save' })).toBeVisible();
@@ -110,16 +110,16 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await pressShortcut(page, 'Shift', 'KeyX');
 
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await modal.getByRole('button', { name: 'Don\'t Save' }).click();
-        await expect(requestTab).not.toBeVisible({ timeout: 3000 });
+        await expect(requestTab).not.toBeVisible();
       });
 
       test('Close active tab customized (Shift+X) shows unsaved changes modal for folder', async ({ pageWithUserData: page }) => {
         // Open folder settings and make an unsaved change (add a header → draft)
         await page.locator('.collection-item-name').filter({ has: page.getByText('kb-draft-folder', { exact: true }) }).dblclick();
         const folderTab = page.locator('.request-tab').filter({ has: page.getByText('kb-draft-folder', { exact: true }) });
-        await expect(folderTab).toBeVisible({ timeout: 3000 });
+        await expect(folderTab).toBeVisible();
 
         const headerRow = page.locator('table').first().locator('tbody tr').first();
         await headerRow.locator('.CodeMirror').first().click();
@@ -132,7 +132,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         // The folder "Unsaved changes" modal should appear
         const modal = page.locator('.bruno-modal-card').filter({ has: page.getByText('Unsaved changes', { exact: true }) });
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await expect(modal).toContainText('folder settings');
         await expect(modal).toContainText('kb-draft-folder');
         await expect(modal.getByRole('button', { name: 'Don\'t Save' })).toBeVisible();
@@ -149,16 +149,16 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await pressShortcut(page, 'Shift', 'KeyX');
 
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await modal.getByRole('button', { name: 'Don\'t Save' }).click();
-        await expect(folderTab).not.toBeVisible({ timeout: 3000 });
+        await expect(folderTab).not.toBeVisible();
       });
 
       test('Close active tab customized (Shift+X) shows unsaved changes modal for collection', async ({ pageWithUserData: page }) => {
         // Open collection settings and make an unsaved change (add a header → draft)
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText('kb-collection', { exact: true }) }).dblclick();
         const collectionTab = page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) });
-        await expect(collectionTab).toBeVisible({ timeout: 3000 });
+        await expect(collectionTab).toBeVisible();
 
         await page.locator('.tab.headers').click();
         const headerRow = page.locator('table').first().locator('tbody tr').first();
@@ -172,7 +172,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         // The collection "Unsaved changes" modal should appear
         const modal = page.locator('.bruno-modal-card').filter({ has: page.getByText('Unsaved changes', { exact: true }) });
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await expect(modal).toContainText('collection settings');
         await expect(modal).toContainText(collectionName);
         await expect(modal.getByRole('button', { name: 'Don\'t Save' })).toBeVisible();
@@ -189,9 +189,9 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await pressShortcut(page, 'Shift', 'KeyX');
 
-        await expect(modal).toBeVisible({ timeout: 3000 });
+        await expect(modal).toBeVisible();
         await modal.getByRole('button', { name: 'Don\'t Save' }).click();
-        await expect(collectionTab).not.toBeVisible({ timeout: 3000 });
+        await expect(collectionTab).not.toBeVisible();
       });
 
       test('Close transient request (Shift+X): saves to collection and closes tab without reopening', async ({ pageWithUserData: page }) => {
@@ -215,7 +215,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         await test.step('Close the tab (Shift+X) and pick Save in the unsaved-changes prompt', async () => {
           await pressShortcut(page, 'Shift', 'KeyX');
-          await expect(locators.modal.byTitle('Unsaved changes')).toBeVisible({ timeout: 3000 });
+          await expect(locators.modal.byTitle('Unsaved changes')).toBeVisible();
           await locators.modal.button('Save').click();
         });
 
@@ -241,14 +241,14 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await openRequest(page, collectionName, 'req-2', { persist: true });
         await openRequest(page, collectionName, 'req-3', { persist: true });
         await page.getByTestId('runner').click();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible({ timeout: 2000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).toBeVisible({ timeout: 2000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).toBeVisible();
 
         await pressShortcut(page, modifier, 'Shift', 'KeyW');
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).not.toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).not.toBeVisible();
       });
 
       test('Close all tabs customized (Alt+Y)', async ({ pageWithUserData: page }) => {
@@ -257,7 +257,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-closeAllTabs');
         await row.hover();
         await page.getByTestId('keybinding-row-closeAllTabs').click();
-        await expect(page.getByTestId('keybinding-input-closeAllTabs')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-closeAllTabs')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -268,21 +268,21 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await openRequest(page, collectionName, 'req-1', { persist: true });
         await openRequest(page, collectionName, 'req-2', { persist: true });
         await openRequest(page, collectionName, 'req-3', { persist: true });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible({ timeout: 2000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).toBeVisible({ timeout: 2000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).toBeVisible();
 
         await pressShortcut(page, 'Alt', 'KeyY');
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).not.toBeVisible({ timeout: 3000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-1', { exact: true }) })).not.toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-2', { exact: true }) })).not.toBeVisible();
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-3', { exact: true }) })).not.toBeVisible();
       });
     });
 
     test.describe('SHORTCUT: Save', () => {
       test('Save tab customized (Cmd/Ctrl+S)', async ({ pageWithUserData: page }) => {
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText('kb-collection', { exact: true }) }).dblclick();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible();
 
         // Verify initially there is NO draft indicator (close icon is present)
         const collectionTab = page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) });
@@ -320,7 +320,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-save');
         await row.hover();
         await page.getByTestId('keybinding-edit-save').click();
-        await expect(page.getByTestId('keybinding-input-save')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-save')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -329,7 +329,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await closePreferencesTab(page);
 
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText('kb-collection', { exact: true }) }).dblclick();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible();
 
         // Verify initially there is NO draft indicator (close icon is present)
         const collectionTab = page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) });
@@ -367,7 +367,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
     test.describe('SHORTCUT: Save All Tabs', () => {
       test('Save all tabs default (Cmd/Ctrl+Shift+S)', async ({ pageWithUserData: page }) => {
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText('kb-collection', { exact: true }) }).dblclick();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible();
 
         // Verify initially there is NO draft indicator (close icon is present)
         const collectionTab = page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) });
@@ -434,7 +434,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-saveAllTabs');
         await row.hover();
         await page.getByTestId('keybinding-edit-saveAllTabs').click();
-        await expect(page.getByTestId('keybinding-input-saveAllTabs')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-saveAllTabs')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -443,7 +443,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await closePreferencesTab(page);
 
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText(collectionName, { exact: true }) }).dblclick();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible();
 
         // Verify initially there is NO draft indicator (close icon is present)
         const collectionTab = page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) });
@@ -510,7 +510,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await openRequest(page, collectionName, 'req-4', { persist: true });
         await openRequest(page, collectionName, 'req-5', { persist: true });
         await openRequest(page, collectionName, 'req-6', { persist: true });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-6', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-6', { exact: true }) })).toBeVisible();
 
         // req-6 is active (last opened) - press previous → req-5
         await pressShortcut(page, modifier, 'Shift', 'BracketLeft');
@@ -527,7 +527,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-switchToPreviousTab');
         await row.hover();
         await page.getByTestId('keybinding-edit-switchToPreviousTab').click();
-        await expect(page.getByTestId('keybinding-input-switchToPreviousTab')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-switchToPreviousTab')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -539,7 +539,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         await openRequest(page, collectionName, 'req-4', { persist: true });
         await openRequest(page, collectionName, 'req-5', { persist: true });
         await openRequest(page, collectionName, 'req-6', { persist: true });
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-6', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('req-6', { exact: true }) })).toBeVisible();
 
         // req-6 is active - press Shift+P → req-5
         await pressShortcut(page, 'Shift', 'KeyP');
@@ -572,7 +572,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-switchToNextTab');
         await row.hover();
         await page.getByTestId('keybinding-edit-switchToNextTab').click();
-        await expect(page.getByTestId('keybinding-input-switchToNextTab')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-switchToNextTab')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -621,7 +621,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-moveTabLeft');
         await row.hover();
         await page.getByTestId('keybinding-edit-moveTabLeft').click();
-        await expect(page.getByTestId('keybinding-input-moveTabLeft')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-moveTabLeft')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -680,7 +680,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         const row = page.getByTestId('keybinding-row-moveTabRight');
         await row.hover();
         await page.getByTestId('keybinding-edit-moveTabRight').click();
-        await expect(page.getByTestId('keybinding-input-moveTabRight')).toBeVisible({ timeout: 2000 });
+        await expect(page.getByTestId('keybinding-input-moveTabRight')).toBeVisible();
 
         await page.keyboard.press('Backspace');
 
@@ -752,16 +752,16 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         // Open Collection-Settings tab (double-click collection name)
         await page.getByTestId('sidebar-collection-row').filter({ has: page.getByText('kb-collection', { exact: true }) }).dblclick();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Collection', { exact: true }) })).toBeVisible();
 
         // Open Runner tab
         await page.getByTestId('runner').click();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Runner', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Runner', { exact: true }) })).toBeVisible();
 
         // Open Variables tab
         await page.getByTestId('more-actions').click();
         await page.getByTestId('more-actions-variables').click();
-        await expect(page.locator('.request-tab').filter({ has: page.getByText('Variables', { exact: true }) })).toBeVisible({ timeout: 2000 });
+        await expect(page.locator('.request-tab').filter({ has: page.getByText('Variables', { exact: true }) })).toBeVisible();
 
         // Open Folder-Settings tab (create folder + double-click)
         await page.locator('.collection-item-name').filter({ has: page.getByText('kb-folder', { exact: true }) }).dblclick();

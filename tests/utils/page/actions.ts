@@ -243,6 +243,8 @@ const createCollection = async (
       await formatSelect.selectOption(format);
     }
 
+    // A notice of an earlier step can cover the button, and it stays for as long as the pointer is over it
+    await page.mouse.move(0, 0);
     await createCollectionModal.getByRole('button', { name: 'Create', exact: true }).click();
 
     // The modal closes via `onClose()` in the form's `onSubmit` success path,
@@ -4072,6 +4074,7 @@ const setWindowContentSize = async (app: ElectronApplication, page: Page, size: 
 };
 
 export {
+  openCollectionActions,
   waitForReadyPage,
   readClipboard,
   setRequestUrlAndSave,
