@@ -20,7 +20,7 @@ script:pre-request {
 
 tests {
   test("Intl.DateTimeFormat", function() {
-    const formatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const formatter = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
     expect(formatter.format(new Date('2024-06-15'))).to.equal('June 15, 2024');
   });
 

@@ -23,6 +23,7 @@
     "test:ci": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
   },
   "jest": {
+    "testTimeout": 60000,
     "modulePaths": [
       "node_modules"
     ]

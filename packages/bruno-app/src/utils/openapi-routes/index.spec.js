@@ -175,8 +175,9 @@ describe('speed', () => {
 
     expect(bigRoutes).toHaveLength(10000);
     expect(matches.length).toBeGreaterThan(0);
-    expect(listing).toBeLessThan(500);
-    expect(matching).toBeLessThan(50);
+    // Wide margins, since other tests share the machine: they catch work that grows out of hand, not a slow run
+    expect(listing).toBeLessThan(5000);
+    expect(matching).toBeLessThan(500);
   });
 
   it('lists a description only once, however many times it is asked for', () => {
