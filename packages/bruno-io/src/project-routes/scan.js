@@ -12,8 +12,8 @@ const SKIPPED_DIRECTORIES = new Set([
   'node_modules', '.git', '.hg', '.svn', 'dist', 'build', 'out', 'target', 'bin', 'obj', 'venv', '.venv', 'env',
   '__pycache__', '.next', '.nuxt', 'coverage', 'vendor', '.idea', '.vscode', '.gradle', '.mvn', 'site-packages', '.tox', '.cache'
 ]);
-const SOURCE_EXTENSIONS = new Set(['.js', '.ts', '.mjs', '.cjs', '.py', '.java', '.kt', '.cs']);
-const MANIFESTS = /^(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Pipfile|setup\.py|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj|application[\w.-]*\.(properties|ya?ml))$/;
+const SOURCE_EXTENSIONS = new Set(['.js', '.ts', '.mjs', '.cjs', '.py', '.java', '.kt', '.cs', '.go', '.php', '.rb']);
+const MANIFESTS = /^(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Pipfile|setup\.py|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj|go\.mod|composer\.json|Gemfile|application[\w.-]*\.(properties|ya?ml))$/;
 const DESCRIPTION_NAME = /(openapi|swagger|api-docs)[^/]*\.(json|ya?ml)$/i;
 
 const MAX_ENTRIES = 60000;

@@ -29,7 +29,7 @@
     "CREATE_OPTIONAL": "opcional",
     "CREATE_PLACEHOLDER": "La carpeta del código de tu backend",
     "CREATE_CLEAR": "Quitar",
-    "BENEFITS": "RestLab lee las rutas del código (Express, FastAPI, Flask, Spring Boot, ASP.NET Core, o un archivo OpenAPI en la carpeta) y te las sugiere al escribir una URL, al día cuando cambia el código. No se ejecuta ni se cambia nada del proyecto, y puedes enlazarla después desde el resumen de la colección.",
+    "BENEFITS": "RestLab lee las rutas del código (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails, o un archivo OpenAPI en la carpeta) y te las sugiere al escribir una URL, al día cuando cambia el código. No se ejecuta ni se cambia nada del proyecto, y puedes enlazarla después desde el resumen de la colección.",
     "UNLINK": "Desvincular"
   }
 }

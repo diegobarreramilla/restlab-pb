@@ -474,4 +474,14 @@ describe('a start that every request adds to the routes of the code', () => {
     expect(outsideStart).toBe('');
     expect(findings.length).toBeGreaterThan(0);
   });
+
+  it('takes a request to PUT or to PATCH as a call to both when they reach the same code', () => {
+    const update = [{ method: 'PATCH', path: '/users/:id' }, { method: 'PUT', path: '/users/:id', sameAs: 'PATCH' }];
+    const calling = (method: string) => [{ uid: 'a', type: 'http-request', name: 'Update', request: { method, url: '{{host}}/users/1' } }];
+
+    expect(findDrift(update, calling('PUT'))).toEqual([]);
+    expect(findDrift(update, calling('PATCH'))).toEqual([]);
+    expect(findDrift(update, calling('POST'))).toMatchObject([{ kind: 'method-changed', route: { method: 'PATCH' } }]);
+    expect(findDrift(update, [])).toMatchObject([{ kind: 'new-route', route: { method: 'PATCH' } }]);
+  });
 });

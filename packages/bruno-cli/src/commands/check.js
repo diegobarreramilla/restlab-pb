@@ -117,7 +117,7 @@ const readRoutes = async (target) => {
   if (project.spec) return { project };
   return {
     error: stats.isDirectory()
-      ? `No routes found in ${target}. RestLab reads OpenAPI files, Express, ASP.NET Core, FastAPI, Spring Boot and Flask.`
+      ? `No routes found in ${target}. RestLab reads OpenAPI files, Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel and Ruby on Rails.`
       : `Not an OpenAPI or Swagger description: ${target}`,
     exitCode: EXIT_STATUS.ERROR_INVALID_FILE
   };
