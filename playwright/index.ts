@@ -37,6 +37,18 @@ const defaultPreferences = {
 
 const existsAsync = (filepath: string) => fs.promises.access(filepath).then(() => true).catch(() => false);
 
+// Some specs write in the fixture folder of the repository, so a file can go while another worker copies it.
+async function copyFixture(src: string, dest: string) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fs.promises.cp(src, dest, { recursive: true });
+    } catch (error) {
+      if (attempt === 5 || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+}
+
 async function recursiveCopy(src: string, dest: string) {
   if (!await existsAsync(src)) {
     throw new Error(`${src} doesn't exist`);
@@ -250,7 +262,7 @@ export const test = baseTest.extend<
 
     if (srcPath) {
       const tmpDir = await createTmpDir(path.basename(srcPath));
-      await fs.promises.cp(srcPath, tmpDir, { recursive: true });
+      await copyFixture(srcPath, tmpDir);
       // Normalize to forward slashes so the path is valid JSON when substituted
       // into template files (e.g. preferences.json). Windows paths with backslashes
       // produce invalid JSON escape sequences such as \U, \A, \T, etc.
@@ -267,7 +279,7 @@ export const test = baseTest.extend<
     const srcPath = path.join(testDir, 'fixtures', 'workspace');
     if (fs.existsSync(srcPath)) {
       const tmpDir = await createTmpDir('workspace');
-      await fs.promises.cp(srcPath, tmpDir, { recursive: true });
+      await copyFixture(srcPath, tmpDir);
       await use(tmpDir);
     } else {
       await use(null);

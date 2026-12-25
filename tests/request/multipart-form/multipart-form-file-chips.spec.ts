@@ -90,11 +90,24 @@ test.describe('Multipart Form - Multiple File Upload', () => {
     await table.allRows().last().getByTestId('multipart-file-upload').click();
   };
 
+  // The chips fold into the summary or `+N more` once their width is known.
+  const settledFileCell = async (page: Page) => {
+    const layout = () => page.evaluate(() => ['chip', 'summary', 'more'].map((part) => document.querySelectorAll(`[data-testid="multipart-file-${part}"]`).length).join());
+    let previous = '';
+    await expect.poll(async () => {
+      const current = await layout();
+      const settled = current === previous && current !== '0,0,0';
+      previous = current;
+      return settled;
+    }, { intervals: [200] }).toBe(true);
+  };
+
   // Reads all file names currently associated with the row, regardless of
   // whether they render as inline chips, in a `+N more` overflow dropdown, or
   // as a collapsed `N files` summary. The CI Linux runner has a small display,
   // so the value column often collapses into one of the overflow modes.
   const readFileNames = async (page: Page): Promise<string[]> => {
+    await settledFileCell(page);
     const inlineChips = page.getByTestId('multipart-file-chip');
     const summary = page.getByTestId('multipart-file-summary');
     const more = page.getByTestId('multipart-file-more');
@@ -119,21 +132,9 @@ test.describe('Multipart Form - Multiple File Upload', () => {
     return (await summary.count()) > 0 ? overflowNames : [...inlineNames, ...overflowNames];
   };
 
-  const settledFileCell = async (page: Page) => {
-    const layout = () => page.evaluate(() => ['chip', 'summary', 'more'].map((part) => document.querySelectorAll(`[data-testid="multipart-file-${part}"]`).length).join());
-    let previous = '';
-    await expect.poll(async () => {
-      const current = await layout();
-      const settled = current === previous && current !== '0,0,0';
-      previous = current;
-      return settled;
-    }, { intervals: [200] }).toBe(true);
-  };
-
   // Removes a single file by name, handling inline-chip and overflow-row paths.
   const removeFileByName = async (page: Page, fileName: string) => {
     const inlineChip = page.getByTestId('multipart-file-chip').filter({ hasText: fileName });
-    // The chips fold into the summary once their width is known
     await settledFileCell(page);
     if ((await inlineChip.count()) > 0) {
       await inlineChip.getByTestId('multipart-file-chip-remove').click();
