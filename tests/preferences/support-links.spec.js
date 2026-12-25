@@ -3,7 +3,7 @@ import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from 
 
 const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
 
-// The Support tab links only to RestLab's own places (docs/branding.md), never to another project.
+// The Support tab links only to RestLab's own places, never to another project.
 test('Support tab links to RestLab documentation, issues and source code only', async ({ page }) => {
   const preferences = buildPreferencesLocators(page);
 

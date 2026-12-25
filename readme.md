@@ -53,8 +53,6 @@ RestLab is an open-source desktop client for exploring and testing APIs. It is a
 
 How to use it (AI, OAuth2, where your data lives, reporting a problem): [the RestLab guide](docs/guide/README.md).
 
-The plan, what is done and what is next live in [`docs/ROADMAP.md`](docs/ROADMAP.md).
-
 ## Development
 
 RestLab is an Electron and React app in an npm workspaces monorepo. You need the Node version pinned in [`.nvmrc`](.nvmrc).
@@ -84,7 +82,7 @@ Package names (`@usebruno/*`), folders and the `.bru` and `.yml` formats keep Br
 
 ## Relationship with Bruno
 
-RestLab keeps Bruno's file formats and takes selected fixes from it one by one; it does not merge Bruno wholesale. How that works and what has been brought over is recorded in [`docs/upstream-sync.md`](docs/upstream-sync.md).
+RestLab keeps Bruno's file formats and takes selected fixes from it one by one; it does not merge Bruno wholesale.
 
 `Bruno` and its logo are trademarks of their owners and are not used by RestLab. Bruno's MIT copyright notice is kept in [license.md](license.md), and the *About* window says that RestLab is based on Bruno.
 

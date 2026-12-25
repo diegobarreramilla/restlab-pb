@@ -15,10 +15,9 @@ Estas reglas van antes que cualquier función, y no se acepta un cambio que romp
 
 ### Cómo se decide
 
-- **El plan** está en [`docs/ROADMAP.md`](../ROADMAP.md): cada meta dice por qué existe, cómo se hace y cuándo cuenta como hecha. Las decisiones abiertas están ahí con una recomendación, y cada una se anota cuando se toma.
-- **Las ideas nuevas** van a [`docs/superpowers/ideas/`](../superpowers/ideas/) y solo entran en el plan si refuerzan la promesa o hacen útil la app sin IA, reutilizan algo que ya existe y tienen un «listo cuando» comprobable.
-- **Lo hecho cada día**, cómo se comprobó y lo pendiente está en [`docs/sessions/`](../sessions/README.md).
-- **Los cambios de Bruno** se traen uno por uno tras revisarlos, nunca con una fusión entera ([`docs/upstream-sync.md`](../upstream-sync.md)).
+- **El plan** lo lleva quien mantiene el proyecto; lo que se pide y se acepta se sigue en los issues del repositorio.
+- **Las ideas nuevas** van a los issues. Solo se aceptan si refuerzan la promesa o hacen útil la app sin IA, reutilizan algo que ya existe y tienen un «listo cuando» comprobable.
+- **Los cambios de Bruno** se traen uno por uno tras revisarlos, nunca con una fusión entera.
 
 ### Contribuciones
 

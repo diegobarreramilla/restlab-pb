@@ -15,10 +15,9 @@ These rules come before any feature, and a change that breaks one is not accepte
 
 ### How decisions are made
 
-- **The plan** lives in [`docs/ROADMAP.md`](docs/ROADMAP.md): each goal says why it exists, how it is done and when it counts as done. Open decisions are listed there with a recommendation, and each one is recorded when it is taken.
-- **New ideas** go to [`docs/superpowers/ideas/`](docs/superpowers/ideas/) and enter the roadmap only if they strengthen the promise or make the app useful without AI, reuse something that exists, and have a checkable "done when".
-- **What was done each day**, how it was checked and what is pending is in [`docs/sessions/`](docs/sessions/README.md).
-- **Bruno's changes** are brought in one by one after review, never merged wholesale ([`docs/upstream-sync.md`](docs/upstream-sync.md)).
+- **The plan** is kept by the maintainer; what is asked for and accepted is followed in the repository's issues.
+- **New ideas** go to the issues. They are taken only if they strengthen the promise or make the app useful without AI, reuse something that exists, and have a checkable "done when".
+- **Bruno's changes** are brought in one by one after review, never merged wholesale.
 
 ### Contributions
 

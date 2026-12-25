@@ -7,7 +7,7 @@
  * the tarball (bundleDependencies) and their own dependencies join the CLI's, where npm installs them.
  *
  * Nothing is published: the result is a .tgz to check and then publish with `npm publish <file>`
- * (docs/publishing.md). Build the shared packages first (`npm run setup` or `npm run build:<package>`).
+ * (publishing.md). Build the shared packages first (`npm run setup` or `npm run build:<package>`).
  */
 const fs = require('fs');
 const os = require('os');

@@ -2,7 +2,7 @@
 
 [English](../../contributing.md) | **Español**
 
-Gracias por querer mejorar RestLab. Antes de cambiar un comportamiento, lee las reglas del proyecto en [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md) y el plan en [`docs/ROADMAP.md`](../ROADMAP.md). RestLab es local primero, la IA sigue siendo opcional y viene apagada, y las colecciones en disco deben seguir abriéndose.
+Gracias por querer mejorar RestLab. Antes de cambiar un comportamiento, lee las reglas del proyecto en [`.claude/CLAUDE.md`](../../.claude/CLAUDE.md). RestLab es local primero, la IA sigue siendo opcional y viene apagada, y las colecciones en disco deben seguir abriéndose.
 
 ### Tecnologías
 
@@ -173,7 +173,7 @@ Sigue también las [normas de código](../../CODING_STANDARDS.md).
 
 ## Traer arreglos de Bruno
 
-Los arreglos de Bruno se traen uno por uno, nunca con una fusión entera. El procedimiento y el registro de lo traído están en [`docs/upstream-sync.md`](../upstream-sync.md).
+Los arreglos de Bruno se traen uno por uno, nunca con una fusión entera. Cada arreglo traído nombra en su mensaje el commit de Bruno.
 
 ## Pull requests
 

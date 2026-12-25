@@ -259,7 +259,7 @@ const getBase64DecodedSize = (base64) => {
 };
 
 // Decodes base64 to a UTF-8 string with the browser's native APIs. The `Buffer` polyfill does the same work in
-// JavaScript and was ~220 ms of an 850 ms main-thread block on a 10 MB response (docs/perf/README.md 6.6).
+// JavaScript and was ~220 ms of an 850 ms main-thread block on a 10 MB response.
 // `ignoreBOM: true` keeps a leading BOM, as `Buffer#toString` does. Input that `atob` rejects (whitespace,
 // URL-safe alphabet) goes through `Buffer`, which is lenient.
 export const decodeBase64Utf8 = (base64) => {

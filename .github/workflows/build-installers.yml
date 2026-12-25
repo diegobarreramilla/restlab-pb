@@ -5,7 +5,7 @@ name: Build Installers
 # - Push a tag vX.Y.Z (or vX.Y.Z-beta.N, marked as a prerelease): the same, plus a DRAFT GitHub release with the installers
 #   and a SHA256SUMS file. A draft is visible only to maintainers until someone
 #   publishes it by hand.
-# Signing uses the project's own secrets when they exist (see ROADMAP 8.2 step 5);
+# Signing uses the project's own secrets when they exist;
 # without them macOS gets an ad-hoc signature and Windows is unsigned.
 on:
   workflow_dispatch:

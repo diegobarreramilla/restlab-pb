@@ -18,7 +18,7 @@ const RELEASES_URL = `${REPOSITORY_URL.replace('https://github.com/', 'https://a
 /**
  * Where releases are read and downloaded from. RESTLAB_UPDATE_SERVER points both at a test server
  * (`<server>/releases`, `<server>/download/v<version>/`) to rehearse an update before publishing it
- * (docs/publishing.md); without it, RestLab's GitHub releases.
+ * (publishing.md); without it, RestLab's GitHub releases.
  */
 const getReleaseSource = (env = process.env) => {
   const server = env.RESTLAB_UPDATE_SERVER ? env.RESTLAB_UPDATE_SERVER.replace(/\/+$/, '') : null;

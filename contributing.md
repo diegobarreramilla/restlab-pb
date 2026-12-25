@@ -2,7 +2,7 @@
 
 **English** | [Español](docs/contributing/contributing_es.md)
 
-Thank you for looking to improve RestLab. Before changing behaviour, read the project rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md) and the plan in [`docs/ROADMAP.md`](docs/ROADMAP.md): RestLab is local-first, AI stays optional and off by default, and collections on disk must keep loading.
+Thank you for looking to improve RestLab. Before changing behaviour, read the project rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md): RestLab is local-first, AI stays optional and off by default, and collections on disk must keep loading.
 
 ### Technology Stack
 
@@ -191,7 +191,7 @@ Please also follow the [coding standards](CODING_STANDARDS.md).
 
 ### Bringing fixes from Bruno
 
-Fixes from Bruno are picked one by one, never merged wholesale. The procedure and the record of what was picked are in [`docs/upstream-sync.md`](docs/upstream-sync.md).
+Fixes from Bruno are picked one by one, never merged wholesale. Each picked fix names its Bruno commit in the message.
 
 ### Raising Pull Requests
 
