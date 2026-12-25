@@ -43,6 +43,7 @@ import { callIpc } from 'utils/common/ipc';
 import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
+import { withServerLogs } from 'utils/agent-report/with-server-logs';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
 import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
@@ -4122,7 +4123,7 @@ export const answerAgentServerLastFailure = (id) => async (dispatch, getState) =
   try {
     const found = findLastFailure(collections.collections);
     if (!found) return await callIpc('renderer:agent-server:answer', { id, answer: null });
-    const answer = await collectAgentReportRequest({ ...found, globalEnvironments });
+    const answer = await collectAgentReportRequest({ ...await withServerLogs({ ...found, getState }), globalEnvironments });
     return await callIpc('renderer:agent-server:answer', { id, answer: { ...answer, requestId: found.item.uid } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not collect the last failed request.' });
