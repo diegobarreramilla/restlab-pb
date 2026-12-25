@@ -147,8 +147,13 @@ const revealCollectionsTop = async (page: Page) => {
 
 const openCollection = async (page: Page, collectionName: string, options: { timeout?: number } = {}) => {
   await test.step(`Open collection "${collectionName}"`, async () => {
-    await revealCollectionsTop(page);
-    await page.locator('#sidebar-collection-name').filter({ hasText: collectionName }).click({ timeout: options.timeout });
+    const row = page.locator('#sidebar-collection-name').filter({ hasText: collectionName });
+    // The list draws only the rows near its window, and it may still be moving: a row seen now can be gone
+    // when the click arrives
+    await expect(async () => {
+      await scrollSidebarListTo(page, row);
+      await row.click({ timeout: 2000 });
+    }).toPass({ timeout: options.timeout ?? 20000 });
   });
 };
 
@@ -497,7 +502,8 @@ const fillRequestUrl = async (page: Page, url: string, { replace = false } = {})
 const openCollectionActions = async (page: Page, collectionName: string) => {
   const { sidebar, actions } = buildCommonLocators(page);
   await expect(async () => {
-    await sidebar.collection(collectionName).hover();
+    await scrollSidebarListTo(page, sidebar.collection(collectionName));
+    await sidebar.collection(collectionName).hover({ timeout: 2000 });
     await actions.collectionActions(collectionName).click({ timeout: 1000 });
   }).toPass({ timeout: 10000 });
 };
@@ -563,7 +569,10 @@ const createRequest = async (
       await expect(locators.sidebar.folderRequest(parentName, requestName)).toBeVisible();
     } else {
       // Other collections may have requests of the same name; the open tab below is the one just created
-      await expect(locators.sidebar.request(requestName).first()).toBeVisible();
+      const row = locators.sidebar.request(requestName).first();
+      // In a short window the new row may be further down than the list draws
+      await row.waitFor({ state: 'visible', timeout: 2000 }).catch(() => scrollSidebarListTo(page, row));
+      await expect(row).toBeVisible();
     }
     // The tab opens a moment after the request shows up in the sidebar. A test that went on before would
     // have it cover whatever it opened next.
@@ -3306,7 +3315,8 @@ const closeExportToPostmanModal = async (page: Page) => {
 const dismissModalIfOpen = async (page: Page) => {
   const { modal } = buildCommonLocators(page);
   if (await modal.closeButton().isVisible()) {
-    await modal.closeButton().click({ force: true });
+    // It may be closing by itself, and go before the click arrives
+    await modal.closeButton().click({ force: true, timeout: 2000 }).catch(() => {});
     await expect(modal.card()).toBeHidden();
   }
 };
