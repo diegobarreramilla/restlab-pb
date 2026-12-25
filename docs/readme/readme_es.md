@@ -7,7 +7,7 @@
 
 Un cliente de API de escritorio que lee tu proyecto: cuando una petición falla, te enseña lo que registró tu servidor y la línea de código que lo causó.
 
-**[Descargar para Windows, macOS y Linux](https://github.com/diegobarreramilla/restlab/releases)** · [Guía](../guide/README_es.md) · [Línea de comandos](#línea-de-comandos)
+**[Descargar para Windows, macOS y Linux](https://github.com/diegobarreramilla/restlab-pb/releases)** · [Guía](../guide/README_es.md) · [Línea de comandos](#línea-de-comandos)
 
 > Aún no ha salido la primera versión pública. Hasta entonces, RestLab se compila desde el código (ver [Desarrollo](#desarrollo)).
 

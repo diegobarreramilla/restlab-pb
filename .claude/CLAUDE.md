@@ -1,6 +1,6 @@
 # Project Guide
 
-**RestLab** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/restlab`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `bruno` name; do not rename them unless a task says so.
+**RestLab** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/restlab-pb`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `bruno` name; do not rename them unless a task says so.
 
 ## RestLab direction (read before changing behavior)
 

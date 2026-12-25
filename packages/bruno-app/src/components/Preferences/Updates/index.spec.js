@@ -14,7 +14,7 @@ jest.mock('components/MarkDown', () => ({ content }) => <div data-testid="releas
 const { callIpc } = jest.requireMock('utils/common/ipc');
 const { savePreferences } = jest.requireMock('providers/ReduxStore/slices/app');
 
-const RELEASE = { version: '1.1.0', name: 'RestLab 1.1.0', publishedAt: '2027-01-10T10:00:00Z', notes: '## Fixed', url: 'https://github.com/diegobarreramilla/restlab/releases/tag/v1.1.0', security: false };
+const RELEASE = { version: '1.1.0', name: 'RestLab 1.1.0', publishedAt: '2027-01-10T10:00:00Z', notes: '## Fixed', url: 'https://github.com/diegobarreramilla/restlab-pb/releases/tag/v1.1.0', security: false };
 
 const renderPane = ({ updateStatus = null, automatic = true } = {}) => {
   const store = configureStore({ reducer: { app: () => ({ preferences: { updates: { automatic } }, updateStatus }) } });

@@ -1,7 +1,7 @@
 import { test, expect } from '../../playwright';
 import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from '../utils/page/preferences';
 
-const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
+const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab-pb';
 
 // The Support tab links only to RestLab's own places, never to another project.
 test('Support tab links to RestLab documentation, issues and source code only', async ({ page }) => {

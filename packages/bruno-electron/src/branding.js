@@ -3,7 +3,7 @@
 const APP_NAME = 'RestLab';
 
 // Keep in sync with bruno-app/src/utils/branding and, for DOCS_URL, the CLI help in bruno-cli/src/constants.js.
-const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab';
+const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab-pb';
 const DOCS_URL = `${REPOSITORY_URL}/tree/main/docs/guide`;
 
 // RestLab's mark: the same drawing as BrandLogo in bruno-app, with the brand's fixed colors.

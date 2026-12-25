@@ -4,7 +4,7 @@ The RestLab CLI runs your collections from a terminal or a CI pipeline with the 
 
 The command is `restlab`. `bru` is kept as an alias, so scripts and pipelines written for it keep working.
 
-Full guide: [RestLab documentation](https://github.com/diegobarreramilla/restlab/tree/main/docs/guide).
+Full guide: [RestLab documentation](https://github.com/diegobarreramilla/restlab-pb/tree/main/docs/guide).
 
 ## Installation
 
@@ -187,7 +187,7 @@ The CLI returns the following exit status codes:
 
 ## Support
 
-Report problems and ideas in the [RestLab repository](https://github.com/diegobarreramilla/restlab/issues).
+Report problems and ideas in the [RestLab repository](https://github.com/diegobarreramilla/restlab-pb/issues).
 
 ## License
 

@@ -75,7 +75,7 @@ describe('the theme catalog', () => {
   it('is read from the catalog folder of RestLab\'s repository', async () => {
     const fetchImpl = answer({ version: 1, themes: [] });
     await fetchCatalogIndex({ ...allowed, fetchImpl });
-    expect(CATALOG_URL).toBe('https://raw.githubusercontent.com/diegobarreramilla/restlab/main/themes-catalog/');
+    expect(CATALOG_URL).toBe('https://raw.githubusercontent.com/diegobarreramilla/restlab-pb/main/themes-catalog/');
     expect(fetchImpl).toHaveBeenCalledWith(`${CATALOG_URL}index.json`, expect.objectContaining({ redirect: 'error' }));
   });
 

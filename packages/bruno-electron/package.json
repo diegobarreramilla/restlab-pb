@@ -4,10 +4,10 @@
   "description": "Local-first API client for exploring and testing APIs",
   "private": true,
   "main": "src/index.js",
-  "author": "RestLab contributors <232666290+diegobarreramilla@users.noreply.github.com> (https://github.com/diegobarreramilla/restlab)",
+  "author": "RestLab contributors <232666290+diegobarreramilla@users.noreply.github.com> (https://github.com/diegobarreramilla/restlab-pb)",
   "license": "MIT",
   "desktopName": "restlab.desktop",
-  "homepage": "https://github.com/diegobarreramilla/restlab",
+  "homepage": "https://github.com/diegobarreramilla/restlab-pb",
   "scripts": {
     "clean": "rimraf dist",
     "dev": "electron .",

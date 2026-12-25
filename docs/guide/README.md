@@ -146,7 +146,7 @@ To carry RestLab on a USB drive, or use it on a computer without leaving anythin
 
 ## Reporting a problem
 
-Open an issue at **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* goes to the same place, and some screens open it with the details already filled in:
+Open an issue at **[github.com/diegobarreramilla/restlab-pb/issues](https://github.com/diegobarreramilla/restlab-pb/issues)**. *Preferences › Support › Report Issues* goes to the same place, and some screens open it with the details already filled in:
 
 - **The developer console** (the *Dev Tools* button in the status bar): an error's details have a *Report Issue* button, with the message and stack trace filled in.
 - **The import report** for Postman and Insomnia: *Report on GitHub* lists what could not be imported. Checking *Include failed request data* adds those requests too.

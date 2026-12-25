@@ -57,7 +57,7 @@ test.describe('Import Postman Collection with many issues (URL too long warning)
 
       // URL should have title but NOT body (since it was too long)
       const openedUrl = await openedUrls.lastOpenedUrl();
-      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab/issues/new');
+      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab-pb/issues/new');
       expect(openedUrl).toContain('title=');
       expect(openedUrl).toContain('labels=bug');
       expect(openedUrl).not.toContain('Missing+or+invalid+request+method');

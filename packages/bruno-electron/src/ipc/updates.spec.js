@@ -3,7 +3,7 @@ jest.mock('../store/preferences', () => ({ preferencesUtil: { isStrictNetworkEna
 
 const { checkForUpdates, summarizeReleases, RELEASES_URL } = require('./updates');
 
-const RELEASES = 'https://github.com/diegobarreramilla/restlab/releases';
+const RELEASES = 'https://github.com/diegobarreramilla/restlab-pb/releases';
 const release = (tag, extra = {}) => ({ tag_name: tag, name: `RestLab ${tag}`, body: '', html_url: `${RELEASES}/tag/${tag}`, published_at: '2027-01-10T10:00:00Z', ...extra });
 
 const jsonResponse = (value, status = 200) => ({
@@ -53,7 +53,7 @@ describe('checkForUpdates', () => {
     const result = await checkForUpdates(options(fetchImpl));
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(fetchImpl.mock.calls[0][0]).toBe(RELEASES_URL);
-    expect(RELEASES_URL).toBe('https://api.github.com/repos/diegobarreramilla/restlab/releases?per_page=30');
+    expect(RELEASES_URL).toBe('https://api.github.com/repos/diegobarreramilla/restlab-pb/releases?per_page=30');
     expect(result.releases[0].version).toBe('1.1.0');
     expect(typeof result.checkedAt).toBe('string');
   });
@@ -76,7 +76,7 @@ describe('getReleaseSource', () => {
   it('reads RestLab\'s GitHub releases by default', () => {
     const source = getReleaseSource({});
     expect(source.releasesUrl).toBe(RELEASES_URL);
-    expect(source.downloadUrl('1.2.0')).toBe('https://github.com/diegobarreramilla/restlab/releases/download/v1.2.0');
+    expect(source.downloadUrl('1.2.0')).toBe('https://github.com/diegobarreramilla/restlab-pb/releases/download/v1.2.0');
   });
 
   it('points both at a test server', () => {

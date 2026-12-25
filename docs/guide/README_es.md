@@ -148,7 +148,7 @@ Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, 
 
 ## Reportar un problema
 
-Abre un issue en **[github.com/diegobarreramilla/restlab/issues](https://github.com/diegobarreramilla/restlab/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
+Abre un issue en **[github.com/diegobarreramilla/restlab-pb/issues](https://github.com/diegobarreramilla/restlab-pb/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
 
 - **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
 - **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.

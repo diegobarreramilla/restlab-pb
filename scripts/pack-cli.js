@@ -137,7 +137,7 @@ const packCli = ({ name, out }) => {
     ...cliManifest,
     name,
     description: 'Run RestLab collections from the command line and in CI',
-    homepage: 'https://github.com/diegobarreramilla/restlab#readme',
+    homepage: 'https://github.com/diegobarreramilla/restlab-pb#readme',
     engines: { node: '>=20' },
     dependencies: { ...Object.fromEntries(Object.entries(dependencies).sort()), ...internalVersions },
     bundleDependencies: internal,

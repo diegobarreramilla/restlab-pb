@@ -20,7 +20,7 @@
     "packages/bruno-io",
     "packages/bruno-sqlite"
   ],
-  "homepage": "https://github.com/diegobarreramilla/restlab",
+  "homepage": "https://github.com/diegobarreramilla/restlab-pb",
   "devDependencies": {
     "@eslint/compat": "^1.3.2",
     "@faker-js/faker": "^7.6.0",

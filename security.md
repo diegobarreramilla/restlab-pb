@@ -6,7 +6,7 @@ RestLab handles API keys, tokens and private URLs, so security problems are trea
 
 ## Reporting a vulnerability
 
-Use GitHub's **private vulnerability reporting** on the repository: [Report a vulnerability](https://github.com/diegobarreramilla/restlab/security/advisories/new) (*Security → Report a vulnerability*). Only the maintainer sees the report.
+Use GitHub's **private vulnerability reporting** on the repository: [Report a vulnerability](https://github.com/diegobarreramilla/restlab-pb/security/advisories/new) (*Security → Report a vulnerability*). Only the maintainer sees the report.
 
 **Please do not report security vulnerabilities in public issues or discussions.**
 

@@ -3,8 +3,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: RestLab guide
-    url: https://github.com/diegobarreramilla/restlab/tree/main/docs/guide
+    url: https://github.com/diegobarreramilla/restlab-pb/tree/main/docs/guide
     about: Setting up AI, OAuth2, where your data lives and how to report a problem.
   - name: Security vulnerability
-    url: https://github.com/diegobarreramilla/restlab/security/advisories/new
+    url: https://github.com/diegobarreramilla/restlab-pb/security/advisories/new
     about: Report it privately, never in a public issue.

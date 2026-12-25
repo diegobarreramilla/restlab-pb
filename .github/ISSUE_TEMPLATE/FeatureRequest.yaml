@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please [search existing issues](https://github.com/diegobarreramilla/restlab/issues?q=is%3Aissue) first. RestLab stays local-first: no account, no telemetry and no network call the user did not start.
+        Please [search existing issues](https://github.com/diegobarreramilla/restlab-pb/issues?q=is%3Aissue) first. RestLab stays local-first: no account, no telemetry and no network call the user did not start.
 
   - type: textarea
     attributes:

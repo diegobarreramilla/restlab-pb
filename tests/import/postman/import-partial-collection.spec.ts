@@ -101,7 +101,7 @@ test.describe('Import Postman Collection with partial import issues', () => {
 
       const openedUrl = await openedUrls.lastOpenedUrl();
 
-      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab/issues/new');
+      expect(openedUrl).toContain('https://github.com/diegobarreramilla/restlab-pb/issues/new');
       expect(openedUrl).toContain('title=');
       expect(openedUrl).toContain('Postman+import');
       expect(openedUrl).toContain('labels=bug');
