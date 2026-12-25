@@ -5,7 +5,8 @@ import {
   openKeybindingsTab,
   pressShortcut,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -32,10 +33,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('customized Cmd/Ctrl+P open preferences', async ({ pageWithUserData: page }) => {
         // Remap openPreferences to Ctrl+P
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-openPreferences');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-openPreferences').click();
-        await expect(page.getByTestId('keybinding-input-openPreferences')).toBeVisible();
+        await startEditingKeybinding(page, 'openPreferences');
 
         await page.keyboard.press('Backspace');
 

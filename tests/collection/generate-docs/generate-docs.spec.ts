@@ -1,5 +1,5 @@
 import { test, expect, Page } from '../../../playwright';
-import { generateCollectionDocs } from '../../utils/page';
+import { generateCollectionDocs, openCollectionActions } from '../../utils/page';
 import { buildCommonLocators } from '../../utils/page/locators';
 import {
   getCollectionTreeStructure,
@@ -129,8 +129,7 @@ test.describe('Generate Documentation', () => {
   }) => {
     const locators = buildCommonLocators(page);
 
-    await locators.sidebar.collection(COLLECTION_NAME).hover();
-    await locators.actions.collectionActions(COLLECTION_NAME).click();
+    await openCollectionActions(page, COLLECTION_NAME);
     await locators.generateDocs.menuItem().click();
 
     const modal = locators.generateDocs.modal();
@@ -148,8 +147,7 @@ test.describe('Generate Documentation', () => {
   }) => {
     const locators = buildCommonLocators(page);
 
-    await locators.sidebar.collection(COLLECTION_NAME).hover();
-    await locators.actions.collectionActions(COLLECTION_NAME).click();
+    await openCollectionActions(page, COLLECTION_NAME);
     await locators.generateDocs.menuItem().click();
 
     const modal = locators.generateDocs.modal();
@@ -177,8 +175,7 @@ test.describe('Generate Documentation', () => {
   }) => {
     const locators = buildCommonLocators(page);
 
-    await locators.sidebar.collection(COLLECTION_NAME).hover();
-    await locators.actions.collectionActions(COLLECTION_NAME).click();
+    await openCollectionActions(page, COLLECTION_NAME);
     await locators.generateDocs.menuItem().click();
 
     const modal = locators.generateDocs.modal();
@@ -331,8 +328,7 @@ test.describe('Generate Documentation', () => {
   }) => {
     const locators = buildCommonLocators(page);
 
-    await locators.sidebar.collection(COLLECTION_NAME).hover();
-    await locators.actions.collectionActions(COLLECTION_NAME).click();
+    await openCollectionActions(page, COLLECTION_NAME);
     await locators.generateDocs.menuItem().click();
 
     const modal = locators.generateDocs.modal();

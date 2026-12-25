@@ -3762,12 +3762,14 @@ const openUrlVarTooltip = async (
   state?: 'valid' | 'invalid'
 ): Promise<Locator> => {
   const { request, varInfoPopup } = buildCommonLocators(page);
-  // Dismiss any previously-open tooltip first.
-  await page.mouse.move(0, 0);
-  await request.urlVariableToken(varName, state).hover();
-
   const tooltip = varInfoPopup.all().first();
-  await expect(tooltip).toBeVisible();
+  // The address may scroll under the pointer, which then opens the tooltip of the variable next to it
+  await expect(async () => {
+    // Dismiss any previously-open tooltip first.
+    await page.mouse.move(0, 0);
+    await request.urlVariableToken(varName, state).hover({ timeout: 2000 });
+    await expect(varInfoPopup.name(tooltip)).toHaveText(varName, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   return tooltip;
 };
 
@@ -3790,12 +3792,14 @@ const openEnvValueVarTooltip = async (
 ): Promise<Locator> => {
   const { environment, varInfoPopup } = buildCommonLocators(page);
   const selector = state ? `.cm-variable-${state}` : '.cm-variable-valid, .cm-variable-invalid';
-  // Dismiss any previously-open tooltip first.
-  await page.mouse.move(0, 0);
-  await environment.varRowValueEditor(rowName).locator(selector).filter({ hasText: tokenName }).first().hover();
-
+  const token = environment.varRowValueEditor(rowName).locator(selector).filter({ hasText: tokenName }).first();
   const tooltip = varInfoPopup.all().first();
-  await expect(tooltip).toBeVisible();
+  await expect(async () => {
+    // Dismiss any previously-open tooltip first.
+    await page.mouse.move(0, 0);
+    await token.hover({ timeout: 2000 });
+    await expect(varInfoPopup.name(tooltip)).toHaveText(tokenName, { timeout: 2000 });
+  }).toPass({ timeout: 15000 });
   return tooltip;
 };
 

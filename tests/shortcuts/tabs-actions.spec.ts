@@ -18,7 +18,8 @@ import {
   remapKeybinding,
   reopenClosedTab,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -48,11 +49,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Close active tab customized (Shift+X)', async ({ pageWithUserData: page }) => {
         // Remap closeTab to Cmd/Ctrl+Shift+X
         await openKeybindingsTab(page);
-        const row = page.getByTestId(`keybinding-row-closeTab`);
-        await row.hover();
-        await page.getByTestId(`keybinding-edit-closeTab`).click();
-        // Wait for input to enter recording mode
-        await expect(page.getByTestId(`keybinding-input-closeTab`)).toBeVisible();
+        await startEditingKeybinding(page, 'closeTab');
 
         // Remove the old keybindings
         await page.keyboard.press('Backspace');
@@ -317,10 +314,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Save tab customized (Alt+S)', async ({ pageWithUserData: page }) => {
         // Remap save to Alt+S
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-save');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-save').click();
-        await expect(page.getByTestId('keybinding-input-save')).toBeVisible();
+        await startEditingKeybinding(page, 'save');
 
         await page.keyboard.press('Backspace');
 
@@ -431,10 +425,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Save all tabs customized (Alt+Shift+S)', async ({ pageWithUserData: page }) => {
         // Remap saveAllTabs to Alt+Shift+S
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-saveAllTabs');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-saveAllTabs').click();
-        await expect(page.getByTestId('keybinding-input-saveAllTabs')).toBeVisible();
+        await startEditingKeybinding(page, 'saveAllTabs');
 
         await page.keyboard.press('Backspace');
 
@@ -524,10 +515,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Switch to Previous Tab customized (Shift+P)', async ({ pageWithUserData: page }) => {
         // Remap switchToPreviousTab to Shift+P
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-switchToPreviousTab');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-switchToPreviousTab').click();
-        await expect(page.getByTestId('keybinding-input-switchToPreviousTab')).toBeVisible();
+        await startEditingKeybinding(page, 'switchToPreviousTab');
 
         await page.keyboard.press('Backspace');
 
@@ -569,10 +557,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Switch to Next Tab customized (Shift+N)', async ({ pageWithUserData: page }) => {
         // Remap switchToNextTab to Shift+N
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-switchToNextTab');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-switchToNextTab').click();
-        await expect(page.getByTestId('keybinding-input-switchToNextTab')).toBeVisible();
+        await startEditingKeybinding(page, 'switchToNextTab');
 
         await page.keyboard.press('Backspace');
 
@@ -618,10 +603,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Move Tab Left customized (Alt+Y)', async ({ pageWithUserData: page }) => {
         // Remap moveTabLeft to Alt+Y
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-moveTabLeft');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-moveTabLeft').click();
-        await expect(page.getByTestId('keybinding-input-moveTabLeft')).toBeVisible();
+        await startEditingKeybinding(page, 'moveTabLeft');
 
         await page.keyboard.press('Backspace');
 
@@ -677,10 +659,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Move Tab Right customized (Alt+R)', async ({ pageWithUserData: page }) => {
         // Remap moveTabRight to Alt+R
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-moveTabRight');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-moveTabRight').click();
-        await expect(page.getByTestId('keybinding-input-moveTabRight')).toBeVisible();
+        await startEditingKeybinding(page, 'moveTabRight');
 
         await page.keyboard.press('Backspace');
 

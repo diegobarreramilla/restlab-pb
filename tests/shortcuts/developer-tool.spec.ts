@@ -5,7 +5,8 @@ import {
   openKeybindingsTab,
   pressShortcut,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -56,10 +57,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('customized Alt+T opens terminal', async ({ pageWithUserData: page }) => {
         // Remap openTerminal to Alt+T
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-openTerminal');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-openTerminal').click();
-        await expect(page.getByTestId('keybinding-input-openTerminal')).toBeVisible();
+        await startEditingKeybinding(page, 'openTerminal');
 
         await page.keyboard.press('Backspace');
 

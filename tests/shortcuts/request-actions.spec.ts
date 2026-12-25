@@ -8,7 +8,8 @@ import {
   pressShortcut,
   resetKeybindings,
   shiftEnterShortcutDisplayText,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 const LAYOUT_TITLES = ['Switch to horizontal layout', 'Switch to vertical layout'];
@@ -133,10 +134,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in JSON body editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -168,10 +166,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in response body editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -210,10 +205,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('sends request when cursor is in pre-request Vars value editor', async ({ pageWithUserData: page }) => {
         // Remap sendRequest to Shift+Enter
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sendRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sendRequest').click();
-        await expect(page.getByTestId('keybinding-input-sendRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'sendRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -258,10 +250,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
     test.describe('SHORTCUT: Change Orientation (customized Alt+Shift+Y)', () => {
       test('customized Alt+Shift+Y change layout orientation', async ({ pageWithUserData: page }) => {
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-changeLayout');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-changeLayout').click();
-        await expect(page.getByTestId('keybinding-input-changeLayout')).toBeVisible();
+        await startEditingKeybinding(page, 'changeLayout');
 
         await page.keyboard.press('Backspace');
 

@@ -12,7 +12,8 @@ import {
   pressShortcut,
   remapKeybinding,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -38,10 +39,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Sidebar search customized (Alt+F)', async ({ pageWithUserData: page }) => {
         // Remap sidebarSearch to Alt+F
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-sidebarSearch');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-sidebarSearch').click();
-        await expect(page.getByTestId('keybinding-input-sidebarSearch')).toBeVisible();
+        await startEditingKeybinding(page, 'sidebarSearch');
 
         await page.keyboard.press('Backspace');
 
@@ -73,10 +71,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('New request customized (Alt+N)', async ({ pageWithUserData: page }) => {
         // Remap newRequest to Alt+N
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-newRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-newRequest').click();
-        await expect(page.getByTestId('keybinding-input-newRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'newRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -167,10 +162,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         test('customized Alt+X open rename item modal for request', async ({ pageWithUserData: page }) => {
           // Remap renameItem to Alt+R
           await openKeybindingsTab(page);
-          const row = page.getByTestId('keybinding-row-renameItem');
-          await row.hover();
-          await page.getByTestId('keybinding-edit-renameItem').click();
-          await expect(page.getByTestId('keybinding-input-renameItem')).toBeVisible();
+          await startEditingKeybinding(page, 'renameItem');
 
           await page.keyboard.press('Backspace');
 
@@ -266,10 +258,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         test('customized Alt+D clones the request in place (one-click)', async ({ pageWithUserData: page }) => {
           // Remap cloneItem to Alt+D
           await openKeybindingsTab(page);
-          const row = page.getByTestId('keybinding-row-cloneItem');
-          await row.hover();
-          await page.getByTestId('keybinding-edit-cloneItem').click();
-          await expect(page.getByTestId('keybinding-input-cloneItem')).toBeVisible();
+          await startEditingKeybinding(page, 'cloneItem');
 
           await page.keyboard.press('Backspace');
 
@@ -326,10 +315,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         test('customized Alt+C/V copy paste item for request', async ({ pageWithUserData: page }) => {
           // Remap copyItem to Alt+D
           await openKeybindingsTab(page);
-          const row = page.getByTestId('keybinding-row-copyItem');
-          await row.hover();
-          await page.getByTestId('keybinding-edit-copyItem').click();
-          await expect(page.getByTestId('keybinding-input-copyItem')).toBeVisible();
+          await startEditingKeybinding(page, 'copyItem');
 
           await page.keyboard.press('Backspace');
 
@@ -337,10 +323,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
           // Remap pasteItem to Alt+V
           await openKeybindingsTab(page);
-          const row2 = page.getByTestId('keybinding-row-pasteItem');
-          await row2.hover();
-          await page.getByTestId('keybinding-edit-pasteItem').click();
-          await expect(page.getByTestId('keybinding-input-pasteItem')).toBeVisible();
+          await startEditingKeybinding(page, 'pasteItem');
 
           await page.keyboard.press('Backspace');
 
@@ -398,10 +381,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('Collapse sidebar & Expand using customized (Shift+G)', async ({ pageWithUserData: page }) => {
         // Remap collapseSidebar to Shift+G
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-collapseSidebar');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-collapseSidebar').click();
-        await expect(page.getByTestId('keybinding-input-collapseSidebar')).toBeVisible();
+        await startEditingKeybinding(page, 'collapseSidebar');
 
         await page.keyboard.press('Backspace');
 

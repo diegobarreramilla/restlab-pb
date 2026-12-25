@@ -7,7 +7,8 @@ import {
   openKeybindingsTab,
   pressShortcut,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -35,10 +36,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('customized Shift+K Global Search Modal', async ({ pageWithUserData: page }) => {
         // Remap globalSearch to Shift+K
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-globalSearch');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-globalSearch').click();
-        await expect(page.getByTestId('keybinding-input-globalSearch')).toBeVisible();
+        await startEditingKeybinding(page, 'globalSearch');
 
         await page.keyboard.press('Backspace');
 

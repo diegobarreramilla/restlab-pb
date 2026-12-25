@@ -10,7 +10,8 @@ import {
   openRequest,
   pressShortcut,
   resetKeybindings,
-  setupBoundActionsData
+  setupBoundActionsData,
+  startEditingKeybinding
 } from './helpers';
 
 test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
@@ -41,10 +42,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         // Remap importCollection to Alt+O
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-importCollection');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-importCollection').click();
-        await expect(page.getByTestId('keybinding-input-importCollection')).toBeVisible();
+        await startEditingKeybinding(page, 'importCollection');
 
         await page.keyboard.press('Backspace');
 
@@ -75,10 +73,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('open environment tab of collection customized Alt+E', async ({ pageWithUserData: page }) => {
         // Remap editEnvironment to Alt+E
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-editEnvironment');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-editEnvironment').click();
-        await expect(page.getByTestId('keybinding-input-editEnvironment')).toBeVisible();
+        await startEditingKeybinding(page, 'editEnvironment');
 
         await page.keyboard.press('Backspace');
 
@@ -125,10 +120,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('customized Alt+N opens new request modal for collection', async ({ pageWithUserData: page }) => {
         // Remap newRequest to Alt+N
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-newRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-newRequest').click();
-        await expect(page.getByTestId('keybinding-input-newRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'newRequest');
 
         await page.keyboard.press('Backspace');
 
@@ -150,10 +142,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
       test('customized Alt+N opens new request modal for folder', async ({ pageWithUserData: page }) => {
         // Remap newRequest to Alt+N
         await openKeybindingsTab(page);
-        const row = page.getByTestId('keybinding-row-newRequest');
-        await row.hover();
-        await page.getByTestId('keybinding-edit-newRequest').click();
-        await expect(page.getByTestId('keybinding-input-newRequest')).toBeVisible();
+        await startEditingKeybinding(page, 'newRequest');
 
         await page.keyboard.press('Backspace');
 
