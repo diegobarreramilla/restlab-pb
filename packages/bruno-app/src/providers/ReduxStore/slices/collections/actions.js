@@ -75,6 +75,7 @@ import {
   agentChangeProposed,
   driftFixApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
+  updateRunnerData,
   updateActiveConnections,
   saveRequest as _saveRequest,
   saveEnvironment as _saveEnvironment,
@@ -775,7 +776,7 @@ export const cancelRunnerExecution = (cancelTokenUid) => (dispatch) => {
 };
 
 export const runCollectionFolder
-  = (collectionUid, folderUid, recursive, delay, tags, selectedRequestUids) => (dispatch, getState) => {
+  = (collectionUid, folderUid, recursive, delay, tags, selectedRequestUids, runData) => (dispatch, getState) => {
     const state = getState();
     const { globalEnvironments, activeGlobalEnvironmentUid } = state.globalEnvironments;
     const collection = findCollectionByUid(state.collections.collections, collectionUid);
@@ -823,9 +824,13 @@ export const runCollectionFolder
           recursive,
           delay,
           tags,
-          selectedRequestUids
+          selectedRequestUids,
+          runData
         )
-        .then(resolve)
+        .then((result) => {
+          if (result?.error) toast.error(result.error);
+          resolve(result);
+        })
         .catch((err) => {
           toast.error(get(err, 'error.message') || i18n.t('REDUX_STORE.SOMETHING_WENT_WRONG'));
           reject(err);
@@ -3699,6 +3704,20 @@ export const showInFolder = (collectionPath) => () => {
     const { ipcRenderer } = window;
     ipcRenderer.invoke('renderer:show-in-folder', collectionPath).then(resolve).catch(reject);
   });
+};
+
+const RUN_DATA_FILTERS = [{ name: 'CSV, JSON', extensions: ['csv', 'tsv', 'json'] }];
+
+/** Asks for the data file of the runner and keeps what the screen shows of it. The rows are read when the run starts. */
+export const chooseRunData = (collectionUid) => async (dispatch) => {
+  const [filePath] = (await dispatch(browseFiles(RUN_DATA_FILTERS, ['openFile']))) || [];
+  if (!filePath) return;
+  const { error, columns, rowCount } = await window.ipcRenderer.invoke('renderer:describe-run-data', filePath);
+  if (error) {
+    toast.error(error);
+    return;
+  }
+  dispatch(updateRunnerData({ collectionUid, data: { filePath, columns, rowCount } }));
 };
 
 export const updateRunnerConfiguration

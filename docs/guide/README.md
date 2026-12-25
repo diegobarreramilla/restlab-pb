@@ -9,6 +9,7 @@ RestLab is a desktop client for exploring and testing APIs. This guide covers wh
 - [Your coding agent](#your-coding-agent)
 - [Testing authorization](#testing-authorization)
 - [Import what the browser recorded](#import-what-the-browser-recorded)
+- [Run a collection with data](#run-a-collection-with-data)
 - [Mark an environment as production](#mark-an-environment-as-production)
 - [Git](#git)
 - [Vim mode](#vim-mode)
@@ -81,6 +82,20 @@ Record a site in the browser's developer tools (*Network*), save the recording a
 ### Paste a request
 
 Paste any of these in the URL bar, or in *New Request › From copied text*, and RestLab fills in the request: a cURL command, a `fetch` call (from the browser or from your code), a raw HTTP request, one entry of a HAR, or a line of a server's log. A log only has the path, so the request keeps the server it had. Code is read, never run: a value it does not know becomes a variable, such as `{{userId}}`. Any other text is pasted as it is.
+
+## Run a collection with data
+
+In the runner, *Data › Choose a CSV or JSON file* repeats the run once for each row. Each column is a variable: with a `user` column, write `{{user}}` in the request or `bru.getVar("user")` in a script. From the terminal:
+
+```bash
+restlab run --csv-file-path users.csv
+restlab run folder --json-file-path users.json --iteration-count 5
+```
+
+- **The file.** A CSV has the names of the columns in its first line, separated by commas, semicolons or tabs. A JSON is a list of objects. The app and the terminal read it the same way.
+- **Each row starts clean.** What a script keeps with `bru.setVar` is gone in the next row. What it saves in an environment stays, as in any run, and so do the cookies.
+- **Fewer rows, or no file.** With a file, the number of iterations says how many of its first rows to run. Without one, it repeats the run that many times.
+- **Reports.** The JSON, JUnit and HTML reports say which iteration each result belongs to. The rows are not copied into them, but the requests sent with their values are.
 
 ## Mark an environment as production
 

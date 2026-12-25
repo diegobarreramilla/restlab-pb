@@ -3680,6 +3680,7 @@ export const collectionsSlice = createSlice({
           info.isRecursive = isRecursive;
           info.cancelTokenUid = cancelTokenUid;
           info.status = 'started';
+          info.iterationCount = action.payload.iterationCount ?? 1;
         }
 
         if (type === 'testrun-ended') {
@@ -3703,6 +3704,7 @@ export const collectionsSlice = createSlice({
           collection.runnerResult.items.push({
             uid: request.uid,
             requestUid: action.payload.requestUid,
+            iterationIndex: action.payload.iterationIndex ?? 0,
             status: 'queued'
           });
         }
@@ -3811,6 +3813,7 @@ export const collectionsSlice = createSlice({
         collection.runnerTags = { include: [], exclude: [] };
         collection.runnerTagsEnabled = false;
         collection.runnerConfiguration = null;
+        collection.runnerData = null;
       }
     },
     updateRunnerTagsDetails: (state, action) => {
@@ -3823,6 +3826,13 @@ export const collectionsSlice = createSlice({
         if (typeof tagsEnabled === 'boolean') {
           collection.runnerTagsEnabled = tagsEnabled;
         }
+      }
+    },
+    // The data file of the next runs and how many times to repeat them. Kept with the window, never saved.
+    updateRunnerData: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+      if (collection) {
+        collection.runnerData = { ...collection.runnerData, ...action.payload.data };
       }
     },
     updateRunnerConfiguration: (state, action) => {
@@ -4578,6 +4588,7 @@ export const {
   resetCollectionRunner,
   updateRunnerTagsDetails,
   updateRunnerConfiguration,
+  updateRunnerData,
   updateRequestDocs,
   updateFolderDocs,
   toggleCollectionFileMode,

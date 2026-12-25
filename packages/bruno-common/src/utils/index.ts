@@ -134,3 +134,6 @@ export {
   hasProductionGlobal,
   mayChangeData
 } from './production-guard';
+
+export { parseRunData, planIterations, isValidIterationCount, RunDataError } from './run-data';
+export type { RunData, RunDataRow, RunDataErrorCode } from './run-data';

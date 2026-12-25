@@ -19,7 +19,7 @@ const makeJUnitOutput = async (results, outputPath) => {
     const classname = stripExtension(result.path);
 
     const suite = {
-      '@name': result.name,
+      '@name': result.iterationIndex === undefined ? result.name : `${result.name} (iteration ${result.iterationIndex + 1})`,
       '@file': result.test.filename,
       '@errors': 0,
       '@failures': 0,

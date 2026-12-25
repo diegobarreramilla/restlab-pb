@@ -11,6 +11,7 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 - [Tu agente de código](#tu-agente-de-código)
 - [Probar la autorización](#probar-la-autorización)
 - [Importar lo que grabó el navegador](#importar-lo-que-grabó-el-navegador)
+- [Ejecutar una colección con datos](#ejecutar-una-colección-con-datos)
 - [Marcar un entorno como producción](#marcar-un-entorno-como-producción)
 - [Git](#git)
 - [Modo Vim](#modo-vim)
@@ -83,6 +84,20 @@ Graba una web en las herramientas de desarrollo del navegador (*Red*), guarda la
 ### Pegar una petición
 
 Pega cualquiera de estos textos en la barra de la URL, o en *Nueva petición › De un texto copiado*, y RestLab rellena la petición: un comando cURL, una llamada `fetch` (del navegador o de tu código), una petición HTTP en crudo, una entrada de un HAR o una línea del log de un servidor. Un log solo trae la ruta, así que la petición conserva el servidor que tenía. El código se lee, nunca se ejecuta: un valor que no se conoce pasa a ser una variable, como `{{userId}}`. Cualquier otro texto se pega tal cual.
+
+## Ejecutar una colección con datos
+
+En el ejecutor, *Datos › Elegir un archivo CSV o JSON* repite la ejecución una vez por fila. Cada columna es una variable: con una columna `user`, escribe `{{user}}` en la petición o `bru.getVar("user")` en un script. Desde la terminal:
+
+```bash
+restlab run --csv-file-path usuarios.csv
+restlab run carpeta --json-file-path usuarios.json --iteration-count 5
+```
+
+- **El archivo.** Un CSV lleva los nombres de las columnas en la primera línea, separados por comas, puntos y comas o tabuladores. Un JSON es una lista de objetos. La app y la terminal lo leen igual.
+- **Cada fila empieza de cero.** Lo que un script guarda con `bru.setVar` desaparece en la fila siguiente. Lo que guarda en un entorno se queda, como en cualquier ejecución, y las cookies también.
+- **Menos filas, o sin archivo.** Con un archivo, el número de iteraciones dice cuántas de las primeras filas se ejecutan. Sin archivo, repite la ejecución ese número de veces.
+- **Informes.** Los informes JSON, JUnit y HTML dicen a qué iteración pertenece cada resultado. No copian las filas, pero sí las peticiones enviadas con sus valores.
 
 ## Marcar un entorno como producción
 

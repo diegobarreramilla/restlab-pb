@@ -296,5 +296,17 @@
     "MESSAGE_SCRIPT": "Un script quiere enviar {{method}} a producción ({{environment}}). ¿Enviarlo?",
     "MESSAGE_GRPC": "¿Llamar a este método gRPC en producción ({{environment}})?",
     "MESSAGE_WS": "¿Abrir este WebSocket en producción ({{environment}})? Sus mensajes no volverán a preguntar."
+  },
+  "RUN_DATA": {
+    "EMPTY": "El archivo de datos no tiene filas",
+    "UNCLOSED_QUOTE": "La línea {{line}} del archivo de datos tiene unas comillas que no se cierran",
+    "EMPTY_COLUMN": "La columna {{column}} del archivo de datos no tiene nombre en la primera línea",
+    "REPEATED_COLUMN": "La columna «{{name}}» está repetida en el archivo de datos",
+    "EXTRA_VALUES": "La línea {{line}} del archivo de datos tiene {{values}} valores para {{columns}} columnas",
+    "INVALID_JSON": "El archivo de datos no es JSON válido: {{reason}}",
+    "NOT_A_LIST": "El JSON debe ser una lista de objetos, uno por iteración",
+    "NOT_FOUND": "El archivo de datos ya no está",
+    "TOO_LARGE": "El archivo de datos pasa de {{size}} MB",
+    "UNREADABLE": "No se pudo leer el archivo de datos: {{reason}}"
   }
 }

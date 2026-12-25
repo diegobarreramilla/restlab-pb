@@ -11,7 +11,7 @@ const { ipcMain } = require('electron');
 const { each, get, extend, cloneDeep, merge, pick } = require('lodash');
 const { NtlmClient } = require('axios-ntlm');
 const { VarsRuntime, AssertRuntime, ScriptRuntime, TestRuntime, formatErrorWithContextV2, trackUnresolvedVariables, getUnresolvedVariableCollector } = require('@usebruno/js');
-const { encodeUrl, hasExplicitScheme, DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
+const { encodeUrl, hasExplicitScheme, DEFAULT_MAX_REDIRECTS, planIterations } = require('@usebruno/common').utils;
 const { extractPromptVariables } = require('@usebruno/common').utils;
 const { interpolateString } = require('./interpolate-string');
 const { resolveAwsV4Credentials, addAwsV4Interceptor } = require('./awsv4auth-helper');
@@ -34,6 +34,7 @@ const { chooseFileToSave, writeFile, getCollectionFormat, hasRequestExtension } 
 const { addCookieToJar, getDomainsWithCookies, getCookieStringForUrl } = require('../../utils/cookies');
 const { createFormData } = require('../../utils/form-data');
 const { confirmFilesOutsideCollection } = require('./files-outside-collection');
+const { readRunDataFile } = require('../../utils/run-data');
 const { createSendPermit } = require('./production-guard');
 const { findItemInCollectionByPathname, sortFolder, getAllRequestsInFolderRecursively, getEnvVars, getTreePathFromCollectionToItem, getEffectiveTagsByUid, mergeVars, sortByNameThenSequence } = require('../../utils/collection');
 const { getOAuth2TokenUsingAuthorizationCode, getOAuth2TokenUsingClientCredentials, getOAuth2TokenUsingPasswordCredentials, getOAuth2TokenUsingImplicitGrant, updateCollectionOauth2Credentials, clearOauth2CredentialsByCredentialsId } = require('../../utils/oauth2');
@@ -1475,7 +1476,11 @@ const registerNetworkIpc = (mainWindow) => {
   ipcMain.handle('fetch-gql-schema', fetchGqlSchemaHandler);
 
   ipcMain.handle(
-    'renderer:run-collection-folder', async (event, folder, collection, environment, runtimeVariables, recursive, delay, tags, selectedRequestUids) => {
+    'renderer:run-collection-folder', async (event, folder, collection, environment, runtimeVariables, recursive, delay, tags, selectedRequestUids, runData) => {
+      const { rows, error: runDataError } = runData?.filePath ? await readRunDataFile(runData.filePath) : {};
+      if (runDataError) return { error: runDataError };
+      const iterations = planIterations({ rows, count: runData?.iterationCount });
+      const startingVariables = runtimeVariables;
       const collectionUid = collection.uid;
       const collectionPath = collection.pathname;
       const folderUid = folder ? folder.uid : null;
@@ -1611,6 +1616,7 @@ const registerNetworkIpc = (mainWindow) => {
       mainWindow.webContents.send('main:run-folder-event', {
         type: 'testrun-started',
         isRecursive: recursive,
+        iterationCount: iterations.length,
         collectionUid,
         folderUid,
         cancelTokenUid
@@ -1660,8 +1666,6 @@ const registerNetworkIpc = (mainWindow) => {
             });
         }
 
-        let currentRequestIndex = 0;
-        let nJumps = 0; // count the number of jumps to avoid infinite loops
         let isFirstRequest = true;
         const throwIfRunCancelled = () => {
           if (abortController.signal.aborted) {
@@ -1671,190 +1675,59 @@ const registerNetworkIpc = (mainWindow) => {
           }
         };
 
-        while (currentRequestIndex < folderRequests.length) {
-          throwIfRunCancelled();
-
-          stopRunnerExecution = false;
-
-          const item = cloneDeep(folderRequests[currentRequestIndex]);
-          let nextRequestName;
-          const itemUid = item.uid;
-          const eventData = {
-            collectionUid,
-            folderUid,
-            itemUid
-          };
-          currentRunnerEventData = eventData;
-
-          const emitRunnerScriptedRequestEvents = (phase, scriptResult) => {
-            const entries = scriptResult?.scriptedRequestEntries || [];
-            entries.forEach((entry) => {
-              mainWindow.webContents.send('main:run-folder-event', {
-                type: 'scripted-request',
-                ...eventData,
-                phase,
-                source: entry.source,
-                scope: entry.scope || null,
-                timestamp: entry.startedAt,
-                data: { request: entry.request, response: entry.response, error: entry.error }
-              });
-            });
-          };
-
-          const requestUid = uuid();
-
-          mainWindow.webContents.send('main:run-folder-event', {
-            type: 'request-queued',
-            requestUid,
-            ...eventData
-          });
-
-          // Skip gRPC requests
-          if (item.type === 'grpc-request') {
-            mainWindow.webContents.send('main:run-folder-event', {
-              type: 'runner-request-skipped',
-              error: t('ERRORS.GRPC_REQUESTS_ARE_SKIPPED_IN_FOLDER_COLLECTION_RUNS'),
-              responseReceived: {
-                status: 'skipped',
-                statusText: 'gRPC request skipped',
-                data: null,
-                responseTime: 0,
-                headers: null
-              },
-              ...eventData
-            });
-            currentRequestIndex++;
-            continue;
-          }
-
-          if (!isFirstRequest && delay > 0) {
-            await setTimeout(delay, undefined, { signal: abortController.signal }).catch(() => {});
-          }
-          isFirstRequest = false;
-
-          if (abortController.signal.aborted) {
-            mainWindow.webContents.send('main:run-folder-event', {
-              type: 'runner-request-skipped',
-              error: t('ERRORS.RUNNER_EXECUTION_CANCELLED'),
-              responseReceived: {
-                status: 'skipped',
-                statusText: 'Runner execution cancelled',
-                data: null,
-                responseTime: 0,
-                headers: null
-              },
-              ...eventData
-            });
+        for (const [iterationIndex, row] of iterations.entries()) {
+          if (stopRunnerExecution) break;
+          // Each iteration starts from its row: what the scripts of the previous one set is gone
+          runtimeVariables = { ...startingVariables, ...row };
+          let currentRequestIndex = 0;
+          let nJumps = 0; // count the number of jumps to avoid infinite loops
+          while (currentRequestIndex < folderRequests.length) {
             throwIfRunCancelled();
-          }
 
-          const request = await prepareRequest(item, collection, abortController);
-          request.__bruno__executionMode = 'runner';
+            stopRunnerExecution = false;
 
-          const promptVars = await extractPromptVariablesForRequest({ request, collection, envVars, runtimeVariables, processEnvVars });
+            const item = cloneDeep(folderRequests[currentRequestIndex]);
+            let nextRequestName;
+            const itemUid = item.uid;
+            const eventData = {
+              collectionUid,
+              folderUid,
+              itemUid,
+              iterationIndex
+            };
+            currentRunnerEventData = eventData;
 
-          if (promptVars.length > 0) {
+            const emitRunnerScriptedRequestEvents = (phase, scriptResult) => {
+              const entries = scriptResult?.scriptedRequestEntries || [];
+              entries.forEach((entry) => {
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'scripted-request',
+                  ...eventData,
+                  phase,
+                  source: entry.source,
+                  scope: entry.scope || null,
+                  timestamp: entry.startedAt,
+                  data: { request: entry.request, response: entry.response, error: entry.error }
+                });
+              });
+            };
+
+            const requestUid = uuid();
+
             mainWindow.webContents.send('main:run-folder-event', {
-              type: 'runner-request-skipped',
-              error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_DUE_TO_CONTAINING_PROMPT'),
-              responseReceived: {
-                status: 'skipped',
-                statusText: `Prompt variables detected in request. Runner execution is not supported for requests with prompt variables. \n Promps: ${promptVars.join(', ')}`,
-                data: null,
-                responseTime: 0,
-                headers: null
-              },
+              type: 'request-queued',
+              requestUid,
               ...eventData
             });
 
-            currentRequestIndex++;
-
-            continue;
-          }
-
-          try {
-            // Build certsAndProxyConfig for bru.sendRequest
-            const certsAndProxyConfig = await buildCertsAndProxyConfig({
-              collectionUid,
-              collection,
-              collectionPath,
-              envVars,
-              runtimeVariables,
-              processEnvVars,
-              request
-            });
-
-            // Add certsAndProxyConfig to request object for bru.sendRequest
-            request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
-
-            let preRequestScriptResult;
-            let preRequestError = null;
-            try {
-              preRequestScriptResult = await runPreRequest(
-                request,
-                requestUid,
-                envVars,
-                collectionPath,
-                collection,
-                collectionUid,
-                runtimeVariables,
-                processEnvVars,
-                scriptingConfig,
-                runRequestByItemPathname
-              );
-            } catch (error) {
-              console.error('Pre-request script error:', error);
-              preRequestError = error;
-            }
-
-            if (preRequestError?.partialResults) {
-              preRequestScriptResult = preRequestError.partialResults;
-              sendVariableUpdates(preRequestScriptResult, { collectionUid, requestUid, collection });
-            }
-
-            preRequestScriptResult = appendScriptErrorResult('pre-request', preRequestScriptResult, preRequestError);
-            emitRunnerScriptedRequestEvents('pre-request', preRequestScriptResult);
-
-            if (preRequestScriptResult?.results) {
-              mainWindow.webContents.send('main:run-folder-event', {
-                type: 'test-results-pre-request',
-                preRequestTestResults: preRequestScriptResult.results,
-                ...eventData
-              });
-            }
-
-            notifyScriptExecution({
-              channel: 'main:run-folder-event',
-              basePayload: eventData,
-              scriptType: 'pre-request',
-              error: preRequestError,
-              itemPathname: item.pathname,
-              collectionPath,
-              scriptMetadata: request.script?.reqMetadata
-            });
-
-            const domainsWithCookiesPreRequest = await getDomainsWithCookies();
-            mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesPreRequest)));
-
-            if (preRequestError) {
-              throw preRequestError;
-            }
-
-            if (preRequestScriptResult?.nextRequestName !== undefined) {
-              nextRequestName = preRequestScriptResult.nextRequestName;
-            }
-
-            if (preRequestScriptResult?.stopExecution) {
-              stopRunnerExecution = true;
-            }
-
-            if (preRequestScriptResult?.skipRequest) {
+            // Skip gRPC requests
+            if (item.type === 'grpc-request') {
               mainWindow.webContents.send('main:run-folder-event', {
                 type: 'runner-request-skipped',
-                error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_FROM_PRE_REQUEST_SCRIPT'),
+                error: t('ERRORS.GRPC_REQUESTS_ARE_SKIPPED_IN_FOLDER_COLLECTION_RUNS'),
                 responseReceived: {
                   status: 'skipped',
-                  statusText: 'request skipped via pre-request script',
+                  statusText: 'gRPC request skipped',
                   data: null,
                   responseTime: 0,
                   headers: null
@@ -1865,365 +1738,504 @@ const registerNetworkIpc = (mainWindow) => {
               continue;
             }
 
-            const { data: requestData, dataBuffer: requestDataBuffer } = parseDataFromRequest(request);
-
-            // Remove false Content-Type header (used to stop axios from auto-setting it); no Content-Type was actually set or sent.
-            const headersSent = { ...request.headers };
-            Object.keys(headersSent).forEach((key) => {
-              if (key.toLowerCase() === 'content-type' && headersSent[key] === false) {
-                delete headersSent[key];
-              }
-            });
-
-            let requestSent = {
-              url: request.url,
-              method: request.method,
-              headers: headersSent,
-              data: requestData,
-              dataBuffer: requestDataBuffer,
-              timestamp: Date.now()
-            };
-
-            // todo:
-            // i have no clue why electron can't send the request object
-            // without safeParseJSON(safeStringifyJSON(request.data))
-            await sendRunnerRequestSent({ requestUid, requestSent, eventData });
-
-            if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
-              throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
+            if (!isFirstRequest && delay > 0) {
+              await setTimeout(delay, undefined, { signal: abortController.signal }).catch(() => {});
             }
-            await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
+            isFirstRequest = false;
 
-            currentAbortController = new AbortController();
-            request.signal = currentAbortController.signal;
-            request.responseType = 'stream';
-            const axiosInstance = await configureRequest(
-              collectionUid,
-              collection,
-              request,
-              envVars,
-              runtimeVariables,
-              processEnvVars,
-              collectionPath,
-              collection.globalEnvironmentVariables
-            );
-
-            if (request.oauth2Credentials?.credentials && request.oauth2Credentials?.credentialsId) {
-              mainWindow.webContents.send('main:credentials-update', {
-                credentials: request?.oauth2Credentials?.credentials,
-                url: request?.oauth2Credentials?.url,
-                collectionUid,
-                credentialsId: request?.oauth2Credentials?.credentialsId,
-                ...(request?.oauth2Credentials?.folderUid ? { folderUid: request.oauth2Credentials.folderUid } : { itemUid: item.uid }),
-                debugInfo: request?.oauth2Credentials?.debugInfo,
-                // Reducer updates the cache but skips the timeline push for 'runner'.
-                executionMode: 'runner'
-              });
-
-              // RunnerTimeline reads oauth from the runner item, not collection.timeline.
-              if (request.oauth2Credentials.debugInfo) {
-                mainWindow.webContents.send('main:run-folder-event', {
-                  type: 'oauth2-debug',
-                  ...eventData,
-                  url: request.oauth2Credentials.url,
-                  credentialsId: request.oauth2Credentials.credentialsId,
-                  debugInfo: request.oauth2Credentials.debugInfo
-                });
-              }
-
-              const { credentialsId, credentials } = request.oauth2Credentials;
-              request.oauth2CredentialVariables = request.oauth2CredentialVariables || {};
-              Object.entries(credentials).forEach(([key, value]) => {
-                request.oauth2CredentialVariables[`$oauth2.${credentialsId}.${key}`] = value;
-              });
-
-              collection.oauth2Credentials = updateCollectionOauth2Credentials({
-                itemUid: item.uid,
-                collectionUid,
-                collectionOauth2Credentials: collection.oauth2Credentials,
-                requestOauth2Credentials: request.oauth2Credentials
-              });
-            }
-
-            let response, responseTime;
-            try {
-              /** @type {import('axios').AxiosResponse} */
-              response = await axiosInstance(refreshExplicitHeaderNames(request));
-              response.data = await promisifyStream(response.data, currentAbortController, false);
-              completeOpenHop(response.config);
-              response.responseTime = measureResponseTime(response.config.metadata);
-
-              const { data, dataBuffer } = parseDataFromResponse(response, request.__brunoDisableParsingResponseJson);
-              response.data = data;
-              response.dataBuffer = dataBuffer;
-
-              // save cookies
-              if (preferencesUtil.shouldStoreCookies()) {
-                saveCookies(request.url, response.headers);
-              }
-
-              // send domain cookies to renderer
-              const domainsWithCookies = await getDomainsWithCookies();
-
-              mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookies)));
-
-              await sendRunnerResponseReceived({
-                requestUid,
+            if (abortController.signal.aborted) {
+              mainWindow.webContents.send('main:run-folder-event', {
+                type: 'runner-request-skipped',
+                error: t('ERRORS.RUNNER_EXECUTION_CANCELLED'),
                 responseReceived: {
-                  status: response.status,
-                  statusText: response.statusText,
-                  headers: response.headers,
-                  duration: response.responseTime,
-                  dataBuffer: dataBuffer.toString('base64'),
-                  size: Buffer.byteLength(dataBuffer),
-                  data: response.data,
-                  responseTime: response.responseTime,
-                  timeline: response.timeline,
-                  url: response.request ? response.request.protocol + '//' + response.request.host + response.request.path : null
+                  status: 'skipped',
+                  statusText: 'Runner execution cancelled',
+                  data: null,
+                  responseTime: 0,
+                  headers: null
                 },
-                disableParsingResponseJson: Boolean(request.__brunoDisableParsingResponseJson),
-                eventData
+                ...eventData
               });
-            } catch (error) {
-              // Skip further processing if request was cancelled
-              if (axios.isCancel(error)) {
-                throw error;
-              }
-
-              if (error?.response) {
-                error.response.data = await promisifyStream(error.response.data, currentAbortController, false);
-                completeOpenHop(error.response.config);
-                error.response.responseTime = measureResponseTime(error.response.config.metadata);
-                const { data, dataBuffer } = parseDataFromResponse(error.response, request.__brunoDisableParsingResponseJson);
-                error.response.data = data;
-                error.response.dataBuffer = dataBuffer;
-
-                // save cookies (4XX/5XX responses can also set cookies)
-                if (preferencesUtil.shouldStoreCookies()) {
-                  saveCookies(request.url, error.response.headers);
-                }
-
-                response = {
-                  status: error.response.status,
-                  statusText: error.response.statusText,
-                  headers: error.response.headers,
-                  duration: error.response.responseTime,
-                  dataBuffer: dataBuffer.toString('base64'),
-                  size: Buffer.byteLength(dataBuffer),
-                  data: error.response.data,
-                  responseTime: error.response.responseTime,
-                  timeline: error.response.timeline
-                };
-
-                // if we get a response from the server, we consider it as a success
-                await sendRunnerResponseReceived({
-                  requestUid,
-                  error: error ? error.message : 'An error occurred while running the request',
-                  responseReceived: response,
-                  eventData,
-                  disableParsingResponseJson: Boolean(request.__brunoDisableParsingResponseJson)
-                });
-              } else {
-                await executeRequestOnFailHandler(request, error, (onFailScriptResult) => {
-                  sendVariableUpdates(onFailScriptResult, { collectionUid, requestUid, collection });
-                });
-
-                // if it's not a network error, don't continue
-                throw error;
-              }
+              throwIfRunCancelled();
             }
 
-            let postResponseScriptResult;
-            let postResponseError = null;
+            const request = await prepareRequest(item, collection, abortController);
+            request.__bruno__executionMode = 'runner';
+
+            const promptVars = await extractPromptVariablesForRequest({ request, collection, envVars, runtimeVariables, processEnvVars });
+
+            if (promptVars.length > 0) {
+              mainWindow.webContents.send('main:run-folder-event', {
+                type: 'runner-request-skipped',
+                error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_DUE_TO_CONTAINING_PROMPT'),
+                responseReceived: {
+                  status: 'skipped',
+                  statusText: `Prompt variables detected in request. Runner execution is not supported for requests with prompt variables. \n Promps: ${promptVars.join(', ')}`,
+                  data: null,
+                  responseTime: 0,
+                  headers: null
+                },
+                ...eventData
+              });
+
+              currentRequestIndex++;
+
+              continue;
+            }
+
             try {
-              postResponseScriptResult = await runPostResponse(
-                request,
-                response,
-                requestUid,
-                envVars,
-                collectionPath,
-                collection,
+              // Build certsAndProxyConfig for bru.sendRequest
+              const certsAndProxyConfig = await buildCertsAndProxyConfig({
                 collectionUid,
+                collection,
+                collectionPath,
+                envVars,
                 runtimeVariables,
                 processEnvVars,
-                scriptingConfig,
-                runRequestByItemPathname
-              );
-            } catch (error) {
-              console.error('Post-response script error:', error);
-              postResponseError = error;
-            }
-
-            // Extract partial results from error if available
-            // (e.g., if 2 tests pass then script throws, we still want to show those 2 passing tests)
-            if (postResponseError?.partialResults) {
-              postResponseScriptResult = postResponseError.partialResults;
-              sendVariableUpdates(postResponseScriptResult, { collectionUid, requestUid, collection });
-            }
-
-            postResponseScriptResult = appendScriptErrorResult('post-response', postResponseScriptResult, postResponseError);
-            emitRunnerScriptedRequestEvents('post-response', postResponseScriptResult);
-
-            notifyScriptExecution({
-              channel: 'main:run-folder-event',
-              basePayload: eventData,
-              scriptType: 'post-response',
-              error: postResponseError,
-              itemPathname: item.pathname,
-              collectionPath,
-              scriptMetadata: request.script?.resMetadata
-            });
-
-            const domainsWithCookiesPostResponse = await getDomainsWithCookies();
-            mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesPostResponse)));
-
-            if (postResponseScriptResult?.nextRequestName !== undefined) {
-              nextRequestName = postResponseScriptResult.nextRequestName;
-            }
-
-            if (postResponseScriptResult?.stopExecution) {
-              stopRunnerExecution = true;
-            }
-
-            // Send post-response test results if available
-            if (postResponseScriptResult?.results) {
-              mainWindow.webContents.send('main:run-folder-event', {
-                type: 'test-results-post-response',
-                postResponseTestResults: postResponseScriptResult.results,
-                ...eventData
+                request
               });
-            }
 
-            // run assertions
-            const assertions = get(item, 'request.assertions');
-            if (assertions) {
-              const assertRuntime = new AssertRuntime({ runtime: scriptingConfig?.runtime });
-              const results = assertRuntime.runAssertions(
-                assertions,
-                request,
-                response,
-                envVars,
-                runtimeVariables,
-                processEnvVars
-              );
+              // Add certsAndProxyConfig to request object for bru.sendRequest
+              request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
 
-              mainWindow.webContents.send('main:run-folder-event', {
-                type: 'assertion-results',
-                assertionResults: results,
-                itemUid: item.uid,
-                collectionUid
-              });
-            }
-
-            const testFile = get(request, 'tests');
-            const collectionName = collection?.name;
-            if (typeof testFile === 'string') {
-              let testResults = null;
-              let testError = null;
-
+              let preRequestScriptResult;
+              let preRequestError = null;
               try {
-                const testRuntime = new TestRuntime({ runtime: scriptingConfig?.runtime });
-                testResults = await testRuntime.runTests(
-                  testFile,
+                preRequestScriptResult = await runPreRequest(
                   request,
-                  response,
+                  requestUid,
                   envVars,
-                  runtimeVariables,
                   collectionPath,
-                  onConsoleLog,
+                  collection,
+                  collectionUid,
+                  runtimeVariables,
                   processEnvVars,
                   scriptingConfig,
-                  runRequestByItemPathname,
-                  collectionName
+                  runRequestByItemPathname
                 );
               } catch (error) {
-                testError = error;
-
-                if (error.partialResults) {
-                  testResults = error.partialResults;
-                } else {
-                  testResults = {
-                    request,
-                    envVariables: envVars,
-                    runtimeVariables,
-                    globalEnvironmentVariables: request?.globalEnvironmentVariables || {},
-                    results: [],
-                    nextRequestName: null
-                  };
-                }
+                console.error('Pre-request script error:', error);
+                preRequestError = error;
               }
 
-              testResults = appendScriptErrorResult('test', testResults, testError);
-              emitRunnerScriptedRequestEvents('tests', testResults);
-
-              if (testResults?.nextRequestName !== undefined) {
-                nextRequestName = testResults.nextRequestName;
+              if (preRequestError?.partialResults) {
+                preRequestScriptResult = preRequestError.partialResults;
+                sendVariableUpdates(preRequestScriptResult, { collectionUid, requestUid, collection });
               }
 
-              if (testResults?.stopExecution) {
-                stopRunnerExecution = true;
+              preRequestScriptResult = appendScriptErrorResult('pre-request', preRequestScriptResult, preRequestError);
+              emitRunnerScriptedRequestEvents('pre-request', preRequestScriptResult);
+
+              if (preRequestScriptResult?.results) {
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'test-results-pre-request',
+                  preRequestTestResults: preRequestScriptResult.results,
+                  ...eventData
+                });
               }
-
-              mainWindow.webContents.send('main:run-folder-event', {
-                type: 'test-results',
-                testResults: testResults.results,
-                ...eventData
-              });
-
-              sendVariableUpdates(testResults, { collectionUid, requestUid, collection });
-              resetOauth2Credentials({ oauth2CredentialsToReset: testResults.oauth2CredentialsToReset, request, collectionUid });
 
               notifyScriptExecution({
                 channel: 'main:run-folder-event',
                 basePayload: eventData,
-                scriptType: 'test',
-                error: testError,
+                scriptType: 'pre-request',
+                error: preRequestError,
                 itemPathname: item.pathname,
                 collectionPath,
-                scriptMetadata: request.testsMetadata
+                scriptMetadata: request.script?.reqMetadata
               });
 
-              const domainsWithCookiesTest = await getDomainsWithCookies();
-              mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesTest)));
-            }
-          } catch (error) {
-            mainWindow.webContents.send('main:run-folder-event', {
-              type: 'error',
-              error: error ? error.message : 'An error occurred while running the request',
-              responseReceived: {},
-              ...eventData
-            });
-          }
+              const domainsWithCookiesPreRequest = await getDomainsWithCookies();
+              mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesPreRequest)));
 
-          if (stopRunnerExecution) {
-            deleteCancelToken(cancelTokenUid);
-            mainWindow.webContents.send('main:run-folder-event', {
-              type: 'testrun-ended',
-              collectionUid,
-              folderUid,
-              statusText: 'collection run was terminated!',
-              runCompletionTime: new Date().toISOString()
-            });
-            break;
-          }
+              if (preRequestError) {
+                throw preRequestError;
+              }
 
-          if (nextRequestName !== undefined) {
-            nJumps++;
-            if (nJumps > 10000) {
-              throw new Error(t('ERRORS.TOO_MANY_JUMPS_POSSIBLE_INFINITE_LOOP'));
+              if (preRequestScriptResult?.nextRequestName !== undefined) {
+                nextRequestName = preRequestScriptResult.nextRequestName;
+              }
+
+              if (preRequestScriptResult?.stopExecution) {
+                stopRunnerExecution = true;
+              }
+
+              if (preRequestScriptResult?.skipRequest) {
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'runner-request-skipped',
+                  error: t('ERRORS.REQUEST_HAS_BEEN_SKIPPED_FROM_PRE_REQUEST_SCRIPT'),
+                  responseReceived: {
+                    status: 'skipped',
+                    statusText: 'request skipped via pre-request script',
+                    data: null,
+                    responseTime: 0,
+                    headers: null
+                  },
+                  ...eventData
+                });
+                currentRequestIndex++;
+                continue;
+              }
+
+              const { data: requestData, dataBuffer: requestDataBuffer } = parseDataFromRequest(request);
+
+              // Remove false Content-Type header (used to stop axios from auto-setting it); no Content-Type was actually set or sent.
+              const headersSent = { ...request.headers };
+              Object.keys(headersSent).forEach((key) => {
+                if (key.toLowerCase() === 'content-type' && headersSent[key] === false) {
+                  delete headersSent[key];
+                }
+              });
+
+              let requestSent = {
+                url: request.url,
+                method: request.method,
+                headers: headersSent,
+                data: requestData,
+                dataBuffer: requestDataBuffer,
+                timestamp: Date.now()
+              };
+
+              // todo:
+              // i have no clue why electron can't send the request object
+              // without safeParseJSON(safeStringifyJSON(request.data))
+              await sendRunnerRequestSent({ requestUid, requestSent, eventData });
+
+              if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
+                throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
+              }
+              await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
+
+              currentAbortController = new AbortController();
+              request.signal = currentAbortController.signal;
+              request.responseType = 'stream';
+              const axiosInstance = await configureRequest(
+                collectionUid,
+                collection,
+                request,
+                envVars,
+                runtimeVariables,
+                processEnvVars,
+                collectionPath,
+                collection.globalEnvironmentVariables
+              );
+
+              if (request.oauth2Credentials?.credentials && request.oauth2Credentials?.credentialsId) {
+                mainWindow.webContents.send('main:credentials-update', {
+                  credentials: request?.oauth2Credentials?.credentials,
+                  url: request?.oauth2Credentials?.url,
+                  collectionUid,
+                  credentialsId: request?.oauth2Credentials?.credentialsId,
+                  ...(request?.oauth2Credentials?.folderUid ? { folderUid: request.oauth2Credentials.folderUid } : { itemUid: item.uid }),
+                  debugInfo: request?.oauth2Credentials?.debugInfo,
+                  // Reducer updates the cache but skips the timeline push for 'runner'.
+                  executionMode: 'runner'
+                });
+
+                // RunnerTimeline reads oauth from the runner item, not collection.timeline.
+                if (request.oauth2Credentials.debugInfo) {
+                  mainWindow.webContents.send('main:run-folder-event', {
+                    type: 'oauth2-debug',
+                    ...eventData,
+                    url: request.oauth2Credentials.url,
+                    credentialsId: request.oauth2Credentials.credentialsId,
+                    debugInfo: request.oauth2Credentials.debugInfo
+                  });
+                }
+
+                const { credentialsId, credentials } = request.oauth2Credentials;
+                request.oauth2CredentialVariables = request.oauth2CredentialVariables || {};
+                Object.entries(credentials).forEach(([key, value]) => {
+                  request.oauth2CredentialVariables[`$oauth2.${credentialsId}.${key}`] = value;
+                });
+
+                collection.oauth2Credentials = updateCollectionOauth2Credentials({
+                  itemUid: item.uid,
+                  collectionUid,
+                  collectionOauth2Credentials: collection.oauth2Credentials,
+                  requestOauth2Credentials: request.oauth2Credentials
+                });
+              }
+
+              let response, responseTime;
+              try {
+                /** @type {import('axios').AxiosResponse} */
+                response = await axiosInstance(refreshExplicitHeaderNames(request));
+                response.data = await promisifyStream(response.data, currentAbortController, false);
+                completeOpenHop(response.config);
+                response.responseTime = measureResponseTime(response.config.metadata);
+
+                const { data, dataBuffer } = parseDataFromResponse(response, request.__brunoDisableParsingResponseJson);
+                response.data = data;
+                response.dataBuffer = dataBuffer;
+
+                // save cookies
+                if (preferencesUtil.shouldStoreCookies()) {
+                  saveCookies(request.url, response.headers);
+                }
+
+                // send domain cookies to renderer
+                const domainsWithCookies = await getDomainsWithCookies();
+
+                mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookies)));
+
+                await sendRunnerResponseReceived({
+                  requestUid,
+                  responseReceived: {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers: response.headers,
+                    duration: response.responseTime,
+                    dataBuffer: dataBuffer.toString('base64'),
+                    size: Buffer.byteLength(dataBuffer),
+                    data: response.data,
+                    responseTime: response.responseTime,
+                    timeline: response.timeline,
+                    url: response.request ? response.request.protocol + '//' + response.request.host + response.request.path : null
+                  },
+                  disableParsingResponseJson: Boolean(request.__brunoDisableParsingResponseJson),
+                  eventData
+                });
+              } catch (error) {
+                // Skip further processing if request was cancelled
+                if (axios.isCancel(error)) {
+                  throw error;
+                }
+
+                if (error?.response) {
+                  error.response.data = await promisifyStream(error.response.data, currentAbortController, false);
+                  completeOpenHop(error.response.config);
+                  error.response.responseTime = measureResponseTime(error.response.config.metadata);
+                  const { data, dataBuffer } = parseDataFromResponse(error.response, request.__brunoDisableParsingResponseJson);
+                  error.response.data = data;
+                  error.response.dataBuffer = dataBuffer;
+
+                  // save cookies (4XX/5XX responses can also set cookies)
+                  if (preferencesUtil.shouldStoreCookies()) {
+                    saveCookies(request.url, error.response.headers);
+                  }
+
+                  response = {
+                    status: error.response.status,
+                    statusText: error.response.statusText,
+                    headers: error.response.headers,
+                    duration: error.response.responseTime,
+                    dataBuffer: dataBuffer.toString('base64'),
+                    size: Buffer.byteLength(dataBuffer),
+                    data: error.response.data,
+                    responseTime: error.response.responseTime,
+                    timeline: error.response.timeline
+                  };
+
+                  // if we get a response from the server, we consider it as a success
+                  await sendRunnerResponseReceived({
+                    requestUid,
+                    error: error ? error.message : 'An error occurred while running the request',
+                    responseReceived: response,
+                    eventData,
+                    disableParsingResponseJson: Boolean(request.__brunoDisableParsingResponseJson)
+                  });
+                } else {
+                  await executeRequestOnFailHandler(request, error, (onFailScriptResult) => {
+                    sendVariableUpdates(onFailScriptResult, { collectionUid, requestUid, collection });
+                  });
+
+                  // if it's not a network error, don't continue
+                  throw error;
+                }
+              }
+
+              let postResponseScriptResult;
+              let postResponseError = null;
+              try {
+                postResponseScriptResult = await runPostResponse(
+                  request,
+                  response,
+                  requestUid,
+                  envVars,
+                  collectionPath,
+                  collection,
+                  collectionUid,
+                  runtimeVariables,
+                  processEnvVars,
+                  scriptingConfig,
+                  runRequestByItemPathname
+                );
+              } catch (error) {
+                console.error('Post-response script error:', error);
+                postResponseError = error;
+              }
+
+              // Extract partial results from error if available
+              // (e.g., if 2 tests pass then script throws, we still want to show those 2 passing tests)
+              if (postResponseError?.partialResults) {
+                postResponseScriptResult = postResponseError.partialResults;
+                sendVariableUpdates(postResponseScriptResult, { collectionUid, requestUid, collection });
+              }
+
+              postResponseScriptResult = appendScriptErrorResult('post-response', postResponseScriptResult, postResponseError);
+              emitRunnerScriptedRequestEvents('post-response', postResponseScriptResult);
+
+              notifyScriptExecution({
+                channel: 'main:run-folder-event',
+                basePayload: eventData,
+                scriptType: 'post-response',
+                error: postResponseError,
+                itemPathname: item.pathname,
+                collectionPath,
+                scriptMetadata: request.script?.resMetadata
+              });
+
+              const domainsWithCookiesPostResponse = await getDomainsWithCookies();
+              mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesPostResponse)));
+
+              if (postResponseScriptResult?.nextRequestName !== undefined) {
+                nextRequestName = postResponseScriptResult.nextRequestName;
+              }
+
+              if (postResponseScriptResult?.stopExecution) {
+                stopRunnerExecution = true;
+              }
+
+              // Send post-response test results if available
+              if (postResponseScriptResult?.results) {
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'test-results-post-response',
+                  postResponseTestResults: postResponseScriptResult.results,
+                  ...eventData
+                });
+              }
+
+              // run assertions
+              const assertions = get(item, 'request.assertions');
+              if (assertions) {
+                const assertRuntime = new AssertRuntime({ runtime: scriptingConfig?.runtime });
+                const results = assertRuntime.runAssertions(
+                  assertions,
+                  request,
+                  response,
+                  envVars,
+                  runtimeVariables,
+                  processEnvVars
+                );
+
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'assertion-results',
+                  assertionResults: results,
+                  itemUid: item.uid,
+                  collectionUid
+                });
+              }
+
+              const testFile = get(request, 'tests');
+              const collectionName = collection?.name;
+              if (typeof testFile === 'string') {
+                let testResults = null;
+                let testError = null;
+
+                try {
+                  const testRuntime = new TestRuntime({ runtime: scriptingConfig?.runtime });
+                  testResults = await testRuntime.runTests(
+                    testFile,
+                    request,
+                    response,
+                    envVars,
+                    runtimeVariables,
+                    collectionPath,
+                    onConsoleLog,
+                    processEnvVars,
+                    scriptingConfig,
+                    runRequestByItemPathname,
+                    collectionName
+                  );
+                } catch (error) {
+                  testError = error;
+
+                  if (error.partialResults) {
+                    testResults = error.partialResults;
+                  } else {
+                    testResults = {
+                      request,
+                      envVariables: envVars,
+                      runtimeVariables,
+                      globalEnvironmentVariables: request?.globalEnvironmentVariables || {},
+                      results: [],
+                      nextRequestName: null
+                    };
+                  }
+                }
+
+                testResults = appendScriptErrorResult('test', testResults, testError);
+                emitRunnerScriptedRequestEvents('tests', testResults);
+
+                if (testResults?.nextRequestName !== undefined) {
+                  nextRequestName = testResults.nextRequestName;
+                }
+
+                if (testResults?.stopExecution) {
+                  stopRunnerExecution = true;
+                }
+
+                mainWindow.webContents.send('main:run-folder-event', {
+                  type: 'test-results',
+                  testResults: testResults.results,
+                  ...eventData
+                });
+
+                sendVariableUpdates(testResults, { collectionUid, requestUid, collection });
+                resetOauth2Credentials({ oauth2CredentialsToReset: testResults.oauth2CredentialsToReset, request, collectionUid });
+
+                notifyScriptExecution({
+                  channel: 'main:run-folder-event',
+                  basePayload: eventData,
+                  scriptType: 'test',
+                  error: testError,
+                  itemPathname: item.pathname,
+                  collectionPath,
+                  scriptMetadata: request.testsMetadata
+                });
+
+                const domainsWithCookiesTest = await getDomainsWithCookies();
+                mainWindow.webContents.send('main:cookies-update', safeParseJSON(safeStringifyJSON(domainsWithCookiesTest)));
+              }
+            } catch (error) {
+              mainWindow.webContents.send('main:run-folder-event', {
+                type: 'error',
+                error: error ? error.message : 'An error occurred while running the request',
+                responseReceived: {},
+                ...eventData
+              });
             }
-            if (nextRequestName === null) {
+
+            if (stopRunnerExecution) {
+              deleteCancelToken(cancelTokenUid);
+              mainWindow.webContents.send('main:run-folder-event', {
+                type: 'testrun-ended',
+                collectionUid,
+                folderUid,
+                statusText: 'collection run was terminated!',
+                runCompletionTime: new Date().toISOString()
+              });
               break;
             }
-            const nextRequestIdx = folderRequests.findIndex((request) => request.name === nextRequestName);
-            if (nextRequestIdx >= 0) {
-              currentRequestIndex = nextRequestIdx;
+
+            if (nextRequestName !== undefined) {
+              nJumps++;
+              if (nJumps > 10000) {
+                throw new Error(t('ERRORS.TOO_MANY_JUMPS_POSSIBLE_INFINITE_LOOP'));
+              }
+              if (nextRequestName === null) {
+                break;
+              }
+              const nextRequestIdx = folderRequests.findIndex((request) => request.name === nextRequestName);
+              if (nextRequestIdx >= 0) {
+                currentRequestIndex = nextRequestIdx;
+              } else {
+                console.error('Could not find request with name \'' + nextRequestName + '\'');
+                currentRequestIndex++;
+              }
             } else {
-              console.error('Could not find request with name \'' + nextRequestName + '\'');
               currentRequestIndex++;
             }
-          } else {
-            currentRequestIndex++;
           }
         }
 
@@ -2246,6 +2258,11 @@ const registerNetworkIpc = (mainWindow) => {
           runCompletionTime: new Date().toISOString(),
           error: error && !error.isCancel ? error : null
         });
+      } finally {
+        // The columns belong to the run, not to the collection's variables
+        if (iterations.length > 1 || rows) {
+          mainWindow.webContents.send('main:runtime-variables-update', { runtimeVariables: startingVariables || {}, collectionUid });
+        }
       }
     }
   );

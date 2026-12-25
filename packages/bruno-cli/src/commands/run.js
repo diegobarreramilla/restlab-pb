@@ -19,6 +19,7 @@ const { createSkippedFileResults } = require('../utils/run');
 const { sanitizeResultsForReporter } = require('../utils/sanitize-results');
 const { getSystemProxy } = require('@usebruno/requests');
 const { loadEnvironmentFromFile } = require('../utils/environment');
+const { readIterations } = require('../utils/run-data');
 const command = 'run [paths...]';
 const desc = 'Run one or more requests/folders';
 
@@ -45,6 +46,17 @@ const printGenericTable = (headers, rows, title) => {
   rows.forEach((row) => table.push(row));
   console.log('\n' + chalk.bold(title));
   console.log(table.toString());
+};
+
+// What the HTML report expects: the results and the summary of each iteration
+const groupByIteration = (results) => {
+  const groups = new Map();
+  for (const result of results) {
+    const iterationIndex = result.iterationIndex ?? 0;
+    if (!groups.has(iterationIndex)) groups.set(iterationIndex, []);
+    groups.get(iterationIndex).push(result);
+  }
+  return [...groups].map(([iterationIndex, group]) => ({ iterationIndex, results: group, summary: getRunnerSummary(group) }));
 };
 
 const printRunSummary = (results) => {
@@ -226,6 +238,18 @@ const builder = async (yargs) => {
       description: 'Enable SSL session caching — reuses TLS sessions across requests for faster handshakes',
       default: false
     })
+    .option('csv-file-path', {
+      type: 'string',
+      description: 'CSV file with data: the run is repeated for each row, with its columns as variables'
+    })
+    .option('json-file-path', {
+      type: 'string',
+      description: 'JSON file with data: a list of objects, one for each repetition of the run'
+    })
+    .option('iteration-count', {
+      type: 'number',
+      description: 'How many times to repeat the run. With a data file, how many of its rows to use'
+    })
     .option('delay', {
       type: 'number',
       description: 'Delay between each requests (in miliseconds)'
@@ -287,6 +311,8 @@ const builder = async (yargs) => {
     )
     .example('$0 run --client-cert-config client-cert-config.json', 'Run a request with Client certificate configurations')
     .example('$0 run folder --delay delayInMs', 'Run a folder with given miliseconds delay between each requests.')
+    .example('$0 run folder --csv-file-path users.csv', 'Run a folder once for each row of users.csv, with its columns as variables')
+    .example('$0 run folder --iteration-count 5', 'Run a folder five times')
     .example('$0 run --noproxy', 'Run requests with system proxy disabled')
     .example(
       '$0 run folder --tags=hello,world --exclude-tags=skip',
@@ -340,6 +366,9 @@ const handler = async function (argv) {
       noproxy,
       cacheSslSession,
       delay,
+      csvFilePath,
+      jsonFilePath,
+      iterationCount,
       tags: includeTags,
       excludeTags,
       verbose
@@ -383,7 +412,16 @@ const handler = async function (argv) {
       }
     }
 
-    const runtimeVariables = {};
+    let iterations;
+    try {
+      iterations = readIterations({ csvFilePath, jsonFilePath, iterationCount, basePath: collectionPath });
+    } catch (err) {
+      console.error(chalk.red(err.message));
+      process.exit(err.exitStatus || constants.EXIT_STATUS.ERROR_INVALID_FILE);
+    }
+    const isIterated = iterations.length > 1;
+
+    let runtimeVariables = {};
     let envVars = {};
     let globalEnvVars = {};
     let envFileDescriptor = null;
@@ -752,7 +790,7 @@ const handler = async function (argv) {
       }
     }
 
-    const createSkippedResult = (requestItem, skipReason) => {
+    const createSkippedResult = (requestItem, skipReason, iterationIndex) => {
       const relativePath = path.relative(collectionPath, requestItem.pathname);
       return {
         test: { filename: relativePath },
@@ -768,9 +806,14 @@ const handler = async function (argv) {
         runDuration: 0,
         suitename: stripExtension(requestItem.pathname),
         name: requestItem.name,
-        path: relativePath
+        path: relativePath,
+        ...(isIterated && { iterationIndex })
       };
     };
+
+    // The requests that a halted run leaves without running: the rest of this iteration and all of the next ones
+    const createRemainingResults = (requestIndex, iterationIndex, skipReason) => iterations.slice(iterationIndex).flatMap((_, offset) =>
+      requestItems.slice(offset === 0 ? requestIndex + 1 : 0).map((item) => createSkippedResult(item, skipReason, iterationIndex + offset)));
 
     /**
      * Halt raised by the run (--bail on a failure, or a script calling bru.runner.stopExecution()).
@@ -831,129 +874,136 @@ const handler = async function (argv) {
     };
 
     const runStartTime = new Date().toISOString();
-    let currentRequestIndex = 0;
-    let nJumps = 0; // count the number of jumps to avoid infinite loops
     let isFirstRequest = true;
     const isValidDelay = !Number.isNaN(delay) && delay > 0;
-    while (currentRequestIndex < requestItems.length) {
-      if (!isFirstRequest && isValidDelay && !runAbortSignal.aborted) {
-        console.log(chalk.yellow(`Waiting for ${delay}ms or ${(delay / 1000).toFixed(3)}s before next request.`));
-        await setTimeout(delay, undefined, { signal: runAbortSignal }).catch(() => {});
-      }
-
-      if (!isFirstRequest && Number.isNaN(delay)) {
-        console.log(chalk.red(`Ignoring delay because it's not a valid number.`));
-      }
-      isFirstRequest = false;
-
-      const requestItem = cloneDeep(requestItems[currentRequestIndex]);
-      const { name, pathname } = requestItem;
-
-      const start = process.hrtime();
-      const result = await runSingleRequest(
-        requestItem,
-        collectionPath,
-        runtimeVariables,
-        envVars,
-        processEnvVars,
-        brunoConfig,
-        collectionRoot,
-        runtime,
-        collection,
-        runSingleRequestByPathname,
-        globalEnvVars,
-        persistPaths,
-        runAbortSignal
-      );
-
-      results.push({
-        ...result,
-        runDuration: process.hrtime(start)[0] + process.hrtime(start)[1] / 1e9,
-        suitename: stripExtension(pathname),
-        name,
-        path: result.test?.filename || path.relative(collectionPath, pathname)
-      });
-
-      sanitizeResultsForReporter(results, {
-        skipAllHeaders: reporterSkipAllHeaders,
-        skipHeaders: reporterSkipHeaders,
-        skipRequestBody: reporterSkipRequestBody || reporterSkipBody,
-        skipResponseBody: reporterSkipResponseBody || reporterSkipBody
-      });
-
-      // bail if option is set and there is a failure
-      if (bail) {
-        const requestFailure = result?.error && !result?.skipped;
-        const testFailure = result?.testResults?.find((iter) => iter.status === 'fail');
-        const assertionFailure = result?.assertionResults?.find((iter) => iter.status === 'fail');
-        const preRequestTestFailure = result?.preRequestTestResults?.find((iter) => iter.status === 'fail');
-        const postResponseTestFailure = result?.postResponseTestResults?.find((iter) => iter.status === 'fail');
-        if (requestFailure || testFailure || assertionFailure || preRequestTestFailure || postResponseTestFailure) {
-          // Pick the most specific reason for the user-facing message
-          let bailReason;
-          if (requestFailure) bailReason = 'request failure';
-          else if (assertionFailure) bailReason = 'assertion failure';
-          else if (preRequestTestFailure) bailReason = 'pre-request test failure';
-          else if (postResponseTestFailure) bailReason = 'post-response test failure';
-          else bailReason = 'test failure';
-
-          const remainingItems = requestItems.slice(currentRequestIndex + 1);
-
-          // Synthesize "Skipped (Bail)" placeholder results for the requests that never
-          // ran due to bail. These let getRunnerSummary count them as skipped, and the
-          // summary table can distinguish them from user-initiated skips via skipReason.
-          for (const request of remainingItems) {
-            results.push(createSkippedResult(request, 'bail'));
-          }
-
-          haltRun('bail', { haltedAtRequest: name, haltedReason: bailReason, remainingRequests: remainingItems.length });
-
-          console.log(
-            '\n' + chalk.hex(constants.COLORS.ORANGE)(
-              `Bail: Stopping run, ${bailReason} in "${name}". Remaining ${remainingItems.length} request(s) skipped.`
-            )
-          );
-
-          break;
-        }
-      }
-
-      // determine next request
-      const nextRequestName = result?.nextRequestName;
-
-      if (result?.shouldStopRunnerExecution) {
-        const remainingItems = requestItems.slice(currentRequestIndex + 1);
-
-        for (const request of remainingItems) {
-          results.push(createSkippedResult(request, 'stopExecution'));
-        }
-
-        haltRun('stopExecution', {
-          haltedAtRequest: name,
-          haltedReason: 'stopExecution',
-          remainingRequests: remainingItems.length
-        });
+    for (const [iterationIndex, row] of iterations.entries()) {
+      if (haltState.haltedBy) {
         break;
       }
+      // Each iteration starts from its row alone: what the scripts of the previous one set is gone
+      runtimeVariables = { ...row };
+      if (isIterated) {
+        console.log('\n' + chalk.bold(`Iteration ${iterationIndex + 1} of ${iterations.length}`));
+      }
 
-      if (nextRequestName !== undefined) {
-        nJumps++;
-        if (nJumps > 10000) {
-          console.error(chalk.red(`Too many jumps, possible infinite loop`));
-          process.exit(constants.EXIT_STATUS.ERROR_INFINITE_LOOP);
+      let currentRequestIndex = 0;
+      let nJumps = 0; // count the number of jumps to avoid infinite loops
+      while (currentRequestIndex < requestItems.length) {
+        if (!isFirstRequest && isValidDelay && !runAbortSignal.aborted) {
+          console.log(chalk.yellow(`Waiting for ${delay}ms or ${(delay / 1000).toFixed(3)}s before next request.`));
+          await setTimeout(delay, undefined, { signal: runAbortSignal }).catch(() => {});
         }
-        if (nextRequestName === null) {
+
+        if (!isFirstRequest && Number.isNaN(delay)) {
+          console.log(chalk.red(`Ignoring delay because it's not a valid number.`));
+        }
+        isFirstRequest = false;
+
+        const requestItem = cloneDeep(requestItems[currentRequestIndex]);
+        const { name, pathname } = requestItem;
+
+        const start = process.hrtime();
+        const result = await runSingleRequest(
+          requestItem,
+          collectionPath,
+          runtimeVariables,
+          envVars,
+          processEnvVars,
+          brunoConfig,
+          collectionRoot,
+          runtime,
+          collection,
+          runSingleRequestByPathname,
+          globalEnvVars,
+          persistPaths,
+          runAbortSignal
+        );
+
+        results.push({
+          ...result,
+          runDuration: process.hrtime(start)[0] + process.hrtime(start)[1] / 1e9,
+          suitename: stripExtension(pathname),
+          name,
+          path: result.test?.filename || path.relative(collectionPath, pathname),
+          ...(isIterated && { iterationIndex })
+        });
+
+        sanitizeResultsForReporter(results, {
+          skipAllHeaders: reporterSkipAllHeaders,
+          skipHeaders: reporterSkipHeaders,
+          skipRequestBody: reporterSkipRequestBody || reporterSkipBody,
+          skipResponseBody: reporterSkipResponseBody || reporterSkipBody
+        });
+
+        // bail if option is set and there is a failure
+        if (bail) {
+          const requestFailure = result?.error && !result?.skipped;
+          const testFailure = result?.testResults?.find((iter) => iter.status === 'fail');
+          const assertionFailure = result?.assertionResults?.find((iter) => iter.status === 'fail');
+          const preRequestTestFailure = result?.preRequestTestResults?.find((iter) => iter.status === 'fail');
+          const postResponseTestFailure = result?.postResponseTestResults?.find((iter) => iter.status === 'fail');
+          if (requestFailure || testFailure || assertionFailure || preRequestTestFailure || postResponseTestFailure) {
+            // Pick the most specific reason for the user-facing message
+            let bailReason;
+            if (requestFailure) bailReason = 'request failure';
+            else if (assertionFailure) bailReason = 'assertion failure';
+            else if (preRequestTestFailure) bailReason = 'pre-request test failure';
+            else if (postResponseTestFailure) bailReason = 'post-response test failure';
+            else bailReason = 'test failure';
+
+            const remainingItems = createRemainingResults(currentRequestIndex, iterationIndex, 'bail');
+
+            // Synthesize "Skipped (Bail)" placeholder results for the requests that never
+            // ran due to bail. These let getRunnerSummary count them as skipped, and the
+            // summary table can distinguish them from user-initiated skips via skipReason.
+            results.push(...remainingItems);
+
+            haltRun('bail', { haltedAtRequest: name, haltedReason: bailReason, remainingRequests: remainingItems.length });
+
+            console.log(
+              '\n' + chalk.hex(constants.COLORS.ORANGE)(
+                `Bail: Stopping run, ${bailReason} in "${name}". Remaining ${remainingItems.length} request(s) skipped.`
+              )
+            );
+
+            break;
+          }
+        }
+
+        // determine next request
+        const nextRequestName = result?.nextRequestName;
+
+        if (result?.shouldStopRunnerExecution) {
+          const remainingItems = createRemainingResults(currentRequestIndex, iterationIndex, 'stopExecution');
+          results.push(...remainingItems);
+
+          haltRun('stopExecution', {
+            haltedAtRequest: name,
+            haltedReason: 'stopExecution',
+            remainingRequests: remainingItems.length
+          });
           break;
         }
-        const nextRequestIdx = requestItems.findIndex((iter) => iter.name === nextRequestName);
-        if (nextRequestIdx >= 0) {
-          currentRequestIndex = nextRequestIdx;
+
+        if (nextRequestName !== undefined) {
+          nJumps++;
+          if (nJumps > 10000) {
+            console.error(chalk.red(`Too many jumps, possible infinite loop`));
+            process.exit(constants.EXIT_STATUS.ERROR_INFINITE_LOOP);
+          }
+          if (nextRequestName === null) {
+            break;
+          }
+          const nextRequestIdx = requestItems.findIndex((iter) => iter.name === nextRequestName);
+          if (nextRequestIdx >= 0) {
+            currentRequestIndex = nextRequestIdx;
+          } else {
+            console.error('Could not find request with name \'' + nextRequestName + '\'');
+            currentRequestIndex++;
+          }
         } else {
-          console.error('Could not find request with name \'' + nextRequestName + '\'');
           currentRequestIndex++;
         }
-      } else {
-        currentRequestIndex++;
       }
     }
 
@@ -978,7 +1028,7 @@ const handler = async function (argv) {
       const reporters = {
         json: (path) => fs.writeFileSync(path, JSON.stringify(outputJson, null, 2)),
         junit: (path) => makeJUnitOutput(results, path),
-        html: (path) => makeHtmlOutput(outputJson, path, { runStartTime, runCompletionTime, environment: environmentName })
+        html: (path) => makeHtmlOutput(isIterated ? groupByIteration(results) : outputJson, path, { runStartTime, runCompletionTime, environment: environmentName })
       };
 
       for (const formatter of Object.keys(formats)) {

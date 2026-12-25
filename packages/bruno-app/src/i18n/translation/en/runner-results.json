@@ -26,6 +26,17 @@
     "RUN_REQUESTS_one": "Run {{count}} Request",
     "RUN_REQUESTS_other": "Run {{count}} Requests",
     "SELECTED_OF_TOTAL_one": "{{count}} of {{total}} selected",
-    "SELECTED_OF_TOTAL_other": "{{count}} of {{total}} selected"
+    "SELECTED_OF_TOTAL_other": "{{count}} of {{total}} selected",
+    "DATA": "Data",
+    "DATA_FILE": "Data file",
+    "CHOOSE_DATA_FILE": "Choose a CSV or JSON file",
+    "DATA_FILE_HINT": "The run is repeated for each row, with its columns as variables.",
+    "REMOVE_DATA_FILE": "Remove the data file",
+    "DATA_ROWS_one": "{{count}} row",
+    "DATA_ROWS_other": "{{count}} rows",
+    "ITERATIONS": "Iterations",
+    "ROWS_TO_RUN": "Rows to run",
+    "ALL_ROWS": "All ({{count}})",
+    "ITERATION_OF": "Iteration {{number}} of {{total}}"
   }
 }
