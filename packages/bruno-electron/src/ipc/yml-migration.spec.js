@@ -229,9 +229,9 @@ describe('migrateCollectionOnDisk', () => {
         'bruno.json',
         'collection.bru',
         'ping.bru',
-        path.join('api', 'folder.bru'),
-        path.join('api', 'get-users.bru'),
-        path.join('environments', 'Local.bru')
+        'api/folder.bru',
+        'api/get-users.bru',
+        'environments/Local.bru'
       ].sort()
     );
   });

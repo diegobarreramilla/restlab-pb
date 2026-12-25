@@ -20,7 +20,7 @@
     "dist:snap": "electron-builder --linux snap --config electron-builder-config.js",
     "pack": "electron-builder --dir",
     "test": "node --experimental-vm-modules $(npx which jest)",
-    "test:ci": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
+    "test:ci": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --maxWorkers=2 --workerIdleMemoryLimit=1GB"
   },
   "jest": {
     "testTimeout": 60000,
