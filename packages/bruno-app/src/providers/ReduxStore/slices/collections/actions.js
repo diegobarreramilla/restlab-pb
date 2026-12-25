@@ -3,6 +3,7 @@ import { parseQueryParams, extractPromptVariables, getDataTypeFromValue, nextCop
 import { DEFAULT_HTTP_ITEM_SETTINGS } from '@usebruno/common';
 import { REQUEST_TYPES, DEFAULT_COLLECTION_FORMAT, VARIABLE_ADD_SCOPES } from 'utils/common/constants';
 import cloneDeep from 'lodash/cloneDeep';
+import { cloneForSending } from 'utils/collections/clone-for-sending';
 import filter from 'lodash/filter';
 import find from 'lodash/find';
 import get from 'lodash/get';
@@ -463,7 +464,7 @@ export const sendCollectionOauth2Request = (collectionUid, itemUid) => (dispatch
       return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
-    const collectionCopy = cloneDeep(collection);
+    const collectionCopy = cloneForSending(collection);
 
     // add selected global env variables to the collection object
     const globalEnvironmentVariables = getGlobalEnvironmentVariables({
@@ -503,9 +504,9 @@ export const wsConnectOnly = (item, collectionUid) => (dispatch, getState) => {
       return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
-    const collectionCopy = cloneDeep(collection);
+    const collectionCopy = cloneForSending(collection);
 
-    const itemCopy = cloneDeep(item);
+    const itemCopy = cloneForSending(item);
 
     const requestUid = uuid();
     itemCopy.requestUid = requestUid;
@@ -625,9 +626,9 @@ export const sendRequest = (item, collectionUid) => (dispatch, getState) => {
       await dispatch(cancelRequest(item.cancelTokenUid, item, collection));
     }
 
-    const collectionCopy = cloneDeep(collection);
+    const collectionCopy = cloneForSending(collection);
 
-    const itemCopy = cloneDeep(item);
+    const itemCopy = cloneForSending(item);
 
     // add selected global env variables to the collection object
     const globalEnvironmentVariables = getGlobalEnvironmentVariables({
@@ -780,7 +781,7 @@ export const runCollectionFolder
         return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
       }
 
-      const collectionCopy = cloneDeep(collection);
+      const collectionCopy = cloneForSending(collection);
 
       // add selected global env variables to the collection object
       const globalEnvironmentVariables = getGlobalEnvironmentVariables({
@@ -2045,8 +2046,8 @@ export const generateGrpcurlCommand = (item, collectionUid) => async (dispatch, 
       return reject(new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND')));
     }
 
-    const itemCopy = cloneDeep(item);
-    const collectionCopy = cloneDeep(collection);
+    const itemCopy = cloneForSending(item);
+    const collectionCopy = cloneForSending(collection);
 
     const globalEnvironmentVariables = getGlobalEnvironmentVariables({
       globalEnvironments,
