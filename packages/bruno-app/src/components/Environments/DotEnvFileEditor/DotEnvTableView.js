@@ -3,7 +3,7 @@ import { TableVirtuoso } from 'react-virtuoso';
 import { IconTrash } from '@tabler/icons';
 import MultiLineEditor from 'components/MultiLineEditor/index';
 import DotEnvErrorMessage from './DotEnvErrorMessage';
-import { MIN_TABLE_HEIGHT } from './utils';
+import { MIN_TABLE_HEIGHT, ROWS_KEPT_BELOW_VIEW } from './utils';
 import { AUTOCOMPLETE_TRIGGER } from 'utils/common/constants';
 import { useTranslation } from 'react-i18next';
 
@@ -115,6 +115,7 @@ const DotEnvTableView = ({
           </tr>
         )}
         fixedItemHeight={35}
+        increaseViewportBy={ROWS_KEPT_BELOW_VIEW}
         computeItemKey={(index, variable) => variable.uid}
         itemContent={itemContent}
       />
