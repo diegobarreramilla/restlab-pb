@@ -2,29 +2,29 @@ name: Benchmarks
 on:
   workflow_dispatch:
     inputs:
+      os:
+        description: 'System to measure'
+        type: choice
+        options: [ubuntu, windows, macos, all]
+        default: ubuntu
       update-baseline:
         description: 'Update baseline with current results instead of comparing'
         type: boolean
         default: false
-  pull_request:
-    branches: [main, 'release/v*']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.os }}
+  cancel-in-progress: true
 
 jobs:
   benchmark:
-    name: Performance Benchmarks (${{ matrix.os }})
+    name: Performance Benchmarks (${{ matrix.os-name }})
     timeout-minutes: 60
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os-name == 'ubuntu' && 'ubuntu-24.04' || format('{0}-latest', matrix.os-name) }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
-        include:
-          - os: ubuntu-24.04
-            os-name: ubuntu
-          - os: macos-latest
-            os-name: macos
-          - os: windows-latest
-            os-name: windows
+        os-name: ${{ fromJSON(inputs.os == 'all' && '["ubuntu", "windows", "macos"]' || format('["{0}"]', inputs.os)) }}
     permissions:
       contents: write
       pull-requests: write

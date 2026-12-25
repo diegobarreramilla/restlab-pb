@@ -14,6 +14,8 @@ export default defineConfig({
   // A CI runner has one worker on a slow machine, and the first test of a file also starts the app
   timeout: process.env.CI ? 60000 : 30000,
   retries: process.env.CI ? 2 : 0,
+  // Past this many failures something general is broken, and going on would only spend CI minutes
+  maxFailures: process.env.CI ? 25 : 0,
   workers: undefined,
   reporter,
 

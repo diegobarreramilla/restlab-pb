@@ -1,10 +1,23 @@
 name: Windows Tests
+
+# Windows minutes cost more than Linux ones, so pull requests do not run these. Before merging something that
+# touches files, processes or paths, run them by hand on the branch.
 on:
   workflow_dispatch:
+    inputs:
+      e2e:
+        description: 'Also run the end-to-end tests (over four hours of machine time)'
+        type: boolean
+        default: true
   push:
     branches: [main, 'release/v*']
-  pull_request:
-    branches: [main, 'release/v*']
+    paths-ignore:
+      - 'docs/**'
+      - 'reports/**'
+      - 'research_notes/**'
+      - 'graphify-out/**'
+      - '.claude/**'
+      - '*.md'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -13,7 +26,7 @@ concurrency:
 jobs:
   unit-test:
     name: Unit Tests (Windows)
-    timeout-minutes: 60
+    timeout-minutes: 50
     runs-on: windows-latest
     permissions:
       contents: read
@@ -32,6 +45,7 @@ jobs:
 
   cli-test:
     name: CLI Tests (Windows)
+    timeout-minutes: 25
     runs-on: windows-latest
     permissions:
       checks: write
@@ -52,56 +66,24 @@ jobs:
 
       - name: Publish Test Report
         uses: EnricoMi/publish-unit-test-result-action/windows@v2
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           check_name: CLI Test Results (Windows)
           files: |
-            packages/bruno-tests/collection/junit.xml
-            packages/bruno-tests/safe-mode/junit.xml
-          comment_mode: off
-          check_run: false
-
-  cli-test-cache-modules:
-    name: CLI Tests with experimental-cache-modules (Windows)
-    runs-on: windows-latest
-    permissions:
-      checks: write
-      pull-requests: write
-      contents: read
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: Setup Node Dependencies
-        uses: ./.github/actions/common/setup-node-deps
-        with:
-          shell: pwsh
-
-      - name: Run CLI Tests
-        uses: ./.github/actions/tests/run-cli-tests
-        with:
-          shell: pwsh
-          experimental_cache_modules: 'true'
-
-      - name: Publish Test Report
-        uses: EnricoMi/publish-unit-test-result-action/windows@v2
-        if: always()
-        with:
-          check_name: CLI Test Results with experimental-cache-modules (Windows)
-          files: |
-            packages/bruno-tests/collection/junit.xml
+            packages/bruno-tests/collection/junit*.xml
             packages/bruno-tests/safe-mode/junit.xml
           comment_mode: off
           check_run: false
 
   e2e-test:
-    name: Playwright E2E Tests (Windows) ${{ matrix.shard }}/${{ matrix.shardTotal }}
-    timeout-minutes: 240
+    name: Playwright E2E Tests (Windows) ${{ matrix.shard }}/2
+    if: github.event_name == 'push' || inputs.e2e
+    timeout-minutes: 200
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        shardTotal: [4]
-        shard: [1, 2, 3, 4]
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v6
 
@@ -114,31 +96,36 @@ jobs:
         uses: ./.github/actions/tests/run-e2e-tests
         with:
           os: windows
-          shard: ${{ matrix.shard }}/${{ matrix.shardTotal }}
+          shard: ${{ matrix.shard }}/2
           shell: pwsh
 
       - name: Upload blob report
         uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: failure()
         with:
           name: blob-report-windows-${{ matrix.shard }}
           path: blob-report/
-          retention-days: 7
+          retention-days: 3
 
+  # Only puts together the reports of the parts that failed. The failure is theirs: whatever goes wrong here
+  # leaves a warning and not one more failed check.
   e2e-test-report:
     name: Merge Playwright Reports (Windows)
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.e2e-test.result == 'failure' }}
     needs: [e2e-test]
+    timeout-minutes: 10
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
 
       - name: Setup Node Dependencies
+        continue-on-error: true
         uses: ./.github/actions/common/setup-node-deps
         with:
           skip-build: 'true'
 
       - name: Download blob reports
+        continue-on-error: true
         uses: actions/download-artifact@v6
         with:
           path: all-blob-reports
@@ -146,22 +133,22 @@ jobs:
           merge-multiple: true
 
       - name: Merge into HTML report
+        continue-on-error: true
         run: npx playwright merge-reports --config=playwright.merge.config.ts ./all-blob-reports
 
       - name: Upload merged Playwright report
+        continue-on-error: true
         uses: actions/upload-artifact@v6
         with:
           name: playwright-report-windows
           path: playwright-report/
-          retention-days: 30
+          retention-days: 5
 
   ssl-test:
     name: SSL Tests (Windows)
-    timeout-minutes: 60
+    timeout-minutes: 35
     runs-on: windows-latest
     permissions:
-      checks: write
-      pull-requests: write
       contents: read
     steps:
       - uses: actions/checkout@v6
@@ -180,22 +167,24 @@ jobs:
       - name: Run Basic SSL CLI Tests
         uses: ./.github/actions/ssl/windows/run-basic-ssl-cli-tests
 
+      # Each group runs even when an earlier one fails, so that one run shows every failure
       - name: Run Custom CA Certs CLI Tests
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ssl/windows/run-custom-ca-certs-cli-tests
 
       - name: Run Client Certs CLI Tests
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ssl/windows/run-client-certs-cli-tests
 
-      - name: Run Custom CA Certs E2E Tests
+      - name: Run SSL E2E Tests
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ssl/windows/run-ssl-e2e-tests
 
   oauth1-tests:
     name: OAuth 1.0 Auth Tests (Windows)
-    timeout-minutes: 60
+    timeout-minutes: 35
     runs-on: windows-latest
     permissions:
-      checks: write
-      pull-requests: write
       contents: read
     steps:
       - uses: actions/checkout@v6
@@ -207,7 +196,9 @@ jobs:
         uses: ./.github/actions/auth/oauth1/windows/run-auth-e2e-tests
 
       - name: Start Test Server
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/auth/oauth1/windows/start-test-server
 
       - name: Run OAuth1 CLI Tests
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/auth/oauth1/windows/run-oauth1-cli-tests

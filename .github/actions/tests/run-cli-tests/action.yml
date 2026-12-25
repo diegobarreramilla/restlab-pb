@@ -1,14 +1,10 @@
 name: 'Run CLI Tests'
-description: 'Setup dependencies, start local testbench and run CLI tests'
+description: 'Setup dependencies, start local testbench and run CLI tests, with and without --experimental-cache-modules'
 inputs:
   shell:
     description: 'Shell to use (bash, pwsh)'
     required: false
     default: 'bash'
-  experimental_cache_modules:
-    description: 'Pass --experimental-cache-modules to bru run (requires developer sandbox)'
-    required: false
-    default: 'false'
 runs:
   using: 'composite'
   steps:
@@ -20,44 +16,40 @@ runs:
       shell: ${{ inputs.shell }}
       run: npm ci --prefix packages/bruno-tests/additional-context-root-lib
 
+    # The three runs always happen, so that one job shows every failure
     - name: Run Local Testbench and CLI Tests
       if: inputs.shell != 'pwsh'
-      shell: ${{ inputs.shell }}
+      shell: bash
       run: |
         npm start --workspace=packages/bruno-tests &
-        sleep 5
+        curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8081/ping
+        status=0
         cd packages/bruno-tests/collection
-        EXTRA_ARGS=""
-        if [ "${{ inputs.experimental_cache_modules }}" = "true" ]; then
-          EXTRA_ARGS="--experimental-cache-modules"
-        fi
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer $EXTRA_ARGS
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer || status=1
+        echo "=== With --experimental-cache-modules ==="
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules || status=1
+        echo "=== Safe mode ==="
         cd ../safe-mode
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit || status=1
+        exit $status
 
     - name: Run Local Testbench and CLI Tests - Windows
       if: inputs.shell == 'pwsh'
       shell: pwsh
       run: |
-        $process = Start-Process "npm.cmd" `
-          -ArgumentList "start","--workspace=packages/bruno-tests" `
-          -NoNewWindow `
-          -PassThru
+        Start-Process "npm.cmd" -ArgumentList "start","--workspace=packages/bruno-tests" -NoNewWindow
+        curl.exe --silent --fail --output NUL --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8081/ping
+        if ($LASTEXITCODE -ne 0) { Write-Error "The testbench did not start"; exit 1 }
 
-        Start-Sleep -Seconds 5
-
-        if ($process.HasExited) {
-          Write-Error "Server exited early"
-          exit 1
-        }
-
+        $status = 0
         cd packages/bruno-tests/collection
-        $bruArgs = @("run", "--env", "Prod", "--output", "junit.xml", "--format", "junit", "--sandbox", "developer")
-        if ("${{ inputs.experimental_cache_modules }}" -eq "true") {
-          $bruArgs += "--experimental-cache-modules"
-        }
-        & node ../../bruno-cli/bin/bru.js @bruArgs
-        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer
+        if ($LASTEXITCODE -ne 0) { $status = 1 }
+        Write-Host "=== With --experimental-cache-modules ==="
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules
+        if ($LASTEXITCODE -ne 0) { $status = 1 }
+        Write-Host "=== Safe mode ==="
         cd ../safe-mode
-        & node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit
+        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit
+        if ($LASTEXITCODE -ne 0) { $status = 1 }
+        exit $status
