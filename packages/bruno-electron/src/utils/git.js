@@ -10,6 +10,10 @@ let collectionPathToGitRootPathMap = new Map();
 
 const simpleGitInstances = new Map();
 
+// The app has no terminal to answer in, so git fails instead of asking there for a user or a password. Set for the
+// whole process: simple-git refuses it, and the user's own EDITOR or GIT_SSH_COMMAND, when given through `.env()`.
+process.env.GIT_TERMINAL_PROMPT = '0';
+
 // core.longpaths lifts the 260-char path limit on Windows. core.fsmonitor names a command that git runs on
 // every status; a repository that arrives in a zip could set one, so the app never uses it.
 const createSimpleGit = (baseDir) => simpleGit({
@@ -775,9 +779,7 @@ const listBranchesForRemoteUrl = async ({ url }) => {
     const output = await simpleGit({
       baseDir: os.tmpdir(),
       timeout: { block: REMOTE_BRANCH_LISTING_TIMEOUT_MS, stdOut: false, stdErr: false }
-    })
-      .env({ ...process.env, GIT_TERMINAL_PROMPT: '0' })
-      .listRemote(['--symref', url, 'HEAD', 'refs/heads/*']);
+    }).listRemote(['--symref', url, 'HEAD', 'refs/heads/*']);
 
     return parseRemoteBranches(output);
   } catch (error) {

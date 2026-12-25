@@ -5,6 +5,7 @@ const { execFileSync } = require('child_process');
 // The trust list lives in the app's profile; the tests must neither read nor write the real one.
 jest.mock('../store/git-trust', () => ({ isRepositoryTrusted: () => false, trustRepository: () => {} }));
 
+const git = require('./git');
 const gitCollection = require('./git-collection');
 
 // Real repositories in a temp folder: the point is to know the engine works with the git on this machine.
@@ -305,6 +306,27 @@ describe('the remote in the overview', () => {
 
   it('has no address when there is no remote', async () => {
     expect((await gitCollection.getOverview(await makeCommittedCollection())).remoteUrl).toBeNull();
+  });
+});
+
+describe('the branches of a remote', () => {
+  const withEnvironment = async (values, run) => {
+    const before = Object.fromEntries(Object.keys(values).map((name) => [name, process.env[name]]));
+    Object.assign(process.env, values);
+    try {
+      return await run();
+    } finally {
+      Object.entries(before).forEach(([name, value]) => value === undefined ? delete process.env[name] : (process.env[name] = value));
+    }
+  };
+
+  it('are listed before cloning it, also when the user has an editor of their own', async () => {
+    const remote = await makeCommittedCollection();
+    runGit(remote, 'branch', 'feature');
+
+    const listing = await withEnvironment({ EDITOR: 'vim', GIT_EDITOR: 'vim' }, () => git.listBranchesForRemoteUrl({ url: remote }));
+
+    expect(listing).toEqual({ branches: ['feature', 'main'], defaultBranch: 'main' });
   });
 });
 
