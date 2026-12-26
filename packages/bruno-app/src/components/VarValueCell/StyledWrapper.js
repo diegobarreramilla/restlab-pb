@@ -34,6 +34,7 @@ const StyledWrapper = styled.div`
 
   &.var-value-compact:hover .type-selector-overlay {
     opacity: 1;
+    pointer-events: auto;
   }
 
   /* Always show if a type-error warning icon is present */

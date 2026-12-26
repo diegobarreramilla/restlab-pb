@@ -5,7 +5,6 @@ const COMPACT_WIDTH_THRESHOLD = 150;
 
 const VarValueCell = ({ editor, renderTypeSelector, leadingContent, trailingContent, onCompactChange }) => {
   const [compact, setCompact] = useState(true);
-  const [hovered, setHovered] = useState(false);
   const observerRef = useRef(null);
 
   const containerRef = useCallback((node) => {
@@ -25,10 +24,7 @@ const VarValueCell = ({ editor, renderTypeSelector, leadingContent, trailingCont
   }, [onCompactChange]);
 
   const typeSelectorOverlay = renderTypeSelector && compact ? (
-    <div
-      className="type-selector-overlay"
-      style={{ pointerEvents: hovered ? 'auto' : 'none' }}
-    >
+    <div className="type-selector-overlay">
       {renderTypeSelector({ compact: true })}
     </div>
   ) : null;
@@ -37,8 +33,6 @@ const VarValueCell = ({ editor, renderTypeSelector, leadingContent, trailingCont
     <StyledWrapper
       ref={containerRef}
       className={`relative flex items-center w-full${compact ? ' var-value-compact' : ' gap-2'}`}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
       <div className="flex items-center min-w-0" style={{ flex: '1 1 0' }}>
         {leadingContent}
