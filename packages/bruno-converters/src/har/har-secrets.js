@@ -124,7 +124,7 @@ export class SecretVault {
       const replaced = this.field(name, value, host);
       return replaced === value ? whole : `${open}${replaced}`;
     });
-    const withoutAttributes = withoutElements.replace(/([\w.-]+)=("|')([^"'<>]+)\2/g, (whole, name, quote, value) => {
+    const withoutAttributes = withoutElements.replace(/(?<![\w.-])([\w.-]+)=("|')([^"'<>]+)\2/g, (whole, name, quote, value) => {
       const replaced = this.field(name, value, host);
       return replaced === value ? whole : `${name}=${quote}${replaced}${quote}`;
     });
@@ -141,7 +141,7 @@ export class SecretVault {
 
   /** Free text can still hold `name=value` and `"name": "value"` pairs. */
   plain(text, host) {
-    const withoutPairs = this.json(text, host).replace(/([\w.-]+)=([^\s&;,"'<>]+)/g, (whole, name, value) => {
+    const withoutPairs = this.json(text, host).replace(/(?<![\w.-])([\w.-]+)=([^\s&;,"'<>]+)/g, (whole, name, value) => {
       const replaced = this.field(name, value, host);
       return replaced === value ? whole : `${name}=${replaced}`;
     });

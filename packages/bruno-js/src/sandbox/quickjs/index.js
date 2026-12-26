@@ -192,7 +192,7 @@ const executeQuickJsVmAsync = async ({ script: externalScript, context: external
     addRequireShimToContext(vm, collectionPath);
     addPathShimToContext(vm);
 
-    await addLibraryShimsToContext(vm);
+    await addLibraryShimsToContext(vm, { beforeSend: bru?._beforeSend });
 
     test && __brunoTestResults && addTestShimToContext(vm, __brunoTestResults);
 

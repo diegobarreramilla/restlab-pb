@@ -2,7 +2,7 @@ import { parse } from '@babel/parser';
 
 const DYNAMIC = Symbol('dynamic');
 // `const response = await fetch(`, `return window.fetch(`...
-const STARTS_WITH_FETCH = /^\s*(?:\/\/[^\n]*\n\s*)*(?:(?:export\s+)?(?:const|let|var)\s+[^=;]+=\s*)?(?:return\s+)?(?:\(\s*)?(?:await\s+)?(?:(?:window|globalThis|self)\.)?fetch\s*\(/;
+const STARTS_WITH_FETCH = /^\s*(?:\/\/[^\n]*\n\s*)*(?:(?:export\s+)?(?:const|let|var)\s[^=;]+=\s*)?(?:return\s+)?(?:\(\s*)?(?:await\s+)?(?:(?:window|globalThis|self)\.)?fetch\s*\(/;
 
 /** `userId` and `process.env.API_URL` are values the reader does not have: they become variables of the request. */
 const variableFor = (node) => {

@@ -77,7 +77,7 @@ const VALUE_PATTERNS: { kind: SecretFindingKind; severity: SecretFindingSeverity
     re: /\b(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|sk_(live|test)_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9_-]{20,}|glpat-[A-Za-z0-9_-]{20,})\b/
   },
   // scheme://user:password@host, where the password is not a {{variable}}
-  { kind: 'password-in-url', severity: 'high', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@{}]+:(?!\{\{)[^\s/@{}]{3,}@/i }
+  { kind: 'password-in-url', severity: 'high', re: /\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s/:@{}]+:(?!\{\{)[^\s/@{}]{3,}@/i }
 ];
 
 /** The text with whatever has the shape of a credential replaced. A URL keeps its user and host. */

@@ -101,7 +101,7 @@ restlab run folder --json-file-path users.json --iteration-count 5
 
 In the environments editor, the shield next to an environment's name marks it as production. It then shows in red wherever it is chosen, and RestLab asks before sending anything that can change data with it:
 
-- POST, PUT, PATCH, DELETE and GraphQL mutations, also when a script sends them with `bru.sendRequest`. Reads go out without a question.
+- POST, PUT, PATCH, DELETE and GraphQL mutations, also when a script sends them, with `bru.sendRequest` or, in safe mode, with `axios`. Reads go out without a question.
 - gRPC calls and WebSockets, always: nothing in them says whether they write.
 - A folder or collection run asks once, and the answer holds for the whole run.
 - Your coding agent can only read in production.

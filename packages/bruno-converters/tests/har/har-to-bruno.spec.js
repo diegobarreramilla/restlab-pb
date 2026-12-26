@@ -140,6 +140,12 @@ describe('HAR import', () => {
     expect(text).toContain('<Name>ana</Name>');
   });
 
+  it.each([['text/plain', 'a.b'], ['application/xml', 'aB3']])('reads a long body without delay: %s', (mimeType, word) => {
+    const start = Date.now();
+    harToBruno(har(call({ method: 'POST', url: 'https://a.test/x', postData: { mimeType, text: word.repeat(100000) } })));
+    expect(Date.now() - start).toBeLessThan(2000);
+  });
+
   it('keeps the pages when the recording has nothing else', () => {
     expect(harToBruno(har(call({ url: 'https://a.test/list', type: 'document', mimeType: 'text/html' }))).items.map(({ name }) => name)).toEqual(['GET /list']);
   });

@@ -195,6 +195,11 @@ class Bru {
     /** @internal */
     this.scriptedRequestEntries = [];
     /**
+     * The safe mode asks this before the calls of its own axios too.
+     * @internal
+     */
+    this._beforeSend = certsAndProxyConfig?.beforeSend;
+    /**
      * Send an HTTP request from the script and wait for the response.
      *
      * Without a callback the promise rejects when the request fails. With one, the callback gets
