@@ -5,8 +5,8 @@ import { HTTP_METHODS, lineAt, joinPaths, blankComments, insideBrackets } from '
  * `pages/api/users/[id].ts` exports one that looks at the method itself.
  */
 
-const APP_ROUTE = /^((?:.*?\/)?)(?:src\/)?app\/((?:.*\/)?)route\.[mc]?[jt]s$/;
-const PAGES_ROUTE = /^((?:.*?\/)?)(?:src\/)?pages\/(api(?:\/.*)?)\.[mc]?[jt]s$/;
+const APP_ROUTE = /^((?:.*?\/)??)(?:src\/)?app\/((?:.*\/)?)route\.(?:[mc]?[jt]s|[jt]sx)$/;
+const PAGES_ROUTE = /^((?:.*?\/)??)(?:src\/)?pages\/(api(?:\/.*)?)\.[mc]?[jt]s$/;
 const UPPER = HTTP_METHODS.map((method) => method.toUpperCase());
 
 // Null when the folder is private; more than one path when the last part may be missing (`[[...slug]]`).

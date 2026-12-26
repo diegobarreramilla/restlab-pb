@@ -1,4 +1,4 @@
-import { HTTP_METHODS, lineAt, joinPaths, blankComments, insideBrackets, splitArguments, plainString, escapeRegExp } from './shared';
+import { HTTP_METHODS, lineAt, joinPaths, blankComments, insideBrackets, splitArguments, plainString } from './shared';
 
 /**
  * Go: Gin, Echo, Fiber, Chi, Gorilla Mux and `net/http`. All of them register routes on a value that is
@@ -88,11 +88,14 @@ const readGoRoutes = (files) => {
   const found = [];
   const calls = [];
 
+  const functionsByName = new Map();
+  for (const fn of functions) functionsByName.set(fn.name, [...(functionsByName.get(fn.name) || []), fn]);
+
   // The functions a call may reach. `sure` is false when the code does not say which of several it is.
   const reached = (expression, fn, wants) => {
     const parts = expression.split('.');
     const name = parts.pop();
-    const candidates = functions.filter((other) => other.name === name && wants(other));
+    const candidates = (functionsByName.get(name) || []).filter(wants);
     if (!parts.length) return { targets: candidates.filter((other) => other.file.folder === fn.file.folder), sure: true };
     const qualifier = parts[parts.length - 1];
     const inPackage = candidates.filter((other) => !other.receiver && (other.file.folder.split('/').pop() === qualifier || new RegExp(`^package[ \\t]+${qualifier}\\b`, 'm').test(other.file.content)));
@@ -279,7 +282,12 @@ const readGoRoutes = (files) => {
     }
     for (const match of content.matchAll(new RegExp(`^var[ \\t]+(\\w+)[ \\t]+${ROUTER_TYPE}[ \\t]*$`, 'gm'))) packageScope.set(`${folder}#${match[1]}`, newNode());
   }
-  functions.filter((fn) => LIBRARY.test(fn.file.content) || fn.routers.size || fn.returnsRouter || new RegExp(functions.filter((other) => other.returnsRouter || other.routers.size).map((other) => `\\b${escapeRegExp(other.name)}\\(`).join('|') || '$^').test(fn.file.content.slice(fn.from, fn.end))).forEach(walk);
+  const routerFunctions = new Set(functions.filter((fn) => fn.returnsRouter || fn.routers.size).map((fn) => fn.name));
+  const callsRouterFunction = (fn) => {
+    for (const [, name] of fn.file.content.slice(fn.from, fn.end).matchAll(/\b(\w+)\(/g)) if (routerFunctions.has(name)) return true;
+    return false;
+  };
+  functions.filter((fn) => LIBRARY.test(fn.file.content) || fn.routers.size || fn.returnsRouter || callsRouterFunction(fn)).forEach(walk);
   calls.forEach((run) => run());
 
   /** Every whole prefix a router ends up with; more than one when it is handed out more than once. */

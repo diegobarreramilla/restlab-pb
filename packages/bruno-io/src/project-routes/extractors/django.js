@@ -32,6 +32,8 @@ const VIEWSET_ACTIONS = {
   UpdateModelMixin: ['update', 'partial_update'], DestroyModelMixin: ['destroy']
 };
 
+const MAX_UNCLOSED = 20;
+
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 const cleaned = (content) => blankComments(content.replace(/("""|''')[\s\S]*?\1/g, blank), { line: ['#'], block: false });
 // `r'^x$'` and `u"x"` are plain strings; `f'...'` and `_('...')` are worked out while running.
@@ -90,6 +92,20 @@ const fromPattern = (pattern) => {
   return path;
 };
 
+/** The decorators of the definition that starts at `index`, whose arguments can take several lines. */
+const decoratorsAbove = (content, index, indentation) => {
+  let start = index;
+  for (let end = index; end > 0;) {
+    const from = content.lastIndexOf('\n', end - 2) + 1;
+    const line = content.slice(from, end);
+    const isOwnLevel = line.startsWith(indentation) && /^\S/.test(line.slice(indentation.length));
+    if (isOwnLevel && line[indentation.length] === '@') start = from;
+    else if (isOwnLevel ? line[indentation.length] !== ')' : !/^[ \t]/.test(line) || !line.startsWith(indentation)) break;
+    end = from;
+  }
+  return content.slice(start, index);
+};
+
 const readDjangoRoutes = (files) => {
   const sources = new Map(files.filter((file) => file.path.endsWith('.py') && !/(^|\/)(migrations|tests?)\//.test(file.path)).map((file) => [file.path, file.content]));
   if (![...sources].some(([, content]) => /\burlpatterns\b/.test(content))) return [];
@@ -142,9 +158,8 @@ const readDjangoRoutes = (files) => {
       const bases = match[4] && match[2] === 'class' ? insideBrackets(content, match.index + match[0].length - 1)?.text || '' : '';
       const rest = content.slice(match.index + match[0].length);
       const next = rest.search(new RegExp(`\\n[ \\t]{0,${match[1].length}}[^\\s)\\]}]`));
-      const before = content.slice(0, match.index).match(/(?:^[ \t]*@[^\n]*\n(?:[ \t]+[^\n]*\n|[ \t]*\)[^\n]*\n)*)+$/m)?.[0] || '';
       definitions.set(match[3], [...(definitions.get(match[3]) || []), {
-        file, name: match[3], isClass: match[2] === 'class', index: match.index, decorators: before,
+        file, name: match[3], isClass: match[2] === 'class', index: match.index, decorators: decoratorsAbove(content, match.index, match[1]),
         bases: splitArguments(bases).map((base) => base.replace(/\[.*$/s, '').split('.').pop().trim()),
         body: next === -1 ? rest : rest.slice(0, next), bodyFrom: match.index + match[0].length
       }]);
@@ -324,8 +339,18 @@ const readDjangoRoutes = (files) => {
       const from = match.index + match[0].length;
       let end = from;
       while (end < content.length && content[end] !== '\n') {
-        const bracket = /[([{]/.test(content[end]) ? insideBrackets(content, end) : null;
-        end = bracket ? bracket.end : end + 1;
+        if (/[([{]/.test(content[end])) {
+          const bracket = insideBrackets(content, end);
+          if (!bracket) {
+            // Never closed, as in a file being written: the value ends with its line.
+            const newline = content.indexOf('\n', end);
+            end = newline === -1 ? content.length : newline;
+            break;
+          }
+          end = bracket.end;
+        } else {
+          end += 1;
+        }
       }
       return { from, end };
     });
@@ -383,6 +408,7 @@ const readDjangoRoutes = (files) => {
     const pattern = /\b(path|re_path|url|i18n_patterns)\s*\(|\b([\w.]+)\.urls\b(?!\s*\.)|(?<=\+\s*)([A-Za-z_]\w*)(?![\w.(])/g;
     pattern.lastIndex = from;
     let match;
+    let unclosed = 0;
     while ((match = pattern.exec(content)) && match.index < end) {
       if (match[2]) {
         const router = findRouter(match[2], file);
@@ -394,7 +420,11 @@ const readDjangoRoutes = (files) => {
         continue;
       }
       const inside = insideBrackets(content, match.index + match[0].length - 1);
-      if (!inside) continue;
+      if (!inside) {
+        // One is a file being written. Many are not Python, and each search reads the file to its end.
+        if (++unclosed > MAX_UNCLOSED) return;
+        continue;
+      }
       // The language each address starts with is chosen while running.
       if (match[1] === 'i18n_patterns') {
         walkRange(file, match.index + match[0].length, inside.end - 1, { ...context, unknown: true });

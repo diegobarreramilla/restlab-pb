@@ -104,6 +104,16 @@ describe('Next.js', () => {
     expect(labels(routes)).toEqual(['DELETE /api/users/{id}', 'GET /api', 'GET /api/users/{id}', 'POST /api/pay']);
   });
 
+  it.each([
+    ['src/app/api/users/route.ts', 'GET /api/users'],
+    ['src/app/api/image/route.tsx', 'GET /api/image'],
+    ['src/pages/api/users.ts', 'GET /api/users'],
+    ['app/app/list/route.js', 'GET /app/list']
+  ])('knows the project when it is the linked folder itself: %s', (path, route) => {
+    const handler = path.includes('pages/') ? 'export default () => {};' : 'export function GET() {}';
+    expect(labels(readNextRoutes([file('package.json', '{"dependencies":{"next":"15.0.0"}}'), file(path, handler)]))).toEqual([route]);
+  });
+
   it('needs the folder to be a Next.js project', () => {
     expect(readNextRoutes([file('package.json', '{}'), file('app/x/route.ts', 'export function GET() {}')])).toEqual([]);
   });
@@ -202,6 +212,31 @@ class OrderViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
   it('says the start is not known when the settings are not in the folder', () => {
     const routes = readDjangoRoutes([file('users/urls.py', 'from . import views\nurlpatterns = [path("me/", views.me)]')]);
     expect(labels(routes)).toEqual(['GET /me/ ?']);
+  });
+});
+
+describe('a file full of brackets that never close', () => {
+  it.each(['(', '[', '{', 'path("a",'])('does not hold the app: %s', (text) => {
+    const start = Date.now();
+    readDjangoRoutes([file('urls.py', `from django.urls import path\nurlpatterns = [${text.repeat(30000)}`)]);
+    expect(Date.now() - start).toBeLessThan(3000);
+  });
+
+  it('nor does a class with many decorators', () => {
+    const start = Date.now();
+    const view = `class Users(ModelViewSet):\n${'    @extend_schema(\n        a=1,\n    )\n    @action(detail=True)\n    def one(self): pass\n'.repeat(500)}x = 1\n`;
+    readDjangoRoutes([file('views.py', `${view}@api_view(\n    ["POST"],\n)\ndef pay(request): pass\n`), file('urls.py', 'from .views import pay\nurlpatterns = [path("pay/", pay)]')]);
+    expect(Date.now() - start).toBeLessThan(2000);
+  });
+
+  it('takes the decorators of a view, written in several lines, and not those of the class above', () => {
+    const views = 'class A:\n    @api_view(["PUT"])\n    def a(self): pass\n\n@csrf_exempt\n@api_view(\n    ["POST", "DELETE"],\n)\ndef pay(request):\n    pass\n\ndef plain(request):\n    pass\n';
+    const routes = readDjangoRoutes([file('views.py', views), file('urls.py', 'from . import views\nurlpatterns = [path("pay/", views.pay), path("plain/", views.plain)]')]);
+    expect(routes.map(({ method, path }) => `${method} ${path}`).sort()).toEqual(['delete /pay/', 'get /plain/', 'post /pay/']);
+  });
+
+  it('still reads the addresses above the line being written', () => {
+    expect(labels(readDjangoRoutes([file('urls.py', 'from . import views\nurlpatterns = [path("me/", views.me)]\nurlpatterns += [path("x/", views.x)]\nother = [path(')]))).toHaveLength(2);
   });
 });
 

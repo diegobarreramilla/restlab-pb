@@ -25,7 +25,8 @@ const kindOf = (name) => {
   if (DESCRIPTION_NAME.test(name)) return 'description';
   if (MANIFESTS.test(name)) return 'manifest';
   if (name.endsWith('.d.ts') || /\.min\.js$/.test(name)) return null;
-  return SOURCE_EXTENSIONS.has(path.extname(name)) ? 'source' : null;
+  // The other `.tsx` files of a Next.js project are its pages.
+  return SOURCE_EXTENSIONS.has(path.extname(name)) || /^route\.[jt]sx$/.test(name) ? 'source' : null;
 };
 
 /** Whether a change to this path can change the routes of the project it is in. */
