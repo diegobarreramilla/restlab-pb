@@ -43,10 +43,11 @@ export const useVariablesScroll = (wrapperRef) => {
     };
 
     const handleScroll = () => {
-      const elapsed = performance.now() - mountedAt;
-      // While Virtuoso is settling, ignore forced scroll-to-top.
-      if (elapsed < SCROLL_RESTORE_GUARD_MS && target > 0 && el.scrollTop < SCROLL_TOP_EPSILON) {
-        el.scrollTop = target;
+      // Virtuoso forces the top once it settles, which on a busy computer is long after the guard below: until
+      // the user does something here, going to the top is not theirs. `resetScroll` leaves nothing to restore.
+      const restored = scrollPosRef.current || 0;
+      if (!hasUserActed && target > 0 && restored > SCROLL_TOP_EPSILON && el.scrollTop < SCROLL_TOP_EPSILON) {
+        el.scrollTop = restored;
         return;
       }
 
@@ -73,7 +74,14 @@ export const useVariablesScroll = (wrapperRef) => {
       flushSave(top);
     };
 
+    let hasUserActed = false;
+    const handleUserAction = () => {
+      hasUserActed = true;
+    };
+    const USER_ACTIONS = ['wheel', 'pointerdown', 'keydown'];
+
     el.addEventListener('scroll', handleScroll);
+    USER_ACTIONS.forEach((name) => el.addEventListener(name, handleUserAction, { capture: true, passive: true }));
 
     let rafId = 0;
     const guard = () => {
@@ -88,6 +96,7 @@ export const useVariablesScroll = (wrapperRef) => {
     return () => {
       cancelAnimationFrame(rafId);
       el.removeEventListener('scroll', handleScroll);
+      USER_ACTIONS.forEach((name) => el.removeEventListener(name, handleUserAction, { capture: true }));
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       if (zeroTimeoutRef.current) clearTimeout(zeroTimeoutRef.current);
       // Persist last known user position from the ref. Do not read el.scrollTop —
