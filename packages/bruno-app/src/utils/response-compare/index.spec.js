@@ -73,6 +73,16 @@ describe('compareResponses', () => {
     expect(compareResponses(long('a'), long('b')).body).toEqual({ comparable: false, reason: 'too-large', identical: false });
   });
 
+  it('gives up on bodies that would stop the window', () => {
+    const tooLarge = { comparable: false, reason: 'too-large', identical: false };
+    const lines = (name) => ({ data: Array.from({ length: 9000 }, (_, index) => `${name} ${index}`).join('\n') });
+    const start = Date.now();
+    expect(compareResponses(lines('a'), lines('b')).body).toEqual(tooLarge);
+    expect(Date.now() - start).toBeLessThan(5000);
+    const nested = (value) => ({ data: JSON.parse(`${'['.repeat(6000)}${value}${']'.repeat(6000)}`) });
+    expect(compareResponses(nested(1), nested(2)).body).toEqual(tooLarge);
+  });
+
   it('treats a missing body as empty', () => {
     expect(responseBodyText({})).toBe('');
     expect(compareResponses({ status: 204 }, { status: 204 }).identical).toBe(true);

@@ -61,10 +61,11 @@ const addTypedVarRow = async (
     // Wait for CodeMirror to actually take focus — otherwise the keystrokes
     // land on the still-focused name input and corrupt the row name.
     const valueEditor = namedRow.locator('[data-testid="column-value"] .CodeMirror').first();
-    await valueEditor.click({ force: true });
+    // By its left edge: in a narrow column the type selector covers the rest while the pointer is over it.
+    await valueEditor.click({ position: { x: 5, y: 5 } });
     await expect(valueEditor).toHaveClass(/CodeMirror-focused/);
     await page.keyboard.insertText(value);
-    await valueEditor.hover();
+    await valueEditor.hover({ position: { x: 5, y: 5 } });
 
     // Pick dataType from the selector menu.
     const typeTrigger = locators.dataTypeSelector.typeLabel(namedRow);
