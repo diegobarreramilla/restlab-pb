@@ -2,8 +2,10 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { usePersistedState } from 'hooks/usePersistedState';
 import {
   SCROLL_RESTORE_GUARD_MS,
+  SCROLL_RESTORE_MAX_MS,
   SCROLL_SAVE_DEBOUNCE_MS,
   SCROLL_TOP_EPSILON,
+  SCROLL_USER_ACTION_MS,
   SCROLL_ZERO_ACCEPT_DELAY_MS
 } from '../constants';
 
@@ -43,11 +45,13 @@ export const useVariablesScroll = (wrapperRef) => {
     };
 
     const handleScroll = () => {
-      // Virtuoso forces the top once it settles, which on a busy computer is long after the guard below: until
-      // the user does something here, going to the top is not theirs. `resetScroll` leaves nothing to restore.
-      const restored = scrollPosRef.current || 0;
-      if (!hasUserActed && target > 0 && restored > SCROLL_TOP_EPSILON && el.scrollTop < SCROLL_TOP_EPSILON) {
-        el.scrollTop = restored;
+      // Virtuoso forces the top once it settles, which on a busy computer is long after the guard below, and may
+      // be after the user has scrolled: going to the top is theirs only when they are doing something here.
+      // `resetScroll` leaves nothing to go back to.
+      const known = scrollPosRef.current || 0;
+      const isTheirs = hasPressed || performance.now() - lastActionAt < SCROLL_USER_ACTION_MS;
+      if (!isTheirs && known > SCROLL_TOP_EPSILON && el.scrollTop < SCROLL_TOP_EPSILON) {
+        el.scrollTop = known;
         return;
       }
 
@@ -74,9 +78,12 @@ export const useVariablesScroll = (wrapperRef) => {
       flushSave(top);
     };
 
-    let hasUserActed = false;
-    const handleUserAction = () => {
-      hasUserActed = true;
+    let lastActionAt = -Infinity;
+    // Dragging the scrollbar says nothing after the press.
+    let hasPressed = false;
+    const handleUserAction = ({ type }) => {
+      lastActionAt = performance.now();
+      hasPressed = type === 'pointerdown';
     };
     const USER_ACTIONS = ['wheel', 'pointerdown', 'keydown'];
 
@@ -84,8 +91,14 @@ export const useVariablesScroll = (wrapperRef) => {
     USER_ACTIONS.forEach((name) => el.addEventListener(name, handleUserAction, { capture: true, passive: true }));
 
     let rafId = 0;
+    // On a busy computer the rows may get their height after the guard's time: until then there is nowhere to
+    // scroll to and no scroll event either, so it goes on until the position is back or the user does something.
+    let isRestored = target === 0;
     const guard = () => {
-      if (performance.now() - mountedAt >= SCROLL_RESTORE_GUARD_MS) return;
+      isRestored = isRestored || Math.abs(el.scrollTop - target) <= 1;
+      const elapsed = performance.now() - mountedAt;
+      const isWaitingForRows = !isRestored && lastActionAt === -Infinity && elapsed < SCROLL_RESTORE_MAX_MS;
+      if (elapsed >= SCROLL_RESTORE_GUARD_MS && !isWaitingForRows) return;
       if (target > 0 && Math.abs(el.scrollTop - target) > 1) {
         el.scrollTop = target;
       }
