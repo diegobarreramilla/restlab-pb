@@ -9,7 +9,7 @@ const COLLECTION_FILE_ORIGINAL = `meta {
 }
 
 vars:pre-request {
-  host: https://testbench-sanity.usebruno.com
+  host: http://localhost:8081
   existingCollVar: original-coll-value
 }
 `;
