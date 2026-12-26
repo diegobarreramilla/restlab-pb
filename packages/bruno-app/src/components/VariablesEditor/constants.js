@@ -21,12 +21,18 @@ export const SCROLL_SAVE_DEBOUNCE_MS = 200;
  */
 export const SCROLL_RESTORE_GUARD_MS = 400;
 
+/** The longest wait for rows that are not tall enough yet to scroll back to where they were. */
+export const SCROLL_RESTORE_MAX_MS = 5000;
+
 /**
  * A scrollTop under this many pixels counts as "at the top". Exact 0 is too
  * strict: layout, subpixel rounding, and Virtuoso's brief reset often leave
  * 1-4px. 5 stays small enough that a real user scroll is not read as the top.
  */
 export const SCROLL_TOP_EPSILON = 5;
+
+/** How long after a wheel or a key the scroll it causes, smooth or with inertia, may still be moving. */
+export const SCROLL_USER_ACTION_MS = 1000;
 
 /**
  * How long to wait before accepting a near-zero scrollTop as the user's real
