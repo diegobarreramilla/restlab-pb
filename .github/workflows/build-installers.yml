@@ -35,7 +35,7 @@ jobs:
             os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       - name: Check the tag matches the app version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -111,7 +111,7 @@ jobs:
       contents: write
     steps:
       # Checkout first: it cleans the workspace, which would delete the downloaded installers.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Setup Node Dependencies
         uses: ./.github/actions/common/setup-node-deps
