@@ -41,6 +41,40 @@ describe('axios shim tests', () => {
     }
   });
 
+  describe('asking before a call goes out', () => {
+    const run = async (code, beforeSend) => {
+      await addAxiosShimToContext(vm, { beforeSend });
+      const promise = vm.unwrapResult(vm.evalCode(`(async () => ${code})()`));
+      const handle = await promise.consume((pending) => vm.resolvePromise(pending));
+      return handle.error ? { error: handle.error.consume(vm.dump) } : { value: handle.value.consume(vm.dump) };
+    };
+
+    it.each([
+      ['axios.post(\'https://a.test/x\', { a: 1 })', 'post', 'https://a.test/x'],
+      ['axios.delete(\'https://a.test/x\')', 'delete', 'https://a.test/x'],
+      ['axios.get(\'/x\', { baseURL: \'https://a.test\' })', 'get', 'https://a.test/x'],
+      ['axios({ method: \'PUT\', url: \'https://a.test/x\' })', 'PUT', 'https://a.test/x'],
+      ['axios(\'https://a.test/x\', { method: \'patch\' })', 'patch', 'https://a.test/x'],
+      ['axios(\'https://a.test/x\')', 'get', 'https://a.test/x'],
+      ['requireObject.axios.post(\'https://a.test/x\')', 'post', 'https://a.test/x']
+    ])('%s: a no means nothing is sent', async (code, method, url) => {
+      const beforeSend = jest.fn().mockRejectedValue(new Error('Not sent'));
+      const { error } = await run(code, beforeSend);
+
+      expect(beforeSend).toHaveBeenCalledWith(expect.objectContaining({ method, url }));
+      expect(error.message).toBe('Not sent');
+      [axios, axios.get, axios.post, axios.put, axios.patch, axios.delete].forEach((send) => expect(send).not.toHaveBeenCalled());
+    });
+
+    it('sends once it is allowed', async () => {
+      axios.post.mockResolvedValue({ status: 201, headers: {}, data: 'ok' });
+      const { value } = await run('axios.post(\'https://a.test/x\', { a: 1 })', jest.fn().mockResolvedValue());
+
+      expect(value.status).toBe(201);
+      expect(axios.post).toHaveBeenCalledWith('https://a.test/x', { a: 1 });
+    });
+  });
+
   describe('successful requests', () => {
     it('should resolve axios.get with response data', async () => {
       const mockResponse = {

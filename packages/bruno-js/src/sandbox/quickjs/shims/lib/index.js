@@ -4,9 +4,9 @@ const addPathShimToContext = require('./path');
 const addUuidShimToContext = require('./uuid');
 const addJwtShimToContext = require('./jwt');
 
-const addLibraryShimsToContext = async (vm) => {
+const addLibraryShimsToContext = async (vm, { beforeSend } = {}) => {
   await addNanoidShimToContext(vm);
-  await addAxiosShimToContext(vm);
+  await addAxiosShimToContext(vm, { beforeSend });
   await addUuidShimToContext(vm);
   await addPathShimToContext(vm);
   await addJwtShimToContext(vm);

@@ -46,7 +46,7 @@ const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'TRACE']);
 
 // Strings and comments may hold any word, and a field may be called `mutation`: only the outermost level counts.
 const hasMutation = (query: string): boolean => {
-  const code = query.replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|#[^\n]*/g, ' ');
+  const code = query.replace(/"""[\s\S]*?"""|"(?:\\.|[^"\\\r\n])*"|#[^\r\n]*/g, ' ');
   let depth = 0;
   for (const token of code.match(/[{}()]|[A-Za-z_]\w*/g) || []) {
     if (token === '{' || token === '(') depth += 1;

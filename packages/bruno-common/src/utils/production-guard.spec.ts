@@ -44,6 +44,7 @@ describe('mayChangeData', () => {
     expect(graphql('{ mutation { id } }')).toBe(false);
     expect(graphql('# mutation\nquery Q($a: String = "mutation") { a(b: $a) }')).toBe(false);
     expect(graphql('mutation { pay(id: 1) { ok } }')).toBe(true);
+    expect(graphql('{ a } # note\rmutation { pay(id: 1) { ok } }')).toBe(true);
     expect(graphql('fragment F on Order { id } mutation Pay { pay { ...F } }')).toBe(true);
     expect(mayChangeData({ method: 'POST', isGraphql: true, data: JSON.stringify({ query: '{ a }' }) })).toBe(false);
   });

@@ -24,7 +24,8 @@ const writeCollection = (folder: string, port: number) => {
     'environments/local.bru': `vars {\n  host: http://127.0.0.1:${port}\n}\n`,
     'read.bru': 'meta {\n  name: read\n  type: http\n  seq: 1\n}\n\nget {\n  url: {{host}}/orders\n  body: none\n  auth: none\n}\n',
     'remove.bru': 'meta {\n  name: remove\n  type: http\n  seq: 2\n}\n\ndelete {\n  url: {{host}}/orders/1?key=supersecret\n  body: none\n  auth: none\n}\n',
-    'login.bru': 'meta {\n  name: login\n  type: http\n  seq: 3\n}\n\nget {\n  url: {{host}}/me\n  body: none\n  auth: none\n}\n\nscript:pre-request {\n  await bru.sendRequest({ method: \'POST\', url: bru.interpolate(\'{{host}}/login\') });\n}\n'
+    'login.bru': 'meta {\n  name: login\n  type: http\n  seq: 3\n}\n\nget {\n  url: {{host}}/me\n  body: none\n  auth: none\n}\n\nscript:pre-request {\n  await bru.sendRequest({ method: \'POST\', url: bru.interpolate(\'{{host}}/login\') });\n}\n',
+    'axios.bru': 'meta {\n  name: axios\n  type: http\n  seq: 4\n}\n\nget {\n  url: {{host}}/me\n  body: none\n  auth: none\n}\n\nscript:pre-request {\n  const axios = require(\'axios\');\n  await axios.delete(bru.interpolate(\'{{host}}/orders/2\'));\n}\n'
   };
   for (const [name, content] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(folder, name)), { recursive: true });
@@ -103,6 +104,13 @@ test.describe('Environments marked as production', () => {
         expect(received).toEqual(['GET /orders']);
       });
 
+      await test.step('So is what a script sends with axios', async () => {
+        await send('axios');
+        await expect.poll(() => questions(electronApp)).toHaveLength(3);
+        expect((await questions(electronApp))[2]).toContain('A script wants to send DELETE to production (prod)');
+        expect(received).toEqual(['GET /orders']);
+      });
+
       await test.step('Accepted, it goes out', async () => {
         await answerDialogs(electronApp, true);
         await send('remove');
@@ -114,7 +122,7 @@ test.describe('Environments marked as production', () => {
         await answerDialogs(electronApp, true);
         received.length = 0;
         await runCollection(page, COLLECTION);
-        await expect.poll(() => received).toEqual(['GET /orders', 'DELETE /orders/1', 'POST /login', 'GET /me']);
+        await expect.poll(() => received).toEqual(['GET /orders', 'DELETE /orders/1', 'POST /login', 'GET /me', 'DELETE /orders/2', 'GET /me']);
         expect(await questions(electronApp)).toHaveLength(1);
       });
 

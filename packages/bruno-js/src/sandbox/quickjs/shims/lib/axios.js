@@ -28,12 +28,21 @@ const buildAxiosErrorData = (err) => {
   };
 };
 
-const addAxiosShimToContext = async (vm) => {
+// The method and address of `axios.post(url, …)`, `axios(url, config)` or `axios(config)`.
+const describeCall = (args, method) => {
+  const [first, second] = args;
+  const config = typeof first === 'string' ? { ...second, url: first } : first || {};
+  return { method: method || config.method || 'get', url: config.baseURL && !/^[a-z][a-z\d+.-]*:\/\//i.test(config.url || '') ? `${config.baseURL}${config.url || ''}` : config.url };
+};
+
+/** `beforeSend` is asked before each call, as for `bru.sendRequest`; when it rejects, nothing goes out. */
+const addAxiosShimToContext = async (vm, { beforeSend } = {}) => {
   methods?.forEach((method) => {
     const axiosHandle = vm.newFunction(method, (...args) => {
       const nativeArgs = args.map(vm.dump);
       const promise = vm.newPromise();
-      axios[method](...nativeArgs)
+      Promise.resolve(beforeSend?.(describeCall(nativeArgs, method)))
+        .then(() => axios[method](...nativeArgs))
         .then((response) => {
           const { status, headers, data } = response || {};
           promise.resolve(marshallToVm(cleanJson({ status, headers, data }), vm));
@@ -50,7 +59,8 @@ const addAxiosShimToContext = async (vm) => {
   const axiosHandle = vm.newFunction('axios', (...args) => {
     const nativeArgs = args.map(vm.dump);
     const promise = vm.newPromise();
-    axios(...nativeArgs)
+    Promise.resolve(beforeSend?.(describeCall(nativeArgs)))
+      .then(() => axios(...nativeArgs))
       .then((response) => {
         const { status, headers, data } = response || {};
         promise.resolve(marshallToVm(cleanJson({ status, headers, data }), vm));
