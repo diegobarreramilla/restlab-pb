@@ -85,7 +85,7 @@ jobs:
         shell: bash
         run: ls -la packages/bruno-electron/out/restlab_*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installers-${{ matrix.name }}
           path: |
