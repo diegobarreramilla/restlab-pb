@@ -1,0 +1,64 @@
+import styled from 'styled-components';
+
+const StyledWrapper = styled.nav`
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  padding: 6px 8px 14px;
+
+  .module {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 5px 10px;
+    border-radius: var(--t-border-radius-base);
+    font-size: 13.5px;
+    line-height: 20px;
+    color: var(--t-colors-text-muted);
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--t-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--t-brand);
+      outline-offset: -2px;
+    }
+
+    &.active {
+      background: ${(props) => props.theme.sidebar.collection.item.hoverBg};
+      color: var(--t-text);
+      font-weight: 500;
+    }
+  }
+
+  .module-fact {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--t-colors-text-muted);
+  }
+
+  .bad {
+    color: var(--t-colors-text-danger);
+  }
+
+  &.inline {
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+    -webkit-app-region: no-drag;
+
+    .module {
+      padding: 3px 10px;
+      font-size: 12.5px;
+    }
+  }
+`;
+
+export default StyledWrapper;

@@ -1,0 +1,25 @@
+meta {
+  name: Create order
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/echo/json?token={{token}}
+  body: json
+  auth: none
+}
+
+params:query {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "id": 42
+  }
+}
+
+vars:post-response {
+  orderId: res.body.id
+}

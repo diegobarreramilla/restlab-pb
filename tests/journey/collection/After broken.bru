@@ -1,0 +1,15 @@
+meta {
+  name: After broken
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{host}}/ping?x={{never}}
+  body: none
+  auth: none
+}
+
+params:query {
+  x: {{never}}
+}

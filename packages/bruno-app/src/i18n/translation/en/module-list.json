@@ -1,0 +1,13 @@
+{
+  "MODULE_LIST": {
+    "NO_ENVIRONMENT": "None chosen",
+    "ERROR": "Error",
+    "CHANGED": "Changed",
+    "UP_TO_DATE": "Up to date",
+    "RUNNING": "Running",
+    "FAILED_one": "{{count}} failed",
+    "FAILED_other": "{{count}} failed",
+    "PASSED_one": "{{count}} passed",
+    "PASSED_other": "{{count}} passed"
+  }
+}

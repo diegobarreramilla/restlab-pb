@@ -1,0 +1,15 @@
+meta {
+  name: Broken
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{host}}/does-not-exist
+  body: none
+  auth: none
+}
+
+vars:post-response {
+  never: res.body.never
+}

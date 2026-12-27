@@ -1,6 +1,7 @@
 {
   "COMMANDS": {
     "SHOW_REQUESTS": "Show requests",
+    "SHOW_JOURNEY": "Show the journey of the data",
     "SHOW_ENVIRONMENTS": "Show environments",
     "SHOW_SPECIFICATION": "Show the OpenAPI specification",
     "SHOW_SIMULATOR": "Show the mock server",

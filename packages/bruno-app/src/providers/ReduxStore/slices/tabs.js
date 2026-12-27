@@ -101,6 +101,7 @@ export const tabsSlice = createSlice({
       const nonReplaceableTabTypes = [
         'variables',
         'collection-runner',
+        'journey',
         'environment-settings',
         'global-environment-settings',
         'preferences',

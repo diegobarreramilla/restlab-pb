@@ -35,6 +35,7 @@ import i18n from 'src/i18n';
 
 export const MODULES = {
   requests: 'MODULES.REQUESTS',
+  journey: 'MODULES.JOURNEY',
   environments: 'MODULES.ENVIRONMENTS',
   specification: 'MODULES.SPECIFICATION',
   simulator: 'MODULES.SIMULATOR',
@@ -47,6 +48,7 @@ export const MODULES = {
 const REQUEST_TAB_TYPES = ['http-request', 'graphql-request', 'grpc-request', 'ws-request'];
 
 const MODULE_BY_TAB_TYPE = {
+  'journey': 'journey',
   'environment-settings': 'environments',
   'global-environment-settings': 'environments',
   'openapi-sync': 'specification',
@@ -213,6 +215,13 @@ export const MODULE_COMMANDS = [
     run: ({ getState, dispatch }) => focusCollectionTab(getState, dispatch, (tabs) =>
       tabs.filter((tab) => REQUEST_TAB_TYPES.includes(tab.type)).pop()
     )
+  },
+  {
+    id: 'modules.journey',
+    module: 'journey',
+    label: 'COMMANDS.SHOW_JOURNEY',
+    keyBindings: ['showModule8'],
+    run: openCollectionTab('journey', (collection) => `${collection.uid}-journey`)
   },
   {
     id: 'modules.environments',
