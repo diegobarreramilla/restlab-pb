@@ -5,17 +5,15 @@ import {
   openRequest,
   sendRequest,
   selectResponsePaneTab,
-  closeAllCollections,
-  waitForCollectionMount
+  waitForCollectionMount,
+  waitForReadyPage
 } from '../../utils/page';
 
 test.describe('Collection Default Environment', () => {
-  test.afterEach(async ({ pageWithUserData: page }) => {
-    // cleanup: close all collections
-    await closeAllCollections(page);
-  });
-
-  test('applies the configured default environment on first open', async ({ pageWithUserData: page }) => {
+  // Each test starts the app anew: the default applies on the first open, and an app shared with the previous test
+  // would already have its collections opened or closed.
+  test('applies the configured default environment on first open', async ({ restartApp }) => {
+    const page = await waitForReadyPage(await restartApp());
     const { environment } = buildCommonLocators(page);
 
     // Fresh userData, no saved selection for this collection path, so the default
@@ -31,7 +29,8 @@ test.describe('Collection Default Environment', () => {
     await expect(environment.currentEnvironment()).toContainText('prod');
   });
 
-  test('selects no environment when the configured default does not match any environment', async ({ pageWithUserData: page }) => {
+  test('selects no environment when the configured default does not match any environment', async ({ restartApp }) => {
+    const page = await waitForReadyPage(await restartApp());
     const { environment } = buildCommonLocators(page);
 
     // This collection configures presets.defaultEnvironment: "staging", but only prod/dev exist.
@@ -44,7 +43,8 @@ test.describe('Collection Default Environment', () => {
     await expect(environment.currentEnvironment()).toContainText('No Environment');
   });
 
-  test('resolves request variables from the default environment (verified in Timeline)', async ({ pageWithUserData: page }) => {
+  test('resolves request variables from the default environment (verified in Timeline)', async ({ restartApp }) => {
+    const page = await waitForReadyPage(await restartApp());
     // The collection's default environment (prod) sets host=http://localhost:8081.
     // On first open it is auto-selected, so {{host}} must resolve to it at send time.
     const { environment } = buildCommonLocators(page);
