@@ -19,6 +19,7 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti.
 * **La comparación con el código conoce campos, tipos y cabeceras.** Con una descripción OpenAPI, el resumen de la colección enumera lo que a cada petición le falta, lo que envía sin estar descrito y lo que envía con otro tipo.
 * **Y añade lo que falta.** Acepta el arreglo propuesto y la petición gana los parámetros, las cabeceras y los campos obligatorios que le faltan, con los valores de ejemplo de la descripción.
+* **Lo ves sin buscarlo.** Junto a Peticiones, la barra lateral dice cuántas diferencias hay con tu proyecto. Púlsalas para ver la lista.
 * **Más backends.** RestLab también lee las rutas de NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux y `net/http`), Laravel y Ruby on Rails.
 * **Código y logs en un paso.** Elige la carpeta de tu proyecto y RestLab pregunta a qué backend llama la colección, si hay varios, y ofrece los logs del contenedor Docker que contesta por él.
 * **Una colección a partir de tu código.** Elige la carpeta de tu proyecto y RestLab crea las peticiones que faltan, sin enviar ninguna. Si tu servidor publica una descripción OpenAPI, puede leer ahí qué recibe cada ruta.

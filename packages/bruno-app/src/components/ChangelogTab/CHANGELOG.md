@@ -19,6 +19,7 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **Runs in the right order.** Runs tells you when a request goes before the one that gives it a value, and sorts them for you.
 * **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
 * **And adds what is missing.** Accept the proposed fix and the request gains the required parameters, headers and fields it lacks, with the example values of the description.
+* **You see it without looking for it.** Beside Requests, the sidebar says how many differences there are with your project. Click them to see the list.
 * **More backends.** RestLab also reads the routes of NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux and `net/http`), Laravel and Ruby on Rails.
 * **Code and logs in one step.** Choose your project's folder and RestLab asks which backend the collection calls, when there are several, and offers the logs of the Docker container that answers for it.
 * **A collection from your code.** Choose your project's folder and RestLab creates the requests that are missing, without sending any. If your server publishes an OpenAPI description, it can read there what each route takes.

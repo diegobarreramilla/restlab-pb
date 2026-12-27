@@ -97,6 +97,13 @@ test.describe('Differences between a collection and the code of its project', ()
         expect(contentsOf(collectionDir)).toEqual(savedCollection);
       });
 
+      await test.step('The sidebar counts them from any tab, and leads to the list', async () => {
+        const notice = page.getByTestId('module-drift-notice');
+        await expect(notice).toHaveText('2 differences');
+        await notice.click();
+        await expect(locators.driftToggle()).toBeVisible();
+      });
+
       await test.step('The proposed fix is shown as a diff, goes into the unsaved changes, and is written only on save', async () => {
         await openCollectionSettings(page, 'drift-shop');
         await locators.driftToggle().click();

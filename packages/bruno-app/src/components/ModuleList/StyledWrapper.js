@@ -6,9 +6,13 @@ const StyledWrapper = styled.nav`
   flex: 0 0 auto;
   padding: 6px 8px 14px;
 
-  .module {
+  .module-row {
     position: relative;
+  }
+
+  .module {
     display: flex;
+    width: 100%;
     align-items: baseline;
     justify-content: space-between;
     gap: 14px;

@@ -4,6 +4,8 @@
     "ERROR": "Error",
     "CHANGED": "Changed",
     "UP_TO_DATE": "Up to date",
+    "DIFFERENCES_one": "{{count}} difference",
+    "DIFFERENCES_other": "{{count}} differences",
     "RUNNING": "Running",
     "FAILED_one": "{{count}} failed",
     "FAILED_other": "{{count}} failed",

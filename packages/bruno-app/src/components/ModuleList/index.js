@@ -6,6 +6,7 @@ import { HotkeysContext } from 'providers/Hotkeys';
 import { preloadModuleScreens } from 'components/ModuleScreens';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import { MODULE_FACTS } from './facts';
+import DriftNotice from './DriftNotice';
 import StyledWrapper from './StyledWrapper';
 
 /**
@@ -34,18 +35,20 @@ const ModuleList = ({ collection, inline = false }) => {
         const shortcut = shortcutText(command.keyBindings[0]);
         const Fact = !inline && collection && MODULE_FACTS[command.module];
         return (
-          <button
-            key={command.id}
-            type="button"
-            className={isActive ? 'module active' : 'module'}
-            aria-current={isActive ? 'page' : undefined}
-            title={shortcut ? `${t(command.label)} (${shortcut})` : t(command.label)}
-            onClick={() => runCommand(command.id)}
-            data-testid={`module-nav-${command.module}`}
-          >
-            <span className="module-name">{t(MODULES[command.module])}</span>
-            {Fact && <span className="module-fact" data-testid={`module-fact-${command.module}`}><Fact collection={collection} /></span>}
-          </button>
+          <div key={command.id} className="module-row">
+            <button
+              type="button"
+              className={isActive ? 'module active' : 'module'}
+              aria-current={isActive ? 'page' : undefined}
+              title={shortcut ? `${t(command.label)} (${shortcut})` : t(command.label)}
+              onClick={() => runCommand(command.id)}
+              data-testid={`module-nav-${command.module}`}
+            >
+              <span className="module-name">{t(MODULES[command.module])}</span>
+              {Fact && <span className="module-fact" data-testid={`module-fact-${command.module}`}><Fact collection={collection} /></span>}
+            </button>
+            {!inline && collection && command.module === 'requests' && <DriftNotice collection={collection} />}
+          </div>
         );
       })}
     </StyledWrapper>
