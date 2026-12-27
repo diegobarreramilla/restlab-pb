@@ -61,6 +61,7 @@ Una petición suele necesitar algo que respondió otra: el token del inicio de s
 - **Enviar los pasos que necesita** envía, en orden, solo aquellos cuyo valor falta. Cuando no falta ninguno, los repite todos. Se detiene en el primero que falla y dice cuál es.
 - El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
 - El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
+- Si el servidor responde 401 y las credenciales las da otra petición, la respuesta ofrece **Enviar “Log in” y repetir**: envía esa petición y después la tuya con el token nuevo. Dice qué va a enviar, y no envía nada hasta que lo pulsas.
 
 Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez. No se pueden seguir los valores que un script guarda con un nombre que no está escrito, como `bru.setVar(nombre, …)`.
 

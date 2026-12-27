@@ -41,6 +41,9 @@ const activeBody = (body) => {
   return body?.mode && body.mode !== 'none' ? body[names[body.mode] || body.mode] : null;
 };
 
+const CREDENTIAL_HEADER = /^(authorization|cookie)$|token|api-?key|session/i;
+const credentialHeaders = (headers) => (headers || []).filter(({ name }) => CREDENTIAL_HEADER.test(name));
+
 const ownVariablesByRequest = new WeakMap();
 
 /** What a request says by itself, cached while the request does not change. */
@@ -50,17 +53,24 @@ const readRequest = (item) => {
 
   const uses = new Set();
   const gives = new Set();
+  const credentials = new Set();
   collectUses([request.url, request.headers || [], request.params || [], activeBody(request.body), request.vars?.req || [], request.metadata || []], uses);
-  if (request.auth?.mode && !['inherit', 'none'].includes(request.auth.mode)) collectUses(request.auth[request.auth.mode], uses);
+  if (request.auth?.mode && !['inherit', 'none'].includes(request.auth.mode)) collectUses(request.auth[request.auth.mode], credentials);
+  collectUses(credentialHeaders(request.headers), credentials);
+  credentials.forEach((name) => uses.add(name));
   collectFromScripts([request.script?.req], SCRIPT_USE, uses);
 
   (request.vars?.res || []).forEach((variable) => variable.enabled !== false && variable.name && gives.add(variable.name));
   collectFromScripts([request.script?.res, request.tests], SCRIPT_GIFT, gives);
 
   // A variable of the request itself has its value here, whatever its name says elsewhere.
-  (request.vars?.req || []).forEach((variable) => variable.enabled !== false && uses.delete(variable.name));
+  (request.vars?.req || []).forEach((variable) => {
+    if (variable.enabled === false) return;
+    uses.delete(variable.name);
+    credentials.delete(variable.name);
+  });
 
-  const read = { uses: [...uses], gives: [...gives], inheritsAuth: request.auth?.mode === 'inherit', url: request.url || '', method: request.method || '' };
+  const read = { uses: [...uses], gives: [...gives], credentials: [...credentials], inheritsAuth: request.auth?.mode === 'inherit', url: request.url || '', method: request.method || '' };
   ownVariablesByRequest.set(request, read);
   return read;
 };
@@ -69,12 +79,14 @@ const inheritedFrom = (holder, inherited) => {
   const request = rootOf(holder);
   const headers = new Set(inherited.headers);
   collectUses(request.headers || [], headers);
+  const inCredentialHeaders = new Set(inherited.inCredentialHeaders);
+  collectUses(credentialHeaders(request.headers), inCredentialHeaders);
   let { auth } = inherited;
   if (request.auth?.mode && !['inherit', 'none'].includes(request.auth.mode)) {
     auth = new Set();
     collectUses(request.auth[request.auth.mode], auth);
   }
-  return { headers, auth };
+  return { headers, inCredentialHeaders, auth };
 };
 
 const buildIndex = (collection) => {
@@ -85,15 +97,17 @@ const buildIndex = (collection) => {
     (items || []).forEach((item) => {
       if (isItemARequest(item)) {
         const own = readRequest(item);
-        const uses = new Set([...own.uses, ...inherited.headers, ...(own.inheritsAuth ? inherited.auth : [])]);
-        nodes.set(item.uid, { uid: item.uid, item, folder, uses: [...uses], gives: own.gives, url: own.url, method: own.method });
+        const inheritedAuth = own.inheritsAuth ? [...inherited.auth] : [];
+        const uses = new Set([...own.uses, ...inherited.headers, ...inheritedAuth]);
+        const credentials = new Set([...own.credentials, ...inherited.inCredentialHeaders, ...inheritedAuth]);
+        nodes.set(item.uid, { uid: item.uid, item, folder, uses: [...uses], credentials: [...credentials], gives: own.gives, url: own.url, method: own.method });
         own.gives.forEach((name) => givers.set(name, [...(givers.get(name) || []), item.uid]));
       } else if (item.items) {
         visit(item.items, inheritedFrom(item, inherited), item);
       }
     });
   };
-  visit(collection.items, inheritedFrom(collection, { headers: new Set(), auth: new Set() }), null);
+  visit(collection.items, inheritedFrom(collection, { headers: new Set(), inCredentialHeaders: new Set(), auth: new Set() }), null);
 
   return { nodes, givers };
 };
@@ -284,4 +298,24 @@ export const stepsToSend = (collection, uid, { all = false } = {}) => {
   };
   visit(uid);
   return steps;
+};
+
+/**
+ * The steps that get new credentials for a request and send it again: the requests whose answers give what its
+ * authentication takes, even if there is a value already, since that value is the one the server no longer accepts.
+ * Empty when no answer of the collection gives it.
+ */
+export const stepsToRenew = (collection, uid) => {
+  const index = readJourney(collection);
+  const steps = new Set();
+  const seen = new Set([uid]);
+  const visit = (current) => (index.nodes.get(current)?.credentials || []).forEach((name) => {
+    const giver = giverOf(index, name, current);
+    if (!giver || seen.has(giver)) return;
+    seen.add(giver);
+    visit(giver);
+    stepsToSend(collection, giver).filter((step) => step !== uid).forEach((step) => steps.add(step));
+  });
+  visit(uid);
+  return steps.size ? [...steps, uid] : [];
 };

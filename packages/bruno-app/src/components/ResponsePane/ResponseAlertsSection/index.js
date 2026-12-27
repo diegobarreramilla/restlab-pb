@@ -5,6 +5,7 @@ import ResponseErrorsCard from '../ResponseErrorsCard';
 import UnresolvedVariablesInfo from '../UnresolvedVariablesInfo';
 import FailureExplanation from '../FailureExplanation';
 import ServerErrorDetails from '../ServerErrorDetails';
+import RenewCredentials from '../RenewCredentials';
 import SecurityFindings from '../SecurityFindings';
 import { dismissFailureExplanation, dismissSecurityFindings } from 'providers/ReduxStore/slices/collections';
 import { explainRequestFailure } from 'utils/request-failures';
@@ -64,6 +65,7 @@ const ResponseAlertsSection = ({ item, collection, responsePaneErrors, explainsF
           onDismiss={() => dispatch(dismissFailureExplanation({ collectionUid: collection.uid, itemUid: item.uid }))}
           offerAgentReport
         >
+          {item.response.status === 401 && <RenewCredentials item={item} collection={collection} />}
           {item.response.status >= 500 && <ServerErrorDetails key={item.requestUid} item={item} collection={collection} />}
         </FailureExplanation>
       )}

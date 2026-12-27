@@ -59,6 +59,7 @@ A request often needs something another one answered: the token of the login, th
 - **Send the steps it needs** sends, in order, only the ones whose value is missing. When nothing is missing it sends them all again. It stops at the first one that fails and says which.
 - The count of values opens a table with each one, what it is now and where it comes from. Secrets stay hidden.
 - The **Journey** module (Alt+8) shows the whole collection joined that way. Choose a request to see what it takes and gives, and to send everything up to it.
+- When the server answers 401 and the credentials come from another request, the response offers **Send “Log in” and repeat**: it sends that request, and then yours with the new token. It names what it will send, and sends nothing until you press it.
 
 Sending the steps really sends them: if one creates an order, it creates another each time. Values built inside a script with a name that is not written out, such as `bru.setVar(name, …)`, cannot be followed.
 
