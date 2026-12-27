@@ -80,6 +80,7 @@ const StyledWrapper = styled.div`
   }
 
   .collection-path {
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
     white-space: nowrap;

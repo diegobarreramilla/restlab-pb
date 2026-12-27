@@ -62,6 +62,10 @@ const StyledWrapper = styled.div`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+
+  .response-item-endpoint {
+    font-family: var(--ui-mono);
+  }
 `;
 
 export default StyledWrapper;
