@@ -1,4 +1,5 @@
 import { openApiToBruno } from '@usebruno/converters';
+import { withOnlyPaths } from './used-components';
 
 /**
  * Turns an OpenAPI or Swagger description into the routes the URL bar can suggest, and works out which of
@@ -41,13 +42,15 @@ const serverOf = (spec) => {
   return typeof url === 'string' ? url.replace(/\{([^}]+)\}/g, '{{$1}}').replace(/\/$/, '') : '';
 };
 
-// The request the importer would create for one operation. Only that operation is handed to the importer,
-// so choosing a route costs the same in a description of ten routes as in one of ten thousand.
+// The request the importer would create for one operation. Only that operation and what it uses are handed to the
+// importer, so choosing a route costs the same in a description of ten routes as in one of ten thousand. Its
+// responses are left out: they only give the examples and scripts of a request, which choosing a route does not fill in.
 const importOperation = (spec, rawPath, method) => {
   const pathItem = spec.paths[rawPath];
   const shared = Object.fromEntries(Object.entries(pathItem).filter(([key]) => !METHODS.includes(key.toLowerCase())));
+  const { responses, ...operation } = pathItem[method];
   try {
-    const collection = openApiToBruno({ ...spec, paths: { [rawPath]: { ...shared, [method]: pathItem[method] } } });
+    const collection = openApiToBruno(withOnlyPaths(spec, { [rawPath]: { ...shared, [method]: operation } }));
     const request = flattenRequests(collection.items)[0]?.request;
     if (!request) return null;
     // An operation that uses the security of the whole API is imported as "inherit", with the scheme on the collection.
