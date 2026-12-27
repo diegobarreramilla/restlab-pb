@@ -3539,6 +3539,10 @@ export const collectionsSlice = createSlice({
           // ignore outdated updates in case multiple requests are fired rapidly to avoid state inconsistency
           if (item.requestUid !== requestUid) return;
 
+          if (type === 'values-delivered') {
+            item.valuesDeliveredFor = requestUid;
+          }
+
           if (type === 'pre-request-script-execution') {
             item.preRequestScriptErrorMessage = action.payload.errorMessage;
             item.preRequestScriptErrorContext = action.payload.errorContext || null;

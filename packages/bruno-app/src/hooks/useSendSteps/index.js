@@ -38,6 +38,12 @@ const useSendSteps = (collectionUid) => {
   const missingFor = (uid, sent) =>
     originsOf(collectionNow(), uid).filter(({ from, giver, hasValue }) => from === 'answer' && !hasValue && sent.has(giver));
 
+  // A value of an earlier send may be there already, so having one does not tell that it is the one just given.
+  const hasDelivered = (uid) => {
+    const item = findItemInCollection(collectionNow(), uid);
+    return !item || !['http-request', 'graphql-request'].includes(item.type) || item.valuesDeliveredFor === item.requestUid;
+  };
+
   const run = async (uids) => {
     const sent = new Set();
     for (const uid of uids) {
@@ -65,6 +71,7 @@ const useSendSteps = (collectionUid) => {
         toast.error(t('JOURNEY.STOPPED_AT', { request: item.name, status: outcome.status || t('JOURNEY.NO_ANSWER'), interpolation: { escapeValue: false } }));
         return;
       }
+      if (!isLast) await waitUntil(store, () => hasDelivered(uid));
     }
   };
 

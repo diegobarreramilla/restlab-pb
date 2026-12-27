@@ -7,12 +7,14 @@ import useSendSteps from './index';
 jest.mock('react-hot-toast', () => ({ __esModule: true, default: { error: jest.fn() } }));
 let mockAnswers;
 const mockSent = [];
+const mockTokens = [];
 jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
-  sendRequest: (item) => async (dispatch) => {
+  sendRequest: (item) => async (dispatch, getState) => {
     mockSent.push(item.uid);
+    mockTokens.push(getState().collections.collections[0].runtimeVariables.token);
     const { response, gives, later } = mockAnswers[item.uid];
-    dispatch({ type: 'answer', uid: item.uid, response });
-    if (gives) later ? setTimeout(() => dispatch({ type: 'values', gives }), later) : dispatch({ type: 'values', gives });
+    dispatch({ type: 'answer', uid: item.uid, response, sent: later ? 'this send' : undefined });
+    if (gives) later ? setTimeout(() => dispatch({ type: 'values', gives, from: item.uid }), later) : dispatch({ type: 'values', gives });
   }
 }));
 
@@ -27,9 +29,12 @@ const initial = { collections: [{ uid: 'c', root: {}, environments: [], runtimeV
 const collections = (state = initial, action) => {
   const [collection] = state.collections;
   if (action.type === 'answer') {
-    return { collections: [{ ...collection, items: collection.items.map((item) => (item.uid === action.uid ? { ...item, response: action.response } : item)) }] };
+    return { collections: [{ ...collection, items: collection.items.map((item) => (item.uid === action.uid ? { ...item, response: action.response, requestUid: action.sent } : item)) }] };
   }
-  if (action.type === 'values') return { collections: [{ ...collection, runtimeVariables: { ...collection.runtimeVariables, ...action.gives } }] };
+  if (action.type === 'values') {
+    const items = collection.items.map((item) => (item.uid === action.from ? { ...item, valuesDeliveredFor: item.requestUid } : item));
+    return { collections: [{ ...collection, items, runtimeVariables: { ...collection.runtimeVariables, ...action.gives } }] };
+  }
   return state;
 };
 
@@ -42,6 +47,7 @@ const run = async (uids) => {
 
 beforeEach(() => {
   mockSent.length = 0;
+  mockTokens.length = 0;
   jest.clearAllMocks();
 });
 
@@ -51,6 +57,16 @@ test('sends each step once the values of the one before are there', async () => 
   expect(mockSent).toEqual(['login', 'get', 'end']);
   expect(result.current.sendingUid).toBeNull();
   expect(toast.error).not.toHaveBeenCalled();
+});
+
+test('sends with the value just given, not with the one there was before', async () => {
+  const again = { response: { status: 200 }, gives: { token: 'new' }, later: 30 };
+  mockAnswers = { login: again, get: { response: { status: 200 } } };
+  const store = configureStore({ reducer: { collections } });
+  store.dispatch({ type: 'values', gives: { token: 'old' } });
+  const { result } = renderHook(() => useSendSteps('c'), { wrapper: ({ children }) => <Provider store={store}>{children}</Provider> });
+  await act(() => result.current.send(['login', 'get']));
+  expect(mockTokens).toEqual(['old', 'new']);
 });
 
 test('stops at the first step that fails and says which', async () => {
