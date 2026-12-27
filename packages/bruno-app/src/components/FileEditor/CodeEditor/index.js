@@ -9,6 +9,7 @@ import React, { createRef } from 'react';
 import isEqual from 'lodash/isEqual';
 import { getEnvironmentVariables } from 'utils/collections';
 import { defineCodeMirrorBrunoVariablesMode } from 'utils/common/codemirror';
+import { setupCodeMirrorResizeRefresh } from 'utils/codemirror/resize';
 import StyledWrapper from './StyledWrapper';
 import * as jsonlint from '@prantlf/jsonlint';
 import { JSHINT } from 'jshint';
@@ -106,6 +107,8 @@ export default class CodeEditor extends React.Component {
       if (cmInput) {
         cmInput.classList.add('mousetrap');
       }
+
+      this.cleanupResizeRefresh = setupCodeMirrorResizeRefresh(editor, this._node);
     }
   }
 
@@ -142,6 +145,11 @@ export default class CodeEditor extends React.Component {
       this.editor.setOption('theme', this.props.theme === 'dark' ? 'monokai' : 'default');
     }
 
+    // Not on every update: a refresh can move the scroll, which updates the editor again.
+    if (this.props.font !== prevProps.font && this.editor) {
+      this.editor.refresh();
+    }
+
     if (this.props.initialScroll !== prevProps.initialScroll && this.editor) {
       this.editor.scrollTo(null, this.props.initialScroll);
     }
@@ -152,6 +160,7 @@ export default class CodeEditor extends React.Component {
     if (this.editor) {
       this.editor.off('change', this._onEdit);
       this.editor.off('scroll', this._onScroll);
+      this.cleanupResizeRefresh();
       if (typeof this.props.onScroll === 'function') {
         this.props.onScroll(this._lastScrollTop || 0);
       }
@@ -165,9 +174,6 @@ export default class CodeEditor extends React.Component {
   }
 
   render() {
-    if (this.editor) {
-      this.editor.refresh();
-    }
     return (
       <StyledWrapper
         className="h-full w-full"

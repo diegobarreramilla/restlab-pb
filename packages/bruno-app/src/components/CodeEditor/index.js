@@ -143,6 +143,7 @@ class CodeEditor extends React.Component {
     // unnecessary updates during the update lifecycle.
     this.cachedValue = props.value || '';
     this.longLineOverride = false;
+    this._topLineRestored = false;
     this.variables = {};
     this.searchResultsCountElementId = 'search-results-count';
     this.searchBarRef = createRef();
@@ -299,11 +300,7 @@ class CodeEditor extends React.Component {
       this._currentDocKey = docKey;
       this.cachedValue = editor.getValue();
       if (!longLineMode) {
-        applyEditorState(
-          editor,
-          readPersistedEditorState({ scope: this.props.persistenceScope, key: docKey }),
-          this.cachedValue
-        );
+        this._restoreEditorState(docKey);
       }
 
       editor.setOption(
@@ -335,8 +332,8 @@ class CodeEditor extends React.Component {
       // keep whatever applyEditorState restored (scrollY from persistence)
       // scrolling to undefined/0 here was wiping that restore and causing a jump.
       if (this.props.initialScroll != null) {
-        editor.scrollTo(null, this.props.initialScroll);
-        this._lastScrollTop = this.props.initialScroll;
+        this._applyInitialScroll();
+        this._lastScrollTop = editor.getScrollInfo().top;
       } else {
         this._lastScrollTop = editor.getScrollInfo().top;
       }
@@ -443,6 +440,19 @@ class CodeEditor extends React.Component {
     return true;
   };
 
+  _restoreEditorState = (docKey) => {
+    const state = readPersistedEditorState({ scope: this.props.persistenceScope, key: docKey });
+    applyEditorState(this.editor, state, this.cachedValue);
+    this._topLineRestored = Boolean(state?.topLine);
+  };
+
+  // `initialScroll` is the same position as the restored one, but in pixels, which can be another line.
+  _applyInitialScroll = () => {
+    if (!this._topLineRestored) {
+      this.editor.scrollTo(null, this.props.initialScroll);
+    }
+  };
+
   _reloadEditorValue = ({
     resetOverride = false,
     preserveCursor = false,
@@ -474,11 +484,7 @@ class CodeEditor extends React.Component {
     if (incomingDocKey) {
       this._currentDocKey = incomingDocKey;
       if (!this.longLineMode) {
-        applyEditorState(
-          this.editor,
-          readPersistedEditorState({ scope: this.props.persistenceScope, key: incomingDocKey }),
-          this.cachedValue
-        );
+        this._restoreEditorState(incomingDocKey);
       } else {
         writePersistedEditorState({ scope: this.props.persistenceScope, key: incomingDocKey, state: null });
       }
@@ -578,8 +584,15 @@ class CodeEditor extends React.Component {
       this.editor.setOption('theme', this.props.theme === 'dark' ? 'monokai' : 'default');
     }
 
+    // A refresh estimates the height of every line again, and measuring the visible ones can then move the
+    // scroll: doing it on each update would make the editor scroll by itself. Size changes refresh it on
+    // their own (setupCodeMirrorResizeRefresh).
+    if (this.editor && (this.props.font !== prevProps.font || this.props.fontSize !== prevProps.fontSize)) {
+      this.editor.refresh();
+    }
+
     if (this.props.initialScroll !== prevProps.initialScroll) {
-      this.editor.scrollTo(null, this.props.initialScroll);
+      this._applyInitialScroll();
     }
 
     if (this.props.enableLineWrapping !== prevProps.enableLineWrapping) {
@@ -659,9 +672,6 @@ class CodeEditor extends React.Component {
   };
 
   render() {
-    if (this.editor) {
-      this.editor.refresh();
-    }
     return (
       <StyledWrapper
         className={`h-full w-full flex flex-col ${this.props.readOnly ? 'read-only' : ''} ${this.state.searchBarVisible ? 'search-bar-visible' : ''}`}

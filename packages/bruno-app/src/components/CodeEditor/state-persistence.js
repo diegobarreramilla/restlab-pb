@@ -16,6 +16,8 @@
  * and history is skipped to avoid an inconsistent undo stack.
  */
 
+import { getTopLine, scrollToTopLine } from 'utils/codemirror/top-line';
+
 export const STORAGE_PREFIX = 'persisted::';
 export const DEFAULT_PERSISTENCE_SCOPE = 'global';
 export const STORAGE_SEGMENT = 'codeeditor';
@@ -76,7 +78,8 @@ export const captureViewState = (editor) => {
     .map((range) => range.from);
   return {
     folds,
-    scrollY: editor.getScrollInfo().top
+    scrollY: editor.getScrollInfo().top,
+    topLine: getTopLine(editor)
   };
 };
 
@@ -130,7 +133,9 @@ export const applyEditorState = (editor, state, currentContent) => {
       });
     });
   }
-  if (state.scrollY != null) {
+  if (state.topLine) {
+    try { scrollToTopLine(editor, state.topLine); } catch {}
+  } else if (state.scrollY != null) {
     try { editor.scrollTo(null, state.scrollY); } catch {}
   }
 };

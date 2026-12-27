@@ -1,3 +1,5 @@
+import { forgetTopLine } from './top-line';
+
 const LINE_CLASS_TARGET = 'background';
 const LINE_CLASS_NAME = 'cm-error-line-flash';
 const GUTTER_CLASS_TARGET = 'gutter';
@@ -13,6 +15,7 @@ export const focusErrorLine = (editor, line1Based, { durationMs = 3000 } = {}) =
 
   try {
     editor.scrollIntoView({ line, ch: 0 }, 80);
+    forgetTopLine(editor);
     editor.addLineClass(line, LINE_CLASS_TARGET, LINE_CLASS_NAME);
     editor.addLineClass(line, GUTTER_CLASS_TARGET, GUTTER_CLASS_NAME);
   } catch (e) {

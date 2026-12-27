@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, act } from '@testing-library/react';
 import CodeEditor from './index';
+import { readPersistedEditorState } from './state-persistence';
 import { ThemeProvider } from 'styled-components';
 import { formatSize } from 'utils/common';
 import { LONG_LINE_LIMIT } from 'utils/common/long-lines';
@@ -423,5 +424,25 @@ describe('CodeEditor', () => {
       expect(mockSetupLinkAware).toHaveBeenCalledTimes(2);
       expect(mockSetupLinkAware.mock.calls[1][1].onLinkClick).toBeUndefined();
     });
+  });
+
+  // A refresh can move the scroll, which updates the component again
+  it('refreshes the editor when the font changes, not on every update', () => {
+    const { ref, rerender } = setupEditorWithRef({ value: 'a', font: 'default', fontSize: 13 });
+    ref.current.editor.refresh.mockClear();
+
+    rerender({ value: 'a', font: 'default', fontSize: 13, initialScroll: 100 });
+    expect(ref.current.editor.refresh).not.toHaveBeenCalled();
+
+    rerender({ value: 'a', font: 'default', fontSize: 16, initialScroll: 100 });
+    expect(ref.current.editor.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the restored line over the same position in pixels', () => {
+    readPersistedEditorState.mockReturnValueOnce({ scrollY: 120, topLine: { line: 4, offset: 0 } });
+    const { ref, rerender } = setupEditorWithRef({ value: 'a', initialScroll: 100 });
+    rerender({ value: 'a', initialScroll: 110 });
+
+    expect(ref.current.editor.scrollTo).not.toHaveBeenCalled();
   });
 });
