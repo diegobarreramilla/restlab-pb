@@ -62,6 +62,7 @@ Una petición suele necesitar algo que respondió otra: el token del inicio de s
 - El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
 - El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
 - Si el servidor responde 401 y las credenciales las da otra petición, la respuesta ofrece **Enviar “Log in” y repetir**: envía esa petición y después la tuya con el token nuevo. Dice qué va a enviar, y no envía nada hasta que lo pulsas.
+- El módulo Recorrido también encuentra **conexiones posibles**: peticiones HTTP y GraphQL que envían un valor fijo que está en la respuesta de otra, recibida desde que abriste la app o guardada como ejemplo. Elige cuáles conectar y después guarda las peticiones. Las marcadas como dudosas coinciden solo por el nombre o por un valor muy común, así que empiezan sin elegir. No se miran los valores puestos en la colección o en una carpeta, ni los cuerpos XML o de texto.
 
 Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez. No se pueden seguir los valores que un script guarda con un nombre que no está escrito, como `bru.setVar(nombre, …)`.
 

@@ -60,6 +60,7 @@ A request often needs something another one answered: the token of the login, th
 - The count of values opens a table with each one, what it is now and where it comes from. Secrets stay hidden.
 - The **Journey** module (Alt+8) shows the whole collection joined that way. Choose a request to see what it takes and gives, and to send everything up to it.
 - When the server answers 401 and the credentials come from another request, the response offers **Send “Log in” and repeat**: it sends that request, and then yours with the new token. It names what it will send, and sends nothing until you press it.
+- The Journey module also finds **possible connections**: HTTP and GraphQL requests that send a fixed value found in the response of another one, received since you opened the app or saved as an example. Choose which ones to connect, and then save the requests. The ones marked as doubtful match only by name or by a very common value, so they start unchosen. Values set in the collection or a folder, and XML or text bodies, are not looked at.
 
 Sending the steps really sends them: if one creates an order, it creates another each time. Values built inside a script with a name that is not written out, such as `bru.setVar(name, …)`, cannot be followed.
 

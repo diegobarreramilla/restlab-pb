@@ -45,6 +45,7 @@ import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
+import { changesToConnect } from 'utils/journey/connections';
 import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
 import brunoClipboard from 'utils/bruno-clipboard';
@@ -74,6 +75,7 @@ import {
   initRunRequestEvent,
   agentChangeProposed,
   driftFixApplied,
+  connectionsApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
   updateRunnerData,
   updateActiveConnections,
@@ -4431,4 +4433,15 @@ export const verifyDriftFix = (collectionUid, itemUid) => async (dispatch, getSt
   if (lastSend && newSend && newSend.requestUid !== lastSend.requestUid && !newSend.response.stream) {
     dispatch(updateResponsePaneTab({ uid: itemUid, responsePaneTab: 'compare' }));
   }
+};
+
+/**
+ * Joins the requests of the connections the user accepted, as unsaved changes. Gives the uids of the requests it changed.
+ */
+export const connectRequests = (collectionUid, connections) => (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  if (!collection) return [];
+  const { requests, values } = changesToConnect(collection, connections);
+  dispatch(connectionsApplied({ collectionUid, requests, values }));
+  return Object.keys(requests);
 };

@@ -7,11 +7,19 @@ const StyledWrapper = styled.div`
   min-height: 0;
 
   header {
+    flex-wrap: wrap;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 24px;
     padding: 24px 28px 18px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
   }
 
   h1 {
@@ -27,7 +35,7 @@ const StyledWrapper = styled.div`
     color: var(--t-colors-text-muted);
   }
 
-  input {
+  input[type='search'] {
     width: 240px;
     height: 32px;
     padding: 0 11px;
