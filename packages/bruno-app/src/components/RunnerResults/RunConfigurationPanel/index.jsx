@@ -4,6 +4,7 @@ import { getEmptyImage } from 'react-dnd-html5-backend';
 import { IconGripVertical, IconCheck } from '@tabler/icons';
 import { useDispatch } from 'react-redux';
 import { updateRunnerConfiguration } from 'providers/ReduxStore/slices/collections/actions';
+import { updateRunnerChoice } from 'providers/ReduxStore/slices/collections';
 import StyledWrapper from './StyledWrapper';
 import { isItemARequest, isItemAFolder } from 'utils/collections';
 import { sortByNameThenSequence } from 'utils/common/index';
@@ -11,6 +12,7 @@ import path from 'utils/common/path';
 import { cloneDeep, get } from 'lodash';
 import Button from 'ui/Button/index';
 import { readJourney, runOrderOf } from 'utils/journey';
+import { applyRunnerChoice, readRunnerChoice } from 'utils/runner-choice';
 import { isRequestTagsIncluded, getEffectiveTags, getOwnTags, getFolderTags } from '@usebruno/common';
 import { useTranslation } from 'react-i18next';
 
@@ -180,7 +182,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
   const [flattenedRequests, setFlattenedRequests] = useState([]);
   const [originalRequests, setOriginalRequests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  // On first mount, ignore any stale saved config and auto-select all items, unless they were chosen before opening the runner
+  // The selection is worked out on the first mount; from then on it is what the user does here
   const isInitialMountRef = useRef(true);
   // Track items that were auto-deselected due to tag filters, so we can re-select them when tags change back
   const pendingReselectRef = useRef(new Set());
@@ -226,8 +228,11 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
       const requests = flattenRequests(structureCopy);
 
       const savedConfiguration = get(collection, 'runnerConfiguration', null);
+      const choice = collection.runnerChoice && !savedConfiguration?.isPreset ? applyRunnerChoice(collection, requests) : null;
       let finalRequests;
-      if (savedConfiguration?.requestItemsOrder?.length > 0) {
+      if (choice) {
+        finalRequests = choice.requests;
+      } else if (savedConfiguration?.requestItemsOrder?.length > 0) {
         const orderedRequests = [];
         const requestMap = new Map(requests.map((req) => [req.uid, req]));
 
@@ -253,9 +258,9 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
 
       if (!savedConfiguration || isInitialMountRef.current) {
         isInitialMountRef.current = false;
-        const preset = savedConfiguration?.isPreset ? new Set(savedConfiguration.selectedRequestItems) : null;
+        const chosen = savedConfiguration?.isPreset ? new Set(savedConfiguration.selectedRequestItems) : choice?.chosenUids;
         const enabledUids = finalRequests
-          .filter((item) => !isRequestDisabled(item, tags) && (!preset || preset.has(item.uid)))
+          .filter((item) => !isRequestDisabled(item, tags) && (!chosen || chosen.has(item.uid)))
           .map((item) => item.uid);
         setSelectedItems(enabledUids);
       }
@@ -265,6 +270,17 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
       setIsLoading(false);
     }
   }, [collection, flattenRequests]);
+
+  // What was chosen for one run from another screen does not replace what the user keeps for this one
+  const saveChoice = useCallback((selectedUids, requests) => {
+    dispatch(updateRunnerConfiguration(collection.uid, selectedUids, requests.map((item) => item.uid)));
+    if (collection.runnerConfiguration?.isPreset) return;
+    const isDisabled = (item) => isRequestDisabled(item, tags);
+    dispatch(updateRunnerChoice({
+      collectionUid: collection.uid,
+      runnerChoice: readRunnerChoice({ collection, requests, selectedUids, isDisabled })
+    }));
+  }, [collection, dispatch, tags]);
 
   // When tags change: disable newly-filtered items, re-select previously-filtered items that are now enabled again
   useEffect(() => {
@@ -296,8 +312,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
         .filter((r) => newSelected.includes(r.uid))
         .map((r) => r.uid);
       setSelectedItems(ordered);
-      const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
-      dispatch(updateRunnerConfiguration(collection.uid, ordered, allRequestUidsOrder));
+      saveChoice(ordered, flattenedRequests);
     }
   }, [tags, flattenedRequests]);
 
@@ -328,14 +343,12 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
         .filter((item) => selectedUids.has(item.uid))
         .map((item) => item.uid);
 
-      const allRequestUidsOrder = currentRequests.map((item) => item.uid);
-
       setSelectedItems(newOrderedSelectedUids);
-      dispatch(updateRunnerConfiguration(collection.uid, newOrderedSelectedUids, allRequestUidsOrder));
+      saveChoice(newOrderedSelectedUids, currentRequests);
 
       return currentRequests;
     });
-  }, [selectedItems, collection.uid, dispatch, setSelectedItems]);
+  }, [selectedItems, saveChoice, setSelectedItems]);
 
   const handleRequestSelect = useCallback((item) => {
     if (isRequestDisabled(item, tags)) return;
@@ -344,9 +357,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
       if (selectedItems.includes(item.uid)) {
         const newSelectedUids = selectedItems.filter((uid) => uid !== item.uid);
         setSelectedItems(newSelectedUids);
-
-        const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
-        dispatch(updateRunnerConfiguration(collection.uid, newSelectedUids, allRequestUidsOrder));
+        saveChoice(newSelectedUids, flattenedRequests);
       } else {
         const newSelectedUids = [...selectedItems, item.uid];
 
@@ -355,32 +366,29 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
           .map((req) => req.uid);
 
         setSelectedItems(orderedSelectedUids);
-
-        const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
-        dispatch(updateRunnerConfiguration(collection.uid, orderedSelectedUids, allRequestUidsOrder));
+        saveChoice(orderedSelectedUids, flattenedRequests);
       }
     } catch (error) {
       console.error('Error selecting item:', error);
     }
-  }, [selectedItems, setSelectedItems, flattenedRequests, dispatch, collection.uid, tags]);
+  }, [selectedItems, setSelectedItems, flattenedRequests, saveChoice, tags]);
 
   const handleSelectAll = useCallback(() => {
     try {
-      const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
       const enabledUids = enabledRequests.map((item) => item.uid);
 
       if (selectedItems.length === enabledCount) {
         pendingReselectRef.current.clear();
         setSelectedItems([]);
-        dispatch(updateRunnerConfiguration(collection.uid, [], allRequestUidsOrder));
+        saveChoice([], flattenedRequests);
       } else {
         setSelectedItems(enabledUids);
-        dispatch(updateRunnerConfiguration(collection.uid, enabledUids, allRequestUidsOrder));
+        saveChoice(enabledUids, flattenedRequests);
       }
     } catch (error) {
       console.error('Error selecting/deselecting all items:', error);
     }
-  }, [flattenedRequests, enabledRequests, enabledCount, selectedItems, setSelectedItems, dispatch, collection.uid]);
+  }, [flattenedRequests, enabledRequests, enabledCount, selectedItems, setSelectedItems, saveChoice]);
 
   const { order: runOrder, fixed: misplaced } = useMemo(
     () => runOrderOf(readJourney(collection), selectedItems),
@@ -396,7 +404,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
     const sorted = flattenedRequests.map((item) => (chosen.has(item.uid) ? requestsByUid.get(next.next().value) : item));
     setFlattenedRequests(sorted);
     setSelectedItems(sortedUids);
-    dispatch(updateRunnerConfiguration(collection.uid, sortedUids, sorted.map((item) => item.uid)));
+    saveChoice(sortedUids, sorted);
   };
 
   const nameOf = (uid) => flattenedRequests.find((item) => item.uid === uid)?.name;
@@ -412,6 +420,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
       setSelectedItems(enabledUids);
       const allUidsOrder = resetRequests.map((item) => item.uid);
       dispatch(updateRunnerConfiguration(collection.uid, enabledUids, allUidsOrder));
+      dispatch(updateRunnerChoice({ collectionUid: collection.uid, runnerChoice: null }));
     } catch (error) {
       console.error('Error resetting configuration:', error);
     }

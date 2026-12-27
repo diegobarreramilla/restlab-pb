@@ -3868,6 +3868,13 @@ export const collectionsSlice = createSlice({
         };
       }
     },
+    // What the runner keeps between sessions. Null when the user went back to the default.
+    updateRunnerChoice: (state, action) => {
+      const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
+      if (collection) {
+        collection.runnerChoice = action.payload.runnerChoice;
+      }
+    },
     updateRequestDocs: (state, action) => {
       const collection = findCollectionByUid(state.collections, action.payload.collectionUid);
 
@@ -4610,6 +4617,7 @@ export const {
   resetCollectionRunner,
   updateRunnerTagsDetails,
   updateRunnerConfiguration,
+  updateRunnerChoice,
   updateRunnerData,
   updateRequestDocs,
   updateFolderDocs,

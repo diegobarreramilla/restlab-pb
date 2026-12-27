@@ -16,7 +16,7 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Una sesión caducada se arregla con un clic.** Cuando el servidor rechaza el token y otra petición de la colección lo da, la respuesta ofrece enviar esa y repetir la tuya.
 * **Tus peticiones se conectan solas.** El módulo Recorrido encuentra los valores fijos que tiene la respuesta de otra petición, como un token o un número de pedido, y cambia los que aceptes por variables, todos a la vez.
 * **Un camino se convierte en prueba.** En el módulo Recorrido, lleva una petición y todos los pasos que necesita a Ejecuciones, en orden, o copia el comando que los ejecuta en la terminal o en CI.
-* **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti.
+* **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti. Las peticiones que eliges y su orden siguen ahí cuando vuelves a abrir la app.
 * **La comparación con el código conoce campos, tipos y cabeceras.** Con una descripción OpenAPI, el resumen de la colección enumera lo que a cada petición le falta, lo que envía sin estar descrito y lo que envía con otro tipo.
 * **Y añade lo que falta.** Acepta el arreglo propuesto y la petición gana los parámetros, las cabeceras y los campos obligatorios que le faltan, con los valores de ejemplo de la descripción.
 * **Lo ves sin buscarlo.** Junto a Peticiones, la barra lateral dice cuántas diferencias hay con tu proyecto. Púlsalas para ver la lista.

@@ -84,6 +84,10 @@ const collectionSchema = yup.object({
   selectedEnvironment: yup.string().optional(),
   isOpen: yup.boolean().required(),
   isMounted: yup.boolean().required(),
+  runnerChoice: yup.object({
+    order: yup.array().of(yup.string()).required(),
+    leftOut: yup.array().of(yup.string()).required()
+  }).nullable().optional(),
   activeTab: activeTabSchema.nullable(),
   tabs: yup.array().of(tabSchema).required()
 });
@@ -182,7 +186,8 @@ class SnapshotManager {
       environmentPath: collection.environmentPath,
       selectedEnvironment: collection.selectedEnvironment,
       isOpen: collection.isOpen,
-      isMounted: collection.isMounted
+      isMounted: collection.isMounted,
+      runnerChoice: collection.runnerChoice
     };
   }
 
@@ -669,9 +674,19 @@ class SnapshotManager {
       selectedEnvironment: typeof collection.selectedEnvironment === 'string' ? collection.selectedEnvironment : '',
       isOpen: typeof collection.isOpen === 'boolean' ? collection.isOpen : false,
       isMounted: typeof collection.isMounted === 'boolean' ? collection.isMounted : false,
+      runnerChoice: this._normalizeRunnerChoice(collection.runnerChoice),
       activeTab: this._normalizeActiveTab(tabsEntryObject.activeTab ?? collection.activeTab),
       tabs
     };
+  }
+
+  _normalizeRunnerChoice(runnerChoice) {
+    if (!Array.isArray(runnerChoice?.order) || !Array.isArray(runnerChoice?.leftOut)) {
+      return null;
+    }
+
+    const paths = (list) => list.filter((entry) => typeof entry === 'string');
+    return { order: paths(runnerChoice.order), leftOut: paths(runnerChoice.leftOut) };
   }
 
   _normalizeCollectionEnvironmentRef(collectionPath, environmentRef) {

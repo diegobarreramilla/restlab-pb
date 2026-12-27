@@ -78,6 +78,7 @@ import {
   driftFixApplied,
   connectionsApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
+  updateRunnerChoice,
   updateRunnerData,
   updateActiveConnections,
   saveRequest as _saveRequest,
@@ -3543,6 +3544,10 @@ export const hydrateCollectionWithUiStateSnapshot = (payload) => (dispatch, getS
           // it pending so it's applied as soon as the file arrives (collectionAddEnvFileEvent).
           dispatch(_applyDefaultEnvironment({ collectionUid, defaultEnvironmentName }));
         }
+      }
+
+      if (collectionUid && collectionSnapshotData.runnerChoice && collection.runnerChoice === undefined) {
+        dispatch(updateRunnerChoice({ collectionUid, runnerChoice: collectionSnapshotData.runnerChoice }));
       }
 
       // todo: add any other redux state that you want to save

@@ -288,6 +288,7 @@ export const serializeSnapshot = async (state, options = {}) => {
       selectedEnvironment: selectedEnvironmentName,
       isOpen: !collection.collapsed,
       isMounted: collection.mountStatus === 'mounted',
+      runnerChoice: collection.runnerChoice === undefined ? (existingCollection?.runnerChoice ?? null) : collection.runnerChoice,
       activeTab: serializeActiveTab(activeTabInCollection, collection),
       tabs: collectionTabs
     });
@@ -327,6 +328,7 @@ export const serializeSnapshot = async (state, options = {}) => {
       selectedEnvironment: existingCollection.selectedEnvironment || '',
       isOpen: typeof existingCollection.isOpen === 'boolean' ? existingCollection.isOpen : false,
       isMounted: typeof existingCollection.isMounted === 'boolean' ? existingCollection.isMounted : false,
+      runnerChoice: existingCollection.runnerChoice ?? null,
       activeTab: existingTabs?.activeTab || existingCollection.activeTab || null,
       tabs: Array.isArray(existingTabs?.tabs)
         ? existingTabs.tabs
