@@ -37,6 +37,10 @@ test.describe('Review before sending', () => {
       await expect(locators.aiPreview.generation.promptInput()).toHaveValue('add a status test');
     });
 
+    // In a small window the popup can lie over the list of collections.
+    await page.keyboard.press('Escape');
+    await expect(locators.aiPreview.generation.promptInput()).toHaveCount(0);
+
     await closeAllCollections(page);
     await closeElectronApp(app);
   });
