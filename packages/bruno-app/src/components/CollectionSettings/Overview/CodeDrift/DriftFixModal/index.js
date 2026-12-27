@@ -18,9 +18,10 @@ const DriftFixModal = ({ collection, item, fix, onClose }) => {
   const dispatch = useDispatch();
   const isAutosaveOn = useSelector((state) => Boolean(state.app?.preferences?.autoSave?.enabled));
 
-  const { method, url, params } = (item.draft || item).request;
-  const before = { request: { method, url, params: params || [] } };
+  const { method, url, params, headers, body } = (item.draft || item).request;
+  const before = { request: { method, url, params: params || [], ...(fix.added && { headers: headers || [], body }) } };
   const after = { request: requestWithFix(item, fix) };
+  const hintKey = fix.added ? 'CODE_DRIFT.FIX_ADDS_HINT' : 'CODE_DRIFT.FIX_HINT';
 
   const isSending = ['queued', 'sending'].includes(item.requestState);
 
@@ -61,8 +62,8 @@ const DriftFixModal = ({ collection, item, fix, onClose }) => {
         </Button>
       )}
     >
-      <p className="text-xs text-muted mb-3">{t(isAutosaveOn ? 'CODE_DRIFT.FIX_HINT_AUTOSAVE' : 'CODE_DRIFT.FIX_HINT')}</p>
-      {item.draft && <p className="text-xs text-warning mb-3" data-testid="code-drift-fix-draft">{t('CODE_DRIFT.FIX_HAS_DRAFT')}</p>}
+      <p className="text-xs text-muted mb-3">{t(isAutosaveOn ? `${hintKey}_AUTOSAVE` : hintKey)}</p>
+      {item.draft && !fix.added && <p className="text-xs text-warning mb-3" data-testid="code-drift-fix-draft">{t('CODE_DRIFT.FIX_HAS_DRAFT')}</p>}
       <EndpointVisualDiff oldData={before} newData={after} leftLabel={t('CODE_DRIFT.FIX_CURRENT')} rightLabel={t('CODE_DRIFT.FIX_PROPOSED')} />
     </Modal>
   );

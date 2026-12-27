@@ -9,6 +9,8 @@
     "FIX_HINT": "Solo cambian el método y la ruta de la URL. Al aplicarlo, el cambio queda en los cambios sin guardar de la petición; no se guarda nada hasta que guardes la petición.",
     "FIX_HAS_DRAFT": "Esta petición tiene cambios sin guardar. El arreglo parte de la petición guardada, así que reemplaza el método y la URL sin guardar, con su query; lo demás se queda.",
     "FIX_HINT_AUTOSAVE": "Solo cambian el método y la ruta de la URL. El autoguardado está activado, así que al aplicarlo la petición también se guarda.",
+    "FIX_ADDS_HINT": "Añade lo que le falta a la petición, con los valores de ejemplo de la descripción; revísalos antes de enviar. Lo que ya tiene no cambia. Al aplicarlo queda en los cambios sin guardar de la petición; no se guarda nada hasta que guardes la petición.",
+    "FIX_ADDS_HINT_AUTOSAVE": "Añade lo que le falta a la petición, con los valores de ejemplo de la descripción; revísalos antes de enviar. Lo que ya tiene no cambia. El autoguardado está activado, así que al aplicarlo la petición también se guarda.",
     "FIX_CURRENT": "Petición actual",
     "FIX_PROPOSED": "Con el arreglo",
     "LAST_COMMIT": "último commit del archivo: {{hash}}, {{date}}",

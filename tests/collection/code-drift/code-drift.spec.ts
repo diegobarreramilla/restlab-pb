@@ -173,6 +173,60 @@ test.describe('Differences between a collection and the code of its project', ()
     }
   });
 
+  test('what the description asks for and a request lacks is added to its unsaved changes', async ({ page, electronApp, createTmpDir }) => {
+    test.setTimeout(2 * 60 * 1000);
+    const locators = buildCommonLocators(page).projectRoutes;
+    const collectionsDir = await createTmpDir('drift-contract-collections');
+    const projectDir = path.join(await createTmpDir('drift-contract-code'), 'shop-api');
+    fs.mkdirSync(projectDir, { recursive: true });
+    fs.writeFileSync(path.join(projectDir, 'openapi.json'), JSON.stringify({
+      openapi: '3.0.0',
+      info: { title: 'Shop', version: '1' },
+      paths: {
+        '/api/users': {
+          get: {
+            parameters: [
+              { name: 'page', in: 'query', required: true, schema: { type: 'integer', example: 2 } },
+              { name: 'X-Tenant', in: 'header', required: true, schema: { type: 'string', example: 'acme' } }
+            ],
+            responses: {}
+          }
+        }
+      }
+    }));
+
+    await electronApp.evaluate(({ dialog }, folder) => {
+      (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+    }, projectDir);
+
+    try {
+      await createCollection(page, 'drift-contract', collectionsDir);
+      await createRequest(page, 'users', 'drift-contract', { url: 'http://localhost:3000/api/users' });
+      await openCollectionSettings(page, 'drift-contract');
+      await locators.link().click();
+      await locators.driftToggle().click();
+      await locators.driftFix('contract').click();
+      await expect(locators.driftFixModal()).toContainText('Adds what the request lacks');
+      await expect(locators.driftFixModal()).toContainText('acme');
+      await locators.driftFixApply().click();
+
+      await expect(page.locator('#request-url')).toContainText('http://localhost:3000/api/users?page=2');
+      const contents = () => fs.readdirSync(path.join(collectionsDir, 'drift-contract')).filter((file) => /^users\./.test(file))
+        .map((file) => fs.readFileSync(path.join(collectionsDir, 'drift-contract', file), 'utf8')).join('');
+      expect(contents()).not.toContain('X-Tenant');
+
+      await saveRequest(page);
+      await expect.poll(contents).toContain('X-Tenant');
+      expect(contents()).toContain('acme');
+    } finally {
+      await electronApp.evaluate(({ dialog }) => {
+        dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+      });
+      await closeAllCollections(page);
+    }
+  });
+
   test('the requests that are missing are created on the chosen server, and nothing is sent', async ({ page, electronApp, createTmpDir }) => {
     test.setTimeout(2 * 60 * 1000);
     const common = buildCommonLocators(page);

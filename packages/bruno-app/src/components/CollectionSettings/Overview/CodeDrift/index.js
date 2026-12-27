@@ -6,6 +6,7 @@ import useCodeDrift from 'hooks/useCodeDrift';
 import useRouteCommits from 'hooks/useRouteCommits';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
+import { proposeContractFix } from 'utils/contract-fix';
 import CreateRequestsModal from './CreateRequestsModal';
 import DriftFixModal from './DriftFixModal';
 import StyledWrapper from './StyledWrapper';
@@ -94,8 +95,8 @@ const CodeDrift = ({ collection }) => {
   const { project, findings } = useCodeDrift(collection);
   const [isOpen, setIsOpen] = useState(false);
   const [timesOpened, setTimesOpened] = useState(0);
-  // The request whose fix is shown. The fix comes from the current findings, so it follows the code and the file.
-  const [fixUid, setFixUid] = useState(null);
+  // The request and the kind of the difference whose fix is shown. The fix comes from the current findings, so it follows the code and the file.
+  const [fixing, setFixing] = useState(null);
   const [isCreating, setIsCreating] = useState(false);
   const shown = findings.slice(0, MAX_ROWS);
   // Git runs only once the list is open: the files of the routes on screen, each once.
@@ -113,8 +114,9 @@ const CodeDrift = ({ collection }) => {
 
   // In File Mode a request is edited and saved as text, so a change to its fields would be lost.
   const canFix = !collection.fileMode;
-  const fixItem = canFix && fixUid && findItemInCollection(collection, fixUid);
-  const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid && finding.kind !== 'contract'));
+  const fixFor = (finding) => (finding?.kind === 'contract' ? proposeContractFix(project, finding) : proposeDriftFix(finding));
+  const fixItem = canFix && fixing && findItemInCollection(collection, fixing.uid);
+  const fix = fixItem && fixFor(findings.find((finding) => finding.request?.uid === fixing.uid && finding.kind === fixing.kind));
 
   // While the collection loads, requests it already has look like routes nobody calls.
   const newRoutes = canFix && !collection.isLoading ? findings.filter(({ kind }) => kind === 'new-route').length : 0;
@@ -152,8 +154,8 @@ const CodeDrift = ({ collection }) => {
               {' · '}
               {describeFinding(finding)}
               {finding.route?.location && <span className="drift-location">{finding.route.location}</span>}
-              {canFix && proposeDriftFix(finding) && (
-                <button type="button" className="drift-fix" onClick={() => setFixUid(finding.request.uid)} data-testid="code-drift-fix">
+              {canFix && fixFor(finding) && (
+                <button type="button" className="drift-fix" onClick={() => setFixing({ uid: finding.request.uid, kind: finding.kind })} data-testid="code-drift-fix">
                   {t('CODE_DRIFT.FIX')}
                 </button>
               )}
@@ -166,7 +168,7 @@ const CodeDrift = ({ collection }) => {
           {findings.length > MAX_ROWS && <div className="drift-row">{t('CODE_DRIFT.MORE', { count: findings.length - MAX_ROWS })}</div>}
         </div>
       )}
-      {fix && <DriftFixModal collection={collection} item={fixItem} fix={fix} onClose={() => setFixUid(null)} />}
+      {fix && <DriftFixModal collection={collection} item={fixItem} fix={fix} onClose={() => setFixing(null)} />}
       {isCreating && <CreateRequestsModal collection={collection} project={project} findings={findings} onClose={() => setIsCreating(false)} />}
     </StyledWrapper>
   );

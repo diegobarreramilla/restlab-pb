@@ -114,6 +114,14 @@ export const buildRoutes = (spec, source = '') => {
 };
 
 /**
+ * The route of `routes` that a difference with the project names (`findCodeDrift`). The path of the difference
+ * also has what comes before the routes: the server's path, or the start set outside the code.
+ */
+export const describedRouteOf = (routes, { method, path, location }) => routes
+  .filter((each) => each.method === method && each.location === location && (path === each.path || path.endsWith(each.path) || each.path === '/'))
+  .sort((a, b) => b.path.length - a.path.length)[0];
+
+/**
  * The routes the requests of a collection already use, so a path typed once is offered again even when
  * there is no description at all. `skipUid` leaves out the request being edited.
  */

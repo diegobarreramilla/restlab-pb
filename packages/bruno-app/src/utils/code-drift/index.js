@@ -1,6 +1,7 @@
 import { findDescriptionDrift } from '@usebruno/common';
 import { parseQueryParams } from '@usebruno/common/utils';
 import { uuid } from 'utils/common';
+import { bodyWithAdditions } from 'utils/contract-fix';
 import { parsePathParams, splitOnFirst } from 'utils/url';
 
 /**
@@ -47,12 +48,31 @@ export const savedRequestsOf = (items, { withContents = false } = {}) => (items 
 /** The part of the collection's own settings that goes with every request. */
 export const savedSettingsOf = (collection) => (collection.root?.request ? { request: sentPartOf(collection.root.request) } : undefined);
 
+const isSent = (entries, { name }, normalize = (text) => text) =>
+  entries.some((entry) => entry.enabled !== false && normalize(entry.name || '') === normalize(name));
+
+// What a request has once what it lacks (`proposeContractFix`) is added to it. All it already has stays.
+const requestWithAdditions = (item, { added }) => {
+  const { method, url, params = [], headers = [], body } = (item.draft || item).request;
+  const query = added.query.filter((param) => !isSent(params.filter(({ type }) => type === 'query'), param));
+  const [address, fragment] = splitOnFirst(url, '#');
+  const pairs = query.map(({ name, value }) => `${name}=${String(value ?? '').replace(/[&#]/g, encodeURIComponent)}`).join('&');
+  const separator = !address.includes('?') ? '?' : /[?&]$/.test(address) ? '' : '&';
+  const newUrl = pairs ? `${address}${separator}${pairs}${fragment === undefined ? '' : `#${fragment}`}` : url;
+  return {
+    ...requestWithFix(item, { method, url: newUrl, params: [] }),
+    headers: [...headers, ...added.headers.filter((header) => !isSent(headers, header, (name) => name.toLowerCase()))],
+    body: bodyWithAdditions(body, added)
+  };
+};
+
 /**
  * The method, URL and parameters a request has once a fix (`proposeDriftFix`) is applied to it, over its unsaved
  * changes when it has them. Each parameter keeps its value and description; a path parameter that took a new
- * name brings them along. The preview and the change itself both come from here, so they cannot differ.
+ * name brings them along. A fix with `added` also gives the headers and the body. The preview and the change itself both come from here, so they cannot differ.
  */
 export const requestWithFix = (item, fix) => {
+  if (fix.added) return requestWithAdditions(item, fix);
   const current = (item.draft || item).request;
   const currentParams = current.params || [];
   const { method, url } = fix;

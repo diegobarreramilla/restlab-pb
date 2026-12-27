@@ -16,6 +16,7 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **An expired session is one click.** When the server rejects the token and another request of the collection gives it, the response offers to send that one and repeat yours.
 * **Your requests connect themselves.** The Journey module finds the fixed values that another response has, such as a token or an order number, and replaces the ones you accept with variables, all at once.
 * **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
+* **And adds what is missing.** Accept the proposed fix and the request gains the required parameters, headers and fields it lacks, with the example values of the description.
 * **More backends.** RestLab also reads the routes of NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux and `net/http`), Laravel and Ruby on Rails.
 * **Code and logs in one step.** Choose your project's folder and RestLab asks which backend the collection calls, when there are several, and offers the logs of the Docker container that answers for it.
 * **A collection from your code.** Choose your project's folder and RestLab creates the requests that are missing, without sending any. If your server publishes an OpenAPI description, it can read there what each route takes.
