@@ -179,7 +179,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
   const [flattenedRequests, setFlattenedRequests] = useState([]);
   const [originalRequests, setOriginalRequests] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  // On first mount, ignore any stale saved config and auto-select all items
+  // On first mount, ignore any stale saved config and auto-select all items, unless they were chosen before opening the runner
   const isInitialMountRef = useRef(true);
   // Track items that were auto-deselected due to tag filters, so we can re-select them when tags change back
   const pendingReselectRef = useRef(new Set());
@@ -252,8 +252,9 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
 
       if (!savedConfiguration || isInitialMountRef.current) {
         isInitialMountRef.current = false;
+        const preset = savedConfiguration?.isPreset ? new Set(savedConfiguration.selectedRequestItems) : null;
         const enabledUids = finalRequests
-          .filter((item) => !isRequestDisabled(item, tags))
+          .filter((item) => !isRequestDisabled(item, tags) && (!preset || preset.has(item.uid)))
           .map((item) => item.uid);
         setSelectedItems(enabledUids);
       }

@@ -6,6 +6,7 @@ import { mapOf, outcomeOf, readJourney, stepsAfter, stepsBefore, stepsToSend, or
 import { findItemInCollection } from 'utils/collections';
 import Button from 'ui/Button';
 import Connections from '../Connections';
+import PathRun from '../PathRun';
 import { placeCards, curveBetween, CARD_HEIGHT, CARD_WIDTH } from './layout';
 import StyledWrapper from './StyledWrapper';
 
@@ -35,6 +36,7 @@ const Details = ({ node, collection, onOpen, onSelect, onSend, isBusy }) => {
       <div className="details-actions">
         <Button size="sm" onClick={() => onSend(steps)} disabled={isBusy} data-testid="journey-send">{t('JOURNEY.SEND_UP_TO', { count: steps.length })}</Button>
         <Button size="sm" variant="outline" color="secondary" onClick={() => onOpen(node.item)} data-testid="journey-open">{t('JOURNEY.OPEN_REQUEST')}</Button>
+        {steps.length > 1 && <PathRun collection={collection} items={steps.map((uid) => index.nodes.get(uid).item)} />}
       </div>
 
       <h3>{t('JOURNEY.TAKES')}</h3>

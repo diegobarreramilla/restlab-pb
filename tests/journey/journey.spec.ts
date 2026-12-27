@@ -54,6 +54,35 @@ test.describe('Journey', () => {
     });
   });
 
+  test('takes a path to the runner, with only its steps and in order, and to a command', async ({ pageWithUserData: page }) => {
+    await openCollection(page, COLLECTION);
+    await openRequest(page, COLLECTION, 'Get order', { persist: true });
+    await selectEnvironment(page, 'Local');
+    await buildTitleBarLocators(page).moduleNavItem('journey').click();
+    await page.getByTestId('journey-card').filter({ hasText: 'Get order' }).click();
+
+    await test.step('The command names the files in order and the environment', async () => {
+      await page.getByTestId('journey-copy-command').click();
+      await expect(page.getByText('Command copied. Run it in the folder of the collection.')).toBeVisible();
+      const command = await page.evaluate(() => navigator.clipboard.readText());
+      expect(command.replace(/["']/g, '')).toBe('restlab run Log in.bru Create order.bru Get order.bru --env Local');
+    });
+
+    await test.step('The runner opens with only those steps and runs them in order', async () => {
+      await page.getByTestId('journey-open-runner').click();
+      const chosen = page.getByTestId('runner-request-item').and(page.locator('.is-selected'));
+      await expect(chosen).toHaveCount(3);
+      await expect(chosen.nth(0)).toContainText('Log in');
+      await expect(chosen.nth(1)).toContainText('Create order');
+      await expect(chosen.nth(2)).toContainText('Get order');
+      await page.getByTestId('runner-run-button').click();
+      const results = page.getByTestId('runner-result-item');
+      await expect(results).toHaveCount(3);
+      await expect(results.nth(2)).toContainText('Get order');
+      await expect(results.nth(2)).toContainText('200');
+    });
+  });
+
   test('stops at the step that fails and does not send the next one', async ({ pageWithUserData: page }) => {
     await openCollection(page, COLLECTION);
     await openRequest(page, COLLECTION, 'After broken', { persist: true });

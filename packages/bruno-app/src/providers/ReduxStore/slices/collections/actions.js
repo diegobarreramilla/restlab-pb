@@ -64,6 +64,7 @@ import {
   workspaceEnvUpdateEvent,
   requestCancelled,
   resetRunResults,
+  resetCollectionRunner,
   responseReceived,
   serverLogsStarted,
   serverLogsCollected,
@@ -3733,6 +3734,13 @@ export const updateRunnerConfiguration
       })
     );
   };
+
+/** Opens the runner with only these requests chosen, in this order. What was set or left there before is cleared. */
+export const openRequestsInRunner = (collectionUid, uids) => (dispatch) => {
+  dispatch(resetCollectionRunner({ collectionUid }));
+  dispatch(_updateRunnerConfiguration({ collectionUid, selectedRequestItems: uids, requestItemsOrder: uids, isPreset: true }));
+  dispatch(addTab({ uid: uuid(), collectionUid, type: 'collection-runner' }));
+};
 
 export const updateActiveConnectionsInStore = (activeConnectionIds) => (dispatch, getState) => {
   dispatch(updateActiveConnections(activeConnectionIds));
