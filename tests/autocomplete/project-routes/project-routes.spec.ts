@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { test, expect } from '../../../playwright';
 import { closeAllCollections, createCollection, createRequest, openCollectionSettings, openRequest } from '../../utils/page';
+import { stubOpenDirectoryDialog } from '../../utils/stubs';
 
 const APP_SOURCE = `const express = require('express');
 const usersRouter = require('./routes/users');
