@@ -104,9 +104,10 @@ const readMinimalApiRoutes = (file, content, routes, namedPrefix) => {
 
 const readAspNetRoutes = (files) => {
   const routes = [];
-  const [, namedPrefix = '/api/'] = files.map(({ content }) => content.match(/\$"([^"{}]*)\{groupName\}"/)).find(Boolean) || [];
-  for (const file of files) {
-    if (!file.path.endsWith('.cs')) continue;
+  const sources = files.filter((file) => file.path.endsWith('.cs'));
+  const [, namedPrefix = '/api/'] = sources.map(({ content }) => content.match(/\$"([^"{}]*)\{groupName\}"/)).find(Boolean) || [];
+  for (const file of sources) {
+    if (!/\bHttp(Get|Post|Put|Patch|Delete|Head|Options)\b|\.Map(Get|Post|Put|Patch|Delete)\(/.test(file.content)) continue;
     const content = withoutComments(file.content);
     if (/\[\s*Http(Get|Post|Put|Patch|Delete|Head|Options)\b/.test(content)) readControllerRoutes(file, content, routes);
     if (/\.Map(Get|Post|Put|Patch|Delete)\(/.test(content)) readMinimalApiRoutes(file, content, routes, namedPrefix);

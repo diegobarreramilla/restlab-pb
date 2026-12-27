@@ -3,7 +3,8 @@ const path = require('path');
 const chokidar = require('chokidar');
 const jsyaml = require('js-yaml');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
-const { readProjectRoutes, inspectProject, listCodeRoutes, withServedDescription, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
+const { listCodeRoutes, withServedDescription, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
+const { readProjectRoutes, inspectProject, closeProjectReader } = require('../services/project-routes/reader');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { createServedDescriptionsStore } = require('../services/project-routes/served-descriptions');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
@@ -63,8 +64,12 @@ const registerProjectRoutesIpc = () => {
     }
   };
 
-  const read = async (collectionPath, projectPath) =>
-    withServedDescription(await readProjectRoutes(projectPath), descriptions.get(collectionPath, projectPath));
+  const read = (collectionPath, projectPath) => {
+    const result = readProjectRoutes(projectPath).then((project) => withServedDescription(project, descriptions.get(collectionPath, projectPath)));
+    // Nobody may be waiting for it when it fails: whoever asks later gets the error.
+    result.catch(() => {});
+    return result;
+  };
 
   const close = (collectionPath) => {
     open.get(collectionPath)?.watcher.close();
@@ -152,7 +157,10 @@ const registerProjectRoutesIpc = () => {
     return { filePath };
   });
 
-  app.on('before-quit', () => [...open.keys()].forEach(close));
+  app.on('before-quit', () => {
+    [...open.keys()].forEach(close);
+    closeProjectReader();
+  });
 };
 
 module.exports = registerProjectRoutesIpc;

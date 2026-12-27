@@ -209,6 +209,24 @@ class OrderViewSet(mixins.CreateModelMixin, viewsets.ReadOnlyModelViewSet):
     expect(routes.find((route) => route.path.endsWith('pay-now/'))).toMatchObject({ file: 'orders/views.py', name: 'pay', line: 5 });
   });
 
+  it('follows a list of addresses taken from another file or unpacked inside another one', () => {
+    const routes = readDjangoRoutes([
+      file('shop/settings.py', 'ROOT_URLCONF = "shop.conf.urls"\n'),
+      file('shop/conf/urls.py', 'from shop.web.urls import handler500, urlpatterns\n'),
+      file('shop/web/urls.py', `from users import urls as user_urls
+from . import views
+more = [path('more/', views.more)]
+urlpatterns: list[URLPattern] = [
+    path('me/', views.me),
+    *more,
+    *user_urls.private_urls,
+]
+`),
+      file('users/urls.py', 'from . import views\nprivate_urls = [path("users/", views.users)]\n')
+    ]);
+    expect(labels(routes)).toEqual(['GET /me/', 'GET /more/', 'GET /users/']);
+  });
+
   it('says the start is not known when the settings are not in the folder', () => {
     const routes = readDjangoRoutes([file('users/urls.py', 'from . import views\nurlpatterns = [path("me/", views.me)]')]);
     expect(labels(routes)).toEqual(['GET /me/ ?']);

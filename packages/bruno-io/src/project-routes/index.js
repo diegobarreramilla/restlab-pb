@@ -31,7 +31,8 @@ const parseDescription = (content) => {
 const bestDescription = (files) => {
   const valid = files
     .map((file) => ({ file: file.path, spec: parseDescription(file.content) }))
-    .filter((candidate) => candidate.spec);
+    // One split into several files names its operations in the others: it says nothing by itself.
+    .filter((candidate) => candidate.spec && countOperations(candidate.spec));
   valid.sort((a, b) => Object.keys(b.spec.paths).length - Object.keys(a.spec.paths).length || a.file.split('/').length - b.file.split('/').length || a.file.localeCompare(b.file));
   return valid[0] || null;
 };
@@ -81,11 +82,22 @@ const inspectProject = async (projectPath) => {
   const serversOf = (options) => readLocalSetup({ projectPath, frameworks: [], ...options }).servers;
 
   const folders = [...new Set(manifests.filter((file) => !/^application/.test(file.path.split('/').pop())).map(folderOf))].sort();
-  const owner = (file) => folders.filter((folder) => !folder || file.path.startsWith(`${folder}/`)).sort((a, b) => b.length - a.length)[0];
-  const ownedBy = (folder, files) => files.filter((file) => owner(file) === folder);
+  const isPart = new Set(folders);
+  const owner = (file) => {
+    let folder = folderOf(file);
+    while (folder && !isPart.has(folder)) folder = folderOf({ path: folder });
+    return isPart.has(folder) ? folder : undefined;
+  };
+  const byOwner = (files) => {
+    const owned = new Map(folders.map((folder) => [folder, []]));
+    files.forEach((file) => owned.get(owner(file))?.push(file));
+    return owned;
+  };
+  const sourcesOf = byOwner(sources);
+  const manifestsOf = byOwner(manifests);
 
   const parts = folders.flatMap((folder) => {
-    const own = { sources: ownedBy(folder, sources), manifests: ownedBy(folder, manifests) };
+    const own = { sources: sourcesOf.get(folder), manifests: manifestsOf.get(folder) };
     const { routes, frameworks } = readFrameworks(own.sources, own.manifests);
     if (!folder || !routes.length) return [];
     const partPath = path.join(projectPath, ...folder.split('/'));

@@ -20,10 +20,12 @@ const DESCRIPTION_NAME = /(openapi|swagger|api-docs)[^/]*\.(json|ya?ml)$/i;
 
 const COMPOSE = /^(docker-)?compose[\w.-]*\.ya?ml$/;
 
-const MAX_ENTRIES = 60000;
-const MAX_FILES = 6000;
+const MAX_ENTRIES = 400000;
+const MAX_TOTAL_CHARACTERS = 200 * 1024 * 1024;
 const MAX_SOURCE_BYTES = 400 * 1024;
 const MAX_DESCRIPTION_BYTES = 10 * 1024 * 1024;
+// Files and folders opened at the same time.
+const BATCH_SIZE = 64;
 
 const kindOf = (name) => {
   if (DESCRIPTION_NAME.test(name)) return 'description';
@@ -63,56 +65,73 @@ const readComposeAbove = async (projectPath) => {
   }
 };
 
-const scanProject = async (projectPath) => {
-  const sources = [];
-  const manifests = [];
-  const descriptions = [];
-  const setup = [];
+/** Runs `task` over a list, a few at a time, keeping the order of the list. */
+const inBatches = async (list, task) => {
+  const results = [];
+  for (let from = 0; from < list.length; from += BATCH_SIZE) {
+    results.push(...await Promise.all(list.slice(from, from + BATCH_SIZE).map(task)));
+  }
+  return results;
+};
+
+const readCandidate = async ({ fullPath, kind }) => {
+  try {
+    const { size } = await fs.stat(fullPath);
+    if (size > (kind === 'description' ? MAX_DESCRIPTION_BYTES : MAX_SOURCE_BYTES)) return null;
+    return await fs.readFile(fullPath, 'utf8');
+  } catch (error) {
+    // A file that cannot be read is left out.
+    return null;
+  }
+};
+
+// The files worth reading, those closest to the root first.
+const findCandidates = async (projectPath) => {
+  const candidates = [];
   let entriesSeen = 0;
-  let filesRead = 0;
-  let truncated = false;
-
-  const pending = [projectPath];
-  while (pending.length) {
-    const directory = pending.shift();
-    let entries;
-    try {
-      entries = await fs.readdir(directory, { withFileTypes: true });
-    } catch (error) {
-      continue;
-    }
-
-    for (const entry of entries) {
-      if (++entriesSeen > MAX_ENTRIES || filesRead >= MAX_FILES) {
-        truncated = true;
-        pending.length = 0;
-        break;
-      }
-      const fullPath = path.join(directory, entry.name);
-      if (entry.isDirectory()) {
-        if (!SKIPPED_DIRECTORIES.has(entry.name)) pending.push(fullPath);
-        continue;
-      }
-      const kind = entry.isFile() ? kindOf(entry.name) : null;
-      if (!kind) continue;
-
-      try {
-        const { size } = await fs.stat(fullPath);
-        if (size > (kind === 'description' ? MAX_DESCRIPTION_BYTES : MAX_SOURCE_BYTES)) continue;
-        const file = { path: path.relative(projectPath, fullPath).split(path.sep).join('/'), content: await fs.readFile(fullPath, 'utf8') };
-        filesRead++;
-        if (kind === 'description') descriptions.push(file);
-        else if (kind === 'manifest') manifests.push(file);
-        else if (kind === 'setup') setup.push(file);
-        else sources.push(file);
-      } catch (error) {
-        // A file that cannot be read is left out.
+  let level = [projectPath];
+  while (level.length) {
+    const listings = await inBatches(level, (directory) => fs.readdir(directory, { withFileTypes: true }).catch(() => []));
+    const next = [];
+    for (const [index, entries] of listings.entries()) {
+      for (const entry of entries) {
+        if (++entriesSeen > MAX_ENTRIES) return { candidates, truncated: true };
+        const fullPath = path.join(level[index], entry.name);
+        if (entry.isDirectory()) {
+          if (!SKIPPED_DIRECTORIES.has(entry.name)) next.push(fullPath);
+          continue;
+        }
+        const kind = entry.isFile() ? kindOf(entry.name) : null;
+        if (kind) candidates.push({ fullPath, kind });
       }
     }
+    level = next;
+  }
+  return { candidates, truncated: false };
+};
+
+const scanProject = async (projectPath) => {
+  const { candidates, truncated: tooManyEntries } = await findCandidates(projectPath);
+  const found = { source: [], manifest: [], description: [], setup: [] };
+  // The source code goes last: in a project too big to read whole, it is what can be left half read.
+  const inOrder = [...candidates.filter(({ kind }) => kind !== 'source'), ...candidates.filter(({ kind }) => kind === 'source')];
+  let charactersRead = 0;
+  let next = 0;
+
+  while (next < inOrder.length && charactersRead < MAX_TOTAL_CHARACTERS) {
+    const batch = inOrder.slice(next, next + BATCH_SIZE);
+    const contents = await Promise.all(batch.map(readCandidate));
+    contents.forEach((content, index) => {
+      if (content === null) return;
+      charactersRead += content.length;
+      const { fullPath, kind } = batch[index];
+      found[kind].push({ path: path.relative(projectPath, fullPath).split(path.sep).join('/'), content });
+    });
+    next += batch.length;
   }
 
-  setup.push(...await readComposeAbove(projectPath));
-  return { sources, manifests, descriptions, setup, truncated };
+  found.setup.push(...await readComposeAbove(projectPath));
+  return { sources: found.source, manifests: found.manifest, descriptions: found.description, setup: found.setup, truncated: tooManyEntries || next < inOrder.length };
 };
 
 export { scanProject, isRelevantPath, SKIPPED_DIRECTORIES };

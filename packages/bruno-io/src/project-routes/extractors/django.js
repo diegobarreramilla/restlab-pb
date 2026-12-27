@@ -114,6 +114,16 @@ const readDjangoRoutes = (files) => {
   const modulePathOf = (path) => path.replace(/(\/__init__)?\.py$/, '');
   const folderOf = (path) => path.split('/').slice(0, -1).join('/');
 
+  const byModulePath = new Map();
+  const byLastName = new Map();
+  for (const path of sources.keys()) {
+    const modulePath = modulePathOf(path);
+    const lastName = modulePath.split('/').pop();
+    if (!byModulePath.has(modulePath)) byModulePath.set(modulePath, path);
+    if (!byLastName.has(lastName)) byLastName.set(lastName, []);
+    byLastName.get(lastName).push(path);
+  }
+
   // `shop.urls`, or `.views` seen from a file -> the file that module is in
   const findModule = (dotted, fromFile) => {
     const dots = dotted.match(/^\.*/)[0].length;
@@ -121,10 +131,10 @@ const readDjangoRoutes = (files) => {
     if (dots) {
       const base = fromFile.split('/').slice(0, -dots).join('/');
       const full = [base, wanted].filter(Boolean).join('/');
-      return [...sources.keys()].find((path) => modulePathOf(path) === full) || null;
+      return byModulePath.get(full) || null;
     }
     if (!wanted) return null;
-    return [...sources.keys()]
+    return (byLastName.get(wanted.split('/').pop()) || [])
       .filter((path) => modulePathOf(path) === wanted || modulePathOf(path).endsWith(`/${wanted}`))
       .sort((a, b) => a.length - b.length)[0] || null;
   };
@@ -155,16 +165,24 @@ const readDjangoRoutes = (files) => {
   for (const [file, content] of sources) {
     for (const match of content.matchAll(/^([ \t]*)(class|(?:async[ \t]+)?def)[ \t]+(\w+)[ \t]*(\()?/gm)) {
       if (match[2] !== 'class' && match[1]) continue;
-      const bases = match[4] && match[2] === 'class' ? insideBrackets(content, match.index + match[0].length - 1)?.text || '' : '';
-      const rest = content.slice(match.index + match[0].length);
-      const next = rest.search(new RegExp(`\\n[ \\t]{0,${match[1].length}}[^\\s)\\]}]`));
-      definitions.set(match[3], [...(definitions.get(match[3]) || []), {
-        file, name: match[3], isClass: match[2] === 'class', index: match.index, decorators: decoratorsAbove(content, match.index, match[1]),
-        bases: splitArguments(bases).map((base) => base.replace(/\[.*$/s, '').split('.').pop().trim()),
-        body: next === -1 ? rest : rest.slice(0, next), bodyFrom: match.index + match[0].length
-      }]);
+      if (!definitions.has(match[3])) definitions.set(match[3], []);
+      definitions.get(match[3]).push({ file, name: match[3], isClass: match[2] === 'class', index: match.index, indentation: match[1], hasBases: Boolean(match[4]), bodyFrom: match.index + match[0].length });
     }
   }
+
+  // Only the few definitions the routes lead to are read whole.
+  const readWhole = (definition) => {
+    if (definition.body !== undefined) return definition;
+    const content = sources.get(definition.file);
+    const bases = definition.hasBases && definition.isClass ? insideBrackets(content, definition.bodyFrom - 1)?.text || '' : '';
+    const rest = content.slice(definition.bodyFrom);
+    const next = rest.search(new RegExp(`\\n[ \\t]{0,${definition.indentation.length}}[^\\s)\\]}]`));
+    return Object.assign(definition, {
+      decorators: decoratorsAbove(content, definition.index, definition.indentation),
+      bases: splitArguments(bases).map((base) => base.replace(/\[.*$/s, '').split('.').pop().trim()),
+      body: next === -1 ? rest : rest.slice(0, next)
+    });
+  };
 
   // The definition an expression such as `views.UserList` names in a file; null when it is not in the project.
   const lookUp = (expression, fromFile) => {
@@ -175,11 +193,11 @@ const readDjangoRoutes = (files) => {
     const source = importsOf(fromFile).get(parts.length > 1 ? parts.slice(0, -1).join('.') : name);
     const home = source?.file || (parts.length === 1 && !source ? fromFile : null);
     const exact = candidates.find((candidate) => candidate.file === home);
-    if (exact) return exact;
+    if (exact) return readWhole(exact);
     // A `views` package that gathers what its files define.
     const inside = home && candidates.filter((candidate) => candidate.file.startsWith(`${folderOf(home)}/`));
-    if (inside?.length === 1) return inside[0];
-    return candidates.length === 1 && source?.file !== null ? candidates[0] : null;
+    if (inside?.length === 1) return readWhole(inside[0]);
+    return candidates.length === 1 && source?.file !== null ? readWhole(candidates[0]) : null;
   };
 
   const lineage = (definition, seen = new Set()) => {
@@ -363,8 +381,23 @@ const readDjangoRoutes = (files) => {
     const key = `${file}#${name}#${context.prefix}`;
     if (visiting.includes(key) || visiting.length > 20) return;
     visiting.push(key);
-    for (const { from, end } of valuesOf(file, name)) walkRange(file, from, end, context);
+    const values = valuesOf(file, name);
+    // `from shop.web.urls import urlpatterns`: the list is the one of the other file.
+    const source = values.length ? null : importsOf(file).get(name);
+    if (source?.file && source.name) walkList(source.file, source.name, context);
+    for (const { from, end } of values) walkRange(file, from, end, context);
     visiting.pop();
+  };
+
+  // `users_urls`, or `users.urls.private_urls`: a list of addresses by its name.
+  const walkNamed = (target, file, context) => {
+    if (/^\w+$/.test(target)) {
+      walkList(file, target, context);
+    } else if (/^[\w.]+\.(\w+)$/.test(target)) {
+      const parts = target.split('.');
+      const module = importsOf(file).get(parts.slice(0, -1).join('.')) || importsOf(file).get(parts.join('.'));
+      if (module?.file) walkList(module.file, parts[parts.length - 1] === 'urls' ? 'urlpatterns' : parts[parts.length - 1], context);
+    }
   };
 
   const include = (expression, file, context) => {
@@ -394,18 +427,14 @@ const readDjangoRoutes = (files) => {
     if (source?.file) {
       included.add(source.file);
       walkList(source.file, source.name || 'urlpatterns', context);
-    } else if (/^\w+$/.test(target)) {
-      walkList(file, target, context);
-    } else if (/^[\w.]+\.(\w+)$/.test(target)) {
-      const parts = target.split('.');
-      const module = importsOf(file).get(parts.slice(0, -1).join('.')) || importsOf(file).get(parts.join('.'));
-      if (module?.file) walkList(module.file, parts[parts.length - 1] === 'urls' ? 'urlpatterns' : parts[parts.length - 1], context);
+    } else {
+      walkNamed(target, file, context);
     }
   };
 
   const walkRange = (file, from, end, context) => {
     const content = sources.get(file);
-    const pattern = /\b(path|re_path|url|i18n_patterns)\s*\(|\b([\w.]+)\.urls\b(?!\s*\.)|(?<=\+\s*)([A-Za-z_]\w*)(?![\w.(])/g;
+    const pattern = /\b(path|re_path|url|i18n_patterns)\s*\(|\b([\w.]+)\.urls\b(?!\s*\.)|(?<=[+*]\s*)([A-Za-z_][\w.]*)(?![\w.(])/g;
     pattern.lastIndex = from;
     let match;
     let unclosed = 0;
@@ -416,7 +445,7 @@ const readDjangoRoutes = (files) => {
         continue;
       }
       if (match[3]) {
-        walkList(file, match[3], context);
+        walkNamed(match[3], file, context);
         continue;
       }
       const inside = insideBrackets(content, match.index + match[0].length - 1);
@@ -454,7 +483,7 @@ const readDjangoRoutes = (files) => {
 
   const mains = new Set();
   for (const [file, content] of sources) {
-    const dotted = content.match(/^[ \t]*ROOT_URLCONF[ \t]*=[ \t]*(['"])([\w.]+)\1/m)?.[2];
+    const dotted = content.includes('ROOT_URLCONF') && content.match(/^[ \t]*ROOT_URLCONF[ \t]*=[ \t]*(['"])([\w.]+)\1/m)?.[2];
     const main = dotted && findModule(dotted, file);
     if (main) mains.add(main);
   }

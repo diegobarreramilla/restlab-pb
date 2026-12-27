@@ -58,15 +58,18 @@ const readDecoratorRoutes = (files, framework) => {
   const byModule = new Map();
   for (const file of sources) {
     const name = file.path.endsWith('/__init__.py') ? file.path.split('/').slice(-2, -1)[0] : file.path.split('/').pop().replace(/\.py$/, '');
-    byModule.set(name, [...(byModule.get(name) || []), file.path]);
+    if (!byModule.has(name)) byModule.set(name, []);
+    byModule.get(name).push(file.path);
   }
 
   // `file#name` -> its own prefix; and who includes it, with the prefix given there.
   const objects = new Map();
   const parents = new Map();
   const parsed = [];
+  const relevant = new RegExp(`\\b(?:${constructors.join('|')}|${include})\\(`);
 
   for (const file of sources) {
+    if (!relevant.test(file.content)) continue;
     const content = withoutComments(file.content, { hash: true });
     const declared = new RegExp(`^[ \\t]*(\\w+)\\s*(?::[^=\\n]+)?=\\s*(?:\\w+\\.)?(${constructors.join('|')})\\(`, 'gm');
     const names = [];

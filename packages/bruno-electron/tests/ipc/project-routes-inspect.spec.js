@@ -5,8 +5,11 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { inspectChosenFolder } = require('../../src/ipc/project-routes');
+const { closeProjectReader } = require('../../src/services/project-routes/reader');
 
 describe('renderer:project-routes:inspect', () => {
+  afterAll(closeProjectReader);
+
   it('says what the folder holds', async () => {
     const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'inspect-ipc-'));
     try {

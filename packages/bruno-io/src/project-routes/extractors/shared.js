@@ -37,13 +37,18 @@ const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
 
+const NEWLINE = 10;
+const BACKSLASH = 92;
+const BACKTICK = 96;
+
 // The index just past the string that opens at `start`. One line only, except between backticks.
 const skipString = (content, start) => {
-  const quote = content[start];
+  const quote = content.charCodeAt(start);
   for (let i = start + 1; i < content.length; i++) {
-    if (content[i] === '\\') i++;
-    else if (content[i] === quote) return i + 1;
-    else if (content[i] === '\n' && quote !== '`') return i;
+    const code = content.charCodeAt(i);
+    if (code === BACKSLASH) i++;
+    else if (code === quote) return i + 1;
+    else if (code === NEWLINE && quote !== BACKTICK) return i;
   }
   return content.length;
 };
@@ -51,13 +56,15 @@ const skipString = (content, start) => {
 /** The text inside the bracket that opens at `open`, and the index just past its pair; null when it never closes. */
 const insideBrackets = (content, open) => {
   const pending = [];
-  for (let i = open; i < content.length; i++) {
-    const char = content[i];
-    if (char === '"' || char === '\'' || char === '`') i = skipString(content, i) - 1;
+  const next = /["'`()[\]{}]/g;
+  next.lastIndex = open;
+  for (let match = next.exec(content); match; match = next.exec(content)) {
+    const char = match[0];
+    if (char === '"' || char === '\'' || char === '`') next.lastIndex = skipString(content, match.index);
     else if (CLOSERS[char]) pending.push(CLOSERS[char]);
     else if (char === pending[pending.length - 1]) {
       pending.pop();
-      if (!pending.length) return { text: content.slice(open + 1, i), end: i + 1 };
+      if (!pending.length) return { text: content.slice(open + 1, match.index), end: match.index + 1 };
     }
   }
   return null;
@@ -87,30 +94,21 @@ const splitArguments = (text) => {
  * starts a comment up to the end of the line; `block` says whether slash-star comments exist.
  */
 const blankComments = (content, { line = ['//'], block = true } = {}) => {
-  const blank = (text) => text.replace(/[^\n]/g, ' ');
-  let cleaned = '';
-  let i = 0;
-  while (i < content.length) {
-    const char = content[i];
-    let end = 0;
-    if (char === '"' || char === '\'' || char === '`') {
-      end = skipString(content, i);
-      cleaned += content.slice(i, end);
-    } else if (block && content.startsWith('/*', i)) {
-      const close = content.indexOf('*/', i + 2);
-      end = close === -1 ? content.length : close + 2;
-      cleaned += blank(content.slice(i, end));
-    } else if (line.some((mark) => content.startsWith(mark, i))) {
-      const close = content.indexOf('\n', i);
-      end = close === -1 ? content.length : close;
-      cleaned += blank(content.slice(i, end));
-    } else {
-      end = i + 1;
-      cleaned += char;
+  const next = new RegExp(['["\'`]', ...(block ? ['/\\*'] : []), ...line].join('|'), 'g');
+  const pieces = [];
+  let kept = 0;
+  for (let match = next.exec(content); match; match = next.exec(content)) {
+    if (match[0] !== '/*' && !line.includes(match[0])) {
+      next.lastIndex = skipString(content, match.index);
+      continue;
     }
-    i = end;
+    const close = match[0] === '/*' ? content.indexOf('*/', match.index + 2) : content.indexOf('\n', match.index);
+    const end = close === -1 ? content.length : close + (match[0] === '/*' ? 2 : 0);
+    pieces.push(content.slice(kept, match.index), content.slice(match.index, end).replace(/[^\n]+/g, (text) => ' '.repeat(text.length)));
+    kept = end;
+    next.lastIndex = end;
   }
-  return cleaned;
+  return pieces.length ? pieces.join('') + content.slice(kept) : content;
 };
 
 /** The value of an expression that is one plain string with nothing to work out inside; undefined otherwise. */
