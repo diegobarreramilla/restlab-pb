@@ -1,4 +1,4 @@
-import { readJourney, giverOf, stepsBefore, stepsAfter, stepsToSend, stepsToRenew, outcomeOf, originsOf, threadOf, mapOf } from './index';
+import { readJourney, giverOf, stepsBefore, stepsAfter, stepsToSend, stepsToRenew, runOrderOf, outcomeOf, originsOf, threadOf, mapOf } from './index';
 
 const request = (uid, { url = '', method = 'GET', res = [], req = [], ...rest } = {}) => ({
   uid,
@@ -33,6 +33,49 @@ const shop = (extra = {}) => ({
 });
 
 const names = (collection, uid) => readJourney(collection).nodes.get(uid);
+
+describe('the order of a run', () => {
+  const orderOf = (collection, uids) => runOrderOf(readJourney(collection), uids);
+
+  test('puts each request after the ones that give it a value, and says what was wrong', () => {
+    const { order, fixed } = orderOf(shop(), ['get', 'coupon', 'create', 'login', 'products']);
+    expect(order).toEqual(['login', 'products', 'create', 'get', 'coupon']);
+    expect(fixed).toEqual(expect.arrayContaining([{ uid: 'get', giver: 'create', name: 'orderId' }, { uid: 'create', giver: 'products', name: 'productId' }]));
+  });
+
+  test('leaves a good order as it is', () => {
+    const uids = ['login', 'coupon', 'products', 'create', 'get'];
+    expect(orderOf(shop(), uids)).toEqual({ order: uids, fixed: [] });
+  });
+
+  test('does not ask for a request that is not in the run', () => {
+    expect(orderOf(shop(), ['get', 'products'])).toEqual({ order: ['get', 'products'], fixed: [] });
+  });
+
+  test('one that gives the value before is enough, though another gives it later', () => {
+    const collection = shop({ items: [...shop().items, request('refresh', { method: 'POST', url: '{{baseUrl}}/refresh', res: ['token'], auth: { mode: 'none' } })] });
+    expect(orderOf(collection, ['refresh', 'products', 'login']).fixed).toEqual([]);
+  });
+
+  test('a circle has nothing to put right', () => {
+    const circle = shop({ root: {}, items: [request('a', { url: '/{{y}}', res: ['x'] }), request('b', { url: '/{{x}}', res: ['y'] })] });
+    expect(orderOf(circle, ['a', 'b'])).toEqual({ order: ['a', 'b'], fixed: [] });
+    expect(orderOf(circle, ['b', 'a'])).toEqual({ order: ['b', 'a'], fixed: [] });
+  });
+
+  test('a circle does not stop the rest from being sorted, and sorting twice changes nothing', () => {
+    const collection = shop({ root: {}, items: [
+      request('a', { url: '/{{y}}', res: ['x'] }),
+      request('b', { url: '/{{x}}', res: ['y'] }),
+      request('last', { url: '/{{z}}/{{y}}' }),
+      request('first', { res: ['z'] })
+    ] });
+    const { order, fixed } = orderOf(collection, ['last', 'a', 'b', 'first']);
+    expect(fixed).toContainEqual({ uid: 'last', giver: 'first', name: 'z' });
+    expect(order.indexOf('first')).toBeLessThan(order.indexOf('last'));
+    expect(orderOf(collection, order)).toEqual({ order, fixed: [] });
+  });
+});
 
 describe('what a request uses and gives', () => {
   test('reads the address, the body that is sent and the inherited authentication', () => {

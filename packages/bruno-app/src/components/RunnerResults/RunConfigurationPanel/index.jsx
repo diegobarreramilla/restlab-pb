@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { IconGripVertical, IconCheck } from '@tabler/icons';
@@ -10,6 +10,7 @@ import { sortByNameThenSequence } from 'utils/common/index';
 import path from 'utils/common/path';
 import { cloneDeep, get } from 'lodash';
 import Button from 'ui/Button/index';
+import { readJourney, runOrderOf } from 'utils/journey';
 import { isRequestTagsIncluded, getEffectiveTags, getOwnTags, getFolderTags } from '@usebruno/common';
 import { useTranslation } from 'react-i18next';
 
@@ -381,6 +382,25 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
     }
   }, [flattenedRequests, enabledRequests, enabledCount, selectedItems, setSelectedItems, dispatch, collection.uid]);
 
+  const { order: runOrder, fixed: misplaced } = useMemo(
+    () => runOrderOf(readJourney(collection), selectedItems),
+    [collection, selectedItems]
+  );
+
+  // The ones left out of the run keep their places; the chosen ones share out theirs in the new order.
+  const sortByValues = () => {
+    const requestsByUid = new Map(flattenedRequests.map((item) => [item.uid, item]));
+    const sortedUids = runOrder.filter((uid) => requestsByUid.has(uid));
+    const chosen = new Set(sortedUids);
+    const next = sortedUids.values();
+    const sorted = flattenedRequests.map((item) => (chosen.has(item.uid) ? requestsByUid.get(next.next().value) : item));
+    setFlattenedRequests(sorted);
+    setSelectedItems(sortedUids);
+    dispatch(updateRunnerConfiguration(collection.uid, sortedUids, sorted.map((item) => item.uid)));
+  };
+
+  const nameOf = (uid) => flattenedRequests.find((item) => item.uid === uid)?.name;
+
   const handleReset = useCallback(() => {
     try {
       pendingReselectRef.current.clear();
@@ -421,6 +441,21 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
           </Button>
         </div>
       </div>
+
+      {misplaced.length > 0 && (
+        <div className="order-notice" role="status" data-testid="runner-order-notice">
+          <p>
+            {t('RUNNER_RESULTS.TOO_SOON', {
+              request: nameOf(misplaced[0].uid),
+              giver: nameOf(misplaced[0].giver),
+              name: misplaced[0].name,
+              interpolation: { escapeValue: false }
+            })}
+            {misplaced.length > 1 && ` ${t('RUNNER_RESULTS.TOO_SOON_MORE', { count: misplaced.length - 1 })}`}
+          </p>
+          <Button size="sm" onClick={sortByValues} data-testid="runner-sort">{t('RUNNER_RESULTS.SORT_BY_VALUES')}</Button>
+        </div>
+      )}
 
       <div className="request-list">
         {isLoading ? (
