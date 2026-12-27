@@ -1,17 +1,43 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { getStatements, transaction } = require('../sqlite');
-const {
-  hashFile,
-  hashFileAsync,
-  posixifyPath,
-  idForAbsolutePath,
-  resolveDenylist,
-  isDenied,
-  walk
-} = require('../../utils/mount');
+const { sha256, idForAbsolutePath } = require('../../utils/mount');
 
 // TODO: Check for trigger (ON UPDATE) and then see if we can use that to update updated_at
+
+// The coarsest file dates in use are FAT's two seconds; the extra one covers updated_at being whole seconds.
+const DATE_GRANULARITY_SECONDS = 3n;
+const NANOSECONDS = 1_000_000_000n;
+const FILES_AT_ONCE = 64;
+
+const statFile = async (file) => {
+  try {
+    const { mtimeNs, ctimeNs, size } = await fs.promises.stat(file.absolutePath, { bigint: true });
+    return { ...file, mtime: mtimeNs, ctime: ctimeNs, size };
+  } catch (err) {
+    return null;
+  }
+};
+
+const statFiles = async (files) => (await Promise.all(files.map(statFile))).filter(Boolean);
+
+const hasSameStats = (row, file) => row.mtime === file.mtime && row.ctime === file.ctime && row.size === file.size;
+
+// A second write within the same tick of the clock leaves the same dates, so a file stored
+// right after being written can only be told apart by its content.
+const wasStoredJustAfterWriting = (row) => {
+  const lastTouched = (row.mtime > row.ctime ? row.mtime : row.ctime) / NANOSECONDS;
+  return row.updatedAt - lastTouched < DATE_GRANULARITY_SECONDS;
+};
+
+const hasSameContent = async (row, file) => {
+  if (row.size !== null && row.size !== file.size) return false;
+  try {
+    return sha256(await fs.promises.readFile(file.absolutePath)) === row.hash;
+  } catch (err) {
+    return false;
+  }
+};
 
 class FileIndex {
   #statements;
@@ -22,135 +48,121 @@ class FileIndex {
     this.#applicationVersion = require('electron').app.getVersion();
   }
 
-  async status(collectionPath, options = {}) {
-    const root = collectionPath;
-    const metadata = this.#loadMetadata(root);
-    const denylist = resolveDenylist(options.denylist);
-    const added = [];
-    const updated = [];
-    const removed = [];
-    const seen = new Set();
+  // Sorts the files of a collection (as returned by statFiles) into those whose stored
+  // content is still good, those to parse, and the stored ones that are no longer there.
+  async status(collectionPath, files) {
+    const metadata = this.#loadMetadata(collectionPath);
+    const unchanged = [];
+    const changed = [];
+    const toCompare = [];
 
-    const files = walk(root, denylist);
-    const results = await Promise.all(files.map(async ({ relativePath, absolutePath }) => {
-      const stat = await fs.promises.stat(absolutePath, { bigint: true });
-      const mtime = stat.mtimeNs;
-      const prior = metadata.get(relativePath);
+    for (const file of files) {
+      const row = metadata.get(file.relativePath);
+      metadata.delete(file.relativePath);
 
-      if (!prior) {
-        const hash = await hashFileAsync(absolutePath);
-        return { kind: 'added', entry: { relativePath, absolutePath, mtime, hash } };
-      }
-      if (prior.mtime === mtime) return { kind: 'unchanged', relativePath };
-      const hash = await hashFileAsync(absolutePath);
-      if (hash === prior.hash) return { kind: 'unchanged', relativePath };
-      return { kind: 'updated', entry: { relativePath, absolutePath, mtime, hash, prevHash: prior.hash } };
-    }));
-
-    for (const r of results) {
-      if (r.kind === 'added') {
-        added.push(r.entry);
-        seen.add(r.entry.relativePath);
-      } else if (r.kind === 'updated') {
-        updated.push(r.entry);
-        seen.add(r.entry.relativePath);
-      } else {
-        seen.add(r.relativePath);
-      }
+      if (!row || row.applicationVersion !== this.#applicationVersion) changed.push(file);
+      else if (hasSameStats(row, file) && !wasStoredJustAfterWriting(row)) unchanged.push(file);
+      else toCompare.push({ row, file });
     }
 
-    for (const [relativePath, row] of metadata) {
-      if (seen.has(relativePath)) continue;
-      removed.push({ relativePath, id: row.id, hash: row.hash });
+    const sameContent = [];
+    for (let start = 0; start < toCompare.length; start += FILES_AT_ONCE) {
+      await Promise.all(toCompare.slice(start, start + FILES_AT_ONCE).map(async ({ row, file }) => {
+        (await hasSameContent(row, file) ? sameContent : changed).push(file);
+      }));
     }
+    if (sameContent.length > 0) this.#refreshStats(collectionPath, sameContent);
 
-    return { added, updated, removed };
+    return { unchanged: [...unchanged, ...sameContent], changed, removed: [...metadata.keys()] };
   }
 
   clearCollection(collectionPath) {
     this.#statements.execute('file_index_clear_collection', { collection_path: collectionPath });
   }
 
-  entries(collectionPath, options = {}) {
-    const denylist = resolveDenylist(options.denylist);
+  entries(collectionPath) {
     const rows = this.#statements.execute('file_index_content_for_collection', {
-      collection_path: collectionPath
+      collection_path: collectionPath,
+      application_version: this.#applicationVersion
     });
-    const map = new Map();
-    for (const row of rows) {
-      if (isDenied(posixifyPath(row.relativePath), denylist)) continue;
-      map.set(row.relativePath, { data: JSON.parse(row.data), raw: row.raw });
-    }
-    return map;
+    return new Map(rows.map(({ relativePath, data, raw }) => [relativePath, { data: JSON.parse(data), raw }]));
   }
 
-  stage(collectionPath, entry) {
-    const root = collectionPath;
-    const { op } = entry;
-    const relativePath = entry.relativePath;
-
-    if (op === 'remove') {
-      this.#statements.execute('file_index_delete_entry', { collection_path: root, relative_path: relativePath });
-      return;
-    }
-
-    const { mtime, hash, data, raw } = entry;
+  stage(collectionPath, { relativePath, mtime, ctime, size, hash, data, raw }) {
     this.#statements.execute('file_index_upsert', {
-      collection_path: root,
+      collection_path: collectionPath,
       relative_path: relativePath,
-      id: idForAbsolutePath(path.join(root, relativePath)),
+      id: idForAbsolutePath(path.join(collectionPath, relativePath)),
       mtime,
+      ctime,
+      size,
       hash,
       data: JSON.stringify(data),
-      raw: raw ?? null,
+      raw,
       application_version: this.#applicationVersion
     });
   }
 
-  stageParsed(collectionPath, absolutePath, data) {
-    const target = this.#resolveTarget(collectionPath, absolutePath);
-    if (!target) return;
-    const stat = fs.statSync(absolutePath, { bigint: true });
-    this.stage(target.root, {
-      op: 'add',
-      relativePath: target.relativePath,
-      mtime: stat.mtimeNs,
-      hash: hashFile(absolutePath),
-      raw: fs.readFileSync(absolutePath, 'utf8'),
+  unstage(collectionPath, relativePath) {
+    this.#statements.execute('file_index_delete_entry', { collection_path: collectionPath, relative_path: relativePath });
+  }
+
+  stageParsed(collectionPath, absolutePath, content, data) {
+    const relativePath = this.#relativePathInside(collectionPath, absolutePath);
+    if (!relativePath) return;
+    const { mtimeNs, ctimeNs, size } = fs.statSync(absolutePath, { bigint: true });
+    const bytes = fs.readFileSync(absolutePath);
+    // Written again since it was parsed: storing it would tie the old data to the new file.
+    if (bytes.toString('utf8') !== content) return;
+    this.stage(collectionPath, {
+      relativePath,
+      mtime: mtimeNs,
+      ctime: ctimeNs,
+      size,
+      hash: sha256(bytes),
+      raw: content,
       data
     });
   }
 
   unstagePath(collectionPath, absolutePath) {
-    const target = this.#resolveTarget(collectionPath, absolutePath);
-    if (!target) return;
-    this.stage(target.root, { op: 'remove', relativePath: target.relativePath });
+    const relativePath = this.#relativePathInside(collectionPath, absolutePath);
+    if (relativePath) this.unstage(collectionPath, relativePath);
   }
 
-  #resolveTarget(collectionPath, absolutePath) {
-    const root = collectionPath;
-    const relativePath = path.relative(root, absolutePath);
+  #relativePathInside(collectionPath, absolutePath) {
+    const relativePath = path.relative(collectionPath, absolutePath);
     const escapesRoot = relativePath === '..' || relativePath.startsWith(`..${path.sep}`);
-    if (escapesRoot || path.isAbsolute(relativePath)) return null;
-    return { root, relativePath };
+    return escapesRoot || path.isAbsolute(relativePath) ? null : relativePath;
   }
 
   transaction(callback) {
     return transaction(callback);
   }
 
+  #refreshStats(collectionPath, files) {
+    transaction(() => {
+      for (const { relativePath, mtime, ctime, size } of files) {
+        this.#statements.execute('file_index_refresh_stats', {
+          collection_path: collectionPath,
+          relative_path: relativePath,
+          mtime,
+          ctime,
+          size
+        });
+      }
+    });
+  }
+
   #loadMetadata(collectionPath) {
     const rows = this.#statements.execute('file_index_metadata_for_collection', {
       collection_path: collectionPath
     });
-    const map = new Map();
-    for (const row of rows) {
-      map.set(row.relativePath, row);
-    }
-    return map;
+    return new Map(rows.map((row) => [row.relativePath, row]));
   }
 }
 
 module.exports = {
-  FileIndex
+  FileIndex,
+  statFiles
 };

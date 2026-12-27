@@ -56,7 +56,8 @@ const readCollectionForApiSpec = async (collectionPath) => {
     }
   };
 
-  for (const { relativePath, absolutePath } of walk(collectionPath, resolveDenylist(brunoConfig?.ignore))) {
+  const { files } = walk(collectionPath, resolveDenylist(brunoConfig?.ignore));
+  for (const { relativePath, absolutePath } of files) {
     const basename = path.basename(relativePath);
 
     const classification = defaultClassify(relativePath);

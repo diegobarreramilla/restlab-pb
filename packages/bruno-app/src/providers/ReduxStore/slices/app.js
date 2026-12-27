@@ -74,6 +74,9 @@ const initialState = {
     cache: {
       sslSession: {
         enabled: false
+      },
+      file: {
+        enabled: true
       }
     },
     ai: {

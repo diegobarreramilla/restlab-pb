@@ -38,11 +38,11 @@ const environmentSecretsStore = new EnvironmentSecretsStore();
 
 // registered collections stage parsed data into the git-lite snapshot (no-op otherwise)
 const fileIndexByCollection = new Map();
-const stageToCache = (collectionPath, pathname, data) => {
+const stageToCache = (collectionPath, pathname, content, data) => {
   const index = fileIndexByCollection.get(collectionPath);
   if (!index) return;
   try {
-    index.stageParsed(collectionPath, pathname, data);
+    index.stageParsed(collectionPath, pathname, content, data);
   } catch (err) {
     console.error('[collection-watcher] cache stage failed for', pathname, err);
   }
@@ -131,7 +131,7 @@ const addEnvironmentFile = async (win, pathname, collectionUid, collectionPath) 
     const content = fs.readFileSync(pathname, 'utf8');
 
     file.data = await parseEnvironment(content, { format });
-    stageToCache(collectionPath, pathname, file.data);
+    stageToCache(collectionPath, pathname, content, file.data);
 
     // Extract name by removing the extension
     const ext = path.extname(basename);
@@ -173,7 +173,7 @@ const changeEnvironmentFile = async (win, pathname, collectionUid, collectionPat
     const content = fs.readFileSync(pathname, 'utf8');
 
     file.data = await parseEnvironment(content, { format });
-    stageToCache(collectionPath, pathname, file.data);
+    stageToCache(collectionPath, pathname, content, file.data);
 
     // Extract name by removing the extension
     const ext = path.extname(basename);
@@ -229,7 +229,7 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
     try {
       const content = fs.readFileSync(pathname, 'utf8');
       let brunoConfig = JSON.parse(content);
-      stageToCache(collectionPath, pathname, brunoConfig);
+      stageToCache(collectionPath, pathname, content, brunoConfig);
 
       // Transform the config to add exists metadata for protobuf files and import paths
       brunoConfig = await transformBrunoConfigAfterRead(brunoConfig, collectionPath);
@@ -277,7 +277,7 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
 
       file.data = collectionRoot;
       // cache the full parse result (collectionRoot + brunoConfig for yml)
-      stageToCache(collectionPath, pathname, parsed);
+      stageToCache(collectionPath, pathname, content, parsed);
 
       hydrateCollectionRootWithUuid(file.data);
       win.webContents.send('main:collection-tree-updated', 'addFile', file);
@@ -317,7 +317,7 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
       const format = getCollectionFormat(collectionPath);
       const content = fs.readFileSync(pathname, 'utf8');
       file.data = await parseFolder(content, { format });
-      stageToCache(collectionPath, pathname, file.data);
+      stageToCache(collectionPath, pathname, content, file.data);
 
       hydrateCollectionRootWithUuid(file.data);
       win.webContents.send('main:collection-tree-updated', 'addFile', file);
@@ -347,7 +347,7 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
     if (!useWorkerThread) {
       try {
         file.data = await parseRequest(content, { format });
-        stageToCache(collectionPath, pathname, file.data);
+        stageToCache(collectionPath, pathname, content, file.data);
         file.partial = false;
         file.loading = false;
         file.size = sizeInMB(fileStats?.size);
@@ -403,7 +403,7 @@ const add = async (win, pathname, collectionUid, collectionPath, useWorkerThread
           format,
           filename: pathname
         });
-        stageToCache(collectionPath, pathname, file.data);
+        stageToCache(collectionPath, pathname, content, file.data);
         file.partial = false;
         file.loading = false;
         file.data.raw = content;
@@ -473,7 +473,7 @@ const change = async (win, pathname, collectionUid, collectionPath) => {
     try {
       const content = fs.readFileSync(pathname, 'utf8');
       let brunoConfig = JSON.parse(content);
-      stageToCache(collectionPath, pathname, brunoConfig);
+      stageToCache(collectionPath, pathname, content, brunoConfig);
 
       // Transform the config to add file existence checks for protobuf files and import paths
       brunoConfig = await transformBrunoConfigAfterRead(brunoConfig, collectionPath);
@@ -523,7 +523,7 @@ const change = async (win, pathname, collectionUid, collectionPath) => {
 
       file.data = collectionRoot;
       // cache the full parse result (collectionRoot + brunoConfig for yml)
-      stageToCache(collectionPath, pathname, parsed);
+      stageToCache(collectionPath, pathname, content, parsed);
 
       hydrateCollectionRootWithUuid(file.data);
       win.webContents.send('main:collection-tree-updated', 'change', file);
@@ -563,7 +563,7 @@ const change = async (win, pathname, collectionUid, collectionPath) => {
       const format = getCollectionFormat(collectionPath);
       const content = fs.readFileSync(pathname, 'utf8');
       file.data = await parseFolder(content, { format });
-      stageToCache(collectionPath, pathname, file.data);
+      stageToCache(collectionPath, pathname, content, file.data);
 
       hydrateCollectionRootWithUuid(file.data);
       win.webContents.send('main:collection-tree-updated', 'change', file);
@@ -595,7 +595,7 @@ const change = async (win, pathname, collectionUid, collectionPath) => {
         file.data = await parseLargeRequestWithRedaction(content, 'bru');
       } else {
         file.data = await parseRequest(content, { format });
-        stageToCache(collectionPath, pathname, file.data);
+        stageToCache(collectionPath, pathname, content, file.data);
       }
 
       file.data.raw = content;
@@ -813,7 +813,7 @@ class CollectionWatcher {
     }
 
     // v2 already loaded the tree from cache; skip startup scan and stage live edits
-    const { ignoreInitial = false, fileIndex = null, workspacePathname = null } = options;
+    const { ignoreInitial = false, fileIndex = null, workspacePathname = null, onReady = null } = options;
     if (fileIndex) {
       fileIndexByCollection.set(watchPath, fileIndex);
     }
@@ -880,7 +880,10 @@ class CollectionWatcher {
 
     let startedNewWatcher = false;
     watcher
-      .on('ready', () => onWatcherSetupComplete(win, watchPath, collectionUid, this, workspacePathname))
+      .on('ready', () => {
+        onWatcherSetupComplete(win, watchPath, collectionUid, this, workspacePathname);
+        onReady?.();
+      })
       .on('add', (pathname) => add(win, pathname, collectionUid, watchPath, useWorkerThread, this))
       .on('addDir', (pathname) => addDirectory(win, pathname, collectionUid, watchPath))
       .on('change', (pathname) => change(win, pathname, collectionUid, watchPath))

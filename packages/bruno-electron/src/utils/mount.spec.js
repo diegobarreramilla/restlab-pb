@@ -54,7 +54,7 @@ describe('mount denylist', () => {
       fs.writeFileSync(path.join(root, 'hidden', 'request.bru'), 'hidden');
       fs.writeFileSync(path.join(root, 'visible.bru'), 'visible');
 
-      const files = walk(root, resolveDenylist(['hidden'])).map((f) => f.relativePath);
+      const files = walk(root, resolveDenylist(['hidden'])).files.map((f) => f.relativePath);
       expect(files).toEqual(['visible.bru']);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
@@ -73,7 +73,7 @@ describe('mount denylist', () => {
       fs.writeFileSync(path.join(root, 'nested', 'hidden', 'request.bru'), 'nested-hidden');
       fs.writeFileSync(path.join(root, 'visible.bru'), 'visible');
 
-      const files = walk(root, resolveDenylist(['**/hidden'])).map((f) => f.relativePath).sort();
+      const files = walk(root, resolveDenylist(['**/hidden'])).files.map((f) => f.relativePath).sort();
       expect(files).toEqual([
         path.join('nested', 'hidden', 'request.bru'),
         'visible.bru'
