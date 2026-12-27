@@ -135,8 +135,8 @@ test.describe('Sidebar reveal scrolls to the active row', () => {
         const before = await scrollTop();
         expect(before).toBeGreaterThan(100);
 
-        await row(fillerName(28)).dblclick();
-        await expect(locators.tabs.activeRequestTab()).toContainText(fillerName(28));
+        await row(fillerName(26)).dblclick();
+        await expect(locators.tabs.activeRequestTab()).toContainText(fillerName(26));
 
         await expect.poll(async () => Math.abs((await scrollTop()) - before), { timeout: 5000 }).toBeLessThan(5);
       });
