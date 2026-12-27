@@ -81,11 +81,10 @@ describe('module commands', () => {
 });
 
 describe('the simulator module', () => {
-  const withMockServer = { app: { preferences: { beta: { 'mock-server': true } } } };
   const instance = { uid: 'm1', name: 'Users mock', sourceType: 'collection', collectionUid: 'c1' };
 
   it('opens the mock server of the active collection', () => {
-    const state = makeState({ tabs, activeTabUid: 'r1', ...withMockServer, mockServer: { instancesByWorkspace: { w1: [instance] } } });
+    const state = makeState({ tabs, activeTabUid: 'r1', mockServer: { instancesByWorkspace: { w1: [instance] } } });
     const { actions } = run('modules.simulator', state);
     const opened = jest.fn();
     actions[0](opened);
@@ -94,15 +93,8 @@ describe('the simulator module', () => {
 
   it('offers to create one when the collection has none', () => {
     const createMockServer = jest.fn();
-    const { dispatch } = run('modules.simulator', makeState({ tabs, activeTabUid: 'r1', ...withMockServer }), { createMockServer });
+    const { dispatch } = run('modules.simulator', makeState({ tabs, activeTabUid: 'r1' }), { createMockServer });
     expect(createMockServer).toHaveBeenCalledWith('c1');
-    expect(dispatch).not.toHaveBeenCalled();
-  });
-
-  it('is not offered, and lets its keys through, while the mock server feature is off', () => {
-    const dispatch = jest.fn();
-    const result = runCommand(findCommand('modules.simulator'), { getState: () => makeState({ tabs, activeTabUid: 'r1' }), dispatch, ui: {} });
-    expect(result).toBe(false);
     expect(dispatch).not.toHaveBeenCalled();
   });
 });

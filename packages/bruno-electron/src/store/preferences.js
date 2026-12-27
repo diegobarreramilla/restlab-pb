@@ -1,7 +1,6 @@
 const Yup = require('yup');
 const Store = require('electron-store');
 const { get, merge } = require('lodash');
-const { withHiddenFeaturesOff } = require('./hidden-features');
 
 /**
  * The preferences are stored in the electron store 'preferences.json'.
@@ -54,9 +53,6 @@ const defaultPreferences = {
   mockServer: {
     mode: 'isolated',
     instances: []
-  },
-  beta: {
-    'mock-server': true
   },
   onboarding: {
     hasLaunchedBefore: false,
@@ -201,9 +197,6 @@ const preferencesSchema = Yup.object().shape({
       globalDelay: Yup.number().min(0).required(),
       workspaceUid: Yup.string().required()
     })).optional()
-  }),
-  beta: Yup.object({
-    'mock-server': Yup.boolean()
   }),
   onboarding: Yup.object({
     hasLaunchedBefore: Yup.boolean(),
@@ -431,12 +424,6 @@ class PreferencesStore {
       preferences.appearance = { ...EARLIER_APPEARANCE };
       this.store.set('preferences', preferences);
     }
-    const mockServerDefaultApplied = get(preferences, '_migrations.mockServerBetaOnByDefault', false);
-    if (hasExistingPreferences && !mockServerDefaultApplied) {
-      preferences.beta = { ...preferences.beta, 'mock-server': true };
-      preferences._migrations = { ...preferences._migrations, mockServerBetaOnByDefault: true };
-      this.store.set('preferences', preferences);
-    }
 
     // Migrate from defaultCollectionLocation to defaultLocation
     if (preferences.general?.defaultCollectionLocation !== undefined
@@ -446,7 +433,7 @@ class PreferencesStore {
       this.store.set('preferences', preferences);
     }
 
-    return withHiddenFeaturesOff(merge({}, defaultPreferences, preferences));
+    return merge({}, defaultPreferences, preferences);
   }
 
   savePreferences(newPreferences) {
@@ -509,9 +496,6 @@ const preferencesUtil = {
   },
   getResponsePaneOrientation: () => {
     return get(getPreferences(), 'layout.responsePaneOrientation', 'horizontal');
-  },
-  isBetaFeatureEnabled: (featureName) => {
-    return get(getPreferences(), `beta.${featureName}`, false);
   },
   isStrictNetworkEnabled: () => {
     return get(getPreferences(), 'general.strictNetwork', false);

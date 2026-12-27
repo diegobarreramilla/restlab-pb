@@ -6,43 +6,22 @@ import {
 } from 'utils/collections';
 import { resolveMockServerWorkspacePath } from 'utils/mock-server/mock-server-instances';
 import { validateName, validateNameError } from 'utils/common/regex';
-import { extractMockRoutePath, getMockResponseRouteKey } from '@usebruno/common/utils';
+import {
+  buildMockResponsesFromExamples,
+  buildPlaceholderResponses,
+  collectCollectionExamples,
+  copyExampleToMockResponse,
+  extractMockRoutePath,
+  getMockResponseRouteKey,
+  isUntouchedPlaceholder
+} from '@usebruno/common/utils';
 import i18n from 'src/i18n';
 
-export { extractMockRoutePath as extractMockResponseRoutePath, getMockResponseRouteKey };
+export { extractMockRoutePath as extractMockResponseRoutePath, getMockResponseRouteKey, collectCollectionExamples, copyExampleToMockResponse };
 
 export const resolveMockResponseLocation = (instance, workspaces = [], activeWorkspace = null) => ({
   mockServerUid: instance.uid,
   workspacePath: resolveMockServerWorkspacePath(instance, workspaces, activeWorkspace)
-});
-
-export const copyExampleToMockResponse = (example, parentRequest) => ({
-  name: `${example.name || 'Example'} (mock)`,
-  description: example.description || '',
-  copiedFrom: {
-    exampleName: example.name || null,
-    requestPathname: parentRequest?.pathname || null
-  },
-  request: {
-    url: extractMockRoutePath(example.request?.url || parentRequest?.request?.url || '/'),
-    method: (example.request?.method || parentRequest?.request?.method || 'GET').toUpperCase(),
-    headers: example.request?.headers || [],
-    params: example.request?.params || [],
-    body: example.request?.body || { mode: 'none' }
-  },
-  response: {
-    status: Number(example.response?.status) || 200,
-    statusText: example.response?.statusText || '',
-    headers: example.response?.headers || [],
-    body: {
-      type: example.response?.body?.type || 'json',
-      content: example.response?.body?.content || ''
-    }
-  },
-  rules: {
-    operator: 'AND',
-    conditions: []
-  }
 });
 
 const getMockResponseMergeKey = (response) => {
@@ -84,10 +63,23 @@ const mergeMockResponsesByRouteKey = (existingResponses = [], nextResponses = []
 export const syncMockResponsesFromExamples = (existingResponses = [], exampleEntries = []) => (
   mergeMockResponsesByRouteKey(
     existingResponses,
-    exampleEntries.map(({ item, example }) => copyExampleToMockResponse(example, item)),
+    buildMockResponsesFromExamples(exampleEntries),
     { keepExistingName: false }
   )
 );
+
+/**
+ * The responses of a server linked to a collection: its saved examples, plus a placeholder for each request
+ * whose route has none. The placeholders nobody touched are built again, so one goes away when its request
+ * gets an example.
+ */
+export const syncMockResponsesFromCollection = (existingResponses = [], collection = null) => {
+  const kept = existingResponses.filter((response) => !isUntouchedPlaceholder(response));
+  const responses = syncMockResponsesFromExamples(kept, collectCollectionExamples(collection));
+  const placeholders = buildPlaceholderResponses(collection, responses);
+
+  return { responses: [...responses, ...placeholders], placeholderCount: placeholders.length };
+};
 
 export const syncMockResponsesFromSpec = (existingResponses = [], specResponses = []) => (
   mergeMockResponsesByRouteKey(existingResponses, specResponses, {
@@ -391,30 +383,6 @@ export const cloneMockResponseRecord = (response, { name } = {}) => {
   }
 
   return cloned;
-};
-
-export const collectCollectionExamples = (collection) => {
-  const examples = [];
-
-  const walk = (items = []) => {
-    for (const item of items) {
-      if (item.type === 'http-request' && item.examples?.length) {
-        for (const example of item.examples) {
-          examples.push({
-            item,
-            example
-          });
-        }
-      }
-
-      if (item.items?.length) {
-        walk(item.items);
-      }
-    }
-  };
-
-  walk(collection?.items || []);
-  return examples;
 };
 
 export const buildMockRouteTable = (responses = []) => {

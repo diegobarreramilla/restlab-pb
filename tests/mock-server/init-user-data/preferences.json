@@ -8,9 +8,6 @@
     "onboarding": {
       "hasLaunchedBefore": true,
       "hasSeenWelcomeModal": true
-    },
-    "beta": {
-      "mock-server": true
     }
   }
 }

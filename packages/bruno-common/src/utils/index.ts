@@ -13,6 +13,14 @@ export {
 } from './url';
 
 export {
+  collectCollectionExamples,
+  copyExampleToMockResponse,
+  buildMockResponsesFromExamples,
+  buildPlaceholderResponses,
+  isUntouchedPlaceholder
+} from './mock-responses';
+
+export {
   buildFormUrlEncodedPayload,
   isFormData,
   getMediaType,

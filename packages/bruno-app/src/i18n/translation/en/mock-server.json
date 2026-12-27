@@ -1,5 +1,6 @@
 {
   "MOCK_SERVER": {
+    "FACT_RUNNING": "Port {{port}}",
     "A_MOCK_SERVER_WITH_THIS_NAME": "A mock server with this name already exists",
     "THIS_PORT_IS_ALREADY_USED_BY": "This port is already used by another mock server",
     "WORKSPACE_PATH_IS_REQUIRED_TO_CLONE": "Workspace path is required to clone mock responses",
@@ -80,7 +81,7 @@
     "DELETE_MOCK_RESPONSE": "Delete Mock Response",
     "SYNC_WITH_COLLECTION_EXAMPLES": "Sync with Collection Examples",
     "SYNC": "Sync",
-    "MOCK_RESPONSES_THAT_MATCH_COLLECTION_EXAMPLES": "Mock responses that match collection examples will be overwritten with the latest example data.",
+    "MOCK_RESPONSES_THAT_MATCH_COLLECTION_EXAMPLES": "Mock responses that match collection examples will be overwritten with the latest example data. Requests without a saved example get a response with an empty JSON.",
     "CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING": "Custom mock responses without a matching example will be kept.",
     "SYNC_WITH_API_SPEC": "Sync with API Spec",
     "CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING_2": "Custom mock responses without a matching endpoint will be kept.",
@@ -190,9 +191,20 @@
     "DEFAULT": "Default",
     "HITS": "Hits",
     "RUNNING_ON_PORT": "Running on port {{port}}",
-    "STARTING": "Starting...",
-    "STOPPING": "Stopping...",
+    "STARTING": "Starting…",
+    "STOPPING": "Stopping…",
     "STOPPED": "Stopped",
-    "MOCK_RETURNED": "The mock returned {{status}}"
+    "MOCK_RETURNED": "The mock returned {{status}}",
+    "DELETING": "Deleting…",
+    "SYNCING": "Syncing…",
+    "GENERATING": "Generating…",
+    "CREATING": "Creating…",
+    "RENAMING": "Renaming…",
+    "TRYING": "Trying…",
+    "CLONING": "Cloning…",
+    "CREATED_WITH_PLACEHOLDERS_one": "Mock server created. {{count}} request had no saved example, so it answers 200 with an empty JSON until you change it.",
+    "CREATED_WITH_PLACEHOLDERS_other": "Mock server created. {{count}} requests had no saved example, so they answer 200 with an empty JSON until you change them.",
+    "CREATED_WITHOUT_RESPONSES_COLLECTION": "Mock server created, but the collection has no HTTP requests, so it has nothing to answer yet. Add a mock response to begin.",
+    "CREATED_WITHOUT_RESPONSES_SPEC": "Mock server created, but the API spec describes no operations, so it has nothing to answer yet. Add a mock response to begin."
   }
 }

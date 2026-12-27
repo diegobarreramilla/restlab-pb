@@ -91,6 +91,20 @@ Whoever reads it can press **Download** to take it all as PDF, as Markdown, or a
 
 From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
 
+## Mock servers
+
+A mock server answers on your computer in place of the real one, so you can build a front end or test an error before the backend exists. It listens only on this computer and never calls another one.
+
+Create it from the **Mock Servers** section of the sidebar, the menu of a collection or the menu of an API spec:
+
+- **From a collection.** Each saved example becomes a response. A request without examples answers 200 with an empty JSON until you change it, and RestLab says how many there are.
+- **From an API spec.** Each status the OpenAPI file describes becomes a response, with its example or data made from its schema. The paths hang from the address in `servers`: with `https://api.test/v1`, `/pets` answers at `/v1/pets`.
+- **Standalone.** You write the responses.
+
+When a route has several responses, **rules** choose one by a query parameter, a header or a field of the body. A response without rules answers whatever the others do not. Examples of the same route with different query parameters get their rules on their own.
+
+The **Request Log** shows each call, the response that was chosen and why. Mock servers are saved in the `mocks/` folder of the workspace, so they are still there when you open the app again, and you can keep them in git.
+
 ## Your coding agent
 
 *Preferences › Agent* turns on a local MCP server that Claude Code, Codex, Cursor or another agent you already use can call. It is off by default, listens only on `127.0.0.1` and asks for a token; the same screen gives the command or the configuration to copy.

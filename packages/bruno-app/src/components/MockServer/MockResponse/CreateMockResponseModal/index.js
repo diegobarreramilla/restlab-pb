@@ -104,7 +104,7 @@ const CreateMockResponseModal = ({ collection, existingResponses = [], onCreate,
       <Modal
         size="md"
         title={t('MOCK_SERVER.CREATE_MOCK_RESPONSE')}
-        confirmText={isSaving ? 'Creating...' : t('COMMON.CREATE')}
+        confirmText={isSaving ? t('MOCK_SERVER.CREATING') : t('COMMON.CREATE')}
         confirmDisabled={isSaving || !trimmedName || Boolean(inputNameError) || Boolean(descriptionError)}
         handleConfirm={handleConfirm}
         handleCancel={() => {

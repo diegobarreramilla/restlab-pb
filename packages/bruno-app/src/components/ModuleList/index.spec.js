@@ -21,7 +21,7 @@ const renderNav = (activeTab, props = {}) => {
     reducer: {
       tabs: (state = { tabs: [activeTab], activeTabUid: activeTab.uid }) => state,
       collections: (state = { collections: [{ uid: 'c1', items: [], settingsSelectedTab: 'overview' }] }) => state,
-      app: (state = { preferences: { beta: { 'mock-server': true } } }) => state
+      app: (state = { preferences: {} }) => state
     }
   });
   const runCommand = jest.fn();
@@ -41,7 +41,7 @@ describe('ModuleList', () => {
   it('names the modules in order', () => {
     renderNav({ uid: 'r1', collectionUid: 'c1', type: 'http-request' });
     const labels = screen.getAllByRole('button').map((button) => button.textContent);
-    expect(labels).toEqual(['Requests', 'Journey', 'Environments', 'Specification', 'Simulator', 'Runs', 'Git']);
+    expect(labels).toEqual(['Requests', 'Journey', 'Environments', 'Specification', 'Mock servers', 'Runs', 'Git']);
   });
 
   it('marks the module of the active tab', () => {

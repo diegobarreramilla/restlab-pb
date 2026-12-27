@@ -1,11 +1,12 @@
-const {
+import {
   buildRequestContext,
+  compareValues,
   evaluateCondition,
   evaluateResponseCandidates,
   getJsonPathValue,
   matchesRules,
   selectMatchingResponse
-} = require('../src/app/mock-server/mock-rule-matcher');
+} from './rule-matcher';
 
 describe('mock-rule-matcher', () => {
   const context = {
@@ -62,6 +63,14 @@ describe('mock-rule-matcher', () => {
       operator: 'regex',
       value: 'act.*'
     }, context)).toBe(true);
+  });
+
+  it('gives up on a pattern that would never end', () => {
+    const start = Date.now();
+    expect(compareValues('matches', `${'a'.repeat(60)}!`, '^(a+)+$')).toBe(false);
+    expect(compareValues('matches', 'a', '(')).toBe(false);
+    expect(compareValues('matches', 'line\nid-7', 'id-\\d$')).toBe(true);
+    expect(Date.now() - start).toBeLessThan(3000);
   });
 
   it('matches AND and OR rule groups', () => {
@@ -189,7 +198,7 @@ describe('mock-rule-matcher', () => {
       headers: { authorization: 'Bearer super-secret-token' },
       query: {},
       body: {}
-    });
+    }, { isSensitiveName: (name) => /authorization/i.test(name) });
 
     expect(selected.responseUid).toBe('authed');
     expect(trace.candidates[0].conditions[0].pass).toBe(true);

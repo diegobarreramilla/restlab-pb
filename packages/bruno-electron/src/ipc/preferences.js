@@ -9,7 +9,6 @@ const onboardUser = require('../app/onboarding');
 const LastOpenedCollections = require('../store/last-opened-collections');
 const WindowStateStore = require('../store/window-state');
 const { clearAgentCache, clearPacCache } = require('@usebruno/requests');
-const mockServer = require('../app/mock-server/mock-server');
 
 // Read-only: answers where the app keeps its data, so the renderer can show it in Preferences.
 // It never touches the network.
@@ -70,13 +69,9 @@ const registerPreferencesIpc = (mainWindow) => {
 
   ipcMain.handle('renderer:save-preferences', async (event, preferences) => {
     try {
-      const wasMockServerEnabled = mockServer.isMockServerEnabled();
       await savePreferences(preferences);
       // The application menu follows the language preference
       ipcMain.emit('main:preferences-saved');
-      if (wasMockServerEnabled && !mockServer.isMockServerEnabled()) {
-        await mockServer.stopAll().catch((error) => console.error('Failed to stop mock servers', error));
-      }
     } catch (error) {
       return Promise.reject(error);
     }

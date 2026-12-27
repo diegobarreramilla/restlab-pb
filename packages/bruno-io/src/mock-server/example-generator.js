@@ -1,54 +1,15 @@
-let faker;
-try {
-  const fakerModule = require('@faker-js/faker');
-  faker = fakerModule.faker || fakerModule;
-} catch {
-  faker = null;
-}
+import { mockDataFunctions } from '@usebruno/common';
 
-const fakerInt = (min, max) => {
-  if (!faker) return 1;
-  if (faker.number?.int) return faker.number.int({ min, max });
-  if (faker.datatype?.number) return faker.datatype.number({ min, max });
-  return 1;
-};
+const randomInteger = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
 
-const fakerFloat = (min, max) => {
-  if (!faker) return 1;
-  if (faker.number?.float) return faker.number.float({ min, max, fractionDigits: 2 });
-  if (faker.datatype?.float) return faker.datatype.float({ min, max, precision: 0.01 });
-  return 1;
-};
+const randomNumber = (min, max) => Math.round((min + Math.random() * (max - min)) * 100) / 100;
 
-const fakerBoolean = () => {
-  if (!faker) return true;
-  if (faker.datatype?.boolean) return faker.datatype.boolean();
-  return true;
-};
-
-const fakerUuid = () => {
-  if (!faker) return '00000000-0000-4000-8000-000000000000';
-  if (faker.string?.uuid) return faker.string.uuid();
-  if (faker.datatype?.uuid) return faker.datatype.uuid();
-  return '00000000-0000-4000-8000-000000000000';
-};
-
-const fakerWords = () => {
-  if (!faker) return 'string';
-  if (faker.lorem?.words) {
-    let words = '';
-    try {
-      words = faker.lorem.words({ min: 1, max: 3 });
-    } catch {
-      words = '';
-    }
-    if (!words) {
-      words = faker.lorem.words(2);
-    }
-    return words || 'string';
-  }
-  if (faker.lorem?.word) return faker.lorem.word();
-  return 'string';
+// A range with one end missing gets one that does not contradict the other.
+const rangeOf = ({ minimum, maximum }) => {
+  const hasMin = typeof minimum === 'number';
+  const hasMax = typeof maximum === 'number';
+  const min = hasMin ? minimum : Math.min(1, hasMax ? maximum : 1);
+  return { min, max: hasMax ? maximum : Math.max(100, min + 100) };
 };
 
 const schemaToExample = (schema, spec = null, depth = 0, refStack = new Set()) => {
@@ -83,17 +44,40 @@ const schemaToExample = (schema, spec = null, depth = 0, refStack = new Set()) =
   return generatePrimitiveExample(resolvedSchema, type);
 };
 
+const decodePointerSegment = (segment) => {
+  let decoded = segment;
+  try {
+    decoded = decodeURIComponent(segment);
+  } catch {
+    // Not percent-encoded: the segment is used as written.
+  }
+  return decoded.replace(/~1/g, '/').replace(/~0/g, '~');
+};
+
 const resolveOpenApiRef = (spec, ref) => {
-  if (!ref || typeof ref !== 'string' || !ref.startsWith('#/')) {
+  if (typeof ref !== 'string' || !ref.startsWith('#/')) {
     return null;
   }
 
-  return ref.slice(2).split('/').reduce((current, segment) => {
-    if (current == null) {
+  return ref.slice(2).split('/').reduce((current, segment) => (
+    current === null || current === undefined ? null : current[decodePointerSegment(segment)]
+  ), spec);
+};
+
+/** Any object of the description (a response, an example, a header, a path) with its `$ref` followed. */
+const dereference = (spec, node) => {
+  const seen = new Set();
+  let current = node;
+
+  while (current && typeof current === 'object' && current.$ref) {
+    if (seen.has(current.$ref)) {
       return null;
     }
-    return current[segment];
-  }, spec);
+    seen.add(current.$ref);
+    current = resolveOpenApiRef(spec, current.$ref);
+  }
+
+  return current ?? null;
 };
 
 const resolveOpenApiSchema = (spec, schema, refStack = new Set()) => {
@@ -148,36 +132,40 @@ const resolveOpenApiSchema = (spec, schema, refStack = new Set()) => {
   return schema;
 };
 
+const generateString = (format) => {
+  switch (format) {
+    case 'date-time':
+      return new Date().toISOString();
+    case 'date':
+      return new Date().toISOString().slice(0, 10);
+    case 'email':
+      return mockDataFunctions.randomEmail();
+    case 'uuid':
+      return mockDataFunctions.randomUUID();
+    case 'uri':
+      return mockDataFunctions.randomUrl();
+    case 'password':
+      return mockDataFunctions.randomPassword();
+    default:
+      return mockDataFunctions.randomWords();
+  }
+};
+
 const generatePrimitiveExample = (schema, type) => {
-  if (type === 'integer') {
-    const min = typeof schema.minimum === 'number' ? schema.minimum : 1;
-    const max = typeof schema.maximum === 'number' ? schema.maximum : 100;
-    return fakerInt(min, max);
-  }
+  const { min, max } = rangeOf(schema);
 
-  if (type === 'number') {
-    const min = typeof schema.minimum === 'number' ? schema.minimum : 1;
-    const max = typeof schema.maximum === 'number' ? schema.maximum : 100;
-    return fakerFloat(min, max);
+  switch (type) {
+    case 'integer':
+      return randomInteger(Math.ceil(min), Math.floor(max));
+    case 'number':
+      return randomNumber(min, max);
+    case 'boolean':
+      return mockDataFunctions.randomBoolean();
+    case 'string':
+      return generateString(schema.format);
+    default:
+      return null;
   }
-
-  if (type === 'boolean') {
-    return fakerBoolean();
-  }
-
-  if (type === 'string') {
-    if (schema.format === 'date-time' && faker) return faker.date.recent().toISOString();
-    if (schema.format === 'date' && faker) return faker.date.recent().toISOString().slice(0, 10);
-    if (schema.format === 'email' && faker) return faker.internet.email();
-    if (schema.format === 'uuid') return fakerUuid();
-    if (schema.format === 'uri' && faker) return faker.internet.url();
-    if (schema.format === 'password' && faker) return faker.internet.password();
-    return fakerWords();
-  }
-
-  return null;
 };
 
-module.exports = {
-  schemaToExample
-};
+export { schemaToExample, dereference };

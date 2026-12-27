@@ -31,6 +31,10 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Un servidor MCP local.** Enciéndelo en Preferencias › Agente y Claude Code, Codex, Cursor u otro agente podrá leer la última petición que falló, con las líneas de log del servidor y la ruta en tu código. Solo escucha en tu equipo y está apagado hasta que lo enciendes.
 * **Propone, y tú decides.** El agente puede volver a enviar una petición para comprobar su arreglo, y deja sus cambios en tus peticiones sin guardar para que los revises. Los valores secretos no los ve.
 
+### Servidores simulados
+
+* **Una API que responde antes de existir.** Crea un servidor simulado desde los ejemplos de una colección o desde un archivo OpenAPI, y elige la respuesta con reglas. Solo escucha en tu equipo.
+
 ### Prueba quién puede leer qué
 
 Probar la autorización, en el menú de una petición, la envía otra vez sin credenciales o como otro entorno, y muestra si el servidor la rechaza. Funciona contra tu equipo y los servidores que indiques que son tuyos.

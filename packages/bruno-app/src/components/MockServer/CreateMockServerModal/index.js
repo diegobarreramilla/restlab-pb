@@ -19,9 +19,8 @@ import {
   syncMockResponsesFromExamples
 } from 'providers/ReduxStore/slices/mock-server/index';
 import {
-  collectCollectionExamples,
   resolveMockResponseLocation,
-  syncMockResponsesFromExamples as mergeMockResponsesFromExamples
+  syncMockResponsesFromCollection
 } from 'utils/mock-server/mock-responses';
 import {
   DEFAULT_MOCK_SERVER_PORT,
@@ -127,6 +126,7 @@ const SourceRadio = ({ value, label, checked, disabled, onChange, onBlur, dataTe
   </div>
 );
 
+// Fills a new server with responses and says how many there are, and how many are placeholders.
 const syncResponsesForNewInstance = async ({
   dispatch,
   instance,
@@ -136,31 +136,34 @@ const syncResponsesForNewInstance = async ({
   specPath
 }) => {
   const location = resolveMockResponseLocation(instance, workspaces, activeWorkspace);
+  let result;
 
   if (instance.sourceType === 'collection') {
-    const exampleEntries = collectCollectionExamples(collection);
-    if (!exampleEntries.length) {
-      return;
+    const { responses, placeholderCount } = syncMockResponsesFromCollection([], collection);
+    if (!responses.length) {
+      return { responseCount: 0, placeholderCount: 0 };
     }
 
-    const responses = mergeMockResponsesFromExamples([], exampleEntries);
     await dispatch(syncMockResponsesFromExamples({
       ...location,
       responses
     })).unwrap();
+    result = { responseCount: responses.length, placeholderCount };
   } else if (instance.sourceType === 'spec' && specPath) {
-    await dispatch(generateMockResponsesFromSpec({
+    const { responses } = await dispatch(generateMockResponsesFromSpec({
       ...location,
       specPath,
       generateFromSchema: true
     })).unwrap();
+    result = { responseCount: responses.length, placeholderCount: 0 };
   } else {
-    return;
+    return null;
   }
 
   // Reload from disk so the dashboard renders the just-persisted routes even if it
   // subscribed after the fulfilled action fired.
   await dispatch(loadMockResponses(location));
+  return result;
 };
 
 const CreateMockServerModal = ({
@@ -388,10 +391,11 @@ const CreateMockServerModal = ({
           && values.syncOnCreate
           && resolvedSourceType !== 'manual';
         let syncError = null;
+        let synced = null;
 
         if (shouldSyncOnCreate) {
           try {
-            await syncResponsesForNewInstance({
+            synced = await syncResponsesForNewInstance({
               dispatch,
               instance: savedInstance,
               workspaces,
@@ -419,6 +423,10 @@ const CreateMockServerModal = ({
 
         if (syncError) {
           toast.error(syncError.message || t('MOCK_SERVER.MOCK_SERVER_CREATED_BUT_SYNCING_RESPONSES'));
+        } else if (synced?.responseCount === 0) {
+          toast(t(`MOCK_SERVER.CREATED_WITHOUT_RESPONSES_${resolvedSourceType.toUpperCase()}`), { duration: 8000 });
+        } else if (synced?.placeholderCount) {
+          toast.success(t('MOCK_SERVER.CREATED_WITH_PLACEHOLDERS', { count: synced.placeholderCount }), { duration: 8000 });
         } else {
           toast.success(isEditing ? t('MOCK_SERVER.MOCK_SERVER_SETTINGS_SAVED') : t('MOCK_SERVER.MOCK_SERVER_CREATED'));
         }

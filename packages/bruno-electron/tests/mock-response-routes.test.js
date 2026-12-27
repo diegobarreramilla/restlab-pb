@@ -2,12 +2,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { saveMockResponse, saveMockServer } = require('../src/app/mock-server/mock-server-store');
-const {
-  buildRouteMapFromMockResponses,
-  countRouteResponses,
-  extractRoutePath,
-  routeMapToRouteTable
-} = require('../src/app/mock-server/mock-response-routes');
+const { buildRouteMap } = require('@usebruno/io');
+const { countsOf, readMockResponses } = require('../src/app/mock-server/mock-response-routes');
 
 describe('mock-response-routes', () => {
   let workspacePath;
@@ -20,13 +16,8 @@ describe('mock-response-routes', () => {
     fs.rmSync(workspacePath, { recursive: true, force: true });
   });
 
-  it('returns an empty route map for a missing mock server', () => {
-    const routeMap = buildRouteMapFromMockResponses({
-      mockServerUid: 'missing-server-uid',
-      workspacePath
-    });
-
-    expect(routeMap.size).toBe(0);
+  it('has no responses for a missing mock server', () => {
+    expect(readMockResponses({ mockServerUid: 'missing-server-uid', workspacePath })).toEqual([]);
   });
 
   it('propagates parse failures instead of treating them as an empty server', () => {
@@ -37,22 +28,13 @@ describe('mock-response-routes', () => {
 
     const { getMockServerUid } = require('../src/app/mock-server/mock-server-store');
 
-    expect(() => buildRouteMapFromMockResponses({
+    expect(() => readMockResponses({
       mockServerUid: getMockServerUid(pathname),
       workspacePath
     })).toThrow('Invalid mock server file');
   });
 
-  it('extracts route paths from mock response urls', () => {
-    expect(extractRoutePath('{{baseUrl}}/products')).toBe('/products');
-    expect(extractRoutePath('{{baseUrl}}/breeds')).toBe('/breeds');
-    expect(extractRoutePath('/users/:userId')).toBe('/users/:userId');
-    expect(extractRoutePath('google.com/test')).toBe('/test');
-    expect(extractRoutePath('https://api.example.com/v1/users')).toBe('/v1/users');
-    expect(extractRoutePath('localhost:8080/api')).toBe('/api');
-  });
-
-  it('builds route table rows from stored mock responses', () => {
+  it('groups the stored responses by route', () => {
     const instance = saveMockServer(workspacePath, {
       name: 'Route Table Mock',
       port: 4001,
@@ -88,31 +70,12 @@ describe('mock-response-routes', () => {
       rules: { operator: 'AND', conditions: [] }
     });
 
-    const routeMap = buildRouteMapFromMockResponses(location);
-    const routes = routeMapToRouteTable(routeMap);
+    const routeMap = buildRouteMap(readMockResponses(location));
 
-    expect(routeMap.size).toBe(2);
-    expect(countRouteResponses(routeMap)).toBe(3);
-    expect(routes).toEqual([
-      {
-        method: 'GET',
-        path: '/products',
-        responseCount: 1,
-        responses: [
-          { uid: 'response-1', name: 'List products', status: 200, sourceFile: 'mock-response' }
-        ],
-        defaultResponse: 'List products'
-      },
-      {
-        method: 'POST',
-        path: '/auth/login',
-        responseCount: 2,
-        responses: [
-          { uid: 'response-2', name: 'Unauthorized login', status: 401, sourceFile: 'mock-response' },
-          { uid: 'response-3', name: 'Login success', status: 200, sourceFile: 'mock-response' }
-        ],
-        defaultResponse: 'Unauthorized login'
-      }
+    expect(countsOf(routeMap)).toEqual({ routeCount: 2, exampleCount: 3 });
+    expect(Array.from(routeMap, ([route, responses]) => [route, responses.map(({ responseUid }) => responseUid)])).toEqual([
+      ['GET /products', ['response-1']],
+      ['POST /auth/login', ['response-2', 'response-3']]
     ]);
   });
 });

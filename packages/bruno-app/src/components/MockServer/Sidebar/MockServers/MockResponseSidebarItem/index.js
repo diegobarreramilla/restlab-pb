@@ -123,7 +123,7 @@ const MockResponseSidebarItem = ({
     {
       id: 'clone',
       leftSection: IconCopy,
-      label: isCloning ? 'Cloning...' : t('MOCK_SERVER.CLONE'),
+      label: isCloning ? t('MOCK_SERVER.CLONING') : t('MOCK_SERVER.CLONE'),
       disabled: isCloning,
       testId: `mock-response-sidebar-clone-${response.uid}`,
       onClick: handleClone
@@ -157,7 +157,7 @@ const MockResponseSidebarItem = ({
       {showDeleteModal ? (
         <MockConfirmModal
           title={t('MOCK_SERVER.DELETE_MOCK_RESPONSE')}
-          confirmText={isDeleting ? 'Deleting...' : t('COMMON.DELETE')}
+          confirmText={isDeleting ? t('MOCK_SERVER.DELETING') : t('COMMON.DELETE')}
           confirmDisabled={isDeleting}
           confirmButtonColor="danger"
           dataTestId="delete-mock-response-modal"

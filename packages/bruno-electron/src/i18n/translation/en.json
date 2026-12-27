@@ -171,10 +171,8 @@
     "MIGRATION_ABORTED_FILE_S_FAILED_TO_PARSE_N": "Migration aborted — {{count}} file(s) failed to parse:\n{{files}}",
     "MIGRATION_ABORTED_TARGET_YML_FILE_S_ALREADY_EXIST": "Migration aborted — target yml file(s) already exist:\n{{files}}",
     "MOCK_RESPONSE_NOT_FOUND": "Mock response not found.",
-    "MOCK_SERVERS_ARE_NOT_AVAILABLE_IN_THIS_VERSION": "Mock servers are not available in this version of RestLab.",
     "MOCK_SERVER_ID_IS_REQUIRED": "Mock server id is required.",
     "MOCK_SERVER_NAME_IS_REQUIRED": "Mock server name is required.",
-    "MOCK_SERVER_STATE_NOT_FOUND": "Mock server state not found",
     "NOTHING_TO_COMMIT_STAGE_A_CHANGE_FIRST": "Nothing to commit: stage a change first",
     "NOTHING_TO_DESCRIBE": "Nothing to describe",
     "NOTHING_TO_SAVE": "Nothing to save",
@@ -309,5 +307,15 @@
     "NOT_FOUND": "The data file is no longer there",
     "TOO_LARGE": "The data file is over {{size}} MB",
     "UNREADABLE": "The data file could not be read: {{reason}}"
+  },
+  "MOCK_SERVER": {
+    "NO_ROUTE_HINT": "Create a mock response for this route",
+    "NO_RULE_MATCH_HINT": "Add or adjust the rules of the mock responses of this route",
+    "BODY_NOT_VALID_JSON": "The body of the request is not valid JSON: {{detail}}",
+    "BODY_NOT_READ": "The body of the request could not be read: {{detail}}",
+    "RESPONSE_FAILED": "The mock response could not be sent",
+    "CORS_PREFLIGHT": "CORS preflight",
+    "AUTOMATIC_OPTIONS": "Automatic OPTIONS response",
+    "TRY_TIMED_OUT": "The mock server took too long to answer"
   }
 }

@@ -44,7 +44,6 @@ import { getRevealInFolderLabel } from 'utils/common/platform';
 import classNames from 'classnames';
 import StyledWrapper from './StyledWrapper';
 import { useTheme } from 'providers/Theme';
-import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
 import { useHotkeys } from 'providers/Hotkeys';
 import { getWorkspaceDisplayName } from 'utils/workspaces';
 import { useTranslation } from 'react-i18next';
@@ -76,7 +75,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
   const firstTabUidByCollection = useSelector(selectFirstTabUidByCollection);
 
   const gitRootPath = collection?.git?.gitRootPath;
-  const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
   const { runCommand } = useHotkeys();
 
   // Active request (used by the Request / App / File view-mode toggle)
@@ -230,9 +228,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
     ...(!hasOpenApiSyncConfigured
       ? [{ id: 'openapi-sync', label: 'OpenAPI', leftSection: OpenAPISyncIcon, onClick: () => runCommand('modules.specification') }]
       : []),
-    ...(isMockServerEnabled
-      ? [{ id: 'mock-server', label: t('REQUEST_TABS.MOCK_SERVER'), leftSection: IconServer2, onClick: () => runCommand('modules.simulator') }]
-      : []),
+    { id: 'mock-server', label: t('REQUEST_TABS.MOCK_SERVER'), leftSection: IconServer2, onClick: () => runCommand('modules.simulator') },
     { id: 'collection-settings', label: t('REQUEST_TABS.COLLECTION_SETTINGS'), leftSection: IconSettings, onClick: () => runCommand('collection.settings') }
   ];
 

@@ -31,6 +31,10 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **A local MCP server.** Turn it on in Preferences › Agent and Claude Code, Codex, Cursor or another agent can read the last failed request, with its server log lines and the route in your code. It listens only on your computer and is off until you turn it on.
 * **It proposes, you decide.** The agent can send a request again to check its fix, and leaves its changes to your requests unsaved for you to review. Secret values stay hidden from it.
 
+### Mock servers
+
+* **An API that answers before it exists.** Create a mock server from a collection's examples or from an OpenAPI file, and choose the answer with rules. It listens only on your computer.
+
 ### Test who can read what
 
 Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.

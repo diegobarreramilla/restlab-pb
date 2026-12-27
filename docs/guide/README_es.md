@@ -93,6 +93,20 @@ Quien la lea puede pulsar **Descargar** para llevársela entera en PDF, en Markd
 
 En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
 
+## Servidores simulados
+
+Un servidor simulado responde en tu equipo en lugar del real, para que puedas construir una interfaz o probar un error antes de que exista el backend. Solo escucha en este equipo y nunca llama a otro.
+
+Créalo desde la sección **Servidores simulados** de la barra lateral, el menú de una colección o el menú de una especificación de API:
+
+- **Desde una colección.** Cada ejemplo guardado se convierte en una respuesta. Una petición sin ejemplos responde 200 con un JSON vacío hasta que la cambies, y RestLab dice cuántas hay.
+- **Desde una especificación de API.** Cada código de estado que describe el archivo OpenAPI se convierte en una respuesta, con su ejemplo o con datos creados a partir de su esquema. Las rutas cuelgan de la dirección de `servers`: con `https://api.test/v1`, `/pets` responde en `/v1/pets`.
+- **Independiente.** Escribes tú las respuestas.
+
+Cuando una ruta tiene varias respuestas, las **reglas** eligen una por un parámetro de la consulta, una cabecera o un campo del cuerpo. Una respuesta sin reglas atiende lo que las demás no. Los ejemplos de una misma ruta con distintos parámetros de consulta reciben sus reglas solos.
+
+El **Registro de peticiones** muestra cada llamada, la respuesta elegida y por qué. Los servidores simulados se guardan en la carpeta `mocks/` del espacio de trabajo: siguen ahí cuando vuelves a abrir la app y puedes tenerlos en git.
+
 ## Tu agente de código
 
 *Preferencias › Agente* enciende un servidor MCP local que puede usar Claude Code, Codex, Cursor u otro agente que ya tengas. Está apagado por defecto, solo escucha en `127.0.0.1` y pide un token; la misma pantalla da la orden o la configuración para copiar.

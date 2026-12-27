@@ -142,7 +142,7 @@ const MockResponseRequestPane = ({
               disabled={isTrying}
               data-testid="mock-response-try-btn"
             >
-              {isTrying ? 'Trying...' : t('MOCK_SERVER.TRY')}
+              {isTrying ? t('MOCK_SERVER.TRYING') : t('MOCK_SERVER.TRY')}
             </Button>
           ) : (
             <Button
@@ -154,7 +154,7 @@ const MockResponseRequestPane = ({
               title={t('MOCK_SERVER.START_THE_MOCK_SERVER_TO_TRY')}
               data-testid="mock-response-start-server-btn"
             >
-              {isStartingServer ? 'Starting...' : t('MOCK_SERVER.START_SERVER')}
+              {isStartingServer ? t('MOCK_SERVER.STARTING') : t('MOCK_SERVER.START_SERVER')}
             </Button>
           )}
           <MenuDropdown

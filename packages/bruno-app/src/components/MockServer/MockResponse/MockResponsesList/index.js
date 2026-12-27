@@ -14,10 +14,9 @@ import { addTab, closeTabs, updateTabMeta } from 'providers/ReduxStore/slices/ta
 import { removeMockResponseEditor } from 'providers/ReduxStore/slices/collections';
 import {
   buildMockServerTryUrl,
-  collectCollectionExamples,
   copyExampleToMockResponse,
   resolveMockResponseLocation,
-  syncMockResponsesFromExamples as mergeMockResponsesFromExamples,
+  syncMockResponsesFromCollection,
   syncMockResponsesFromSpec as mergeMockResponsesFromSpec
 } from 'utils/mock-server/mock-responses';
 import { resolveInstanceSpec } from 'utils/mock-server/mock-server-instances';
@@ -171,9 +170,8 @@ const MockResponsesList = ({ instance, collection }) => {
 
     setIsSyncing(true);
     try {
-      const exampleEntries = collectCollectionExamples(resolvedCollection);
       const previousNamesByUid = new Map(responses.map((response) => [response.uid, response.name]));
-      const nextResponses = mergeMockResponsesFromExamples(responses, exampleEntries);
+      const { responses: nextResponses } = syncMockResponsesFromCollection(responses, resolvedCollection);
 
       await dispatch(syncMockResponsesFromExamples({
         ...location,
@@ -274,7 +272,7 @@ const MockResponsesList = ({ instance, collection }) => {
       {deletingResponse ? (
         <MockConfirmModal
           title={t('MOCK_SERVER.DELETE_MOCK_RESPONSE')}
-          confirmText={isDeleting ? 'Deleting...' : t('COMMON.DELETE')}
+          confirmText={isDeleting ? t('MOCK_SERVER.DELETING') : t('COMMON.DELETE')}
           confirmDisabled={isDeleting}
           confirmButtonColor="danger"
           dataTestId="delete-mock-response-modal"
@@ -305,7 +303,7 @@ const MockResponsesList = ({ instance, collection }) => {
       {showSyncModal ? (
         <MockConfirmModal
           title={t('MOCK_SERVER.SYNC_WITH_COLLECTION_EXAMPLES')}
-          confirmText={isSyncing ? 'Syncing...' : t('MOCK_SERVER.SYNC')}
+          confirmText={isSyncing ? t('MOCK_SERVER.SYNCING') : t('MOCK_SERVER.SYNC')}
           confirmDisabled={isSyncing}
           dataTestId="sync-mock-examples-modal"
           onClose={() => {
@@ -327,7 +325,7 @@ const MockResponsesList = ({ instance, collection }) => {
       {showSyncSpecModal ? (
         <MockConfirmModal
           title={t('MOCK_SERVER.SYNC_WITH_API_SPEC')}
-          confirmText={isSyncingSpec ? 'Syncing...' : t('MOCK_SERVER.SYNC')}
+          confirmText={isSyncingSpec ? t('MOCK_SERVER.SYNCING') : t('MOCK_SERVER.SYNC')}
           confirmDisabled={isSyncingSpec}
           dataTestId="mock-response-sync-spec-modal"
           onClose={() => {
@@ -390,7 +388,7 @@ const MockResponsesList = ({ instance, collection }) => {
               disabled={isGenerating || !spec?.pathname}
               data-testid="mock-response-generate-from-spec-btn"
             >
-              {isGenerating ? 'Generating...' : t('MOCK_SERVER.GENERATE_FROM_API_SPEC')}
+              {isGenerating ? t('MOCK_SERVER.GENERATING') : t('MOCK_SERVER.GENERATE_FROM_API_SPEC')}
             </Button>
           ) : null}
 

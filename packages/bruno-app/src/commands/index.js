@@ -23,7 +23,6 @@ import { toggleSidebarCollapse, savePreferences } from 'providers/ReduxStore/sli
 import { setLocalStorageValue, SIDEBAR_COLLAPSED_KEY } from 'utils/common/localStorage';
 import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
 import { isEnvironmentValidationError } from 'utils/environments';
-import { BETA_FEATURES } from 'utils/beta-features';
 import { resolveMockServerInstance, openMockServerDashboard } from 'utils/mock-server/mock-server-instances';
 import i18n from 'src/i18n';
 
@@ -242,7 +241,6 @@ export const MODULE_COMMANDS = [
     module: 'simulator',
     label: 'COMMANDS.SHOW_SIMULATOR',
     keyBindings: ['showModule4'],
-    isAvailable: (state) => Boolean(state.app.preferences?.beta?.[BETA_FEATURES.MOCK_SERVER]),
     run: ({ getState, dispatch, ui }) => {
       const state = getState();
       const collection = getActiveCollection(state);

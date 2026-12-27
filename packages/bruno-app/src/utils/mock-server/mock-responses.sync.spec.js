@@ -1,5 +1,6 @@
 import {
   getMockResponseRouteKey,
+  syncMockResponsesFromCollection,
   syncMockResponsesFromExamples,
   buildMockRouteTable,
   countMatchedRouteHits
@@ -77,6 +78,29 @@ describe('syncMockResponsesFromExamples', () => {
 
     const resynced = syncMockResponsesFromExamples(synced, [entryFor('First'), entryFor('Second')]);
     expect(resynced).toHaveLength(2);
+  });
+});
+
+describe('syncMockResponsesFromCollection', () => {
+  const request = (examples = []) => ({ type: 'http-request', name: 'Users', pathname: 'users.bru', request: { url: '{{host}}/users', method: 'GET' }, examples });
+  const example = { name: 'ok', response: { status: 200, body: { type: 'json', content: '[1]' } } };
+
+  it('gives a placeholder to a request without examples, and drops it once it has one', () => {
+    const first = syncMockResponsesFromCollection([], { items: [request()] });
+    expect(first.placeholderCount).toBe(1);
+    expect(first.responses.map(({ name }) => name)).toEqual(['Users (mock)']);
+
+    const second = syncMockResponsesFromCollection(first.responses, { items: [request([example])] });
+    expect(second.placeholderCount).toBe(0);
+    expect(second.responses.map(({ name }) => name)).toEqual(['ok (mock)']);
+  });
+
+  it('keeps the placeholder the user changed', () => {
+    const { responses } = syncMockResponsesFromCollection([], { items: [request()] });
+    const changed = [{ ...responses[0], uid: 'u1', response: { ...responses[0].response, body: { type: 'json', content: '{"mine":1}' } } }];
+
+    const again = syncMockResponsesFromCollection(changed, { items: [request()] });
+    expect(again).toEqual({ responses: changed, placeholderCount: 0 });
   });
 });
 

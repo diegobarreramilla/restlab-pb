@@ -11,7 +11,7 @@ const GenerateFromSpecModal = ({ specName, onClose, onConfirm, isGenerating }) =
     <MockConfirmModal
       size="md"
       title={t('MOCK_SERVER.GENERATE_FROM_API_SPEC')}
-      confirmText={isGenerating ? 'Generating...' : t('MOCK_SERVER.GENERATE')}
+      confirmText={isGenerating ? t('MOCK_SERVER.GENERATING') : t('MOCK_SERVER.GENERATE')}
       onConfirm={() => onConfirm({ generateFromSchema })}
       onClose={onClose}
       confirmDisabled={isGenerating}

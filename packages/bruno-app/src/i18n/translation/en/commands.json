@@ -4,7 +4,7 @@
     "SHOW_JOURNEY": "Show the journey of the data",
     "SHOW_ENVIRONMENTS": "Show environments",
     "SHOW_SPECIFICATION": "Show the OpenAPI specification",
-    "SHOW_SIMULATOR": "Show the mock server",
+    "SHOW_SIMULATOR": "Show the mock servers",
     "SHOW_RUNNER": "Run the collection",
     "SHOW_GIT": "Show Git",
     "SHOW_APPS": "Show the collection apps",

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { mapOf } from 'utils/journey';
 import { findEnvironmentInCollection } from 'utils/collections';
 import useGitCurrentBranch from 'hooks/useGitCurrentBranch';
+import MockServerFact from 'components/MockServer/MockServerFact';
 
 const EnvironmentFact = ({ collection }) => {
   const { t } = useTranslation();
@@ -42,6 +43,7 @@ export const MODULE_FACTS = {
   journey: JourneyFact,
   environments: EnvironmentFact,
   specification: SpecificationFact,
+  simulator: MockServerFact,
   runner: RunnerFact,
   git: GitFact
 };

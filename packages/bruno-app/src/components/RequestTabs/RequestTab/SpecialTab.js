@@ -1,6 +1,5 @@
 import React from 'react';
 import GradientCloseButton from './GradientCloseButton';
-import StatusBadge from 'ui/StatusBadge';
 import { IconVariable, IconSettings, IconRun, IconFolder, IconDatabase, IconWorld, IconHome, IconFileCode, IconConfetti, IconServer2, IconRoute } from '@tabler/icons';
 import OpenAPISyncIcon from 'components/Icons/OpenAPISync';
 import { useTranslation } from 'react-i18next';
@@ -125,8 +124,7 @@ const SpecialTab = ({ handleCloseClick, type, tabName, handleDoubleClick, hasDra
         return (
           <>
             <IconServer2 size={14} strokeWidth={1.5} className="special-tab-icon flex-shrink-0" />
-            <span className="ml-1 tab-name mr-1">{tabName || t('REQUEST_TABS.MOCK_SERVER')}</span>
-            <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>
+            <span className="ml-1 tab-name">{tabName || t('REQUEST_TABS.MOCK_SERVER')}</span>
           </>
         );
       }

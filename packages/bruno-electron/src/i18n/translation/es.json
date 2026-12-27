@@ -171,10 +171,8 @@
     "MIGRATION_ABORTED_FILE_S_FAILED_TO_PARSE_N": "Migración cancelada: no se pudieron leer {{count}} archivo(s):\n{{files}}",
     "MIGRATION_ABORTED_TARGET_YML_FILE_S_ALREADY_EXIST": "Migración cancelada: ya existen archivo(s) yml de destino:\n{{files}}",
     "MOCK_RESPONSE_NOT_FOUND": "No se encontró la respuesta simulada.",
-    "MOCK_SERVERS_ARE_NOT_AVAILABLE_IN_THIS_VERSION": "Los servidores simulados no están disponibles en esta versión de RestLab.",
     "MOCK_SERVER_ID_IS_REQUIRED": "El id del servidor simulado es obligatorio.",
     "MOCK_SERVER_NAME_IS_REQUIRED": "El nombre del servidor simulado es obligatorio.",
-    "MOCK_SERVER_STATE_NOT_FOUND": "No se encontró el estado del servidor simulado",
     "NOTHING_TO_COMMIT_STAGE_A_CHANGE_FIRST": "No hay nada que confirmar: prepara primero un cambio",
     "NOTHING_TO_DESCRIBE": "No hay nada que describir",
     "NOTHING_TO_SAVE": "No hay nada que guardar",
@@ -309,5 +307,15 @@
     "NOT_FOUND": "El archivo de datos ya no está",
     "TOO_LARGE": "El archivo de datos pasa de {{size}} MB",
     "UNREADABLE": "No se pudo leer el archivo de datos: {{reason}}"
+  },
+  "MOCK_SERVER": {
+    "NO_ROUTE_HINT": "Crea una respuesta simulada para esta ruta",
+    "NO_RULE_MATCH_HINT": "Añade o ajusta las reglas de las respuestas simuladas de esta ruta",
+    "BODY_NOT_VALID_JSON": "El cuerpo de la petición no es un JSON válido: {{detail}}",
+    "BODY_NOT_READ": "No se pudo leer el cuerpo de la petición: {{detail}}",
+    "RESPONSE_FAILED": "No se pudo enviar la respuesta simulada",
+    "CORS_PREFLIGHT": "Consulta previa de CORS",
+    "AUTOMATIC_OPTIONS": "Respuesta automática a OPTIONS",
+    "TRY_TIMED_OUT": "El servidor simulado tardó demasiado en responder"
   }
 }

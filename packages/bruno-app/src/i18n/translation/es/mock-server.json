@@ -1,5 +1,6 @@
 {
   "MOCK_SERVER": {
+    "FACT_RUNNING": "Puerto {{port}}",
     "A_MOCK_SERVER_WITH_THIS_NAME": "Ya existe un servidor simulado con este nombre",
     "THIS_PORT_IS_ALREADY_USED_BY": "Otro servidor simulado ya usa este puerto",
     "WORKSPACE_PATH_IS_REQUIRED_TO_CLONE": "Se necesita la ruta del espacio de trabajo para clonar las respuestas simuladas",
@@ -80,7 +81,7 @@
     "DELETE_MOCK_RESPONSE": "Eliminar respuesta simulada",
     "SYNC_WITH_COLLECTION_EXAMPLES": "Sincronizar con los ejemplos de la colección",
     "SYNC": "Sincronizar",
-    "MOCK_RESPONSES_THAT_MATCH_COLLECTION_EXAMPLES": "Las respuestas simuladas que coincidan con ejemplos de la colección se sobrescribirán con los datos más recientes del ejemplo.",
+    "MOCK_RESPONSES_THAT_MATCH_COLLECTION_EXAMPLES": "Las respuestas simuladas que coincidan con ejemplos de la colección se sobrescribirán con los datos más recientes del ejemplo. Las peticiones sin ejemplo guardado reciben una respuesta con un JSON vacío.",
     "CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING": "Se conservarán las respuestas simuladas propias que no tengan un ejemplo que coincida.",
     "SYNC_WITH_API_SPEC": "Sincronizar con la especificación de API",
     "CUSTOM_MOCK_RESPONSES_WITHOUT_A_MATCHING_2": "Se conservarán las respuestas simuladas propias que no tengan un endpoint que coincida.",
@@ -195,9 +196,21 @@
     "DEFAULT": "Predeterminada",
     "HITS": "Accesos",
     "RUNNING_ON_PORT": "En marcha en el puerto {{port}}",
-    "STARTING": "Iniciando...",
-    "STOPPING": "Deteniendo...",
+    "STARTING": "Iniciando…",
+    "STOPPING": "Deteniendo…",
     "STOPPED": "Detenido",
-    "MOCK_RETURNED": "El simulador devolvió {{status}}"
+    "MOCK_RETURNED": "El simulador devolvió {{status}}",
+    "DELETING": "Eliminando…",
+    "SYNCING": "Sincronizando…",
+    "GENERATING": "Generando…",
+    "CREATING": "Creando…",
+    "RENAMING": "Cambiando el nombre…",
+    "TRYING": "Probando…",
+    "CLONING": "Clonando…",
+    "CREATED_WITH_PLACEHOLDERS_one": "Servidor simulado creado. {{count}} petición no tenía ningún ejemplo guardado: responde 200 con un JSON vacío hasta que la cambies.",
+    "CREATED_WITH_PLACEHOLDERS_other": "Servidor simulado creado. {{count}} peticiones no tenían ningún ejemplo guardado: responden 200 con un JSON vacío hasta que las cambies.",
+    "CREATED_WITH_PLACEHOLDERS_many": "Servidor simulado creado. {{count}} peticiones no tenían ningún ejemplo guardado: responden 200 con un JSON vacío hasta que las cambies.",
+    "CREATED_WITHOUT_RESPONSES_COLLECTION": "Servidor simulado creado, pero la colección no tiene peticiones HTTP y todavía no hay nada que responder. Añade una respuesta simulada para empezar.",
+    "CREATED_WITHOUT_RESPONSES_SPEC": "Servidor simulado creado, pero la especificación de API no describe ninguna operación y todavía no hay nada que responder. Añade una respuesta simulada para empezar."
   }
 }

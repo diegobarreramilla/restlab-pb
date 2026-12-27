@@ -13,7 +13,6 @@ jest.mock('../app/onboarding', () => jest.fn(() => Promise.resolve()));
 jest.mock('../store/last-opened-collections', () => jest.fn());
 jest.mock('../store/window-state', () => jest.fn());
 jest.mock('@usebruno/requests', () => ({ clearAgentCache: jest.fn(), clearPacCache: jest.fn() }));
-jest.mock('../app/mock-server/mock-server', () => ({ isMockServerEnabled: jest.fn(), stopAll: jest.fn() }));
 
 const { app, ipcMain } = require('electron');
 const registerPreferencesIpc = require('./preferences');

@@ -465,6 +465,22 @@ describe('hasExplicitScheme', () => {
 });
 
 describe('extractMockRoutePath', () => {
+  it.each([
+    ['https://api.test/{{version}}/users', '/:version/users'],
+    ['https://{{host}}/{{version}}/users/{{id}}?full={{full}}', '/:version/users/:id'],
+    ['https://api.test/v{{version}}/users', '/v:version/users'],
+    ['http://localhost:{{port}}/users/{{id}}', '/users/:id'],
+    ['{{host}}:{{port}}/users', '/users'],
+    ['{{host}}:3000/users', '/users'],
+    ['{{protocol}}://{{host}}/users', '/users']
+  ])('reads the path of %s', (url, path) => {
+    expect(extractMockRoutePath(url)).toBe(path);
+  });
+
+  it('keeps the variables as written when asked to', () => {
+    expect(extractMockRoutePath('https://api.test/{{version}}/a b', { preserveTemplateVars: true })).toBe('/{{version}}/a%20b');
+  });
+
   it('strips hosts and variables from mock endpoint urls', () => {
     expect(extractMockRoutePath('{{baseUrl}}/breeds')).toBe('/breeds');
     expect(extractMockRoutePath('google.com/test')).toBe('/test');

@@ -269,7 +269,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     {
       key: 'timestamp',
       name: t('MOCK_SERVER.TIME'),
-      width: '13%',
+      width: '15%',
       render: ({ value }) => {
         const label = formatTimestamp(value);
 
@@ -279,7 +279,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     {
       key: 'method',
       name: t('COMMON.METHOD'),
-      width: '9%',
+      width: '10%',
       render: ({ value }) => <MethodBadge method={value} className="method-badge" />
     },
     {
@@ -290,18 +290,18 @@ const RequestLog = ({ mockServerUid, location }) => {
     {
       key: 'mockResponse',
       name: t('MOCK_SERVER.MOCK_RESPONSE'),
-      width: '18%',
+      width: '20%',
       getValue: getMatchedMockResponseName,
       render: ({ value, row }) => (
         row.matched
           ? <span className="truncate-cell" title={value || undefined}>{value || '-'}</span>
-          : <span className="no-match-label">{t('MOCK_SERVER.NO_MATCH_2')}</span>
+          : <span className="no-match-label truncate-cell" title={row.error || undefined}>{row.error || t('MOCK_SERVER.NO_MATCH_2')}</span>
       )
     },
     {
       key: 'statusCode',
       name: t('COMMON.STATUS'),
-      width: '8%',
+      width: '10%',
       render: ({ value, row }) => (
         <span className={`status-code truncate-cell ${getStatusClass(value, row.matched)}`} title={String(value)}>{value}</span>
       )
@@ -309,7 +309,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     {
       key: 'delay',
       name: t('MOCK_SERVER.DELAY'),
-      width: '8%',
+      width: '11%',
       render: ({ value }) => {
         const label = value > 0 ? `${value}ms` : '-';
 
@@ -319,7 +319,7 @@ const RequestLog = ({ mockServerUid, location }) => {
     {
       key: 'duration',
       name: t('MOCK_SERVER.DURATION'),
-      width: '9%',
+      width: '13%',
       render: ({ value }) => <span className="truncate-cell" title={`${value}ms`}>{`${value}ms`}</span>
     }
   ];
