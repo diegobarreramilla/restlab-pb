@@ -4,6 +4,7 @@ import jsyaml from 'js-yaml';
 import { scanProject } from './scan';
 import { FRAMEWORKS } from './frameworks';
 import { routesToOpenApi } from './to-openapi';
+import { readLocalSetup } from './local-setup';
 
 /**
  * Finds the routes of the backend project in a folder, as an OpenAPI document. A description already in
@@ -39,7 +40,7 @@ const countOperations = (spec) =>
   Object.values(spec.paths).reduce((total, pathItem) => total + Object.keys(pathItem || {}).filter((key) => /^(get|post|put|patch|delete|head|options|trace)$/i.test(key)).length, 0);
 
 const readProjectRoutes = async (projectPath) => {
-  const { sources, manifests, descriptions, truncated } = await scanProject(projectPath);
+  const { sources, manifests, descriptions, setup, truncated } = await scanProject(projectPath);
 
   const routes = [];
   const frameworks = [];
@@ -50,7 +51,7 @@ const readProjectRoutes = async (projectPath) => {
     frameworks.push({ id: framework.id, name: framework.name, completeDescription: framework.completeDescription(manifests) });
   }
 
-  const base = { projectPath, frameworks, truncated };
+  const base = { projectPath, frameworks, truncated, localSetup: readLocalSetup({ sources, manifests, setup, frameworks }) };
   const existing = bestDescription(descriptions);
   if (existing) {
     return { ...base, source: 'file', specFile: existing.file, spec: existing.spec, routeCount: countOperations(existing.spec), incompleteCount: 0 };

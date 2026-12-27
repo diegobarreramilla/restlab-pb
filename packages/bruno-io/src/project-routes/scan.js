@@ -3,7 +3,8 @@ import path from 'path';
 
 /**
  * Reads the files of a project that can say something about its routes: source code of the supported
- * languages, the files that name its dependencies, and anything that looks like an OpenAPI description.
+ * languages, the files that name its dependencies, anything that looks like an OpenAPI description, and the
+ * files that say how it is started. A real `.env` is never opened, only the example a project shares.
  * Dependencies, build output and version control are skipped, and the amount read is capped so that
  * pointing at a huge folder by mistake stays harmless.
  */
@@ -14,6 +15,7 @@ const SKIPPED_DIRECTORIES = new Set([
 ]);
 const SOURCE_EXTENSIONS = new Set(['.js', '.ts', '.mjs', '.cjs', '.py', '.java', '.kt', '.cs', '.go', '.php', '.rb']);
 const MANIFESTS = /^(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Pipfile|setup\.py|pom\.xml|build\.gradle(\.kts)?|[^/]+\.csproj|go\.mod|composer\.json|Gemfile|application[\w.-]*\.(properties|ya?ml))$/;
+const SETUP = /^((docker-)?compose[\w.-]*\.ya?ml|launchSettings\.json|\.env\.(example|sample|template|dist))$/;
 const DESCRIPTION_NAME = /(openapi|swagger|api-docs)[^/]*\.(json|ya?ml)$/i;
 
 const MAX_ENTRIES = 60000;
@@ -24,12 +26,13 @@ const MAX_DESCRIPTION_BYTES = 10 * 1024 * 1024;
 const kindOf = (name) => {
   if (DESCRIPTION_NAME.test(name)) return 'description';
   if (MANIFESTS.test(name)) return 'manifest';
+  if (SETUP.test(name)) return 'setup';
   if (name.endsWith('.d.ts') || /\.min\.js$/.test(name)) return null;
   // The other `.tsx` files of a Next.js project are its pages.
   return SOURCE_EXTENSIONS.has(path.extname(name)) || /^route\.[jt]sx$/.test(name) ? 'source' : null;
 };
 
-/** Whether a change to this path can change the routes of the project it is in. */
+/** Whether a change to this path can change what is read from the project it is in. */
 const isRelevantPath = (filePath) => {
   const parts = filePath.split(/[\\/]/);
   return !parts.some((part) => SKIPPED_DIRECTORIES.has(part)) && kindOf(parts[parts.length - 1]) !== null;
@@ -39,6 +42,7 @@ const scanProject = async (projectPath) => {
   const sources = [];
   const manifests = [];
   const descriptions = [];
+  const setup = [];
   let entriesSeen = 0;
   let filesRead = 0;
   let truncated = false;
@@ -74,6 +78,7 @@ const scanProject = async (projectPath) => {
         filesRead++;
         if (kind === 'description') descriptions.push(file);
         else if (kind === 'manifest') manifests.push(file);
+        else if (kind === 'setup') setup.push(file);
         else sources.push(file);
       } catch (error) {
         // A file that cannot be read is left out.
@@ -81,7 +86,7 @@ const scanProject = async (projectPath) => {
     }
   }
 
-  return { sources, manifests, descriptions, truncated };
+  return { sources, manifests, descriptions, setup, truncated };
 };
 
 export { scanProject, isRelevantPath, SKIPPED_DIRECTORIES };

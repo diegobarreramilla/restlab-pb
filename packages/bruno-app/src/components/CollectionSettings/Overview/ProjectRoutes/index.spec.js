@@ -16,8 +16,11 @@ jest.mock('components/ToolHint', () => ({ text, children, tooltipTestId }) => (
   </span>
 ));
 jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
-  browseDirectory: jest.fn(() => () => Promise.resolve('/code/shop-api'))
+  browseDirectory: jest.fn(() => () => Promise.resolve('/code/shop-api')),
+  importEnvironment: jest.fn(() => () => Promise.resolve())
 }));
+let mockNextId = 0;
+jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
 jest.mock('hooks/useProjectRoutes', () => ({
   __esModule: true,
   default: jest.fn(),
@@ -27,6 +30,7 @@ jest.mock('hooks/useProjectRoutes', () => ({
   forgetServerDescription: jest.fn()
 }));
 
+const { importEnvironment } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
 const { default: useProjectRoutes, linkProject, readServerDescription, forgetServerDescription } = jest.requireMock('hooks/useProjectRoutes');
 
 const renderBlock = (collection) => render(
@@ -50,6 +54,38 @@ describe('ProjectRoutes', () => {
 
     fireEvent.click(link);
     await waitFor(() => expect(linkProject).toHaveBeenCalledWith('/collections/shop', '/code/shop-api'));
+  });
+
+  describe('without an environment for the project', () => {
+    const localSetup = { servers: [{ url: 'http://localhost:4100', location: 'src/app.js:3' }, { url: 'http://localhost:8080', framework: 'Spring Boot' }], variables: [] };
+    const items = [{ uid: 'r', name: 'r', type: 'http-request', request: { method: 'GET', url: '{{baseUrl}}/x', headers: [{ name: 'k', value: '{{apiKey}}', enabled: true }], params: [] } }];
+    beforeEach(() => useProjectRoutes.mockReturnValue({ projectPath: '/code/shop-api', source: 'none', routeCount: 0, frameworks: [], localSetup }));
+
+    it('creates the one the user reviews', async () => {
+      renderBlock({ items, environments: [] });
+      expect(screen.getByTestId('prepare-environment')).toHaveTextContent('No environment defines baseUrl and apiKey');
+      fireEvent.click(screen.getByTestId('prepare-environment'));
+
+      expect(screen.getByTestId('prepare-environment-server')).toHaveValue('http://localhost:4100');
+      fireEvent.click(screen.getByRole('button', { name: 'http://localhost:8080' }));
+      fireEvent.change(screen.getByLabelText('apiKey'), { target: { value: 'abc' } });
+      fireEvent.click(screen.getByTestId('prepare-environment-modal-submit-btn'));
+
+      await waitFor(() => expect(importEnvironment).toHaveBeenCalledWith({
+        name: 'Local',
+        collectionUid: 'c1',
+        variables: [
+          expect.objectContaining({ name: 'baseUrl', value: 'http://localhost:8080', secret: false }),
+          expect.objectContaining({ name: 'apiKey', value: 'abc', secret: true })
+        ]
+      }));
+      await waitFor(() => expect(screen.queryByTestId('prepare-environment-modal')).not.toBeInTheDocument());
+    });
+
+    it('offers nothing once an environment has the address', () => {
+      renderBlock({ items, environments: [{ uid: 'e', name: 'Dev', variables: [{ name: 'baseUrl', value: 'x' }] }] });
+      expect(screen.queryByTestId('prepare-environment')).not.toBeInTheDocument();
+    });
   });
 
   it('shows the linked folder as a plain row once linked', () => {

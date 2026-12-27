@@ -12,6 +12,12 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   serverRead: () => page.getByTestId('project-routes-server-read'),
   serverSource: () => page.getByTestId('project-routes-server-source'),
   serverForget: () => page.getByTestId('project-routes-server-forget'),
+  /** The environment proposed when nothing defines the address of the project's server. */
+  prepareEnvironment: () => page.getByTestId('prepare-environment'),
+  environmentModal: () => page.getByTestId('prepare-environment-modal'),
+  environmentServer: () => page.getByTestId('prepare-environment-server'),
+  environmentVariable: (name: string) => page.getByTestId('prepare-environment-variable').getByLabel(name, { exact: true }),
+  environmentCreate: () => page.getByTestId('prepare-environment-modal-submit-btn'),
   /** Where the requests of the collection and the routes of the project disagree. */
   driftToggle: () => page.getByTestId('code-drift-toggle'),
   driftRow: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`),

@@ -1,10 +1,13 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
+import { useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { IconFolder, IconChevronDown, IconChevronRight } from '@tabler/icons';
 import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 import ToolHint from 'components/ToolHint';
+import { getGlobalEnvironmentVariables } from 'utils/collections';
+import { proposeLocalEnvironment } from 'utils/local-environment';
+import PrepareEnvironment from './PrepareEnvironment';
 import ServerDescription from './ServerDescription';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +46,13 @@ const ProjectRoutes = ({ collection }) => {
   const dispatch = useDispatch();
   const project = useProjectRoutes(collection);
   const [isOpen, setIsOpen] = useState(false);
+  // The proposal under review: a change in the code meanwhile must not move what the user is writing.
+  const [reviewed, setReviewed] = useState(null);
+  const { globalEnvironments, activeGlobalEnvironmentUid } = useSelector((state) => state.globalEnvironments);
+  const proposal = useMemo(
+    () => (project?.projectPath ? proposeLocalEnvironment(project, collection, getGlobalEnvironmentVariables({ globalEnvironments, activeGlobalEnvironmentUid })) : null),
+    [project, collection, globalEnvironments, activeGlobalEnvironmentUid]
+  );
 
   if (!project || !collection.pathname) {
     return null;
@@ -90,6 +100,16 @@ const ProjectRoutes = ({ collection }) => {
         </span>
         {isOpen ? <IconChevronDown size={14} strokeWidth={1.5} /> : <IconChevronRight size={14} strokeWidth={1.5} />}
       </button>
+
+      {proposal && (
+        <div className="project-environment">
+          <button type="button" className="project-link" onClick={() => setReviewed(proposal)} data-testid="prepare-environment">
+            <span>{t('PROJECT_ROUTES.ENVIRONMENT_MISSING', { names: proposal.variables.map(({ name }) => name) })}</span>
+            <span className="project-link-action">{t('PROJECT_ROUTES.ENVIRONMENT_PREPARE')}</span>
+          </button>
+        </div>
+      )}
+      {reviewed && <PrepareEnvironment collection={collection} proposal={reviewed} onClose={() => setReviewed(null)} />}
 
       {isOpen && (
         <div className="project-details" data-testid="project-routes-details">

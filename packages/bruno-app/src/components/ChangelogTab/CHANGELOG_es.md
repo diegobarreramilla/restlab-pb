@@ -18,6 +18,7 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **La comparación con el código conoce campos, tipos y cabeceras.** Con una descripción OpenAPI, el resumen de la colección enumera lo que a cada petición le falta, lo que envía sin estar descrito y lo que envía con otro tipo.
 * **Más backends.** RestLab también lee las rutas de NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux y `net/http`), Laravel y Ruby on Rails.
 * **Una colección a partir de tu código.** Elige la carpeta de tu proyecto y RestLab crea las peticiones que faltan, sin enviar ninguna. Si tu servidor publica una descripción OpenAPI, puede leer ahí qué recibe cada ruta.
+* **El entorno, ya preparado.** RestLab encuentra el puerto en el que escucha tu proyecto y las variables que les faltan a tus peticiones, y crea el entorno cuando lo revisas. Nunca abre tu `.env` real.
 * **`restlab check`** busca problemas en una colección desde la terminal, y `--drift` la compara con tu proyecto. Su código de salida hace fallar un trabajo de CI.
 
 ### Tu propio agente de código puede usar RestLab

@@ -42,6 +42,18 @@
     "CREATE_PLACEHOLDER": "La carpeta del código de tu backend",
     "CREATE_CLEAR": "Quitar",
     "BENEFITS": "RestLab lee las rutas del código (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails, o un archivo OpenAPI en la carpeta) y te las sugiere al escribir una URL, al día cuando cambia el código. No se ejecuta ni se cambia nada del proyecto, y puedes enlazarla después desde el resumen de la colección.",
-    "UNLINK": "Desvincular"
+    "UNLINK": "Desvincular",
+    "ENVIRONMENT_MISSING": "Ningún entorno define {{names, list}}",
+    "ENVIRONMENT_PREPARE": "Preparar entorno…",
+    "ENVIRONMENT_TITLE": "Preparar un entorno para este equipo",
+    "ENVIRONMENT_CONFIRM": "Crear entorno",
+    "ENVIRONMENT_CREATED": "Entorno {{name}} creado y seleccionado",
+    "ENVIRONMENT_TAKEN": "Ya existe un entorno con este nombre.",
+    "ENVIRONMENT_SERVER_HINT": "Va en {{names, list}}. Las direcciones de abajo salen de los archivos de tu proyecto; no se ha llamado a ninguna.",
+    "ENVIRONMENT_USUAL_PORT": "el puerto habitual de {{framework}}",
+    "ENVIRONMENT_VARIABLES": "Tus peticiones usan además estas variables, y nada les da un valor. Puedes dejarlas vacías y rellenarlas después.",
+    "ENVIRONMENT_SECRET": "Secreta",
+    "ENVIRONMENT_SEEN_IN": "Aparece en {{location}}",
+    "ENVIRONMENT_LATER": "Vacía"
   }
 }
