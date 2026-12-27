@@ -6,6 +6,7 @@ import { placeCards, CARD_HEIGHT } from './layout';
 
 const mockSend = jest.fn();
 const mockOpen = jest.fn();
+jest.mock('../Connections', () => () => null);
 jest.mock('hooks/useSendSteps', () => () => ({ send: mockSend, sendingUid: null }));
 jest.mock('hooks/useOpenRequest', () => () => mockOpen);
 jest.mock('ui/Button', () => ({ children, onClick, disabled, ...rest }) => <button onClick={onClick} disabled={disabled} data-testid={rest['data-testid']}>{children}</button>);

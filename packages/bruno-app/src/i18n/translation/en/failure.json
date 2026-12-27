@@ -46,6 +46,8 @@
     "OPEN_PREFERENCES": "Open Preferences",
     "OPEN_AUTH": "Open Auth",
     "OPEN_SETTINGS": "Open Settings",
+    "RENEW": "Send {{names, list}} and repeat",
+    "RENEWING": "Renewing…",
     "DISMISS": "Dismiss explanation",
     "SERVER_ERROR": "The server failed while handling this request. The cause is on its side."
   }

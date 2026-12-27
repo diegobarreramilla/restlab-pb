@@ -1411,6 +1411,14 @@ const registerNetworkIpc = (mainWindow) => {
     const processEnvVars = getProcessEnvVars(collectionUid);
     const permit = createSendPermit({ mainWindow, collection, environment, byAgent: item.sentByAgent === true });
     const response = await runRequest({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground: false, permit });
+    // The response and the variables reach the window by different ways, in no fixed order. This event goes by the
+    // way of the variables and after them, so it tells that they are in the store.
+    mainWindow.webContents.send('main:run-request-event', {
+      type: 'values-delivered',
+      itemUid: item.uid,
+      requestUid: item.requestUid,
+      collectionUid
+    });
     if (response.stream) {
       const stream = response.stream;
       response.stream = { running: response.status >= 200 && response.status < 300 };

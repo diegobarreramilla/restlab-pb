@@ -1,4 +1,4 @@
-import { readJourney, giverOf, stepsBefore, stepsAfter, stepsToSend, outcomeOf, originsOf, threadOf, mapOf } from './index';
+import { readJourney, giverOf, stepsBefore, stepsAfter, stepsToSend, stepsToRenew, outcomeOf, originsOf, threadOf, mapOf } from './index';
 
 const request = (uid, { url = '', method = 'GET', res = [], req = [], ...rest } = {}) => ({
   uid,
@@ -106,6 +106,49 @@ describe('the order of the steps', () => {
   test('of two that give the same, the one of the same folder', () => {
     const collection = shop({ root: {}, items: [request('far', { res: ['id'] }), folder('f', [request('near', { res: ['id'] }), request('user', { url: '{{id}}' })])] });
     expect(giverOf(readJourney(collection), 'id', 'user')).toBe('near');
+  });
+});
+
+describe('the steps that renew the credentials', () => {
+  test('send the login again although there is a token, and then the request', () => {
+    const collection = shop({ runtimeVariables: { token: 'expired', orderId: 1 } });
+    expect(stepsToSend(collection, 'get')).toEqual(['get']);
+    expect(stepsToRenew(collection, 'get')).toEqual(['login', 'get']);
+  });
+
+  test('are none when the credentials come from the environment, or the request sends none', () => {
+    const collection = shop();
+    collection.root = { request: { auth: { mode: 'bearer', bearer: { token: '{{apiKey}}' } } } };
+    expect(stepsToRenew(collection, 'get')).toEqual([]);
+    expect(stepsToRenew(shop(), 'login')).toEqual([]);
+  });
+
+  test('read a credential in a header, of the request or inherited, and not the other headers', () => {
+    const headers = (name, value) => [{ name, value, enabled: true }];
+    const collection = shop({
+      root: { request: { headers: headers('X-Auth-Token', '{{token}}') } },
+      items: [
+        request('login', { res: ['token'] }),
+        request('trace', { res: ['traceId', 'cookie'] }),
+        request('inherits', { headers: headers('X-Trace', '{{traceId}}') }),
+        request('own', { headers: headers('Cookie', 'sid={{cookie}}') })
+      ]
+    });
+    expect(stepsToRenew(collection, 'inherits')).toEqual(['login', 'inherits']);
+    expect(stepsToRenew(collection, 'own')).toEqual(['login', 'trace', 'own']);
+  });
+
+  test('go back to the first of a chain, and a circle is cut', () => {
+    const bearer = (token) => ({ mode: 'bearer', bearer: { token } });
+    const collection = shop({
+      runtimeVariables: { token: 'old', tenantToken: 'old' },
+      items: [
+        request('tenant', { res: ['tenantToken'], auth: bearer('{{token}}') }),
+        request('login', { res: ['token'], auth: bearer('{{tenantToken}}') }),
+        request('get', { auth: bearer('{{tenantToken}}') })
+      ]
+    });
+    expect(stepsToRenew(collection, 'get')).toEqual(['login', 'tenant', 'get']);
   });
 });
 

@@ -2192,6 +2192,22 @@ export const collectionsSlice = createSlice({
       }
       Object.assign(item.draft.request, { method, url, params });
     },
+    // The connections accepted in the Journey module: `requests` holds what changes of each one, by uid, and `values`
+    // what the variables they share are worth already, so that nothing has to be sent again.
+    connectionsApplied: (state, action) => {
+      const { collectionUid, requests, values } = action.payload;
+      const collection = findCollectionByUid(state.collections, collectionUid);
+      if (!collection) return;
+      Object.entries(requests).forEach(([itemUid, changes]) => {
+        const item = findItemInCollection(collection, itemUid);
+        if (!item || !isItemARequest(item)) return;
+        if (!item.draft) {
+          item.draft = cloneDeep(item);
+        }
+        Object.assign(item.draft.request, changes);
+      });
+      collection.runtimeVariables = { ...values, ...collection.runtimeVariables };
+    },
     // A change the user's coding agent proposed through the local MCP server, put in the request's unsaved
     // changes in one step. It is not among the actions autosave reacts to, and the agent server refuses while
     // autosave is on, so the user reviews it and saves it.
@@ -3539,6 +3555,10 @@ export const collectionsSlice = createSlice({
           // ignore outdated updates in case multiple requests are fired rapidly to avoid state inconsistency
           if (item.requestUid !== requestUid) return;
 
+          if (type === 'values-delivered') {
+            item.valuesDeliveredFor = requestUid;
+          }
+
           if (type === 'pre-request-script-execution') {
             item.preRequestScriptErrorMessage = action.payload.errorMessage;
             item.preRequestScriptErrorContext = action.payload.errorContext || null;
@@ -4531,6 +4551,7 @@ export const {
   updateRequestMethod,
   updateRequestProtoPath,
   agentChangeProposed,
+  connectionsApplied,
   driftFixApplied,
   addAssertion,
   updateAssertion,

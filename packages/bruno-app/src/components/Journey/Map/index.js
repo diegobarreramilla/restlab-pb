@@ -5,6 +5,7 @@ import useSendSteps from 'hooks/useSendSteps';
 import { mapOf, outcomeOf, readJourney, stepsAfter, stepsBefore, stepsToSend, originsOf } from 'utils/journey';
 import { findItemInCollection } from 'utils/collections';
 import Button from 'ui/Button';
+import Connections from '../Connections';
 import { placeCards, curveBetween, CARD_HEIGHT, CARD_WIDTH } from './layout';
 import StyledWrapper from './StyledWrapper';
 
@@ -108,14 +109,17 @@ const JourneyMap = ({ collection }) => {
           <h1>{t('JOURNEY.MAP_TITLE')}</h1>
           <p>{t('JOURNEY.MAP_SUMMARY', { count: total - loose.length })}. {cards.size > 0 && t('JOURNEY.PICK_ONE')}</p>
         </div>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder={t('JOURNEY.MAP_FIND')}
-          aria-label={t('JOURNEY.MAP_FIND')}
-          data-testid="journey-find"
-        />
+        <div className="header-actions">
+          <Connections collection={collection} />
+          <input
+            type="search"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={t('JOURNEY.MAP_FIND')}
+            aria-label={t('JOURNEY.MAP_FIND')}
+            data-testid="journey-find"
+          />
+        </div>
       </header>
 
       <div className="content">
