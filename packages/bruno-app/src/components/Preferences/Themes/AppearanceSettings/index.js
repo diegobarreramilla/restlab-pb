@@ -50,6 +50,7 @@ const AppearanceSettings = () => {
           value={appearance.interfaceFont}
           onChange={(interfaceFont) => update({ interfaceFont })}
           items={[
+            { 'value': 'geist', 'label': 'Geist', 'data-testid': 'appearance-font-geist' },
             { 'value': 'inter', 'label': 'Inter', 'data-testid': 'appearance-font-inter' },
             { 'value': 'plex', 'label': 'IBM Plex Sans', 'data-testid': 'appearance-font-plex' },
             { 'value': 'system', 'label': t('APPEARANCE.FONT_SYSTEM'), 'data-testid': 'appearance-font-system' }

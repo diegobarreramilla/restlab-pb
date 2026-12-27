@@ -43,7 +43,7 @@ export const buildPreferencesLocators = (page: Page) => ({
   },
   /** Locators of the appearance settings on the Themes panel */
   appearance: {
-    font: (font: 'inter' | 'plex' | 'system') => page.getByTestId(`appearance-font-${font}`),
+    font: (font: 'geist' | 'inter' | 'plex' | 'system') => page.getByTestId(`appearance-font-${font}`),
     density: (density: 'comfortable' | 'compact') => page.getByTestId(`appearance-density-${density}`),
     radius: () => page.getByTestId('appearance-radius'),
     mosaico: () => page.getByTestId('appearance-mosaico'),
