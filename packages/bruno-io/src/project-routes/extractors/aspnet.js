@@ -1,8 +1,9 @@
-import { lineAt, joinPaths, withoutComments } from './shared';
+import { insideBrackets, lineAt, joinPaths, withoutComments } from './shared';
 
 /**
  * ASP.NET Core: controllers (`[Route("api/[controller]")]` on the class, `[HttpGet("{id}")]` on its
- * actions) and minimal APIs (`app.MapGet("/x", ...)`, with the prefixes of `MapGroup`).
+ * actions), minimal APIs (`app.MapGet("/x", ...)`, with the prefixes of `MapGroup`) and the endpoint classes of
+ * the CleanArchitecture template (`group.MapPut(UpdateItem, "{id}")`, under a prefix taken from the class).
  */
 
 const VERBS = { HttpGet: 'get', HttpPost: 'post', HttpPut: 'put', HttpPatch: 'patch', HttpDelete: 'delete', HttpHead: 'head', HttpOptions: 'options' };
@@ -62,7 +63,18 @@ const readControllerRoutes = (file, content, routes) => {
   }
 };
 
-const readMinimalApiRoutes = (file, content, routes) => {
+// `class TodoItems : IEndpointGroup` serves its routes under `/api/TodoItems`, unless it names another prefix.
+// Earlier versions of the template call it `EndpointGroupBase`, and name only the last part.
+const readEndpointClasses = (content, namedPrefix) =>
+  [...content.matchAll(/\bclass\s+(\w+)[^{;]*:[^{;]*\b(?:IEndpointGroup|EndpointGroupBase)\b[^{;]*\{/g)].flatMap((match) => {
+    const open = match.index + match[0].length - 1;
+    const body = insideBrackets(content, open);
+    if (!body) return [];
+    const [, property, value] = body.text.match(/\b(RoutePrefix|GroupName)\s*(?:=>|\{\s*get;\s*\}\s*=)\s*"([^"]*)"/) || [];
+    return [{ start: open, end: body.end, prefix: property === 'RoutePrefix' ? value : joinPaths(namedPrefix, value || match[1]) }];
+  });
+
+const readMinimalApiRoutes = (file, content, routes, namedPrefix) => {
   // name of a route group -> who it was made from and the prefix it adds
   const groups = new Map();
   for (const match of content.matchAll(/\b(?:var|RouteGroupBuilder)\s+(\w+)\s*=\s*(\w+)\s*\.MapGroup\(\s*"([^"]*)"/g)) {
@@ -73,18 +85,31 @@ const readMinimalApiRoutes = (file, content, routes) => {
     return group && depth < 8 ? joinPaths(prefixOf(group.parent, depth + 1), group.prefix) : '';
   };
 
+  const endpointClasses = readEndpointClasses(content, namedPrefix);
+  const add = (match, verb, receiver, template, name) => {
+    const owner = endpointClasses.find(({ start, end }) => match.index > start && match.index < end);
+    const path = joinPaths(owner?.prefix, prefixOf(receiver), template);
+    routes.push({ method: MAP_VERBS[verb], path: toOpenApiPath(path), file: file.path, line: lineAt(content, match.index), ...(name ? { name } : {}) });
+  };
+
   for (const match of content.matchAll(/\b(\w+)\s*\.(MapGet|MapPost|MapPut|MapPatch|MapDelete)\(\s*"([^"]*)"/g)) {
-    routes.push({ method: MAP_VERBS[match[2]], path: toOpenApiPath(joinPaths(prefixOf(match[1]), match[3])), file: file.path, line: lineAt(content, match.index) });
+    add(match, match[2], match[1], match[3]);
+  }
+  if (!endpointClasses.length) return;
+  // The calls may be chained, so what stands before the dot is not always a name.
+  for (const match of content.matchAll(/(\w*)\s*\.(MapGet|MapPost|MapPut|MapPatch|MapDelete)\(\s*([A-Za-z_]\w*)\s*(?:,\s*"([^"]*)"\s*)?\)/g)) {
+    add(match, match[2], match[1], match[4], match[3]);
   }
 };
 
 const readAspNetRoutes = (files) => {
   const routes = [];
+  const [, namedPrefix = '/api/'] = files.map(({ content }) => content.match(/\$"([^"{}]*)\{groupName\}"/)).find(Boolean) || [];
   for (const file of files) {
     if (!file.path.endsWith('.cs')) continue;
     const content = withoutComments(file.content);
     if (/\[\s*Http(Get|Post|Put|Patch|Delete|Head|Options)\b/.test(content)) readControllerRoutes(file, content, routes);
-    if (/\.Map(Get|Post|Put|Patch|Delete)\(/.test(content)) readMinimalApiRoutes(file, content, routes);
+    if (/\.Map(Get|Post|Put|Patch|Delete)\(/.test(content)) readMinimalApiRoutes(file, content, routes, namedPrefix);
   }
   return routes;
 };

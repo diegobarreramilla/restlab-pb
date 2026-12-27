@@ -405,4 +405,70 @@ app.Run();
   it('names each controller route after its action', () => {
     expect(routes.find((route) => route.path === '/api/Users/{id}/roles').name).toBe('AddRole');
   });
+
+  it('reads the endpoint classes of the CleanArchitecture template, with the prefix of each one', () => {
+    const endpoints = readAspNetRoutes([
+      file('Web/Endpoints/TodoItems.cs', `
+public class TodoItems : IEndpointGroup
+{
+    public static void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.RequireAuthorization();
+        groupBuilder.MapPost(CreateTodoItem);
+        groupBuilder.MapPut(UpdateTodoItem, "{id:int}").RequireAuthorization();
+        groupBuilder.MapGet("export", () => Results.Ok());
+    }
+}
+`),
+      file('Web/Endpoints/Notes.cs', `
+public class Notes : IEndpointGroup
+{
+    public static string? RoutePrefix => "/api/lists/{listId}/notes";
+
+    public static void Map(RouteGroupBuilder groupBuilder)
+    {
+        groupBuilder.MapGet(GetNotes);
+    }
+}
+`)
+    ]);
+    expect(labels(endpoints)).toEqual([
+      'GET /api/TodoItems/export',
+      'GET /api/lists/{listId}/notes',
+      'POST /api/TodoItems',
+      'PUT /api/TodoItems/{id}'
+    ]);
+    expect(endpoints.find((route) => route.method === 'put')).toMatchObject({ name: 'UpdateTodoItem', line: 8 });
+  });
+
+  it('reads the endpoint classes of earlier versions of the template, whose calls are chained', () => {
+    const endpoints = readAspNetRoutes([
+      file('Web/Infrastructure/WebApplicationExtensions.cs', `
+public static RouteGroupBuilder MapGroup(this WebApplication app, EndpointGroupBase group)
+{
+    var groupName = group.GroupName ?? group.GetType().Name;
+    return app.MapGroup($"/v1/{groupName}").WithTags(groupName);
+}
+`),
+      file('Web/Endpoints/TodoLists.cs', `
+public class TodoLists : EndpointGroupBase
+{
+    public override string? GroupName => "lists";
+
+    public override void Map(WebApplication app)
+    {
+        app.MapGroup(this)
+            .RequireAuthorization()
+            .MapGet(GetTodoLists)
+            .MapDelete(DeleteTodoList, "{id}");
+    }
+}
+`)
+    ]);
+    expect(labels(endpoints)).toEqual(['DELETE /v1/lists/{id}', 'GET /v1/lists']);
+  });
+
+  it('does not take a method given to another class for a route', () => {
+    expect(readAspNetRoutes([file('Client.cs', 'class Client { void Run() { cache.MapGet(handler); } }')])).toEqual([]);
+  });
 });
