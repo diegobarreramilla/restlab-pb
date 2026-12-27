@@ -695,6 +695,8 @@ const RequestTabPanel = () => {
       ? {
           height: `${Math.max(topPaneHeight, MIN_TOP_PANE_HEIGHT)}px`,
           minHeight: `${MIN_TOP_PANE_HEIGHT}px`,
+          // What opens above, such as the values of the thread, takes height from the request and never hides the response.
+          maxHeight: `max(${MIN_TOP_PANE_HEIGHT}px, calc(100% - ${MIN_BOTTOM_PANE_HEIGHT}px))`,
           width: '100%'
         }
       : {

@@ -64,6 +64,29 @@ test.describe('Journey', () => {
     await expect(page.getByTestId('thread-station').nth(1)).not.toContainText('200');
   });
 
+  test('with the response below, opening the values leaves it in view', async ({ pageWithUserData: page }) => {
+    const responsePane = page.getByTestId('response-pane');
+    const height = async () => {
+      const [pane, window] = await Promise.all([responsePane.boundingBox(), page.evaluate(() => innerHeight)]);
+      return Math.min(pane!.y + pane!.height, window) - pane!.y;
+    };
+    await openCollection(page, COLLECTION);
+    await openRequest(page, COLLECTION, 'Get order', { persist: true });
+    await buildTitleBarLocators(page).responseLayoutToggle().click();
+    await expect(page.locator('.vertical-layout').first()).toBeVisible();
+    // The request takes all the height it can without folding the response.
+    const [bar, pane] = await Promise.all([page.locator('div.dragbar-wrapper').boundingBox(), responsePane.boundingBox()]);
+    await page.mouse.move(bar!.x + bar!.width / 2, bar!.y + bar!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bar!.x + bar!.width / 2, pane!.y + pane!.height - 130, { steps: 5 });
+    await page.mouse.up();
+
+    await page.getByTestId('thread-values').click();
+    await expect(page.getByTestId('thread-values-table')).toBeVisible();
+    await expect.poll(height).toBeGreaterThan(110);
+    await buildTitleBarLocators(page).responseLayoutToggle().click();
+  });
+
   test('the modules stay at hand with the sidebar hidden', async ({ pageWithUserData: page }) => {
     const titleBar = buildTitleBarLocators(page);
     await openCollection(page, COLLECTION);
