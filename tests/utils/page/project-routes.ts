@@ -4,6 +4,14 @@ import { Page } from '../../../playwright';
 export const buildProjectRoutesLocators = (page: Page) => ({
   link: () => page.getByTestId('project-routes-link'),
   summary: () => page.getByTestId('project-routes-summary'),
+  details: () => page.getByTestId('project-routes-details'),
+  toggle: () => page.getByTestId('project-routes-toggle'),
+  /** The description the project's server publishes, read when the user confirms its address. */
+  serverOpen: () => page.getByTestId('project-routes-server-open'),
+  serverAddress: () => page.getByTestId('project-routes-server-address'),
+  serverRead: () => page.getByTestId('project-routes-server-read'),
+  serverSource: () => page.getByTestId('project-routes-server-source'),
+  serverForget: () => page.getByTestId('project-routes-server-forget'),
   /** Where the requests of the collection and the routes of the project disagree. */
   driftToggle: () => page.getByTestId('code-drift-toggle'),
   driftRow: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`),

@@ -15,6 +15,7 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **A 500 offers a way forward.** Connect your server's logs from the response itself. Send again and RestLab shows the likely cause and opens the line of code.
 * **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
 * **More backends.** RestLab also reads the routes of NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux and `net/http`), Laravel and Ruby on Rails.
+* **A collection from your code.** Choose your project's folder and RestLab creates the requests that are missing, without sending any. If your server publishes an OpenAPI description, it can read there what each route takes.
 * **`restlab check`** looks for problems in a collection from the terminal, and `--drift` compares it with your project. Its exit code makes a CI job fail.
 
 ### Your own coding agent can use RestLab

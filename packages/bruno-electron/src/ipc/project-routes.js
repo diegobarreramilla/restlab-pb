@@ -2,9 +2,11 @@ const fs = require('fs');
 const chokidar = require('chokidar');
 const jsyaml = require('js-yaml');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
-const { readProjectRoutes, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
+const { readProjectRoutes, listCodeRoutes, withServedDescription, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
 const { createProjectLinksStore } = require('../services/project-routes/links');
+const { createServedDescriptionsStore } = require('../services/project-routes/served-descriptions');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
+const { discoverOpenApiSpec } = require('./openapi-discovery');
 const { t } = require('../i18n');
 
 const REREAD_DELAY_MS = 400;
@@ -24,8 +26,26 @@ const findRouteCommits = async (links, request) => {
   return projectPath ? lastCommitsOf(projectPath, files) : {};
 };
 
+/**
+ * Asks the server the user names for its description and keeps it beside the routes its code has at that moment.
+ * Resolves to `{ url }`, or `{ error }` with nothing kept or lost.
+ */
+const readServedDescription = async (links, descriptions, request) => {
+  const { collectionPath, collectionUid, baseUrl } = request || {};
+  const projectPath = typeof collectionPath === 'string' ? links.get(collectionPath) : null;
+  if (!projectPath || typeof baseUrl !== 'string') return { error: 'invalid-url' };
+
+  const { spec, url, error } = await discoverOpenApiSpec({ baseUrl, collectionUid, collectionPath });
+  if (error) return { error };
+
+  const { source, spec: codeSpec } = await readProjectRoutes(projectPath);
+  descriptions.set(collectionPath, { projectPath, url, readAt: Date.now(), spec, codeRoutes: source === 'code' ? listCodeRoutes(codeSpec) : [] });
+  return { url };
+};
+
 const registerProjectRoutesIpc = () => {
   const links = createProjectLinksStore(app.getPath('userData'));
+  const descriptions = createServedDescriptionsStore(app.getPath('userData'));
   // collection path -> { projectPath, result: Promise, watcher }
   const open = new Map();
 
@@ -34,6 +54,9 @@ const registerProjectRoutesIpc = () => {
       window.webContents.send('main:project-routes-changed', { collectionPath });
     }
   };
+
+  const read = async (collectionPath, projectPath) =>
+    withServedDescription(await readProjectRoutes(projectPath), descriptions.get(collectionPath, projectPath));
 
   const close = (collectionPath) => {
     open.get(collectionPath)?.watcher.close();
@@ -53,7 +76,7 @@ const registerProjectRoutesIpc = () => {
       timer = setTimeout(() => {
         const entry = open.get(collectionPath);
         if (!entry) return;
-        entry.result = readProjectRoutes(projectPath);
+        entry.result = read(collectionPath, projectPath);
         announce(collectionPath);
       }, REREAD_DELAY_MS);
     });
@@ -71,7 +94,7 @@ const registerProjectRoutesIpc = () => {
     if (entry?.projectPath === projectPath) return entry.result;
 
     close(collectionPath);
-    const result = readProjectRoutes(projectPath);
+    const result = read(collectionPath, projectPath);
     open.set(collectionPath, { projectPath, result, watcher: watch(collectionPath, projectPath) });
     return result;
   };
@@ -84,6 +107,21 @@ const registerProjectRoutesIpc = () => {
 
   ipcMain.handle('renderer:project-routes:link', async (event, { collectionPath, projectPath }) => {
     links.set(collectionPath, projectPath || null);
+    if (!projectPath) descriptions.remove(collectionPath);
+    close(collectionPath);
+    announce(collectionPath);
+  });
+
+  ipcMain.handle('renderer:project-routes:read-server', async (event, request) => {
+    const answer = await readServedDescription(links, descriptions, request);
+    if (answer.error) return answer;
+    close(request.collectionPath);
+    announce(request.collectionPath);
+    return answer;
+  });
+
+  ipcMain.handle('renderer:project-routes:forget-server', async (event, { collectionPath }) => {
+    descriptions.remove(collectionPath);
     close(collectionPath);
     announce(collectionPath);
   });
@@ -109,3 +147,4 @@ const registerProjectRoutesIpc = () => {
 
 module.exports = registerProjectRoutesIpc;
 module.exports.findRouteCommits = findRouteCommits;
+module.exports.readServedDescription = readServedDescription;

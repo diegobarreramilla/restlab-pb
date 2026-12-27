@@ -431,7 +431,8 @@ const serverPathOf = (spec: Loose): string => {
 /**
  * The differences between an OpenAPI or Swagger description and the saved requests of a collection: those of
  * their routes (`findDrift`) and, for a request that calls a described route, those of what it sends. A
- * description RestLab wrote from source code knows the routes only, so nothing is said of the rest. `root` is
+ * description, or a single operation, that RestLab wrote from source code knows the route only, so nothing is said
+ * of the rest. `root` is
  * the collection's own settings.
  */
 export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose): DriftFinding[] => compareWithDescription(spec, items, root).findings;
@@ -473,6 +474,7 @@ export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose
 
   for (const { ref, request, settings, route } of matches) {
     const { pathItem, operation } = operations.get(route)!;
+    if (operation['x-restlab-generated'] === true) continue;
     const changes = compareWithOperation(spec, pathItem, operation, request, [root?.request, ...settings]);
     if (changes.length) findings.push({ kind: 'contract', request: ref, route, changes });
   }

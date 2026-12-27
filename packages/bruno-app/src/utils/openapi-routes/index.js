@@ -73,8 +73,6 @@ export const buildRoutes = (spec, source = '') => {
   if (known && known.source === source) return known.routes;
 
   const baseUrl = serverOf(spec);
-  // A description RestLab wrote from source code knows the routes but not their bodies or parameters.
-  const isPartial = spec['x-restlab-generated'] === true;
   const routes = [];
   for (const [rawPath, pathItem] of Object.entries(spec.paths)) {
     if (!pathItem || typeof pathItem !== 'object') continue;
@@ -85,6 +83,8 @@ export const buildRoutes = (spec, source = '') => {
       if (!operation || typeof operation !== 'object') continue;
 
       let request;
+      // What RestLab wrote from source code, a whole description or one operation, does not know bodies or parameters.
+      const isPartial = spec['x-restlab-generated'] === true || operation['x-restlab-generated'] === true;
       const route = indexed({
         method: method.toUpperCase(),
         path,

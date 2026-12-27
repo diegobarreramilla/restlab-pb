@@ -74,9 +74,11 @@ const findingText = (finding, commits) => {
 
 const sourceText = (collection) => {
   const folder = field(collection.projectFolder);
-  const source = collection.source === 'file'
-    ? `routes from the OpenAPI description ${collection.specFile ? `"${field(collection.specFile)}" ` : ''}in the project folder "${folder}"`
-    : `routes read from the code in the project folder "${folder}" (methods, paths and path parameters only)`;
+  const sources = {
+    file: `routes from the OpenAPI description ${collection.specFile ? `"${field(collection.specFile)}" ` : ''}in the project folder "${folder}"`,
+    server: `routes read from the code in the project folder "${folder}" and from the OpenAPI description its server published when the user read it`
+  };
+  const source = sources[collection.source] || `routes read from the code in the project folder "${folder}" (methods, paths and path parameters only)`;
   return collection.truncated ? `${source}; the folder was too large to read whole, so some routes may be missing and a "route gone" may be wrong` : source;
 };
 
