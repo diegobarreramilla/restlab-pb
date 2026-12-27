@@ -18,19 +18,18 @@ const sameWidthModifier = {
   }
 };
 
+// A menu with no room above nor below its button (a tall one, in a low window) moves over it instead of leaving the
+// window with its last options out of reach.
+const staysInWindow = { name: 'preventOverflow', options: { altAxis: true, tether: false } };
+
 const Dropdown = ({ icon, children, onCreate, placement, transparent, visible, appendTo, onMouseEnter, onMouseLeave, sameWidth = false, popperOptions, noPadding, hideOnReferenceClip = false, ...props }) => {
   // Merge the caller's popperOptions with the sameWidth modifier when requested.
-  const resolvedPopperOptions = sameWidth
-    ? {
-        ...popperOptions,
-        modifiers: [...(popperOptions?.modifiers || []), sameWidthModifier]
-      }
-    : popperOptions;
+  const resolvedPopperOptions = {
+    ...popperOptions,
+    modifiers: [staysInWindow, ...(popperOptions?.modifiers || []), ...(sameWidth ? [sameWidthModifier] : [])]
+  };
 
-  const baseProps = { ...props, interactive: true, appendTo: appendTo || 'parent' };
-  if (resolvedPopperOptions) {
-    baseProps.popperOptions = resolvedPopperOptions;
-  }
+  const baseProps = { ...props, interactive: true, appendTo: appendTo || 'parent', popperOptions: resolvedPopperOptions };
 
   // When in controlled mode (visible prop is provided), don't use trigger prop
   const tippyProps = visible !== undefined
