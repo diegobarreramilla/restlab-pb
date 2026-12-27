@@ -22,7 +22,7 @@ const indexed = (route) => ({
   }
 });
 
-const flattenRequests = (items, out = []) => {
+export const flattenRequests = (items, out = []) => {
   for (const item of items || []) {
     if (item.type === 'folder') flattenRequests(item.items, out);
     else if (item.type === 'http-request' && (item.draft?.request || item.request)?.url) out.push(item);
@@ -91,6 +91,7 @@ export const buildRoutes = (spec, source = '') => {
         name: String(operation.summary || operation.operationId || operation['x-restlab-source'] || ''),
         baseUrl,
         source,
+        ...(typeof operation.tags?.[0] === 'string' ? { tag: operation.tags[0].trim() } : {}),
         ...(isPartial ? { isPartial } : {}),
         // Where the code declares it, for a description RestLab wrote from source code (`src/users.js:42`).
         ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {}),

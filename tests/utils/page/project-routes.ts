@@ -12,5 +12,11 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   driftFix: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`).getByTestId('code-drift-fix'),
   driftFixModal: () => page.getByTestId('code-drift-fix-modal'),
   driftFixApply: () => page.getByTestId('code-drift-fix-modal-submit-btn'),
-  driftFixSend: () => page.getByTestId('code-drift-fix-send')
+  driftFixSend: () => page.getByTestId('code-drift-fix-send'),
+  /** Creating the requests that would call the routes nobody calls yet. */
+  createMissing: () => page.getByTestId('code-drift-create'),
+  createModal: () => page.getByTestId('create-requests-modal'),
+  createServer: () => page.getByTestId('create-requests-server'),
+  createRow: (path: string) => page.getByTestId('create-requests-row').filter({ hasText: path }),
+  createConfirm: () => page.getByTestId('create-requests-modal-submit-btn')
 });

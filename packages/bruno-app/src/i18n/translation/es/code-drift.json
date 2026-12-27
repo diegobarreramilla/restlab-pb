@@ -35,6 +35,24 @@
     "CHANGE_UNKNOWN_BODY": "la descripción no tiene el campo <route>{{name}}</route>",
     "CHANGE_TYPE": "<route>{{name}}</route> es {{actual}} y debería ser {{expected}}",
     "CHANGE_WHOLE_TYPE": "el cuerpo es {{actual}} y debería ser {{expected}}",
-    "CHANGE_BODY_TYPE": "el cuerpo se envía como {{actual}} y la ruta acepta {{expected}}"
+    "CHANGE_BODY_TYPE": "el cuerpo se envía como {{actual}} y la ruta acepta {{expected}}",
+    "CREATE_one": "Crear la petición que falta…",
+    "CREATE_other": "Crear las {{count}} peticiones que faltan…",
+    "CREATE_TITLE": "Crear peticiones a partir del código",
+    "CREATE_HINT": "El proyecto tiene estas rutas y ninguna petición de la colección las llama. Al crearlas se escriben los archivos; no se envía nada.",
+    "CREATE_SERVER": "Servidor",
+    "CREATE_SERVER_HINT": "Va delante de cada ruta. Puede ser una variable de tu entorno.",
+    "CREATE_CONFIRM_zero": "Crear peticiones",
+    "CREATE_CONFIRM_one": "Crear {{count}} petición",
+    "CREATE_CONFIRM_other": "Crear {{count}} peticiones",
+    "CREATE_PATH_UNSURE": "puede faltar el comienzo de esta ruta",
+    "CREATED_one": "{{count}} petición creada",
+    "CREATED_other": "{{count}} peticiones creadas",
+    "CREATE_FAILED_one": "No se pudo crear {{names, list}}",
+    "CREATE_FAILED_other": "No se pudieron crear {{count}} peticiones: {{names, list}}",
+    "CREATE_many": "Crear las {{count}} peticiones que faltan…",
+    "CREATE_CONFIRM_many": "Crear {{count}} peticiones",
+    "CREATED_many": "{{count}} peticiones creadas",
+    "CREATE_FAILED_many": "No se pudieron crear {{count}} peticiones: {{names, list}}"
   }
 }

@@ -21,6 +21,23 @@ const StyledWrapper = styled.div`
     }
   }
 
+  .drift-create {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+    padding: 0 0 0 1.5rem;
+    background: transparent;
+    border: none;
+    color: ${(props) => props.theme.textLink};
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
   .drift-list {
     margin-top: 0.5rem;
     padding-left: 1.5rem;
