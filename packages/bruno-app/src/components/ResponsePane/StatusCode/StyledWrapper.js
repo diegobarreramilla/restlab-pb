@@ -1,8 +1,8 @@
 import styled from 'styled-components';
 
 const Wrapper = styled.div`
-  font-family: var(--ui-mono);
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-font-size-sm);
   font-weight: 500;
   white-space: nowrap;
 

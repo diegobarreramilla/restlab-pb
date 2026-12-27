@@ -48,7 +48,7 @@ const StyledWrapper = styled.div`
   }
 
   .scan-warning-path {
-    font-family: ${(props) => props.theme.font.codeFont};
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     word-break: break-all;
   }

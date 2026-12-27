@@ -28,7 +28,7 @@ const StyledWrapper = styled.div`
     padding: 0.5rem 0.75rem;
     border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: ${(props) => props.theme.border.radius.sm};
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     white-space: pre-wrap;
     word-break: break-all;

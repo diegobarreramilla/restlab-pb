@@ -108,13 +108,13 @@ const StyledWrapper = styled.div`
     }
 
     .listgroup-empty-title {
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
       color: ${(props) => props.theme.text};
     }
 
     .listgroup-empty-text {
-      font-size: 0.75rem;
+      font-size: var(--t-font-size-sm);
       max-width: 340px;
     }
   }

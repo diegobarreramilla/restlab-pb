@@ -12,6 +12,7 @@ import StyledWrapper from './StyledWrapper';
 
 const MIN_COLUMN_WIDTH = 80;
 const ROW_HEIGHT = 35;
+const MONO_COLUMNS = ['name', 'value'];
 // Rows drawn below the visible ones, so that scrolling a short window shows no blanks
 const ROWS_KEPT_BELOW_VIEW = { top: 0, bottom: 300 };
 const DEFAULT_ROW_CONFIG = {};
@@ -537,7 +538,7 @@ const EditableTable = React.forwardRef(({
           </td>
         )}
         {columns.map((column) => (
-          <td key={column.key} data-testid={`column-${column.key}`}>
+          <td key={column.key} className={MONO_COLUMNS.includes(column.key) ? 'mono-cell' : undefined} data-testid={`column-${column.key}`}>
             {renderCell(column, row, rowIndex)}
           </td>
         ))}

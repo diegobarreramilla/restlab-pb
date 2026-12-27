@@ -14,7 +14,7 @@ const Wrapper = styled.div`
   }
 
   .route-path {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
     overflow: hidden;
     text-overflow: ellipsis;

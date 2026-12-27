@@ -112,7 +112,7 @@ const Wrapper = styled.div`
 
     p {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
     }
   }
 

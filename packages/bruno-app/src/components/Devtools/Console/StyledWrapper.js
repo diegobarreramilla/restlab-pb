@@ -238,7 +238,7 @@ const StyledWrapper = styled.div`
     align-items: flex-start;
     gap: 12px;
     padding: 4px 16px;
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
     line-height: 1.4;
     border-left: 2px solid transparent;
@@ -333,8 +333,6 @@ const StyledWrapper = styled.div`
     font-weight: 500;
     padding: 2px 4px;
     border-radius: 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
 
   .log-icon {

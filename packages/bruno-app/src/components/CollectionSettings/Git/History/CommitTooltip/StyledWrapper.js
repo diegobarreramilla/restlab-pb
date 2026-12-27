@@ -11,11 +11,11 @@ const StyledWrapper = styled.div`
   border: 1px solid ${(props) => props.theme.border.border1};
   background: ${(props) => props.theme.bg};
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  font-size: 12px;
+  font-size: var(--t-font-size-sm);
   pointer-events: none;
 
   .tooltip-message {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     overflow-wrap: anywhere;
   }
@@ -26,7 +26,7 @@ const StyledWrapper = styled.div`
   }
 
   .tooltip-hash {
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
   }
 `;
 

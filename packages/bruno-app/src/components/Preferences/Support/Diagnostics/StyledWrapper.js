@@ -6,7 +6,7 @@ const StyledWrapper = styled.section`
   gap: 0.5rem;
 
   .diagnostics-description {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.45;
     color: ${(props) => props.theme.colors.text.muted};
   }
@@ -14,8 +14,8 @@ const StyledWrapper = styled.section`
   .diagnostics-text {
     margin: 0;
     padding: 0.75rem 1rem;
-    font-family: monospace;
-    font-size: 12px;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-sm);
     line-height: 1.5;
     white-space: pre-wrap;
     border: 1px solid ${(props) => props.theme.border.border1};

@@ -523,7 +523,7 @@ const GlobalSearchModal = ({ isOpen, onClose, onRunCommand }) => {
                         <div className="result-name">
                           {highlightText(result.name, query)}
                         </div>
-                        <div className="result-path">
+                        <div className={`result-path ${result.type === SEARCH_TYPES.REQUEST ? 'is-url' : ''}`}>
                           {result.type === SEARCH_TYPES.REQUEST
                             ? highlightText(result.item.request?.url || '', query)
                             : highlightText(result.path, query)}

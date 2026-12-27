@@ -62,8 +62,8 @@ const StyledWrapper = styled.div`
 
       .tab-count,
       sup {
-        font-family: var(--ui-mono);
-        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        font-size: var(--t-font-size-xs);
         font-weight: 400;
         line-height: 1;
         vertical-align: baseline;

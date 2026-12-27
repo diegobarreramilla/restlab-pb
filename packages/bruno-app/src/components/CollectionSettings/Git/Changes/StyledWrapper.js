@@ -8,10 +8,8 @@ const StyledWrapper = styled.div`
     justify-content: space-between;
     margin: 0.75rem 0 0.25rem;
     padding: 0 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -19,7 +17,7 @@ const StyledWrapper = styled.div`
     padding: 0;
     background: transparent;
     border: none;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     text-transform: none;
     letter-spacing: 0;
     font-weight: 400;
@@ -34,13 +32,13 @@ const StyledWrapper = styled.div`
   .empty,
   .note {
     padding: 0 8px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
   .empty {
     margin-top: 0.75rem;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
   }
 
   .note {
@@ -60,7 +58,7 @@ const StyledWrapper = styled.div`
     margin-top: 0.75rem;
     padding: 8px 10px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     background: ${(props) => rgba(props.theme.colors.text.danger, 0.08)};
     color: ${(props) => props.theme.colors.text.danger};
   }
@@ -84,7 +82,7 @@ const StyledWrapper = styled.div`
     flex: 1;
     min-width: 0;
     padding: 6px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     border-radius: 6px;
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.input.bg};

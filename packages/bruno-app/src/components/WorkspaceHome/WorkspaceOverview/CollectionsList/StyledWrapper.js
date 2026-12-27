@@ -71,7 +71,7 @@ const StyledWrapper = styled.div`
   }
 
   .collection-name {
-    font-size: 15px;
+    font-size: var(--t-font-size-md);
     font-weight: 500;
     color: ${(props) => props.theme.text};
     white-space: nowrap;
@@ -94,7 +94,7 @@ const StyledWrapper = styled.div`
     margin-top: 2px;
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
-    font-family: monospace;
+    font-family: var(--ui-mono);
     white-space: nowrap;
     overflow: hidden;
 

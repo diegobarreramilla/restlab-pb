@@ -3,7 +3,7 @@ import { rgba } from 'polished';
 
 const StyledWrapper = styled.div`
   .code-snippet {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.4;
     overflow-x: auto;

@@ -13,7 +13,7 @@ const StyledWrapper = styled.div`
     justify-content: space-between;
     gap: 8px;
     padding: 6px 10px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
     border-bottom: 1px solid ${(props) => props.theme.border.border1};
   }
@@ -23,7 +23,7 @@ const StyledWrapper = styled.div`
     background: transparent;
     border: none;
     color: ${(props) => props.theme.textLink};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
   }
 
@@ -33,7 +33,7 @@ const StyledWrapper = styled.div`
 
   .diff-empty {
     padding: 10px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -41,8 +41,8 @@ const StyledWrapper = styled.div`
     margin: 0;
     max-height: 22rem;
     overflow: auto;
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
-    font-size: 12px;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-sm);
     line-height: 1.5;
     white-space: pre;
   }

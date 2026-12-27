@@ -8,7 +8,7 @@ const StyledWrapper = styled.div`
   }
 
   .zoom-field label {
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     font-weight: 500;
     margin-bottom: 0.5rem;
     display: block;
@@ -26,7 +26,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.input.border};
     border-radius: ${(props) => props.theme.border.radius.sm};
     color: ${(props) => props.theme.text};
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     line-height: 1.5;
     transition: all 0.15s ease;
     display: flex;
@@ -74,7 +74,7 @@ const StyledWrapper = styled.div`
 
   .dropdown-option {
     padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -105,7 +105,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.input.border};
     border-radius: ${(props) => props.theme.border.radius.sm};
     color: ${(props) => props.theme.textLink};
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     line-height: 1.5;
     cursor: pointer;
     transition: all 0.15s ease;

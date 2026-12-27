@@ -30,7 +30,7 @@ const StyledWrapper = styled.div`
   }
 
   .error-message {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.4;
     white-space: pre-wrap;

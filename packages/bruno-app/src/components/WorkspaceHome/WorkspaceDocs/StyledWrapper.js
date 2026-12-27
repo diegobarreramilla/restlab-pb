@@ -16,7 +16,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 15px;
+    font-size: var(--t-font-size-md);
     font-weight: 600;
     color: ${(props) => props.theme.text};
   }

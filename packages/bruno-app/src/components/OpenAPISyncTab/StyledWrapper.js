@@ -28,12 +28,12 @@ const StyledWrapper = styled.div`
 
     .spec-title {
       font-weight: 600;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       color: ${(props) => props.theme.text};
     }
 
     .spec-version {
-      font-family: monospace;
+      font-family: var(--ui-mono);
     }
 
     .spec-header-actions {
@@ -52,11 +52,11 @@ const StyledWrapper = styled.div`
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       margin-top: 0.35rem;
 
       .spec-url-value {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         color: ${(props) => props.theme.colors.text.subtext0};
         overflow: hidden;
         text-overflow: ellipsis;
@@ -89,7 +89,7 @@ const StyledWrapper = styled.div`
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
 
       .linked-collection-name {
         color: ${(props) => props.theme.colors.text.subtext0};
@@ -187,7 +187,7 @@ const StyledWrapper = styled.div`
     }
 
     .banner-subtitle {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.colors.text.muted};
       margin: 6px 0 0 16px;
       overflow: hidden;
@@ -208,7 +208,7 @@ const StyledWrapper = styled.div`
     margin-top: 0;
 
     .overview-section-title {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       font-weight: 600;
       color: ${(props) => props.theme.text};
       margin-bottom: 6px;
@@ -241,9 +241,7 @@ const StyledWrapper = styled.div`
     }
 
     .spec-detail-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
       margin-bottom: 6px;
       font-weight: 600;
@@ -253,7 +251,7 @@ const StyledWrapper = styled.div`
       display: inline-flex;
       align-items: center;
       gap: 0px;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
       color: ${(props) => props.theme.text};
 
@@ -320,8 +318,8 @@ const StyledWrapper = styled.div`
       color: ${(props) => props.theme.text};
 
       .version-code {
-        font-family: monospace;
-        font-size: 11px;
+        font-family: var(--ui-mono);
+        font-size: var(--t-font-size-xs);
         padding: 1px 5px;
         border-radius: 3px;
         background: ${(props) => props.theme.background.surface1};
@@ -330,7 +328,7 @@ const StyledWrapper = styled.div`
 
       .checked-text {
         font-weight: 400;
-        font-size: 11px;
+        font-size: var(--t-font-size-xs);
         font-style: italic;
         color: ${(props) => props.theme.colors.text.muted};
       }
@@ -407,7 +405,7 @@ const StyledWrapper = styled.div`
   }
 
   .banner-title {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-weight: 500;
   }
 
@@ -432,14 +430,14 @@ const StyledWrapper = styled.div`
   }
 
   .sync-summary-title {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 600;
     color: ${(props) => props.theme.text};
     margin-bottom: 10px;
   }
 
   .sync-summary-subtitle {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
     font-weight: 400;
     margin-top: 2px;
@@ -473,8 +471,8 @@ const StyledWrapper = styled.div`
   }
 
   .summary-count {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: var(--text-title);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1;
 
@@ -488,18 +486,18 @@ const StyledWrapper = styled.div`
   }
 
   .summary-count-unit {
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
   .summary-label {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-weight: 500;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
   .conflict-annotation {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     color: ${(props) => props.theme.colors.text.danger || '#c0392b'};
   }
@@ -533,7 +531,7 @@ const StyledWrapper = styled.div`
     }
 
     .settings-label {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 600;
       color: ${(props) => props.theme.text};
       display: block;
@@ -553,7 +551,7 @@ const StyledWrapper = styled.div`
     }
 
     .toggle-description {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.text};
       margin-top: 2px;
     }
@@ -598,7 +596,7 @@ const StyledWrapper = styled.div`
 
       button {
         padding: 5px 12px;
-        font-size: 12px;
+        font-size: var(--t-font-size-sm);
         border-radius: 5px;
         cursor: pointer;
         font-weight: 500;
@@ -623,7 +621,7 @@ const StyledWrapper = styled.div`
     }
 
     .disconnect-link {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.colors.text.danger};
       background: none;
       border: none;
@@ -762,7 +760,7 @@ const StyledWrapper = styled.div`
       }
 
       .endpoint-path {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         font-size: ${(props) => props.theme.font.size.sm};
         color: ${(props) => props.theme.text};
       }
@@ -878,7 +876,7 @@ const StyledWrapper = styled.div`
       }
 
       .section-subtitle {
-        font-size: 10px;
+        font-size: var(--t-font-size-xs);
         color: ${(props) => props.theme.colors.text.muted};
       }
 
@@ -943,7 +941,7 @@ const StyledWrapper = styled.div`
       }
 
       .endpoint-path {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         color: ${(props) => props.theme.text};
       }
 
@@ -1002,7 +1000,6 @@ const StyledWrapper = styled.div`
       .detail-title {
         font-size: ${(props) => props.theme.font.size.xs};
         font-weight: 600;
-        text-transform: uppercase;
         color: ${(props) => props.theme.colors.text.muted};
         margin-bottom: 0.375rem;
         display: flex;
@@ -1042,7 +1039,7 @@ const StyledWrapper = styled.div`
       }
 
       .param-name {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         font-weight: 500;
         color: ${(props) => props.theme.text};
         white-space: nowrap;
@@ -1059,7 +1056,7 @@ const StyledWrapper = styled.div`
     }
 
     .required-badge {
-      font-size: 10px;
+      font-size: var(--t-font-size-xs);
       padding: 0.125rem 0.25rem;
       background: ${(props) => props.theme.status.danger.background};
       color: ${(props) => props.theme.status.danger.text};
@@ -1077,8 +1074,8 @@ const StyledWrapper = styled.div`
     }
 
     .schema-block {
-      font-family: monospace;
-      font-size: 11px;
+      font-family: var(--ui-mono);
+      font-size: var(--t-font-size-xs);
       background: ${(props) => props.theme.background.surface1};
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: ${(props) => props.theme.border.radius.sm};
@@ -1102,7 +1099,7 @@ const StyledWrapper = styled.div`
       font-size: ${(props) => props.theme.font.size.xs};
 
       .status-code {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         font-weight: 500;
         padding: 0.125rem 0.375rem;
         border-radius: ${(props) => props.theme.border.radius.sm};
@@ -1205,7 +1202,7 @@ const StyledWrapper = styled.div`
     }
 
     .endpoint-path {
-      font-family: monospace;
+      font-family: var(--ui-mono);
       flex: 1;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1401,7 +1398,7 @@ const StyledWrapper = styled.div`
 
         .diff-column-label {
           padding: 6px 12px;
-          font-size: 12px;
+          font-size: var(--t-font-size-sm);
           font-weight: 600;
           color: ${(props) => props.theme.colors.text.muted};
           grid-column: span 2;
@@ -1423,8 +1420,8 @@ const StyledWrapper = styled.div`
       .diff-row {
         display: grid;
         grid-template-columns: 9ch 1fr 9ch 1fr;
-        font-family: 'Fira Code', monospace;
-        font-size: 12px;
+        font-family: var(--ui-mono);
+        font-size: var(--t-font-size-sm);
         line-height: 1.5;
         /* Must match Virtuoso's fixedItemHeight in SpecDiffModal/index.js */
         min-height: 18px;
@@ -1529,8 +1526,8 @@ const StyledWrapper = styled.div`
 
         .diff-cell-hunk {
           padding: 0 0.75em;
-          font-family: 'Fira Code', monospace;
-          font-size: 11px;
+          font-family: var(--ui-mono);
+          font-size: var(--t-font-size-xs);
           white-space: pre;
           overflow: hidden;
           text-overflow: ellipsis;
@@ -1790,8 +1787,6 @@ const StyledWrapper = styled.div`
         font-size: ${(props) => props.theme.font.size.sm};
         font-weight: 600;
         color: ${(props) => props.theme.colors.text.muted};
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         margin: 0;
       }
 
@@ -1816,7 +1811,7 @@ const StyledWrapper = styled.div`
     .endpoint-review-row {
       .review-row-header {
         .source-tag {
-          font-size: 10px;
+          font-size: var(--t-font-size-xs);
           padding: 0.125rem 0.375rem;
           border-radius: ${(props) => props.theme.border.radius.sm};
           font-weight: 500;
@@ -1907,7 +1902,7 @@ const StyledWrapper = styled.div`
           border-radius: ${(props) => props.theme.border.radius.sm};
 
           .url {
-            font-family: monospace;
+            font-family: var(--ui-mono);
             font-size: ${(props) => props.theme.font.size.xs};
             color: ${(props) => props.theme.text};
             word-break: break-all;
@@ -1962,8 +1957,8 @@ const StyledWrapper = styled.div`
             height: 14px;
             text-align: center;
             line-height: 14px;
-            font-size: 10px;
-            font-weight: 700;
+            font-size: var(--t-font-size-xs);
+            font-weight: 600;
             border-radius: 2px;
 
             &.added {
@@ -1983,12 +1978,12 @@ const StyledWrapper = styled.div`
           }
 
           .key-cell {
-            font-family: monospace;
+            font-family: var(--ui-mono);
             font-weight: 500;
           }
 
           .value-cell {
-            font-family: monospace;
+            font-family: var(--ui-mono);
             color: ${(props) => props.theme.colors.text.muted};
           }
         }
@@ -2000,7 +1995,7 @@ const StyledWrapper = styled.div`
           background: ${(props) => props.theme.background.surface1};
           color: ${(props) => props.theme.colors.text.muted};
           border-radius: ${(props) => props.theme.border.radius.sm};
-          font-family: monospace;
+          font-family: var(--ui-mono);
         }
 
         .empty-diff {
@@ -2079,7 +2074,7 @@ const StyledWrapper = styled.div`
 
           .stat-hover-path {
             font-size: ${(props) => props.theme.font.size.xs};
-            font-family: monospace;
+            font-family: var(--ui-mono);
             color: ${(props) => props.theme.text};
             white-space: nowrap;
             overflow: hidden;
@@ -2174,7 +2169,7 @@ const StyledWrapper = styled.div`
       }
 
       .confirm-endpoint-path {
-        font-family: monospace;
+        font-family: var(--ui-mono);
         font-size: ${(props) => props.theme.font.size.xs};
         color: ${(props) => props.theme.text};
       }
@@ -2259,7 +2254,7 @@ const StyledWrapper = styled.div`
     word-break: break-all;
 
     code {
-      font-family: monospace;
+      font-family: var(--ui-mono);
       font-size: ${(props) => props.theme.font.size.xs};
     }
   }

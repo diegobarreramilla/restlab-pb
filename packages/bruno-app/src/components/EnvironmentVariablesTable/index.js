@@ -1108,7 +1108,7 @@ const EnvironmentVariablesTable = ({
                     />
                   )}
                 </td>
-                <td style={{ width: columnWidths.name }}>
+                <td style={{ width: columnWidths.name }} className="mono-cell">
                   <div className="flex items-center">
                     <div className="name-cell-wrapper" data-testid={`env-var-name-cell-${actualIndex}`}>
                       <input
@@ -1137,7 +1137,7 @@ const EnvironmentVariablesTable = ({
                     />
                   </div>
                 </td>
-                <td style={{ width: columnWidths.value }} className="overflow-hidden">
+                <td style={{ width: columnWidths.value }} className="mono-cell overflow-hidden">
                   <EnvVarValueCell
                     variable={variable}
                     actualIndex={actualIndex}

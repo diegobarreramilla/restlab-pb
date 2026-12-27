@@ -163,10 +163,10 @@ const ProviderCard = ({
       >
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           {Logo ? <Logo className="provider-logo w-[18px] h-[18px] flex-shrink-0" /> : null}
-          <span className="font-semibold text-[12.5px]">{provider.label}</span>
+          <span className="font-semibold text-xs">{provider.label}</span>
         </div>
         <div className="flex items-center gap-2.5 flex-shrink-0">
-          <span className={`provider-status inline-flex items-center gap-1.5 text-[11px] ${provider.configured ? 'configured' : ''}`}>
+          <span className={`provider-status inline-flex items-center gap-1.5 text-2xs ${provider.configured ? 'configured' : ''}`}>
             <span className={`status-dot w-[7px] h-[7px] rounded-full ${provider.configured ? 'configured' : ''}`} />
             {provider.configured
               ? t('PREFERENCES.ENABLED_MODELS_COUNT', { enabled: enabledModelsCount, count: models.length })
@@ -186,7 +186,7 @@ const ProviderCard = ({
           <div className="provider-body flex flex-col gap-3.5 px-3 pt-3 pb-3">
             {/* API key */}
             <div>
-              <div className="key-section-label flex items-center justify-between gap-2 text-[11px] mb-1">
+              <div className="key-section-label flex items-center justify-between gap-2 text-2xs mb-1">
                 <span>{t('COMMON.API_KEY')}</span>
               </div>
 
@@ -281,7 +281,7 @@ const ProviderCard = ({
 
               {feedback && (
                 <div
-                  className={`feedback flex items-center gap-1.5 text-[11px] px-2 py-1 mt-1.5 ${feedback.type}`}
+                  className={`feedback flex items-center gap-1.5 text-2xs px-2 py-1 mt-1.5 ${feedback.type}`}
                   role="status"
                 >
                   {feedback.type === 'success' ? <IconCheck size={12} /> : <IconAlertCircle size={12} />}
@@ -293,10 +293,10 @@ const ProviderCard = ({
             {/* Models */}
             {models.length > 0 && (
               <div className="flex flex-col gap-1.5">
-                <div className="models-label-row flex items-center justify-between text-[11px]">
+                <div className="models-label-row flex items-center justify-between text-2xs">
                   <span>{t('PREFERENCES.MODELS')}</span>
                   {!provider.configured && (
-                    <span className="keyless-hint flex items-center gap-1.5 text-[11px] py-1">
+                    <span className="keyless-hint flex items-center gap-1.5 text-2xs py-1">
                       <IconAlertCircle size={12} />
                       {t('PREFERENCES.ADD_AN_API_KEY_TO_ENABLE')}
                     </span>

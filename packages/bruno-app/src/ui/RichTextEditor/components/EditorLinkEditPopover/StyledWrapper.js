@@ -33,8 +33,6 @@ const StyledWrapper = styled.div`
       font-weight: 600;
       margin-bottom: 4px;
       color: ${(props) => props.theme.colors.text.muted};
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
     .popover-input {

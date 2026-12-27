@@ -8,7 +8,7 @@ const StyledWrapper = styled.div`
   width: 100%;
   flex-shrink: 0;
   padding: 3px 10px;
-  font-size: 11px;
+  font-size: var(--t-font-size-xs);
   color: ${(props) => props.theme.colors.text.muted};
   background: ${(props) => props.theme.background.crust};
   border-bottom-left-radius: ${(props) => props.theme.border.radius.sm};

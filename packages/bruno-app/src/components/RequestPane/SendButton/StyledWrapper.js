@@ -18,8 +18,8 @@ const StyledWrapper = styled.div`
 
   .send-shortcut {
     margin-left: 8px;
-    font-family: var(--ui-mono);
-    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--t-font-size-xs);
     opacity: 0.7;
   }
 `;

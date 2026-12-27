@@ -13,7 +13,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     justify-content: space-between;
     padding: 0 0.25rem 0.4rem;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 

@@ -7,7 +7,7 @@ const StyledWrapper = styled.div`
   flex-direction: column;
   min-height: 0;
   max-height: 100%;
-  font-size: 12px;
+  font-size: var(--t-font-size-sm);
   color: ${(props) => props.theme.text};
   background: ${(props) => props.theme.bg};
   border: 1px solid ${(props) => props.theme.border.border1};
@@ -31,12 +31,12 @@ const StyledWrapper = styled.div`
   }
 
   .ctx-title {
-    font-size: 12.5px;
+    font-size: var(--t-font-size-sm);
     font-weight: 600;
   }
 
   .ctx-summary {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
     font-variant-numeric: tabular-nums;
   }
@@ -64,7 +64,7 @@ const StyledWrapper = styled.div`
 
   .ctx-state {
     padding: 14px 12px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -128,7 +128,7 @@ const StyledWrapper = styled.div`
 
     .ctx-section-meta {
       flex: none;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
       font-variant-numeric: tabular-nums;
     }
@@ -143,8 +143,8 @@ const StyledWrapper = styled.div`
     padding: 8px 10px;
     max-height: 220px;
     overflow: auto;
-    font-family: ${(props) => props.theme.font?.mono || 'ui-monospace, SFMono-Regular, Menlo, monospace'};
-    font-size: 11.5px;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-xs);
     line-height: 1.5;
     white-space: pre-wrap;
     word-break: break-word;
@@ -161,7 +161,7 @@ const StyledWrapper = styled.div`
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       color: ${(props) => props.theme.colors.text.muted};
       cursor: pointer;
@@ -207,13 +207,13 @@ const StyledWrapper = styled.div`
     }
 
     li {
-      font-size: 11.5px;
+      font-size: var(--t-font-size-xs);
       line-height: 1.45;
     }
 
     code {
       margin-right: 6px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
     }
   }

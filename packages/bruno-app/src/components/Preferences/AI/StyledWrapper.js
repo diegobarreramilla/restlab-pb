@@ -146,7 +146,7 @@ const StyledWrapper = styled.div`
   }
 
   .key-input {
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-family: var(--ui-mono);
     border-radius: ${(props) => props.theme.border.radius.sm};
     background-color: ${(props) => props.theme.input.bg};
     border: 1px solid ${(props) => props.theme.input.border};
@@ -181,9 +181,8 @@ const StyledWrapper = styled.div`
   }
 
   .key-display-mask {
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-family: var(--ui-mono);
     color: ${(props) => props.theme.colors.text.muted};
-    letter-spacing: 1px;
   }
 
   .btn-primary {
@@ -301,7 +300,7 @@ const StyledWrapper = styled.div`
     appearance: none;
     -webkit-appearance: none;
     padding: 4px 24px 4px 8px;
-    font-size: 11.5px;
+    font-size: var(--t-font-size-xs);
     font-family: inherit;
     border-radius: ${(props) => props.theme.border.radius.sm};
     border: 1px solid ${(props) => props.theme.input.border};
@@ -341,7 +340,7 @@ const StyledWrapper = styled.div`
 
   .trigger-pill {
     padding: 3px 9px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     border: 1px solid transparent;
     border-radius: ${(props) => props.theme.border.radius.sm};
@@ -372,8 +371,8 @@ const StyledWrapper = styled.div`
       display: inline-block;
       padding: 0 4px;
       margin: 0 1px;
-      font-family: ${(props) => props.theme.font.monospace || 'monospace'};
-      font-size: 10px;
+      font-family: var(--ui-mono);
+      font-size: var(--t-font-size-xs);
       line-height: 1.5;
       color: ${(props) => props.theme.text};
       background: ${(props) => props.theme.bg};
@@ -402,7 +401,7 @@ const StyledWrapper = styled.div`
     border-radius: ${(props) => props.theme.border.radius.sm};
 
     code {
-      font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.text};
     }
   }
@@ -448,7 +447,7 @@ const StyledWrapper = styled.div`
   }
 
   .compat-inline-id {
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-family: var(--ui-mono);
   }
 
   .compat-add-model {
@@ -479,7 +478,7 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.colors.text.muted};
 
     code {
-      font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.text};
     }
   }
@@ -490,8 +489,8 @@ const StyledWrapper = styled.div`
 
   .security-input {
     padding: 5px 8px;
-    font-size: 12px;
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-size: var(--t-font-size-sm);
+    font-family: var(--ui-mono);
     border-radius: ${(props) => props.theme.border.radius.sm};
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.bg};
@@ -536,8 +535,8 @@ const StyledWrapper = styled.div`
 
   .security-chip {
     padding: 3px 4px 3px 8px;
-    font-size: 11px;
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-size: var(--t-font-size-xs);
+    font-family: var(--ui-mono);
     border: 1px solid ${(props) => props.theme.input.border};
     border-radius: ${(props) => props.theme.border.radius.sm};
     background: ${(props) => props.theme.bg};
@@ -571,8 +570,8 @@ const StyledWrapper = styled.div`
 
   .security-builtin-chip {
     padding: 2px 7px;
-    font-size: 10.5px;
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-size: var(--t-font-size-xs);
+    font-family: var(--ui-mono);
     color: ${(props) => props.theme.colors.text.muted};
     border: 1px dashed ${(props) => props.theme.input.border};
     border-radius: ${(props) => props.theme.border.radius.sm};
@@ -583,7 +582,7 @@ const StyledWrapper = styled.div`
     align-self: center;
 
     code {
-      font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.text};
     }
   }

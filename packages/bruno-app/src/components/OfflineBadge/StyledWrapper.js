@@ -25,11 +25,9 @@ const StyledWrapper = styled.div`
   .offline-label,
   .restored-label {
     grid-area: 1 / 1;
-    font-size: 10.5px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
     transition: opacity 320ms ease, transform 320ms ease;
   }
 
@@ -55,10 +53,9 @@ const StyledWrapper = styled.div`
     max-width: 140px;
     margin-left: 8px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 400;
     line-height: 1;
-    letter-spacing: 0.01em;
     color: color-mix(in srgb, ${(props) => props.theme.text} 75%, transparent);
     transition: opacity 240ms ease, max-width 320ms ease, margin-left 320ms ease;
   }

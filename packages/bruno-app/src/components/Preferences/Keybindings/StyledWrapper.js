@@ -35,7 +35,7 @@ const StyledWrapper = styled.div`
   }
 
   .vim-mode-hint {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -135,7 +135,7 @@ const StyledWrapper = styled.div`
     }
 
     tr.section-heading-row td {
-      font-weight: 700;
+      font-weight: 600;
       padding: 6px 10px !important;
       user-select: none;
     }
@@ -234,7 +234,7 @@ const StyledWrapper = styled.div`
   }
 
   .shortcut-text {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.table.input.color};
   }
 
@@ -247,7 +247,7 @@ const StyledWrapper = styled.div`
   .shortcut-separator {
     color: ${(props) => props.theme.table.thead.color};
     margin: 0 4px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
   }
 
   .keycap {
@@ -261,7 +261,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.background.base};
     color: ${(props) => props.theme.table.input.color};
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     line-height: 1;
   }

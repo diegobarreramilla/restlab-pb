@@ -114,8 +114,6 @@ const StyledWrapper = styled.div`
       font-size: ${(props) => props.theme.font.size.base};
       font-weight: 500;
       color: ${(props) => props.theme.console.titleColor};
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
   }
 
@@ -134,14 +132,12 @@ const StyledWrapper = styled.div`
       font-size: ${(props) => props.theme.font.size.xs};
       font-weight: 500;
       color: ${(props) => props.theme.console.titleColor};
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     span {
       font-size: ${(props) => props.theme.font.size.sm};
       color: ${(props) => props.theme.console.messageColor};
-      font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-family: var(--ui-mono);
       word-break: break-all;
       line-height: 1.4;
     }
@@ -216,7 +212,7 @@ const StyledWrapper = styled.div`
     line-height: 1.5;
     color: ${(props) => props.theme.console.messageColor};
     background: transparent;
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     white-space: pre-wrap;
     word-break: break-word;
     overflow-x: auto;

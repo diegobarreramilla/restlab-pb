@@ -48,9 +48,8 @@ const StyledWrapper = styled.div`
 
     td {
       padding: 5px 10px !important;
-      font-family: var(--ui-mono);
-      font-size: 11px;
-      letter-spacing: 0.02em;
+      font-size: var(--t-font-size-xs);
+      font-weight: 500;
       border-top: none !important;
       border-left: none !important;
       border-bottom: solid 1px ${(props) => props.theme.border.border0};
@@ -226,6 +225,14 @@ const StyledWrapper = styled.div`
     }
   }
 
+  /* Names and values are what a machine reads: same letter as in the address and the code. */
+  tbody td.mono-cell {
+    input:not(:placeholder-shown),
+    .CodeMirror pre:not(.CodeMirror-placeholder) {
+      font-family: var(--ui-mono) !important;
+    }
+  }
+
   .tooltip-mod {
     max-width: 200px !important;
     word-wrap: break-word !important;
@@ -328,7 +335,7 @@ const StyledWrapper = styled.div`
     padding: 2px 2px;
     width: 100%;
     box-sizing: border-box;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
 
     option {

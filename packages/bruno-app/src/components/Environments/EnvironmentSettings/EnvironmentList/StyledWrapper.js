@@ -70,7 +70,7 @@ const StyledWrapper = styled.div`
       width: 100%;
       height: 28px;
       padding: 0 24px 0 26px;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       background: transparent;
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: 6px;
@@ -161,7 +161,7 @@ const StyledWrapper = styled.div`
     height: 1.6rem;
     padding: 0 8px;
     margin-bottom: 1px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.text};
     cursor: pointer;
     border-radius: 6px;
@@ -309,7 +309,7 @@ const StyledWrapper = styled.div`
         border-radius: 5px;
         outline: none;
         color: ${(props) => props.theme.text};
-        font-size: 13px;
+        font-size: var(--t-font-size-base);
         padding: 2px 6px;
         transition: border-color 0.15s ease;
 
@@ -339,7 +339,7 @@ const StyledWrapper = styled.div`
         border-radius: 5px;
         outline: none;
         color: ${(props) => props.theme.text};
-        font-size: 13px;
+        font-size: var(--t-font-size-base);
         padding: 2px 6px;
         transition: border-color 0.15s ease;
 
@@ -364,7 +364,7 @@ const StyledWrapper = styled.div`
     .inline-cancel {
       height: 20px;
       padding: 0 7px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       line-height: 1;
       border: none;
       border-radius: 4px;
@@ -415,7 +415,7 @@ const StyledWrapper = styled.div`
   .env-error {
     padding: 4px 12px;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.danger};
     background: ${(props) => `${props.theme.colors.text.danger}15`};
     border-radius: 4px;
@@ -423,7 +423,7 @@ const StyledWrapper = styled.div`
 
   .no-env-file {
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
     font-style: italic;
   }
@@ -437,7 +437,7 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.colors.text.muted};
 
     .title {
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
       margin-bottom: 12px;
       color: ${(props) => props.theme.colors.text.muted};

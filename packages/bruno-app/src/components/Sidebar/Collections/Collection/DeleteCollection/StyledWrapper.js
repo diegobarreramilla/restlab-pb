@@ -50,7 +50,7 @@ const StyledWrapper = styled.div`
     .delete-keyword {
       font-weight: 600;
       color: ${(props) => props.theme.colors.text.danger};
-      font-family: monospace;
+      font-family: var(--ui-mono);
       background-color: ${(props) => rgba(props.theme.colors.text.danger, 0.1)};
       padding: 2px 6px;
       border-radius: 4px;

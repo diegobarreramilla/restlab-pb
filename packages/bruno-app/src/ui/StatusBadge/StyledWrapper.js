@@ -102,7 +102,7 @@ const sizeStyles = {
     padding: 0.0625rem 0.25rem;
   `,
   sm: css`
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     padding: 0.125rem 0.375rem;
   `,
   md: css`

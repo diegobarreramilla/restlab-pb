@@ -16,7 +16,7 @@ const StyledWrapper = styled.div`
 
   h1 {
     margin: 0;
-    font-size: 24px;
+    font-size: var(--text-title);
     font-weight: 600;
     line-height: 30px;
     letter-spacing: -0.02em;
@@ -77,7 +77,7 @@ const StyledWrapper = styled.div`
   .thread text {
     fill: var(--t-colors-text-muted);
     font-family: var(--ui-mono);
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     paint-order: stroke;
     stroke: var(--t-bg);
     stroke-width: 5px;
@@ -140,7 +140,7 @@ const StyledWrapper = styled.div`
     display: flex;
     gap: 8px;
     width: 100%;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: var(--t-colors-text-muted);
   }
 
@@ -154,7 +154,7 @@ const StyledWrapper = styled.div`
 
   .method,
   .outcome {
-    font-family: var(--ui-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .outcome.ok {
@@ -171,7 +171,7 @@ const StyledWrapper = styled.div`
 
     h3 {
       margin: 0 0 10px;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
     }
 
@@ -201,7 +201,7 @@ const StyledWrapper = styled.div`
     .method {
       display: inline-block;
       min-width: 46px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
     }
 
     .all {
@@ -217,7 +217,7 @@ const StyledWrapper = styled.div`
 
     h2 {
       margin: 0 0 8px;
-      font-size: 17px;
+      font-size: var(--t-font-size-lg);
       font-weight: 600;
     }
 
@@ -241,7 +241,7 @@ const StyledWrapper = styled.div`
 
     h2 {
       margin: 0;
-      font-size: 17px;
+      font-size: var(--t-font-size-lg);
       font-weight: 600;
       letter-spacing: -0.01em;
       overflow-wrap: anywhere;
@@ -249,7 +249,7 @@ const StyledWrapper = styled.div`
 
     h3 {
       margin: 24px 0 4px;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       font-weight: 400;
       color: var(--t-colors-text-muted);
     }
@@ -284,7 +284,7 @@ const StyledWrapper = styled.div`
 
     code {
       font-family: var(--ui-mono);
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: var(--t-colors-text-muted);
     }
 
@@ -304,7 +304,7 @@ const StyledWrapper = styled.div`
   .details-url {
     margin: 6px 0 16px;
     font-family: var(--ui-mono);
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     overflow-wrap: anywhere;
     color: var(--t-colors-text-muted);
   }

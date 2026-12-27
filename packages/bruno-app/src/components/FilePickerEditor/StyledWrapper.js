@@ -18,7 +18,7 @@ const StyledWrapper = styled.div`
     cursor: pointer;
     border-radius: ${(props) => props.theme.border.radius.sm};
     transition: color 0.15s ease;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     white-space: nowrap;
     overflow: hidden;
     min-width: 0;
@@ -101,7 +101,7 @@ const StyledWrapper = styled.div`
 
     .file-name {
       flex: 1;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.text};
       overflow: hidden;
       text-overflow: ellipsis;

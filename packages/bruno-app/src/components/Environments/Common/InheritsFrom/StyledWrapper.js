@@ -14,7 +14,7 @@ const StyledWrapper = styled.div`
     border-radius: 0.3rem;
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     line-height: 1.4;
     cursor: pointer;
     white-space: nowrap;

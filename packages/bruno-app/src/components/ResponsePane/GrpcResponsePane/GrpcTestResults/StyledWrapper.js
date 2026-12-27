@@ -26,7 +26,7 @@ const StyledWrapper = styled.div`
 
   .message-group-label {
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     padding-top: 0.5rem;
   }
 

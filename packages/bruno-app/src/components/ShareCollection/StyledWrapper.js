@@ -29,9 +29,7 @@ const StyledWrapper = styled.div`
 
   .section-title {
     font-weight: 600;
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.subtext0};
     margin-bottom: 0.75rem;
   }
@@ -77,12 +75,12 @@ const StyledWrapper = styled.div`
 
       .card-title {
         font-weight: 600;
-        font-size: 0.9375rem;
+        font-size: var(--t-font-size-md);
       }
 
       .recommended-badge {
         padding: 0.125rem 0.5rem;
-        font-size: 0.6875rem;
+        font-size: var(--t-font-size-xs);
         font-weight: 600;
         border-radius: 0.25rem;
         background-color: ${(props) => props.theme.colors.text.warning};
@@ -91,7 +89,7 @@ const StyledWrapper = styled.div`
     }
 
     .card-description {
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       color: ${(props) => props.theme.colors.text.subtext0};
       margin-bottom: 0.75rem;
     }
@@ -106,7 +104,7 @@ const StyledWrapper = styled.div`
         display: flex;
         align-items: flex-start;
         gap: 0.5rem;
-        font-size: 0.8125rem;
+        font-size: var(--t-font-size-base);
         color: ${(props) => props.theme.colors.text.subtext0};
 
         .checkmark {
@@ -119,7 +117,7 @@ const StyledWrapper = styled.div`
 
     .best-for {
       margin-top: 0.75rem;
-      font-size: 0.75rem;
+      font-size: var(--t-font-size-sm);
       font-style: italic;
       color: ${(props) => props.theme.colors.text.muted};
     }
@@ -162,11 +160,11 @@ const StyledWrapper = styled.div`
     .format-info {
       .format-name {
         font-weight: 600;
-        font-size: 0.875rem;
+        font-size: var(--t-font-size-md);
       }
 
       .format-description {
-        font-size: 0.75rem;
+        font-size: var(--t-font-size-sm);
         color: ${(props) => props.theme.colors.text.subtext0};
       }
     }

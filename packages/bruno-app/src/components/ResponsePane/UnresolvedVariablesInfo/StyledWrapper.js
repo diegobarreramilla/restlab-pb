@@ -29,7 +29,7 @@ const StyledWrapper = styled.div`
     border-radius: ${(props) => props.theme.border.radius.base};
     font-size: 0.85em;
     padding: 0.15em 0.35em;
-    font-family: monospace;
+    font-family: var(--ui-mono);
   }
 
   .variable-count {

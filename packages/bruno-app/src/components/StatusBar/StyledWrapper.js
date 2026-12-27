@@ -8,7 +8,7 @@ const StyledWrapper = styled.div`
     padding: 0 8px;
     background: ${(props) => props.theme.sidebar.bg};
     color: ${(props) => props.theme.statusBar.color};
-    font-size: 11.5px;
+    font-size: var(--t-font-size-xs);
     user-select: none;
     position: relative;
     overflow: hidden;

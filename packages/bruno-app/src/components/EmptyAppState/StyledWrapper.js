@@ -21,13 +21,13 @@ const StyledWrapper = styled.div`
   }
 
   .empty-app-title {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     color: ${(props) => props.theme.text};
   }
 
   .empty-app-hint {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.4;
   }
 

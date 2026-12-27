@@ -21,7 +21,7 @@ const StyledWrapper = styled.div`
   }
 
   .preserve-scripts-description {
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.subtext0};
     margin-top: 0.25rem;
   }

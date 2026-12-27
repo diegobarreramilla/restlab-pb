@@ -18,7 +18,7 @@ const sizeStyles = {
   sm: css`
     font-size: 9px;
     font-weight: 600;
-    font-family: monospace;
+    font-family: var(--ui-mono);
     padding: 0.05rem 0.25rem;
     border-radius: 3px;
     text-transform: uppercase;

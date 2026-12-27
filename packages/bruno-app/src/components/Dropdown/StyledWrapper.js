@@ -42,9 +42,8 @@ const Wrapper = styled.div`
     display: flex;
     align-items: center;
     padding: 0.375rem 0.625rem 0.25rem 0.625rem;
-    font-size: 0.6875rem;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.025em;
     color: ${(props) => props.theme.dropdown.color};
     opacity: 0.6;
     margin-top: 0.25rem;
@@ -95,7 +94,7 @@ const Wrapper = styled.div`
 
     .dropdown-tab-count {
       margin-left: auto;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       padding: 1px 6px;
       border-radius: 10px;

@@ -73,7 +73,7 @@ const ChipListEditor = ({ list, placeholder, onChange, addTestId, inputTestId, r
         />
         <button
           type="button"
-          className="security-add-btn inline-flex items-center gap-1 text-[11px] font-medium"
+          className="security-add-btn inline-flex items-center gap-1 text-2xs font-medium"
           onClick={handleAdd}
           disabled={addDisabled}
           data-testid={addTestId}
@@ -84,7 +84,7 @@ const ChipListEditor = ({ list, placeholder, onChange, addTestId, inputTestId, r
       </div>
 
       {atCapacity && (
-        <span className="security-sub text-[10.5px]">
+        <span className="security-sub text-2xs">
           {t('PREFERENCES.REACHED_THE_ENTRY_LIMIT_REMOVE_ONE', { CHIP_MAX_COUNT })}
         </span>
       )}
@@ -148,8 +148,8 @@ const SecurityPane = ({
       <div className="security-card">
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REVIEW_BEFORE_SENDING')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.REVIEW_BEFORE_SENDING')}</span>
+            <span className="security-sub text-2xs">
               {t('PREFERENCES.SHOWS_EXACTLY_WHAT_WILL_BE_SENT')}
             </span>
           </div>
@@ -163,8 +163,8 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_HEADER_VALUES')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_HEADER_VALUES')}</span>
+            <span className="security-sub text-2xs">
               {t('PREFERENCES.MASKS_AUTHORIZATION_COOKIES_API_KEYS_AND')}
             </span>
           </div>
@@ -178,8 +178,8 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_BODY_KEYS')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.REDACT_SENSITIVE_BODY_KEYS')}</span>
+            <span className="security-sub text-2xs">
               <Trans i18nKey="PREFERENCES.MASKS_VALUES_UNDER_KEYS_LIKE_PASSWORD" components={{ c0: <code />, c1: <code />, c2: <code /> }} />
             </span>
           </div>
@@ -193,8 +193,8 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_RESPONSE_VALUES')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.REDACT_RESPONSE_VALUES')}</span>
+            <span className="security-sub text-2xs">
               <Trans i18nKey="PREFERENCES.SENDS_THE_RESPONSE_AS_A_SHAPE" components={{ c0: <code>{'<string>'}</code>, c1: <code>{'<number>'}</code> }} />
             </span>
           </div>
@@ -208,8 +208,8 @@ const SecurityPane = ({
 
         <div className="security-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.REDACT_SECRET_VARIABLE_VALUES')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.REDACT_SECRET_VARIABLE_VALUES')}</span>
+            <span className="security-sub text-2xs">
               <Trans i18nKey="PREFERENCES.MASKS_VALUES_WHOSE_NAMES_LOOK_LIKE" components={{ c0: <em /> }} />
             </span>
           </div>
@@ -225,8 +225,8 @@ const SecurityPane = ({
       <div className="security-card">
         <div className="security-row flex flex-col gap-2 px-3.5 py-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_HEADERS')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_HEADERS')}</span>
+            <span className="security-sub text-2xs">
               {t('PREFERENCES.EXACT_CASE_INSENSITIVE_HEADER_NAMES_TO')}
             </span>
           </div>
@@ -242,8 +242,8 @@ const SecurityPane = ({
 
         <div className="security-row flex flex-col gap-2 px-3.5 py-3">
           <div className="flex flex-col gap-0.5">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_VARIABLES')}</span>
-            <span className="security-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.CUSTOM_REDACTED_VARIABLES')}</span>
+            <span className="security-sub text-2xs">
               <Trans i18nKey="PREFERENCES.VARIABLE_NAMES_WHOSE_VALUES_SHOULD_ALWAYS" components={{ c0: <em /> }} />
             </span>
           </div>
@@ -258,12 +258,12 @@ const SecurityPane = ({
         </div>
 
         <div className="security-row flex flex-col gap-1 px-3.5 py-3">
-          <span className="text-[11px] font-medium security-sub">{t('PREFERENCES.ALREADY_COVERED_BY_DEFAULT')}</span>
+          <span className="text-2xs font-medium security-sub">{t('PREFERENCES.ALREADY_COVERED_BY_DEFAULT')}</span>
           <div className="security-builtin flex flex-wrap gap-1.5">
             {BUILT_IN_HEADER_EXAMPLES.map((name) => (
               <span key={name} className="security-builtin-chip">{name}</span>
             ))}
-            <span className="security-builtin-more text-[10.5px]">
+            <span className="security-builtin-more text-2xs">
               <Trans i18nKey="PREFERENCES.PLUS_ANY_NAME_MATCHING_TOKEN_SECRET" components={{ c0: <code />, c1: <code />, c2: <code />, c3: <code /> }} />
             </span>
           </div>

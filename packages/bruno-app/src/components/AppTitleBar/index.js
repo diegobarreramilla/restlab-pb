@@ -290,7 +290,7 @@ const AppTitleBar = () => {
           {showWindowControls && <AppMenu />}
 
           <button type="button" onClick={handleHomeClick} aria-label={t('TITLE_BAR.HOME')} title={t('TITLE_BAR.HOME')} className="home-button wordmark">
-            <BrandWordmark height={15} />
+            <BrandWordmark height={20} />
           </button>
 
           {/* Workspace Dropdown */}

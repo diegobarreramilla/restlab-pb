@@ -36,7 +36,7 @@ const StyledWrapper = styled.div`
       justify-self: end;
       margin-left: 1rem;
       font-family: inherit;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.dropdown.mutedText};
     }
   }

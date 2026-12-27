@@ -80,7 +80,7 @@ const StyledWrapper = styled.div`
       border-radius: 0.375rem;
       background-color: #374151;
       color: #fff;
-      font-size: 0.75rem;
+      font-size: var(--t-font-size-sm);
       line-height: 1rem;
       font-weight: 400;
       opacity: 0;

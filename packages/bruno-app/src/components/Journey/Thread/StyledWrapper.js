@@ -62,7 +62,7 @@ const StyledWrapper = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     line-height: 20px;
     color: var(--t-colors-text-muted);
   }
@@ -73,7 +73,7 @@ const StyledWrapper = styled.div`
   }
 
   .station.current .station-name {
-    font-size: 17px;
+    font-size: var(--t-font-size-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--t-text);
@@ -86,7 +86,7 @@ const StyledWrapper = styled.div`
   .station-detail {
     display: flex;
     gap: 7px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     line-height: 14px;
     color: var(--t-colors-text-muted);
     white-space: nowrap;
@@ -94,7 +94,7 @@ const StyledWrapper = styled.div`
 
   .method,
   .outcome {
-    font-family: var(--ui-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .outcome.ok {
@@ -127,7 +127,7 @@ const StyledWrapper = styled.div`
   .link-names {
     padding-top: 6px;
     font-family: var(--ui-mono);
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     line-height: 14px;
     text-align: center;
     color: var(--t-colors-text-muted);
@@ -147,7 +147,7 @@ const StyledWrapper = styled.div`
   .more {
     align-self: center;
     padding: 0 0 0 14px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: var(--t-colors-text-muted);
     white-space: nowrap;
 
@@ -162,7 +162,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     flex: 0 0 auto;
     gap: 14px;
-    font-size: 12.5px;
+    font-size: var(--t-font-size-sm);
     white-space: nowrap;
   }
 
@@ -205,13 +205,13 @@ const StyledWrapper = styled.div`
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
-      font-size: 12.5px;
+      font-size: var(--t-font-size-sm);
     }
 
     th {
       padding: 6px 12px 6px 0;
       font-weight: 400;
-      font-size: 11.5px;
+      font-size: var(--t-font-size-xs);
       text-align: left;
       color: var(--t-colors-text-muted);
     }
@@ -227,7 +227,7 @@ const StyledWrapper = styled.div`
     .value-name,
     .value-text {
       font-family: var(--ui-mono);
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
     }
 
     .empty .value-text,

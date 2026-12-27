@@ -345,12 +345,12 @@ export const globalCss = css`
     align-items: baseline;
     gap: 0.5rem;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
   }
 
   .CodeMirror-hint-route-method {
     flex: 0 0 3.25rem;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     color: var(--t-dropdown-mutedText);
   }
@@ -367,7 +367,7 @@ export const globalCss = css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--t-font-codeFont, monospace);
+    font-family: var(--ui-mono);
   }
 
   .CodeMirror-hint-route-name {
@@ -395,7 +395,7 @@ export const globalCss = css`
     align-items: center;
     min-width: 0;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
   }
 
@@ -778,7 +778,7 @@ export const globalCss = css`
   }
 
   .CodeMirror-brunoVarInfo .var-warning-note {
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     color: var(--t-colors-text-danger);
     margin-top: 0.375rem;
     line-height: 1.25rem;

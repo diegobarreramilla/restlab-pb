@@ -9,7 +9,6 @@ const StyledWrapper = styled.div`
       color: ${(props) => props.theme.table.thead.color};
       font-size: ${(props) => props.theme.font.size.sm};
       font-weight: 500;
-      text-transform: uppercase;
     }
 
     td {

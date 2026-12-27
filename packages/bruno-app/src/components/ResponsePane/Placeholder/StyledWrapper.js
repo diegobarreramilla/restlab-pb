@@ -7,7 +7,7 @@ const StyledWrapper = styled.div`
 
   h2 {
     margin: 0 0 22px;
-    font-size: 17px;
+    font-size: var(--t-font-size-lg);
     font-weight: 600;
     letter-spacing: -0.01em;
     color: var(--t-text);
@@ -23,8 +23,8 @@ const StyledWrapper = styled.div`
   }
 
   .shortcut-keys {
-    font-family: var(--ui-mono);
-    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--t-font-size-sm);
     white-space: nowrap;
   }
 

@@ -64,12 +64,12 @@ const StyledWrapper = styled.div`
 
       &.scratch-collection {
         font-weight: 600;
-        font-size: 15px;
+        font-size: var(--t-font-size-md);
       }
     }
 
     .tab-count {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       padding: 1px 6px;
       border-radius: 10px;
@@ -118,7 +118,7 @@ const StyledWrapper = styled.div`
   }
 
   .workspace-name-input {
-    font-size: 14px;
+    font-size: var(--t-font-size-md);
     font-weight: 500;
     padding: 2px 6px;
     border: none;
@@ -179,7 +179,7 @@ const StyledWrapper = styled.div`
   }
 
   .workspace-error {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.danger};
     margin-left: 8px;
   }

@@ -7,7 +7,7 @@ const StyledWrapper = styled.div`
     text-overflow: ellipsis;
     max-width: 150px;
     display: inline-block;
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     opacity: 0.7;
   }
 

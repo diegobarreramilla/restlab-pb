@@ -28,7 +28,7 @@ const foldEditorStyles = css`
     padding-left: 3px !important;
     padding-right: 4px !important;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.5 !important;
   }
 
@@ -40,7 +40,7 @@ const foldEditorStyles = css`
   .CodeMirror-foldgutter-folded {
     cursor: pointer;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.5 !important;
   }
 

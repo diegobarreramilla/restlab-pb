@@ -14,7 +14,7 @@ const StyledWrapper = styled.nav`
     gap: 14px;
     padding: 5px 10px;
     border-radius: var(--t-border-radius-base);
-    font-size: 13.5px;
+    font-size: var(--t-font-size-base);
     line-height: 20px;
     color: var(--t-colors-text-muted);
     white-space: nowrap;
@@ -39,7 +39,7 @@ const StyledWrapper = styled.nav`
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 11.5px;
+    font-size: var(--t-font-size-xs);
     font-weight: 400;
     color: var(--t-colors-text-muted);
   }
@@ -56,7 +56,7 @@ const StyledWrapper = styled.nav`
 
     .module {
       padding: 3px 10px;
-      font-size: 12.5px;
+      font-size: var(--t-font-size-sm);
     }
   }
 `;

@@ -82,6 +82,7 @@ const StyledWrapper = styled.div`
     }
 
     .default-location-input {
+      font-family: var(--ui-mono);
       width: 100%;
     }
   }
@@ -141,6 +142,7 @@ const StyledWrapper = styled.div`
   }
 
   .privacy-path {
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
     overflow-wrap: anywhere;

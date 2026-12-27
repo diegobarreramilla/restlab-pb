@@ -96,7 +96,7 @@ const Wrapper = styled.div`
       width: 24px;
       height: 24px;
       margin-right: -0.5rem;
-      font-size: 1.125rem;
+      font-size: var(--t-font-size-xl);
       line-height: 1;
       color: ${(props) => props.theme.modal.title.color};
       border-radius: ${(props) => props.theme.border.radius.sm};

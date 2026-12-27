@@ -76,7 +76,7 @@ const StyledWrapper = styled.div`
     }
   }
   .section-header {
-    font-size: 20px;
+    font-size: var(--text-title);
     font-weight: 600;
     letter-spacing: -0.01em;
     margin: 6px 0 14px 0;

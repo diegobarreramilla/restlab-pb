@@ -25,7 +25,7 @@ const Wrapper = styled.div`
     border-radius: 6px;
     background: transparent;
     border: 1px solid ${(props) => props.theme.input.border};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1;
     color: ${(props) => props.theme.text};
     max-width: 140px;
@@ -70,7 +70,7 @@ const Wrapper = styled.div`
     padding: 2px 4px;
     background: transparent;
     border: none;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1;
     color: ${(props) => props.theme.primary.text};
     cursor: pointer;
@@ -91,7 +91,7 @@ const Wrapper = styled.div`
     border-radius: 6px;
     background: transparent;
     border: 1px solid ${(props) => props.theme.input.border};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1;
     color: ${(props) => props.theme.text};
     cursor: pointer;
@@ -158,7 +158,7 @@ export const OverflowList = styled.div`
     padding: 6px 8px;
     border-radius: 4px;
     background: transparent;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.2;
     color: ${(props) => props.theme.text};
 

@@ -97,12 +97,12 @@ const StyledWrapper = styled.div`
     line-height: 20px;
 
     strong {
-      font-weight: 700;
+      font-weight: 600;
     }
 
     .old {
       color: ${(props) => props.theme.colors.text.danger};
-      font-weight: 700;
+      font-weight: 600;
       word-break: break-all;
    
       .not-set {
@@ -111,9 +111,9 @@ const StyledWrapper = styled.div`
     }
 
     .new {
-      font-family: monospace;
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.colors.text.green};
-      font-weight: 700;
+      font-weight: 600;
       word-break: break-all;
     }
 

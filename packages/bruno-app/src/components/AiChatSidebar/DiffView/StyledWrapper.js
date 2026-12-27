@@ -30,7 +30,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-weight: 500;
     color: ${(props) => props.theme.colors.text.muted};
     flex-shrink: 0;
@@ -43,10 +43,8 @@ const StyledWrapper = styled.div`
   }
 
   .diff-content-type {
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
     padding: 1px 6px;
     border-radius: 3px;
     background: ${(props) => props.theme.background.surface0};
@@ -57,7 +55,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
 
     .stat {
@@ -87,7 +85,7 @@ const StyledWrapper = styled.div`
     justify-content: center;
     gap: 4px;
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     border: 1px solid transparent;
     border-radius: ${(props) => props.theme.border.radius.base};
@@ -126,7 +124,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 4px;
     padding: 3px 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     border-radius: ${(props) => props.theme.border.radius.base};
     font-weight: 500;
 
@@ -146,7 +144,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 6px;
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     border-bottom: 1px solid ${(props) => props.theme.border.border1};
 
     &.warn {
@@ -166,7 +164,7 @@ const StyledWrapper = styled.div`
     justify-content: center;
     gap: 4px;
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
     background: transparent;
     border: none;
@@ -183,8 +181,8 @@ const StyledWrapper = styled.div`
   .diff-content {
     max-height: 300px;
     overflow: auto;
-    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-    font-size: 11px;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-xs);
     line-height: 1.5;
 
     &::-webkit-scrollbar {

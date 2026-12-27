@@ -96,7 +96,7 @@ const StyledWrapper = styled.div`
     }
 
     .header-title {
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       color: ${(props) => props.theme.text};
       white-space: nowrap;
       overflow: hidden;
@@ -193,7 +193,7 @@ const StyledWrapper = styled.div`
     &__empty {
       padding: 16px;
       text-align: center;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
     }
 
@@ -230,14 +230,14 @@ const StyledWrapper = styled.div`
     &__title-text {
       display: block;
       width: 100%;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     &__meta {
-      font-size: 10px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
     }
 
@@ -300,7 +300,7 @@ const StyledWrapper = styled.div`
     }
 
     h3 {
-      font-size: 14px;
+      font-size: var(--t-font-size-md);
       font-weight: 600;
       margin: 0 0 4px 0;
       color: ${(props) => props.theme.text};
@@ -308,13 +308,13 @@ const StyledWrapper = styled.div`
 
     > p {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       margin: 0 0 16px 0;
       line-height: 1.4;
     }
 
     .suggestions-title {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
       margin: 0 0 8px 0;
       font-weight: 500;
@@ -332,7 +332,7 @@ const StyledWrapper = styled.div`
       background: ${(props) => props.theme.background.surface0};
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: 12px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.text};
       cursor: pointer;
 
@@ -351,7 +351,7 @@ const StyledWrapper = styled.div`
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: 8px;
       padding: 8px 12px;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       line-height: 1.4;
       color: ${(props) => props.theme.text};
     }
@@ -365,7 +365,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     margin-bottom: 6px;
     color: ${(props) => props.theme.colors.text.muted};
 
@@ -396,7 +396,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
     line-height: 1.6;
     padding: 1px 0;
@@ -435,7 +435,7 @@ const StyledWrapper = styled.div`
 
   .message-cancelled {
     margin-top: 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -459,7 +459,7 @@ const StyledWrapper = styled.div`
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 10px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
     }
 
@@ -485,7 +485,7 @@ const StyledWrapper = styled.div`
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: 4px;
       background: ${(props) => props.theme.background.mantle};
-      font-size: 10px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       color: ${(props) => props.theme.text};
       cursor: pointer;
@@ -501,8 +501,8 @@ const StyledWrapper = styled.div`
       padding: 10px 12px;
       overflow: auto;
       max-height: 240px;
-      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
-      font-size: 11px;
+      font-family: var(--ui-mono);
+      font-size: var(--t-font-size-xs);
       line-height: 1.5;
       white-space: pre;
     }
@@ -516,7 +516,7 @@ const StyledWrapper = styled.div`
   }
 
   .prose.markdown-body {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     line-height: 1.5;
     background: none;
 
@@ -529,7 +529,7 @@ const StyledWrapper = styled.div`
 
     p {
       margin: 0 0 8px 0;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       &:last-child { margin-bottom: 0; }
     }
 
@@ -551,14 +551,14 @@ const StyledWrapper = styled.div`
 
     li {
       margin: 4px 0;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
     }
 
     code {
       background: ${(props) => props.theme.codemirror.bg};
       padding: 2px 5px;
       border-radius: 4px;
-      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+      font-family: var(--ui-mono);
       font-size: 0.9em;
     }
 
@@ -573,7 +573,7 @@ const StyledWrapper = styled.div`
       code {
         background: none;
         padding: 0;
-        font-size: 11px;
+        font-size: var(--t-font-size-xs);
         line-height: 1.5;
       }
     }
@@ -606,7 +606,7 @@ const StyledWrapper = styled.div`
       border-collapse: collapse;
       width: 100%;
       margin: 8px 0;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
     }
 
     th, td {
@@ -647,7 +647,7 @@ const StyledWrapper = styled.div`
     }
 
     .processing-label {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       font-weight: 500;
       color: ${(props) => props.theme.text};
     }
@@ -703,14 +703,14 @@ const StyledWrapper = styled.div`
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      font-size: 11px;
+      font-weight: 600;
+      font-size: var(--t-font-size-xs);
       flex-shrink: 0;
     }
 
     .error-text {
       color: ${(props) => props.theme.colors.text.danger};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       line-height: 1.4;
     }
   }
@@ -721,7 +721,7 @@ const StyledWrapper = styled.div`
 
     .no-models-warning {
       padding: 10px 12px;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.colors.text.muted};
       background: ${(props) => props.theme.input.bg};
       border: 1px dashed ${(props) => props.theme.border.border1};
@@ -751,7 +751,7 @@ const StyledWrapper = styled.div`
       border: none;
       background: transparent;
       color: ${(props) => props.theme.text};
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-family: inherit;
       line-height: 1.4;
       resize: none;
@@ -785,7 +785,7 @@ const StyledWrapper = styled.div`
       background: transparent;
       border: 1px solid ${(props) => props.theme.border.border1};
       border-radius: ${(props) => props.theme.border.radius.base};
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       color: ${(props) => props.theme.text};
       cursor: pointer;
@@ -806,7 +806,7 @@ const StyledWrapper = styled.div`
       padding: 4px 8px;
       border: 1px solid ${(props) => props.theme.button2.color.primary.border};
       border-radius: 4px;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 400;
       cursor: pointer;
       background: ${(props) => props.theme.button2.color.primary.bg};
@@ -832,7 +832,7 @@ const StyledWrapper = styled.div`
       border: none;
       border-radius: 4px;
       background: transparent;
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.muted};
       cursor: pointer;
       transition: color 120ms ease;

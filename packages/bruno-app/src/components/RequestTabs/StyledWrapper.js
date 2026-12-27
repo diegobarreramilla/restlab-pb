@@ -90,7 +90,7 @@ const Wrapper = styled.div`
       min-width: 80px;
       list-style: none;
       cursor: pointer;
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       position: relative;
       margin-right: 3px;
       color: ${(props) => props.theme.requestTabs.color};

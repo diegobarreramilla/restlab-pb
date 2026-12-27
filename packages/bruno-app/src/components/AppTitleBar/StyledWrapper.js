@@ -63,7 +63,7 @@ const Wrapper = styled.div`
     }
 
     .workspace-name {
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
       color: ${(props) => props.theme.sidebar.color};
       white-space: nowrap;
@@ -114,7 +114,7 @@ const Wrapper = styled.div`
     border: 1px solid var(--t-border-border1);
     border-radius: 8px;
     background: ${(props) => props.theme.bg};
-    font-size: 12.5px;
+    font-size: var(--t-font-size-sm);
     color: var(--t-colors-text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -166,7 +166,7 @@ const Wrapper = styled.div`
     border: 0;
     border-radius: 5px;
     background: transparent;
-    font-size: 12.5px;
+    font-size: var(--t-font-size-sm);
     color: var(--t-colors-text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -185,8 +185,7 @@ const Wrapper = styled.div`
     padding: 1px 5px;
     border-radius: 3px;
     background: ${(props) => props.theme.dropdown.hoverBg};
-    font-family: var(--ui-mono);
-    font-size: 10.5px;
+    font-size: var(--t-font-size-xs);
     color: var(--t-colors-text-muted);
   }
 
@@ -238,7 +237,7 @@ const Wrapper = styled.div`
     .workspace-name {
       flex: 1;
       min-width: 0;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 400;
       color: ${(props) => props.theme.dropdown.color};
       white-space: nowrap;

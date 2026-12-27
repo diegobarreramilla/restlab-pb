@@ -145,7 +145,7 @@ const ReviewStep = ({
                       data-testid="env-search-input"
                       autoFocus={false}
                       onKeyDown={handleSearchKeyDown}
-                      inputClassName="text-[13px]"
+                      inputClassName="text-sm"
                       iconSize={14}
                     />
                   </div>

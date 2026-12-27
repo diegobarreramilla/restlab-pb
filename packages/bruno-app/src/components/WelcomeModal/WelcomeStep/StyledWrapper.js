@@ -28,13 +28,13 @@ const StyledWrapper = styled.div`
 
     .highlight-title {
       font-weight: 600;
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       color: ${(props) => props.theme.text};
       margin-bottom: 0.125rem;
     }
 
     .highlight-desc {
-      font-size: 0.75rem;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.colors.text.subtext1};
       line-height: 1.45;
     }

@@ -12,9 +12,9 @@ const StyledWrapper = styled.div`
     border: none;
     white-space: pre-wrap;
     word-break: break-word;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.6;
-    font-family: var(--font-family-mono);
+    font-family: var(--ui-mono);
   }
 
   .network-logs-entry {

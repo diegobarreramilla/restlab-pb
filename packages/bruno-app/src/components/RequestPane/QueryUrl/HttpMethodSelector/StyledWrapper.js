@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 const Wrapper = styled.div`
   font-family: var(--ui-mono);
-  font-size: 12px;
+  font-size: var(--t-font-size-sm);
   height: 100%;
   display: flex;
   align-items: stretch;

@@ -12,7 +12,7 @@ const Wrapper = styled.div`
 
   .input-container .CodeMirror pre {
     font-family: var(--ui-mono) !important;
-    font-size: 12.5px;
+    font-size: var(--t-font-size-sm);
   }
 
 `;

@@ -68,7 +68,7 @@ const StyledWrapper = styled.div`
 
     .section-title {
       color: ${(props) => props.theme.sidebar.color};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       font-weight: 500;
       white-space: nowrap;
       overflow: hidden;

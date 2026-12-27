@@ -48,7 +48,7 @@ export const StyledWrapper = styled.div`
   .upload-dropzone-subtitle {
     margin-top: 0.25rem;
     display: block;
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.subtext0};
   }
 `;

@@ -36,7 +36,7 @@ const StyledWrapper = styled.div`
 
   h1 {
     margin: 0;
-    font-size: 30px;
+    font-size: var(--text-title);
     font-weight: 600;
     line-height: 38px;
     letter-spacing: -0.02em;
@@ -73,7 +73,7 @@ const StyledWrapper = styled.div`
 
   h2 {
     margin: 0;
-    font-size: 15px;
+    font-size: var(--t-font-size-md);
     font-weight: 600;
   }
 

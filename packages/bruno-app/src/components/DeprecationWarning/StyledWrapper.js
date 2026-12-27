@@ -23,7 +23,7 @@ const StyledWrapper = styled.div`
     .warning-text {
       font-family: var(--ui-font, Inter, sans-serif);
       font-style: normal;
-      font-size: 14px;
+      font-size: var(--t-font-size-md);
       line-height: 17px;
       color: ${(props) => props.theme.deprecationWarning.text};
 
