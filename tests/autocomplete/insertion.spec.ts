@@ -24,9 +24,6 @@ import {
   firstRenderedLine
 } from '../utils/page/autocomplete';
 
-// In a narrow cell the type of the variable covers the middle of the editor while the pointer is over it.
-const VALUE_START = { x: 6, y: 15 };
-
 const expectFullyMasked = async (editor: Locator, realValue: string) => {
   await expect(maskedCharacters(editor)).toHaveCount(realValue.length);
   if (realValue.length > 0) {
@@ -53,7 +50,7 @@ test.describe('Variable autocomplete — insertion correctness', () => {
     const valueEditor = table('request-vars-req').rowValueEditor(row);
     const { widget } = buildAutocompleteLocators(page);
 
-    await valueEditor.click({ position: VALUE_START });
+    await valueEditor.click();
 
     await setEditorState(valueEditor, '{{$gui}}', 6);
     await pressAutocompleteShortcut(page);
@@ -78,7 +75,7 @@ test.describe('Variable autocomplete — insertion correctness', () => {
     const { widget } = buildAutocompleteLocators(page);
 
     await test.step('no auto-closed brace: `{` with nothing after the cursor', async () => {
-      await valueEditor.click({ position: VALUE_START });
+      await valueEditor.click();
       await setEditorState(valueEditor, '{', 1);
       await pressAutocompleteShortcut(page);
       await expect(widget()).toBeVisible();
@@ -88,7 +85,7 @@ test.describe('Variable autocomplete — insertion correctness', () => {
     });
 
     await test.step('with an auto-closed brace already present: `{}` with the cursor between them', async () => {
-      await valueEditor.click({ position: VALUE_START });
+      await valueEditor.click();
       await setEditorState(valueEditor, '{}', 1);
       await pressAutocompleteShortcut(page);
       await expect(widget()).toBeVisible();
@@ -113,7 +110,7 @@ test.describe('Variable autocomplete — insertion correctness', () => {
     const { widget } = buildAutocompleteLocators(page);
 
     await test.step('shortcut inserts `{{` when field is empty', async () => {
-      await valueEditor.click({ position: VALUE_START });
+      await valueEditor.click();
       await pressAutocompleteShortcut(page);
       await expect.poll(() => readEditorValue(valueEditor)).toBe('{{');
       await expect(widget()).toBeVisible();
@@ -123,7 +120,7 @@ test.describe('Variable autocomplete — insertion correctness', () => {
     });
 
     await test.step('existing context: an already-open `{{` (empty word) from a repeat press', async () => {
-      await valueEditor.click({ position: VALUE_START });
+      await valueEditor.click();
       await setEditorState(valueEditor, '{{', 2);
       await pressAutocompleteShortcut(page);
       // Still just `{{` -- the existing-context branch must not insert another pair.
@@ -249,7 +246,7 @@ test.describe('Variable autocomplete dropdown interaction', () => {
     const valueEditor = table('request-vars-req').rowValueEditor(row);
     const { widget } = buildAutocompleteLocators(page);
 
-    await valueEditor.click({ position: VALUE_START });
+    await valueEditor.click();
     await setEditorState(valueEditor, '{', 1);
     await pressAutocompleteShortcut(page);
     await expect(widget()).toBeVisible();
@@ -270,7 +267,7 @@ test.describe('Variable autocomplete dropdown interaction', () => {
     const valueEditor = table('request-vars-req').rowValueEditor(row);
     const { widget } = buildAutocompleteLocators(page);
 
-    await valueEditor.click({ position: VALUE_START });
+    await valueEditor.click();
     await setEditorState(valueEditor, '{', 1);
     await pressAutocompleteShortcut(page);
     await expect(widget()).toBeVisible();
@@ -291,7 +288,7 @@ test.describe('Variable autocomplete dropdown interaction', () => {
     const valueEditor = table('request-vars-req').rowValueEditor(row);
     const { widget, variableItems, activeItem } = buildAutocompleteLocators(page);
 
-    await valueEditor.click({ position: VALUE_START });
+    await valueEditor.click();
     await setEditorState(valueEditor, '{', 1);
     await pressAutocompleteShortcut(page);
     await expect(widget()).toBeVisible();
@@ -331,7 +328,7 @@ test.describe('Variable autocomplete dropdown interaction', () => {
     const valueEditor = table('request-vars-req').rowValueEditor(row);
     const { widget, activeItem } = buildAutocompleteLocators(page);
 
-    await valueEditor.click({ position: VALUE_START });
+    await valueEditor.click();
     await setEditorState(valueEditor, '{', 1);
     await pressAutocompleteShortcut(page);
     await expect(widget()).toBeVisible();

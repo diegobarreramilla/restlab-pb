@@ -19,8 +19,6 @@ import { buildToastLocators } from '../utils/page/toast';
 import { buildAutocompleteLocators, pressAutocompleteShortcut, setEditorState } from '../utils/page/autocomplete';
 
 const VAR_NAME = 'shadowvar';
-// In a narrow cell the type of the variable covers the middle of the editor while the pointer is over it.
-const VALUE_START = { x: 6, y: 15 };
 
 /** Save the Vars pane in Folder Settings / Collection Settings and wait for the confirmation toast. */
 const saveVarsPane = async (page: Page, scope: 'folder' | 'collection') => {
@@ -74,7 +72,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const row = table('collection-vars-req').row(0);
       await table('collection-vars-req').rowNameInput(row).click();
       await page.keyboard.type(VAR_NAME);
-      await table('collection-vars-req').rowValueEditor(row).click({ position: VALUE_START });
+      await table('collection-vars-req').rowValueEditor(row).click();
       await page.keyboard.type('from-collection');
       await saveVarsPane(page, 'collection');
 
@@ -101,7 +99,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const row = table('folder-vars-req').row(0);
       await table('folder-vars-req').rowNameInput(row).click();
       await page.keyboard.type(VAR_NAME);
-      await table('folder-vars-req').rowValueEditor(row).click({ position: VALUE_START });
+      await table('folder-vars-req').rowValueEditor(row).click();
       await page.keyboard.type('from-folder');
       await saveVarsPane(page, 'folder');
 
@@ -118,7 +116,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const row = table('request-vars-req').row(0);
       await table('request-vars-req').rowNameInput(row).click();
       await page.keyboard.type(VAR_NAME);
-      await table('request-vars-req').rowValueEditor(row).click({ position: VALUE_START });
+      await table('request-vars-req').rowValueEditor(row).click();
       await page.keyboard.type('from-request');
       await saveRequest(page);
 
@@ -148,7 +146,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const collRow = table('collection-vars-req').row(0);
       await table('collection-vars-req').rowNameInput(collRow).click();
       await page.keyboard.type('collscope');
-      await table('collection-vars-req').rowValueEditor(collRow).click({ position: VALUE_START });
+      await table('collection-vars-req').rowValueEditor(collRow).click();
       await page.keyboard.type('coll-value');
       await saveVarsPane(page, 'collection');
 
@@ -161,7 +159,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const folderRow = table('folder-vars-req').row(0);
       await table('folder-vars-req').rowNameInput(folderRow).click();
       await page.keyboard.type('folderscope');
-      await table('folder-vars-req').rowValueEditor(folderRow).click({ position: VALUE_START });
+      await table('folder-vars-req').rowValueEditor(folderRow).click();
       await page.keyboard.type('folder-value');
       await saveVarsPane(page, 'folder');
 
@@ -170,7 +168,7 @@ test.describe('Variable autocomplete — scopes and shadowing', () => {
       const reqRow = table('request-vars-req').row(0);
       await table('request-vars-req').rowNameInput(reqRow).click();
       await page.keyboard.type('reqscope');
-      await table('request-vars-req').rowValueEditor(reqRow).click({ position: VALUE_START });
+      await table('request-vars-req').rowValueEditor(reqRow).click();
       await page.keyboard.type('req-value');
       await saveRequest(page);
     });
