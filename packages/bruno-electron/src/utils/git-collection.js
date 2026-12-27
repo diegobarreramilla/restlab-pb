@@ -261,18 +261,26 @@ const getLastCommits = async (collectionPath, files) => {
   const repository = await requireRepository(collectionPath);
   const instance = git.getSimpleGitInstanceForPath(repository.gitRootPath);
   const result = {};
+  const repositoryPaths = new Map();
   for (const file of files) {
-    let repositoryPath;
     try {
-      repositoryPath = repositoryPathOf(repository, resolveFile(repository, repositoryPathOf(repository, path.resolve(collectionPath, file))));
+      repositoryPaths.set(file, repositoryPathOf(repository, resolveFile(repository, repositoryPathOf(repository, path.resolve(collectionPath, file)))));
     } catch (error) {
       result[file] = null;
-      continue;
     }
-    const [commit] = parseHistory(await instance.raw(['log', `--format=${HISTORY_FORMAT}`, '-n', '1', '--follow', '--', repositoryPath]).catch(() => ''));
-    const status = await instance.raw(['status', '--porcelain', '--', repositoryPath]).catch(() => '');
-    result[file] = { commit: commit || null, uncommitted: Boolean(status.trim()) };
   }
+  if (!repositoryPaths.size) return result;
+
+  // Names are taken as they are: `[id].js` is a file, not a pattern that also matches `i.js`.
+  const run = (args) => instance.raw(['--literal-pathspecs', ...args]).catch(() => '');
+  // Every changed name, a rename giving both of its own; `-z` leaves them unquoted.
+  const status = run(['status', '--porcelain', '-z', '--untracked-files=all', '--', ...repositoryPaths.values()])
+    .then((output) => new Set(output.split('\0').flatMap((entry) => [entry, entry.slice(3)])));
+  // No `--follow`: the newest commit of a file is the same without it, and with it git compares whole commits.
+  await Promise.all([...repositoryPaths].map(async ([file, repositoryPath]) => {
+    const [commit] = parseHistory(await run(['log', `--format=${HISTORY_FORMAT}`, '-n', '1', '--', repositoryPath]));
+    result[file] = { commit: commit || null, uncommitted: (await status).has(repositoryPath) };
+  }));
   return result;
 };
 
