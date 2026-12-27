@@ -124,6 +124,18 @@ describe('the thread over a request', () => {
     expect(origins.find(({ name }) => name === 'orderId').hasValue).toBe(true);
   });
 
+  test('a secret without a value is missing, and one with it is there', () => {
+    const withSecret = (value) => shop({ environments: [{ uid: 'local', name: 'Local', variables: [{ name: 'couponCode', value, secret: true, enabled: true }] }] });
+    const has = (collection) => originsOf(collection, 'coupon').find(({ name }) => name === 'couponCode').hasValue;
+    expect(has(withSecret(''))).toBe(false);
+    expect(has(withSecret('SPRING'))).toBe(true);
+  });
+
+  test('a value given only when sending, such as the token of OAuth2, is not called missing', () => {
+    const collection = shop({ oauth2Credentials: [{ credentialsId: 'credentials', credentials: { access_token: 'x' } }], items: [request('me', { url: '{{$oauth2.credentials.access_token}}' })] });
+    expect(threadOf(collection, 'me').missing).not.toContain('$oauth2.credentials.access_token');
+  });
+
   test('a request that is gone has no thread', () => {
     expect(threadOf(shop(), 'nobody')).toBeNull();
     expect(threadOf(undefined, 'nobody')).toBeNull();

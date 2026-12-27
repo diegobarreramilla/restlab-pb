@@ -1,4 +1,4 @@
-import { isItemARequest, getVariableScope } from 'utils/collections';
+import { isItemARequest, getAllVariables, getVariableScope } from 'utils/collections';
 
 /**
  * The journey of the data through a collection: a request uses `{{orderId}}`, and the answer of another one gives it.
@@ -179,7 +179,9 @@ export const originsOf = (collection, uid) => {
     const found = Boolean(scope) && scope.type !== 'undefined';
     if (giver) return { name, from: 'answer', giver, hasValue: hasValue(runtime) || (found && hasValue(scope.value)) };
     if (hasValue(runtime)) return { name, from: 'runtime', hasValue: true };
-    if (found) return { name, from: scope.type, holder: scope.data?.environment?.name, hasValue: Boolean(scope.data?.variable?.secret) || hasValue(scope.value) };
+    if (found) return { name, from: scope.type, holder: scope.data?.environment?.name, hasValue: hasValue(scope.value) };
+    // Values that no list of variables shows but the request does get when it is sent.
+    if (hasValue(getAllVariables(collection, node.item)[name])) return { name, from: 'environment', hasValue: true };
     return { name, from: 'missing', hasValue: false };
   });
 };
