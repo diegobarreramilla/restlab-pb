@@ -110,7 +110,7 @@ describe('the appearance block', () => {
   const { savePreferences } = require('./preferences');
 
   it('saves values a newer version may add, which the interface falls back from', async () => {
-    const fromNewerVersion = { ...defaultPreferences, appearance: { ...defaultPreferences.appearance, interfaceFont: 'geist', radius: 20 } };
+    const fromNewerVersion = { ...defaultPreferences, appearance: { ...defaultPreferences.appearance, interfaceFont: 'one-to-come', radius: 20 } };
     await expect(savePreferences(fromNewerVersion)).resolves.toBeUndefined();
   });
 });

@@ -61,7 +61,7 @@ const StyledWrapper = styled.div`
 
   .project-code {
     color: ${(props) => props.theme.text};
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
   }
 
   .project-actions {

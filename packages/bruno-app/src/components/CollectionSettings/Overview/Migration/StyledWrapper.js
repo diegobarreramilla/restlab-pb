@@ -107,8 +107,6 @@ const StyledWrapper = styled.div`
     margin-bottom: 0.375rem;
     font-size: ${(props) => props.theme.font.size.xs};
     font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -118,7 +116,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: ${(props) => props.theme.border.radius.sm};
     background: ${(props) => props.theme.input.bg};
-    font-family: ${(props) => props.theme.font.monospace};
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.6;
     color: ${(props) => props.theme.text};

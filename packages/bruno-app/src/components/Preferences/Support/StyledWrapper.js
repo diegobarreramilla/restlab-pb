@@ -11,7 +11,7 @@ const StyledWrapper = styled.div`
 
   .support-empty {
     margin: 12px 0;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 

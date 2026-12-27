@@ -10,7 +10,7 @@ const StyledWrapper = styled.div`
     width: 100%;
     margin-bottom: 6px;
     padding: 4px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     border-radius: 6px;
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.input.bg};
@@ -21,7 +21,7 @@ const StyledWrapper = styled.div`
   .request {
     padding: 3px 8px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -39,16 +39,14 @@ const StyledWrapper = styled.div`
   }
 
   .empty {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
   .heading {
     margin: 0 0 4px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -59,7 +57,7 @@ const StyledWrapper = styled.div`
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
   }
 
   td {
@@ -82,7 +80,7 @@ const StyledWrapper = styled.div`
     align-items: baseline;
     gap: 8px;
     padding: 3px 0;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     cursor: pointer;
 
     &:hover .commit-message,
@@ -101,7 +99,7 @@ const StyledWrapper = styled.div`
 
   .commit-meta {
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 `;

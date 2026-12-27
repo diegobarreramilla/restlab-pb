@@ -2,6 +2,23 @@ import styled from 'styled-components';
 import { rgba } from 'polished';
 
 const StyledWrapper = styled.div`
+  /* Its two parts go in the row of the tabs: the collection before them, the actions after. */
+  &,
+  .header-parts {
+    display: contents;
+  }
+
+  .collection-switcher {
+    order: 1;
+    margin-right: 6px;
+  }
+
+  .header-actions {
+    order: 3;
+    margin-left: auto;
+    padding-left: 10px;
+  }
+
   .collection-switcher {
     display: flex;
     align-items: center;
@@ -47,12 +64,12 @@ const StyledWrapper = styled.div`
 
       &.scratch-collection {
         font-weight: 600;
-        font-size: 15px;
+        font-size: var(--t-font-size-md);
       }
     }
 
     .tab-count {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       font-weight: 500;
       padding: 1px 6px;
       border-radius: 10px;
@@ -101,7 +118,7 @@ const StyledWrapper = styled.div`
   }
 
   .workspace-name-input {
-    font-size: 14px;
+    font-size: var(--t-font-size-md);
     font-weight: 500;
     padding: 2px 6px;
     border: none;
@@ -162,7 +179,7 @@ const StyledWrapper = styled.div`
   }
 
   .workspace-error {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.danger};
     margin-left: 8px;
   }

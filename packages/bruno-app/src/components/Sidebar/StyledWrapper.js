@@ -67,10 +67,6 @@ const Wrapper = styled.div`
     .sidebar-section.expanded {
       flex: 1 1 0%;
       min-height: 0;
-
-      .section-header {
-        border-bottom: 1px solid ${(props) => props.theme.sidebar.collection.item.hoverBg};
-      }
     }
 
     /* Single expanded section: add margin-bottom to push others down */
@@ -114,7 +110,7 @@ const Wrapper = styled.div`
 
     /* Add border-top to all accordion items except the first child */
     .accordion-section-wrapper:not(:first-child) {
-      border-top: 1px solid ${(props) => props.theme.sidebar.collection.item.hoverBg};
+      border-top: 1px solid var(--t-border-border0);
     }
 
     /* When a section is single expanded, wrapper should fill space but respect pinned sections */
@@ -159,7 +155,7 @@ const Wrapper = styled.div`
     div.drag-request-border {
       width: 2px;
       height: 100%;
-      border-left: solid 1px ${(props) => props.theme.sidebar.dragbar.border};
+      border-left: solid 1px transparent;
     }
 
     &:hover div.drag-request-border {

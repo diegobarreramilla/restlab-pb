@@ -51,6 +51,17 @@ La misma comparación funciona en una terminal o en CI, y sale con el código 14
 restlab check --drift ../mi-api
 ```
 
+## Seguir un valor de una petición a la siguiente
+
+Una petición suele necesitar algo que respondió otra: el token del inicio de sesión, el id del pedido recién creado. RestLab lo lee en la propia colección, sin dibujar ni configurar nada: una petición **da** las variables que guarda tras su respuesta (en sus variables, o con `bru.setVar` y `bru.setEnvVar` en un script) y **usa** las que están escritas como `{{nombre}}`.
+
+- Sobre cada petición, un hilo muestra el entorno del que parte, las peticiones que le dan valores y quién usa su respuesta. Una línea continua significa que el valor ya está; una discontinua, que todavía no.
+- **Enviar los pasos que necesita** envía, en orden, solo aquellos cuyo valor falta. Cuando no falta ninguno, los repite todos. Se detiene en el primero que falla y dice cuál es.
+- El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
+- El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
+
+Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez. No se pueden seguir los valores que un script guarda con un nombre que no está escrito, como `bru.setVar(nombre, …)`.
+
 ## Documentar tu API
 
 1. Abre el menú de la colección, o el de una carpeta, y elige **Generar documentación**.

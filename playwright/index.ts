@@ -245,9 +245,12 @@ export const test = baseTest.extend<
         dirs.push(dir);
         return dir;
       });
-      await Promise.all(
+      // One worker leaves the folders of hundreds of tests, and on Windows deleting them can take longer than the
+      // fixture has. What is left in the temporary folder is no failure of a test.
+      const removal = Promise.all(
         dirs.map((dir) => fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10 }).catch((e) => e))
       );
+      if (await withTimeout(removal, 45000) === WITH_TIMEOUT) console.warn('Some temporary folders of the tests were not deleted in time');
     },
     { scope: 'worker' }
   ],

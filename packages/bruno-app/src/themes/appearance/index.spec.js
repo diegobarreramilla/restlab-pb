@@ -16,8 +16,8 @@ describe('appearance', () => {
     expect(normalizeAppearance({ ...MOSAICO_PRESET })).toMatchObject({ mosaico: true, paneGap: 8, radius: 10 });
   });
 
-  it('starts a new install on IBM Plex and Mosaico, and keeps Mosaico off when chosen', () => {
-    expect(APPEARANCE_DEFAULTS).toMatchObject({ interfaceFont: 'plex', ...MOSAICO_PRESET });
+  it('starts a new install on Geist and Mosaico, and keeps Mosaico off when chosen', () => {
+    expect(APPEARANCE_DEFAULTS).toMatchObject({ interfaceFont: 'geist', ...MOSAICO_PRESET });
     expect(normalizeAppearance({ mosaico: false }).mosaico).toBe(false);
   });
 

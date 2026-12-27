@@ -21,7 +21,7 @@
     "DISMISS": "Descartar",
     "OPENAPI_ERROR": "Error de OpenAPI",
     "OPENAPI_UPDATES_AVAILABLE": "Hay actualizaciones de OpenAPI",
-    "RUNNER": "Ejecutor",
+    "RUNNER": "Ejecuciones",
     "YOU_HAVE_UNSAVED_CHANGES_IN_THE": "Tienes cambios sin guardar en la especificación de API <c0>{{name}}</c0>.",
     "YOU_HAVE_UNSAVED_CHANGES_IN_COLLECTION": "Tienes cambios sin guardar en los ajustes de la colección <c0>{{name}}</c0>.",
     "YOU_HAVE_UNSAVED_CHANGES_IN_FOLDER": "Tienes cambios sin guardar en los ajustes de la carpeta <c0>{{name}}</c0>.",

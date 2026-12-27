@@ -18,7 +18,7 @@ const StyledWrapper = styled.div`
     pointer-events: none;
     transition: opacity 0.15s ease;
     background: ${(props) => props.theme.bg};
-    padding: 0 4px;
+    padding: 0 2px;
     border-radius: 4px;
     z-index: 1;
   }
@@ -34,6 +34,7 @@ const StyledWrapper = styled.div`
 
   &.var-value-compact:hover .type-selector-overlay {
     opacity: 1;
+    pointer-events: auto;
   }
 
   /* Always show if a type-error warning icon is present */

@@ -46,8 +46,8 @@ const StyledWrapper = styled.div`
   }
 
   .welcome-heading {
-    font-size: 1.375rem;
-    font-weight: 700;
+    font-size: var(--text-title);
+    font-weight: 600;
     color: ${(props) => props.theme.text};
     margin: 0;
     line-height: 1.3;
@@ -55,7 +55,7 @@ const StyledWrapper = styled.div`
 
   .welcome-tagline {
     color: ${(props) => props.theme.colors.text.subtext1};
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     margin-top: 0.25rem;
     line-height: 1.5;
   }
@@ -65,16 +65,14 @@ const StyledWrapper = styled.div`
   }
 
   .step-label {
-    font-size: 0.6875rem;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
     color: ${(props) => props.theme.primary.text};
     margin-bottom: 0.375rem;
   }
 
   .step-title {
-    font-size: 1.05rem;
+    font-size: var(--t-font-size-lg);
     font-weight: 600;
     color: ${(props) => props.theme.text};
     margin-bottom: 0.25rem;
@@ -82,7 +80,7 @@ const StyledWrapper = styled.div`
 
   .step-description {
     color: ${(props) => props.theme.colors.text.subtext1};
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     line-height: 1.5;
     margin-bottom: 1.25rem;
   }

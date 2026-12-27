@@ -43,7 +43,7 @@ const Wrapper = styled.div`
 
   .status-code {
     font-weight: 600;
-    font-family: monospace;
+    font-family: var(--ui-mono);
 
     &.status-2xx { color: ${(props) => props.theme.requestTabPanel.responseOk}; }
     &.status-3xx { color: ${(props) => props.theme.colors.text.warning}; }
@@ -53,13 +53,13 @@ const Wrapper = styled.div`
   }
 
   .log-path {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
   }
 
   .log-timestamp {
     color: ${(props) => props.theme.colors.text.muted};
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
   }
 
@@ -99,7 +99,7 @@ const Wrapper = styled.div`
   .match-trace-route {
     flex: 1;
     min-width: 0;
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-weight: 600;
     overflow-wrap: anywhere;
   }
@@ -124,8 +124,6 @@ const Wrapper = styled.div`
   .match-trace-section-title {
     font-size: ${(props) => props.theme.font.size.xs};
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     color: ${(props) => props.theme.colors.text.muted};
     margin-bottom: 8px;
   }
@@ -137,7 +135,7 @@ const Wrapper = styled.div`
     border: 1px solid ${(props) => props.theme.border.border0};
     border-radius: ${(props) => props.theme.border.radius.base};
     background: ${(props) => props.theme.background.surface0};
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
 
@@ -195,7 +193,7 @@ const Wrapper = styled.div`
       align-items: center;
       margin-bottom: 4px;
       min-width: 0;
-      font-family: monospace;
+      font-family: var(--ui-mono);
 
       &:last-child {
         margin-bottom: 0;

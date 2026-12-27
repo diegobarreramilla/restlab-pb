@@ -130,14 +130,12 @@ const StyledWrapper = styled.div`
       font-size: ${(props) => props.theme.font.size.xs};
       font-weight: 500;
       color: ${(props) => props.theme.console.countColor};
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
     .value {
       font-size: ${(props) => props.theme.font.size.sm};
       color: ${(props) => props.theme.console.messageColor};
-      font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-family: var(--ui-mono);
       word-break: break-all;
       padding: 4px 8px;
       background: ${(props) => props.theme.console.headerBg};
@@ -168,9 +166,7 @@ const StyledWrapper = styled.div`
         td {
           padding: 4px 8px;
           color: ${(props) => props.theme.console.titleColor};
-          text-transform: uppercase;
           font-size: ${(props) => props.theme.font.size.xs};
-          letter-spacing: 0.5px;
           border-bottom: 1px solid ${(props) => props.theme.console.border};
         }
       }
@@ -205,20 +201,20 @@ const StyledWrapper = styled.div`
   .timeline-phase {
     color: ${(props) => props.theme.console.countColor};
     font-weight: 500;
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     min-width: 120px;
   }
 
   .header-value,
   .timeline-message {
     color: ${(props) => props.theme.console.messageColor};
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     word-break: break-all;
   }
 
   .timeline-duration {
     color: ${(props) => props.theme.console.timestampColor};
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     text-align: right;
     min-width: 80px;
   }
@@ -228,7 +224,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.console.border};
     border-radius: 4px;
     padding: 12px;
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.4;
     color: ${(props) => props.theme.console.messageColor};

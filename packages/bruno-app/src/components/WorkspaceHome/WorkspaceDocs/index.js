@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { saveWorkspaceDocs } from 'providers/ReduxStore/slices/workspaces/actions';
 import StyledWrapper from './StyledWrapper';
-import { IconFileText, IconEdit, IconX, IconPlus } from '@tabler/icons';
+import { IconEdit, IconX, IconPlus } from '@tabler/icons';
 import Button from 'ui/Button';
 import toast from 'react-hot-toast';
 import ActionIcon from 'ui/ActionIcon/index';
@@ -78,7 +78,6 @@ const WorkspaceDocs = ({ workspace }) => {
     <StyledWrapper className="h-full w-full flex flex-col">
       <div className="docs-header">
         <div className="docs-title">
-          <IconFileText size={16} strokeWidth={1.5} />
           <span>{t('COMMON.DOCUMENTATION')}</span>
         </div>
         {hasDocs && !isEditing && (
@@ -116,9 +115,6 @@ const WorkspaceDocs = ({ workspace }) => {
           </div>
         ) : (
           <div className="empty-state">
-            <div className="empty-icon-wrapper">
-              <IconFileText size={52} strokeWidth={1} />
-            </div>
             <p className="empty-text">
               {t('WORKSPACE_HOME.ADD_DOCUMENTATION_TO_HELP_YOUR_TEAM')}
             </p>

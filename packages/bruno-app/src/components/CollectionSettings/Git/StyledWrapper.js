@@ -19,7 +19,7 @@ const StyledWrapper = styled.div`
     border-radius: 6px;
     background: transparent;
     color: ${(props) => props.theme.text};
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     cursor: pointer;
 
     &:hover {
@@ -44,7 +44,7 @@ const StyledWrapper = styled.div`
     border-radius: 6px;
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
 
     &:hover:not(:disabled) {
@@ -63,7 +63,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 5px;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -83,7 +83,7 @@ const StyledWrapper = styled.div`
     padding: 0;
     border: none;
     background: transparent;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.textLink};
     cursor: pointer;
 
@@ -120,7 +120,7 @@ const StyledWrapper = styled.div`
   .new-branch-name {
     width: 16rem;
     padding: 4px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     border-radius: 6px;
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.input.bg};
@@ -142,7 +142,7 @@ const StyledWrapper = styled.div`
     border-bottom: 2px solid transparent;
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     cursor: pointer;
 
     &.active {
@@ -153,7 +153,7 @@ const StyledWrapper = styled.div`
 
   .placeholder {
     max-width: 34rem;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.colors.text.muted};
 
     p {

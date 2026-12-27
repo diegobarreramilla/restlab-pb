@@ -28,7 +28,7 @@ const StyledWrapper = styled.div`
     flex-shrink: 0;
     border-radius: 4px;
     padding: 8px;
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     white-space: nowrap;
     cursor: pointer;
     border: 1px solid transparent;

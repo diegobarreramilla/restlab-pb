@@ -2,8 +2,6 @@ import styled from 'styled-components';
 import codemirrorTokenStyles from 'components/CodeEditor/tokenStyles';
 import { OBJECT_CELL_MAX_HEIGHT } from '../constants';
 
-const MONO = `ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace`;
-
 const StyledWrapper = styled.div`
   display: flex;
   align-items: center;
@@ -36,13 +34,13 @@ const StyledWrapper = styled.div`
     min-width: 0;
 
     .CodeMirror {
-      font-family: ${MONO} !important;
-      font-size: 12px;
+      font-family: var(--ui-mono) !important;
+      font-size: var(--t-font-size-sm);
       background: transparent;
     }
 
     .CodeMirror pre {
-      font-family: ${MONO} !important;
+      font-family: var(--ui-mono) !important;
     }
 
     &.is-multiline {

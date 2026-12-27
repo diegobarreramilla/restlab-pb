@@ -47,12 +47,12 @@ const StyledWrapper = styled.div`
 
   .drift-route {
     color: ${(props) => props.theme.text};
-    font-family: ${(props) => props.theme.font.monospace};
+    font-family: var(--ui-mono);
   }
 
   .drift-location {
     margin-left: 0.5rem;
-    font-family: ${(props) => props.theme.font.monospace};
+    font-family: var(--ui-mono);
   }
 
   .drift-changes {

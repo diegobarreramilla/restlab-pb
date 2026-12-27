@@ -6,7 +6,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 0.5rem;
     margin-bottom: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.text};
     cursor: pointer;
   }

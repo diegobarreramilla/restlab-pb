@@ -28,7 +28,7 @@ const Wrapper = styled.div`
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
 
     td {
       vertical-align: middle;
@@ -52,9 +52,8 @@ const Wrapper = styled.div`
 
       td {
         padding: 5px 10px !important;
-        font-family: var(--ui-mono);
-        font-size: 11px;
-        letter-spacing: 0.02em;
+        font-size: var(--t-font-size-xs);
+        font-weight: 500;
         border-bottom: solid 1px ${(props) => props.theme.border.border0};
         border-right: solid 1px ${(props) => props.theme.border.border0};
         position: relative;
@@ -123,6 +122,14 @@ const Wrapper = styled.div`
 
   .inherited-row {
     color: ${(props) => props.theme.colors.text.muted};
+  }
+
+  /* Names and values are what a machine reads: same letter as in the address and the code. */
+  tbody td.mono-cell {
+    input:not(:placeholder-shown),
+    .CodeMirror pre:not(.CodeMirror-placeholder) {
+      font-family: var(--ui-mono) !important;
+    }
   }
 
   .tooltip-mod {

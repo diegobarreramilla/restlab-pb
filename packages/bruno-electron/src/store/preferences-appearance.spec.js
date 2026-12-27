@@ -1,4 +1,4 @@
-// IBM Plex and Mosaico are the default look for a new install; whoever already had preferences keeps the look they had.
+// Geist and Mosaico are the default look for a new install; whoever already had preferences keeps the look they had.
 const mockSaved = {};
 
 jest.mock('electron-store', () =>
@@ -17,8 +17,8 @@ describe('the default appearance', () => {
     delete mockSaved.preferences;
   });
 
-  it('is IBM Plex with Mosaico for a new install', () => {
-    expect(getPreferences().appearance).toMatchObject({ interfaceFont: 'plex', mosaico: true, paneGap: 8, radius: 10 });
+  it('is Geist with Mosaico for a new install', () => {
+    expect(getPreferences().appearance).toMatchObject({ interfaceFont: 'geist', mosaico: true, paneGap: 8, radius: 10 });
   });
 
   it('stays the earlier one for whoever had preferences without an appearance block', () => {

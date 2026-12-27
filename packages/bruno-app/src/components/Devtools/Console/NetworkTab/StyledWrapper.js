@@ -82,10 +82,8 @@ const StyledWrapper = styled.div`
     flex-shrink: 0;
     background: ${(props) => props.theme.console.headerBg};
     border-bottom: 1px solid ${(props) => props.theme.console.border};
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.console.titleColor};
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 
     & > * {
       min-width: 0;
@@ -176,7 +174,7 @@ const StyledWrapper = styled.div`
   .method-badge {
     display: inline-flex;
     align-items: center;
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     overflow: hidden;
@@ -200,13 +198,13 @@ const StyledWrapper = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
   }
 
   .request-time {
     padding: 2px 8px;
     color: ${(props) => props.theme.console.timestampColor};
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     overflow: hidden;
     text-overflow: ellipsis;
@@ -216,7 +214,7 @@ const StyledWrapper = styled.div`
   .request-duration {
     padding: 2px 8px;
     color: ${(props) => props.theme.console.messageColor};
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     text-align: right;
     overflow: hidden;
@@ -229,7 +227,7 @@ const StyledWrapper = styled.div`
   .request-size {
     padding: 2px 8px;
     color: ${(props) => props.theme.console.messageColor};
-    font-family: ui-monospace, 'SF Mono', 'Monaco', 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     text-align: right;
     overflow: hidden;

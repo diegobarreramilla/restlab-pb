@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { IconPlus, IconFolder, IconDownload, IconBolt } from '@tabler/icons';
 import { importCollection, importCollectionFromZip } from 'providers/ReduxStore/slices/collections/actions';
 import { createScratchRequest } from 'providers/ReduxStore/slices/workspaces/actions';
 import { setIsOpeningCollection } from 'providers/ReduxStore/slices/app';
@@ -13,6 +12,7 @@ import CloneGitRepository from 'components/Sidebar/CloneGitRespository';
 import PostmanPackageReport from 'components/Sidebar/PostmanPackageReport';
 import usePostmanPackagePrompt from 'hooks/usePostmanPackagePrompt';
 import Button from 'ui/Button';
+import { getWorkspaceDisplayName } from 'utils/workspaces';
 import CollectionsList from './CollectionsList';
 import ComingFromCard, { dismissComingFromCard } from './ComingFromCard';
 import WorkspaceDocs from '../WorkspaceDocs';
@@ -142,75 +142,39 @@ const WorkspaceOverview = ({ workspace }) => {
 
       <div className="overview-layout">
         <div className="overview-main">
-          <div className="quick-request-section" data-testid="quick-request-section">
-            <div className="quick-request-card">
-              <div className="quick-request-icon">
-                <IconBolt size={20} stroke={1.5} />
-              </div>
-              <div className="quick-request-copy">
-                <div className="quick-request-title">{t('WORKSPACE_HOME.QUICK_REQUEST')}</div>
-                <div className="quick-request-desc">
-                  {t('WORKSPACE_HOME.SEND_A_REQUEST_WITHOUT_CREATING_A')}
-                </div>
-              </div>
-              <Button
-                color="primary"
-                size="sm"
-                data-testid="quick-request-button"
-                onClick={handleQuickRequest}
-              >
+          <header className="overview-header">
+            <div>
+              <h1>{getWorkspaceDisplayName(workspace)}</h1>
+              <p className="stats-row">
+                <span className="stat-item">
+                  <span className="stat-value">{workspaceCollectionsCount}</span> <span className="stat-label">{t('WORKSPACE_HOME.COLLECTIONS_WORD', { count: workspaceCollectionsCount })}</span>
+                </span>
+                <span className="stat-item">
+                  <span className="stat-value">{workspaceEnvironmentsCount}</span> <span className="stat-label">{t('WORKSPACE_HOME.ENVIRONMENTS_WORD', { count: workspaceEnvironmentsCount })}</span>
+                </span>
+              </p>
+            </div>
+            <div className="quick-request-section" data-testid="quick-request-section">
+              <Button color="primary" data-testid="quick-request-button" onClick={handleQuickRequest}>
                 {t('WORKSPACE_HOME.NEW_QUICK_REQUEST')}
               </Button>
+              <p>{t('WORKSPACE_HOME.SEND_A_REQUEST_WITHOUT_CREATING_A')}</p>
             </div>
-          </div>
+          </header>
 
           <ComingFromCard onImport={handleImportCollection} />
 
-          <div className="stats-row">
-            <div className="stat-item">
-              <span className="stat-value">{workspaceCollectionsCount}</span>
-              <span className="stat-label">{t('COMMON.COLLECTIONS')}</span>
+          <section className="collections-section">
+            <div className="collections-title">
+              <h2>{t('COMMON.COLLECTIONS')}</h2>
+              <div className="quick-actions-buttons">
+                <button type="button" onClick={handleCreateCollection}>{t('COMMON.CREATE_COLLECTION')}</button>
+                <button type="button" onClick={handleOpenCollection}>{t('COMMON.OPEN_COLLECTION')}</button>
+                <button type="button" onClick={handleImportCollection}>{t('COMMON.IMPORT_COLLECTION')}</button>
+              </div>
             </div>
-            <div className="stat-item">
-              <span className="stat-value">{workspaceEnvironmentsCount}</span>
-              <span className="stat-label">{t('COMMON.ENVIRONMENTS')}</span>
-            </div>
-          </div>
-
-          <div className="quick-actions-section">
-            <div className="section-title">{t('WORKSPACE_HOME.QUICK_ACTIONS')}</div>
-            <div className="quick-actions-buttons">
-              <Button
-                color="light"
-                size="sm"
-                icon={<IconPlus size={14} strokeWidth={1.5} />}
-                onClick={handleCreateCollection}
-              >
-                {t('COMMON.CREATE_COLLECTION')}
-              </Button>
-              <Button
-                color="light"
-                size="sm"
-                icon={<IconFolder size={14} strokeWidth={1.5} />}
-                onClick={handleOpenCollection}
-              >
-                {t('COMMON.OPEN_COLLECTION')}
-              </Button>
-              <Button
-                color="light"
-                size="sm"
-                icon={<IconDownload size={14} strokeWidth={1.5} />}
-                onClick={handleImportCollection}
-              >
-                {t('COMMON.IMPORT_COLLECTION')}
-              </Button>
-            </div>
-          </div>
-
-          <div className="collections-section">
-            <div className="section-title">{t('COMMON.COLLECTIONS')}</div>
             <CollectionsList workspace={workspace} />
-          </div>
+          </section>
         </div>
 
         <div className="overview-docs">

@@ -148,6 +148,8 @@ test.describe('Sidebar search filtering', () => {
     });
 
     await test.step('Open the search above the collection list', async () => {
+      // Creating the last request left the list scrolled down when it does not fit in the window.
+      await sidebar.collectionsScroller().evaluate((list: HTMLElement) => list.scrollTo(0, 0));
       await sidebar.searchToggle().click();
       await expect(sidebar.searchInput()).toBeVisible();
 

@@ -30,17 +30,15 @@ const CONTEXT_MENU_HOLD_MS = 200;
 
 /** Double-clicks the word under the pointer and hands back that point. */
 const selectWordAt = async (page: Page, target: Locator, offsetX = 12) => {
-  let box: Awaited<ReturnType<Locator['boundingBox']>> = null;
+  let x = 0;
+  let y = 0;
+
+  // An editor that has just been drawn can miss the double click, or still move: it is measured again for each one
   await expect(async () => {
-    box = await target.boundingBox();
+    const box = await target.boundingBox();
     expect(box).not.toBeNull();
-  }).toPass();
-
-  const x = box!.x + offsetX;
-  const y = box!.y + box!.height / 2;
-
-  // An editor that has just been drawn can miss the double click
-  await expect(async () => {
+    x = box!.x + offsetX;
+    y = box!.y + box!.height / 2;
     await page.mouse.dblclick(x, y);
     await expect(page.locator('.CodeMirror-selected').first()).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 10000, intervals: [DOUBLE_CLICK_RESET_MS] });

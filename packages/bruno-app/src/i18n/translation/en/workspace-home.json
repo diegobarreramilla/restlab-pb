@@ -1,5 +1,11 @@
 {
   "WORKSPACE_HOME": {
+    "COLLECTIONS_WORD_one": "collection",
+    "COLLECTIONS_WORD_other": "collections",
+    "ENVIRONMENTS_WORD_one": "environment",
+    "ENVIRONMENTS_WORD_other": "environments",
+    "REQUESTS_one": "{{count}} request",
+    "REQUESTS_other": "{{count}} requests",
     "WORKSPACE_NOT_FOUND": "Workspace not found",
     "DOCUMENTATION_SAVED_SUCCESSFULLY": "Documentation saved successfully",
     "FAILED_TO_SAVE_DOCUMENTATION": "Failed to save documentation",

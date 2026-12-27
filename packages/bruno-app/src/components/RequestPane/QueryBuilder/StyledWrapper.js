@@ -23,7 +23,7 @@ const StyledWrapper = styled.div`
       border-radius: 4px;
       background: ${(props) => props.theme.input.bg};
       color: ${(props) => props.theme.text};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
 
       &:focus {
         outline: none;
@@ -47,7 +47,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.colors.text.danger}30;
     background: ${(props) => props.theme.colors.text.danger}08;
     flex-shrink: 0;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     line-height: 1.5;
     color: ${(props) => props.theme.colors.text.muted};
 
@@ -65,7 +65,7 @@ const StyledWrapper = styled.div`
 
       strong {
         color: ${(props) => props.theme.text};
-        font-size: 11px;
+        font-size: var(--t-font-size-xs);
         font-weight: 600;
       }
 
@@ -73,7 +73,7 @@ const StyledWrapper = styled.div`
         background: ${(props) => props.theme.background.surface0};
         padding: 0px 3px;
         border-radius: 2px;
-        font-size: 10px;
+        font-size: var(--t-font-size-xs);
         white-space: nowrap;
       }
     }
@@ -98,7 +98,7 @@ const StyledWrapper = styled.div`
     width: 100%;
     padding: 6px 8px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     background: none;
     border: none;
     outline: none;
@@ -126,7 +126,7 @@ const StyledWrapper = styled.div`
     .root-type-count {
       margin-left: auto;
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
     }
   }
 
@@ -146,7 +146,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     padding: 4px 8px 4px 4px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     line-height: 1.4;
     white-space: nowrap;
     width: fit-content;
@@ -185,23 +185,22 @@ const StyledWrapper = styled.div`
 
     .field-type {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       flex-shrink: 0;
       white-space: nowrap;
     }
 
     .union-label {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
     }
   }
 
   .section-header {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     color: ${(props) => props.theme.colors.text.muted};
     padding: 6px 8px 4px;
-    letter-spacing: 0.5px;
     user-select: none;
   }
 
@@ -209,7 +208,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     padding: 3px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     min-width: 0;
     cursor: pointer;
 
@@ -243,7 +242,7 @@ const StyledWrapper = styled.div`
 
     .field-type {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       flex-shrink: 0;
       margin-left: 4px;
     }
@@ -266,7 +265,7 @@ const StyledWrapper = styled.div`
 
     .arg-required {
       color: ${(props) => props.theme.colors.text.danger};
-      font-weight: 700;
+      font-weight: 600;
       margin-right: 6px;
       flex-shrink: 0;
     }
@@ -277,7 +276,7 @@ const StyledWrapper = styled.div`
       border-radius: 4px;
       background: ${(props) => props.theme.input.bg};
       color: ${(props) => props.theme.text};
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       flex: 1;
       min-width: 0;
       cursor: text;
@@ -335,7 +334,7 @@ const StyledWrapper = styled.div`
     padding: 12px;
     text-align: center;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
   }
 
   .schema-empty-state {
@@ -357,13 +356,13 @@ const StyledWrapper = styled.div`
     }
 
     .empty-state-title {
-      font-size: 14px;
+      font-size: var(--t-font-size-md);
       font-weight: 600;
       color: ${(props) => props.theme.text};
     }
 
     .empty-state-description {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.colors.text.muted};
       line-height: 1.5;
       max-width: 240px;

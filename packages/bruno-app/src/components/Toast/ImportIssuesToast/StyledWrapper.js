@@ -33,7 +33,7 @@ const StyledWrapper = styled.div`
     padding-left: 14px;
     overflow-y: auto;
     list-style: disc;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     line-height: 1.45;
     color: ${(props) => props.theme.colors.text.subtext1};
     overflow-wrap: anywhere;
@@ -68,14 +68,14 @@ const StyledWrapper = styled.div`
   }
 
   .toast-title {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     margin-bottom: 4px;
     color: ${(props) => props.theme.text};
   }
 
   .toast-hint {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.subtext1};
     margin-bottom: 8px;
   }
@@ -102,12 +102,12 @@ const StyledWrapper = styled.div`
     }
 
     .toast-checkbox-label {
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
       color: ${(props) => props.theme.text};
     }
 
     .toast-checkbox-desc {
-      font-size: 11px;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.subtext2};
       line-height: 1.4;
     }
@@ -117,7 +117,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: flex-start;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.status.warning.text};
     background: ${(props) => props.theme.status.warning.background};
     border: 1px solid ${(props) => props.theme.status.warning.border};
@@ -142,7 +142,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     padding: 4px 10px;
     cursor: pointer;
     border: 1px solid ${(props) => props.theme.border.border1};

@@ -135,14 +135,14 @@ const editorContentStyles = css`
     border-radius: ${(props) => props.theme.border.radius.base};
     font-size: 0.85em;
     padding: 0.15em 0.35em;
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-family: var(--ui-mono);
   }
 
   pre {
     background-color: ${(props) => (props.theme.mode === 'light' ? props.theme.sidebar.bg : 'transparent')};
     border: solid 1px ${(props) => props.theme.border.border0};
     color: ${(props) => props.theme.text};
-    font-family: ${(props) => props.theme.font.monospace || 'monospace'};
+    font-family: var(--ui-mono);
     margin: 1rem 0;
     padding: 0.75rem 1rem;
     border-radius: ${(props) => props.theme.border.radius.base};

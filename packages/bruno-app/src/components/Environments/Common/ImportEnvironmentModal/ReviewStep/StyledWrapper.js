@@ -34,7 +34,7 @@ export const StyledWrapper = styled.div`
     border-bottom: 1px solid ${(props) => props.theme.border.border0};
     color: ${(props) => props.theme.text};
     padding: 0.75rem;
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     flex-shrink: 0;
   }
 

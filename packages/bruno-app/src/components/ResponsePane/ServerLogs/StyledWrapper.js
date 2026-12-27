@@ -17,7 +17,7 @@ const StyledWrapper = styled.div`
   }
 
   .log-lines {
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
   }
 
   .log-line {

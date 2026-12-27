@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { test, expect } from '../../../playwright';
-import { createCollection, createRequest, openCollectionSettings, openRequest } from '../../utils/page';
+import { closeAllCollections, createCollection, createRequest, openCollectionSettings, openRequest } from '../../utils/page';
 
 const APP_SOURCE = `const express = require('express');
 const usersRouter = require('./routes/users');
@@ -102,6 +102,7 @@ test.describe('Route suggestions read from the code of a project', () => {
       await electronApp.evaluate(({ dialog }) => {
         dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
       });
+      await closeAllCollections(page);
     }
   });
 });

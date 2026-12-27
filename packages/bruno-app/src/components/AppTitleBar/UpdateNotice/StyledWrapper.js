@@ -2,11 +2,9 @@ import styled from 'styled-components';
 
 const StyledWrapper = styled.button`
   margin-right: 12px;
-  font-size: 10.5px;
+  font-size: var(--t-font-size-xs);
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   white-space: nowrap;
   color: color-mix(in srgb, ${(props) => props.theme.status.info.text} 70%, ${(props) => props.theme.text});
   background: none;

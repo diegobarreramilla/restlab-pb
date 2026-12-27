@@ -1,5 +1,4 @@
 import React, { useMemo } from 'react';
-import { IconSend } from '@tabler/icons';
 import { useSelector } from 'react-redux';
 import StyledWrapper from './StyledWrapper';
 import { getKeyBindingDisplayTextByOS, getKeyBindingDisplayOS } from 'providers/Hotkeys/keyMappings';
@@ -24,32 +23,18 @@ const Placeholder = () => {
     }));
   }, [preferences?.keyBindings, os, t]);
 
-  const iconSize = isVerticalLayout ? 80 : 150;
-
   return (
     <StyledWrapper
-      className={`${isVerticalLayout ? 'vertical-layout' : ''}`}
+      className={isVerticalLayout ? 'vertical-layout' : ''}
       data-testid="response-pane-shortcut-placeholder"
     >
-      <div className="send-icon flex justify-center" style={{ fontSize: isVerticalLayout ? 100 : 200 }}>
-        <IconSend size={iconSize} strokeWidth={1} />
-      </div>
-      <div className={`flex ${isVerticalLayout ? 'mt-2' : 'mt-4'}`}>
-        <div className="flex flex-1 flex-col items-end px-1">
-          {keyBindingActions.map(({ label, action }) => (
-            <div key={label} className="px-1 py-2" data-testid={`response-placeholder-shortcut-label-${action}`}>
-              {label}
-            </div>
-          ))}
+      <h2>{t('RESPONSE_PANE.NOTHING_YET')}</h2>
+      {keyBindingActions.map(({ label, action, shortcut }) => (
+        <div key={action} className="shortcut">
+          <span data-testid={`response-placeholder-shortcut-label-${action}`}>{label}</span>
+          <span className="shortcut-keys" data-testid={`response-placeholder-shortcut-value-${action}`}>{shortcut}</span>
         </div>
-        <div className="flex flex-1 flex-col px-1">
-          {keyBindingActions.map(({ label, action, shortcut }) => (
-            <div key={label} className="px-1 py-2" data-testid={`response-placeholder-shortcut-value-${action}`}>
-              {shortcut}
-            </div>
-          ))}
-        </div>
-      </div>
+      ))}
     </StyledWrapper>
   );
 };

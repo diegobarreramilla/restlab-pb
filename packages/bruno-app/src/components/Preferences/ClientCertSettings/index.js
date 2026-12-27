@@ -233,7 +233,7 @@ const ClientCertSettings = () => {
 
   return (
     <StyledWrapper className="w-full h-full">
-      <h1 className="font-medium text-[0.9375rem]">{t('PREFERENCES.CLIENT_CERTIFICATES')}</h1>
+      <h1 className="font-medium text-base">{t('PREFERENCES.CLIENT_CERTIFICATES')}</h1>
       <div className="text-xs mt-1 text-muted">{t('PREFERENCES.ADD_CLIENT_CERTIFICATES_TO_BE_USED')}</div>
 
       <ListGroup

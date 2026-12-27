@@ -27,7 +27,7 @@ const StyledWrapper = styled.div`
     border-top: 1px solid ${(props) => props.theme.dropdown.separator};
     background: transparent;
     color: ${(props) => props.theme.dropdown.color};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     text-align: left;
     cursor: pointer;
 
@@ -45,7 +45,7 @@ const StyledWrapper = styled.div`
   }
 
   .mode-label {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.dropdown.mutedText};
     margin-bottom: 8px;
   }
@@ -131,7 +131,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.dropdown.mutedText};
     margin-bottom: 8px;
   }
@@ -143,7 +143,7 @@ const StyledWrapper = styled.div`
   }
 
   .active-badge {
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     padding: 2px 6px;
     border-radius: 4px;

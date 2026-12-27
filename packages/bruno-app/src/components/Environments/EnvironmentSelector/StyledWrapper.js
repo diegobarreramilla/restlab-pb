@@ -157,7 +157,7 @@ const Wrapper = styled.div`
 
     h3 {
       color: ${(props) => props.theme.text};
-      font-size: 1rem;
+      font-size: var(--t-font-size-lg);
       font-weight: 500;
       margin-bottom: 0.5rem;
       line-height: 1.4;

@@ -21,7 +21,7 @@ const StyledWrapper = styled.div`
   }
 
   .cause-text {
-    font-family: ${(props) => props.theme.font.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
     overflow-wrap: anywhere;
     user-select: text;
   }

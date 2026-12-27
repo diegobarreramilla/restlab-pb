@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 const StyledWrapper = styled.div`
   .title {
-    font-weight: 700;
+    font-weight: 600;
     color: ${(props) => props.theme.text};
   }
   
@@ -33,8 +33,6 @@ const StyledWrapper = styled.div`
       td {
         font-weight: 500;
         font-size: ${(props) => props.theme.font.size.sm};
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
         padding: 8px 0;
         border-bottom: 1px solid ${(props) => props.theme.table.border};
       }

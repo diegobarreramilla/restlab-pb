@@ -6,6 +6,8 @@ import { diffLines } from 'diff';
  */
 
 const MAX_COMPARED_LINES = 20000;
+// Two long bodies with nothing in common take many seconds, and the window does not answer meanwhile.
+const MAX_COMPARE_MS = 1500;
 const CONTEXT_LINES = 3;
 // Hiding fewer lines than this saves nothing: the note that replaces them takes a line too.
 const SMALLEST_GAP = 4;
@@ -90,8 +92,15 @@ const compareBodies = (before, after) => {
     return { comparable: false, reason: 'binary', identical: before?.dataBuffer === after?.dataBuffer };
   }
 
-  const oldText = responseBodyText(before);
-  const newText = responseBodyText(after);
+  let oldText;
+  let newText;
+  try {
+    oldText = responseBodyText(before);
+    newText = responseBodyText(after);
+  } catch (error) {
+    // Nested so many times that it cannot even be written.
+    return { comparable: false, reason: 'too-large', identical: false };
+  }
   if (oldText === newText) {
     return { comparable: true, identical: true, added: 0, removed: 0, rows: [] };
   }
@@ -101,7 +110,9 @@ const compareBodies = (before, after) => {
 
   let added = 0;
   let removed = 0;
-  const lines = diffLines(oldText, newText).flatMap((part) => {
+  const parts = diffLines(oldText, newText, { timeout: MAX_COMPARE_MS });
+  if (!parts) return { comparable: false, reason: 'too-large', identical: false };
+  const lines = parts.flatMap((part) => {
     const kind = part.added ? 'added' : part.removed ? 'removed' : 'same';
     const partLines = toLines(part.value);
     if (part.added) added += partLines.length;

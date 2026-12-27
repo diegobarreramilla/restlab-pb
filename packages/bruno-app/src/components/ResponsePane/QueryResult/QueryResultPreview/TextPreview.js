@@ -53,7 +53,7 @@ const TextPreview = memo(({ data, onLinkClick }) => {
   return (
     <div
       data-testid="text-preview-container"
-      className="p-4 font-mono text-[13px] whitespace-pre-wrap break-words overflow-auto overflow-x-hidden w-full max-w-full h-full"
+      className="p-4 font-mono text-sm whitespace-pre-wrap break-words overflow-auto overflow-x-hidden w-full max-w-full h-full"
     >
       {segments.slice(0, visibleCount).map((segment, index) =>
         segment.url ? (

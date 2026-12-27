@@ -14,7 +14,7 @@ const StyledWrapper = styled.div`
     border-radius: 6px;
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
 
     &.active {
@@ -34,7 +34,7 @@ const StyledWrapper = styled.div`
     padding: 0 6px;
     border: 1px solid ${(props) => props.theme.border.border1};
     border-radius: 999px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -47,7 +47,7 @@ const StyledWrapper = styled.div`
     gap: 8px;
     padding: 0 8px;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     cursor: pointer;
 
     &:hover,
@@ -66,12 +66,12 @@ const StyledWrapper = styled.div`
 
   .commit-meta {
     flex-shrink: 0;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
   .commit-hash {
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
+    font-family: var(--ui-mono);
   }
 
   .commit-files {
@@ -83,7 +83,7 @@ const StyledWrapper = styled.div`
   .empty {
     margin-top: 0.75rem;
     padding: 0 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.colors.text.muted};
   }
 `;

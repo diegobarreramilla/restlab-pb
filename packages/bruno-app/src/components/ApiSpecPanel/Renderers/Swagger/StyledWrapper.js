@@ -38,19 +38,19 @@ const StyledWrapper = styled.div`
         }
 
         .title {
-          font-size: 16px;
+          font-size: var(--t-font-size-lg);
           font-weight: 600;
           color: ${(props) => props.theme.text};
 
           small {
             padding: 2px 6px !important;
-            font-size: 10px;
+            font-size: var(--t-font-size-xs);
             vertical-align: middle;
             border-radius: 3px;
 
             pre {
               color: ${(props) => props.theme.text} !important;
-              font-size: 10px;
+              font-size: var(--t-font-size-xs);
             }
           }
         }
@@ -131,8 +131,8 @@ const StyledWrapper = styled.div`
           background: transparent !important;
 
           .opblock-summary-method {
-            font-size: 10px;
-            font-weight: 700;
+            font-size: var(--t-font-size-xs);
+            font-weight: 600;
             padding: 3px 8px;
             min-width: 50px;
             text-align: center;
@@ -319,24 +319,24 @@ const StyledWrapper = styled.div`
       }
 
       .model {
-        font-size: 11px;
+        font-size: var(--t-font-size-xs);
         color: ${(props) => props.theme.text};
         line-height: 1.4;
 
         .prop-type {
           color: ${(props) => props.theme.textLink};
-          font-size: 11px;
+          font-size: var(--t-font-size-xs);
         }
 
         .prop-format {
           color: ${(props) => props.theme.colors.text.muted};
-          font-size: 10px;
+          font-size: var(--t-font-size-xs);
         }
 
         span.prop-enum {
           display: block;
           color: ${(props) => props.theme.colors.text.muted};
-          font-size: 10px;
+          font-size: var(--t-font-size-xs);
         }
       }
 
@@ -350,7 +350,7 @@ const StyledWrapper = styled.div`
       /* Model expand/collapse toggle */
       .model-toggle {
         cursor: pointer;
-        font-size: 10px;
+        font-size: var(--t-font-size-xs);
         color: ${(props) => props.theme.colors.text.muted};
 
         &::after {
@@ -372,7 +372,7 @@ const StyledWrapper = styled.div`
       /* Model title (schema name) */
       .model-title {
         color: ${(props) => props.theme.text};
-        font-size: 12px;
+        font-size: var(--t-font-size-sm);
         font-weight: 600;
       }
 
@@ -399,7 +399,7 @@ const StyledWrapper = styled.div`
       }
 
       .json-schema-2020-12__title {
-        font-size: 12px !important;
+        font-size: var(--t-font-size-sm) !important;
         font-weight: 600;
         color: ${(props) => props.theme.text} !important;
       }
@@ -421,21 +421,21 @@ const StyledWrapper = styled.div`
         }
 
         button.json-schema-2020-12-expand-deep-button {
-          font-size: 10px !important;
+          font-size: var(--t-font-size-xs) !important;
           color: ${(props) => props.theme.colors.text.muted} !important;
           background: transparent !important;
           padding: 0 4px !important;
         }
 
         strong.json-schema-2020-12__attribute--primary {
-          font-size: 11px !important;
+          font-size: var(--t-font-size-xs) !important;
           color: ${(props) => props.theme.textLink} !important;
           font-weight: normal;
         }
       }
 
       .json-schema-2020-12-body {
-        font-size: 11px !important;
+        font-size: var(--t-font-size-xs) !important;
         margin-left: 16px;
         color: ${(props) => props.theme.text} !important;
 
@@ -447,27 +447,27 @@ const StyledWrapper = styled.div`
 
         /* property names */
         .json-schema-2020-12__title {
-          font-size: 11px !important;
+          font-size: var(--t-font-size-xs) !important;
           font-weight: normal;
           color: ${(props) => props.theme.text} !important;
         }
 
         /* type badges inside expanded schema */
         strong.json-schema-2020-12__attribute--primary {
-          font-size: 10px !important;
+          font-size: var(--t-font-size-xs) !important;
           color: ${(props) => props.theme.textLink} !important;
           font-weight: normal;
         }
 
         strong.json-schema-2020-12__attribute {
-          font-size: 10px !important;
+          font-size: var(--t-font-size-xs) !important;
           color: ${(props) => props.theme.colors.text.muted} !important;
           font-weight: normal;
         }
       }
 
       .json-schema-2020-12 {
-        font-size: 11px !important;
+        font-size: var(--t-font-size-xs) !important;
         margin: 0 !important;
         width: 100%;
         height: 100%;
@@ -529,13 +529,13 @@ const StyledWrapper = styled.div`
       /* Model collapse/expand all link */
       span.model-toggle {
         color: ${(props) => props.theme.colors.text.muted};
-        font-size: 10px;
+        font-size: var(--t-font-size-xs);
       }
 
       /* Brace styling in models */
       .brace-open, .brace-close {
         color: ${(props) => props.theme.colors.text.muted};
-        font-size: 11px;
+        font-size: var(--t-font-size-xs);
       }
 
       /* ── Code / Response blocks ── */

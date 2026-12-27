@@ -22,7 +22,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     min-width: 0;
   }
 
@@ -45,7 +45,7 @@ const StyledWrapper = styled.div`
     background-color: ${(props) => props.theme.background.surface1};
 
     .type-option {
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       line-height: 1;
       padding: 0.3rem 0.75rem;
       border-radius: ${(props) => props.theme.border.radius.sm};
@@ -69,7 +69,7 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.text};
 
     svg {

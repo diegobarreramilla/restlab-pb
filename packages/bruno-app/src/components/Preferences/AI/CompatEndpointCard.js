@@ -173,14 +173,14 @@ const CompatEndpointCard = ({
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <IconServer size={16} strokeWidth={1.5} className="provider-logo flex-shrink-0" />
           <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-[12.5px] truncate">{endpoint.name || t('PREFERENCES.UNNAMED_ENDPOINT')}</span>
+            <span className="font-semibold text-xs truncate">{endpoint.name || t('PREFERENCES.UNNAMED_ENDPOINT')}</span>
             {endpoint.baseURL && (
-              <span className="provider-status text-[10.5px] truncate">{endpoint.baseURL}</span>
+              <span className="provider-status text-2xs truncate">{endpoint.baseURL}</span>
             )}
           </div>
         </div>
         <div className="flex items-center gap-2.5 flex-shrink-0">
-          <span className={`provider-status inline-flex items-center gap-1.5 text-[11px] ${provider.configured ? 'configured' : ''}`}>
+          <span className={`provider-status inline-flex items-center gap-1.5 text-2xs ${provider.configured ? 'configured' : ''}`}>
             <span className={`status-dot w-[7px] h-[7px] rounded-full ${provider.configured ? 'configured' : ''}`} />
             {provider.configured
               ? t('PREFERENCES.ENABLED_MODELS_COUNT', { enabled: enabledModelsCount, count: models.length })
@@ -201,7 +201,7 @@ const CompatEndpointCard = ({
             {/* Endpoint details */}
             <div className="grid grid-cols-2 gap-2" onClick={stopBubble}>
               <div className="flex flex-col gap-1">
-                <label className="key-section-label text-[11px]" htmlFor={`endpoint-name-${endpoint.id}`}>
+                <label className="key-section-label text-2xs" htmlFor={`endpoint-name-${endpoint.id}`}>
                   {t('COMMON.NAME')}
                 </label>
                 <input
@@ -215,7 +215,7 @@ const CompatEndpointCard = ({
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="key-section-label text-[11px]" htmlFor={`endpoint-baseurl-${endpoint.id}`}>
+                <label className="key-section-label text-2xs" htmlFor={`endpoint-baseurl-${endpoint.id}`}>
                   {t('COMMON.BASE_URL')}
                 </label>
                 <input
@@ -235,7 +235,7 @@ const CompatEndpointCard = ({
 
             {/* API key */}
             <div>
-              <div className="key-section-label flex items-center justify-between gap-2 text-[11px] mb-1">
+              <div className="key-section-label flex items-center justify-between gap-2 text-2xs mb-1">
                 <span><Trans i18nKey="PREFERENCES.API_KEY_OPTIONAL" components={{ c0: <span className="opacity-60" /> }} /></span>
               </div>
 
@@ -338,7 +338,7 @@ const CompatEndpointCard = ({
               )}
 
               {pending && (
-                <div className="feedback flex items-center gap-1.5 text-[11px] px-2 py-1 mt-1.5" role="status">
+                <div className="feedback flex items-center gap-1.5 text-2xs px-2 py-1 mt-1.5" role="status">
                   <IconLoader2 size={12} className="spin" />
                   {t('PREFERENCES.SAVING_ENDPOINT')}
                 </div>
@@ -346,7 +346,7 @@ const CompatEndpointCard = ({
 
               {feedback && (
                 <div
-                  className={`feedback flex items-center gap-1.5 text-[11px] px-2 py-1 mt-1.5 ${feedback.type}`}
+                  className={`feedback flex items-center gap-1.5 text-2xs px-2 py-1 mt-1.5 ${feedback.type}`}
                   role="status"
                 >
                   {feedback.type === 'success' ? <IconCheck size={12} /> : <IconAlertCircle size={12} />}
@@ -357,10 +357,10 @@ const CompatEndpointCard = ({
 
             {/* Models */}
             <div className="flex flex-col gap-1.5" onClick={stopBubble}>
-              <div className="models-label-row flex items-center justify-between text-[11px]">
+              <div className="models-label-row flex items-center justify-between text-2xs">
                 <span>{t('PREFERENCES.MODELS')}</span>
                 {!provider.configured && (
-                  <span className="keyless-hint flex items-center gap-1.5 text-[11px] py-1">
+                  <span className="keyless-hint flex items-center gap-1.5 text-2xs py-1">
                     <IconAlertCircle size={12} />
                     {t('PREFERENCES.SET_A_BASE_URL_TO_ENABLE')}
                   </span>
@@ -368,7 +368,7 @@ const CompatEndpointCard = ({
               </div>
 
               {models.length === 0 && (
-                <div className="compat-models-empty text-[11px] px-2.5 py-2">
+                <div className="compat-models-empty text-2xs px-2.5 py-2">
                   <Trans i18nKey="PREFERENCES.NO_MODELS_YET_ADD_THE_MODEL" components={{ c0: <code />, c1: <code /> }} />
                 </div>
               )}
@@ -454,7 +454,7 @@ const CompatEndpointCard = ({
             <div className="flex justify-end pt-1" onClick={stopBubble}>
               <button
                 type="button"
-                className="compat-remove-endpoint inline-flex items-center gap-1 text-[11px] cursor-pointer"
+                className="compat-remove-endpoint inline-flex items-center gap-1 text-2xs cursor-pointer"
                 onClick={() => onRemoveEndpoint(endpoint.id)}
                 data-testid={`ai-endpoint-${endpoint.id}-remove`}
               >

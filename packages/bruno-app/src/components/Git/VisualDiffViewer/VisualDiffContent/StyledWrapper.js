@@ -24,7 +24,6 @@ const StyledWrapper = styled.div`
       font-size: ${(props) => props.theme.font.size.xs};
       font-weight: 600;
       color: ${(props) => props.theme.colors.text.muted};
-      text-transform: uppercase;
 
       &.old {
         border-right: 1px solid ${(props) => props.theme.border.border1};
@@ -160,7 +159,7 @@ const StyledWrapper = styled.div`
 
     .url {
       flex: 1;
-      font-family: 'Fira Code', monospace;
+      font-family: var(--ui-mono);
       font-size: ${(props) => props.theme.font.size.xs};
       color: ${(props) => props.theme.text};
       word-break: break-all;
@@ -245,12 +244,12 @@ const StyledWrapper = styled.div`
     }
 
     .key-cell {
-      font-family: 'Fira Code', monospace;
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.text};
     }
 
     .value-cell {
-      font-family: 'Fira Code', monospace;
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.colors.text.muted};
       word-break: break-all;
     }
@@ -285,7 +284,7 @@ const StyledWrapper = styled.div`
   .code-diff-content {
     max-height: 250px;
     overflow: auto;
-    font-family: 'Fira Code', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.5;
 
@@ -327,8 +326,6 @@ const StyledWrapper = styled.div`
     font-size: ${(props) => props.theme.font.size.xs};
     font-weight: 600;
     color: ${(props) => props.theme.colors.text.muted};
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     padding: 0.25rem 0.5rem;
     background: ${(props) => props.theme.sidebar.bg};
     border-radius: ${(props) => props.theme.border.radius.sm};
@@ -362,7 +359,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 0.5rem;
     padding: 0.25rem 0.5rem;
-    font-family: 'Fira Code', monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
 
     .status-code {
@@ -415,7 +412,7 @@ const StyledWrapper = styled.div`
     display: inline-block;
     padding: 0.125rem 0.375rem;
     font-size: ${(props) => props.theme.font.size.xs};
-    font-family: 'Fira Code', monospace;
+    font-family: var(--ui-mono);
     border-radius: ${(props) => props.theme.border.radius.sm};
     background: ${(props) => props.theme.sidebar.bg};
     border: 1px solid ${(props) => props.theme.border.border1};

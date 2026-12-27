@@ -15,7 +15,7 @@ const StyledWrapper = styled.div`
 
   .tab-method {
     font-family: var(--ui-mono);
-    font-size: 10.5px;
+    font-size: var(--t-font-size-xs);
     letter-spacing: 0.02em;
     flex-shrink: 0;
   }
@@ -25,7 +25,7 @@ const StyledWrapper = styled.div`
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
 
     // so that the name does not cutoff when italicized
     padding-right: 2px;

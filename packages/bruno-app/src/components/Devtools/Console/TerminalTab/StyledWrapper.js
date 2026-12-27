@@ -32,7 +32,7 @@ const StyledWrapper = styled.div`
   .terminal-sessions-header {
     padding: 6px 8px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     color: ${(props) => props.theme.text};
     border-bottom: 1px solid ${(props) => props.theme.border || 'rgba(255, 255, 255, 0.08)'};
     display: flex;
@@ -83,7 +83,7 @@ const StyledWrapper = styled.div`
   }
 
   .terminal-session-name {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     color: ${(props) => props.theme.text};
     overflow: hidden;
@@ -92,7 +92,7 @@ const StyledWrapper = styled.div`
   }
 
   .terminal-session-path {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.textSecondary || '#888'};
     overflow: hidden;
     text-overflow: ellipsis;
@@ -116,7 +116,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 12px;
     color: #888;
-    font-size: 14px;
+    font-size: var(--t-font-size-md);
     z-index: 10;
 
     svg {

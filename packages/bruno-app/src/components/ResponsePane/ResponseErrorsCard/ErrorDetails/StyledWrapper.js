@@ -17,8 +17,6 @@ const StyledWrapper = styled.div`
   .error-source-label {
     font-size: ${(props) => props.theme.font.size.xs};
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -27,7 +25,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     gap: 0.25rem;
     min-width: 0;
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
 
@@ -46,7 +44,7 @@ const StyledWrapper = styled.div`
   }
 
   .error-message {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
     font-weight: 500;
     white-space: pre-wrap;
@@ -75,7 +73,7 @@ const StyledWrapper = styled.div`
   }
 
   .error-stack-trace {
-    font-family: monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     line-height: 1.4;
     white-space: pre-wrap;

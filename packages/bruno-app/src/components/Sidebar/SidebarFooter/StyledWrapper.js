@@ -7,7 +7,7 @@ const StyledWrapper = styled.div`
   gap: 6px;
   padding: 10px 14px;
   border-top: 1px solid ${(props) => props.theme.sidebar.dragbar};
-  font-size: 11.5px;
+  font-size: var(--t-font-size-xs);
   color: var(--t-colors-text-muted);
 
   .sidebar-footer-line {

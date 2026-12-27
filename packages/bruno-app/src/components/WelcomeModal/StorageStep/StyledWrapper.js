@@ -14,7 +14,7 @@ const StyledWrapper = styled.div`
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.input.bg};
     color: ${(props) => props.theme.text};
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     line-height: 1.42857143;
     cursor: pointer;
     transition: border-color 0.15s ease;
@@ -39,7 +39,7 @@ const StyledWrapper = styled.div`
 
     .browse-label {
       flex-shrink: 0;
-      font-size: 0.75rem;
+      font-size: var(--t-font-size-sm);
       font-weight: 500;
       color: ${(props) => props.theme.primary.text};
     }
@@ -47,7 +47,7 @@ const StyledWrapper = styled.div`
 
   .location-hint {
     color: ${(props) => props.theme.colors.text.subtext0};
-    font-size: 0.75rem;
+    font-size: var(--t-font-size-sm);
     line-height: 1.4;
   }
 `;

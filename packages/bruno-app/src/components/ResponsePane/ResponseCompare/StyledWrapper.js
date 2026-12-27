@@ -71,8 +71,8 @@ const StyledWrapper = styled.div`
   .compare-body {
     margin: 0;
     overflow-x: auto;
-    font-family: ${(props) => props.theme.font?.codeFont || 'monospace'};
-    font-size: 12px;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-sm);
     line-height: 1.5;
     white-space: pre;
     border: 1px solid ${(props) => props.theme.border.subtle};

@@ -10,10 +10,10 @@ export const MOSAICO_PRESET = { mosaico: true, paneGap: 8, radius: 10 };
 // Panes edge to edge at the theme's own radius; what turning Mosaico off goes back to.
 export const CLASSIC_PRESET = { mosaico: false, paneGap: 4, radius: 6 };
 
-// RestLab's own look: IBM Plex and Mosaico. Keep in sync with the appearance defaults in
+// RestLab's own look: Geist and Mosaico. Keep in sync with the appearance defaults in
 // bruno-electron/src/store/preferences.js, which keeps the earlier look for whoever already had preferences.
 export const APPEARANCE_DEFAULTS = {
-  interfaceFont: 'plex',
+  interfaceFont: 'geist',
   interfaceFontSize: 13,
   density: 'comfortable',
   ...MOSAICO_PRESET,
@@ -24,6 +24,7 @@ export const APPEARANCE_DEFAULTS = {
 const SYSTEM_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
 export const INTERFACE_FONTS = {
+  geist: `Geist, ${SYSTEM_STACK}`,
   inter: `Inter, ${SYSTEM_STACK}`,
   plex: `"IBM Plex Sans", ${SYSTEM_STACK}`,
   system: SYSTEM_STACK
@@ -31,8 +32,9 @@ export const INTERFACE_FONTS = {
 
 const SYSTEM_MONO_STACK = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
 
-// Methods, addresses, timings and the status bar; IBM Plex Mono goes with IBM Plex Sans.
+// Only what a machine reads: methods, addresses, variables, values and code. Each family with its own.
 const MONO_FONTS = {
+  geist: `"Geist Mono", ${SYSTEM_MONO_STACK}`,
   inter: SYSTEM_MONO_STACK,
   plex: `"IBM Plex Mono", ${SYSTEM_MONO_STACK}`,
   system: SYSTEM_MONO_STACK
@@ -112,14 +114,26 @@ export const applyAppearanceToTheme = (theme, appearance, { windowTranslucent = 
 export const appearanceVariables = (appearance) => ({
   '--ui-font': INTERFACE_FONTS[appearance.interfaceFont],
   '--ui-mono': MONO_FONTS[appearance.interfaceFont],
+  // The title of a screen. The other sizes are the theme's `font.size`.
+  '--text-title': `${Number(((24 * appearance.interfaceFontSize) / 13).toFixed(1))}px`,
   '--pane-gap': `${appearance.paneGap}px`,
   '--pane-radius': `${appearance.radius}px`,
   ...DENSITY_VARIABLES[appearance.density]
 });
 
-// IBM Plex ships with the app as Latin woff2 files and is loaded only when chosen.
+// Geist and IBM Plex ship with the app as Latin woff2 files and are loaded only when chosen.
 export const loadAppearanceFonts = (appearance, codeFont) => {
   const loads = [];
+  if (appearance.interfaceFont === 'geist') {
+    loads.push(
+      import('@fontsource/geist/latin-400.css'),
+      import('@fontsource/geist/latin-500.css'),
+      import('@fontsource/geist/latin-600.css')
+    );
+  }
+  if (appearance.interfaceFont === 'geist' || /geist mono/i.test(codeFont || '')) {
+    loads.push(import('@fontsource/geist-mono/latin-400.css'), import('@fontsource/geist-mono/latin-500.css'));
+  }
   if (appearance.interfaceFont === 'plex') {
     loads.push(
       import('@fontsource/ibm-plex-sans/latin-400.css'),

@@ -26,7 +26,7 @@ const StyledWrapper = styled.div`
     border: none;
     border-radius: 4px;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-weight: 500;
     font-family: inherit;
     cursor: pointer;
@@ -49,7 +49,7 @@ const StyledWrapper = styled.div`
   .timeline-chip-count {
     color: ${(props) => props.theme.colors.text.muted};
     opacity: 0.6;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }

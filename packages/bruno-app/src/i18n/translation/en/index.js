@@ -30,10 +30,12 @@ import globalSearch from './global-search.json';
 import importReport from './import-report.json';
 import issueReport from './issue-report.json';
 import messages from './messages.json';
+import journey from './journey.json';
 import keybindings from './keybindings.json';
 import migration from './migration.json';
 import migrationBackups from './migration-backups.json';
 import mockServer from './mock-server.json';
+import moduleList from './module-list.json';
 import modules from './modules.json';
 import offline from './offline.json';
 import openapiSync from './openapi-sync.json';
@@ -100,10 +102,12 @@ export default {
   ...importReport,
   ...issueReport,
   ...messages,
+  ...journey,
   ...keybindings,
   ...migration,
   ...migrationBackups,
   ...mockServer,
+  ...moduleList,
   ...modules,
   ...offline,
   ...openapiSync,

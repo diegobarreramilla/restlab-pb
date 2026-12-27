@@ -76,13 +76,10 @@ const StyledWrapper = styled.div`
     }
   }
   .section-header {
-    font-family: var(--ui-mono);
-    font-size: 11px;
-    color: ${(props) => props.theme.colors.text.muted};
-    font-weight: 400;
-    margin: 6px 0 8px 0;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    font-size: var(--text-title);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 6px 0 14px 0;
   }
 `;
 

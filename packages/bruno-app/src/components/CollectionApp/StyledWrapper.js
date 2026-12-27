@@ -12,7 +12,7 @@ const StyledWrapper = styled.div`
     align-items: center;
     justify-content: space-between;
     padding: 0 0.25rem 0.5rem;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -37,7 +37,7 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.colors.text.muted};
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
 
     &:last-child { border-right: none; }
 

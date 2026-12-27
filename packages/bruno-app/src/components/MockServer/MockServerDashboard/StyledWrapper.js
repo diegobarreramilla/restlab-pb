@@ -61,7 +61,7 @@ const StyledWrapper = styled.div`
       gap: 5px;
       padding: 4px 10px;
       font-size: ${(props) => props.theme.font.size.sm};
-      font-family: monospace;
+      font-family: var(--ui-mono);
       border: 1px solid ${(props) => props.theme.input.border};
       border-radius: ${(props) => props.theme.border.radius.sm};
       background: transparent;

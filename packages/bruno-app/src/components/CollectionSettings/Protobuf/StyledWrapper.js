@@ -37,8 +37,6 @@ const StyledWrapper = styled.div`
         text-align: left;
         font-size: ${(props) => props.theme.font.size.xs};
         font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
         color: ${(props) => props.theme.table.thead.color};
         border: 1px solid ${(props) => props.theme.table.border};
         padding: 0.5rem 0.75rem;
@@ -82,7 +80,7 @@ const StyledWrapper = styled.div`
   .path-text {
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
-    font-family: monospace;
+    font-family: var(--ui-mono);
   }
 
   /* Empty state */

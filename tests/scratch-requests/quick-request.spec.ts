@@ -21,7 +21,7 @@ test.describe('Quick request from the workspace home', () => {
     await test.step('The home screen offers a quick request as the first section', async () => {
       const quickRequest = page.getByTestId('quick-request-section');
       await expect(quickRequest).toBeVisible();
-      await expect(quickRequest).toContainText('Quick request');
+      await expect(quickRequest).toContainText('New quick request');
       await expect(page.getByTestId('quick-request-button')).toBeVisible();
     });
 

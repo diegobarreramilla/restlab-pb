@@ -183,7 +183,6 @@ const StyledWrapper = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     color: ${(props) => props.theme.text};
-    letter-spacing: 0.2px;
   }
   .result-path {
     font-size: ${(props) => props.theme.font.size.sm};
@@ -191,10 +190,13 @@ const StyledWrapper = styled.div`
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    letter-spacing: 0.1px;
+  }
+  .result-path.is-url {
+    font-family: var(--ui-mono);
   }
   .method-badge {
-    font-size: 0.625rem;
+    font-family: var(--ui-mono);
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     padding: 2px 6px;
     border-radius: 4px;
@@ -261,12 +263,10 @@ const StyledWrapper = styled.div`
     }
   }
   .result-type {
-    font-size: 0.625rem;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.textLink};
     padding: 2px 6px;
     border-radius: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
     font-weight: 500;
     background: ${(props) => rgba(props.theme.textLink, 0.1)};
     border: 1px solid ${(props) => rgba(props.theme.textLink, 0.2)};
@@ -289,7 +289,7 @@ const StyledWrapper = styled.div`
       min-width: 6rem;
       text-align: right;
       color: ${(props) => props.theme.colors.text.muted};
-      font-family: var(--t-font-codeFont, monospace);
+      font-family: var(--ui-mono);
       font-size: ${(props) => props.theme.font.size.xs};
     }
   }
@@ -305,7 +305,6 @@ const StyledWrapper = styled.div`
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      letter-spacing: 0.1px;
       opacity: 0.8;
     }
   }
@@ -327,7 +326,6 @@ const StyledWrapper = styled.div`
     gap: 24px;
     color: ${(props) => props.theme.colors.text.muted};
     font-size: ${(props) => props.theme.font.size.sm};
-    letter-spacing: 0.2px;
     span {
       display: flex;
       align-items: center;

@@ -1,0 +1,21 @@
+meta {
+  name: Log in
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}/api/echo/json
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "token": "abc"
+  }
+}
+
+vars:post-response {
+  token: res.body.token
+}

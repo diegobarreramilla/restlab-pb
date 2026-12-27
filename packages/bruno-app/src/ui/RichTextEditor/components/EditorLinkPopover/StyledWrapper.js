@@ -49,7 +49,7 @@ const StyledWrapper = styled.div`
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 12px;
+      font-size: var(--t-font-size-sm);
 
       &:hover {
         text-decoration: underline;

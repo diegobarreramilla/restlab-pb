@@ -126,8 +126,8 @@ test.describe('DevTools Performance Tab', () => {
     await expect(consoleTab).toHaveClass(/active/);
     await expect(performanceTab).not.toHaveClass(/active/);
 
-    // Verify Console tab content is shown
-    await expect(page.locator('.console-empty')).toBeVisible();
+    // Its content is shown: empty, or with what the tests before this one left in the shared app.
+    await expect(page.locator('.console-empty, .logs-container')).toBeVisible();
 
     // Switch back to Performance tab
     await performanceTab.click();

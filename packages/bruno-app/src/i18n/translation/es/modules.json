@@ -2,6 +2,7 @@
   "MODULES": {
     "NAV": "Módulos",
     "REQUESTS": "Peticiones",
+    "JOURNEY": "Recorrido",
     "ENVIRONMENTS": "Entornos",
     "SPECIFICATION": "Especificación",
     "SIMULATOR": "Simulador",

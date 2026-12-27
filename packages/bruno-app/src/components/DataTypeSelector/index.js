@@ -65,7 +65,8 @@ const DataTypeSelector = ({ variable, resolvableVariables, onChange, compact = f
             ) : (
               <span className="type-label">{selectedType}</span>
             )}
-            <IconCaretDown className="caret-icon ml-1" size={14} strokeWidth={2} />
+            {/* In a narrow cell it would leave no room to click on the value. */}
+            {!compact && <IconCaretDown className="caret-icon ml-1" size={14} strokeWidth={2} />}
           </div>
         </MenuDropdown>
         {typeError && (

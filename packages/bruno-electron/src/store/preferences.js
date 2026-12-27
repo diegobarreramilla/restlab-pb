@@ -89,7 +89,7 @@ const defaultPreferences = {
   },
   // Keep in sync with APPEARANCE_DEFAULTS in bruno-app/src/themes/appearance.
   appearance: {
-    interfaceFont: 'plex',
+    interfaceFont: 'geist',
     interfaceFontSize: 13,
     density: 'comfortable',
     radius: 10,
@@ -425,7 +425,7 @@ class PreferencesStore {
 
     const hasExistingPreferences = Object.keys(preferences).length > 0;
 
-    // IBM Plex and Mosaico are the default look for new installs. Whoever had preferences before the appearance
+    // Geist and Mosaico are the default look for new installs. Whoever had preferences before the appearance
     // block existed keeps the look they had.
     if (hasExistingPreferences && !preferences.appearance) {
       preferences.appearance = { ...EARLIER_APPEARANCE };

@@ -49,6 +49,17 @@ The same comparison runs in a terminal or in CI, and exits with code 14 when the
 restlab check --drift ../my-api
 ```
 
+## Following a value from one request to the next
+
+A request often needs something another one answered: the token of the login, the id of the order just created. RestLab reads that from the collection itself, with nothing to draw or set up: a request **gives** the variables it saves after its response (in its variables, or with `bru.setVar` and `bru.setEnvVar` in a script) and **uses** the ones written as `{{name}}`.
+
+- Over each request, a thread shows the environment it starts from, the requests that give it values, and who uses its response. A solid line means the value is there; a dashed one, that it is not yet.
+- **Send the steps it needs** sends, in order, only the ones whose value is missing. When nothing is missing it sends them all again. It stops at the first one that fails and says which.
+- The count of values opens a table with each one, what it is now and where it comes from. Secrets stay hidden.
+- The **Journey** module (Alt+8) shows the whole collection joined that way. Choose a request to see what it takes and gives, and to send everything up to it.
+
+Sending the steps really sends them: if one creates an order, it creates another each time. Values built inside a script with a name that is not written out, such as `bru.setVar(name, …)`, cannot be followed.
+
 ## Documenting your API
 
 1. Open the menu of the collection, or of a folder, and choose **Generate Docs**.

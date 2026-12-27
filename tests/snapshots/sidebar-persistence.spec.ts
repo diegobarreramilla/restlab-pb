@@ -7,26 +7,26 @@ import { readSnapshot, waitForSnapshotFile } from '../utils/snapshot';
 import { SIDEBAR_WIDTH_KEY, SIDEBAR_COLLAPSED_KEY } from '../../packages/bruno-app/src/utils/common/localStorage';
 
 async function resizeSidebar(page: Page, targetWidth: number) {
-  const dragHandle = buildSidebarLocators(page).dragHandle();
-  await expect(dragHandle).toBeVisible({ timeout: 10000 });
+  const { dragHandle, sidebarContainer } = buildSidebarLocators(page);
+  await expect(dragHandle()).toBeVisible({ timeout: 10000 });
 
-  const handleBox = await dragHandle.boundingBox();
-  expect(handleBox).not.toBeNull();
+  // While the app is still settling the handle can move or be drawn again, and the drag gets lost.
+  await expect(async () => {
+    const handleBox = await dragHandle().boundingBox();
+    expect(handleBox).not.toBeNull();
+    const y = handleBox!.y + handleBox!.height / 2;
 
-  if (handleBox) {
-    // The drag handle might be partially overlapped by the main overview area due to z-index/absolute positioning.
-    // To ensure Playwright clicks the drag handle instead of the main area, we target the left edge (handleBox.x + 1).
-    await page.mouse.move(handleBox.x + 1, handleBox.y + handleBox.height / 2);
+    // The handle can be partly under the main area, so it is taken by its left edge.
+    await page.mouse.move(handleBox!.x + 1, y);
     await page.mouse.down();
     await page.waitForTimeout(100);
-
-    // Use Playwright's mouse API to simulate a real user dragging the handle
-    await page.mouse.move(targetWidth, handleBox.y + handleBox.height / 2, { steps: 20 });
+    await page.mouse.move(targetWidth, y, { steps: 20 });
     await page.waitForTimeout(100);
-
     await page.mouse.up();
-    await page.waitForTimeout(100);
-  }
+
+    const width = await sidebarContainer().evaluate((el: HTMLElement) => el.offsetWidth);
+    expect(Math.abs(width - targetWidth)).toBeLessThan(15);
+  }).toPass({ timeout: 15000 });
 }
 
 /**

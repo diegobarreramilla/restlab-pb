@@ -18,7 +18,22 @@ const StyledWrapper = styled.div`
   }
 
   .main {
-    padding-bottom: 1rem;
+    border-top: 1px solid var(--t-border-border0);
+  }
+
+  .request-pane {
+    padding: 8px 0 1rem;
+  }
+
+  /* What comes back lies in a well of its own, so what is sent and what is received never look alike. */
+  .response-pane {
+    padding: 8px 0 1rem;
+    background: var(--well);
+
+    div.CodeMirror,
+    .CodeMirror .CodeMirror-gutters {
+      background: transparent !important;
+    }
   }
 
   &.request-collapsed .query-url-wrapper,
@@ -40,17 +55,21 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 12px;
-    min-width: 12px;
+    width: 11px;
+    min-width: 11px;
+    /* Over the empty edge of the request: over the response it would take its clicks. */
+    margin: 0 1px 0 -12px;
     padding: 0;
     cursor: col-resize;
     background: transparent;
     position: relative;
+    z-index: 2;
 
     div.dragbar-handle {
       display: flex;
       height: 100%;
       width: 1px;
+      margin-left: auto;
       border-left: solid 1px ${(props) => props.theme.requestTabPanel.dragbar.border};
       pointer-events: none;
     }
@@ -80,12 +99,16 @@ const StyledWrapper = styled.div`
 
     div.dragbar-wrapper {
       width: 100%;
-      height: 12px;
+      height: 11px;
+      margin: -12px 0 1px;
       cursor: row-resize;
-      padding: 0 1rem;
+      padding: 0;
       position: relative;
 
+      align-items: flex-end;
+
       div.dragbar-handle {
+        margin-left: 0;
         width: 100%;
         height: 1px;
         border-left: none;

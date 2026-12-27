@@ -357,6 +357,8 @@ const createTransientRequest = async (
     // Find the + icon button (ActionIcon with aria-label="New Transient Request")
     const createButton = page.getByRole('button', { name: 'New Transient Request' });
     await createButton.waitFor({ state: 'visible', timeout: 5000 });
+    const openTabs = page.locator('.request-tab').filter({ hasText: 'Untitled' });
+    const openBefore = await openTabs.count();
 
     // Click the + icon to open the dropdown
     await createButton.click({
@@ -371,7 +373,8 @@ const createTransientRequest = async (
     await page.locator('.dropdown-item').filter({ hasText: requestType }).click();
 
     // Wait for the request tab to be active (transient requests show as "Untitled X")
-    await page.locator('.request-tab.active').waitFor({ state: 'visible' });
+    // Another one may be open already: it is the new one that counts.
+    await expect(openTabs).toHaveCount(openBefore + 1);
     await expect(page.locator('.request-tab.active')).toContainText('Untitled');
     await page.waitForTimeout(300);
   });

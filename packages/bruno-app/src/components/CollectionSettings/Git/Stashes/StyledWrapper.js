@@ -13,7 +13,7 @@ const StyledWrapper = styled.div`
     flex: 1;
     min-width: 0;
     padding: 4px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     border-radius: 6px;
     border: 1px solid ${(props) => props.theme.input.border};
     background: ${(props) => props.theme.input.bg};
@@ -25,7 +25,7 @@ const StyledWrapper = styled.div`
   .empty {
     margin-top: 0.5rem;
     padding: 0 8px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -34,7 +34,7 @@ const StyledWrapper = styled.div`
     align-items: baseline;
     gap: 10px;
     padding: 4px 8px;
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
   }
 
   .stash-name {
@@ -46,7 +46,7 @@ const StyledWrapper = styled.div`
   }
 
   .stash-meta {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -54,7 +54,7 @@ const StyledWrapper = styled.div`
     padding: 0;
     background: transparent;
     border: none;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.textLink};
     cursor: pointer;
 

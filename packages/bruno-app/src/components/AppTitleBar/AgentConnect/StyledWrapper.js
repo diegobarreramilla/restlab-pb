@@ -20,10 +20,9 @@ const StyledWrapper = styled.button`
   }
 
   .mcp-label {
-    font-size: 10.5px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     line-height: 1;
-    letter-spacing: 0.14em;
     color: color-mix(in srgb, ${(props) => props.theme.text} 55%, transparent);
     transition: color 200ms ease;
   }
@@ -49,9 +48,8 @@ const StyledWrapper = styled.button`
     margin-left: 8px;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     line-height: 1;
-    letter-spacing: 0.01em;
     color: color-mix(in srgb, ${(props) => props.theme.text} 75%, transparent);
   }
 

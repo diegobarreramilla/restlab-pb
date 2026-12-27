@@ -379,7 +379,8 @@ export const buildCommonLocators = (page: Page) => ({
     modal: () => page.locator('[data-testid="import-collection-modal"]'),
     locationModal: () => page.locator('[data-testid="import-collection-location-modal"]'),
     locationInput: () => page.locator('#collection-location'),
-    fileInput: () => page.locator('input[type="file"]'),
+    // Preferences, when its tab is open, has file inputs of its own.
+    fileInput: () => page.getByTestId('import-collection-modal').locator('input[type="file"]'),
     urlTab: () => page.getByTestId('url-tab'),
     urlInput: () => page.getByTestId('url-input'),
     urlImportButton: () => page.getByTestId('import-url-btn'),

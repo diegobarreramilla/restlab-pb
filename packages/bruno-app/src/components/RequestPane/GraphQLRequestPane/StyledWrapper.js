@@ -14,7 +14,7 @@ const StyledWrapper = styled.div`
     padding: 3px 10px;
     cursor: pointer;
     user-select: none;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
     gap: 4px;
     flex-shrink: 0;

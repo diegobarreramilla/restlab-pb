@@ -51,7 +51,7 @@ const StyledSessionList = styled.div`
   }
 
   .session-name {
-    font-size: 13px;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     color: ${(props) => props.theme.text};
     overflow: hidden;
@@ -69,7 +69,7 @@ const StyledSessionList = styled.div`
   }
 
   .session-path {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.textSecondary || '#888'};
     overflow: hidden;
     text-overflow: ellipsis;

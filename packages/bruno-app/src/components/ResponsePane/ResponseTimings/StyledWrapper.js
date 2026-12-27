@@ -30,8 +30,8 @@ const StyledWrapper = styled.div`
     row-gap: 2px;
     white-space: nowrap;
     margin-top: 6px;
-    font-family: var(--ui-mono);
-    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 

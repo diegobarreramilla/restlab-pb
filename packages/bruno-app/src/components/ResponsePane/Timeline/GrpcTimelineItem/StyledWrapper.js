@@ -84,7 +84,7 @@ const StyledWrapper = styled.div`
     }
 
     pre {
-      font-family: var(--font-family-mono);
+      font-family: var(--ui-mono);
       font-size: ${(props) => props.theme.font.size.xs};
       margin: 0;
     }
@@ -195,7 +195,7 @@ const StyledWrapper = styled.div`
 
     &,
     pre {
-      font-family: var(--font-family-mono);
+      font-family: var(--ui-mono);
     }
 
     pre {

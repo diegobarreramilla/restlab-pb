@@ -53,7 +53,7 @@ const StyledWrapper = styled.div`
       &.active {
         font-weight: ${(props) => props.theme.tabs.active.fontWeight} !important;
         color: ${(props) => props.theme.tabs.active.color} !important;
-        border-bottom: solid 1px ${(props) => props.theme.tabs.active.color} !important;
+        border-bottom: solid 2px var(--t-brand) !important;
       }
 
       .content-indicator {
@@ -62,8 +62,8 @@ const StyledWrapper = styled.div`
 
       .tab-count,
       sup {
-        font-family: var(--ui-mono);
-        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        font-size: var(--t-font-size-xs);
         font-weight: 400;
         line-height: 1;
         vertical-align: baseline;

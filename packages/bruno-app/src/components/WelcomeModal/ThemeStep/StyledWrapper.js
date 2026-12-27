@@ -20,7 +20,7 @@ const StyledWrapper = styled.div`
     background: transparent;
     color: ${(props) => props.theme.colors.text.subtext1};
     cursor: pointer;
-    font-size: 0.8125rem;
+    font-size: var(--t-font-size-base);
     font-weight: 500;
     transition: all 0.15s ease;
 
@@ -65,7 +65,7 @@ const StyledWrapper = styled.div`
     }
 
     .variant-name {
-      font-size: 0.6875rem;
+      font-size: var(--t-font-size-xs);
       color: ${(props) => props.theme.colors.text.subtext0};
       text-align: center;
       white-space: nowrap;

@@ -58,6 +58,10 @@ test.describe('What will be sent to the AI', () => {
       await expect(locators.aiPreview.generation.promptInput()).toBeVisible();
     });
 
+    // In a small window the popup can lie over the list of collections.
+    await page.keyboard.press('Escape');
+    await expect(locators.aiPreview.generation.promptInput()).toHaveCount(0);
+
     await closeAllCollections(page);
     await closeElectronApp(app);
   });

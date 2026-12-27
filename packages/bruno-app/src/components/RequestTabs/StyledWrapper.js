@@ -2,6 +2,7 @@ import styled from 'styled-components';
 
 const Wrapper = styled.div`
   position: relative;
+  container-type: inline-size;
 
   &::after {
     content: '';
@@ -14,11 +15,46 @@ const Wrapper = styled.div`
     z-index: 0;
   }
 
+  /* One row: whose requests these are, the open ones, and what can be done with all of them. */
+  .top-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-height: 44px;
+    padding: 0 12px 0 8px;
+  }
+
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    order: 2;
+    gap: 6px;
+    min-width: 0;
+    align-self: stretch;
+  }
+
+  .tab-bar.hidden {
+    display: none;
+  }
+
+  /* In a narrow window the open requests go to a row of their own. */
+  @container (max-width: 820px) {
+    .tab-bar {
+      flex-basis: 100%;
+      order: 4;
+      min-height: 38px;
+    }
+  }
+
   .scroll-chevrons.hidden {
     display: none;
   }
 
   .tabs-scroll-container {
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
     overflow-x: auto;
     overflow-y: clip;
 
@@ -38,7 +74,7 @@ const Wrapper = styled.div`
     padding: 0 3px;
     margin: 0;
     display: flex;
-    align-items: flex-end;
+    align-items: stretch;
     position: relative;
 
     &::-webkit-scrollbar {
@@ -49,11 +85,12 @@ const Wrapper = styled.div`
 
     li {
       display: inline-flex;
-      max-width: 180px;
+      align-items: center;
+      max-width: 200px;
       min-width: 80px;
       list-style: none;
       cursor: pointer;
-      font-size: 0.8125rem;
+      font-size: var(--t-font-size-base);
       position: relative;
       margin-right: 3px;
       color: ${(props) => props.theme.requestTabs.color};
@@ -112,7 +149,7 @@ const Wrapper = styled.div`
 
       &.active {
         color: ${(props) => props.theme.requestTabs.color};
-        box-shadow: inset 0 -1px 0 ${(props) => props.theme.requestTabs.color};
+        box-shadow: inset 0 -2px 0 var(--t-brand);
         z-index: 1;
       }
 

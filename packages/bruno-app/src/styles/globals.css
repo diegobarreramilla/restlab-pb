@@ -43,8 +43,8 @@
   --alpha-background-medium: 0.1 !important;
   --alpha-background-light: 0.07 !important;
   
-  --font-family: Consolas,Inconsolata,Droid Sans Mono,Monaco,monospace;
-  --font-family-mono: 'Fira Code', monospace;
+  --font-family: var(--ui-mono);
+  --font-family-mono: var(--ui-mono);
   --font-size-hint: .75rem;
   --font-size-inline-code: .8125rem;
   --font-size-body: 1rem; 
@@ -94,8 +94,8 @@
   --alpha-background-medium: 0.1 !important;
   --alpha-background-light: 0.07 !important;
   
-  --font-family: Consolas,Inconsolata,Droid Sans Mono,Monaco,monospace;
-  --font-family-mono: 'Fira Code', monospace;
+  --font-family: var(--ui-mono);
+  --font-family-mono: var(--ui-mono);
   --font-size-hint: .75rem;
   --font-size-inline-code: .8125rem;
   --font-size-body: 1rem; 
@@ -145,8 +145,7 @@ body {
   font-size: 1rem;
   color: rgb(52 52 52);
 
-  font-kerning: none;
-  text-rendering: optimizeSpeed;
+  font-kerning: normal;
   letter-spacing: normal;
   font-family: var(--ui-font, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif) !important;
   overflow-x: hidden;

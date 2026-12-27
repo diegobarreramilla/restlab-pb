@@ -6,7 +6,7 @@ const StyledWrapper = styled.div`
   height: 100%;
 
   .title {
-    font-weight: 700;
+    font-weight: 600;
     color: ${(props) => props.theme.text};
   }
 

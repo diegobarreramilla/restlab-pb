@@ -35,8 +35,6 @@ const StyledWrapper = styled.div`
     font-size: ${(props) => props.theme.font.size.sm};
     font-weight: 500;
     color: ${(props) => props.theme.colors.text.muted};
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   .pkg-section-count {
@@ -108,7 +106,7 @@ const StyledWrapper = styled.div`
     margin: 0 0 12px 0;
 
     code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--ui-mono);
       color: ${(props) => props.theme.text};
       font-size: 0.9em;
     }
@@ -168,7 +166,7 @@ const StyledWrapper = styled.div`
     border-radius: ${(props) => props.theme.border.radius.sm};
     background-color: ${(props) => props.theme.background.base};
     border: 1px solid ${(props) => props.theme.border.border2};
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
     color: ${(props) => props.theme.text};
   }
@@ -193,8 +191,6 @@ const StyledWrapper = styled.div`
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
     margin-bottom: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     font-weight: 500;
   }
 
@@ -210,7 +206,7 @@ const StyledWrapper = styled.div`
   .pkg-cmd-code {
     flex: 1;
     padding: 7px 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.sm};
     color: ${(props) => props.theme.text};
     white-space: nowrap;
@@ -293,7 +289,7 @@ const StyledWrapper = styled.div`
     max-height: 160px;
     overflow: auto;
     white-space: pre-wrap;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--ui-mono);
     width: 100%;
   }
 

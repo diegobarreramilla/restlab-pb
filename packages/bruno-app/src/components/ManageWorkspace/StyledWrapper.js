@@ -29,7 +29,7 @@ const StyledWrapper = styled.div`
   }
 
   .header-title {
-    font-size: 15px;
+    font-size: var(--t-font-size-md);
     font-weight: 600;
     color: ${(props) => props.theme.text};
   }

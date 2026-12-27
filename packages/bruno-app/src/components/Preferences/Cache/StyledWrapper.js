@@ -4,9 +4,7 @@ const StyledWrapper = styled.div`
   color: ${(props) => props.theme.text};
 
   .cache-section-title {
-    text-transform: uppercase;
     font-size: ${(props) => props.theme.font.size.sm};
-    letter-spacing: 0.05em;
     color: ${(props) => props.theme.colors.text.muted};
     margin-bottom: 0.75rem;
   }

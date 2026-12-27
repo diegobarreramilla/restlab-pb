@@ -5,7 +5,7 @@ const StyledWrapper = styled.div`
     height: calc(100vh - 9rem);
     background: ${(props) => props.theme.codemirror.bg};
     border: solid 1px ${(props) => props.theme.codemirror.border};
-    font-family: ${(props) => (props.font ? props.font : 'default')};
+    font-family: ${(props) => (props.font && props.font !== 'default' ? props.font : 'var(--ui-mono)')};
     font-size: ${(props) => props.theme.font.size.base};
     line-break: anywhere;
   }

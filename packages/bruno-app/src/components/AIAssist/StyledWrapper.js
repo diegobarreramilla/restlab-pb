@@ -54,11 +54,9 @@ export const PopupWrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     color: ${(props) => props.theme.text};
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 
     svg {
       color: ${(props) => props.theme.colors.accent};
@@ -94,7 +92,7 @@ export const PopupWrapper = styled.div`
   .popup-input {
     width: 100%;
     padding: 8px 10px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-family: inherit;
     line-height: 1.4;
     border-radius: ${(props) => props.theme.border.radius.sm};
@@ -129,7 +127,7 @@ export const PopupWrapper = styled.div`
 
   .suggestion-chip {
     padding: 3px 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     border: 1px solid ${(props) => props.theme.input.border};
     border-radius: 999px;
     background: ${(props) => props.theme.input.bg};
@@ -151,7 +149,7 @@ export const PopupWrapper = styled.div`
 
   .popup-error {
     padding: 6px 8px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     border-radius: ${(props) => props.theme.border.radius.sm};
     color: ${(props) => props.theme.colors.text.danger};
     background: ${(props) => props.theme.colors.bg.danger}15;
@@ -167,7 +165,7 @@ export const PopupWrapper = styled.div`
   }
 
   .popup-hint {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -175,7 +173,7 @@ export const PopupWrapper = styled.div`
     display: flex;
     align-items: baseline;
     gap: 10px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
   }
 
   .popup-link {
@@ -209,7 +207,7 @@ export const PopupWrapper = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -231,7 +229,7 @@ export const PopupWrapper = styled.div`
     align-items: center;
     gap: 6px;
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     font-weight: 400;
     border-radius: ${(props) => props.theme.border.radius.sm};
     border: 1px solid ${(props) => props.theme.button2.color.primary.border};
@@ -252,7 +250,7 @@ export const PopupWrapper = styled.div`
 
   .btn-secondary {
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     border-radius: ${(props) => props.theme.border.radius.sm};
     border: 1px solid ${(props) => props.theme.input.border};
     background: transparent;
@@ -277,10 +275,8 @@ export const PopupWrapper = styled.div`
   }
 
   .preview-label {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   /* ponytail: overflow on wrapper, not <pre>; same-element overflow+pre under-reports scrollWidth/Height under load */
@@ -294,8 +290,8 @@ export const PopupWrapper = styled.div`
 
     pre {
       margin: 0;
-      font-family: ${(props) => props.theme.font.monospace || 'monospace'};
-      font-size: 11.5px;
+      font-family: var(--ui-mono);
+      font-size: var(--t-font-size-xs);
       line-height: 1.5;
       color: ${(props) => props.theme.text};
       white-space: pre;
@@ -306,7 +302,7 @@ export const PopupWrapper = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -317,7 +313,7 @@ export const PopupWrapper = styled.div`
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
     cursor: pointer;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
 
     &.active {
       color: ${(props) => props.theme.text};

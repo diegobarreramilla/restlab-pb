@@ -7,7 +7,6 @@ const StyledWrapper = styled.div`
   .collections-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
   }
 
   .empty-state {
@@ -39,21 +38,24 @@ const StyledWrapper = styled.div`
   .collection-card {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid ${(props) => props.theme.sidebar.collection.item.hoverBg};
+    gap: 24px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--t-border-border0);
     cursor: pointer;
 
-    &:last-child {
-      border-bottom: none;
+    &:hover .collection-name {
+      text-decoration: underline;
+      text-decoration-color: var(--t-brand);
+      text-underline-offset: 4px;
     }
   }
 
-  .collection-icon-wrapper {
+  .collection-facts {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    gap: 18px;
     flex-shrink: 0;
+    font-size: ${(props) => props.theme.font.size.sm};
+    color: ${(props) => props.theme.colors.text.muted};
   }
 
   .collection-info {
@@ -69,7 +71,8 @@ const StyledWrapper = styled.div`
   }
 
   .collection-name {
-    font-size: ${(props) => props.theme.font.size.base};
+    font-size: var(--t-font-size-md);
+    font-weight: 500;
     color: ${(props) => props.theme.text};
     white-space: nowrap;
     overflow: hidden;
@@ -77,6 +80,7 @@ const StyledWrapper = styled.div`
   }
 
   .collection-path {
+    font-family: var(--ui-mono);
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
     white-space: nowrap;
@@ -91,7 +95,7 @@ const StyledWrapper = styled.div`
     margin-top: 2px;
     font-size: ${(props) => props.theme.font.size.xs};
     color: ${(props) => props.theme.colors.text.muted};
-    font-family: monospace;
+    font-family: var(--ui-mono);
     white-space: nowrap;
     overflow: hidden;
 

@@ -18,6 +18,7 @@ import VariablesEditor from 'components/VariablesEditor';
 import { DocExplorer } from '@usebruno/graphql-docs';
 
 import FileEditor from 'components/FileEditor';
+import Thread from 'components/Journey/Thread';
 import StyledWrapper from './StyledWrapper';
 import FolderSettings from 'components/FolderSettings';
 import { makeSelectCollectionWithGlobals, selectCollectionByUid, selectActiveWorkspace } from 'src/selectors/collections';
@@ -45,7 +46,7 @@ import { resolveMockServerInstance } from 'utils/mock-server/mock-server-instanc
 import CollapsedPanelIndicator from './CollapsedPanelIndicator';
 import { clampRequestHeightForResponse } from './paneSize';
 import { IconLoader2 } from '@tabler/icons';
-import { RunnerResults, CollectionSettings, Preferences, OpenAPISyncTab, MockServerDashboard } from 'components/ModuleScreens';
+import { RunnerResults, CollectionSettings, Preferences, OpenAPISyncTab, MockServerDashboard, JourneyMap } from 'components/ModuleScreens';
 import { usePaneTabUid, usePaneTab } from 'hooks/usePaneTab';
 import { useTranslation } from 'react-i18next';
 
@@ -519,6 +520,10 @@ const RequestTabPanel = () => {
     );
   }
 
+  if (focusedTab.type === 'journey') {
+    return <JourneyMap collection={collection} />;
+  }
+
   if (focusedTab.type === 'variables') {
     return (
       <ScopedPersistenceProvider scope={focusedTab.uid}>
@@ -690,6 +695,8 @@ const RequestTabPanel = () => {
       ? {
           height: `${Math.max(topPaneHeight, MIN_TOP_PANE_HEIGHT)}px`,
           minHeight: `${MIN_TOP_PANE_HEIGHT}px`,
+          // What opens above, such as the values of the thread, takes height from the request and never hides the response.
+          maxHeight: `max(${MIN_TOP_PANE_HEIGHT}px, calc(100% - ${MIN_BOTTOM_PANE_HEIGHT}px))`,
           width: '100%'
         }
       : {
@@ -703,6 +710,7 @@ const RequestTabPanel = () => {
         className={`flex flex-col flex-grow relative ${dragging ? 'dragging' : ''} ${isVerticalLayout ? 'vertical-layout' : ''
         } ${requestPaneCollapsed ? 'request-collapsed' : ''} ${responsePaneCollapsed ? 'response-collapsed' : ''}`}
       >
+        <Thread key={item.uid} item={item} collection={collection} />
         <div className="query-url-wrapper pt-3 pb-4 px-4">
           {renderQueryUrl()}
         </div>

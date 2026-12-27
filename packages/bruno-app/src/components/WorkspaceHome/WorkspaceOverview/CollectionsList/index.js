@@ -28,6 +28,21 @@ import ConnectGitRemote from './ConnectGitRemote';
 import RemoveGitRemote from './RemoveGitRemote';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
+import { mapOf } from 'utils/journey';
+
+/** What is in a collection, once it has been read from the disk. */
+const CollectionFacts = ({ collection }) => {
+  const { t } = useTranslation();
+  const { total, loose } = mapOf(collection);
+  if (!total) return null;
+  const linked = total - loose.length;
+  return (
+    <div className="collection-facts">
+      <span>{t('WORKSPACE_HOME.REQUESTS', { count: total })}</span>
+      {linked > 0 && <span>{t('JOURNEY.FACT_LINKED', { count: linked })}</span>}
+    </div>
+  );
+};
 
 const CollectionsList = ({ workspace }) => {
   const { t } = useTranslation();
@@ -347,9 +362,6 @@ const CollectionsList = ({ workspace }) => {
             >
               <div className="collection-info">
                 <div className="collection-header">
-                  <div className="collection-icon-wrapper">
-                    <IconBox size={18} strokeWidth={1.5} />
-                  </div>
                   <div className="collection-name">{collection.name}</div>
                   {!isDefaultWorkspace && collection.isGitBacked && (
                     <StatusBadge
@@ -375,6 +387,7 @@ const CollectionsList = ({ workspace }) => {
                   </div>
                 )}
               </div>
+              <CollectionFacts collection={collection} />
               <div className="collection-menu">
                 <Dropdown
                   style="new"

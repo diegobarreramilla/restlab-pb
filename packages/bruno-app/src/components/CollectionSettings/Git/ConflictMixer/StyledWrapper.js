@@ -3,13 +3,11 @@ import styled from 'styled-components';
 const StyledWrapper = styled.div`
   margin-top: 0.75rem;
   padding: 0 8px;
-  font-size: 13px;
+  font-size: var(--t-font-size-base);
 
   .mixer-title {
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -37,7 +35,7 @@ const StyledWrapper = styled.div`
     border: none;
     background: transparent;
     color: ${(props) => props.theme.colors.text.muted};
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     cursor: pointer;
 
     &.chosen {
@@ -47,7 +45,7 @@ const StyledWrapper = styled.div`
   }
 
   .mixer-why {
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 

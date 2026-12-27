@@ -7,8 +7,7 @@ const StyledWrapper = styled.div`
   flex-grow: 1;
   overflow: hidden;
 
-  &.split,
-  .mosaico & {
+  &.split {
     gap: var(--pane-gap, 4px);
     padding: var(--pane-gap, 4px);
   }
@@ -27,8 +26,7 @@ const StyledWrapper = styled.div`
     overflow: hidden;
   }
 
-  &.split .pane,
-  .mosaico & .pane {
+  &.split .pane {
     border: 1px solid var(--t-border-border1);
     border-radius: var(--pane-radius, var(--t-border-radius-base));
   }
@@ -44,8 +42,7 @@ const StyledWrapper = styled.div`
     pointer-events: none;
   }
 
-  &.split .app-preview-area,
-  .mosaico & .app-preview-area {
+  &.split .app-preview-area {
     inset: calc(var(--pane-gap, 4px) + 1px);
   }
 

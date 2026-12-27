@@ -2,7 +2,7 @@ import styled from 'styled-components';
 
 const Wrapper = styled.div`
   position: relative;
-  height: 36px;
+  height: 46px;
   display: flex;
   align-items: center;
   background: ${(props) => props.theme.sidebar.bg};
@@ -63,7 +63,7 @@ const Wrapper = styled.div`
     }
 
     .workspace-name {
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 500;
       color: ${(props) => props.theme.sidebar.color};
       white-space: nowrap;
@@ -79,29 +79,61 @@ const Wrapper = styled.div`
     }
   }
 
-  /* Center section - Bruno branding */
+  /* The middle is for finding: «Go to…» reaches every request, module and command. With the sidebar hidden the
+     modules stand here too, and scroll rather than hide the buttons on the right. */
   .titlebar-center {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
     display: flex;
     align-items: center;
-    gap: 6px;
-    pointer-events: none;
+    justify-content: center;
+    flex: 1 1 auto;
+    gap: 14px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 20px;
 
-    /* The modules take the room left between both sides instead of floating over them, so a narrow
-       window scrolls the modules rather than hiding the buttons on the right under them. */
     &.modules {
-      position: static;
-      transform: none;
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 100%;
-      justify-content: center;
-      overflow-x: auto;
-      scrollbar-width: none;
-      pointer-events: auto;
+      justify-content: flex-start;
+
+      nav {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
     }
+  }
+
+  .go-to {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 0 1 420px;
+    min-width: 96px;
+    height: 30px;
+    padding: 0 6px 0 12px;
+    border: 1px solid var(--t-border-border1);
+    border-radius: 8px;
+    background: ${(props) => props.theme.bg};
+    font-size: var(--t-font-size-sm);
+    color: var(--t-colors-text-muted);
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--t-border-border2);
+      color: var(--t-text);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--t-brand);
+      outline-offset: 1px;
+    }
+  }
+
+  .modules .go-to {
+    flex: 0 0 auto;
+    margin-left: auto;
+    gap: 12px;
   }
 
   /* The wordmark doubles as the Home button. */
@@ -123,7 +155,7 @@ const Wrapper = styled.div`
     }
   }
 
-  /* «Go to…» and «Appearance»: words in place of icons, with a 1 px rule. */
+  /* «Appearance»: a word in place of an icon. */
   .titlebar-text-button {
     display: inline-flex;
     align-items: center;
@@ -131,10 +163,10 @@ const Wrapper = styled.div`
     height: 24px;
     margin-left: 6px;
     padding: 0 9px;
-    border: 1px solid var(--t-border-border1);
+    border: 0;
     border-radius: 5px;
     background: transparent;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: var(--t-colors-text-muted);
     white-space: nowrap;
     cursor: pointer;
@@ -149,16 +181,11 @@ const Wrapper = styled.div`
     }
   }
 
-  .titlebar-text-button.go-to {
-    padding-right: 5px;
-  }
-
   .titlebar-shortcut {
     padding: 1px 5px;
     border-radius: 3px;
     background: ${(props) => props.theme.dropdown.hoverBg};
-    font-family: var(--ui-mono);
-    font-size: 10.5px;
+    font-size: var(--t-font-size-xs);
     color: var(--t-colors-text-muted);
   }
 
@@ -210,7 +237,7 @@ const Wrapper = styled.div`
     .workspace-name {
       flex: 1;
       min-width: 0;
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
       font-weight: 400;
       color: ${(props) => props.theme.dropdown.color};
       white-space: nowrap;
@@ -294,7 +321,7 @@ const Wrapper = styled.div`
   .window-controls {
     display: flex;
     align-items: stretch;
-    height: 36px;
+    height: 46px;
     margin-left: 8px;
     position: relative;
     z-index: 1000;

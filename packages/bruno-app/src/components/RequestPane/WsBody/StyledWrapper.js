@@ -22,7 +22,7 @@ const Wrapper = styled.div`
 
     p {
       color: ${(props) => props.theme.colors.text.muted};
-      font-size: 13px;
+      font-size: var(--t-font-size-base);
     }
   }
 
@@ -30,7 +30,7 @@ const Wrapper = styled.div`
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.875rem;
+    font-size: var(--t-font-size-md);
     color: ${(props) => props.theme.primary.text};
     cursor: pointer;
     background: none;

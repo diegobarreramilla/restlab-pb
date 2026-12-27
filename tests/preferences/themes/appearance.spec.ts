@@ -11,10 +11,12 @@ const savedAppearance = (userDataPath: string) => {
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).preferences?.appearance ?? {} : {};
 };
 
-const plexLoaded = (page) => page.evaluate(async () => {
+const fontLoaded = (page, family: string) => page.evaluate(async (name) => {
   await document.fonts.ready;
-  return [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'IBM Plex Sans' && face.status === 'loaded');
-});
+  return [...document.fonts].some((face) => face.family.replace(/"/g, '') === name && face.status === 'loaded');
+}, family);
+
+const plexLoaded = (page) => fontLoaded(page, 'IBM Plex Sans');
 
 test.describe('Appearance', () => {
   test.setTimeout(120000);
@@ -28,6 +30,14 @@ test.describe('Appearance', () => {
     await openPreferences(page);
     await selectPreferencesTab(page, 'Themes');
     expect(await plexLoaded(page)).toBe(false);
+
+    await test.step('Geist applies to the text and to the code letter', async () => {
+      await appearance.font('geist').click();
+      await expect.poll(() => rootStyle(page, '--ui-font')).toMatch(/^Geist/);
+      await expect.poll(() => rootStyle(page, '--ui-mono')).toMatch(/^"Geist Mono"/);
+      await expect.poll(() => fontLoaded(page, 'Geist')).toBe(true);
+      expect(await plexLoaded(page)).toBe(false);
+    });
 
     await test.step('IBM Plex Sans is loaded only once chosen', async () => {
       await appearance.font('plex').click();

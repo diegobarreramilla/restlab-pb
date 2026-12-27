@@ -18,11 +18,9 @@ const StyledWrapper = styled.div`
   }
 
   .panel-label {
-    font-size: 10px;
+    font-size: var(--t-font-size-xs);
     font-weight: 500;
     color: ${(props) => props.theme.colors.text.muted};
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
 
   .expand-icon {

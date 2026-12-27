@@ -102,9 +102,6 @@ const RequestTabs = () => {
     return null;
   }
 
-  const effectiveSidebarWidth = sidebarCollapsed ? 0 : leftSidebarWidth;
-  const maxTablistWidth = screenWidth - effectiveSidebarWidth - 150;
-
   const leftSlide = () => {
     scrollContainerRef.current?.scrollBy({
       left: -120,
@@ -126,7 +123,7 @@ const RequestTabs = () => {
         <NewRequest collectionUid={activeCollection?.uid} onClose={() => setNewRequestModalOpen(false)} />
       )}
       {collectionRequestTabs && collectionRequestTabs.length ? (
-        <>
+        <div className="top-row">
           {activeCollection && (
             <CollectionHeader
               collection={activeCollection}
@@ -134,7 +131,7 @@ const RequestTabs = () => {
             />
           )}
           {/* Hidden, not unmounted: each tab registers the Close Tab and Save keybindings of the active request. */}
-          <div className={classnames('flex items-center gap-2 pl-2', { hidden: !showTabBar })} ref={collectionTabsRef} data-testid="request-tab-bar">
+          <div className={classnames('tab-bar', { hidden: !showTabBar })} ref={collectionTabsRef} data-testid="request-tab-bar">
             <div className={classnames('scroll-chevrons', { hidden: !showChevrons })}>
               <ActionIcon size="lg" onClick={leftSlide} aria-label={t('REQUEST_TABS.LEFT_CHEVRON')} style={{ marginBottom: '3px' }}>
                 <IconChevronLeft size={18} strokeWidth={1.5} />
@@ -146,7 +143,7 @@ const RequestTabs = () => {
                 <IconHome2 size={18} strokeWidth={1.5}/>
               </div>
             </li> */}
-            <div className="tabs-scroll-container" style={{ maxWidth: maxTablistWidth }} ref={scrollContainerRef}>
+            <div className="tabs-scroll-container" ref={scrollContainerRef}>
               <ul role="tablist" ref={tabsRef}>
                 {collectionRequestTabs && collectionRequestTabs.length
                   ? collectionRequestTabs.map((tab, index) => {
@@ -201,7 +198,7 @@ const RequestTabs = () => {
                 </div>
               </li> */}
           </div>
-        </>
+        </div>
       ) : null}
     </StyledWrapper>
   );

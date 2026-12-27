@@ -18,7 +18,7 @@ const StyledWrapper = styled.div`
   padding: 0 8px;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--t-font-size-base);
 
   &:hover,
   &.selected {
@@ -29,7 +29,7 @@ const StyledWrapper = styled.div`
     flex-shrink: 0;
     width: 1rem;
     text-align: center;
-    font-size: 11px;
+    font-size: var(--t-font-size-xs);
     font-weight: 600;
     color: ${(props) => (STATUS_COLORS[props.$status] || STATUS_COLORS.modified)(props.theme)};
   }
@@ -48,7 +48,7 @@ const StyledWrapper = styled.div`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};
   }
 
@@ -69,7 +69,7 @@ const StyledWrapper = styled.div`
     padding: 0;
     background: transparent;
     border: none;
-    font-size: 12px;
+    font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.textLink};
     cursor: pointer;
 

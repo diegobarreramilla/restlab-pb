@@ -72,8 +72,8 @@ const AutocompletePane = ({
       <div className="autocomplete-card">
         <div className="autocomplete-header flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[12.5px] font-semibold">{t('PREFERENCES.INLINE_AUTOCOMPLETE')}</span>
-            <span className="autocomplete-sub text-[11px]">
+            <span className="text-xs font-semibold">{t('PREFERENCES.INLINE_AUTOCOMPLETE')}</span>
+            <span className="autocomplete-sub text-2xs">
               {t('PREFERENCES.GHOST_TEXT_SUGGESTIONS_IN_PRE_REQUEST')}
             </span>
           </div>
@@ -88,15 +88,15 @@ const AutocompletePane = ({
 
       <div className={`autocomplete-card ${enabled ? '' : 'dimmed'}`}>
         {blockerMessage && (
-          <div className="autocomplete-blocker px-3.5 py-3 text-[11px]">
+          <div className="autocomplete-blocker px-3.5 py-3 text-2xs">
             {blockerMessage}
           </div>
         )}
 
         <div className="autocomplete-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[11.5px] font-medium">{t('PREFERENCES.MODEL')}</span>
-            <span className="autocomplete-sub text-[10.5px]">
+            <span className="text-2xs font-medium">{t('PREFERENCES.MODEL')}</span>
+            <span className="autocomplete-sub text-2xs">
               {hasUsableModel
                 ? t('PREFERENCES.LIGHTWEIGHT_MODELS_ARE_RECOMMENDED_FOR_SPEED')
                 : t('PREFERENCES.NO_MODEL_AVAILABLE_YET')}
@@ -122,8 +122,8 @@ const AutocompletePane = ({
 
         <div className="autocomplete-row flex items-center justify-between gap-3 px-3.5 py-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <span className="text-[11.5px] font-medium">{t('PREFERENCES.TRIGGER')}</span>
-            <span className="autocomplete-sub text-[10.5px]">
+            <span className="text-2xs font-medium">{t('PREFERENCES.TRIGGER')}</span>
+            <span className="autocomplete-sub text-2xs">
               {activeTrigger && t(activeTrigger.descriptionKey, { shortcut: `${getPlatformModifierKey()}+\\` })}
             </span>
           </div>
@@ -150,8 +150,8 @@ const AutocompletePane = ({
 
         <div className="autocomplete-row px-3.5 py-3">
           <div className="flex flex-col gap-1">
-            <span className="text-[11.5px] font-medium">{t('PREFERENCES.KEYMAP')}</span>
-            <div className="autocomplete-keymap text-[10.5px]">
+            <span className="text-2xs font-medium">{t('PREFERENCES.KEYMAP')}</span>
+            <div className="autocomplete-keymap text-2xs">
               <Trans
                 i18nKey="PREFERENCES.AUTOCOMPLETE_KEYMAP"
                 components={{ tab: <kbd />, mod: <kbd>{getPlatformModifierKey()}</kbd>, right: <kbd />, esc: <kbd />, backslash: <kbd /> }}
