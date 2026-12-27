@@ -9,11 +9,11 @@ describe('BrandLogo', () => {
     const { container } = render(<BrandLogo width={48} />);
 
     expect(screen.getByTestId('brand-logo')).toHaveAttribute('width', '48');
-    expect(container.querySelector('rect[fill="currentColor"]')).not.toBeNull();
+    expect(container.querySelector('rect[stroke="currentColor"]')).not.toBeNull();
     expect(container.innerHTML).toContain('var(--t-brand)');
   });
 
-  it('cuts the letter out with a mask, so the background shows through in any theme', () => {
+  it('hides the shadow behind the letter with a mask', () => {
     const { container } = render(<BrandLogo width={48} />);
 
     const mask = container.querySelector('mask');

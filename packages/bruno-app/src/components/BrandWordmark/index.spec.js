@@ -10,7 +10,7 @@ describe('BrandWordmark', () => {
 
     expect(screen.getByTestId('brand-wordmark')).toHaveAttribute('height', '15');
     const [rest, lab] = container.querySelectorAll('path');
-    expect(rest).toHaveAttribute('fill', 'currentColor');
+    expect(rest).toHaveAttribute('stroke', 'currentColor');
     expect(lab.getAttribute('style')).toContain('var(--t-brand)');
   });
 
