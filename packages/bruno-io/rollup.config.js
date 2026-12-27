@@ -39,6 +39,6 @@ module.exports = [
         maxWorkers: Math.max(1, os.availableParallelism())
       })
     ],
-    external: (id) => isBuiltin(id) || id.startsWith('@usebruno/')
+    external: (id) => isBuiltin(id) || id.startsWith('@usebruno/') || id === 'express' || id === 'cors'
   }
 ];

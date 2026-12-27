@@ -1,0 +1,30 @@
+{
+  "RESPONSE_CHECK": {
+    "MENU": "Así está bien…",
+    "TITLE": "Así está bien",
+    "TEST_NAME": "La respuesta sigue bien",
+    "INTRO": "Convierte esta respuesta en un test de la petición: falla cuando el estado, un campo o un valor deja de ser el mismo. Aquí ves todo lo que escribe.",
+    "ADD_FIRST": "Convertir esta respuesta en un test",
+    "SENDING": "Enviando la petición otra vez para ver qué cambia siempre…",
+    "REPEATED": "La petición se envió otra vez. De lo que cambió entre las dos respuestas solo se comprueba el tipo.",
+    "NOT_REPEATED": "Un {{method}} no se envía otra vez, porque podría cambiar datos. Las fechas, los identificadores y los tokens se reconocen por su forma.",
+    "REPEAT_FAILED": "No se pudo enviar la petición otra vez: {{message}} Solo se miró la respuesta en pantalla.",
+    "STATUS_DIFFERS": "El servidor respondió {{first}} y después {{second}}. Un test necesita el mismo estado en las dos: envía la petición otra vez y vuelve a intentarlo.",
+    "WITH_VALUES": "Comprobar también los valores",
+    "WITH_VALUES_HINT": "Sin ellos, el test solo comprueba que cada campo esté y su tipo.",
+    "VALUES": "Valores escritos en el test",
+    "LOOSE": "Solo se comprueba su tipo",
+    "IS_CUT": "La respuesta es muy grande: sus niveles más profundos quedan fuera.",
+    "REASON_CHANGES": "cambia",
+    "REASON_OPTIONAL": "no siempre está",
+    "REASON_LIST": "lista: los campos de sus elementos",
+    "REASON_DATE": "fecha",
+    "REASON_IDENTIFIER": "identificador",
+    "REASON_SECRET": "parece secreto",
+    "REASON_LONG": "texto largo",
+    "CODE": "El test",
+    "ADD": "Añadir a Tests",
+    "REPLACE": "Reemplazar el test anterior",
+    "ADDED": "Test añadido. Guarda la petición para conservarlo."
+  }
+}

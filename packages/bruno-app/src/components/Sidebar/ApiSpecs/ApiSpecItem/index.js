@@ -3,7 +3,6 @@ import { showInFolder } from 'providers/ReduxStore/slices/collections/actions';
 import MenuDropdown from 'ui/MenuDropdown';
 import ActionIcon from 'ui/ActionIcon';
 import { useSidebarAccordion } from 'components/Sidebar/SidebarAccordionContext';
-import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
 import { isApiSpecTabForPathname } from 'utils/api-specs';
 import { isOpenApiSpec } from 'utils/importers/openapi-collection';
 import brunoPath from 'utils/common/path';
@@ -24,7 +23,6 @@ const ApiSpecItem = ({ apiSpec }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const { dropdownContainerRef } = useSidebarAccordion();
-  const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
   const menuDropdownRef = useRef(null);
 
   const isActive = useSelector((state) => {
@@ -73,7 +71,6 @@ const ApiSpecItem = ({ apiSpec }) => {
   };
 
   const menuItems = getApiSpecMenuItems({
-    isMockServerEnabled,
     handlers: {
       'generate-collection': handleGenerateCollection,
       'generate-mock-server': () => setMockServerModal(true),
@@ -94,7 +91,7 @@ const ApiSpecItem = ({ apiSpec }) => {
       {generateCollectionModal && (
         <GenerateCollectionFromSpec apiSpec={apiSpec} onClose={() => setGenerateCollectionModal(false)} />
       )}
-      {mockServerModal && isMockServerEnabled && (
+      {mockServerModal && (
         <CreateMockServerModal
           defaultSourceType="spec"
           defaultApiSpecUid={apiSpec.uid}

@@ -1,11 +1,10 @@
 const { ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { buildMockResponsesFromSpec } = require('@usebruno/io');
 const { getWorkspaceApiSpecs, validateWorkspacePath } = require('../../utils/workspace-config');
 const { parseAndValidateApiSpec } = require('../../utils/apiSpecs');
 const mockServer = require('../../app/mock-server/mock-server');
-const { preferencesUtil } = require('../../store/preferences');
-const { buildMockResponsesFromSpec } = require('../../app/mock-server/mock-spec-routes');
 const { t } = require('../../i18n');
 const {
   appendMockResponses,
@@ -81,9 +80,6 @@ const registerMockServerIpc = (mainWindow) => {
   });
 
   ipcMain.handle('renderer:mock-server-start', async (_event, payload) => {
-    if (!preferencesUtil.isBetaFeatureEnabled('mock-server')) {
-      return { success: false, error: t('ERRORS.MOCK_SERVERS_ARE_NOT_AVAILABLE_IN_THIS_VERSION') };
-    }
     try {
       const result = await mockServer.start(payload);
       return { success: true, ...result };
@@ -173,7 +169,7 @@ const registerMockServerIpc = (mainWindow) => {
         response.response.body.type = payload.bodyType;
       }
       const savedResponse = saveMockResponse(payload, response);
-      const routeResult = await mockServer.reloadRoutesFromStore(payload.mockServerUid, payload);
+      const routeResult = await mockServer.refreshRoutes(payload.mockServerUid, payload);
       return { success: true, response: savedResponse, routes: routeResult?.routes || [] };
     } catch (err) {
       return { success: false, error: err.message };
@@ -187,7 +183,7 @@ const registerMockServerIpc = (mainWindow) => {
       validateWorkspacePath(location.workspacePath);
 
       const savedResponse = saveMockResponse(location, response);
-      const routeResult = await mockServer.reloadRoutesFromStore(location.mockServerUid, location);
+      const routeResult = await mockServer.refreshRoutes(location.mockServerUid, location);
       return { success: true, response: savedResponse, routes: routeResult?.routes || [] };
     } catch (err) {
       return { success: false, error: err.message };
@@ -201,7 +197,7 @@ const registerMockServerIpc = (mainWindow) => {
       validateWorkspacePath(location.workspacePath);
 
       deleteMockResponse(location, responseUid);
-      const routeResult = await mockServer.reloadRoutesFromStore(location.mockServerUid, location);
+      const routeResult = await mockServer.refreshRoutes(location.mockServerUid, location);
       return { success: true, responseUid, routes: routeResult?.routes || [] };
     } catch (err) {
       return { success: false, error: err.message };
@@ -215,7 +211,7 @@ const registerMockServerIpc = (mainWindow) => {
       validateWorkspacePath(location.workspacePath);
 
       const storedResponses = setMockServerResponses(location, responses || []);
-      const routeResult = await mockServer.reloadRoutesFromStore(location.mockServerUid, location);
+      const routeResult = await mockServer.refreshRoutes(location.mockServerUid, location);
       return { success: true, responses: storedResponses, routes: routeResult?.routes || [] };
     } catch (err) {
       return { success: false, error: err.message };
@@ -273,7 +269,7 @@ const registerMockServerIpc = (mainWindow) => {
       const location = { mockServerUid: sourceMockServerUid, workspacePath };
       const targetLocation = { mockServerUid: targetMockServerUid, workspacePath };
       const responses = cloneMockServerResponses(location, targetLocation);
-      await mockServer.reloadRoutesFromStore(targetMockServerUid, {
+      await mockServer.refreshRoutes(targetMockServerUid, {
         mockServerUid: targetMockServerUid,
         workspacePath
       });
@@ -305,7 +301,7 @@ const registerMockServerIpc = (mainWindow) => {
       }
 
       const createdResponses = appendMockResponses({ ...location, workspacePath }, generatedResponses);
-      await mockServer.reloadRoutesFromStore(location.mockServerUid, { ...location, workspacePath });
+      await mockServer.refreshRoutes(location.mockServerUid, { ...location, workspacePath });
 
       return {
         success: true,

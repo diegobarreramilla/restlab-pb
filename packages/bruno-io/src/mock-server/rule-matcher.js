@@ -1,4 +1,17 @@
-const { isSensitiveName, REDACTED_VALUE } = require('../../utils/redaction');
+import vm from 'vm';
+
+const HIDDEN_VALUE = '<redacted>';
+const PATTERN_TIMEOUT_MS = 250;
+
+// Some patterns take hours on a short text (`^(a+)+$`), and the server shares its process with the app. Only a
+// script of its own can be stopped; one that is, matches nothing.
+const matchesPattern = (pattern, text) => {
+  try {
+    return vm.runInNewContext('new RegExp(pattern).test(text)', { pattern, text }, { timeout: PATTERN_TIMEOUT_MS });
+  } catch {
+    return false;
+  }
+};
 
 const getJsonPathValue = (body, jsonPath) => {
   if (body === undefined || body === null) {
@@ -59,11 +72,7 @@ const compareValues = (operator, actual, expected) => {
   switch (operator) {
     case 'matches':
     case 'regex': // legacy alias
-      try {
-        return new RegExp(expectedText).test(actualText);
-      } catch {
-        return false;
-      }
+      return matchesPattern(expectedText, actualText);
     case 'contains':
       return actualText.includes(expectedText);
     case 'not_equals':
@@ -74,12 +83,12 @@ const compareValues = (operator, actual, expected) => {
   }
 };
 
-const redactActualValue = (key, actual) => {
+const redactActualValue = (key, actual, isSensitiveName) => {
   if (actual === undefined || actual === null) {
     return null;
   }
 
-  return isSensitiveName(key) ? REDACTED_VALUE : actual;
+  return isSensitiveName?.(key) ? HIDDEN_VALUE : actual;
 };
 
 const evaluateCondition = (condition, context) => {
@@ -91,7 +100,7 @@ const evaluateCondition = (condition, context) => {
   return compareValues(condition.operator || 'equals', actual, condition.value);
 };
 
-const evaluateConditionDetail = (condition, context) => {
+const evaluateConditionDetail = (condition, context, isSensitiveName) => {
   if (!condition?.target) {
     return {
       pass: true,
@@ -110,7 +119,7 @@ const evaluateConditionDetail = (condition, context) => {
     key: condition.key || '',
     operator: condition.operator || 'equals',
     expected: condition.value ?? null,
-    actual: redactActualValue(condition.key, actual)
+    actual: redactActualValue(condition.key, actual, isSensitiveName)
   };
 };
 
@@ -129,7 +138,7 @@ const matchesRules = (rules, context) => {
     : results.every(Boolean);
 };
 
-const evaluateRulesDetail = (rules, context) => {
+const evaluateRulesDetail = (rules, context, isSensitiveName) => {
   const conditions = rules?.conditions || [];
 
   if (!conditions.length) {
@@ -142,7 +151,7 @@ const evaluateRulesDetail = (rules, context) => {
   }
 
   const operator = rules?.operator === 'OR' ? 'OR' : 'AND';
-  const conditionResults = conditions.map((condition) => evaluateConditionDetail(condition, context));
+  const conditionResults = conditions.map((condition) => evaluateConditionDetail(condition, context, isSensitiveName));
   const matched = operator === 'OR'
     ? conditionResults.some((result) => result.pass)
     : conditionResults.every((result) => result.pass);
@@ -168,7 +177,11 @@ const buildRequestContext = (req) => {
   };
 };
 
-const evaluateResponseCandidates = (candidates, context) => {
+/**
+ * Picks the response for a request and explains why. `isSensitiveName` says which header, parameter or field
+ * names must not show the value that arrived.
+ */
+const evaluateResponseCandidates = (candidates, context, { isSensitiveName } = {}) => {
   const trace = {
     candidates: [],
     selectedResponseUid: null,
@@ -183,7 +196,7 @@ const evaluateResponseCandidates = (candidates, context) => {
   }
 
   const evaluated = candidates.map((candidate) => {
-    const ruleEval = evaluateRulesDetail(candidate.rules, context);
+    const ruleEval = evaluateRulesDetail(candidate.rules, context, isSensitiveName);
     return {
       candidate,
       ruleEval,
@@ -224,7 +237,7 @@ const selectMatchingResponse = (candidates, context) => (
   evaluateResponseCandidates(candidates, context).selected
 );
 
-module.exports = {
+export {
   buildRequestContext,
   compareValues,
   evaluateCondition,

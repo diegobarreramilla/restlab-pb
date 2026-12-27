@@ -65,11 +65,21 @@ Una petición suele necesitar algo que respondió otra: el token del inicio de s
 - El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
 - El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
 - Para repetir un camino como prueba, elige ahí su última petición. **Abrir en Ejecuciones** prepara una ejecución solo con esos pasos, en orden. **Copiar comando** da lo mismo para la terminal o CI, con el entorno que tengas elegido. Añade pruebas o aserciones a los pasos: sin ellas, un paso se da por bueno siempre que el servidor responda, aunque sea con un código de error. El comando lee los archivos guardados, y los valores secretos no están en ellos: pásalos con `--env-var nombre=valor`.
-- En Ejecuciones, RestLab avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. El orden vale hasta que cierres la app. No se escribe en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección.
+- En Ejecuciones, RestLab avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. Las peticiones que eliges y su orden se quedan en tu equipo para la próxima vez que abras la app; **Restablecer**, encima de la lista, vuelve a todas. No se escriben en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección.
 - Si el servidor responde 401 y las credenciales las da otra petición, la respuesta ofrece **Enviar “Log in” y repetir**: envía esa petición y después la tuya con el token nuevo. Dice qué va a enviar, y no envía nada hasta que lo pulsas.
 - El módulo Recorrido también encuentra **conexiones posibles**: peticiones HTTP y GraphQL que envían un valor fijo que está en la respuesta de otra, recibida desde que abriste la app o guardada como ejemplo. Elige cuáles conectar y después guarda las peticiones. Las marcadas como dudosas coinciden solo por el nombre o por un valor muy común, así que empiezan sin elegir. No se miran los valores puestos en la colección o en una carpeta, ni los cuerpos XML o de texto.
 
 Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez. No se pueden seguir los valores que un script guarda con un nombre que no está escrito, como `bru.setVar(nombre, …)`.
+
+## Convertir una respuesta buena en un test
+
+Cuando una respuesta está bien, elige *Así está bien* en su menú, o *Convertir esta respuesta en un test* en la pestaña Tests. RestLab escribe un test que falla cuando el estado, un campo o un valor deja de ser el mismo.
+
+- **Lo que siempre cambia queda fuera.** Un `GET` se envía una vez más, y de lo que difiere entre las dos respuestas solo se comprueba el tipo. Los demás métodos no se envían otra vez: las fechas, los identificadores y los tokens se reconocen por su forma.
+- **Ves todo lo que escribe.** Los valores aparecen en una lista antes de aceptar, y puedes quitar cualquiera, o todos. Lo que parece una credencial o está en una variable secreta no se escribe nunca; una dirección de correo, solo si la marcas.
+- **Las listas** se comprueban por los campos de sus elementos, no por sus valores.
+
+Es código normal en los *Tests* de la petición: puedes editarlo, y `restlab run` también lo ejecuta. Si lo haces otra vez, reemplaza al anterior.
 
 ## Documentar tu API
 
@@ -82,6 +92,20 @@ La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados.
 Quien la lea puede pulsar **Descargar** para llevársela entera en PDF, en Markdown o como colección para abrir en RestLab.
 
 En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
+
+## Servidores simulados
+
+Un servidor simulado responde en tu equipo en lugar del real, para que puedas construir una interfaz o probar un error antes de que exista el backend. Solo escucha en este equipo y nunca llama a otro.
+
+Créalo desde la sección **Servidores simulados** de la barra lateral, el menú de una colección o el menú de una especificación de API:
+
+- **Desde una colección.** Cada ejemplo guardado se convierte en una respuesta. Una petición sin ejemplos responde 200 con un JSON vacío hasta que la cambies, y RestLab dice cuántas hay.
+- **Desde una especificación de API.** Cada código de estado que describe el archivo OpenAPI se convierte en una respuesta, con su ejemplo o con datos creados a partir de su esquema. Las rutas cuelgan de la dirección de `servers`: con `https://api.test/v1`, `/pets` responde en `/v1/pets`.
+- **Independiente.** Escribes tú las respuestas.
+
+Cuando una ruta tiene varias respuestas, las **reglas** eligen una por un parámetro de la consulta, una cabecera o un campo del cuerpo. Una respuesta sin reglas atiende lo que las demás no. Los ejemplos de una misma ruta con distintos parámetros de consulta reciben sus reglas solos.
+
+El **Registro de peticiones** muestra cada llamada, la respuesta elegida y por qué. Los servidores simulados se guardan en la carpeta `mocks/` del espacio de trabajo: siguen ahí cuando vuelves a abrir la app y puedes tenerlos en git.
 
 ## Tu agente de código
 

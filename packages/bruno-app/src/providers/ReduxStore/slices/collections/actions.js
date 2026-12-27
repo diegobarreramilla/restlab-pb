@@ -78,6 +78,7 @@ import {
   driftFixApplied,
   connectionsApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
+  updateRunnerChoice,
   updateRunnerData,
   updateActiveConnections,
   saveRequest as _saveRequest,
@@ -109,8 +110,7 @@ import {
 } from './index';
 
 import { each } from 'lodash';
-import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, setSidebarRevealRequest, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
-import { restoreCollectionTabs } from 'providers/ReduxStore/slices/mock-server/actions';
+import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, restoreTabs, setSidebarRevealRequest, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
 import { clearOpenApiSyncTabState } from 'providers/ReduxStore/slices/openapi-sync';
 import { removeCollectionFromWorkspace } from 'providers/ReduxStore/slices/workspaces';
 import { resolveRequestFilename } from 'utils/common/platform';
@@ -606,6 +606,32 @@ const extractPromptVariablesForRequest = async (item, collection) => {
     } catch (error) {
       return reject(error);
     }
+  });
+};
+
+/**
+ * Sends a request with the active environment and resolves with its answer without changing anything on screen:
+ * no response, Timeline entry, test result or variable. Rejects with 'cancelled' when the user leaves a question
+ * for a variable's value.
+ */
+export const sendRequestSilently = ({ item, collectionUid, cancelTokenUid }) => async (dispatch, getState) => {
+  const { collections, globalEnvironments } = getState();
+  const collection = findCollectionByUid(collections.collections, collectionUid);
+  const collectionCopy = cloneForSending(collection);
+  collectionCopy.globalEnvironmentVariables = getGlobalEnvironmentVariables(globalEnvironments);
+  collectionCopy.globalEnvironmentUids = getGlobalEnvironmentUids(globalEnvironments);
+  const itemCopy = cloneForSending(item);
+  collectionCopy.promptVariables = await extractPromptVariablesForRequest(itemCopy, collectionCopy) ?? {};
+
+  return callIpc('renderer:send-silently', {
+    item: itemCopy,
+    collection: collectionCopy,
+    environment: resolveEnvironmentInheritance({
+      environments: collectionCopy.environments,
+      targetEnvironment: findEnvironmentInCollection(collectionCopy, collectionCopy.activeEnvironmentUid)
+    }),
+    runtimeVariables: collectionCopy.runtimeVariables,
+    cancelTokenUid
   });
 };
 
@@ -3226,7 +3252,7 @@ export const openCollectionEvent = (uid, pathname, brunoConfig, options = {}) =>
         .then((snapshotLookups) => hydrateCollectionTabs(
           existingCollection,
           dispatch,
-          restoreCollectionTabs,
+          restoreTabs,
           snapshotLookups,
           workspacePathname,
           true
@@ -3520,6 +3546,10 @@ export const hydrateCollectionWithUiStateSnapshot = (payload) => (dispatch, getS
         }
       }
 
+      if (collectionUid && collectionSnapshotData.runnerChoice && collection.runnerChoice === undefined) {
+        dispatch(updateRunnerChoice({ collectionUid, runnerChoice: collectionSnapshotData.runnerChoice }));
+      }
+
       // todo: add any other redux state that you want to save
 
       resolve();
@@ -3681,7 +3711,7 @@ export const mountCollection
             const collection = getState().collections.collections.find((c) => c.uid === collectionUid);
             if (collection?.pathname) {
               if (!skipTabRestore) {
-                await hydrateCollectionTabs(collection, dispatch, restoreCollectionTabs, null, workspacePathname);
+                await hydrateCollectionTabs(collection, dispatch, restoreTabs, null, workspacePathname);
               }
 
               const collectionSnapshotState = await window.ipcRenderer

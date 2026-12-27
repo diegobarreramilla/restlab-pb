@@ -16,7 +16,7 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Una sesión caducada se arregla con un clic.** Cuando el servidor rechaza el token y otra petición de la colección lo da, la respuesta ofrece enviar esa y repetir la tuya.
 * **Tus peticiones se conectan solas.** El módulo Recorrido encuentra los valores fijos que tiene la respuesta de otra petición, como un token o un número de pedido, y cambia los que aceptes por variables, todos a la vez.
 * **Un camino se convierte en prueba.** En el módulo Recorrido, lleva una petición y todos los pasos que necesita a Ejecuciones, en orden, o copia el comando que los ejecuta en la terminal o en CI.
-* **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti.
+* **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti. Las peticiones que eliges y su orden siguen ahí cuando vuelves a abrir la app.
 * **La comparación con el código conoce campos, tipos y cabeceras.** Con una descripción OpenAPI, el resumen de la colección enumera lo que a cada petición le falta, lo que envía sin estar descrito y lo que envía con otro tipo.
 * **Y añade lo que falta.** Acepta el arreglo propuesto y la petición gana los parámetros, las cabeceras y los campos obligatorios que le faltan, con los valores de ejemplo de la descripción.
 * **Lo ves sin buscarlo.** Junto a Peticiones, la barra lateral dice cuántas diferencias hay con tu proyecto. Púlsalas para ver la lista.
@@ -31,9 +31,17 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Un servidor MCP local.** Enciéndelo en Preferencias › Agente y Claude Code, Codex, Cursor u otro agente podrá leer la última petición que falló, con las líneas de log del servidor y la ruta en tu código. Solo escucha en tu equipo y está apagado hasta que lo enciendes.
 * **Propone, y tú decides.** El agente puede volver a enviar una petición para comprobar su arreglo, y deja sus cambios en tus peticiones sin guardar para que los revises. Los valores secretos no los ve.
 
+### Servidores simulados
+
+* **Una API que responde antes de existir.** Crea un servidor simulado desde los ejemplos de una colección o desde un archivo OpenAPI, y elige la respuesta con reglas. Solo escucha en tu equipo.
+
 ### Prueba quién puede leer qué
 
 Probar la autorización, en el menú de una petición, la envía otra vez sin credenciales o como otro entorno, y muestra si el servidor la rechaza. Funciona contra tu equipo y los servidores que indiques que son tuyos.
+
+### Así está bien
+
+Convierte una respuesta buena en un test con un clic. RestLab envía otra vez un GET para dejar fuera lo que siempre cambia, y te enseña cada valor antes de escribirlo.
 
 ### Ejecuta con datos
 

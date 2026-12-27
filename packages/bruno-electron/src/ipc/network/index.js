@@ -548,7 +548,11 @@ const fetchGqlSchemaHandler = async (event, endpoint, environment, _request, col
   }
 };
 
-const registerNetworkIpc = (mainWindow) => {
+/**
+ * What a send needs to run its request, scripts, assertions and tests. Everything it reports goes through
+ * `mainWindow.webContents.send`; `dialogWindow` is the real window, for the questions it asks.
+ */
+const createRequestPipeline = (mainWindow, dialogWindow = mainWindow) => {
   const onConsoleLog = (type, args) => {
     console[type](...args);
 
@@ -557,8 +561,6 @@ const registerNetworkIpc = (mainWindow) => {
       args
     });
   };
-
-  const { sendRunnerRequestSent, sendRunnerResponseReceived } = createRunnerExchangeEmitters(mainWindow);
 
   const notifyScriptExecution = ({
     channel, // 'main:run-request-event' | 'main:run-folder-event'
@@ -775,10 +777,9 @@ const registerNetworkIpc = (mainWindow) => {
     return scriptResult;
   };
 
-  const runRequest = async ({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground = false, callerBru = null, parentExecutionMode = null, parentRunnerEventData = null, parentRequestUid = null, parentUnresolvedVariables = null, permit }) => {
+  const runRequest = async ({ item, collection, envVars, processEnvVars, runtimeVariables, runInBackground = false, callerBru = null, parentExecutionMode = null, parentRunnerEventData = null, parentRequestUid = null, parentUnresolvedVariables = null, permit, cancelTokenUid = uuid() }) => {
     const collectionUid = collection.uid;
     const collectionPath = collection.pathname;
-    const cancelTokenUid = uuid();
     // Nested bru.runRequest() invocations have no item.requestUid; inherit the parent's
     // so script-driven variable updates aren't dropped by the renderer's requestUid gate.
     const requestUid = item.requestUid || parentRequestUid || uuid();
@@ -1015,7 +1016,7 @@ const registerNetworkIpc = (mainWindow) => {
         return Promise.reject(preRequestError);
       }
 
-      if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
+      if (!(await confirmFilesOutsideCollection({ mainWindow: dialogWindow, item, requestData: request.data, collection }))) {
         return Promise.reject(new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT')));
       }
       await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
@@ -1359,6 +1360,55 @@ const registerNetworkIpc = (mainWindow) => {
     }
   };
 
+  return { onConsoleLog, notifyScriptExecution, appendScriptErrorResult, sendVariableUpdates, resetOauth2Credentials, runPreRequest, runPostResponse, runRequest };
+};
+
+// The cookie jar is one for the whole app, so the window is told of its changes even by a silent send.
+const SILENT_SEND_CHANNELS = new Set(['main:cookies-update', 'main:console-log']);
+
+/**
+ * Sends a request and only returns its answer: the variables its scripts set, its tests and its Timeline entry
+ * reach no one.
+ */
+const createSilentSend = ({ mainWindow }) => {
+  const { runRequest } = createRequestPipeline({
+    webContents: { send: (channel, ...args) => SILENT_SEND_CHANNELS.has(channel) && mainWindow.webContents.send(channel, ...args) }
+  }, mainWindow);
+
+  return async ({ item, collection, environment, runtimeVariables = {}, cancelTokenUid }) => {
+    const response = await runRequest({
+      item,
+      collection,
+      envVars: getEnvVars(environment || {}),
+      processEnvVars: getProcessEnvVars(collection.uid),
+      runtimeVariables,
+      permit: createSendPermit({ mainWindow, collection, environment }),
+      cancelTokenUid
+    });
+    if (response.stream) {
+      response.stream.destroy();
+      return { error: 'streaming-response' };
+    }
+    const { stream, sseChunks, cancelTokenUid: usedToken, ...answer } = response;
+    deleteCancelToken(usedToken);
+    return answer;
+  };
+};
+
+const registerNetworkIpc = (mainWindow) => {
+  const {
+    onConsoleLog,
+    notifyScriptExecution,
+    appendScriptErrorResult,
+    sendVariableUpdates,
+    resetOauth2Credentials,
+    runPreRequest,
+    runPostResponse,
+    runRequest
+  } = createRequestPipeline(mainWindow);
+
+  const { sendRunnerRequestSent, sendRunnerResponseReceived } = createRunnerExchangeEmitters(mainWindow);
+
   /**
    * Extract prompt variables from a request
    * Tries to respect the hierarchy of the variables and avoid unnecessary prompts as much as possible
@@ -1454,6 +1504,10 @@ const registerNetworkIpc = (mainWindow) => {
     }
     return response;
   });
+
+  // The same request again, to compare its answer with the one on screen.
+  const sendSilently = createSilentSend({ mainWindow });
+  ipcMain.handle('renderer:send-silently', (event, params) => sendSilently(params));
 
   ipcMain.handle('clear-oauth2-cache', async (event, uid, url, credentialsId) => {
     return new Promise((resolve, reject) => {
@@ -2377,6 +2431,7 @@ const registerAllNetworkIpc = (mainWindow) => {
 };
 
 module.exports = registerAllNetworkIpc;
+module.exports.createSilentSend = createSilentSend;
 module.exports.configureRequest = configureRequest;
 module.exports.finishRequestForSending = finishRequestForSending;
 module.exports.getCertsAndProxyConfig = getCertsAndProxyConfig;

@@ -1,6 +1,5 @@
 const { ipcRenderer, contextBridge, webUtils, shell } = require('electron');
 const { isBenchmarkEnabled } = require('./utils/benchmark');
-const { hiddenBetaFeatures } = require('./store/hidden-features');
 const { isRendererChannel } = require('./utils/ipc-channel-allowlist');
 const {
   recordIpcInvokeStart,
@@ -12,7 +11,6 @@ const benchmarkEnabled = isBenchmarkEnabled();
 
 contextBridge.exposeInMainWorld('isPlaywright', process.env.PLAYWRIGHT === 'true');
 contextBridge.exposeInMainWorld('isBenchmarkBuild', benchmarkEnabled);
-contextBridge.exposeInMainWorld('hiddenBetaFeatures', hiddenBetaFeatures());
 
 if (benchmarkEnabled) {
   contextBridge.exposeInMainWorld('benchmarkDrainIpcEvents', drainIpcEvents);

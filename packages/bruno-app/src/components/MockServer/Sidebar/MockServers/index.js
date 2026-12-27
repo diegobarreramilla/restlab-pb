@@ -128,7 +128,7 @@ const MockServerItem = React.memo(({
       ? {
           id: 'stop',
           leftSection: IconPlayerStop,
-          label: isStopping ? 'Stopping...' : t('MOCK_SERVER.STOP_SERVER'),
+          label: isStopping ? t('MOCK_SERVER.STOPPING') : t('MOCK_SERVER.STOP_SERVER'),
           disabled: isStopping,
           testId: `mock-server-sidebar-stop-${instance.uid}`,
           onClick: handleStop
@@ -136,7 +136,7 @@ const MockServerItem = React.memo(({
       : {
           id: 'start',
           leftSection: IconPlayerPlay,
-          label: isStarting ? 'Starting...' : t('MOCK_SERVER.START_SERVER'),
+          label: isStarting ? t('MOCK_SERVER.STARTING') : t('MOCK_SERVER.START_SERVER'),
           disabled: isStarting,
           testId: `mock-server-sidebar-start-${instance.uid}`,
           onClick: handleStart

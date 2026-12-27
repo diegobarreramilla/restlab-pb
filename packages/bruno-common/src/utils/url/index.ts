@@ -252,11 +252,17 @@ const extractMockRoutePath = (rawUrl: unknown, { preserveTemplateVars = false } 
   }
 
   let cleaned = String(rawUrl).trim();
-  cleaned = cleaned.replace(/^\{\{[^}]+\}\}/, '');
+  // A leading variable is the host, or the start of one: `{{host}}:{{port}}/x`, `{{protocol}}://{{host}}/x`.
+  cleaned = cleaned.replace(/^\{\{[^}]+\}\}(?::\/\/[^/?#]*|:(?:\d+|\{\{[^}]+\}\})(?=[/?#]|$))?/, '');
+
+  // `new URL` would encode the variables left, so they travel as plain words while the address is read.
+  const variables: string[] = [];
+  const restoreVariables = (text: string) => text.replace(/restlabvar(\d+)x/g, (_, index) => variables[Number(index)]);
 
   if (cleaned.startsWith('http://') || cleaned.startsWith('https://')) {
     try {
-      cleaned = new URL(cleaned).pathname;
+      const readable = cleaned.replace(/\{\{[^}]+\}\}/g, (variable) => `restlabvar${variables.push(variable) - 1}x`);
+      cleaned = restoreVariables(new URL(readable).pathname);
     } catch {
       const withoutScheme = cleaned.replace(/^https?:\/\//, '');
       const slashIndex = withoutScheme.indexOf('/');

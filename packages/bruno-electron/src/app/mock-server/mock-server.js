@@ -1,28 +1,38 @@
-const express = require('express');
-const cors = require('cors');
 const http = require('http');
 const https = require('https');
-const net = require('net');
 const { BrowserWindow } = require('electron');
-const { v4: uuidv4 } = require('uuid');
-const { preferencesUtil } = require('../../store/preferences');
-const { staysOnThisMachine } = require('../strict-network');
-const { buildRouteMapFromMockResponses, countRouteResponses } = require('./mock-response-routes');
-const { buildRequestContext, evaluateResponseCandidates } = require('./mock-rule-matcher');
+const { createMockServer, buildRouteMap, isPortFree } = require('@usebruno/io');
+const { readMockResponses, countsOf } = require('./mock-response-routes');
+const { isSensitiveName } = require('../../utils/redaction');
 const { APP_NAME } = require('../../branding');
 const { t } = require('../../i18n');
-const DEFAULT_GATEWAY_PORT = 4000;
 
+/**
+ * The simulated servers of the app: which ones run, on which port, and what the window is told about them.
+ * The server itself, shared with the CLI, is in @usebruno/io (mock-server).
+ */
+
+const DEFAULT_GATEWAY_PORT = 4000;
 const MAX_LOG_ENTRIES = 500;
 const LOG_FLUSH_MS = 300;
-const MAX_AVAILABLE_ROUTES = 50;
 const LOCALHOST_IPV4 = '127.0.0.1';
-const DEFAULT_CORS_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'];
 
-const collections = new Map();
+// Read when they are said, so that they follow the language of the app.
+const SERVER_TEXTS = {
+  noRoute: () => t('ERRORS.NO_MOCK_RESPONSE_FOUND'),
+  noRouteHint: () => t('MOCK_SERVER.NO_ROUTE_HINT'),
+  noRuleMatch: () => t('ERRORS.NO_MATCHING_MOCK_RESPONSE'),
+  noRuleMatchHint: () => t('MOCK_SERVER.NO_RULE_MATCH_HINT'),
+  bodyNotValidJson: ({ detail }) => t('MOCK_SERVER.BODY_NOT_VALID_JSON', { detail }),
+  bodyNotRead: ({ detail }) => t('MOCK_SERVER.BODY_NOT_READ', { detail }),
+  responseFailed: () => t('MOCK_SERVER.RESPONSE_FAILED'),
+  corsPreflight: () => t('MOCK_SERVER.CORS_PREFLIGHT'),
+  automaticOptions: () => t('MOCK_SERVER.AUTOMATIC_OPTIONS')
+};
+
+const runningServers = new Map();
 const pendingLogBroadcasts = new Map();
 let logFlushTimer = null;
-const isolatedServers = new Map();
 let _mainWindow = null;
 
 const setMainWindow = (mainWindow) => {
@@ -30,7 +40,7 @@ const setMainWindow = (mainWindow) => {
 };
 
 const resolveMockServerLocation = (mockServerUid, location = {}) => {
-  const running = collections.get(mockServerUid);
+  const running = runningServers.get(mockServerUid);
   if (running) {
     return {
       mockServerUid,
@@ -48,74 +58,29 @@ const resolveMockServerLocation = (mockServerUid, location = {}) => {
   };
 };
 
-const resolveRouteMap = (mockServerUid, location = {}) => {
-  const running = collections.get(mockServerUid);
-  if (running?.routeMap) {
-    return running.routeMap;
-  }
-
-  const resolvedLocation = resolveMockServerLocation(mockServerUid, location);
-  if (!resolvedLocation.mockServerUid || !resolvedLocation.workspacePath) {
-    return new Map();
-  }
-
-  return buildRouteMapFromMockResponses(resolvedLocation);
-};
-
 const getRouteCounts = (mockServerUid, location = {}) => {
+  const running = runningServers.get(mockServerUid);
+  if (running) {
+    return running.server.counts();
+  }
+
+  if (!mockServerUid || !location.workspacePath) {
+    return { routeCount: 0, exampleCount: 0 };
+  }
+
   try {
-    const routeMap = resolveRouteMap(mockServerUid, location);
-    return {
-      routeCount: routeMap.size,
-      exampleCount: countRouteResponses(routeMap)
-    };
+    return countsOf(buildRouteMap(readMockResponses({ mockServerUid, workspacePath: location.workspacePath })));
   } catch (err) {
     console.warn(`[MockServer] Could not count routes for ${mockServerUid}: ${err.message}`);
-    return {
-      routeCount: 0,
-      exampleCount: 0
-    };
+    return { routeCount: 0, exampleCount: 0 };
   }
 };
 
-const getUsedPorts = () => {
-  const ports = new Set();
-  for (const { port } of isolatedServers.values()) {
-    if (port) ports.add(port);
-  }
-  return ports;
-};
+const getUsedPorts = () => new Set(Array.from(runningServers.values(), ({ port }) => port));
 
-const isPortUsedByMockServer = (port, mockServerUid = null) => {
-  for (const [uid, isolated] of isolatedServers.entries()) {
-    if (isolated.port === port && uid !== mockServerUid) {
-      return true;
-    }
-  }
-
-  return false;
-};
-
-// Connect probe, not bind. On macOS, bind(127.0.0.1) can succeed while another
-// process already holds *:port (e.g. OrbStack), so a bind check falsely reports free.
-const isPortAvailable = (port) => new Promise((resolve) => {
-  const socket = net.connect({ port, host: LOCALHOST_IPV4 });
-  let settled = false;
-  const finish = (available) => {
-    if (settled) {
-      return;
-    }
-    settled = true;
-    socket.removeAllListeners();
-    socket.destroy();
-    resolve(available);
-  };
-
-  socket.setTimeout(250);
-  socket.once('connect', () => finish(false));
-  socket.once('timeout', () => finish(false));
-  socket.once('error', () => finish(true));
-});
+const isPortUsedByMockServer = (port, mockServerUid = null) => (
+  Array.from(runningServers.entries()).some(([uid, running]) => running.port === port && uid !== mockServerUid)
+);
 
 const checkPortAvailable = async (port, { mockServerUid = null, additionalUsedPorts = [] } = {}) => {
   const normalizedPort = Number(port);
@@ -133,11 +98,11 @@ const checkPortAvailable = async (port, { mockServerUid = null, additionalUsedPo
   }
 
   // Editing/saving settings for a running mock: the connect probe would see our own listener.
-  if (mockServerUid && isolatedServers.get(mockServerUid)?.port === normalizedPort) {
+  if (mockServerUid && runningServers.get(mockServerUid)?.port === normalizedPort) {
     return { available: true, reason: null };
   }
 
-  if (!(await isPortAvailable(normalizedPort))) {
+  if (!(await isPortFree(normalizedPort))) {
     return { available: false, reason: 'system' };
   }
 
@@ -163,10 +128,6 @@ const assertIsolatedPortAvailable = async (requestedPort, mockServerUid) => {
   return port;
 };
 
-const resolveIsolatedPort = async (requestedPort, mockServerUid) => (
-  assertIsolatedPortAvailable(requestedPort, mockServerUid)
-);
-
 const suggestPort = async (startPort = DEFAULT_GATEWAY_PORT, { additionalUsedPorts = [] } = {}) => {
   const used = getUsedPorts();
   for (const port of additionalUsedPorts) {
@@ -178,7 +139,7 @@ const suggestPort = async (startPort = DEFAULT_GATEWAY_PORT, { additionalUsedPor
 
   let port = Number(startPort) || DEFAULT_GATEWAY_PORT;
 
-  while (used.has(port) || !(await isPortAvailable(port))) {
+  while (used.has(port) || !(await isPortFree(port))) {
     port += 1;
     if (port > 65535) {
       throw new Error(t('ERRORS.NO_AVAILABLE_PORTS_FOUND_FOR_THE_MOCK_SERVER'));
@@ -200,16 +161,6 @@ const emit = (channel, data) => {
 const emitStatusChanged = (mockServerUid, status) => {
   emit('main:mock-server-status-changed', { mockServerUid, ...status });
 };
-
-const setCollectionRouteMap = (collection, routeMap) => {
-  collection.routeMap = routeMap;
-  collection.sortedRouteKeys = Array.from(routeMap.keys()).sort();
-};
-
-const getAvailableRoutes = (collection) => (
-  collection.sortedRouteKeys?.slice(0, MAX_AVAILABLE_ROUTES)
-  || Array.from(collection.routeMap.keys()).sort().slice(0, MAX_AVAILABLE_ROUTES)
-);
 
 const flushLogBroadcasts = () => {
   logFlushTimer = null;
@@ -243,255 +194,18 @@ const queueLogBroadcast = (mockServerUid, entry) => {
   scheduleLogFlush();
 };
 
-const findParameterizedMatch = (routeMap, method, reqPath) => {
-  const reqSegments = reqPath.split('/');
-
-  for (const [routeKey, examples] of routeMap) {
-    const [routeMethod, ...pathParts] = routeKey.split(' ');
-    if (routeMethod !== method) continue;
-
-    const routeSegments = pathParts.join(' ').split('/');
-    if (routeSegments.length !== reqSegments.length) continue;
-
-    const matches = routeSegments.every((seg, i) =>
-      seg.startsWith(':') || seg === reqSegments[i]
-    );
-
-    if (matches) return examples;
+const recordRequest = (mockServerUid, entry) => {
+  const running = runningServers.get(mockServerUid);
+  if (!running) {
+    return;
   }
 
-  return null;
-};
-
-const normalizePath = (reqPath) => {
-  let p = reqPath || '/';
-  if (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
-  return p;
-};
-
-const logRequest = (collection, mockServerUid, data) => {
-  const entry = {
-    uid: uuidv4(),
-    timestamp: new Date().toISOString(),
-    method: data.method,
-    path: data.path,
-    matched: data.matched,
-    matchedMockResponseName: data.matchedMockResponseName || data.matchedExampleName || null,
-    matchedSourceFile: data.matchedSourceFile || null,
-    matchedResponseUid: data.matchedResponseUid || null,
-    matchTrace: data.matchTrace || null,
-    statusCode: data.statusCode,
-    error: data.error || null,
-    delay: data.delay || 0,
-    duration: data.duration || 0
-  };
-
-  collection.requestLog.push(entry);
-  if (collection.requestLog.length > MAX_LOG_ENTRIES) {
-    collection.requestLog.shift();
+  running.requestLog.push(entry);
+  if (running.requestLog.length > MAX_LOG_ENTRIES) {
+    running.requestLog.shift();
   }
 
   queueLogBroadcast(mockServerUid, entry);
-};
-
-const isCorsPreflight = (headers) => Boolean(headers.origin)
-  && Boolean(headers['access-control-request-method']);
-
-const respondToOptions = (collection, mockServerUid, { req, reqPath, startTime, matchTrace = null }, res) => {
-  logRequest(collection, mockServerUid, {
-    method: 'OPTIONS',
-    path: reqPath,
-    matched: true,
-    matchedMockResponseName: isCorsPreflight(req.headers) ? 'CORS preflight' : 'Automatic OPTIONS response',
-    matchTrace,
-    statusCode: 204,
-    duration: Date.now() - startTime
-  });
-
-  res.status(204).set('Content-Length', '0').end();
-};
-
-const handleRequest = (mockServerUid, req, res) => {
-  const collection = collections.get(mockServerUid);
-  if (!collection) {
-    res.status(500).json({ error: t('ERRORS.MOCK_SERVER_STATE_NOT_FOUND') });
-    return;
-  }
-
-  const startTime = Date.now();
-  const reqPath = normalizePath(req.path);
-  const method = req.method.toUpperCase();
-  const routeKey = `${method} ${reqPath}`;
-
-  let examples = collection.routeMap.get(routeKey);
-  if (!examples) {
-    examples = findParameterizedMatch(collection.routeMap, method, reqPath);
-  }
-
-  if (!examples || examples.length === 0) {
-    if (method === 'OPTIONS') {
-      respondToOptions(collection, mockServerUid, { req, reqPath, startTime }, res);
-      return;
-    }
-
-    logRequest(collection, mockServerUid, {
-      method: req.method,
-      path: reqPath,
-      matched: false,
-      matchedMockResponseName: null,
-      matchTrace: {
-        routeKey,
-        failureReason: 'no_route',
-        candidates: [],
-        availableRoutes: getAvailableRoutes(collection)
-      },
-      statusCode: 404,
-      duration: Date.now() - startTime
-    });
-
-    res.status(404).json({
-      error: t('ERRORS.NO_MOCK_RESPONSE_FOUND'),
-      method: req.method,
-      path: reqPath,
-      hint: 'Create a mock response for this route',
-      availableRoutes: getAvailableRoutes(collection)
-    });
-    return;
-  }
-
-  const requestContext = buildRequestContext(req);
-  const { selected, trace } = evaluateResponseCandidates(examples, requestContext);
-  const matchTrace = { ...trace, routeKey };
-
-  if (!selected) {
-    if (method === 'OPTIONS') {
-      respondToOptions(collection, mockServerUid, {
-        req,
-        reqPath,
-        startTime,
-        matchTrace: { ...matchTrace, failureReason: null }
-      }, res);
-      return;
-    }
-
-    logRequest(collection, mockServerUid, {
-      method: req.method,
-      path: reqPath,
-      matched: false,
-      matchedMockResponseName: null,
-      matchTrace,
-      statusCode: 404,
-      duration: Date.now() - startTime
-    });
-
-    res.status(404).json({
-      error: t('ERRORS.NO_MATCHING_MOCK_RESPONSE'),
-      method: req.method,
-      path: reqPath,
-      hint: 'Add or adjust mock response rules for this route',
-      availableRoutes: getAvailableRoutes(collection)
-    });
-    return;
-  }
-
-  const delay = collection.globalDelay;
-
-  const sendResponse = () => {
-    const statusCode = selected.response.status || 200;
-    const logEntry = {
-      method: req.method,
-      path: reqPath,
-      matched: true,
-      matchedMockResponseName: selected.responseName || selected.exampleName,
-      matchedSourceFile: selected.sourceFile,
-      matchedResponseUid: selected.responseUid || null,
-      matchTrace,
-      delay
-    };
-
-    try {
-      for (const header of selected.response.headers) {
-        if (!header.name || !header.value) continue;
-
-        const name = header.name.toLowerCase();
-        if (
-          name === 'transfer-encoding'
-          || name === 'content-length'
-          || name === 'content-encoding'
-          || name === 'connection'
-        ) continue;
-
-        res.setHeader(header.name, header.value);
-      }
-
-      if (!res.getHeader('content-type')) {
-        const contentTypeMap = {
-          json: 'application/json',
-          xml: 'application/xml',
-          text: 'text/plain',
-          html: 'text/html'
-        };
-        res.setHeader('content-type', contentTypeMap[selected.response.body.type] || 'text/plain');
-      }
-
-      if (statusCode === 204) {
-        res.status(204).end();
-      } else {
-        res.status(statusCode).send(selected.response.body.content || '');
-      }
-    } catch (err) {
-      const message = err.message || 'Mock response failed';
-
-      logRequest(collection, mockServerUid, {
-        ...logEntry,
-        statusCode: 500,
-        error: message,
-        duration: Date.now() - startTime
-      });
-
-      if (!res.headersSent) {
-        res.status(500).json({ error: message });
-      }
-
-      return;
-    }
-
-    logRequest(collection, mockServerUid, {
-      ...logEntry,
-      statusCode,
-      duration: Date.now() - startTime
-    });
-  };
-
-  if (delay > 0) {
-    setTimeout(() => {
-      try {
-        sendResponse();
-      } catch (err) {
-        if (!res.headersSent && !res.writableEnded && !res.destroyed) {
-          res.status(500).json({ error: err.message || 'Mock response failed' });
-        } else if (!res.writableEnded && !res.destroyed) {
-          res.destroy();
-        }
-      }
-    }, delay);
-  } else {
-    sendResponse();
-  }
-};
-
-// Only pages served from this machine (a front end in development on localhost) may read the simulated
-// responses from a browser; with `*`, any website the user visits could read them while the server runs.
-const allowedCorsOrigin = (origin) => (/^https?:\/\//i.test(origin || '') && staysOnThisMachine(origin) ? origin : false);
-
-const applyMockMiddleware = (app) => {
-  app.use(cors((req, callback) => callback(null, {
-    origin: allowedCorsOrigin(req.headers.origin),
-    methods: req.headers['access-control-request-method'] || DEFAULT_CORS_METHODS,
-    preflightContinue: true
-  })));
-  app.use(express.json({ limit: '10mb' }));
-  app.use(express.text({ type: '*/*', limit: '10mb' }));
 };
 
 const tryMockRequest = ({ url, method = 'GET', headers = {}, body = null }) => new Promise((resolve, reject) => {
@@ -537,7 +251,7 @@ const tryMockRequest = ({ url, method = 'GET', headers = {}, body = null }) => n
   });
 
   req.on('error', reject);
-  req.on('timeout', () => req.destroy(new Error('Try request timed out')));
+  req.on('timeout', () => req.destroy(new Error(t('MOCK_SERVER.TRY_TIMED_OUT'))));
 
   if (payload) {
     req.write(payload);
@@ -546,79 +260,44 @@ const tryMockRequest = ({ url, method = 'GET', headers = {}, body = null }) => n
   req.end();
 });
 
-const listenOnPort = (app, port) => new Promise((resolve, reject) => {
-  const server = app.listen(port, LOCALHOST_IPV4, () => resolve(server));
-  server.once('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-      reject(new Error(t('ERRORS.PORT_IS_ALREADY_IN_USE_CHOOSE_A_DIFFERENT', { port })));
-      return;
-    }
-    reject(err);
-  });
-});
-
-const closeHttpServer = (httpServer) => new Promise((resolve) => {
-  httpServer.close(resolve);
-
-  const forceCloseTimeout = setTimeout(() => {
-    httpServer.closeAllConnections();
-  }, 3000);
-
-  httpServer.on('close', () => clearTimeout(forceCloseTimeout));
-});
-
-const MOCK_SERVER_DISABLED_ERROR = 'Mock server is a beta feature. Enable it in Preferences > Beta.';
-
-const isMockServerEnabled = () => preferencesUtil.isBetaFeatureEnabled('mock-server');
-
 const start = async ({
   mockServerUid,
   serverName,
   sourceType = 'collection',
   collectionPath,
   collectionName,
-  brunoConfig,
-  specPath,
   workspacePath,
   port = DEFAULT_GATEWAY_PORT,
   globalDelay = 0
 }) => {
-  if (!isMockServerEnabled()) {
-    throw new Error(MOCK_SERVER_DISABLED_ERROR);
-  }
-
   if (!mockServerUid) {
     throw new Error(t('ERRORS.MOCK_SERVER_ID_IS_REQUIRED'));
   }
 
-  if (collections.has(mockServerUid)) {
+  if (runningServers.has(mockServerUid)) {
     await stop(mockServerUid);
   }
 
-  const routeMap = buildRouteMapFromMockResponses({
-    mockServerUid,
-    sourceType,
-    collectionPath,
-    workspacePath
+  const server = createMockServer({
+    responses: readMockResponses({ mockServerUid, workspacePath }),
+    delay: globalDelay,
+    texts: SERVER_TEXTS,
+    isSensitiveName,
+    onRequest: (entry) => recordRequest(mockServerUid, entry)
   });
+  const resolvedPort = await assertIsolatedPortAvailable(port, mockServerUid);
 
-  let resolvedPort = Number(port) || DEFAULT_GATEWAY_PORT;
-  resolvedPort = await resolveIsolatedPort(resolvedPort, mockServerUid);
-
-  const app = express();
-  applyMockMiddleware(app);
-  app.all('*', (req, res) => handleRequest(mockServerUid, req, res));
-
-  const httpServer = await listenOnPort(app, resolvedPort);
-  if (!isMockServerEnabled()) {
-    await closeHttpServer(httpServer);
-    throw new Error(MOCK_SERVER_DISABLED_ERROR);
+  try {
+    await server.start(resolvedPort);
+  } catch (err) {
+    throw err.code === 'EADDRINUSE'
+      ? new Error(t('ERRORS.PORT_IS_ALREADY_IN_USE_CHOOSE_A_DIFFERENT', { port: resolvedPort }))
+      : err;
   }
-  isolatedServers.set(mockServerUid, { httpServer, port: resolvedPort });
 
   const baseUrl = `http://localhost:${resolvedPort}`;
 
-  const collectionState = {
+  runningServers.set(mockServerUid, {
     mockServerUid,
     sourceType,
     collectionPath,
@@ -626,55 +305,32 @@ const start = async ({
     collectionName: serverName || collectionName,
     port: resolvedPort,
     baseUrl,
-    routeMap: null,
-    sortedRouteKeys: [],
     globalDelay,
-    specPath,
-    requestLog: []
-  };
-  setCollectionRouteMap(collectionState, routeMap);
-  collections.set(mockServerUid, collectionState);
-
-  const routeCount = routeMap.size;
-  const exampleCount = countRouteResponses(routeMap);
-
-  emitStatusChanged(mockServerUid, {
-    status: 'running',
-    port: resolvedPort,
-    baseUrl,
-    routeCount,
-    exampleCount,
-    globalDelay
+    requestLog: [],
+    server
   });
 
-  return {
-    port: resolvedPort,
-    baseUrl,
-    routeCount,
-    exampleCount
-  };
+  const counts = server.counts();
+  emitStatusChanged(mockServerUid, { status: 'running', port: resolvedPort, baseUrl, ...counts, globalDelay });
+
+  return { port: resolvedPort, baseUrl, ...counts };
 };
 
 const stop = async (mockServerUid) => {
-  const collection = collections.get(mockServerUid);
-  if (!collection) return;
+  const running = runningServers.get(mockServerUid);
+  if (!running) return;
 
   emitStatusChanged(mockServerUid, {
     status: 'stopping',
-    port: collection.port,
-    baseUrl: collection.baseUrl,
+    port: running.port,
+    baseUrl: running.baseUrl,
     routeCount: 0,
     exampleCount: 0,
     globalDelay: 0
   });
 
-  const isolated = isolatedServers.get(mockServerUid);
-  if (isolated?.httpServer) {
-    await closeHttpServer(isolated.httpServer);
-  }
-  isolatedServers.delete(mockServerUid);
-
-  collections.delete(mockServerUid);
+  await running.server.stop();
+  runningServers.delete(mockServerUid);
 
   emitStatusChanged(mockServerUid, {
     status: 'stopped',
@@ -687,77 +343,50 @@ const stop = async (mockServerUid) => {
 };
 
 const stopAll = async () => {
-  const uids = Array.from(collections.keys());
+  const uids = Array.from(runningServers.keys());
   await Promise.all(uids.map((uid) => stop(uid)));
 };
 
 const getStatus = (mockServerUid, location = {}) => {
-  const collection = collections.get(mockServerUid);
-  if (!collection) {
-    const counts = getRouteCounts(mockServerUid, location);
-    return {
-      status: 'stopped',
-      port: null,
-      baseUrl: null,
-      routeCount: counts.routeCount,
-      exampleCount: counts.exampleCount,
-      globalDelay: 0
-    };
-  }
+  const running = runningServers.get(mockServerUid);
 
   return {
-    status: 'running',
-    port: collection.port,
-    baseUrl: collection.baseUrl,
-    routeCount: collection.routeMap.size,
-    exampleCount: countRouteResponses(collection.routeMap),
-    globalDelay: collection.globalDelay
+    status: running ? 'running' : 'stopped',
+    port: running?.port ?? null,
+    baseUrl: running?.baseUrl ?? null,
+    ...getRouteCounts(mockServerUid, location),
+    globalDelay: running?.globalDelay ?? 0
   };
 };
 
 const refreshRoutes = async (mockServerUid, location = {}) => {
-  const collection = collections.get(mockServerUid);
   const resolvedLocation = resolveMockServerLocation(mockServerUid, location);
-  const routeMap = buildRouteMapFromMockResponses(resolvedLocation);
+  const responses = readMockResponses(resolvedLocation);
+  const running = runningServers.get(mockServerUid);
 
-  if (collection) {
-    setCollectionRouteMap(collection, routeMap);
+  if (running) {
+    running.server.setResponses(responses);
   }
 
-  return {
-    routeCount: routeMap.size,
-    exampleCount: countRouteResponses(routeMap)
-  };
+  return countsOf(buildRouteMap(responses));
 };
 
+// Whoever asks for the log gets all of it, so the entries still waiting to be broadcast are in it already.
 const getLog = (mockServerUid) => {
-  const collection = collections.get(mockServerUid);
-  return collection ? collection.requestLog : [];
+  pendingLogBroadcasts.delete(mockServerUid);
+  return runningServers.get(mockServerUid)?.requestLog || [];
 };
 
 const clearLog = (mockServerUid) => {
-  const collection = collections.get(mockServerUid);
-  if (collection) collection.requestLog = [];
+  pendingLogBroadcasts.delete(mockServerUid);
+  const running = runningServers.get(mockServerUid);
+  if (running) running.requestLog = [];
 };
 
-const getRunningMockServerUids = () => Array.from(collections.keys());
-
-const reloadRoutesFromStore = async (mockServerUid, location = {}) => {
-  const collection = collections.get(mockServerUid);
-  if (!collection) {
-    return refreshRoutes(mockServerUid, location);
-  }
-
-  return refreshRoutes(mockServerUid, {
-    sourceType: collection.sourceType,
-    collectionPath: collection.collectionPath,
-    workspacePath: collection.workspacePath
-  });
-};
+const getRunningMockServerUids = () => Array.from(runningServers.keys());
 
 module.exports = {
   setMainWindow,
-  isMockServerEnabled,
   start,
   stop,
   stopAll,
@@ -768,7 +397,5 @@ module.exports = {
   suggestPort,
   checkPortAvailable,
   getRunningMockServerUids,
-  reloadRoutesFromStore,
-  tryMockRequest,
-  allowedCorsOrigin
+  tryMockRequest
 };

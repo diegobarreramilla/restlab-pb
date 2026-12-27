@@ -294,6 +294,20 @@ describe('serializeSnapshot collection environment preservation', () => {
     });
   });
 
+  it('keeps the saved choice of the runner until it is loaded, and then writes what it became', async () => {
+    const saved = { order: ['b', 'a'], leftOut: ['a'] };
+    const existing = makeExistingSnapshot();
+    existing.collections[0].runnerChoice = saved;
+    const choiceWith = async (collection) => {
+      const snapshot = await serializeSnapshot(makeState(collection), { getExistingSnapshot: async () => existing });
+      return snapshot.collections[0].runnerChoice;
+    };
+
+    expect(await choiceWith({})).toEqual(saved);
+    expect(await choiceWith({ runnerChoice: { order: ['a', 'b'], leftOut: [] } })).toEqual({ order: ['a', 'b'], leftOut: [] });
+    expect(await choiceWith({ runnerChoice: null })).toBeNull();
+  });
+
   it('writes redux environment selection when mounted collection is hydrated', async () => {
     const snapshot = await serializeSnapshot(
       makeState({

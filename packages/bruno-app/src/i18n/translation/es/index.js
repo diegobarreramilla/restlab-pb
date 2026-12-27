@@ -47,6 +47,7 @@ import reduxStore from './redux-store.json';
 import requestPane from './request-pane.json';
 import requestTabs from './request-tabs.json';
 import responseExample from './response-example.json';
+import responseCheck from './response-check.json';
 import responsePane from './response-pane.json';
 import responseTimings from './response-timings.json';
 import richTextEditor from './rich-text-editor.json';
@@ -119,6 +120,7 @@ export default {
   ...requestPane,
   ...requestTabs,
   ...responseExample,
+  ...responseCheck,
   ...responsePane,
   ...responseTimings,
   ...richTextEditor,

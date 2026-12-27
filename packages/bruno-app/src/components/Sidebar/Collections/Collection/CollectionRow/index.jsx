@@ -53,8 +53,6 @@ import MenuDropdown from 'ui/MenuDropdown';
 import { useSidebarAccordion } from 'components/Sidebar/SidebarAccordionContext';
 import useKeybinding from 'hooks/useKeybinding';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
-import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
-import StatusBadge from 'ui/StatusBadge';
 import CreateMockServerModal from 'components/MockServer/CreateMockServerModal';
 import useSidebarSelectionClick from 'hooks/useSidebarSelectionClick';
 import { startBlockedDragTracking } from 'utils/dragBlockedCursor';
@@ -65,7 +63,6 @@ const GenerateDocumentation = lazyScreen(() => import('../GenerateDocumentation'
 
 const CollectionRow = ({ collection, searchText, openBulkMenu, children, isCollectionMultiDragDisabled, multiDragCollections }) => {
   const { t } = useTranslation();
-  const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
   const { dropdownContainerRef } = useSidebarAccordion();
   const [showNewFolderModal, setShowNewFolderModal] = useState(false);
   const [showNewRequestModal, setShowNewRequestModal] = useState(false);
@@ -491,13 +488,12 @@ const CollectionRow = ({ collection, searchText, openBulkMenu, children, isColle
       label: getRevealInFolderLabel(),
       onClick: handleShowInFolder
     },
-    ...(isMockServerEnabled ? [{
+    {
       id: 'create-mock-server',
       leftSection: IconServer,
       label: t('SIDEBAR.CREATE_MOCK_SERVER'),
-      rightSection: <StatusBadge status="info" size="xs">{t('COMMON.BETA')}</StatusBadge>,
       onClick: openMockServerDashboard
-    }] : []),
+    },
     {
       id: 'divider-1',
       type: 'divider'

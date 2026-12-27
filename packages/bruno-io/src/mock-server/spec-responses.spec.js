@@ -1,5 +1,5 @@
-const { buildMockResponsesFromSpec, convertOpenApiPath } = require('../src/app/mock-server/mock-spec-routes');
-const { schemaToExample } = require('../src/app/mock-server/mock-example-generator');
+import { buildMockResponsesFromSpec, convertOpenApiPath } from './spec-responses';
+import { schemaToExample } from './example-generator';
 
 const beeceptorProductSchema = {
   type: 'object',
@@ -310,5 +310,96 @@ describe('mock-spec-routes', () => {
     const body = JSON.parse(responses[0].response.body.content);
     expect(Array.isArray(body)).toBe(true);
     expect(body[0].name).toBe('Worry Management');
+  });
+
+  describe('descriptions as teams write them', () => {
+    const responsesOf = (spec, options = { generateFromSchema: true }) => buildMockResponsesFromSpec({ openapi: '3.0.3', ...spec }, options);
+    const bodyOf = (response) => JSON.parse(response.response.body.content);
+
+    it('follows the references of responses, examples and paths', () => {
+      const responses = responsesOf({
+        components: {
+          responses: {
+            Pet: { description: 'A pet', content: { 'application/json': { examples: { rex: { $ref: '#/components/examples/Rex' } } } } },
+            Missing: { description: 'Not Found', content: { 'application/json': { example: { code: 'missing' } } } }
+          },
+          examples: { Rex: { value: { name: 'Rex' } } }
+        },
+        paths: {
+          '/pets/{id}': { get: { responses: { 200: { $ref: '#/components/responses/Pet' }, 404: { $ref: '#/components/responses/Missing' } } } },
+          '/animals/{id}': { $ref: '#/paths/~1pets~1{id}' }
+        }
+      });
+
+      expect(responses.map(({ request, response }) => [request.url, response.status, response.statusText])).toEqual([
+        ['/pets/:id', 200, 'A pet'], ['/pets/:id', 404, 'Not Found'], ['/animals/:id', 200, 'A pet'], ['/animals/:id', 404, 'Not Found']
+      ]);
+      expect(bodyOf(responses[0])).toEqual({ name: 'Rex' });
+      expect(bodyOf(responses[1])).toEqual({ code: 'missing' });
+    });
+
+    it('survives references that go round in circles or point nowhere', () => {
+      const responses = responsesOf({
+        components: { responses: { A: { $ref: '#/components/responses/B' }, B: { $ref: '#/components/responses/A' } } },
+        paths: { '/a': { get: { responses: { 200: { $ref: '#/components/responses/A' } } } }, '/b': { get: { responses: { 200: { $ref: '#/nowhere' } } } } }
+      });
+      expect(responses.map(({ response }) => response.body.content)).toEqual(['{}', '{}']);
+    });
+
+    it.each([
+      ['an absolute server', { servers: [{ url: 'https://api.test/v1/' }] }, '/v1/pets'],
+      ['a relative server', { servers: [{ url: '/v2' }] }, '/v2/pets'],
+      ['a server with variables', { servers: [{ url: 'https://{region}.test/{base}', variables: { region: { default: 'eu' }, base: { default: 'v3' } } }] }, '/v3/pets'],
+      ['a server without a path', { servers: [{ url: 'https://api.test' }] }, '/pets'],
+      ['an OpenAPI 2 base path', { basePath: '/v4' }, '/v4/pets'],
+      ['no server', {}, '/pets']
+    ])('hangs the paths from %s', (_, extra, url) => {
+      const [response] = responsesOf({ ...extra, paths: { '/pets': { get: { responses: { 200: { description: 'OK' } } } } } });
+      expect(response.request.url).toBe(url);
+    });
+
+    it('prefers the server of the operation, and keeps the root of a base path', () => {
+      const [root, own] = responsesOf({
+        servers: [{ url: '/v1' }],
+        paths: { '/': { get: { responses: { 200: {} } } }, '/own': { get: { servers: [{ url: '/other' }], responses: { 200: {} } } } }
+      });
+      expect([root.request.url, own.request.url]).toEqual(['/v1', '/other/own']);
+    });
+
+    it('answers an operation that only has a default response, or none', () => {
+      const responses = responsesOf({
+        paths: {
+          '/default': { get: { responses: { default: { description: 'Anything', content: { 'application/json': { example: { ok: true } } } } } } },
+          '/none': { get: {} },
+          '/both': { get: { responses: { 201: {}, default: { description: 'Error' } } } }
+        }
+      });
+      expect(responses.map(({ request, response }) => [request.url, response.status])).toEqual([['/default', 200], ['/none', 200], ['/both', 201]]);
+      expect(bodyOf(responses[0])).toEqual({ ok: true });
+    });
+
+    it('serves a family of statuses as its first code', () => {
+      const responses = responsesOf({ paths: { '/x': { get: { responses: { '2XX': {}, '4XX': {} } } } } });
+      expect(responses.map(({ response }) => response.status)).toEqual([200, 400]);
+    });
+
+    it('sends the declared headers, and a redirect never leaves this server on its own', () => {
+      const responses = responsesOf({
+        paths: {
+          '/old': { get: { responses: { 302: { headers: { 'Location': { schema: { type: 'string', format: 'uri' } }, 'X-Total': { schema: { type: 'integer', example: 7 } }, 'Content-Length': { example: 3 } } } } } },
+          '/older': { get: { responses: { 302: { headers: { Location: { example: '/new' } } } } } }
+        }
+      });
+      const headersOf = ({ response }) => Object.fromEntries(response.headers.map(({ name, value }) => [name, value]));
+      expect(headersOf(responses[0])).toEqual({ 'Content-Type': 'application/json', 'Location': '/', 'X-Total': '7' });
+      expect(headersOf(responses[1]).Location).toBe('/new');
+    });
+  });
+
+  it('keeps the numbers inside a range that has only one end', () => {
+    for (let i = 0; i < 20; i += 1) {
+      expect(schemaToExample({ type: 'integer', minimum: 500 })).toBeGreaterThanOrEqual(500);
+      expect(schemaToExample({ type: 'integer', maximum: 0 })).toBeLessThanOrEqual(0);
+    }
   });
 });

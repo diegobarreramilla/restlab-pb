@@ -1,10 +1,10 @@
-const { schemaToExample } = require('./mock-example-generator');
-const { v4: uuidv4 } = require('uuid');
+import { randomUUID } from 'crypto';
+import { schemaToExample, dereference } from './example-generator';
 
 const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
 const convertOpenApiPath = (path) => {
-  let converted = (path || '/').replace(/{([^}]+)}/g, ':$1');
+  let converted = (path || '/').replace(/{([^}]+)}/g, ':$1').replace(/\/+/g, '/');
   if (!converted.startsWith('/')) {
     converted = `/${converted}`;
   }
@@ -12,7 +12,7 @@ const convertOpenApiPath = (path) => {
     converted = converted.slice(0, -1);
   }
 
-  return converted.replace(/\/+/g, '/');
+  return converted;
 };
 
 const PREFERRED_MEDIA_TYPES = ['application/json', 'text/plain', 'application/xml'];
@@ -55,18 +55,76 @@ const sortStatusCodes = (statusCodes = []) => (
   })
 );
 
-const listOperationResponses = (responses = {}, produces = []) => {
-  const statusCodes = sortStatusCodes(Object.keys(responses).filter((code) => code !== 'default'));
+// `2XX` stands for a whole family: it is served as its first code.
+const toStatus = (statusCode) => {
+  const family = /^([1-5])XX$/i.exec(statusCode);
+  return family ? Number(`${family[1]}00`) : Number(statusCode) || 200;
+};
+
+// `default` describes every status that is not listed. It only becomes a route when nothing else is
+// listed, so that no operation of the description is left without an answer.
+const listOperationResponses = (responses, produces = [], spec = null) => {
+  const declared = Object.keys(responses || {}).filter((code) => !code.startsWith('x-'));
+  const listed = sortStatusCodes(declared.filter((code) => code !== 'default'));
+  const statusCodes = listed.length ? listed : ['default'];
 
   return statusCodes.map((statusCode) => {
-    const response = responses[statusCode] || {};
+    const response = dereference(spec, responses?.[statusCode]) || {};
 
     return {
-      status: Number(statusCode) || 200,
+      status: toStatus(statusCode),
       statusText: response.description || '',
-      content: pickResponseContent(response, produces)
+      content: pickResponseContent(response, produces),
+      headers: response.headers || {}
     };
   });
+};
+
+const UNSUPPORTED_HEADERS = ['content-type', 'content-length', 'transfer-encoding', 'content-encoding', 'connection'];
+
+const headerExample = (header, spec, generateFromSchema) => {
+  if (header.example !== undefined) return header.example;
+
+  const firstExample = dereference(spec, Object.values(header.examples || {})[0]);
+  if (firstExample?.value !== undefined) return firstExample.value;
+
+  // OpenAPI 2 writes the type in the header itself.
+  const schema = header.schema || (header.type ? header : null);
+  const declared = dereference(spec, schema) || {};
+  const fixed = [declared.example, declared.default, declared.enum?.[0]].find((value) => value !== undefined);
+  if (fixed !== undefined) return fixed;
+
+  return generateFromSchema && schema ? schemaToExample(schema, spec) : undefined;
+};
+
+// A generated `Location` would send the caller to an address nobody chose, so it stays on this server.
+const buildDeclaredHeaders = (headers, spec, generateFromSchema) => (
+  Object.entries(headers)
+    .filter(([name]) => !UNSUPPORTED_HEADERS.includes(name.toLowerCase()))
+    .map(([name, rawHeader]) => {
+      const isLocation = name.toLowerCase() === 'location';
+      const header = dereference(spec, rawHeader) || {};
+      const value = headerExample(header, spec, generateFromSchema && !isLocation) ?? (isLocation ? '/' : null);
+      return { name, value };
+    })
+    .filter(({ value }) => value !== null && typeof value !== 'object')
+    .map(({ name, value }) => ({ uid: randomUUID(), name, value: String(value), description: '', enabled: true }))
+);
+
+// The part of the address after the host, which every path of the description hangs from.
+const basePathOf = (spec, pathItem, operation) => {
+  if (typeof spec.basePath === 'string') {
+    return spec.basePath;
+  }
+
+  const servers = [operation.servers, pathItem.servers, spec.servers].find((list) => Array.isArray(list) && list.length);
+  const server = servers?.[0];
+  if (typeof server?.url !== 'string') {
+    return '';
+  }
+
+  const url = server.url.replace(/{([^}]+)}/g, (_, name) => server.variables?.[name]?.default ?? name);
+  return url.replace(/^(?:[a-z][a-z0-9+.-]*:)?\/\/[^/?#]*/i, '').replace(/[?#].*$/, '');
 };
 
 const isJsonText = (text) => {
@@ -100,7 +158,7 @@ const buildResponseBody = (content, spec, { generateFromSchema = false } = {}) =
   }
 
   if (content?.examples && typeof content.examples === 'object') {
-    const firstExample = Object.values(content.examples)[0];
+    const firstExample = dereference(spec, Object.values(content.examples)[0]);
     if (firstExample?.value !== undefined) {
       return serializeExample(firstExample.value, content.mediaType);
     }
@@ -126,7 +184,7 @@ const buildResponseBody = (content, spec, { generateFromSchema = false } = {}) =
 // A JSON body keeps a JSON-family media type (e.g. application/problem+json) but never takes a
 // non-JSON one: schemas declared only as XML are still generated as JSON.
 const buildResponseHeaders = (body, mediaType) => ([{
-  uid: uuidv4(),
+  uid: randomUUID(),
   name: 'Content-Type',
   value: body.type === 'json'
     ? (isJsonMediaType(mediaType) ? mediaType : 'application/json')
@@ -141,6 +199,7 @@ const buildMockResponseRecord = ({
   routePath,
   pickedResponse,
   body,
+  headers = [],
   statusSuffix = null
 }) => {
   const baseName = operation.summary || operation.operationId || `${method.toUpperCase()} ${routePath}`;
@@ -170,7 +229,7 @@ const buildMockResponseRecord = ({
     response: {
       status: pickedResponse.status,
       statusText: pickedResponse.statusText || 'OK',
-      headers: buildResponseHeaders(body, pickedResponse.content?.mediaType),
+      headers: [...buildResponseHeaders(body, pickedResponse.content?.mediaType), ...headers],
       body
     },
     rules: {
@@ -186,8 +245,8 @@ const buildMockResponsesFromSpec = (spec, options = {}) => {
     return responses;
   }
 
-  for (const [rawPath, pathItem] of Object.entries(spec.paths)) {
-    const routePath = convertOpenApiPath(rawPath);
+  for (const [rawPath, rawPathItem] of Object.entries(spec.paths)) {
+    const pathItem = dereference(spec, rawPathItem);
 
     for (const method of HTTP_METHODS) {
       const operation = pathItem?.[method];
@@ -195,8 +254,9 @@ const buildMockResponsesFromSpec = (spec, options = {}) => {
         continue;
       }
 
+      const routePath = convertOpenApiPath(`${basePathOf(spec, pathItem, operation)}/${rawPath}`);
       const produces = [operation.produces, spec.produces].find(Array.isArray) || [];
-      const operationResponses = listOperationResponses(operation.responses, produces);
+      const operationResponses = listOperationResponses(operation.responses, produces, spec);
       const useStatusSuffix = operationResponses.length > 1;
 
       for (const pickedResponse of operationResponses) {
@@ -208,6 +268,7 @@ const buildMockResponsesFromSpec = (spec, options = {}) => {
           routePath,
           pickedResponse,
           body,
+          headers: buildDeclaredHeaders(pickedResponse.headers, spec, options.generateFromSchema),
           statusSuffix: useStatusSuffix ? pickedResponse.status : null
         }));
       }
@@ -217,7 +278,7 @@ const buildMockResponsesFromSpec = (spec, options = {}) => {
   return responses;
 };
 
-module.exports = {
+export {
   buildMockResponsesFromSpec,
   convertOpenApiPath,
   listOperationResponses,

@@ -16,7 +16,7 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **An expired session is one click.** When the server rejects the token and another request of the collection gives it, the response offers to send that one and repeat yours.
 * **Your requests connect themselves.** The Journey module finds the fixed values that another response has, such as a token or an order number, and replaces the ones you accept with variables, all at once.
 * **A path becomes a test.** In the Journey module, take a request and all the steps it needs to Runs, in order, or copy the command that runs them in the terminal or in CI.
-* **Runs in the right order.** Runs tells you when a request goes before the one that gives it a value, and sorts them for you.
+* **Runs in the right order.** Runs tells you when a request goes before the one that gives it a value, and sorts them for you. The requests you choose and their order are still there when you open the app again.
 * **Drift knows fields, types and headers.** With an OpenAPI description, the collection's overview lists what each request lacks, sends without it being described, or sends with another type.
 * **And adds what is missing.** Accept the proposed fix and the request gains the required parameters, headers and fields it lacks, with the example values of the description.
 * **You see it without looking for it.** Beside Requests, the sidebar says how many differences there are with your project. Click them to see the list.
@@ -31,9 +31,17 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 * **A local MCP server.** Turn it on in Preferences › Agent and Claude Code, Codex, Cursor or another agent can read the last failed request, with its server log lines and the route in your code. It listens only on your computer and is off until you turn it on.
 * **It proposes, you decide.** The agent can send a request again to check its fix, and leaves its changes to your requests unsaved for you to review. Secret values stay hidden from it.
 
+### Mock servers
+
+* **An API that answers before it exists.** Create a mock server from a collection's examples or from an OpenAPI file, and choose the answer with rules. It listens only on your computer.
+
 ### Test who can read what
 
 Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.
+
+### This is right
+
+Turn a good answer into a test with one click. RestLab sends a GET again to leave out what always changes, and shows you every value before writing it.
 
 ### Run with data
 

@@ -43,6 +43,8 @@
   },
   "dependencies": {
     "@usebruno/common": "0.1.0",
-    "@usebruno/filestore": "^0.1.0"
+    "@usebruno/filestore": "^0.1.0",
+    "cors": "^2.8.5",
+    "express": "4.22.3"
   }
 }

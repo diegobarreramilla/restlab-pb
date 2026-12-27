@@ -4,7 +4,7 @@
     "SHOW_JOURNEY": "Mostrar el recorrido de los datos",
     "SHOW_ENVIRONMENTS": "Ver entornos",
     "SHOW_SPECIFICATION": "Ver la especificación OpenAPI",
-    "SHOW_SIMULATOR": "Ver el servidor simulado",
+    "SHOW_SIMULATOR": "Ver los servidores simulados",
     "SHOW_RUNNER": "Ejecutar la colección",
     "SHOW_GIT": "Ver Git",
     "SHOW_APPS": "Ver las apps de la colección",

@@ -54,7 +54,7 @@ const RenameMockResponseModal = ({
       <Modal
         size="sm"
         title={t('MOCK_SERVER.RENAME_MOCK_RESPONSE')}
-        confirmText={isSaving ? 'Renaming...' : t('COMMON.RENAME')}
+        confirmText={isSaving ? t('MOCK_SERVER.RENAMING') : t('COMMON.RENAME')}
         cancelText={t('COMMON.CANCEL')}
         handleConfirm={handleConfirm}
         handleCancel={onClose}

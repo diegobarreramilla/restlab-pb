@@ -17,10 +17,10 @@ describe('getApiSpecMenuItems', () => {
     'delete': jest.fn()
   });
 
-  const menu = (isMockServerEnabled, handlers = makeHandlers()) => getApiSpecMenuItems({ handlers, isMockServerEnabled });
+  const menu = (handlers = makeHandlers()) => getApiSpecMenuItems({ handlers });
 
   it('lists every action in design order with the divider before Remove', () => {
-    expect(ids(menu(true))).toEqual([
+    expect(ids(menu())).toEqual([
       'generate-collection',
       'generate-mock-server',
       'clone',
@@ -32,20 +32,16 @@ describe('getApiSpecMenuItems', () => {
     ]);
   });
 
-  it('hides Generate Mock Server when the beta flag is off', () => {
-    expect(ids(menu(false))).not.toContain('generate-mock-server');
-  });
-
   it('gives the divider no click handler', () => {
-    expect(itemById(menu(true), 'divider-1')).toEqual({ id: 'divider-1', type: 'divider' });
+    expect(itemById(menu(), 'divider-1')).toEqual({ id: 'divider-1', type: 'divider' });
   });
 
   it('uses the platform-aware reveal label', () => {
-    expect(itemById(menu(false), 'reveal').label).toBe('Reveal in Finder');
+    expect(itemById(menu(), 'reveal').label).toBe('Reveal in Finder');
   });
 
   it('marks Delete as a danger item', () => {
-    expect(itemById(menu(false), 'delete').className).toBe('delete-item');
+    expect(itemById(menu(), 'delete').className).toBe('delete-item');
   });
 
   it.each([
@@ -58,12 +54,11 @@ describe('getApiSpecMenuItems', () => {
     ['delete', IconTrash]
   ])('%s shows its icon and calls only its own handler', (id, icon) => {
     const handlers = makeHandlers();
-    const item = itemById(menu(true, handlers), id);
+    const item = itemById(menu(handlers), id);
 
     item.onClick();
 
     expect(item.leftSection).toBe(icon);
-    expect(item).not.toHaveProperty('requires');
     Object.entries(handlers).forEach(([name, handler]) => {
       expect(handler).toHaveBeenCalledTimes(name === id ? 1 : 0);
     });

@@ -10,6 +10,7 @@ import ResponseCopy from '../ResponseCopy/index';
 import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
 import useAgentReport from 'hooks/useAgentReport';
 import AgentReportModal from 'components/AgentReportModal';
+import ResponseCheckModal from 'components/ResponseCheckModal';
 import SecurityProbeModal from 'components/SecurityProbeModal';
 import { useTranslation } from 'react-i18next';
 import StyledWrapper from './StyledWrapper';
@@ -50,7 +51,8 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
   const { orientation } = useResponseLayoutToggle();
   const getKeybindingDisplayText = useKeybindingDisplayText();
   const agentReport = useAgentReport({ item, collection });
-  const [showsSecurityProbe, setShowsSecurityProbe] = useState(false);
+  const [openDialog, setOpenDialog] = useState(null);
+  const closeDialog = () => setOpenDialog(null);
 
   // Refs to access child component imperative handles (click, isDisabled)
   const bookmarkButtonRef = useRef(null);
@@ -82,9 +84,15 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
       onClick: agentReport.open
     },
     {
+      id: 'this-is-right',
+      label: t('RESPONSE_CHECK.MENU'),
+      disabled: Boolean(item.response?.stream),
+      onClick: () => setOpenDialog('response-check')
+    },
+    {
       id: 'test-authorization',
       label: t('SECURITY_PROBES.MENU'),
-      onClick: () => setShowsSecurityProbe(true)
+      onClick: () => setOpenDialog('security-probe')
     },
     {
       id: 'download-response',
@@ -135,9 +143,15 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
       onClick: agentReport.open
     },
     {
+      id: 'this-is-right',
+      label: t('RESPONSE_CHECK.MENU'),
+      disabled: Boolean(item.response?.stream),
+      onClick: () => setOpenDialog('response-check')
+    },
+    {
       id: 'test-authorization',
       label: t('SECURITY_PROBES.MENU'),
-      onClick: () => setShowsSecurityProbe(true)
+      onClick: () => setOpenDialog('security-probe')
     },
     {
       id: 'save-response',
@@ -208,7 +222,8 @@ const ResponsePaneActions = ({ item, collection, responseSize, selectedFormat, s
         <ResponseLayoutToggle ref={layoutToggleButtonRef} />
       </div>
       {agentReport.report ? <AgentReportModal report={agentReport.report} requestName={item.name} onClose={agentReport.close} /> : null}
-      {showsSecurityProbe ? <SecurityProbeModal item={item} collection={collection} onClose={() => setShowsSecurityProbe(false)} /> : null}
+      {openDialog === 'security-probe' ? <SecurityProbeModal item={item} collection={collection} onClose={closeDialog} /> : null}
+      {openDialog === 'response-check' ? <ResponseCheckModal item={item} collection={collection} onClose={closeDialog} /> : null}
     </StyledWrapper>
   );
 };

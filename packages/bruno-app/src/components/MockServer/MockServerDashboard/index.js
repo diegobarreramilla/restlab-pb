@@ -380,7 +380,7 @@ const MockServerDashboard = ({ instance, collection }) => {
                 disabled={isStarting || Boolean(portError)}
                 data-testid="mock-server-start-btn"
               >
-                {isStarting ? 'Starting...' : t('MOCK_SERVER.START_SERVER')}
+                {isStarting ? t('MOCK_SERVER.STARTING') : t('MOCK_SERVER.START_SERVER')}
               </Button>
             ) : (
               <>
@@ -393,7 +393,7 @@ const MockServerDashboard = ({ instance, collection }) => {
                   disabled={isStopping}
                   data-testid="mock-server-stop-btn"
                 >
-                  {isStopping ? 'Stopping...' : t('MOCK_SERVER.STOP_SERVER')}
+                  {isStopping ? t('MOCK_SERVER.STOPPING') : t('MOCK_SERVER.STOP_SERVER')}
                 </Button>
                 {!isStopping && (
                   <ActionIcon label={t('MOCK_SERVER.REFRESH_ROUTES')} onClick={handleRefresh} data-testid="mock-server-refresh-btn">

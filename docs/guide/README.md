@@ -63,11 +63,21 @@ A request often needs something another one answered: the token of the login, th
 - The count of values opens a table with each one, what it is now and where it comes from. Secrets stay hidden.
 - The **Journey** module (Alt+8) shows the whole collection joined that way. Choose a request to see what it takes and gives, and to send everything up to it.
 - To repeat a path as a test, choose its last request there. **Open in Runs** prepares a run with only those steps, in order. **Copy command** gives the same for the terminal or CI, with the environment you have chosen. Add tests or assertions to the steps: without them, a step passes whenever the server answers, even with an error code. The command reads the saved files, and secret values are not in them: pass those with `--env-var name=value`.
-- In Runs, RestLab warns when a request goes before the one that gives it a value, and **Sort** puts them in order. The order counts until you close the app. It is not written to the files, so a run of the whole collection in the terminal follows the order of the collection.
+- In Runs, RestLab warns when a request goes before the one that gives it a value, and **Sort** puts them in order. The requests you choose and their order stay on your computer for the next time you open the app; **Reset**, above the list, goes back to all of them. They are not written to the files, so a run of the whole collection in the terminal follows the order of the collection.
 - When the server answers 401 and the credentials come from another request, the response offers **Send “Log in” and repeat**: it sends that request, and then yours with the new token. It names what it will send, and sends nothing until you press it.
 - The Journey module also finds **possible connections**: HTTP and GraphQL requests that send a fixed value found in the response of another one, received since you opened the app or saved as an example. Choose which ones to connect, and then save the requests. The ones marked as doubtful match only by name or by a very common value, so they start unchosen. Values set in the collection or a folder, and XML or text bodies, are not looked at.
 
 Sending the steps really sends them: if one creates an order, it creates another each time. Values built inside a script with a name that is not written out, such as `bru.setVar(name, …)`, cannot be followed.
+
+## Turn a good answer into a test
+
+When an answer is right, choose *This is right* in its menu, or *Turn this answer into a test* in the Tests tab. RestLab writes a test that fails when the status, a field or a value is no longer the same.
+
+- **What always changes is left out.** A `GET` is sent once more, and what differs between the two answers is only checked by its type. Other methods are not sent again: dates, identifiers and tokens are recognised by their form.
+- **You see all it writes.** The values are listed before you accept, and you can leave out any of them, or all. What looks like a credential or is in a secret variable is never written; an e-mail address, only if you check it.
+- **Lists** are checked by the fields of their items, not by their values.
+
+It is ordinary code in the request's *Tests*, so you can edit it, and `restlab run` runs it too. Doing it again replaces the earlier one.
 
 ## Documenting your API
 
@@ -80,6 +90,20 @@ The page has search, code in four languages and your saved examples. A token or 
 Whoever reads it can press **Download** to take it all as PDF, as Markdown, or as a collection to open in RestLab.
 
 From the terminal: `restlab docs generate`, or `restlab docs generate --format markdown`.
+
+## Mock servers
+
+A mock server answers on your computer in place of the real one, so you can build a front end or test an error before the backend exists. It listens only on this computer and never calls another one.
+
+Create it from the **Mock Servers** section of the sidebar, the menu of a collection or the menu of an API spec:
+
+- **From a collection.** Each saved example becomes a response. A request without examples answers 200 with an empty JSON until you change it, and RestLab says how many there are.
+- **From an API spec.** Each status the OpenAPI file describes becomes a response, with its example or data made from its schema. The paths hang from the address in `servers`: with `https://api.test/v1`, `/pets` answers at `/v1/pets`.
+- **Standalone.** You write the responses.
+
+When a route has several responses, **rules** choose one by a query parameter, a header or a field of the body. A response without rules answers whatever the others do not. Examples of the same route with different query parameters get their rules on their own.
+
+The **Request Log** shows each call, the response that was chosen and why. Mock servers are saved in the `mocks/` folder of the workspace, so they are still there when you open the app again, and you can keep them in git.
 
 ## Your coding agent
 
