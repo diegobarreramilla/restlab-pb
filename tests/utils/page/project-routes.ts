@@ -12,6 +12,11 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   serverRead: () => page.getByTestId('project-routes-server-read'),
   serverSource: () => page.getByTestId('project-routes-server-source'),
   serverForget: () => page.getByTestId('project-routes-server-forget'),
+  /** What was found in the chosen folder, to confirm before linking it: its backends and the container of one. */
+  connectModal: () => page.getByTestId('connect-project-modal'),
+  connectPart: (folder: string) => page.getByTestId('connect-project-part').filter({ hasText: `${folder}/` }),
+  connectContainer: () => page.getByTestId('connect-project-container'),
+  connectConfirm: () => page.getByTestId('connect-project-modal-submit-btn'),
   /** The environment proposed when nothing defines the address of the project's server. */
   prepareEnvironment: () => page.getByTestId('prepare-environment'),
   environmentModal: () => page.getByTestId('prepare-environment-modal'),

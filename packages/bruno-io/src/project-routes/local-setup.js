@@ -1,3 +1,4 @@
+import path from 'path';
 import jsyaml from 'js-yaml';
 
 /**
@@ -58,11 +59,23 @@ const publishedPort = (entry) => {
   return withoutTarget ? portIn(withoutTarget.replace(/^(\d+\.){3}\d+:/, '')) : null;
 };
 
-// Only what is built from the project: the images it downloads are its database, its cache…
-const readCompose = (file) =>
+// The folder a service is built from: the one of its Dockerfile when the whole repository is the context.
+const buildFolder = (build, composeFolder) => {
+  const { context = '.', dockerfile = 'Dockerfile' } = typeof build === 'string' ? { context: build } : build;
+  return path.dirname(path.resolve(composeFolder, String(context), String(dockerfile)));
+};
+
+const isInside = (folder, parent) => {
+  const relative = path.relative(parent, folder);
+  return relative.split(path.sep)[0] !== '..' && !path.isAbsolute(relative);
+};
+
+// Only what is built from the folder: the images it downloads are its database, its cache…
+const readCompose = (folder, projectPath) => (file) =>
   loadYaml(file.content)
     .flatMap(({ services }) => Object.values(services && typeof services === 'object' ? services : {}))
     .filter((service) => service?.build && Array.isArray(service.ports))
+    .filter(({ build }) => isInside(buildFolder(build, path.resolve(projectPath, path.dirname(file.path))), folder))
     .flatMap((service) => service.ports.flatMap((entry) => serverAt(publishedPort(entry), file)));
 
 const readScripts = (file) => {
@@ -90,10 +103,13 @@ const readExampleVariables = (file) =>
     return [{ name: match[1], value: quoted ? quoted[2] : match[2].replace(/(^|\s)#.*$/, '').trim(), location: `${file.path}:${index + 1}` }];
   });
 
-const depthOf = ({ path }) => path.split('/').length;
+const depthOf = (file) => file.path.split('/').length;
 
-/** `servers`, the addresses found with the most reliable first, and `variables`, the ones of its `.env.example`. */
-const readLocalSetup = ({ sources, manifests, setup, frameworks }) => {
+/**
+ * `servers`, the addresses found with the most reliable first, and `variables`, the ones of its `.env.example`.
+ * With `folder`, the files are still those of the whole project, and only what is started from that folder counts.
+ */
+const readLocalSetup = ({ projectPath, folder = projectPath, sources, manifests, setup, frameworks }) => {
   const closestFirst = (files) => [...files].sort((a, b) => depthOf(a) - depthOf(b) || a.path.localeCompare(b.path));
   const from = (files, isIt, read) => closestFirst(files).filter((file) => isIt.test(nameOf(file))).flatMap(read);
 
@@ -103,8 +119,8 @@ const readLocalSetup = ({ sources, manifests, setup, frameworks }) => {
     ...from(manifests, LOCAL_SPRING_PROFILE, readSpringPort),
     ...variables.filter(({ name }) => /^(APP_|SERVER_|HTTP_)?PORT$/.test(name)).flatMap(({ value, location }) => (portIn(value) ? [{ url: `http://localhost:${portIn(value)}`, location }] : [])),
     ...from(manifests, /^package\.json$/, readScripts),
-    ...closestFirst(sources).filter(({ path }) => !TEST_FILE.test(path)).flatMap((file) => matchesOf(file, LISTENS)),
-    ...from(setup, /compose/, readCompose),
+    ...closestFirst(sources).filter((file) => !TEST_FILE.test(file.path)).flatMap((file) => matchesOf(file, LISTENS)),
+    ...from(setup, /compose/, readCompose(folder, projectPath)),
     ...frameworks.filter(({ id }) => USUAL_PORTS[id]).map(({ id, name }) => ({ url: `http://localhost:${USUAL_PORTS[id]}`, framework: name }))
   ];
 

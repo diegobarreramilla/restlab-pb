@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { IconFolder, IconChevronDown, IconChevronRight } from '@tabler/icons';
-import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
-import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
+import useConnectProject from 'hooks/useConnectProject';
+import useProjectRoutes, { linkProject } from 'hooks/useProjectRoutes';
+import ConnectProject from 'components/ConnectProject';
 import ToolHint from 'components/ToolHint';
 import { getGlobalEnvironmentVariables } from 'utils/collections';
 import { proposeLocalEnvironment } from 'utils/local-environment';
@@ -43,8 +44,8 @@ const CompleteDescriptionHint = ({ framework }) => {
 // Where a collection gets the routes of its backend from: the folder of the project's code.
 const ProjectRoutes = ({ collection }) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch();
   const project = useProjectRoutes(collection);
+  const { chooseFolder, choices, connect, close } = useConnectProject(collection);
   const [isOpen, setIsOpen] = useState(false);
   // The proposal under review: a change in the code meanwhile must not move what the user is writing.
   const [reviewed, setReviewed] = useState(null);
@@ -58,11 +59,7 @@ const ProjectRoutes = ({ collection }) => {
     return null;
   }
 
-  const chooseFolder = async () => {
-    const projectPath = await dispatch(browseDirectory());
-    if (!projectPath) return;
-    toast(describeProjectRead(await linkProject(collection.pathname, projectPath)));
-  };
+  const connection = choices && <ConnectProject choices={choices} onConnect={connect} onClose={close} />;
 
   const saveDescription = async () => {
     const { filePath } = await window.ipcRenderer.invoke('renderer:project-routes:export', { collectionPath: collection.pathname });
@@ -85,6 +82,7 @@ const ProjectRoutes = ({ collection }) => {
             <span className="project-link-action">{t('PROJECT_ROUTES.LINK_ACTION')}</span>
           </button>
         </ToolHint>
+        {connection}
       </StyledWrapper>
     );
   }
@@ -109,6 +107,7 @@ const ProjectRoutes = ({ collection }) => {
           </button>
         </div>
       )}
+      {connection}
       {reviewed && <PrepareEnvironment collection={collection} proposal={reviewed} onClose={() => setReviewed(null)} />}
 
       {isOpen && (

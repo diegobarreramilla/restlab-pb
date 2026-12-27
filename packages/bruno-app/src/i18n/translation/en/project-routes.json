@@ -49,6 +49,13 @@
     "ENVIRONMENT_VARIABLES": "Your requests also use these variables, and nothing gives them a value. You can leave them empty and fill them in later.",
     "ENVIRONMENT_SECRET": "Secret",
     "ENVIRONMENT_SEEN_IN": "Named in {{location}}",
-    "ENVIRONMENT_LATER": "Empty"
+    "ENVIRONMENT_LATER": "Empty",
+    "CONNECT_TITLE": "Connect {{folder}}",
+    "CONNECT_FAILED": "The project folder could not be linked.",
+    "CONNECT_CONFIRM": "Connect",
+    "CONNECT_WHICH": "This folder holds several backends. Which one does this collection call?",
+    "CONNECT_WHOLE": "All of {{folder}}",
+    "CONNECT_LOGS": "Also show the logs of the container {{container}}",
+    "CONNECT_LOGS_HINT": "It answers on {{url}}, an address of this project. After each response, RestLab reads only what the container wrote while answering."
   }
 }

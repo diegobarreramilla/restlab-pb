@@ -24,6 +24,7 @@ jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: (
 jest.mock('hooks/useProjectRoutes', () => ({
   __esModule: true,
   default: jest.fn(),
+  inspectProject: jest.fn((projectPath) => Promise.resolve({ projectPath, servers: [], parts: [] })),
   linkProject: jest.fn(() => Promise.resolve({ projectPath: '/code/shop-api', routeCount: 2 })),
   describeProjectRead: jest.fn(() => 'Found 2 routes in shop-api'),
   readServerDescription: jest.fn(() => Promise.resolve({ url: 'http://localhost:3000/openapi.json' })),

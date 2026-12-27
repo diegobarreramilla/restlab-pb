@@ -54,6 +54,13 @@
     "ENVIRONMENT_VARIABLES": "Tus peticiones usan además estas variables, y nada les da un valor. Puedes dejarlas vacías y rellenarlas después.",
     "ENVIRONMENT_SECRET": "Secreta",
     "ENVIRONMENT_SEEN_IN": "Aparece en {{location}}",
-    "ENVIRONMENT_LATER": "Vacía"
+    "ENVIRONMENT_LATER": "Vacía",
+    "CONNECT_TITLE": "Conectar {{folder}}",
+    "CONNECT_FAILED": "No se pudo enlazar la carpeta del proyecto.",
+    "CONNECT_CONFIRM": "Conectar",
+    "CONNECT_WHICH": "Esta carpeta tiene varios backends. ¿A cuál llama esta colección?",
+    "CONNECT_WHOLE": "Todo {{folder}}",
+    "CONNECT_LOGS": "Ver también los logs del contenedor {{container}}",
+    "CONNECT_LOGS_HINT": "Contesta en {{url}}, una dirección de este proyecto. Tras cada respuesta, RestLab lee solo lo que el contenedor escribió mientras respondía."
   }
 }

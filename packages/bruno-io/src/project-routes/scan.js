@@ -18,6 +18,8 @@ const MANIFESTS = /^(package\.json|requirements[\w.-]*\.txt|pyproject\.toml|Pipf
 const SETUP = /^((docker-)?compose[\w.-]*\.ya?ml|launchSettings\.json|\.env\.(example|sample|template|dist))$/;
 const DESCRIPTION_NAME = /(openapi|swagger|api-docs)[^/]*\.(json|ya?ml)$/i;
 
+const COMPOSE = /^(docker-)?compose[\w.-]*\.ya?ml$/;
+
 const MAX_ENTRIES = 60000;
 const MAX_FILES = 6000;
 const MAX_SOURCE_BYTES = 400 * 1024;
@@ -36,6 +38,29 @@ const kindOf = (name) => {
 const isRelevantPath = (filePath) => {
   const parts = filePath.split(/[\\/]/);
   return !parts.some((part) => SKIPPED_DIRECTORIES.has(part)) && kindOf(parts[parts.length - 1]) !== null;
+};
+
+// A service of a repository with several is often started by the Compose file at its root, above the folder chosen.
+// Only that kind of file is read there, and only up to the root of the repository.
+const readComposeAbove = async (projectPath) => {
+  const found = [];
+  let directory = projectPath;
+  while (true) {
+    const entries = await fs.readdir(directory).catch(() => []);
+    if (directory !== projectPath) {
+      for (const name of entries.filter((entry) => COMPOSE.test(entry))) {
+        const fullPath = path.join(directory, name);
+        const stats = await fs.stat(fullPath).catch(() => null);
+        if (!stats?.isFile() || stats.size > MAX_SOURCE_BYTES) continue;
+        const content = await fs.readFile(fullPath, 'utf8').catch(() => null);
+        if (content !== null) found.push({ path: path.relative(projectPath, fullPath).split(path.sep).join('/'), content });
+      }
+    }
+    if (entries.includes('.git')) return found;
+    const parent = path.dirname(directory);
+    if (parent === directory) return [];
+    directory = parent;
+  }
 };
 
 const scanProject = async (projectPath) => {
@@ -86,6 +111,7 @@ const scanProject = async (projectPath) => {
     }
   }
 
+  setup.push(...await readComposeAbove(projectPath));
   return { sources, manifests, descriptions, setup, truncated };
 };
 
