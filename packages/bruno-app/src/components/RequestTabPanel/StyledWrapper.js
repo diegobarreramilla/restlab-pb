@@ -55,9 +55,10 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 12px;
-    min-width: 12px;
-    margin: 0 -6px;
+    width: 11px;
+    min-width: 11px;
+    /* Over the empty edge of the request: over the response it would take its clicks. */
+    margin: 0 1px 0 -12px;
     padding: 0;
     cursor: col-resize;
     background: transparent;
@@ -68,6 +69,7 @@ const StyledWrapper = styled.div`
       display: flex;
       height: 100%;
       width: 1px;
+      margin-left: auto;
       border-left: solid 1px ${(props) => props.theme.requestTabPanel.dragbar.border};
       pointer-events: none;
     }
@@ -97,13 +99,16 @@ const StyledWrapper = styled.div`
 
     div.dragbar-wrapper {
       width: 100%;
-      height: 12px;
-      margin: -6px 0;
+      height: 11px;
+      margin: -12px 0 1px;
       cursor: row-resize;
       padding: 0;
       position: relative;
 
+      align-items: flex-end;
+
       div.dragbar-handle {
+        margin-left: 0;
         width: 100%;
         height: 1px;
         border-left: none;
