@@ -1,7 +1,7 @@
 import { parsePathParams } from 'utils/url';
 import { sanitizeName, validateName } from 'utils/common/regex';
 import { uuid } from 'utils/common';
-import { buildRoutes, flattenRequests, splitTypedUrl } from 'utils/openapi-routes';
+import { buildRoutes, describedRouteOf, flattenRequests, splitTypedUrl } from 'utils/openapi-routes';
 
 /**
  * Works out the requests that would call the routes of a project no request calls yet. Nothing is written here:
@@ -111,12 +111,9 @@ export const proposeRequests = (project, findings, collection) => {
   const projectName = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
   const routes = buildRoutes(project.spec, projectName);
 
-  // The path of a finding also has what comes before the routes: the server's path, or the start set outside the code.
-  const found = findings.filter(({ kind }) => kind === 'new-route').flatMap(({ route: { method, path, location } }) => {
-    const [route] = routes
-      .filter((each) => each.method === method && each.location === location && (path === each.path || path.endsWith(each.path) || each.path === '/'))
-      .sort((a, b) => b.path.length - a.path.length);
-    return route ? [{ route, path }] : [];
+  const found = findings.filter(({ kind }) => kind === 'new-route').flatMap((finding) => {
+    const route = describedRouteOf(routes, finding.route);
+    return route ? [{ route, path: finding.route.path }] : [];
   });
   if (!found.length) return { server: DEFAULT_SERVER, requests: [] };
 

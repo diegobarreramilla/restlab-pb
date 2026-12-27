@@ -15,9 +15,15 @@ RestLab es un cliente de API local-first. Tus colecciones son archivos normales 
 * **Un 500 ofrece una salida.** Conecta los logs de tu servidor desde la propia respuesta. Envía otra vez y RestLab muestra la causa probable y abre la línea de código.
 * **Una sesión caducada se arregla con un clic.** Cuando el servidor rechaza el token y otra petición de la colección lo da, la respuesta ofrece enviar esa y repetir la tuya.
 * **Tus peticiones se conectan solas.** El módulo Recorrido encuentra los valores fijos que tiene la respuesta de otra petición, como un token o un número de pedido, y cambia los que aceptes por variables, todos a la vez.
+* **Un camino se convierte en prueba.** En el módulo Recorrido, lleva una petición y todos los pasos que necesita a Ejecuciones, en orden, o copia el comando que los ejecuta en la terminal o en CI.
+* **Ejecuciones en el orden correcto.** Ejecuciones te dice cuándo una petición va antes que la que le da un valor, y las ordena por ti.
 * **La comparación con el código conoce campos, tipos y cabeceras.** Con una descripción OpenAPI, el resumen de la colección enumera lo que a cada petición le falta, lo que envía sin estar descrito y lo que envía con otro tipo.
+* **Y añade lo que falta.** Acepta el arreglo propuesto y la petición gana los parámetros, las cabeceras y los campos obligatorios que le faltan, con los valores de ejemplo de la descripción.
+* **Lo ves sin buscarlo.** Junto a Peticiones, la barra lateral dice cuántas diferencias hay con tu proyecto. Púlsalas para ver la lista.
 * **Más backends.** RestLab también lee las rutas de NestJS, Next.js, Django, Go (Gin, Echo, Fiber, Chi, Gorilla Mux y `net/http`), Laravel y Ruby on Rails.
+* **Código y logs en un paso.** Elige la carpeta de tu proyecto y RestLab pregunta a qué backend llama la colección, si hay varios, y ofrece los logs del contenedor Docker que contesta por él.
 * **Una colección a partir de tu código.** Elige la carpeta de tu proyecto y RestLab crea las peticiones que faltan, sin enviar ninguna. Si tu servidor publica una descripción OpenAPI, puede leer ahí qué recibe cada ruta.
+* **El entorno, ya preparado.** RestLab encuentra el puerto en el que escucha tu proyecto y las variables que les faltan a tus peticiones, y crea el entorno cuando lo revisas. Nunca abre tu `.env` real.
 * **`restlab check`** busca problemas en una colección desde la terminal, y `--drift` la compara con tu proyecto. Su código de salida hace fallar un trabajo de CI.
 
 ### Tu propio agente de código puede usar RestLab

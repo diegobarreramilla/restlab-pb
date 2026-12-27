@@ -7,8 +7,11 @@ import { ThemeProvider } from 'styled-components';
 import themes from 'themes/index';
 import CodeDrift from './index';
 
-let mockNextId = 0;
-jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
+jest.mock('nanoid', () => {
+  let counter = 0;
+  const next = () => String(counter++).padStart(21, '0');
+  return { nanoid: next, customAlphabet: () => next };
+});
 jest.mock('hooks/useProjectRoutes', () => ({ __esModule: true, default: jest.fn() }));
 jest.mock('hooks/useRouteCommits', () => ({ __esModule: true, default: jest.fn(() => ({})) }));
 jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
@@ -156,6 +159,22 @@ describe('CodeDrift', () => {
     expect(applyDriftFix).toHaveBeenCalledWith('c1', 'uid-one user', { method: 'PATCH', url: '{{host}}/users/:userId', params: [{ from: 'id', to: 'userId' }] });
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: 'tabs/addTab', payload: expect.objectContaining({ uid: 'uid-one user' }) }));
     expect(screen.queryByTestId('code-drift-fix-modal')).not.toBeInTheDocument();
+  });
+
+  it('proposes to add what the description asks for, and shows it before applying it', () => {
+    const schema = { type: 'object', required: ['email'], properties: { email: { type: 'string', example: 'ana@example.com' } } };
+    const described = { openapi: '3.0.0', info: { title: 'Shop', version: '1' }, paths: { '/users': { post: { requestBody: { content: { 'application/json': { schema } } } } } } };
+    useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec: described });
+    const create = { uid: 'uid-create', name: 'create', type: 'http-request', request: { method: 'POST', url: '{{host}}/users', params: [], headers: [], body: { mode: 'json', json: '{\n  "name": "Ana"\n}' } } };
+    renderBlock([{ ...create, draft: { request: create.request } }]);
+    fireEvent.click(screen.getByTestId('code-drift-toggle'));
+    fireEvent.click(screen.getByTestId('code-drift-fix'));
+    const modal = screen.getByTestId('code-drift-fix-modal');
+    expect(modal).toHaveTextContent('Adds what the request lacks');
+    expect(modal).toHaveTextContent('ana@example.com');
+    expect(screen.queryByTestId('code-drift-fix-draft')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('code-drift-fix-modal-submit-btn'));
+    expect(applyDriftFix).toHaveBeenCalledWith('c1', 'uid-create', expect.objectContaining({ added: expect.objectContaining({ jsonFields: [{ steps: ['email'], value: 'ana@example.com' }] }) }));
   });
 
   it('says that the fix replaces an unsaved URL, and that autosave will save it', () => {

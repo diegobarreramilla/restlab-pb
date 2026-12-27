@@ -124,12 +124,15 @@ export const readJourney = (collection) => {
   return index;
 };
 
-/** The request a variable comes from, for one that uses it: in its own folder first, then in the order of the collection. */
-export const giverOf = (index, name, uid) => {
-  const candidates = (index.givers.get(name) || []).filter((giver) => giver !== uid);
+const giversOf = (index, name, uid) => (index.givers.get(name) || []).filter((giver) => giver !== uid);
+
+const preferredGiver = (index, uid, candidates) => {
   const folder = index.nodes.get(uid)?.folder;
   return candidates.find((giver) => index.nodes.get(giver).folder === folder) || candidates[0] || null;
 };
+
+/** The request a variable comes from, for one that uses it: in its own folder first, then in the order of the collection. */
+export const giverOf = (index, name, uid) => preferredGiver(index, uid, giversOf(index, name, uid));
 
 const linksInto = (index, uid) => {
   const names = new Map();
@@ -152,6 +155,58 @@ export const stepsBefore = (index, uid) => {
   });
   visit(uid);
   return steps;
+};
+
+/** The requests of a run that go before every one that gives them a value: `{ uid, giver, name }`. */
+const readsTooSoon = (index, uids) => {
+  const positions = new Map(uids.map((uid, position) => [uid, position]));
+  return uids.flatMap((uid) => (index.nodes.get(uid)?.uses || []).flatMap((name) => {
+    const givers = giversOf(index, name, uid).filter((giver) => positions.has(giver));
+    if (!givers.length || givers.some((giver) => positions.get(giver) < positions.get(uid))) return [];
+    return [{ uid, giver: preferredGiver(index, uid, givers), name }];
+  }));
+};
+
+/** Whether a request needs, itself or through others of the run, something that another one gives. */
+const needs = (index, chosen, from, target) => {
+  const visited = new Set();
+  const pending = [from];
+  while (pending.length) {
+    const uid = pending.pop();
+    if (uid === target) return true;
+    if (visited.has(uid)) continue;
+    visited.add(uid);
+    (index.nodes.get(uid)?.uses || []).forEach((name) => {
+      pending.push(...giversOf(index, name, uid).filter((giver) => chosen.has(giver)));
+    });
+  }
+  return false;
+};
+
+/**
+ * The order in which each request of a run goes after one that gives it each value, moving the others as little as
+ * possible, and what it puts right (`fixed`). A circle has no good order, so requests that need each other stay as they are.
+ */
+export const runOrderOf = (index, uids) => {
+  const chosen = new Set(uids);
+  const placed = new Set();
+  const seen = new Set();
+  const place = (uid) => {
+    if (seen.has(uid)) return;
+    seen.add(uid);
+    (index.nodes.get(uid)?.uses || []).forEach((name) => {
+      const givers = giversOf(index, name, uid).filter((giver) => chosen.has(giver));
+      if (givers.some((giver) => placed.has(giver))) return;
+      const giver = preferredGiver(index, uid, givers.filter((candidate) => !needs(index, chosen, candidate, uid)));
+      if (giver) place(giver);
+    });
+    placed.add(uid);
+  };
+  uids.forEach(place);
+
+  const order = [...placed];
+  const left = new Set(readsTooSoon(index, order).map(({ uid, name }) => `${uid} ${name}`));
+  return { order, fixed: readsTooSoon(index, uids).filter(({ uid, name }) => !left.has(`${uid} ${name}`)) };
 };
 
 /** The requests that take something from the answer of this one. */

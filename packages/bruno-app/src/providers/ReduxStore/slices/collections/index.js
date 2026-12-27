@@ -2183,14 +2183,14 @@ export const collectionsSlice = createSlice({
     // A fix for a difference with the project's routes, worked out by `requestWithFix`, in one step: typing the URL
     // (`requestUrlChanged`) would rebuild the parameters and lose their descriptions.
     driftFixApplied: (state, action) => {
-      const { collectionUid, itemUid, method, url, params } = action.payload;
+      const { collectionUid, itemUid, ...changes } = action.payload;
       const collection = findCollectionByUid(state.collections, collectionUid);
       const item = collection && findItemInCollection(collection, itemUid);
       if (!item || !isItemARequest(item)) return;
       if (!item.draft) {
         item.draft = cloneDeep(item);
       }
-      Object.assign(item.draft.request, { method, url, params });
+      Object.assign(item.draft.request, changes);
     },
     // The connections accepted in the Journey module: `requests` holds what changes of each one, by uid, and `values`
     // what the variables they share are worth already, so that nothing has to be sent again.
@@ -3856,14 +3856,15 @@ export const collectionsSlice = createSlice({
       }
     },
     updateRunnerConfiguration: (state, action) => {
-      const { collectionUid, selectedRequestItems, requestItemsOrder, delay } = action.payload;
+      const { collectionUid, selectedRequestItems, requestItemsOrder, delay, isPreset } = action.payload;
       const collection = findCollectionByUid(state.collections, collectionUid);
       if (collection) {
         collection.runnerConfiguration = {
           ...collection.runnerConfiguration,
           selectedRequestItems: selectedRequestItems || [],
           requestItemsOrder: requestItemsOrder || [],
-          ...(delay !== undefined && { delay })
+          ...(delay !== undefined && { delay }),
+          ...(isPreset && { isPreset })
         };
       }
     },

@@ -148,6 +148,7 @@
     "INVALID_FORMAT": "Formato no válido: {{format}}",
     "INVALID_GIT_REMOTE_URL": "URL del remoto de Git no válida",
     "INVALID_PACKAGE_NAME_S": "Nombre(s) de paquete no válido(s): {{names}}",
+    "INVALID_PROJECT_FOLDER": "Carpeta de proyecto no válida",
     "INVALID_REQUEST_MESSAGES_MUST_BE_AN_ARRAY": "Petición no válida: messages debe ser una lista",
     "INVALID_SCHEMA_REFERENCE": "Referencia de esquema no válida",
     "INVALID_SCOPE_TYPE": "Tipo de ámbito no válido: {{scopeType}}",

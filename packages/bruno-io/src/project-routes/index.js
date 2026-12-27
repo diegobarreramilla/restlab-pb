@@ -4,6 +4,7 @@ import jsyaml from 'js-yaml';
 import { scanProject } from './scan';
 import { FRAMEWORKS } from './frameworks';
 import { routesToOpenApi } from './to-openapi';
+import { readLocalSetup } from './local-setup';
 
 /**
  * Finds the routes of the backend project in a folder, as an OpenAPI document. A description already in
@@ -38,9 +39,7 @@ const bestDescription = (files) => {
 const countOperations = (spec) =>
   Object.values(spec.paths).reduce((total, pathItem) => total + Object.keys(pathItem || {}).filter((key) => /^(get|post|put|patch|delete|head|options|trace)$/i.test(key)).length, 0);
 
-const readProjectRoutes = async (projectPath) => {
-  const { sources, manifests, descriptions, truncated } = await scanProject(projectPath);
-
+const readFrameworks = (sources, manifests) => {
   const routes = [];
   const frameworks = [];
   for (const framework of FRAMEWORKS) {
@@ -49,8 +48,14 @@ const readProjectRoutes = async (projectPath) => {
     routes.push(...found);
     frameworks.push({ id: framework.id, name: framework.name, completeDescription: framework.completeDescription(manifests) });
   }
+  return { routes, frameworks };
+};
 
-  const base = { projectPath, frameworks, truncated };
+const readProjectRoutes = async (projectPath) => {
+  const { sources, manifests, descriptions, setup, truncated } = await scanProject(projectPath);
+  const { routes, frameworks } = readFrameworks(sources, manifests);
+
+  const base = { projectPath, frameworks, truncated, localSetup: readLocalSetup({ projectPath, sources, manifests, setup, frameworks }) };
   const existing = bestDescription(descriptions);
   if (existing) {
     return { ...base, source: 'file', specFile: existing.file, spec: existing.spec, routeCount: countOperations(existing.spec), incompleteCount: 0 };
@@ -64,10 +69,43 @@ const readProjectRoutes = async (projectPath) => {
   return { ...base, source: 'code', spec, routeCount: operations.length, incompleteCount: operations.filter((operation) => operation['x-restlab-incomplete']).length };
 };
 
+const folderOf = (file) => file.path.split('/').slice(0, -1).join('/');
+
+/**
+ * What there is to connect in a folder before linking it: the backends it holds, when they are several, and the
+ * addresses its files name for each one. A backend is a folder that names its own dependencies and has routes.
+ */
+const inspectProject = async (projectPath) => {
+  const { sources, manifests, setup } = await scanProject(projectPath);
+  // The usual port of a framework is a guess, not something the project says.
+  const serversOf = (options) => readLocalSetup({ projectPath, frameworks: [], ...options }).servers;
+
+  const folders = [...new Set(manifests.filter((file) => !/^application/.test(file.path.split('/').pop())).map(folderOf))].sort();
+  const owner = (file) => folders.filter((folder) => !folder || file.path.startsWith(`${folder}/`)).sort((a, b) => b.length - a.length)[0];
+  const ownedBy = (folder, files) => files.filter((file) => owner(file) === folder);
+
+  const parts = folders.flatMap((folder) => {
+    const own = { sources: ownedBy(folder, sources), manifests: ownedBy(folder, manifests) };
+    const { routes, frameworks } = readFrameworks(own.sources, own.manifests);
+    if (!folder || !routes.length) return [];
+    const partPath = path.join(projectPath, ...folder.split('/'));
+    const ownSetup = setup.filter((file) => /compose/.test(file.path.split('/').pop()) || owner(file) === folder);
+    return [{
+      projectPath: partPath,
+      folder,
+      frameworks: frameworks.map(({ name }) => name),
+      routeCount: countOperations(routesToOpenApi(routes, { title: folder })),
+      servers: serversOf({ ...own, setup: ownSetup, folder: partPath })
+    }];
+  });
+
+  return { projectPath, servers: serversOf({ sources, manifests, setup }), parts: parts.length > 1 ? parts : [] };
+};
+
 /** The routes of a single OpenAPI or Swagger file, in the shape of `readProjectRoutes`; no `spec` when it is not one. */
 const readDescriptionFile = async (filePath) => {
   const spec = parseDescription(await fs.readFile(filePath, 'utf8'));
   return { projectPath: path.dirname(filePath), frameworks: [], truncated: false, source: spec ? 'file' : 'none', specFile: path.basename(filePath), spec, routeCount: spec ? countOperations(spec) : 0, incompleteCount: 0 };
 };
 
-export { readProjectRoutes, readDescriptionFile, parseDescription };
+export { readProjectRoutes, inspectProject, readDescriptionFile, parseDescription };

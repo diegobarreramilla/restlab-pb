@@ -148,6 +148,7 @@
     "INVALID_FORMAT": "Invalid format: {{format}}",
     "INVALID_GIT_REMOTE_URL": "Invalid Git remote URL",
     "INVALID_PACKAGE_NAME_S": "Invalid package name(s): {{names}}",
+    "INVALID_PROJECT_FOLDER": "Invalid project folder",
     "INVALID_REQUEST_MESSAGES_MUST_BE_AN_ARRAY": "Invalid request: messages must be an array",
     "INVALID_SCHEMA_REFERENCE": "Invalid schema reference",
     "INVALID_SCOPE_TYPE": "Invalid scope type: {{scopeType}}",

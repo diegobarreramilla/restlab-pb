@@ -44,6 +44,11 @@ const StyledWrapper = styled.div`
     color: ${(props) => props.theme.textLink};
   }
 
+  .project-environment {
+    margin-top: 0.375rem;
+    padding-left: 1.5rem;
+  }
+
   .project-name {
     color: ${(props) => props.theme.text};
   }

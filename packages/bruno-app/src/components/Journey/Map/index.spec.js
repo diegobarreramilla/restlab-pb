@@ -7,6 +7,7 @@ import { placeCards, CARD_HEIGHT } from './layout';
 const mockSend = jest.fn();
 const mockOpen = jest.fn();
 jest.mock('../Connections', () => () => null);
+jest.mock('../PathRun', () => ({ items }) => <p data-testid="path-run">{items.map(({ uid }) => uid).join(',')}</p>);
 jest.mock('hooks/useSendSteps', () => () => ({ send: mockSend, sendingUid: null }));
 jest.mock('hooks/useOpenRequest', () => () => mockOpen);
 jest.mock('ui/Button', () => ({ children, onClick, disabled, ...rest }) => <button onClick={onClick} disabled={disabled} data-testid={rest['data-testid']}>{children}</button>);
@@ -35,6 +36,7 @@ describe('JourneyMap', () => {
     show(orders);
     fireEvent.click(screen.getByTitle('List orders'));
     expect(screen.getByTestId('journey-details')).toHaveTextContent('token');
+    expect(screen.getByTestId('path-run')).toHaveTextContent('login,list');
     fireEvent.click(screen.getByTestId('journey-send'));
     expect(mockSend).toHaveBeenCalledWith(['login', 'list']);
     fireEvent.click(screen.getByTestId('journey-open'));

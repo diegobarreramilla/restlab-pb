@@ -40,6 +40,9 @@ const subscribe = (subscriber) => {
   return () => subscribers.delete(subscriber);
 };
 
+/** What there is to connect in a folder before linking it: its backends and the addresses its files name. */
+export const inspectProject = (projectPath) => window.ipcRenderer.invoke('renderer:project-routes:inspect', { projectPath });
+
 /** Links a collection to a project folder, or unlinks it with `null`, and resolves to what was read. */
 export const linkProject = async (collectionPath, projectPath) => {
   await window.ipcRenderer.invoke('renderer:project-routes:link', { collectionPath, projectPath });

@@ -14,12 +14,14 @@ import {
   setFormUrlEncodedParams,
   setMultipartFormParams
 } from 'providers/ReduxStore/slices/collections';
-import { saveRequest, cancelRequest, browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
+import { saveRequest, cancelRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { getPastedRequest, isCurlCommand } from 'utils/pasted-request';
 import { requestChangesFor } from 'utils/openapi-routes';
 import useOpenApiRoutes from 'hooks/useOpenApiRoutes';
 import useRouteSuggestions from 'hooks/useRouteSuggestions';
-import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
+import useConnectProject from 'hooks/useConnectProject';
+import useProjectRoutes from 'hooks/useProjectRoutes';
+import ConnectProject from 'components/ConnectProject';
 import HttpMethodSelector from './HttpMethodSelector';
 import { useTheme } from 'providers/Theme';
 import { IconDeviceFloppy, IconCode } from '@tabler/icons';
@@ -130,11 +132,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
 
   const openApiRoutes = useOpenApiRoutes(collection);
   const project = useProjectRoutes(collection);
-  const linkProjectFolder = async () => {
-    const projectPath = await dispatch(browseDirectory());
-    if (!projectPath) return;
-    toast(describeProjectRead(await linkProject(collection.pathname, projectPath)));
-  };
+  const { chooseFolder, choices, connect, close } = useConnectProject(collection);
   useRouteSuggestions({
     editorRef,
     enabled: item.type === 'http-request',
@@ -143,7 +141,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
     item,
     method,
     onPick: applyRoute,
-    onLinkProject: project && !project.projectPath && collection.pathname ? linkProjectFolder : undefined
+    onLinkProject: project && !project.projectPath && collection.pathname ? chooseFolder : undefined
   });
 
   const onMethodSelect = (verb) => {
@@ -462,6 +460,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
   };
   return (
     <StyledWrapper className="flex items-center w-full">
+      {choices && <ConnectProject choices={choices} onConnect={connect} onClose={close} />}
       <div className="flex items-center h-full url-input-group">
         <div className="flex items-center h-full min-w-fit">
           <HttpMethodSelector method={method} onMethodSelect={onMethodSelect} />

@@ -1,8 +1,9 @@
 const fs = require('fs');
+const path = require('path');
 const chokidar = require('chokidar');
 const jsyaml = require('js-yaml');
 const { app, ipcMain, dialog, BrowserWindow } = require('electron');
-const { readProjectRoutes, listCodeRoutes, withServedDescription, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
+const { readProjectRoutes, inspectProject, listCodeRoutes, withServedDescription, isRelevantPath, SKIPPED_DIRECTORIES } = require('@usebruno/io');
 const { createProjectLinksStore } = require('../services/project-routes/links');
 const { createServedDescriptionsStore } = require('../services/project-routes/served-descriptions');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
@@ -24,6 +25,13 @@ const findRouteCommits = async (links, request) => {
   const { collectionPath, files } = request || {};
   const projectPath = typeof collectionPath === 'string' ? links.get(collectionPath) : null;
   return projectPath ? lastCommitsOf(projectPath, files) : {};
+};
+
+/** What there is to connect in the folder the user has just chosen. Nothing is linked or kept. */
+const inspectChosenFolder = (request) => {
+  const { projectPath } = request || {};
+  if (typeof projectPath !== 'string' || !path.isAbsolute(projectPath)) throw new Error(t('ERRORS.INVALID_PROJECT_FOLDER'));
+  return inspectProject(projectPath);
 };
 
 /**
@@ -103,6 +111,8 @@ const registerProjectRoutesIpc = () => {
     return (await routesOf(collectionPath)) || { projectPath: null };
   });
 
+  ipcMain.handle('renderer:project-routes:inspect', (event, request) => inspectChosenFolder(request));
+
   ipcMain.handle('renderer:project-routes:last-commits', (event, request) => findRouteCommits(links, request));
 
   ipcMain.handle('renderer:project-routes:link', async (event, { collectionPath, projectPath }) => {
@@ -146,5 +156,6 @@ const registerProjectRoutesIpc = () => {
 };
 
 module.exports = registerProjectRoutesIpc;
+module.exports.inspectChosenFolder = inspectChosenFolder;
 module.exports.findRouteCommits = findRouteCommits;
 module.exports.readServedDescription = readServedDescription;

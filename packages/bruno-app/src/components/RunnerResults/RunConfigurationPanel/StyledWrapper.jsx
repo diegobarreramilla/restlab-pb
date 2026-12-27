@@ -28,6 +28,25 @@ const StyledWrapper = styled.div`
     }
   }
 
+  .order-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    font-size: ${(props) => props.theme.font.size.sm};
+    border-bottom: 1px solid ${(props) => props.theme.border.border0};
+
+    p {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      flex-shrink: 0;
+    }
+  }
+
   .request-list {
     flex: 1;
     overflow-y: auto;
