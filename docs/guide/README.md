@@ -69,6 +69,16 @@ A request often needs something another one answered: the token of the login, th
 
 Sending the steps really sends them: if one creates an order, it creates another each time. Values built inside a script with a name that is not written out, such as `bru.setVar(name, …)`, cannot be followed.
 
+## Turn a good answer into a test
+
+When an answer is right, choose *This is right* in its menu, or *Turn this answer into a test* in the Tests tab. RestLab writes a test that fails when the status, a field or a value is no longer the same.
+
+- **What always changes is left out.** A `GET` is sent once more, and what differs between the two answers is only checked by its type. Other methods are not sent again: dates, identifiers and tokens are recognised by their form.
+- **You see all it writes.** The values are listed before you accept, and you can leave out any of them, or all. What looks like a credential or is in a secret variable is never written; an e-mail address, only if you check it.
+- **Lists** are checked by the fields of their items, not by their values.
+
+It is ordinary code in the request's *Tests*, so you can edit it, and `restlab run` runs it too. Doing it again replaces the earlier one.
+
 ## Documenting your API
 
 1. Open the menu of the collection, or of a folder, and choose **Generate Docs**.

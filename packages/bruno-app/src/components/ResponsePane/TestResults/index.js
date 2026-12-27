@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import ResponseCheckModal from 'components/ResponseCheckModal';
+import Button from 'ui/Button';
 import StyledWrapper from './StyledWrapper';
 import { usePersistedState } from 'hooks/usePersistedState';
 import { useTrackScroll } from 'hooks/useTrackScroll';
@@ -93,7 +95,7 @@ const TestSection = ({
   );
 };
 
-const TestResults = ({ item, results, assertionResults, preRequestTestResults, postResponseTestResults }) => {
+const TestResults = ({ item, collection, results, assertionResults, preRequestTestResults, postResponseTestResults }) => {
   const { t } = useTranslation();
   results = results || [];
   assertionResults = assertionResults || [];
@@ -104,6 +106,7 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
   const [scroll, setScroll] = usePersistedState({ key: `response-tests-scroll-${item?.uid}`, default: 0 });
   useTrackScroll({ ref: wrapperRef, selector: '.response-tab-content', onChange: setScroll, initialValue: scroll });
 
+  const [showsResponseCheck, setShowsResponseCheck] = useState(false);
   const [expandedSections, setExpandedSections] = useState({
     preRequest: true,
     tests: true,
@@ -128,7 +131,18 @@ const TestResults = ({ item, results, assertionResults, preRequestTestResults, p
   };
 
   if (!results.length && !assertionResults.length && !preRequestTestResults.length && !postResponseTestResults.length) {
-    return <div>{t('RESPONSE_PANE.NO_TESTS_FOUND')}</div>;
+    const canCheckResponse = collection && ['http-request', 'graphql-request'].includes(item?.type) && !item.response?.error && !item.response?.stream;
+    return (
+      <div className="flex flex-col items-start gap-3">
+        {t('RESPONSE_PANE.NO_TESTS_FOUND')}
+        {canCheckResponse ? (
+          <Button type="button" size="sm" variant="outline" color="secondary" onClick={() => setShowsResponseCheck(true)} data-testid="tests-this-is-right">
+            {t('RESPONSE_CHECK.ADD_FIRST')}
+          </Button>
+        ) : null}
+        {showsResponseCheck ? <ResponseCheckModal item={item} collection={collection} onClose={() => setShowsResponseCheck(false)} /> : null}
+      </div>
+    );
   }
 
   return (

@@ -1,0 +1,30 @@
+{
+  "RESPONSE_CHECK": {
+    "MENU": "This is right…",
+    "TITLE": "This is right",
+    "TEST_NAME": "The answer is still right",
+    "INTRO": "Turns this answer into a test of the request: it fails when the status, a field or a value is no longer the same. You see here all it writes.",
+    "ADD_FIRST": "Turn this answer into a test",
+    "SENDING": "Sending the request again to see what changes each time…",
+    "REPEATED": "The request was sent again. What changed between the two answers is only checked by its type.",
+    "NOT_REPEATED": "A {{method}} is not sent again, as it could change data. Dates, identifiers and tokens are recognised by their form.",
+    "REPEAT_FAILED": "The request could not be sent again: {{message}} Only the answer on screen was looked at.",
+    "STATUS_DIFFERS": "The server answered {{first}} and then {{second}}. A test needs the same status in both: send the request again and try once more.",
+    "WITH_VALUES": "Check the values too",
+    "WITH_VALUES_HINT": "Without them, the test only checks that each field is there and its type.",
+    "VALUES": "Values written in the test",
+    "LOOSE": "Only their type is checked",
+    "IS_CUT": "The answer is very large: its deepest levels are left out.",
+    "REASON_CHANGES": "changes",
+    "REASON_OPTIONAL": "not always there",
+    "REASON_LIST": "list: the fields of its items",
+    "REASON_DATE": "date",
+    "REASON_IDENTIFIER": "identifier",
+    "REASON_SECRET": "looks secret",
+    "REASON_LONG": "long text",
+    "CODE": "The test",
+    "ADD": "Add to Tests",
+    "REPLACE": "Replace the earlier test",
+    "ADDED": "Test added. Save the request to keep it."
+  }
+}

@@ -218,6 +218,7 @@ const ResponsePane = ({ item, collection }) => {
         return (
           <TestResults
             item={item}
+            collection={collection}
             results={item.testResults}
             assertionResults={item.assertionResults}
             preRequestTestResults={item.preRequestTestResults}

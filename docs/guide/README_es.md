@@ -71,6 +71,16 @@ Una petición suele necesitar algo que respondió otra: el token del inicio de s
 
 Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez. No se pueden seguir los valores que un script guarda con un nombre que no está escrito, como `bru.setVar(nombre, …)`.
 
+## Convertir una respuesta buena en un test
+
+Cuando una respuesta está bien, elige *Así está bien* en su menú, o *Convertir esta respuesta en un test* en la pestaña Tests. RestLab escribe un test que falla cuando el estado, un campo o un valor deja de ser el mismo.
+
+- **Lo que siempre cambia queda fuera.** Un `GET` se envía una vez más, y de lo que difiere entre las dos respuestas solo se comprueba el tipo. Los demás métodos no se envían otra vez: las fechas, los identificadores y los tokens se reconocen por su forma.
+- **Ves todo lo que escribe.** Los valores aparecen en una lista antes de aceptar, y puedes quitar cualquiera, o todos. Lo que parece una credencial o está en una variable secreta no se escribe nunca; una dirección de correo, solo si la marcas.
+- **Las listas** se comprueban por los campos de sus elementos, no por sus valores.
+
+Es código normal en los *Tests* de la petición: puedes editarlo, y `restlab run` también lo ejecuta. Si lo haces otra vez, reemplaza al anterior.
+
 ## Documentar tu API
 
 1. Abre el menú de la colección, o el de una carpeta, y elige **Generar documentación**.

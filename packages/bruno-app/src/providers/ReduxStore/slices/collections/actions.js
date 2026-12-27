@@ -609,6 +609,32 @@ const extractPromptVariablesForRequest = async (item, collection) => {
   });
 };
 
+/**
+ * Sends a request with the active environment and resolves with its answer without changing anything on screen:
+ * no response, Timeline entry, test result or variable. Rejects with 'cancelled' when the user leaves a question
+ * for a variable's value.
+ */
+export const sendRequestSilently = ({ item, collectionUid, cancelTokenUid }) => async (dispatch, getState) => {
+  const { collections, globalEnvironments } = getState();
+  const collection = findCollectionByUid(collections.collections, collectionUid);
+  const collectionCopy = cloneForSending(collection);
+  collectionCopy.globalEnvironmentVariables = getGlobalEnvironmentVariables(globalEnvironments);
+  collectionCopy.globalEnvironmentUids = getGlobalEnvironmentUids(globalEnvironments);
+  const itemCopy = cloneForSending(item);
+  collectionCopy.promptVariables = await extractPromptVariablesForRequest(itemCopy, collectionCopy) ?? {};
+
+  return callIpc('renderer:send-silently', {
+    item: itemCopy,
+    collection: collectionCopy,
+    environment: resolveEnvironmentInheritance({
+      environments: collectionCopy.environments,
+      targetEnvironment: findEnvironmentInCollection(collectionCopy, collectionCopy.activeEnvironmentUid)
+    }),
+    runtimeVariables: collectionCopy.runtimeVariables,
+    cancelTokenUid
+  });
+};
+
 // A mark taken just before sending lets the main process read only what the server logged for this request.
 // Without a log source for the collection there is no mark, and nothing more happens. Only HTTP and GraphQL
 // sends from a request tab take one: gRPC, WebSocket, the runner and `bru run` show no server lines.

@@ -35,6 +35,10 @@ RestLab is a local-first API client. Your collections stay in plain files on you
 
 Test authorization, in a request's menu, sends it again without credentials or as another environment, and shows whether the server refuses. It works against your computer and the servers you say are yours.
 
+### This is right
+
+Turn a good answer into a test with one click. RestLab sends a GET again to leave out what always changes, and shows you every value before writing it.
+
 ### Run with data
 
 * **Once for each row.** Choose a CSV or JSON file in the runner and its columns become variables. Each row has its own results, and starts without the variables of the one before.
