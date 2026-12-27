@@ -8,7 +8,7 @@
     "NO_REQUESTS_FOUND_IN_THIS_COLLECTION": "No hay peticiones en esta colección",
     "FILTER_BY": "Filtrar por:",
     "FILTER_BY_2": "Filtrar por: {{label}}",
-    "RUNNER": "Ejecutor",
+    "RUNNER": "Ejecuciones",
     "REQUESTS_IN_THIS_COLLECTION_ARE_STILL": "Las peticiones de esta colección todavía se están cargando.",
     "TIMINGS": "Tiempos",
     "DELAY_BETWEEN_REQUESTS_MS": "Espera entre peticiones (ms)",

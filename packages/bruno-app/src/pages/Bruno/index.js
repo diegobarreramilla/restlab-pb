@@ -49,6 +49,7 @@ export default function Main() {
   const isDragging = useSelector((state) => state.app.isDragging);
   const showManageWorkspacePage = useSelector((state) => state.app.showManageWorkspacePage);
   const isConsoleOpen = useSelector((state) => state.logs.isConsoleOpen);
+  const sidebarCollapsed = useSelector((state) => state.app.sidebarCollapsed);
   const saveTransientRequestModals = useSelector((state) => state.collections.saveTransientRequestModals);
 
   // AI sidebar mounts here so it spans the full request-pane height. It reads
@@ -121,7 +122,7 @@ export default function Main() {
       >
         <StyledWrapper className={className} style={{ height: '100%', zIndex: 1 }}>
           <Sidebar />
-          <section className="flex flex-grow flex-col overflow-hidden">
+          <section className={`sheet flex flex-grow flex-col overflow-hidden ${sidebarCollapsed ? 'sidebar-hidden' : ''}`}>
             {showManageWorkspacePage ? (
               <ManageWorkspace />
             ) : (

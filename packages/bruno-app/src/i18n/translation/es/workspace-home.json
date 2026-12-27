@@ -1,5 +1,14 @@
 {
   "WORKSPACE_HOME": {
+    "COLLECTIONS_WORD_one": "colección",
+    "COLLECTIONS_WORD_many": "colecciones",
+    "COLLECTIONS_WORD_other": "colecciones",
+    "ENVIRONMENTS_WORD_one": "entorno",
+    "ENVIRONMENTS_WORD_many": "entornos",
+    "ENVIRONMENTS_WORD_other": "entornos",
+    "REQUESTS_one": "{{count}} petición",
+    "REQUESTS_many": "{{count}} peticiones",
+    "REQUESTS_other": "{{count}} peticiones",
     "WORKSPACE_NOT_FOUND": "No se encontró el espacio de trabajo",
     "DOCUMENTATION_SAVED_SUCCESSFULLY": "Documentación guardada",
     "FAILED_TO_SAVE_DOCUMENTATION": "No se pudo guardar la documentación",

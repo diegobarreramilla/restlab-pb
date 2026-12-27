@@ -10,124 +10,99 @@ const StyledWrapper = styled.div`
   }
 
   .overview-main {
-    flex: 3;
-    padding: 20px 16px 16px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 40px 44px 32px;
     overflow-y: auto;
-    border-right: 1px solid ${(props) => props.theme.workspace.border};
   }
 
   .overview-docs {
     display: flex;
-    flex: 2;
+    flex: 0 0 34%;
+    max-width: 520px;
     flex-direction: column;
     overflow: hidden;
+    background: var(--well);
   }
 
-  .quick-request-section {
-    margin-bottom: 20px;
-  }
-
-  .quick-request-card {
+  .overview-header {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid ${(props) => props.theme.workspace.border};
-    border-radius: ${(props) => props.theme.border.radius.sm};
-    background: ${(props) => props.theme.background.mantle};
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px 40px;
+    margin-bottom: 44px;
   }
 
-  .quick-request-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    border-radius: ${(props) => props.theme.border.radius.sm};
-    color: ${(props) => props.theme.brand};
-    background: ${(props) => props.theme.background.surface1};
-  }
-
-  .quick-request-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .quick-request-title {
-    font-size: ${(props) => props.theme.font.size.sm};
-    font-weight: 500;
-    color: ${(props) => props.theme.text};
-  }
-
-  .quick-request-desc {
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.colors.text.muted};
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 38px;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
   }
 
   .stats-row {
     display: flex;
-    gap: 24px;
-    margin-bottom: 16px;
+    gap: 18px;
+    margin: 4px 0 0;
+    color: ${(props) => props.theme.colors.text.muted};
   }
 
-  .stat-item {
+  .quick-request-section {
+    max-width: 300px;
+
+    p {
+      margin: 10px 0 0;
+      font-size: ${(props) => props.theme.font.size.sm};
+      line-height: 1.5;
+      color: ${(props) => props.theme.colors.text.muted};
+    }
+  }
+
+  .collections-title {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--t-border-border1);
   }
 
-  .stat-value {
-    font-size: 22px;
+  h2 {
+    margin: 0;
+    font-size: 15px;
     font-weight: 600;
-    color: ${(props) => props.theme.text};
-    line-height: 1;
-  }
-
-  .stat-label {
-    font-size: ${(props) => props.theme.font.size.xs};
-    color: ${(props) => props.theme.colors.text.muted};
-  }
-
-  .quick-actions-section {
-    margin-bottom: 16px;
-  }
-
-  .section-title {
-    font-size: ${(props) => props.theme.font.size.sm};
-    font-weight: 500;
-    color: ${(props) => props.theme.colors.text.muted};
-    margin-bottom: 8px;
   }
 
   .quick-actions-buttons {
     display: flex;
-    gap: 8px;
-  }
+    flex-wrap: wrap;
+    gap: 6px 20px;
 
-  .quick-action-btn {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 8px;
-    border: 1px solid ${(props) => props.theme.brand};
-    border-radius: ${(props) => props.theme.border.radius.base};
-    background: transparent;
-    color: ${(props) => props.theme.brand};
-    font-size: ${(props) => props.theme.font.size.sm};
-    cursor: pointer;
-    transition: all 0.15s ease;
+    button {
+      color: ${(props) => props.theme.colors.text.muted};
 
-    &:hover {
-      background: ${(props) => props.theme.brand}10;
+      &:hover {
+        color: ${(props) => props.theme.text};
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--t-brand);
+        outline-offset: 3px;
+        border-radius: 3px;
+      }
     }
   }
 
-  .collections-section {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  @media (max-width: 1100px) {
+    .overview-main {
+      padding: 28px 24px;
+    }
   }
 `;
 

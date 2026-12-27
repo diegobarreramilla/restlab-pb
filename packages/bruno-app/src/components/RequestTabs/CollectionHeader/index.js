@@ -421,7 +421,7 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
         <CreateWorkspace onClose={handleAdvancedCreateClose} />
       )}
 
-      <div className="flex items-center justify-between gap-2 py-2 px-4">
+      <div className="header-parts">
         {/* Left side: Switcher dropdown or rename input */}
         <div className="collection-switcher">
           {isRenamingWorkspace ? (

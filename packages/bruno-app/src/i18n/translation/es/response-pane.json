@@ -1,5 +1,6 @@
 {
   "RESPONSE_PANE": {
+    "NOTHING_YET": "Aquí aparecerá la respuesta",
     "CLEAR_TIMELINE": "Vaciar la cronología",
     "GRPC_SERVER_ERROR": "Error del servidor gRPC",
     "NO_MESSAGES_RECEIVED": "No se recibieron mensajes",

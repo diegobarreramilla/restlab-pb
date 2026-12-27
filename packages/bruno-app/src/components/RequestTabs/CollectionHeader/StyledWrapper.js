@@ -2,6 +2,23 @@ import styled from 'styled-components';
 import { rgba } from 'polished';
 
 const StyledWrapper = styled.div`
+  /* Its two parts go in the row of the tabs: the collection before them, the actions after. */
+  &,
+  .header-parts {
+    display: contents;
+  }
+
+  .collection-switcher {
+    order: 1;
+    margin-right: 6px;
+  }
+
+  .header-actions {
+    order: 3;
+    margin-left: auto;
+    padding-left: 10px;
+  }
+
   .collection-switcher {
     display: flex;
     align-items: center;

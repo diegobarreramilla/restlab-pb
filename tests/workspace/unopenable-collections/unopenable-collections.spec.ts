@@ -48,7 +48,7 @@ test.describe('Collections that cannot be opened', () => {
     });
 
     await test.step('The collections count excludes the failed collections', async () => {
-      await expect(page.locator('.stat-item').filter({ hasText: 'Collections' }).locator('.stat-value'))
+      await expect(page.locator('.stat-item').filter({ hasText: 'collection' }).locator('.stat-value'))
         .toHaveText('2');
     });
 
@@ -80,7 +80,7 @@ test.describe('Collections that cannot be opened', () => {
 
     await test.step('The count reflects only the collection that opened', async () => {
       await expect(sidebar.collection(HEALTHY_COLL)).toBeVisible({ timeout: 10000 });
-      await expect(page.locator('.stat-item').filter({ hasText: 'Collections' }).locator('.stat-value'))
+      await expect(page.locator('.stat-item').filter({ hasText: 'collection' }).locator('.stat-value'))
         .toHaveText('1');
     });
 

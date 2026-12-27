@@ -9,16 +9,15 @@ const StyledWrapper = styled.div`
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    border-bottom: 1px solid ${(props) => props.theme.workspace.border};
+    padding: 44px 28px 6px;
   }
 
   .docs-title {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: ${(props) => props.theme.font.size.sm};
-    font-weight: 500;
+    font-size: 15px;
+    font-weight: 600;
     color: ${(props) => props.theme.text};
   }
 
@@ -69,22 +68,8 @@ const StyledWrapper = styled.div`
   .empty-state {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 32px 16px;
-    height: 100%;
-  }
-
-  .empty-icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 8px;
-    color: ${(props) => props.theme.colors.text.muted};
-    margin-bottom: 16px;
+    align-items: flex-start;
+    padding: 8px 12px;
   }
 
   .empty-text {
@@ -104,7 +89,6 @@ const StyledWrapper = styled.div`
     list-style: none;
     padding: 0;
     margin: 0 0 20px 0;
-    text-align: center;
 
     li {
       font-size: ${(props) => props.theme.font.size.sm};

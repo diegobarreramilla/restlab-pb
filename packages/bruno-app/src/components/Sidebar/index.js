@@ -2,6 +2,7 @@ import { SidebarAccordionProvider } from './SidebarAccordionContext';
 import SidebarFooter from './SidebarFooter';
 import SidebarContent from './SidebarContent';
 import StyledWrapper from './StyledWrapper';
+import ModuleList from 'components/ModuleList';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
@@ -16,6 +17,12 @@ import { useBetaFeature, BETA_FEATURES } from 'utils/beta-features';
 
 const MIN_LEFT_SIDEBAR_WIDTH = 220;
 const MAX_LEFT_SIDEBAR_WIDTH = 600;
+
+const selectActiveCollection = (state) => {
+  const { tabs, activeTabUid } = state.tabs;
+  const collectionUid = tabs.find((tab) => tab.uid === activeTabUid)?.collectionUid;
+  return collectionUid && state.collections.collections.find((collection) => collection.uid === collectionUid);
+};
 
 const Sidebar = () => {
   const isMockServerEnabled = useBetaFeature(BETA_FEATURES.MOCK_SERVER);
@@ -42,6 +49,7 @@ const Sidebar = () => {
   }, [isMockServerEnabled]);
   const leftSidebarWidth = useSelector((state) => state.app.leftSidebarWidth);
   const sidebarCollapsed = useSelector((state) => state.app.sidebarCollapsed);
+  const activeCollection = useSelector(selectActiveCollection);
   const [asideWidth, setAsideWidth] = useState(leftSidebarWidth);
   const lastWidthRef = useRef(leftSidebarWidth);
 
@@ -125,6 +133,7 @@ const Sidebar = () => {
         <aside className="sidebar" data-testid="sidebar" style={{ width: currentWidth, transition: dragging ? 'none' : 'width 0.2s ease-in-out' }}>
           <div className="flex flex-row h-full w-full">
             <div className="flex flex-col w-full" style={{ width: displayWidth }}>
+              {activeCollection && !sidebarCollapsed && <ModuleList collection={activeCollection} />}
               <div className="flex flex-col flex-grow sidebar-sections-container" style={{ minHeight: 0, overflow: 'hidden' }}>
                 <div className="sidebar-sections flex flex-col flex-1">
                   <SidebarContent

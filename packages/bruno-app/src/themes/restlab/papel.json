@@ -4,8 +4,8 @@
   "license": "MIT",
   "mode": "light",
   "palette": {
-    "bg": "#f6f5f2",
-    "bgAlt": "#efeee9",
+    "bg": "#fbfaf8",
+    "bgAlt": "#edebe5",
     "surface": "#e8e6e0",
     "overlay": "#dedcd5",
     "fg": "#24231f",

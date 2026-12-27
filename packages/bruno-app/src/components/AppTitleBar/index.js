@@ -22,7 +22,7 @@ import ImportWorkspace from 'components/WorkspaceSidebar/ImportWorkspace';
 
 import IconBottombarToggle from 'components/Icons/IconBottombarToggle/index';
 import AppMenu from './AppMenu';
-import ModuleNav from './ModuleNav';
+import ModuleList from 'components/ModuleList';
 import StyledWrapper from './StyledWrapper';
 import ResponseLayoutToggle from 'components/ResponsePane/ResponseLayoutToggle';
 import OfflineBadge from 'components/OfflineBadge';
@@ -128,6 +128,7 @@ const AppTitleBar = () => {
   const isConsoleOpen = useSelector((state) => state.logs.isConsoleOpen);
   const hasActiveCollection = useSelector((state) => Boolean(state.tabs.tabs.find((tab) => tab.uid === state.tabs.activeTabUid)?.collectionUid));
   const activeWorkspace = workspaces.find((w) => w.uid === activeWorkspaceUid);
+  const hasModules = hasActiveCollection && sidebarCollapsed;
 
   // Sort workspaces according to preferences
   const sortedWorkspaces = useMemo(() => {
@@ -303,21 +304,20 @@ const AppTitleBar = () => {
           </MenuDropdown>
         </div>
 
-        {hasActiveCollection && (
-          <div className="titlebar-center modules">
-            <ModuleNav />
-          </div>
-        )}
+        {/* With the sidebar hidden the modules come here, and «Go to…» makes room for them. */}
+        <div className={`titlebar-center ${hasModules ? 'modules' : ''}`}>
+          {hasModules && <ModuleList inline />}
+          <button type="button" className="go-to" onClick={() => runCommand('search.open')} data-testid="titlebar-go-to">
+            <span>{t('TITLE_BAR.GO_TO')}</span>
+            {searchShortcut && <kbd className="titlebar-shortcut">{searchShortcut}</kbd>}
+          </button>
+        </div>
 
         {/* Right section: Action buttons */}
         <div className="titlebar-right">
           <OfflineBadge />
           <UpdateNotice />
           <AgentConnect />
-          <button type="button" className="titlebar-text-button go-to" onClick={() => runCommand('search.open')} data-testid="titlebar-go-to">
-            {t('TITLE_BAR.GO_TO')}
-            {searchShortcut && <kbd className="titlebar-shortcut">{searchShortcut}</kbd>}
-          </button>
           <ThemeDropdown onMoreSettings={openAppearanceSettings}>
             <button type="button" className="titlebar-text-button" data-testid="titlebar-appearance">
               {t('TITLE_BAR.APPEARANCE')}
