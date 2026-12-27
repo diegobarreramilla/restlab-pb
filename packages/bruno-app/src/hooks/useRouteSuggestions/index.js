@@ -1,18 +1,12 @@
 import { useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { buildCollectionRoutes, matchRoutes } from 'utils/openapi-routes';
-import { canLookFor, discoveredRoutes, hostOf, lookForRoutes, serverOriginOf } from 'utils/openapi-routes/discovery';
+import { canLookFor, describeLookupFailure, discoveredRoutes, hostOf, lookForRoutes, serverOriginOf } from 'utils/openapi-routes/discovery';
 import { getAllVariables } from 'utils/collections';
 import { interpolateUrl } from 'utils/url';
 import i18n from 'src/i18n';
 
 const NAVIGATION_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'];
-
-const LOOKUP_FAILURES = {
-  'not-found': (host) => i18n.t('ROUTES.LOOKUP_NOT_FOUND', { host }),
-  'unreachable': (host) => i18n.t('ROUTES.LOOKUP_UNREACHABLE', { host }),
-  'strict-network': () => i18n.t('ROUTES.LOOKUP_STRICT_NETWORK')
-};
 
 const renderRouteHint = (li, _data, completion) => {
   const { route, showSource } = completion;
@@ -135,7 +129,7 @@ const useRouteSuggestions = ({ editorRef, enabled, specRoutes, collection, item,
       cm.focus();
       const { routes, error } = await lookForRoutes(origin, { collection: latest.current.collection });
       if (error) {
-        toast((LOOKUP_FAILURES[error] || LOOKUP_FAILURES['not-found'])(host));
+        toast(describeLookupFailure(error, host));
         return;
       }
       toast.success(i18n.t('ROUTES.LOOKUP_FOUND', { count: routes.length, host }));

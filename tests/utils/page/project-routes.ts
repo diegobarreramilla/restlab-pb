@@ -4,6 +4,14 @@ import { Page } from '../../../playwright';
 export const buildProjectRoutesLocators = (page: Page) => ({
   link: () => page.getByTestId('project-routes-link'),
   summary: () => page.getByTestId('project-routes-summary'),
+  details: () => page.getByTestId('project-routes-details'),
+  toggle: () => page.getByTestId('project-routes-toggle'),
+  /** The description the project's server publishes, read when the user confirms its address. */
+  serverOpen: () => page.getByTestId('project-routes-server-open'),
+  serverAddress: () => page.getByTestId('project-routes-server-address'),
+  serverRead: () => page.getByTestId('project-routes-server-read'),
+  serverSource: () => page.getByTestId('project-routes-server-source'),
+  serverForget: () => page.getByTestId('project-routes-server-forget'),
   /** Where the requests of the collection and the routes of the project disagree. */
   driftToggle: () => page.getByTestId('code-drift-toggle'),
   driftRow: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`),
@@ -12,5 +20,11 @@ export const buildProjectRoutesLocators = (page: Page) => ({
   driftFix: (kind: string) => page.locator(`[data-testid="code-drift-row"][data-kind="${kind}"]`).getByTestId('code-drift-fix'),
   driftFixModal: () => page.getByTestId('code-drift-fix-modal'),
   driftFixApply: () => page.getByTestId('code-drift-fix-modal-submit-btn'),
-  driftFixSend: () => page.getByTestId('code-drift-fix-send')
+  driftFixSend: () => page.getByTestId('code-drift-fix-send'),
+  /** Creating the requests that would call the routes nobody calls yet. */
+  createMissing: () => page.getByTestId('code-drift-create'),
+  createModal: () => page.getByTestId('create-requests-modal'),
+  createServer: () => page.getByTestId('create-requests-server'),
+  createRow: (path: string) => page.getByTestId('create-requests-row').filter({ hasText: path }),
+  createConfirm: () => page.getByTestId('create-requests-modal-submit-btn')
 });

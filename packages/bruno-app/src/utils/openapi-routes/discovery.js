@@ -1,3 +1,4 @@
+import i18n from 'src/i18n';
 import { buildRoutes, splitTypedUrl } from './index';
 
 /**
@@ -30,6 +31,15 @@ export const serverOriginOf = (typedUrl, resolve = (text) => text) => {
 };
 
 export const hostOf = (origin) => origin.replace(/^[a-z]+:\/\//i, '');
+
+const LOOKUP_FAILURES = {
+  'not-found': (host) => i18n.t('ROUTES.LOOKUP_NOT_FOUND', { host }),
+  'unreachable': (host) => i18n.t('ROUTES.LOOKUP_UNREACHABLE', { host }),
+  'strict-network': () => i18n.t('ROUTES.LOOKUP_STRICT_NETWORK')
+};
+
+/** What to tell the user when asking a server gave no description. */
+export const describeLookupFailure = (error, host) => (LOOKUP_FAILURES[error] || LOOKUP_FAILURES['not-found'])(host);
 
 export const discoveredRoutes = (origin) => servers.get(origin)?.routes || [];
 /** Whether asking this server is still something to offer. */

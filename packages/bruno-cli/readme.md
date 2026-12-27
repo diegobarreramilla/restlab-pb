@@ -67,7 +67,7 @@ restlab run request.bru --cacert myCustomCA.pem --ignore-truststore
 restlab check
 ```
 
-Add `--drift` to compare the saved requests with your project, given as its folder (Express, FastAPI, Flask, Spring Boot, ASP.NET Core or an OpenAPI file in it) or as an OpenAPI file:
+Add `--drift` to compare the saved requests with your project, given as its folder (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails or an OpenAPI file in it) or as an OpenAPI file:
 
 ```bash
 restlab check --drift ../shop-api

@@ -172,4 +172,55 @@ test.describe('Differences between a collection and the code of its project', ()
       await closeAllCollections(page);
     }
   });
+
+  test('the requests that are missing are created on the chosen server, and nothing is sent', async ({ page, electronApp, createTmpDir }) => {
+    test.setTimeout(2 * 60 * 1000);
+    const common = buildCommonLocators(page);
+    const locators = common.projectRoutes;
+    const collectionsDir = await createTmpDir('create-missing-collections');
+    const projectDir = path.join(await createTmpDir('create-missing-code'), 'shop-api');
+    fs.mkdirSync(path.join(projectDir, 'src', 'routes'), { recursive: true });
+    fs.writeFileSync(path.join(projectDir, 'package.json'), JSON.stringify({ name: 'shop-api', dependencies: { express: '^4.18.0' } }));
+    fs.writeFileSync(path.join(projectDir, 'src', 'app.js'), APP_SOURCE.replace('app.listen', `app.get('/health', health);\napp.listen`));
+    fs.writeFileSync(path.join(projectDir, 'src', 'routes', 'users.js'), USERS_SOURCE);
+
+    const received: string[] = [];
+    const server = http.createServer((req, res) => {
+      received.push(`${req.method} ${req.url}`);
+      res.end('{}');
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const { port } = server.address() as net.AddressInfo;
+
+    await electronApp.evaluate(({ dialog }, folder) => {
+      (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+    }, projectDir);
+
+    try {
+      await createCollection(page, 'create-missing', collectionsDir);
+      await openCollectionSettings(page, 'create-missing');
+      await locators.link().click();
+      await locators.createMissing().click();
+      await expect(locators.createModal()).toContainText('GET');
+      await locators.createRow('/health').getByTestId('create-requests-choice').click();
+      await locators.createServer().fill(`http://127.0.0.1:${port}`);
+      await expect(locators.createConfirm()).toHaveText('Create 2 requests');
+      await page.screenshot({ path: test.info().outputPath('create-requests.png') });
+      await locators.createConfirm().click();
+
+      await expect(locators.driftToggle()).toHaveText('1 difference with the project\'s routes', { timeout: 20000 });
+      const files = fs.readdirSync(path.join(collectionsDir, 'create-missing'), { recursive: true }).map(String);
+      expect(files.filter((file) => /^users[\\/]GET /.test(file))).toHaveLength(2);
+      const one = files.find((file) => /userId/.test(file)) || '';
+      expect(fs.readFileSync(path.join(collectionsDir, 'create-missing', one), 'utf8')).toContain(`http://127.0.0.1:${port}/api/users/:userId`);
+      expect(received).toEqual([]);
+    } finally {
+      server.close();
+      await electronApp.evaluate(({ dialog }) => {
+        dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+      });
+      await closeAllCollections(page);
+    }
+  });
 });

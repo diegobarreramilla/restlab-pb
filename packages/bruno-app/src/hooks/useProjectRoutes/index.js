@@ -49,6 +49,13 @@ export const linkProject = async (collectionPath, projectPath) => {
   return answer;
 };
 
+/** Asks the project's server for its description. Resolves to `{ url }` or `{ error }`; the routes follow by themselves. */
+export const readServerDescription = ({ uid, pathname }, baseUrl) =>
+  window.ipcRenderer.invoke('renderer:project-routes:read-server', { collectionPath: pathname, collectionUid: uid, baseUrl });
+
+export const forgetServerDescription = ({ pathname }) =>
+  window.ipcRenderer.invoke('renderer:project-routes:forget-server', { collectionPath: pathname });
+
 /** What to tell the user after a folder was read. */
 export const describeProjectRead = ({ projectPath, routeCount }) => {
   const folder = projectPath.split(/[\\/]/).filter(Boolean).pop();

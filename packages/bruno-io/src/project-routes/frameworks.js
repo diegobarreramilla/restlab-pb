@@ -2,6 +2,12 @@ import { readExpressRoutes } from './extractors/express';
 import { readFastApiRoutes, readFlaskRoutes } from './extractors/python';
 import { readSpringRoutes } from './extractors/spring';
 import { readAspNetRoutes } from './extractors/aspnet';
+import { readNestRoutes } from './extractors/nest';
+import { readNextRoutes } from './extractors/next';
+import { readDjangoRoutes } from './extractors/django';
+import { readGoRoutes } from './extractors/go';
+import { readLaravelRoutes } from './extractors/laravel';
+import { readRailsRoutes } from './extractors/rails';
 
 /**
  * The backend frameworks whose routes can be read from source code. `isUsedBy` looks at the files that
@@ -55,6 +61,51 @@ const FRAMEWORKS = [
     name: 'Flask',
     read: readFlaskRoutes,
     isUsedBy: (manifests) => named(manifests, PYTHON_MANIFEST, /\bflask\b/i),
+    completeDescription: () => null
+  },
+  {
+    id: 'nestjs',
+    name: 'NestJS',
+    read: readNestRoutes,
+    isUsedBy: (manifests) => named(manifests, /^package\.json$/, /"@nestjs\/core"\s*:/),
+    // With `@nestjs/swagger` already there, the address is whatever the project chose in `SwaggerModule.setup`.
+    completeDescription: (manifests) => (named(manifests, /^package\.json$/, /"@nestjs\/swagger"\s*:/) ? null : { addPackage: '@nestjs/swagger' })
+  },
+  {
+    id: 'nextjs',
+    name: 'Next.js',
+    read: readNextRoutes,
+    // Most Next.js projects have pages and no API, so having it installed says nothing about routes.
+    isUsedBy: () => false,
+    completeDescription: () => null
+  },
+  {
+    id: 'django',
+    name: 'Django',
+    read: readDjangoRoutes,
+    isUsedBy: (manifests) => named(manifests, PYTHON_MANIFEST, /\bdjango\b/i),
+    completeDescription: (manifests) =>
+      named(manifests, PYTHON_MANIFEST, /\bdjangorestframework\b/i) && !named(manifests, PYTHON_MANIFEST, /\bdrf-(spectacular|yasg)\b/i) ? { addPackage: 'drf-spectacular' } : null
+  },
+  {
+    id: 'go',
+    name: 'Go',
+    read: readGoRoutes,
+    isUsedBy: (manifests) => named(manifests, /^go\.mod$/, /gin-gonic\/gin|labstack\/echo|gofiber\/fiber|go-chi\/chi|gorilla\/mux/),
+    completeDescription: () => null
+  },
+  {
+    id: 'laravel',
+    name: 'Laravel',
+    read: readLaravelRoutes,
+    isUsedBy: (manifests) => named(manifests, /^composer\.json$/, /"laravel\/(lumen-)?framework"\s*:/),
+    completeDescription: (manifests) => (named(manifests, /^composer\.json$/, /"dedoc\/scramble"\s*:/) ? { servedAt: '/docs/api.json' } : null)
+  },
+  {
+    id: 'rails',
+    name: 'Ruby on Rails',
+    read: readRailsRoutes,
+    isUsedBy: (manifests) => named(manifests, /^Gemfile$/, /\bgem\s+['"]rails['"]/),
     completeDescription: () => null
   }
 ];

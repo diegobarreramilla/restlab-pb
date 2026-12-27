@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { IconGitCompare, IconChevronDown, IconChevronRight } from '@tabler/icons';
+import { IconGitCompare, IconChevronDown, IconChevronRight, IconPlus } from '@tabler/icons';
 import { proposeDriftFix } from '@usebruno/common';
 import useCodeDrift from 'hooks/useCodeDrift';
 import useRouteCommits from 'hooks/useRouteCommits';
 import { addTab } from 'providers/ReduxStore/slices/tabs';
 import { findItemInCollection, getDefaultRequestPaneTab } from 'utils/collections/index';
+import CreateRequestsModal from './CreateRequestsModal';
 import DriftFixModal from './DriftFixModal';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
@@ -90,11 +91,12 @@ const LastCommit = ({ commit }) => {
 const CodeDrift = ({ collection }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const findings = useCodeDrift(collection);
+  const { project, findings } = useCodeDrift(collection);
   const [isOpen, setIsOpen] = useState(false);
   const [timesOpened, setTimesOpened] = useState(0);
   // The request whose fix is shown. The fix comes from the current findings, so it follows the code and the file.
   const [fixUid, setFixUid] = useState(null);
+  const [isCreating, setIsCreating] = useState(false);
   const shown = findings.slice(0, MAX_ROWS);
   // Git runs only once the list is open: the files of the routes on screen, each once.
   const files = isOpen ? [...new Set(shown.map((finding) => fileOf(finding.route?.location)).filter(Boolean))].sort() : [];
@@ -114,6 +116,9 @@ const CodeDrift = ({ collection }) => {
   const fixItem = canFix && fixUid && findItemInCollection(collection, fixUid);
   const fix = fixItem && proposeDriftFix(findings.find((finding) => finding.request?.uid === fixUid && finding.kind !== 'contract'));
 
+  // While the collection loads, requests it already has look like routes nobody calls.
+  const newRoutes = canFix && !collection.isLoading ? findings.filter(({ kind }) => kind === 'new-route').length : 0;
+
   const openRequest = (uid) => {
     const item = findItemInCollection(collection, uid);
     if (item) dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: getDefaultRequestPaneTab(item) }));
@@ -126,6 +131,12 @@ const CodeDrift = ({ collection }) => {
         <span className="flex-1">{t('CODE_DRIFT.SUMMARY', { count: findings.length })}</span>
         {isOpen ? <IconChevronDown size={14} strokeWidth={1.5} /> : <IconChevronRight size={14} strokeWidth={1.5} />}
       </button>
+      {newRoutes > 0 && (
+        <button type="button" className="drift-create" onClick={() => setIsCreating(true)} data-testid="code-drift-create">
+          <IconPlus size={14} strokeWidth={1.5} className="flex-shrink-0" />
+          {t('CODE_DRIFT.CREATE', { count: newRoutes })}
+        </button>
+      )}
 
       {isOpen && (
         <div className="drift-list" data-testid="code-drift-list">
@@ -156,6 +167,7 @@ const CodeDrift = ({ collection }) => {
         </div>
       )}
       {fix && <DriftFixModal collection={collection} item={fixItem} fix={fix} onClose={() => setFixUid(null)} />}
+      {isCreating && <CreateRequestsModal collection={collection} project={project} findings={findings} onClose={() => setIsCreating(false)} />}
     </StyledWrapper>
   );
 };

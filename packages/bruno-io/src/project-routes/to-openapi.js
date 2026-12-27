@@ -4,6 +4,7 @@ const HTTP_METHOD_ORDER = ['get', 'post', 'put', 'patch', 'delete', 'head', 'opt
  * Writes the routes read from source code as an OpenAPI document, so everything that understands one can
  * use them. It holds what the code states for certain: methods, paths and path parameters. Each operation
  * says where it was read (`x-restlab-source`) and whether its prefix may be missing (`x-restlab-incomplete`).
+ * `x-restlab-same-as` names the method of the same path that already reaches the same code.
  */
 const routesToOpenApi = (routes, { title }) => {
   const paths = {};
@@ -19,7 +20,8 @@ const routesToOpenApi = (routes, { title }) => {
       ...(parameters.length ? { parameters } : {}),
       'responses': { 200: { description: 'OK' } },
       'x-restlab-source': `${route.file}:${route.line}`,
-      ...(route.incomplete ? { 'x-restlab-incomplete': true } : {})
+      ...(route.incomplete ? { 'x-restlab-incomplete': true } : {}),
+      ...(route.sameAs ? { 'x-restlab-same-as': route.sameAs } : {})
     };
   }
 

@@ -22,6 +22,8 @@ export interface DriftRoute {
   /** The start of the path is not known (where the router is mounted could not be found), so a request
    * whose path ends with this one is taken as a call to it. */
   startUnknown?: boolean;
+  /** Another method of the same path that reaches the same code, so calling either is calling both. */
+  sameAs?: string;
 }
 
 export interface DriftRequestRef {
@@ -297,6 +299,17 @@ const compareRoutes = (routes: DriftRoute[], items: Loose[]): { findings: DriftF
     if (params.length) findings.push({ kind: 'param-renamed', request: request.ref, route, params });
   });
 
+  // Two methods that reach the same code (`PUT` and `PATCH` of a Rails resource): a request for either covers both.
+  const twinOf = new Map<number, number>();
+  routeEndpoints.forEach(({ route }, routeIndex) => {
+    const twin = route.sameAs ? routeEndpoints.findIndex((other) => other.route.path === route.path && other.endpoint.method === route.sameAs) : -1;
+    if (twin !== -1) twinOf.set(routeIndex, twin);
+  });
+  const coverTwins = () => twinOf.forEach((twin, routeIndex) => {
+    if (routeTaken.has(twin) || routeTaken.has(routeIndex)) [twin, routeIndex].forEach((index) => routeTaken.add(index));
+  });
+  coverTwins();
+
   const callsThisApi = (base: string) => isThisMachine(base) || (apiBases.size ? apiBases.has(base) : isVariableBase(base));
   const open = () => requests.map((request, index) => ({ request, index })).filter(({ request, index }) => !requestDone.has(index) && callsThisApi(request.base));
 
@@ -316,7 +329,7 @@ const compareRoutes = (routes: DriftRoute[], items: Loose[]): { findings: DriftF
     }
     // `/users/:id` is not a call to `POST /users/login`: a fixed word of the route has to be in the request.
     const free = candidates.filter(({ routeEndpoint, routeIndex, aligned: { offset, segments } }) =>
-      !routeTaken.has(routeIndex) && segments.every((segment, at) => !routeEndpoint.endpoint.segments[offset + at] || routeSegmentTakes(routeEndpoint.endpoint.segments[offset + at], segment)));
+      !routeTaken.has(routeIndex) && !twinOf.has(routeIndex) && segments.every((segment, at) => !routeEndpoint.endpoint.segments[offset + at] || routeSegmentTakes(routeEndpoint.endpoint.segments[offset + at], segment)));
     if (free.length !== 1) continue;
     requestDone.add(index);
     routeTaken.add(free[0].routeIndex);
@@ -356,8 +369,9 @@ const compareRoutes = (routes: DriftRoute[], items: Loose[]): { findings: DriftF
     requestDone.add(index);
     findings.push({ kind: 'missing-route', request: request.ref });
   }
+  coverTwins();
   routeEndpoints.forEach(({ route }, routeIndex) => {
-    if (!routeTaken.has(routeIndex)) findings.push({ kind: 'new-route', route });
+    if (!routeTaken.has(routeIndex) && !twinOf.has(routeIndex)) findings.push({ kind: 'new-route', route });
   });
 
   return { findings, matches };
@@ -417,7 +431,8 @@ const serverPathOf = (spec: Loose): string => {
 /**
  * The differences between an OpenAPI or Swagger description and the saved requests of a collection: those of
  * their routes (`findDrift`) and, for a request that calls a described route, those of what it sends. A
- * description RestLab wrote from source code knows the routes only, so nothing is said of the rest. `root` is
+ * description, or a single operation, that RestLab wrote from source code knows the route only, so nothing is said
+ * of the rest. `root` is
  * the collection's own settings.
  */
 export const findDescriptionDrift = (spec: Loose, items: Loose[], root?: Loose): DriftFinding[] => compareWithDescription(spec, items, root).findings;
@@ -439,7 +454,8 @@ export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose
         method: method.toUpperCase(),
         path: `${serverPath}${path}`,
         ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {}),
-        ...(operation['x-restlab-incomplete'] ? { startUnknown: true } : {})
+        ...(operation['x-restlab-incomplete'] ? { startUnknown: true } : {}),
+        ...(typeof operation['x-restlab-same-as'] === 'string' ? { sameAs: operation['x-restlab-same-as'].toUpperCase() } : {})
       };
       operations.set(route, { pathItem, operation });
     }
@@ -458,6 +474,7 @@ export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose
 
   for (const { ref, request, settings, route } of matches) {
     const { pathItem, operation } = operations.get(route)!;
+    if (operation['x-restlab-generated'] === true) continue;
     const changes = compareWithOperation(spec, pathItem, operation, request, [root?.request, ...settings]);
     if (changes.length) findings.push({ kind: 'contract', request: ref, route, changes });
   }

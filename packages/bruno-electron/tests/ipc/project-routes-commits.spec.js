@@ -1,5 +1,6 @@
 jest.mock('electron', () => ({ app: { getPath: () => '/tmp', on: jest.fn() }, BrowserWindow: {}, dialog: {}, ipcMain: { handle: jest.fn() } }));
 jest.mock('../../src/services/project-routes/last-commit', () => ({ lastCommitsOf: jest.fn(async (projectPath, files) => ({ projectPath, files })) }));
+jest.mock('../../src/ipc/openapi-discovery', () => ({ discoverOpenApiSpec: jest.fn() }));
 
 const { findRouteCommits } = require('../../src/ipc/project-routes');
 

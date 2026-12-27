@@ -83,6 +83,8 @@ describe('isRelevantPath', () => {
     ['src/app.js', true],
     ['docs/openapi.yaml', true],
     ['pom.xml', true],
+    ['src/app/api/image/route.tsx', true],
+    ['src/app/page.tsx', false],
     ['node_modules/express/index.js', false],
     ['dist/app.js', false],
     ['README.md', false],

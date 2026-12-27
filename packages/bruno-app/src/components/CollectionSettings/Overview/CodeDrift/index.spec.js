@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom';
 import React from 'react';
-import { cleanup, render, screen, fireEvent } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { ThemeProvider } from 'styled-components';
@@ -14,13 +14,14 @@ jest.mock('hooks/useRouteCommits', () => ({ __esModule: true, default: jest.fn((
 jest.mock('providers/ReduxStore/slices/tabs', () => ({ addTab: jest.fn((payload) => ({ type: 'tabs/addTab', payload })) }));
 jest.mock('providers/ReduxStore/slices/collections/actions', () => ({
   applyDriftFix: jest.fn(() => () => true),
-  verifyDriftFix: jest.fn(() => ({ type: 'verify' }))
+  verifyDriftFix: jest.fn(() => ({ type: 'verify' })),
+  createRequestsFromCode: jest.fn(() => async () => ({ created: 1, failed: [] }))
 }));
 
 const { default: useProjectRoutes } = jest.requireMock('hooks/useProjectRoutes');
 const { addTab } = jest.requireMock('providers/ReduxStore/slices/tabs');
 const { default: useRouteCommits } = jest.requireMock('hooks/useRouteCommits');
-const { applyDriftFix, verifyDriftFix } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
+const { applyDriftFix, verifyDriftFix, createRequestsFromCode } = jest.requireMock('providers/ReduxStore/slices/collections/actions');
 
 const spec = {
   openapi: '3.0.0',
@@ -203,5 +204,42 @@ describe('CodeDrift', () => {
     fireEvent.click(screen.getByTestId('code-drift-toggle'));
     expect(screen.getAllByTestId('code-drift-row').length).toBeGreaterThan(0);
     expect(screen.queryByTestId('code-drift-fix')).not.toBeInTheDocument();
+  });
+
+  describe('creating the requests that are missing', () => {
+    beforeEach(() => useProjectRoutes.mockReturnValue({ projectPath: '/code/shop', spec }));
+
+    it('creates the chosen ones on the server the user leaves written', async () => {
+      renderBlock([]);
+      fireEvent.click(screen.getByTestId('code-drift-create'));
+      expect(screen.getAllByTestId('create-requests-row')).toHaveLength(3);
+      expect(screen.getByTestId('create-requests-modal')).toHaveTextContent('Create 3 requests');
+
+      fireEvent.click(screen.getAllByTestId('create-requests-choice')[1]);
+      fireEvent.change(screen.getByTestId('create-requests-server'), { target: { value: 'http://localhost:4000/' } });
+      fireEvent.click(screen.getByText('Create 2 requests'));
+
+      const [collectionUid, server, requests] = createRequestsFromCode.mock.calls[0];
+      expect([collectionUid, server]).toEqual(['c1', 'http://localhost:4000']);
+      expect(requests.map(({ request: { method, path } }) => `${method} ${path}`)).toEqual(['GET /users', 'PATCH /users/:userId']);
+      await waitFor(() => expect(screen.queryByTestId('create-requests-modal')).not.toBeInTheDocument());
+    });
+
+    it('selects a folder, or everything, at once, and creates nothing with none chosen', () => {
+      renderBlock([]);
+      fireEvent.click(screen.getByTestId('code-drift-create'));
+      fireEvent.click(screen.getByTestId('create-requests-all'));
+      expect(screen.getByText('Create requests').closest('button')).toBeDisabled();
+      fireEvent.click(screen.getByTestId('create-requests-folder'));
+      expect(screen.getByText('Create 3 requests').closest('button')).toBeEnabled();
+    });
+
+    it('is not offered in File Mode, while the collection loads, or when no route is new', () => {
+      renderBlock([], {}, { fileMode: true });
+      renderBlock([], {}, { isLoading: true });
+      renderBlock([request('list', 'GET', '{{host}}/users'), request('create', 'POST', '{{host}}/users'), request('update', 'PATCH', '{{host}}/users/:id')]);
+      expect(screen.getAllByTestId('code-drift')).toHaveLength(3);
+      expect(screen.queryByTestId('code-drift-create')).not.toBeInTheDocument();
+    });
   });
 });

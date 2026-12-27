@@ -37,7 +37,7 @@ RestLab is an open-source desktop client for exploring and testing APIs. It is a
 - A **local MCP server**, off until you turn it on, gives your own coding agent the last failure and the drift.
 
 **Less typing**
-- **Route suggestions** while you type a URL, from the OpenAPI description synced with the collection, the collection's own requests, the server (when you ask) or the **source code of your backend project** (Express, FastAPI, Flask, Spring Boot and ASP.NET Core).
+- **Route suggestions** while you type a URL, from the OpenAPI description synced with the collection, the collection's own requests, the server (when you ask) or the **source code of your backend project** (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails).
 - Faithful **OpenAPI import** with a report of anything it could not carry over, like the Postman and Insomnia imports.
 
 **Git without the terminal**

@@ -4353,6 +4353,64 @@ export const applyDriftFix = (collectionUid, itemUid, fix) => (dispatch, getStat
 };
 
 /**
+ * Writes the requests chosen from `proposeRequests` to the collection, with the folders they need. Nothing is sent
+ * and no tab is opened. They are written one after another, so each takes the next place in its folder; one that
+ * cannot be written does not stop the rest. Returns how many were created and the names of those that were not.
+ */
+export const createRequestsFromCode = (collectionUid, server, requests) => async (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  if (!collection) throw new Error(i18n.t('ERRORS.COLLECTION_NOT_FOUND'));
+  const { ipcRenderer } = window;
+  const countItems = (items) => filter(items, (i) => isItemAFolder(i) || isItemARequest(i)).length;
+
+  const places = new Map([['', { pathname: collection.pathname, count: countItems(collection.items) }]]);
+  filter(collection.items, isItemAFolder).forEach((folder) => {
+    if (!places.has(folder.name)) places.set(folder.name, { pathname: folder.pathname, count: countItems(folder.items) });
+  });
+  const placeOf = async (folder) => {
+    if (!places.has(folder)) {
+      const root = places.get('');
+      const { pathname } = await ipcRenderer.invoke('renderer:new-folder', {
+        pathname: path.join(collection.pathname, sanitizeName(folder)),
+        folderData: { meta: { name: folder, seq: root.count + 1 }, request: { auth: { mode: 'inherit' } } },
+        format: collection.format
+      });
+      root.count++;
+      places.set(folder, { pathname, count: 0 });
+    }
+    return places.get(folder);
+  };
+
+  const failed = [];
+  for (const { name, filename, folder, request } of requests) {
+    try {
+      const place = await placeOf(folder);
+      const { path: requestPath, body, ...rest } = request;
+      const resolvedFilename = resolveRequestFilename(filename, collection.format);
+      await ipcRenderer.invoke('renderer:new-request', path.join(place.pathname, resolvedFilename), {
+        uid: uuid(),
+        type: 'http-request',
+        name,
+        filename: resolvedFilename,
+        seq: place.count + 1,
+        request: {
+          ...rest,
+          url: `${server}${requestPath}`,
+          body: body ?? { mode: 'none', json: null, text: null, xml: null, sparql: null, multipartForm: [], formUrlEncoded: [], file: [] },
+          vars: { req: [], res: [] },
+          assertions: []
+        },
+        settings: cloneDeep(DEFAULT_HTTP_ITEM_SETTINGS)
+      });
+      place.count++;
+    } catch (error) {
+      failed.push(name);
+    }
+  }
+  return { created: requests.length - failed.length, failed };
+};
+
+/**
  * Sends a request the user has just fixed, to check the fix, and shows the answer against the one it gave
  * before. With no earlier answer to compare, an answer
  * that streams, or a send that is cancelled or fails, the response pane stays as it is.

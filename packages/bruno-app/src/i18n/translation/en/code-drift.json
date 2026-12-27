@@ -32,6 +32,20 @@
     "CHANGE_UNKNOWN_BODY": "the description does not have the field <route>{{name}}</route>",
     "CHANGE_TYPE": "<route>{{name}}</route> is {{actual}} and should be {{expected}}",
     "CHANGE_WHOLE_TYPE": "the body is {{actual}} and should be {{expected}}",
-    "CHANGE_BODY_TYPE": "the body is sent as {{actual}} and the route takes {{expected}}"
+    "CHANGE_BODY_TYPE": "the body is sent as {{actual}} and the route takes {{expected}}",
+    "CREATE_one": "Create the missing request…",
+    "CREATE_other": "Create the {{count}} missing requests…",
+    "CREATE_TITLE": "Create requests from the code",
+    "CREATE_HINT": "The project has these routes and no request in the collection calls them. Creating them writes the files; nothing is sent.",
+    "CREATE_SERVER": "Server",
+    "CREATE_SERVER_HINT": "Goes before each path. It can be a variable of your environment.",
+    "CREATE_CONFIRM_zero": "Create requests",
+    "CREATE_CONFIRM_one": "Create {{count}} request",
+    "CREATE_CONFIRM_other": "Create {{count}} requests",
+    "CREATE_PATH_UNSURE": "the start of this path may be missing",
+    "CREATED_one": "{{count}} request created",
+    "CREATED_other": "{{count}} requests created",
+    "CREATE_FAILED_one": "Could not create {{names, list}}",
+    "CREATE_FAILED_other": "Could not create {{count}} requests: {{names, list}}"
   }
 }

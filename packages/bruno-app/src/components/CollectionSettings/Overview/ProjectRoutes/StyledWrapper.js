@@ -67,7 +67,7 @@ const StyledWrapper = styled.div`
   .project-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    gap: 0.25rem 1rem;
     margin-top: 0.375rem;
 
     button {

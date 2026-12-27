@@ -5,12 +5,14 @@ import { IconFolder, IconChevronDown, IconChevronRight } from '@tabler/icons';
 import { browseDirectory } from 'providers/ReduxStore/slices/collections/actions';
 import useProjectRoutes, { describeProjectRead, linkProject } from 'hooks/useProjectRoutes';
 import ToolHint from 'components/ToolHint';
+import ServerDescription from './ServerDescription';
 import StyledWrapper from './StyledWrapper';
 import { useTranslation } from 'react-i18next';
 import Trans from 'src/i18n/Trans';
 
 const describeSource = ({ source, routeCount, specFile, frameworks }, t) => {
   if (source === 'file') return t('PROJECT_ROUTES.FROM_FILE', { count: routeCount, file: specFile });
+  if (source === 'server') return t('PROJECT_ROUTES.FROM_SERVER', { count: routeCount });
   if (source === 'code') return t('PROJECT_ROUTES.FROM_CODE', { count: routeCount, frameworks: frameworks.map((framework) => framework.name).join(', ') });
   return t('PROJECT_ROUTES.NONE');
 };
@@ -101,10 +103,11 @@ const ProjectRoutes = ({ collection }) => {
             </div>
           )}
           {project.truncated && <div className="project-row">{t('PROJECT_ROUTES.TRUNCATED')}</div>}
-          {project.source !== 'file' && project.frameworks.map((framework) => <CompleteDescriptionHint key={framework.id} framework={framework} />)}
+          {['code', 'none'].includes(project.source) && project.frameworks.map((framework) => <CompleteDescriptionHint key={framework.id} framework={framework} />)}
+          {project.source !== 'file' && <ServerDescription collection={collection} project={project} />}
           <div className="project-actions">
             <button type="button" onClick={chooseFolder} data-testid="project-routes-change">{t('PROJECT_ROUTES.CHANGE_FOLDER')}</button>
-            {project.source === 'code' && <button type="button" onClick={saveDescription} data-testid="project-routes-save">{t('PROJECT_ROUTES.SAVE')}</button>}
+            {['code', 'server'].includes(project.source) && <button type="button" onClick={saveDescription} data-testid="project-routes-save">{t('PROJECT_ROUTES.SAVE')}</button>}
             <button type="button" onClick={() => linkProject(collection.pathname, null)} data-testid="project-routes-unlink">{t('PROJECT_ROUTES.UNLINK')}</button>
           </div>
         </div>
