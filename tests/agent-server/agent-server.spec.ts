@@ -270,7 +270,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
 
         await createCollection(page, 'agentreview', collectionsDir);
         await createRequest(page, 'lost', 'agentreview', { url: `http://127.0.0.1:${apiPort}/orders/{{orderNumber}}` });
-        await createRequest(page, 'user', 'agentreview', { url: `http://127.0.0.1:${apiPort}/users/7` });
+        await createRequest(page, 'profile', 'agentreview', { url: `http://127.0.0.1:${apiPort}/users/7` });
       });
 
       let lostId = '';
@@ -303,7 +303,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
           });
         }
 
-        await openRequest(page, 'agentreview', 'user', { persist: true });
+        await openRequest(page, 'agentreview', 'profile', { persist: true });
         const before = filesOnDisk();
         const { text } = await callTool('propose_missing_requests');
         expect(text).toContain('Nothing is created yet');
@@ -320,25 +320,25 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
       });
 
       await test.step('A test made from the good response waits, unsaved, in Tests', async () => {
-        await openRequest(page, 'agentreview', 'user', { persist: true });
+        await openRequest(page, 'agentreview', 'profile', { persist: true });
         await sendRequestAndWaitForResponse(page, 200, { timeout: 30000 });
-        const onDisk = contentsOf('user');
+        const onDisk = contentsOf('profile');
         const { text, isError } = await callTool('propose_response_test', { checkValues: true });
         expect(isError).toBe(false);
         expect(text).toContain('It also expects the same value in these fields: "name".');
         expect(text).not.toContain('Ada');
-        await expect(toast.byMessage('Your agent proposed a test for «user»')).toBeVisible();
+        await expect(toast.byMessage('Your agent proposed a test for «profile»')).toBeVisible();
         await expect(tabs.draftIndicator()).toBeVisible();
         await expect(page.locator('.CodeMirror').filter({ hasText: 'The answer is still right' })).toBeVisible();
         await page.screenshot({ path: test.info().outputPath('propose-response-test.png') });
-        expect(contentsOf('user')).toBe(onDisk);
+        expect(contentsOf('profile')).toBe(onDisk);
         expect(sends).toBe(1);
 
         // Only what the user saves reaches the disk, and never the secret of the response.
         await saveRequest(page);
-        await expect.poll(() => contentsOf('user')).toContain('The answer is still right');
-        expect(contentsOf('user')).toContain('Ada');
-        expect(contentsOf('user')).not.toContain('supersecret123');
+        await expect.poll(() => contentsOf('profile')).toContain('The answer is still right');
+        expect(contentsOf('profile')).toContain('Ada');
+        expect(contentsOf('profile')).not.toContain('supersecret123');
         await sendRequestAndWaitForResponse(page, 200, { timeout: 30000 });
         await expect(page.getByRole('tab', { name: /^Tests/ }).last()).toBeVisible();
       });
