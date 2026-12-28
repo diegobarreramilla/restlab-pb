@@ -5,7 +5,7 @@ const archiver = require('archiver');
 const { extractZip } = require('../utils/extract-zip');
 const { ipcMain, dialog } = require('electron');
 const isDev = require('electron-is-dev');
-const { createDirectory, isDirectory, mkdirUnique, sanitizeName, writeFile, DEFAULT_GITIGNORE, removeGitMetadata } = require('../utils/filesystem');
+const { createDirectory, isDirectory, mkdirUnique, sanitizeName, writeFile, DEFAULT_GITIGNORE, removeGitMetadata, importedFolderName } = require('../utils/filesystem');
 const yaml = require('js-yaml');
 const LastOpenedWorkspaces = require('../store/last-opened-workspaces');
 const { defaultWorkspaceManager } = require('../store/default-workspace');
@@ -380,7 +380,7 @@ const registerWorkspaceIpc = (mainWindow, workspaceWatcher) => {
 
         const workspaceConfig = yaml.load(fs.readFileSync(workspaceYmlPath, 'utf8'));
         const workspaceName = workspaceConfig.info.name || 'Imported Workspace';
-        const sanitizedName = sanitizeName(workspaceName);
+        const sanitizedName = importedFolderName(workspaceName);
 
         let finalWorkspacePath = path.join(extractLocation, sanitizedName);
         let counter = 1;

@@ -219,7 +219,7 @@ describe('runNpmInstall', () => {
 
     expect(spawnFn).toHaveBeenCalledWith(
       NODE_EXECUTABLE,
-      [NPM_CLI_LIB_LAYOUT, 'install', '--save', 'dayjs', 'zod'],
+      [NPM_CLI_LIB_LAYOUT, 'install', '--save', '--ignore-scripts', 'dayjs', 'zod'],
       expect.objectContaining({
         cwd: COLLECTION_DIR,
         shell: false,

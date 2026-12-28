@@ -87,10 +87,13 @@ const buildSpawnOptions = ({ nodePath, collectionPath }) => ({
 });
 
 /**
- * Runs `npm install --save <packages>` in a collection directory and resolves
+ * Runs `npm install --save --ignore-scripts <packages>` in a collection directory and resolves
  * with a structured result. Never rejects - runtime failures (non-zero exit,
  * npm-not-found, timeout) come back as `{ success: false, ... }` so callers
  * can surface a useful message.
+ *
+ * The names come from the imported collection, so the packages' install scripts are not run: Postman only
+ * offers plain JavaScript packages, which do not need them.
  *
  * npm is invoked as `node <npm-cli.js> install --save ...` — not npm.cmd — so
  * shell:false is safe on Windows (CVE-2024-27980 only blocks .cmd/.bat without shell).
@@ -109,7 +112,7 @@ const runNpmInstall = ({
   resolveNpmInvocationFn = resolveNpmInvocation
 }) => {
   const installed = Array.from(new Set(packages));
-  const npmArgs = ['install', '--save', ...installed];
+  const npmArgs = ['install', '--save', '--ignore-scripts', ...installed];
 
   const invocation = resolveNpmInvocationFn();
   if (!invocation) {
