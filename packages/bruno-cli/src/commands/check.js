@@ -1,10 +1,9 @@
-const fs = require('fs');
 const path = require('path');
 const chalk = require('chalk');
 const { checkCollection, compareWithDescription } = require('@usebruno/common');
-const { readProjectRoutes, readDescriptionFile } = require('@usebruno/io');
 const { createCollectionJsonFromPathname } = require('../utils/collection');
 const { loadEnvironments } = require('../utils/environment');
+const { routeText, describeChange, readRoutes } = require('../utils/project-routes');
 const { parseListOption, pluralizeWord } = require('../utils/common');
 const { EXIT_STATUS } = require('../constants');
 
@@ -31,17 +30,6 @@ const builder = (yargs) => {
     .example('$0 check --drift ../shop-api', 'Also say where the requests and the project\'s routes no longer agree')
     .example('$0 check --drift openapi.yml --format json', 'Compare with a description and print JSON')
     .epilogue(`Exits with 0 when there is nothing to review and with ${EXIT_STATUS.ERROR_CHECK_FINDINGS} when there is. Nothing is sent.`);
-};
-
-const routeText = (route) => `${route.method} ${route.path}${route.location ? chalk.dim(` (${route.location})`) : ''}`;
-
-const PLACE_NAMES = { query: 'query parameter', header: 'header', body: 'body field' };
-
-const describeChange = ({ change, in: place, name, expected, actual }) => {
-  if (change === 'body-type') return `the body is sent as ${actual}, the route takes ${expected}`;
-  if (change === 'type') return `${name ? `body field "${name}"` : 'the body'} is ${actual}, should be ${expected}`;
-  if (!name) return 'a body is required and none is sent';
-  return change === 'missing' ? `required ${PLACE_NAMES[place]} "${name}" is missing` : `${PLACE_NAMES[place]} "${name}" is not in the description`;
 };
 
 const describeProblem = (finding) => {
@@ -104,23 +92,6 @@ const withoutUid = ({ request, ...finding }) => {
   if (!request) return finding;
   const { uid, ...rest } = request;
   return { ...finding, request: rest };
-};
-
-const readRoutes = async (target) => {
-  let stats;
-  try {
-    stats = fs.statSync(target);
-  } catch (error) {
-    return { error: `Not found: ${target}`, exitCode: EXIT_STATUS.ERROR_FILE_NOT_FOUND };
-  }
-  const project = stats.isDirectory() ? await readProjectRoutes(target) : await readDescriptionFile(target);
-  if (project.spec) return { project };
-  return {
-    error: stats.isDirectory()
-      ? `No routes found in ${target}. RestLab reads OpenAPI files, Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel and Ruby on Rails.`
-      : `Not an OpenAPI or Swagger description: ${target}`,
-    exitCode: EXIT_STATUS.ERROR_INVALID_FILE
-  };
 };
 
 const fail = (message, exitCode) => {

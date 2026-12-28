@@ -619,6 +619,7 @@ module.exports = {
   getAllRequestsInFolder,
   getAllRequestsAtFolderRoot,
   getCallStack,
+  withPathnameAsUid,
   journeyOf,
   orderByValues
 };

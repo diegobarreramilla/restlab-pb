@@ -84,6 +84,30 @@ From source code it knows methods and paths. From an OpenAPI description it also
 
 The exit code is 0 when there is nothing to review and 14 when there is, so a CI job fails on drift.
 
+## Creating Requests from a Project
+
+`restlab routes` reads the same projects as `check --drift` and shows the routes no request calls, and what each request lacks of what its route requires. By itself it writes nothing:
+
+```bash
+restlab routes ../shop-api
+```
+
+`--create` creates a request for each of those routes, in a folder per group, with the parameters, headers and body the description gives. It never writes over a file. `--complete` adds to one request the required parameters, headers and body fields it lacks, and keeps everything else:
+
+```bash
+restlab routes ../shop-api --create --server "{{baseUrl}}"
+restlab routes openapi.yml --complete orders/create.bru
+```
+
+| Option       | Details                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `--create`   | Create a request for each route that no request calls                                    |
+| `--server`   | What the new requests put before the path. By default, what the other requests use       |
+| `--complete` | The file of one request, to add what its route requires. Needs an OpenAPI description    |
+| `--format`   | `text` (default) or `json`                                                               |
+
+Nothing is sent. Routes whose full path could not be found in the code are listed and not created.
+
 ## Generating Documentation
 
 Write the documentation of the collection in the current folder as one HTML file that opens with no connection:
