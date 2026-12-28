@@ -330,7 +330,13 @@ const hoverVarInBody = async (page: Page, varName: string) => {
   await expect(varInfoPopup.all()).toHaveCount(0);
 
   const varToken = request.bodyVariableToken(varName).first();
-  await expect(varToken).toBeVisible();
+  // CodeMirror only draws the lines near the view, so a variable further down is not there until it scrolls.
+  await expect(async () => {
+    if (await varToken.count() === 0) {
+      await request.bodyEditor().locator('.CodeMirror-scroll').first().evaluate((el) => el.scrollBy(0, el.clientHeight / 2));
+    }
+    await expect(varToken).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: SLOW_RENDER_TIMEOUT_MS });
 
   const tooltip = varInfoPopup.byName(varName);
   await expect(async () => {
