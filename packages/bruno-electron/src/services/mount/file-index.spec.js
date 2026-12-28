@@ -31,6 +31,14 @@ describe('FileIndex', () => {
     fs.writeFileSync(absolute(relativePath), content);
     fs.utimesSync(absolute(relativePath), date, date);
   };
+  // The clock of the file system moves in ticks (some 15 ms on Windows), and two writes in one tick share the ctime.
+  const writeInAnotherTick = (relativePath, content) => {
+    const ctimeOf = () => fs.statSync(absolute(relativePath), { bigint: true }).ctimeNs;
+    const previous = ctimeOf();
+    const deadline = Date.now() + 2000;
+    do write(relativePath, content);
+    while (ctimeOf() === previous && Date.now() < deadline);
+  };
   const store = (relativePath, name) =>
     index.stageParsed(collectionPath, absolute(relativePath), fs.readFileSync(absolute(relativePath), 'utf8'), { name });
   const statusOf = async (...relativePaths) => {
@@ -78,7 +86,7 @@ describe('FileIndex', () => {
 
   test('sees a change that keeps the modification date and the size', async () => {
     pretendStoredLater();
-    write(request, 'version two');
+    writeInAnotherTick(request, 'version two');
 
     expect((await statusOf(request)).changed).toEqual([request]);
   });
