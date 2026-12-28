@@ -4,7 +4,7 @@ const { pathToFileURL, fileURLToPath } = require('url');
 const chalk = require('chalk');
 const jsyaml = require('js-yaml');
 const axios = require('axios');
-const { openApiToBrunoWithReport, wsdlToBruno, harToBrunoWithReport, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
+const { openApiToBrunoWithReport, wsdlToBruno, harToBrunoWithReport, insomniaToBrunoWithReport, postmanToBruno, postmanToBrunoEnvironment } = require('@usebruno/converters');
 const { AUTH_PLACEMENTS, REQUEST_NAME_SOURCES, DEFAULT_AUTH_PLACEMENT, DEFAULT_REQUEST_NAME_SOURCE } = require('@usebruno/common');
 const { coerceEnvName, dedupeImportedSecrets, generateUniqueName, sanitizeName, validateName, validateNameError } = require('@usebruno/common').utils;
 const { exists, isDirectory, canonicalPath } = require('../utils/filesystem');
@@ -12,9 +12,9 @@ const { formatImportSummary, formatImportIssues, formatPackageReport, hasImportE
 const { writeCollectionLegacy } = require('@usebruno/io');
 
 const command = 'import <type>';
-const desc = 'Import a collection (OpenAPI, WSDL, Postman, HAR) from other formats';
+const desc = 'Import a collection (OpenAPI, WSDL, Postman, Insomnia, HAR) from other formats';
 
-const IMPORT_TYPES = ['openapi', 'wsdl', 'postman', 'har'];
+const IMPORT_TYPES = ['openapi', 'wsdl', 'postman', 'insomnia', 'har'];
 const COLLECTION_FORMATS = ['bru', 'opencollection'];
 
 const WSDL_MAX_SCHEMA_FILE_SIZE = 10 * 1024 * 1024;
@@ -101,6 +101,7 @@ const builder = (yargs) => {
     .example('$0 import openapi --source api.yml --output ~/Desktop/my-collections --auth-placement collection')
     .example('$0 import wsdl --source service.wsdl --output ~/Desktop/soap-collections --collection-name "SOAP Service"')
     .example('$0 import wsdl -s https://example.com/service.wsdl -o ~/Desktop -n "Remote SOAP Service"')
+    .example('$0 import insomnia --source insomnia.yaml --output ~/Desktop')
     .example('$0 import har --source recording.har --output ~/Desktop')
     .example('$0 import postman --source my-api.postman_collection.json --output ~/Desktop')
     .example('$0 import postman -s my-api.postman_collection.json -o ~/Desktop -n "My API"')
@@ -181,7 +182,7 @@ const readOpenApiFile = async (source, options = {}) => {
         return JSON.parse(content);
       } catch (jsonError) {
         try {
-          return jsyaml.load(content);
+          return jsyaml.load(content, { schema: options.yamlSchema || jsyaml.DEFAULT_SCHEMA });
         } catch (yamlError) {
           throw new Error('Failed to parse content as JSON or YAML');
         }
@@ -264,6 +265,17 @@ const readHarFile = async (source) => {
   } catch (error) {
     throw new Error('Failed to parse the HAR file', { cause: error });
   }
+};
+
+/** An Insomnia export: JSON up to version 4, YAML from version 5. */
+const readInsomniaFile = async (source, options = {}) => {
+  const data = await readOpenApiFile(source, { ...options, yamlSchema: jsyaml.JSON_SCHEMA });
+  const isV5 = typeof data?.type === 'string' && data.type.startsWith('collection.insomnia.rest/5') && Array.isArray(data.collection);
+  const isV4 = data?._type === 'export' && Array.isArray(data.resources);
+  if (!isV5 && !isV4) {
+    throw new Error('Not an Insomnia collection. Export it from Insomnia as "Insomnia v5" (YAML) or "Insomnia v4" (JSON)');
+  }
+  return data;
 };
 
 const resolveLocalWsdlSchemaRef = async (baseUri, ref) => {
@@ -444,6 +456,20 @@ const handler = async (argv) => {
       }
       await writeBrunoCollection(collection, { output, outputFile, collectionFormat });
       reportImport(collection, issues, { totalItems, importedItems });
+      return;
+    }
+
+    if (type === 'insomnia') {
+      console.log(chalk.yellow(`Reading Insomnia collection from ${source}...`));
+      const { collection, issues = [], totalItems, importedItems } = insomniaToBrunoWithReport(await readInsomniaFile(source, { insecure }));
+      if (collectionName) {
+        collection.name = collectionName;
+      }
+      await writeBrunoCollection(collection, { output, outputFile, collectionFormat });
+      const hasErrors = reportImport(collection, issues, { totalItems, importedItems });
+      if (hasErrors) {
+        process.exit(1);
+      }
       return;
     }
 

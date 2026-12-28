@@ -129,6 +129,12 @@ You can also export the collection as a JSON file:
 restlab import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
 ```
 
+Import from Insomnia, either its YAML (version 5) or its JSON (version 4) export:
+
+```bash
+restlab import insomnia --source insomnia.yaml --output ~/Desktop/my-collections
+```
+
 Import a browser recording (HAR). Cookies, tokens and passwords are left out, and listed so you can fill them in:
 
 ```bash
