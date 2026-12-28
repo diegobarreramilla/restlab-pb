@@ -106,6 +106,8 @@ describe('restlab routes', () => {
   });
 
   it('writes a collection in YAML too, for the server it is given', async () => {
+    // Windows does not remove the folder a process is in
+    process.chdir(root);
     fs.rmSync(at('api'), { recursive: true });
     write('api/opencollection.yml', 'opencollection: 1.0.0\ninfo:\n  name: shop\n');
     process.chdir(at('api'));
