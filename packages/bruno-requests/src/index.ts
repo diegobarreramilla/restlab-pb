@@ -5,7 +5,8 @@ export {
   computeBodyHash,
   applyOAuth1ToRequest,
   addEdgeGridInterceptor,
-  handleNtlmRedirect
+  handleNtlmRedirect,
+  stripRedirectCredentials
 } from './auth';
 export { GrpcClient, generateGrpcSampleMessage } from './grpc';
 export { WsClient } from './ws/ws-client';

@@ -330,7 +330,7 @@ describe('axios-instance: cross-origin redirects authorization stripping', () =>
     expect(calls[1].headers['X-Amz-Date']).toBeUndefined();
     expect(calls[1].headers['X-Amz-Security-Token']).toBeUndefined();
     expect(calls[1].headers['Custom-Header']).toBe('keep-me');
-    expect(calls[1].__skipAwsV4Sign).toBe(true);
+    expect(calls[1].__skipRequestSigning).toBe(true);
   });
 
   test('should preserve Authorization and Proxy-Authorization headers on cross-origin redirect when forwardAuthorizationHeader is true', async () => {

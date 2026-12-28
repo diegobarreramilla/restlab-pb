@@ -49,7 +49,7 @@ function addAwsV4Interceptor(axiosInstance, request) {
   });
 
   axiosInstance.interceptors.request.use((config) => {
-    if (config.__skipAwsV4Sign) {
+    if (config.__skipRequestSigning) {
       return config;
     }
     return interceptor(config);

@@ -1,4 +1,4 @@
-const { signEdgeGridRequest } = require('./edgegrid-helper');
+const { signEdgeGridRequest, addEdgeGridInterceptor } = require('./edgegrid-helper');
 
 /**
  * These vectors are Akamai's OFFICIAL EdgeGrid test fixtures, taken from the reference
@@ -193,5 +193,17 @@ describe('signEdgeGridRequest — baseURL host/scheme override (httpie test_loca
     );
     const direct = await signEdgeGridRequest(CREDS, { method: 'GET', url: 'http://localhost:6000/path' });
     expect(sig(viaBase)).toBe(sig(direct));
+  });
+});
+
+describe('EdgeGrid after a redirect to another host', () => {
+  test('does not sign the request', async () => {
+    let onRequest;
+    addEdgeGridInterceptor(
+      { interceptors: { request: { use: (handler) => { onRequest = handler; } } } },
+      { edgeGridConfig: { accessToken: 'at', clientToken: 'ct', clientSecret: 'cs' } }
+    );
+    const config = await onRequest({ url: 'https://elsewhere.test/x', method: 'get', headers: {}, __skipRequestSigning: true });
+    expect(config.headers.Authorization).toBeUndefined();
   });
 });
