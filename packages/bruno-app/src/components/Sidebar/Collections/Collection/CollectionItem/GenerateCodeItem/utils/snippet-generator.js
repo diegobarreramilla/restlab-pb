@@ -7,7 +7,7 @@ import { get } from 'lodash';
 import { interpolateUrl, interpolateUrlPathParams, prependDefaultScheme } from 'utils/url/index';
 import { parse } from 'url';
 import { stringify } from 'query-string';
-import { restorePlaceholders, secureHar, urlTextAt } from './snippet-safety';
+import { replaceUrlText, restorePlaceholders, secureHar } from './snippet-safety';
 
 // Folds any `cookie`/`Cookie` header into a single header.
 const mergeCookieHeaders = (headers, capitalizeCookieHeaderName) => {
@@ -139,27 +139,20 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
       }
     }
 
-    // A raw HTTP message is not run by anything, so it keeps the user's bytes
-    const pathAt = (text, offset) => (language.target === 'http' ? desiredPath : urlTextAt(desiredPath, text, offset));
-
     if (httpSnippetPath !== desiredPath && httpSnippetPath?.length > 1) {
-      if (desiredPath.startsWith('?')) {
+      result = replaceUrlText(result, httpSnippetPath, (offset, text) => {
         // The URL has a query but no path (`http://host?x=1`), so `stripOrigin` leaves a bare `?x=1`.
         // Where the snippet prints the full URL that is what we want (`http://host?x=1`). Where it
         // prints only the request target (`GET /?x=1`, `path: '/?x=1'`), the target must keep its
         // leading `/`, so the raw query is swapped in behind a `/` there, as for any URL with a path.
-        result = result.replaceAll(httpSnippetPath, (match, offset, text) => {
-          const prev = text[offset - 1];
-          const followsAuthority = prev !== undefined && !/[\s"'`(=,]/.test(prev);
-          return followsAuthority ? pathAt(text, offset) : `/${pathAt(text, offset)}`;
-        });
-      } else {
-        result = result.replaceAll(httpSnippetPath, (match, offset, text) => pathAt(text, offset));
-      }
+        const prev = text[offset - 1];
+        const followsAuthority = prev !== undefined && !/[\s"'`(=,]/.test(prev);
+        return desiredPath.startsWith('?') && !followsAuthority ? `/${desiredPath}` : desiredPath;
+      }, language);
     }
 
     // Restore `{{var}}` placeholders that buildHar hashed during processing.
-    return restorePlaceholders(result, unhash);
+    return restorePlaceholders(result, unhash, language);
   } catch (error) {
     console.error('Error generating code snippet:', error);
     return i18n.t('MESSAGES.GENERATE_CODE_FAILED');

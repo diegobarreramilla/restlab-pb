@@ -25,16 +25,47 @@ const openQuoteAt = (text, offset) => {
   return '';
 };
 
-/** Text of the URL to print at `offset` of the snippet, where it cannot end what surrounds it. */
-export const urlTextAt = (urlText, snippet, offset) =>
-  urlText.replace(BREAKS_OUT[openQuoteAt(snippet, offset)], percentEncode);
+// `{{name}}` is left as it is: it is there to be replaced
+const needsQuotes = (word) => word.replace(/\{\{[\w.-]+\}\}/g, '').search(BREAKS_OUT['']) !== -1;
+
+// A shell command in pieces: text in single quotes, an escaped character, spaces, and words without quotes.
+const SHELL_PIECES = /'[^']*'|\\[\s\S]|\s+|[^\s'\\]+/g;
+
+/**
+ * Changes the text of a shell command as `change` says. A text in quotes stays in them, and a word gets them
+ * when it has something the shell would not take as it is.
+ */
+const changeShellText = (snippet, change) =>
+  snippet.replace(SHELL_PIECES, (piece) => {
+    if (piece[0] === '\\' || /^\s/.test(piece)) return piece;
+    const isQuoted = piece[0] === '\'';
+    const text = isQuoted ? piece.slice(1, -1) : piece;
+    const changed = change(text);
+    if (changed === text) return piece;
+    return isQuoted || needsQuotes(changed) ? `'${changed.replaceAll('\'', '\'\\\'\'')}'` : changed;
+  });
+
+/** Prints the URL as the user wrote it, `printUrl(offset, text)`, where HTTPSnippet printed `printed`. */
+export const replaceUrlText = (snippet, printed, printUrl, { target }) => {
+  if (target === 'shell') {
+    return changeShellText(snippet, (text) => text.replaceAll(printed, (match, offset) => printUrl(offset, text)));
+  }
+  return snippet.replaceAll(printed, (match, offset) => {
+    const urlText = printUrl(offset, snippet);
+    // A raw HTTP message is not run by anything, so it keeps the user's bytes
+    return target === 'http' ? urlText : urlText.replace(BREAKS_OUT[openQuoteAt(snippet, offset)], percentEncode);
+  });
+};
 
 /** Puts the `{{var}}` of the URL back, without the characters no variable name needs. */
-export const restorePlaceholders = (snippet, unhash) =>
-  unhash(snippet.replace(/bruno-var-hash--?\d+/g, (hash, offset) => {
+export const restorePlaceholders = (snippet, unhash, { target }) => {
+  const restore = (text) => text.replace(/bruno-var-hash--?\d+/g, (hash, offset) => {
     const placeholder = unhash(hash).replace(/['"\\`;&|<>()\r\n\u2018-\u201e]/g, '');
-    return openQuoteAt(snippet, offset) ? placeholder : placeholder.replace(/\s/g, '');
-  }));
+    return target === 'shell' || openQuoteAt(text, offset) ? placeholder : placeholder.replace(/\s/g, '');
+  });
+  // Once only: a variable may be named as the stand-in of another, which would then be put in as it is
+  return target === 'shell' ? changeShellText(snippet, restore) : restore(snippet);
+};
 
 const withNames = (list, clean) => list?.map((entry) => ({ ...entry, name: clean(entry.name) }));
 
