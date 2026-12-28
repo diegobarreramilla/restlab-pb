@@ -37,7 +37,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -214,6 +214,10 @@ const useIpcEvents = () => {
 
     const removeAgentServerCheckListener = ipcRenderer.on('main:agent-server:check-collections', ({ id }) => {
       dispatch(answerAgentServerCheck(id)).catch(() => {});
+    });
+
+    const removeAgentServerJourneyListener = ipcRenderer.on('main:agent-server:collect-journey', ({ id, requestId }) => {
+      dispatch(answerAgentServerJourney(id, { requestId })).catch(() => {});
     });
 
     const removeAgentServerRerunListener = ipcRenderer.on('main:agent-server:rerun-request', ({ id, requestId }) => {
@@ -479,6 +483,7 @@ const useIpcEvents = () => {
       removeAgentServerLastFailureListener();
       removeAgentServerDriftListener();
       removeAgentServerCheckListener();
+      removeAgentServerJourneyListener();
       removeAgentServerRerunListener();
       removeAgentServerProposalListener();
       removeDisplayErrorListener();

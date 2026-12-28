@@ -117,6 +117,21 @@ describe('check_collections', () => {
   });
 });
 
+describe('get_request_journey', () => {
+  it('asks the window about the request, and refuses anything that is not an id without asking', async () => {
+    const askRenderer = jest.fn(async () => ({ request: { id: 'i1', name: 'login', folders: [], method: 'POST', path: '/login' }, uses: [], before: [], after: [] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    expect(await tools.get_request_journey.call({ requestId: 'i1' })).toContain('request "login" (POST /login, requestId i1)');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-journey', { requestId: 'i1' });
+
+    askRenderer.mockClear();
+    for (const args of [undefined, null, [], {}, { requestId: '' }, { requestId: 7 }, { requestId: 'x'.repeat(201) }]) {
+      await expect(tools.get_request_journey.call(args)).rejects.toThrow(/requestId must be/);
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
 describe('route commits for get_drift', () => {
   it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
     const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));

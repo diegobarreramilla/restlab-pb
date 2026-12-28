@@ -46,6 +46,7 @@ import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
 import { findCollectionProblems } from 'utils/collection-check';
+import { threadOf } from 'utils/journey';
 import { changesToConnect } from 'utils/journey/connections';
 import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
@@ -4253,6 +4254,36 @@ export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
     return await callIpc('renderer:agent-server:answer', { id, answer: { collections: answer } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not compare the collections with their projects.' });
+  }
+};
+
+/**
+ * The local MCP server's `get_request_journey`: where each variable of a request comes from, what to send before it and
+ * who takes a value from its answer. Names only: whether a variable has a value is told, the value is not.
+ */
+export const answerAgentServerJourney = (id, { requestId } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    const found = findAgentRequest(getState().collections.collections, requestId);
+    if (!found) return await reply({ error: RERUN_ERRORS.notFound });
+    const { collection } = found;
+    const requestOf = (uid) => {
+      const item = findItemInCollection(collection, uid);
+      const folders = getTreePathFromCollectionToItem(collection, item).filter(isItemAFolder).map(({ name }) => name);
+      const { method, url } = (item.draft || item).request;
+      return driftRequestForAgent({ uid, name: item.name, folders, method, url: url || '' });
+    };
+    const { origins, before, after } = threadOf(collection, requestId);
+    return await reply({
+      answer: {
+        request: requestOf(requestId),
+        uses: origins.map(({ name, from, giver, hasValue }) => ({ name, from, hasValue, ...(giver && { giver: requestOf(giver) }) })),
+        before: before.map(requestOf),
+        after: after.map(({ to, names }) => ({ request: requestOf(to), names }))
+      }
+    });
+  } catch (error) {
+    return reply({ error: 'RestLab could not work out where the request takes its values from.' });
   }
 };
 

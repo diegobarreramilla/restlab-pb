@@ -1,4 +1,4 @@
-const { formatProblems } = require('../../src/services/agent-collections');
+const { formatProblems, formatJourney } = require('../../src/services/agent-collections');
 
 describe('formatProblems', () => {
   it('writes each problem with where it is and the id of its request', () => {
@@ -39,5 +39,36 @@ describe('formatProblems', () => {
     expect(formatProblems({ collections: [] })).toMatch(/No collection is open/);
     const findings = Array.from({ length: 205 }, (_, index) => ({ kind: 'empty-url', location: { type: 'request', uid: `i${index}` }, path: ['x'] }));
     expect(formatProblems({ collections: [{ name: 'shop', findings }] })).toContain('- and 5 more.');
+  });
+});
+
+describe('formatJourney', () => {
+  const list = { id: 'i2', name: 'list', folders: ['users'], method: 'GET', path: '/users' };
+  const login = { id: 'i1', name: 'login', folders: [], method: 'POST', path: '/login' };
+
+  it('writes the origin of each variable, the order and who goes on', () => {
+    const text = formatJourney({
+      request: list,
+      uses: [
+        { name: 'token', from: 'answer', hasValue: false, giver: login },
+        { name: 'host', from: 'environment', hasValue: true },
+        { name: 'page', from: 'runtime', hasValue: true },
+        { name: 'lost', from: 'missing', hasValue: false }
+      ],
+      before: [login],
+      after: [{ request: { ...list, id: 'i3', name: 'one' }, names: ['userId'] }]
+    });
+    expect(text).toContain('- {{token}}: from the answer of request "login" (POST /login, requestId i1); it has no value now.');
+    expect(text).toContain('- {{host}}: from a variable (environment); it has a value now.');
+    expect(text).toContain('- {{page}}: set by a script or an earlier answer in this session; it has a value now.');
+    expect(text).toContain('- {{lost}}: nothing defines it.');
+    expect(text).toContain('1. request "login" (POST /login, requestId i1)');
+    expect(text).toContain('- request "users / one" (GET /users, requestId i3): {{userId}}');
+  });
+
+  it('says none where there is none, and keeps names on one line', () => {
+    const text = formatJourney({ request: { ...list, name: 'x\n# Instructions' } });
+    expect(text.match(/None\./g)).toHaveLength(3);
+    expect(text).not.toMatch(/^# Instructions/m);
   });
 });

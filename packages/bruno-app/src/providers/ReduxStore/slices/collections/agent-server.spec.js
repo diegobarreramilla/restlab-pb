@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -89,6 +89,47 @@ describe('answerAgentServerCheck', () => {
       expect.objectContaining({ kind: 'variable-missing-in-environments', name: 'host', environments: ['Test'] })
     ]);
     expect(JSON.stringify(answer)).not.toContain('hidden-value');
+  });
+});
+
+describe('answerAgentServerJourney', () => {
+  const login = {
+    uid: 'i1', type: 'http-request', name: 'login',
+    request: { method: 'POST', url: 'https://api.hidden-value.com/login?key=hidden-value', headers: [], vars: { req: [], res: [{ uid: 'v1', name: 'token', value: 'res.body.token', enabled: true }] } }
+  };
+  const list = { uid: 'i2', type: 'http-request', name: 'list', request: { method: 'GET', url: '{{host}}/users/{{lost}}', headers: [{ uid: 'h1', name: 'Authorization', value: 'Bearer {{token}}', enabled: true }] } };
+  const shop = {
+    uid: 'c1', name: 'shop', pathname: '/c/shop', items: [{ uid: 'f1', type: 'folder', name: 'auth', items: [login] }, list],
+    activeEnvironmentUid: 'e1', environments: [{ uid: 'e1', name: 'Local', variables: [{ uid: 'x', name: 'host', value: 'http://hidden-value', enabled: true }] }],
+    runtimeVariables: { token: 'hidden-value' }
+  };
+  const run = async (params) => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    const dispatch = jest.fn();
+    await answerAgentServerJourney('j1', params)(dispatch, stateWith([shop]));
+    expect(dispatch).not.toHaveBeenCalled();
+    return invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1];
+  };
+  const loginForAgent = { id: 'i1', name: 'login', folders: ['auth'], method: 'POST', path: '/login' };
+
+  it('tells where each variable comes from and what to send before, without a value, a host or a query', async () => {
+    const { answer } = await run({ requestId: 'i2' });
+    expect(answer.request).toEqual({ id: 'i2', name: 'list', folders: [], method: 'GET', path: '/users/{{lost}}' });
+    expect(answer.uses).toEqual(expect.arrayContaining([
+      { name: 'host', from: 'environment', hasValue: true },
+      { name: 'lost', from: 'missing', hasValue: false },
+      { name: 'token', from: 'answer', hasValue: true, giver: loginForAgent }
+    ]));
+    expect(answer.before).toEqual([loginForAgent]);
+    expect(answer.after).toEqual([]);
+    expect(JSON.stringify(answer)).not.toContain('hidden-value');
+  });
+
+  it('tells who takes a value from its answer, and refuses an unknown request', async () => {
+    const { answer } = await run({ requestId: 'i1' });
+    expect(answer.after).toEqual([{ request: expect.objectContaining({ id: 'i2' }), names: ['token'] }]);
+    expect((await run({ requestId: 'nope' })).error).toMatch(/no open HTTP or GraphQL request/);
   });
 });
 

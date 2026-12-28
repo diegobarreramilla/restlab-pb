@@ -4,7 +4,7 @@ const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
 const { formatDrift } = require('../services/agent-drift');
-const { formatProblems } = require('../services/agent-collections');
+const { formatProblems, formatJourney } = require('../services/agent-collections');
 const { parseLocation } = require('../services/agent-report');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { createProjectLinksStore } = require('../services/project-routes/links');
@@ -125,6 +125,13 @@ const checkProposal = (args) => {
   return { requestId, summary, change };
 };
 
+// The requestId of a tool that takes nothing else; throws when it is not one.
+const checkRequestId = (tool, args) => {
+  const requestId = isPlainObject(args) ? args.requestId : null;
+  if (!isText(requestId, 200, { empty: false })) throw new Error(`${tool}: requestId must be the id that another RestLab tool gave.`);
+  return requestId;
+};
+
 // git on a large repository can be slow; past this, the agent gets the differences without the commits.
 const ROUTE_COMMITS_DEADLINE_MS = 8000;
 
@@ -181,6 +188,20 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         + 'folder. It gives names and RestLab request ids, never the values of variables.',
       inputSchema: { type: 'object', properties: {}, additionalProperties: false },
       call: async () => formatProblems(await askRenderer('main:agent-server:check-collections'))
+    },
+    get_request_journey: {
+      title: 'Where a request takes its values from',
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      description: 'For a request open in RestLab: each variable it uses and where it comes from (the answer of another request, '
+        + 'an environment, a folder, nothing), whether it has a value now, the requests to send before it and in what order, and '
+        + 'the ones that take a value from its answer. Nothing is sent, and the values are not given.',
+      inputSchema: {
+        type: 'object',
+        properties: { requestId: { type: 'string', description: 'The RestLab request id that another tool gave.' } },
+        required: ['requestId'],
+        additionalProperties: false
+      },
+      call: async (args) => formatJourney(await askRenderer('main:agent-server:collect-journey', { requestId: checkRequestId('get_request_journey', args) }))
     },
     rerun_request: {
       title: 'Send a request again',

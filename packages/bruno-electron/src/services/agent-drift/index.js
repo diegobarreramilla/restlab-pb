@@ -107,4 +107,4 @@ const formatDrift = (answer, commitsByCollection = {}) => {
   ].join('\n\n');
 };
 
-module.exports = { field, formatDrift, NO_PROJECT_TEXT };
+module.exports = { field, requestText, formatDrift, NO_PROJECT_TEXT };
