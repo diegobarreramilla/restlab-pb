@@ -1,5 +1,6 @@
 const { cleanJson, cleanCircularJson } = require('../../../utils');
 const { marshallToVm } = require('../utils');
+const { toSafeRequestConfig } = require('../utils/script-request-config');
 const { createPropertyListBridge } = require('../utils/property-list-bridge');
 
 const addBruShimToContext = (vm, bru) => {
@@ -314,8 +315,9 @@ const addBruShimToContext = (vm, bru) => {
 
   let sendRequestHandle = vm.newFunction('_sendRequest', (args) => {
     const promise = vm.newPromise();
-    bru
-      .sendRequest(vm.dump(args))
+    const requestConfig = vm.dump(args);
+    Promise.resolve()
+      .then(() => bru.sendRequest(toSafeRequestConfig(requestConfig)))
       .then((response) => {
         promise.resolve(marshallToVm(cleanCircularJson(response), vm));
       })
