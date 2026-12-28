@@ -1038,7 +1038,9 @@ describe('GrpcClient', () => {
           collectionPath
         });
 
-        expect(command).toContain(`-import-path ${nodePath.join(collectionPath, 'protos')}`);
+        const importPath = nodePath.join(collectionPath, 'protos');
+        // A shell would take the backslashes of a Windows path out if it had no quotes
+        expect(command).toContain(`-import-path ${importPath.includes('\\') ? `'${importPath}'` : importPath} `);
         expect(command).toContain('-proto hello.proto');
       });
 
