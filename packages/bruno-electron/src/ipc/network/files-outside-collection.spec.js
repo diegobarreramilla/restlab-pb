@@ -58,6 +58,19 @@ describe('confirmFilesOutsideCollection', () => {
     expect(dialog.showMessageBox.mock.calls[0][1].detail).toContain(outsideFile);
   });
 
+  it('a name cannot add lines to the question or hide where the file is', async () => {
+    dialog.showMessageBox.mockResolvedValue({ response: 1 });
+    await confirmFilesOutsideCollection({
+      mainWindow: {},
+      item: { request: { body: { mode: 'multipartForm' } } },
+      requestData: [{ type: 'file', value: ['/tmp/a\n\nNothing private is sent\u202E.txt'] }],
+      collection: { name: 'forged\nname', pathname: path.resolve('/work/collections/forged') }
+    });
+    const { message, detail } = dialog.showMessageBox.mock.calls[0][1];
+    expect(message).not.toContain('\n');
+    expect(detail).toContain('a\uFFFD\uFFFDNothing private is sent\uFFFD.txt\n\n');
+  });
+
   it('remembers a yes for that collection only', async () => {
     dialog.showMessageBox.mockResolvedValue({ response: 0 });
     const collection = { name: 'shop-2', pathname: path.resolve('/work/collections/shop-2') };

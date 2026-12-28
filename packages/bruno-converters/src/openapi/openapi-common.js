@@ -156,6 +156,10 @@ export const getExpandableObjectSchema = (param) => {
 // Max values generated under composition per body, so linked models can't make a body huge.
 const EXAMPLE_VALUE_LIMIT = 5000;
 
+// The same without composition, where a few models that name each other ten times are already millions of
+// values. Far above any real body; values past it are left empty.
+const PLAIN_VALUE_LIMIT = 20000;
+
 // Composition depths tried in order, deepest first, until the body fits under the limit above.
 // If none fits, the last depth is used and values past the limit are left empty.
 const COMPOSITION_DEPTH_STEPS = [32, 6, 4, 3, 2, 1];
@@ -175,7 +179,10 @@ export const resetExampleGenerationState = () => {
 
 const countValue = (visited) => {
   const budget = exampleBudgets.get(visited);
-  if (budget.compositionDepth === 0) return true;
+  if (budget.compositionDepth === 0) {
+    budget.plainValues += 1;
+    return budget.plainValues <= PLAIN_VALUE_LIMIT;
+  }
   budget.values += 1;
   if (budget.values <= EXAMPLE_VALUE_LIMIT) return true;
   if (budget.truncate) return false;
@@ -213,7 +220,7 @@ const generateFromRoot = (rawSchema, kind, generate) => {
   const firstStep = (isCacheable && fitted.get(rawSchema)) || 0;
   for (let step = firstStep; step < COMPOSITION_DEPTH_STEPS.length; step += 1) {
     const visited = new Map();
-    exampleBudgets.set(visited, { values: 0, depthLimit: COMPOSITION_DEPTH_STEPS[step], compositionDepth: 0 });
+    exampleBudgets.set(visited, { values: 0, plainValues: 0, depthLimit: COMPOSITION_DEPTH_STEPS[step], compositionDepth: 0 });
     try {
       const value = withResolvedSchema(rawSchema, visited, (schema) => generate(schema, visited));
       if (isCacheable && step > 0) fitted.set(rawSchema, step);
@@ -223,7 +230,7 @@ const generateFromRoot = (rawSchema, kind, generate) => {
     }
   }
   const visited = new Map();
-  exampleBudgets.set(visited, { values: 0, depthLimit: COMPOSITION_DEPTH_STEPS[COMPOSITION_DEPTH_STEPS.length - 1], compositionDepth: 0, truncate: true });
+  exampleBudgets.set(visited, { values: 0, plainValues: 0, depthLimit: COMPOSITION_DEPTH_STEPS[COMPOSITION_DEPTH_STEPS.length - 1], compositionDepth: 0, truncate: true });
   if (isCacheable) fitted.set(rawSchema, COMPOSITION_DEPTH_STEPS.length);
   return withResolvedSchema(rawSchema, visited, (schema) => generate(schema, visited));
 };

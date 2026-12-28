@@ -199,3 +199,19 @@ describe('findCredentialKindsInText', () => {
     expect(Date.now() - started).toBeLessThan(5000);
   });
 });
+
+describe('a JWT inside other text', () => {
+  const kindsIn = (text: string) =>
+    findSecretsInCollection(collection({ items: [request({ body: { mode: 'text', text } })] })).map(({ kind }) => kind);
+
+  it('is found after a dash and with a very long header', () => {
+    expect(kindsIn(`session-${JWT}`)).toEqual(['jwt']);
+    expect(kindsIn(`eyJ${'a'.repeat(5000)}.eyJzdWIiOiIxMjM0.dBjftJeZ4CVP`)).toEqual(['jwt']);
+  });
+
+  it('does not make a long hostile text take minutes', () => {
+    const startedAt = Date.now();
+    expect(kindsIn('-eyJaaaaaaaa'.repeat(80_000))).toEqual([]);
+    expect(Date.now() - startedAt).toBeLessThan(5000);
+  });
+});

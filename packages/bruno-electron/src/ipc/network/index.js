@@ -963,6 +963,10 @@ const createRequestPipeline = (mainWindow, dialogWindow = mainWindow) => {
 
       // Add certsAndProxyConfig to request object for bru.sendRequest
       request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
+      if (!(await confirmFilesOutsideCollection({ mainWindow: dialogWindow, item, collection }))) {
+        return Promise.reject(new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT')));
+      }
+
       let preRequestScriptResult = null;
       let preRequestError = null;
       try {
@@ -1016,7 +1020,7 @@ const createRequestPipeline = (mainWindow, dialogWindow = mainWindow) => {
         return Promise.reject(preRequestError);
       }
 
-      if (!(await confirmFilesOutsideCollection({ mainWindow: dialogWindow, item, requestData: request.data, collection }))) {
+      if (!(await confirmFilesOutsideCollection({ mainWindow: dialogWindow, item, requestData: request._originalMultipartData, collection }))) {
         return Promise.reject(new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT')));
       }
       await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });
@@ -1860,6 +1864,10 @@ const registerNetworkIpc = (mainWindow) => {
               // Add certsAndProxyConfig to request object for bru.sendRequest
               request.certsAndProxyConfig = { ...certsAndProxyConfig, beforeSend: permit.allowScriptSend };
 
+              if (!(await confirmFilesOutsideCollection({ mainWindow, item, collection }))) {
+                throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
+              }
+
               let preRequestScriptResult;
               let preRequestError = null;
               try {
@@ -1962,7 +1970,7 @@ const registerNetworkIpc = (mainWindow) => {
               // without safeParseJSON(safeStringifyJSON(request.data))
               await sendRunnerRequestSent({ requestUid, requestSent, eventData });
 
-              if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request.data, collection }))) {
+              if (!(await confirmFilesOutsideCollection({ mainWindow, item, requestData: request._originalMultipartData, collection }))) {
                 throw new Error(t('FILES_OUTSIDE_COLLECTION.NOT_SENT'));
               }
               await permit.allowRequest({ ...pick(request, ['method', 'url', 'data']), isGraphql: item.type === 'graphql-request' });

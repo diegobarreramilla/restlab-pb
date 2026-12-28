@@ -146,3 +146,21 @@ describe('Digest Auth RFC 7616 compliance', () => {
     expect(auth).toMatch(/algorithm=MD5/);
   });
 });
+
+describe('Digest Auth after a redirect to another host', () => {
+  const answerChallengeOf = async (settings) => {
+    const { axiosInstance, getAuth } = buildAxiosInstance('Digest realm="test", nonce="abc", qop="auth"');
+    const request = { method: 'GET', url: 'http://api.test/x', headers: {}, settings, digestConfig: { username: 'user', password: 'pass' } };
+    addDigestInterceptor(axiosInstance, request);
+    await axiosInstance({ ...request, url: 'http://elsewhere.test/x' }).catch(() => {});
+    return getAuth();
+  };
+
+  test('does not give it a digest of the password', async () => {
+    expect(await answerChallengeOf({ forwardAuthorizationHeader: false })).toBeUndefined();
+  });
+
+  test('answers when the request forwards its Authorization', async () => {
+    expect(await answerChallengeOf({ forwardAuthorizationHeader: true })).toMatch(/^Digest username="user"/);
+  });
+});

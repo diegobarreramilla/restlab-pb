@@ -3,12 +3,13 @@ const { CLI_VERSION } = require('../constants');
 const { addCookieToJar, getCookieStringForUrl } = require('./cookies');
 const { createFormData } = require('./form-data');
 const { setupProxyAgents } = require('./proxy-util');
-const { isSameOrigin, DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
+const { DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
 const { applyOmitHeaders, shouldOmitConnection, getRuntimeUserAgent } = require('@usebruno/common');
 const {
   getSentHeaders,
   applyOmitConnectionToAxiosConfig,
   handleNtlmRedirect,
+  stripRedirectCredentials,
   startHop,
   completeHop
 } = require('@usebruno/requests');
@@ -190,27 +191,7 @@ function makeAxiosInstance({
 
           handleNtlmRedirect(requestConfig, error.config.url, redirectUrl, forwardAuthorizationHeader);
 
-          if (!isSameOrigin(error.config.url, redirectUrl)) {
-            /* AWS SigV4 signs a request for a specific host; re-signing after a cross-origin
-            * redirect would send a freshly valid signature to an unrelated host, regardless of
-            * the forwardAuthorizationHeader setting below.
-            */
-            requestConfig.__skipAwsV4Sign = true;
-            Object.keys(requestConfig.headers).forEach((key) => {
-              if (key.toLowerCase().startsWith('x-amz-')) {
-                delete requestConfig.headers[key];
-              }
-            });
-
-            if (!forwardAuthorizationHeader) {
-              Object.keys(requestConfig.headers).forEach((key) => {
-                const lowerKey = key.toLowerCase();
-                if (lowerKey === 'authorization' || lowerKey === 'proxy-authorization') {
-                  delete requestConfig.headers[key];
-                }
-              });
-            }
-          }
+          stripRedirectCredentials(requestConfig, error.config.url, redirectUrl, forwardAuthorizationHeader);
 
           const omitConnectionOnRedirect = shouldOmitConnection({
             omitHeaders: requestConfig.settings?.omitHeaders,

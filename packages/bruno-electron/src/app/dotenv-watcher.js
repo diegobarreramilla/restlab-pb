@@ -8,6 +8,15 @@ const isDotEnvFile = (filename) => {
   return filename === '.env' || filename.startsWith('.env.');
 };
 
+/**
+ * A shared project can bring a `.env` that is a link to a file of its choice, such as `~/.aws/credentials`, and
+ * its scripts would then read those values as `process.env`. Only files inside the folder being watched count.
+ */
+const leadsOutside = (pathname, basePath) => {
+  const relativePath = path.relative(fs.realpathSync(basePath), fs.realpathSync(pathname));
+  return relativePath.split(path.sep)[0] === '..' || path.isAbsolute(relativePath);
+};
+
 const parseVariablesToArray = (envObject) => {
   return Object.entries(envObject).map(([name, value]) => ({
     name,
@@ -33,6 +42,11 @@ const createFileHandler = (win, options) => (pathname) => {
   }
 
   try {
+    if (leadsOutside(pathname, basePath)) {
+      console.warn(`Ignoring ${pathname}: it is a link to a file outside ${basePath}`);
+      return;
+    }
+
     const content = fs.readFileSync(pathname, 'utf8');
     const jsonData = parseDotEnv(content);
 

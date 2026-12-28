@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { URL } = require('node:url');
+const { isSameOrigin } = require('@usebruno/common/utils');
 
 function isStrPresent(str) {
   return str && str.trim() !== '' && str.trim() !== 'undefined';
@@ -26,6 +27,10 @@ function containsAuthorizationHeader(originalRequest) {
     originalRequest.headers['Authorization']
     || originalRequest.headers['authorization']
   );
+}
+
+function isAbsoluteUrl(url) {
+  return /^https?:\/\//i.test(url || '');
 }
 
 function md5(input) {
@@ -57,6 +62,13 @@ export function addDigestInterceptor(axiosInstance, request) {
         && containsDigestHeader(error.response)
         && !containsAuthorizationHeader(originalRequest)
       ) {
+        // A host reached by a redirect could ask for the digest and guess the password from it.
+        const isRedirectedElsewhere = isAbsoluteUrl(request.url) && isAbsoluteUrl(originalRequest.url)
+          && !isSameOrigin(request.url, originalRequest.url);
+        if (isRedirectedElsewhere && !(request.settings?.forwardAuthorizationHeader ?? true)) {
+          return Promise.reject(error);
+        }
+
         console.debug('Processing Digest Authentication Challenge');
         console.debug(error.response.headers['www-authenticate']);
 

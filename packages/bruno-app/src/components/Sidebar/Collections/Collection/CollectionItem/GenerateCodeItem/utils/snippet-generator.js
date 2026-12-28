@@ -7,6 +7,7 @@ import { get } from 'lodash';
 import { interpolateUrl, interpolateUrlPathParams, prependDefaultScheme } from 'utils/url/index';
 import { parse } from 'url';
 import { stringify } from 'query-string';
+import { replaceUrlText, restorePlaceholders, secureHar } from './snippet-safety';
 
 // Folds any `cookie`/`Cookie` header into a single header.
 const mergeCookieHeaders = (headers, capitalizeCookieHeaderName) => {
@@ -102,8 +103,9 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
     const isLibcurl = language.target === 'c' && language.client === 'libcurl';
 
     // Generate snippet using HTTPSnippet
-    const snippet = new HTTPSnippet({ ...har, headers: mergeCookieHeaders(har.headers, isCurl || isLibcurl) });
-    let result = snippet.convert(language.target, language.client);
+    const secured = secureHar({ ...har, headers: mergeCookieHeaders(har.headers, isCurl || isLibcurl) }, language);
+    const snippet = new HTTPSnippet(secured.har);
+    let result = secured.finish(snippet.convert(language.target, language.client));
 
     // curl --digest / --ntlm flags. Snippet-text manipulation, not HAR.
     if (isCurl) {
@@ -138,23 +140,19 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
     }
 
     if (httpSnippetPath !== desiredPath && httpSnippetPath?.length > 1) {
-      if (desiredPath.startsWith('?')) {
+      result = replaceUrlText(result, httpSnippetPath, (offset, text) => {
         // The URL has a query but no path (`http://host?x=1`), so `stripOrigin` leaves a bare `?x=1`.
         // Where the snippet prints the full URL that is what we want (`http://host?x=1`). Where it
         // prints only the request target (`GET /?x=1`, `path: '/?x=1'`), the target must keep its
         // leading `/`, so the raw query is swapped in behind a `/` there, as for any URL with a path.
-        result = result.replaceAll(httpSnippetPath, (match, offset, text) => {
-          const prev = text[offset - 1];
-          const followsAuthority = prev !== undefined && !/[\s"'`(=,]/.test(prev);
-          return followsAuthority ? desiredPath : `/${desiredPath}`;
-        });
-      } else {
-        result = result.replaceAll(httpSnippetPath, desiredPath);
-      }
+        const prev = text[offset - 1];
+        const followsAuthority = prev !== undefined && !/[\s"'`(=,]/.test(prev);
+        return desiredPath.startsWith('?') && !followsAuthority ? `/${desiredPath}` : desiredPath;
+      }, language);
     }
 
     // Restore `{{var}}` placeholders that buildHar hashed during processing.
-    return unhash(result);
+    return restorePlaceholders(result, unhash, language);
   } catch (error) {
     console.error('Error generating code snippet:', error);
     return i18n.t('MESSAGES.GENERATE_CODE_FAILED');

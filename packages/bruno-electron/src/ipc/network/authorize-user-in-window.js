@@ -13,6 +13,14 @@ const matchesCallbackUrl = (url, callbackUrl) => {
     && (url.searchParams.has('code') || url.hash.length > 1);
 };
 
+const isSameOrigin = (url, otherUrl) => {
+  try {
+    return new URL(url).origin === new URL(otherUrl).origin;
+  } catch {
+    return false;
+  }
+};
+
 const authorizeUserInWindow = ({ authorizeUrl, callbackUrl, session, additionalHeaders = {}, grantType = 'authorization_code', expectedState = null }) => {
   return new Promise(async (resolve, reject) => {
     let finalUrl = null;
@@ -89,8 +97,8 @@ const authorizeUserInWindow = ({ authorizeUrl, callbackUrl, session, additionalH
     webSession.webRequest.onBeforeSendHeaders((details, callback) => {
       const { id: requestId, requestHeaders, method, url } = details;
 
-      if (details.resourceType === 'mainFrame' && Object.keys(additionalHeaders).length > 0) {
-        // Add our custom headers
+      if (details.resourceType === 'mainFrame' && isSameOrigin(url, authorizeUrl)) {
+        // Our custom headers may hold a credential, so only the authorization server gets them
         for (const [name, value] of Object.entries(additionalHeaders)) {
           requestHeaders[name] = value;
         }

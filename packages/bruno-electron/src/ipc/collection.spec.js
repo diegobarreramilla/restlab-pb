@@ -199,6 +199,20 @@ describe('IPC collection handlers', () => {
       expect(readSyncConfig('Postman Collection')).toBeUndefined();
     });
 
+    it('writes no git repository, whatever the names in the imported file', async () => {
+      const config = { uid: 'config', type: 'js', name: 'config', filename: 'config', fileContent: '[core]\n\tfsmonitor = touch /tmp/ran\n' };
+      const folder = (name, items) => ({ uid: name, type: 'folder', name, filename: name, items });
+
+      await importCollectionHandler({}, [
+        { uid: 'nested', name: 'Nested', items: [folder('.git', [config]), folder('api', [folder('.GIT', [config]), config])], environments: [] },
+        { uid: 'root', name: '.git', items: [config], environments: [] }
+      ], collectionLocation, { format: 'bru' });
+
+      const written = fs.readdirSync(collectionLocation, { recursive: true });
+      expect(written).toEqual(expect.arrayContaining([path.join('Nested', 'api', 'config'), path.join('git', 'config')]));
+      expect(written.filter((name) => name.toLowerCase().split(path.sep).includes('.git'))).toEqual([]);
+    });
+
     it('saves a spec passed as an object as JSON', async () => {
       const specContent = JSON.stringify({ openapi: '3.0.0' }, null, 2);
 

@@ -343,8 +343,9 @@ test.describe('Generate Code – URL Encoding OFF', () => {
 
       const snippet = await getGeneratedSnippet(page);
       expect(snippet).not.toBe('Error generating code snippet');
+      // The URL is in single quotes, where the shell needs each `'` as `'\''`
       expect(snippet).toContain(
-        'http://localhost:8081/api/echo/anything/odata/Category(\'category123\')/Item(item456)/foobar/Tags("tag test")'
+        'http://localhost:8081/api/echo/anything/odata/Category(\'\\\'\'category123\'\\\'\')/Item(item456)/foobar/Tags("tag test")'
       );
 
       await closeGenerateCodeDialog(page);

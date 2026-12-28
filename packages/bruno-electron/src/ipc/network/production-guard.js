@@ -2,6 +2,7 @@ const { dialog } = require('electron');
 const { utils: { hasProductionGlobal, isProductionEnvironment, mayChangeData } } = require('@usebruno/common');
 const { productionEnvironments } = require('../../store/production-environments');
 const { t } = require('../../i18n');
+const { oneLine } = require('../../utils/one-line');
 
 // Sends of scripts the user said not to be asked about again, until RestLab closes. A script that logs in
 // before every request would ask every time.
@@ -40,7 +41,7 @@ const createSendPermit = ({ mainWindow, collection, environment, byAgent = false
       defaultId: 1,
       cancelId: 1,
       message,
-      detail: `${shownUrl(url)}\n\n${t(isRun ? 'PRODUCTION_GUARD.DETAIL_RUN' : 'PRODUCTION_GUARD.DETAIL')}`,
+      detail: `${oneLine(shownUrl(url))}\n\n${t(isRun ? 'PRODUCTION_GUARD.DETAIL_RUN' : 'PRODUCTION_GUARD.DETAIL')}`,
       ...(rememberKey && { checkboxLabel: t('PRODUCTION_GUARD.REMEMBER_SCRIPT') })
     });
     if (response === 0 && checkboxChecked && rememberKey) rememberedScriptSends.add(rememberKey);
@@ -56,7 +57,7 @@ const createSendPermit = ({ mainWindow, collection, environment, byAgent = false
     if (!(await decision)) throw new Error(t('PRODUCTION_GUARD.NOT_SENT'));
   };
 
-  const environmentName = () => environment?.name || t('PRODUCTION_GUARD.GLOBAL_ENVIRONMENT');
+  const environmentName = () => oneLine(environment?.name) || t('PRODUCTION_GUARD.GLOBAL_ENVIRONMENT');
 
   return {
     allowRequest: async ({ method, url, data, isGraphql }) => {

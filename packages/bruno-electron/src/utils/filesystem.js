@@ -603,6 +603,12 @@ const removeWithRetry = (target) => fsPromises.rm(target, { recursive: true, for
 
 const isGitMetadataName = (name) => name.toLowerCase() === '.git';
 
+// A folder named after something imported must not turn the place it is written to into a repository
+const importedFolderName = (name) => {
+  const folderName = sanitizeName(name);
+  return isGitMetadataName(folderName) ? 'git' : folderName;
+};
+
 const removeGitMetadata = async (dir) => {
   const children = await fsPromises.readdir(dir, { withFileTypes: true });
 
@@ -791,6 +797,7 @@ module.exports = {
   safeWriteFileSync,
   removePath,
   removeGitMetadata,
+  importedFolderName,
   moveCollectionDirectory,
   getPaths,
   isLargeFile,

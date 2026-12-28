@@ -109,6 +109,10 @@ export function addEdgeGridInterceptor(axiosInstance, request) {
   // Promise-returning request interceptor.
   axiosInstance.interceptors.request.use(
     async (config) => {
+      // Set on a cross-origin redirect: a signature would vouch for a host the user did not choose.
+      if (config.__skipRequestSigning) {
+        return config;
+      }
       try {
         config.headers['Authorization'] = await signEdgeGridRequest(edgeGridConfig, config);
         return config;

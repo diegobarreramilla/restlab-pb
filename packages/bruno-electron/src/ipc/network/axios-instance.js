@@ -12,13 +12,14 @@ const {
   getSentHeaders,
   applyOmitConnectionToAxiosConfig,
   handleNtlmRedirect,
+  stripRedirectCredentials,
   readCurrentTime,
   measureTimeSince,
   startHop,
   completeHop,
   configureHybridTlsDefaults
 } = require('@usebruno/requests');
-const { isSameOrigin, DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
+const { DEFAULT_MAX_REDIRECTS } = require('@usebruno/common').utils;
 const { applyOmitHeaders, getRuntimeUserAgent } = require('@usebruno/common');
 
 // Same entry as CLI (bru.js): OpenSSL advertise-without-share when supported; no-op on BoringSSL.
@@ -433,32 +434,12 @@ function makeAxiosInstance({
 
           handleNtlmRedirect(requestConfig, error.config.url, redirectUrl, forwardAuthorizationHeader);
 
-          if (!isSameOrigin(error.config.url, redirectUrl)) {
-            /* AWS SigV4 signs a request for a specific host; re-signing after a cross-origin
-            * redirect would send a freshly valid signature to an unrelated host, regardless of
-            * the forwardAuthorizationHeader setting below.
-            */
-            requestConfig.__skipAwsV4Sign = true;
-            Object.keys(requestConfig.headers).forEach((key) => {
-              if (key.toLowerCase().startsWith('x-amz-')) {
-                delete requestConfig.headers[key];
-              }
+          if (stripRedirectCredentials(requestConfig, error.config.url, redirectUrl, forwardAuthorizationHeader)) {
+            timeline.push({
+              timestamp: new Date(),
+              type: 'info',
+              message: `Cross-origin redirect: stripping Authorization and Proxy-Authorization headers (proxy credentials from proxy settings are still sent).`
             });
-
-            if (!forwardAuthorizationHeader) {
-              Object.keys(requestConfig.headers).forEach((key) => {
-                const lowerKey = key.toLowerCase();
-                if (lowerKey === 'authorization' || lowerKey === 'proxy-authorization') {
-                  delete requestConfig.headers[key];
-                }
-              });
-
-              timeline.push({
-                timestamp: new Date(),
-                type: 'info',
-                message: `Cross-origin redirect: stripping Authorization and Proxy-Authorization headers (proxy credentials from proxy settings are still sent).`
-              });
-            }
           }
 
           // Apply proper HTTP redirect behavior based on status code

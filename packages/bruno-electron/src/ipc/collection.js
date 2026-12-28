@@ -63,7 +63,8 @@ const {
   isValidDotEnvFilename,
   scanForBrunoFiles,
   withFileLock,
-  removeGitMetadata
+  removeGitMetadata,
+  importedFolderName
 } = require('../utils/filesystem');
 const { getCollectionConfigFile, openCollection, openCollectionsByPathname, registerScratchCollectionPath } = require('../app/collections');
 const { generateUidBasedOnHash, stringifyJson, safeStringifyJSON, safeParseJSON } = require('../utils/common');
@@ -1424,7 +1425,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         // Sending a "started" and "ended" event to renderer to start and stop the spinner.
         mainWindow.webContents.send('main:collection-import-started', coll.uid);
 
-        let collectionName = sanitizeName(coll.name);
+        let collectionName = importedFolderName(coll.name);
         let collectionPath = path.join(collectionLocation, collectionName);
 
         // Auto-rename if collection already exists
@@ -1545,6 +1546,8 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         // create folder and files based on collection
         await parseCollectionItems(coll.items, collectionPath);
         await parseEnvironments(coll.environments, collectionPath);
+        // Its configuration and hooks would run commands the next time git is used in this folder
+        await removeGitMetadata(collectionPath);
 
         // Save OpenAPI spec file for sync support
         const rawOpenAPISpec = options.rawOpenAPISpecs?.[coll.uid];
@@ -2694,7 +2697,9 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         throw new Error(t('ERRORS.COLLECTION_LOCATION_DOES_NOT_EXIST'));
       }
 
-      const tempDir = path.join(os.tmpdir(), `bruno_zip_import_${Date.now()}`);
+      // A name nobody can guess and a folder only this user can read: the temporary folder is shared
+      const privateDir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'restlab-zip-import-'));
+      const tempDir = path.join(privateDir, 'collection');
       await fsExtra.ensureDir(tempDir);
 
       try {
@@ -2747,7 +2752,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
           }
         }
 
-        let sanitizedName = sanitizeName(collectionName);
+        let sanitizedName = importedFolderName(collectionName);
         if (!sanitizedName) {
           sanitizedName = `untitled-${Date.now()}`;
         }
@@ -2759,9 +2764,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         }
 
         await fsExtra.move(collectionDir, finalCollectionPath);
-        if (tempDir !== collectionDir) {
-          await fsExtra.remove(tempDir).catch(() => { });
-        }
+        await fsExtra.remove(privateDir).catch(() => { });
 
         const uid = generateUidBasedOnHash(finalCollectionPath);
         brunoConfig = await transformBrunoConfigAfterRead(brunoConfig, finalCollectionPath);
@@ -2774,7 +2777,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
         return finalCollectionPath;
       } catch (error) {
-        await fsExtra.remove(tempDir).catch(() => { });
+        await fsExtra.remove(privateDir).catch(() => { });
         throw error;
       }
     } catch (error) {
