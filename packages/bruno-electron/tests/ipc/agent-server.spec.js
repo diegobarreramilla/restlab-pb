@@ -107,6 +107,16 @@ describe('get_drift', () => {
   });
 });
 
+describe('check_collections', () => {
+  it('asks the window for the problems and writes them for the agent', async () => {
+    const askRenderer = jest.fn(async () => ({ collections: [{ name: 'shop', findings: [{ kind: 'empty-url', location: { type: 'request', uid: 'i1' }, path: ['new'] }] }] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    expect(await tools.check_collections.call({})).toContain('- No URL in request "new" (requestId i1).');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:check-collections');
+    expect(tools.check_collections.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+  });
+});
+
 describe('route commits for get_drift', () => {
   it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
     const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));

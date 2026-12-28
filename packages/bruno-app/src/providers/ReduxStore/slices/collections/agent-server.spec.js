@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -59,6 +59,36 @@ describe('answerAgentServerLastFailure', () => {
     const collection = { uid: 'c1', name: 'shop', pathname: '/collections/shop', items: [unreadable], timeline: [{ type: 'request', itemUid: 'i1', requestUid: 'r1', timestamp: 5 }], environments: [] };
     await answerAgentServerLastFailure('q3')(jest.fn(), stateWith([collection]));
     expect(invoke).toHaveBeenLastCalledWith('renderer:agent-server:answer', { id: 'q3', error: 'RestLab could not collect the last failed request.' });
+  });
+});
+
+describe('answerAgentServerCheck', () => {
+  const request = (uid, name, url) => ({ uid, type: 'http-request', name, request: { method: 'GET', url, headers: [], params: [] } });
+  const answerOf = (invoke) => invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1];
+
+  it('answers with the problems of the collections open in full, and never the value of a variable', async () => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    const shop = {
+      uid: 'c1', name: 'shop', pathname: '/c/shop', mountStatus: 'mounted',
+      items: [request('i1', 'one', '{{host}}/users/{{lost}}?k={{shared}}')],
+      environments: [{ uid: 'e1', name: 'Local', variables: [{ name: 'host', value: 'http://hidden-value' }] }, { uid: 'e2', name: 'Test', variables: [] }]
+    };
+    const loading = { uid: 'c2', name: 'loading', pathname: '/c/loading', mountStatus: 'mounted', isLoading: true, items: [request('i2', 'two', '')] };
+    const closed = { uid: 'c3', name: 'closed', pathname: '/c/closed', mountStatus: 'unmounted', items: [] };
+    const state = {
+      ...stateWith([shop, loading, closed])(),
+      globalEnvironments: { globalEnvironments: [{ uid: 'g1', variables: [{ name: 'shared', value: 'other-hidden-value' }] }], activeGlobalEnvironmentUid: null }
+    };
+    await answerAgentServerCheck('k1')(jest.fn(), () => state);
+    const { id, answer } = answerOf(invoke);
+    expect(id).toBe('k1');
+    expect(answer.collections.map(({ name }) => name)).toEqual(['shop']);
+    expect(answer.collections[0].findings).toEqual([
+      expect.objectContaining({ kind: 'undefined-variable', name: 'lost', location: { type: 'request', uid: 'i1' } }),
+      expect.objectContaining({ kind: 'variable-missing-in-environments', name: 'host', environments: ['Test'] })
+    ]);
+    expect(JSON.stringify(answer)).not.toContain('hidden-value');
   });
 });
 

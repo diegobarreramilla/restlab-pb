@@ -45,6 +45,7 @@ import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
+import { findCollectionProblems } from 'utils/collection-check';
 import { changesToConnect } from 'utils/journey/connections';
 import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
@@ -4193,6 +4194,25 @@ export const answerAgentServerLastFailure = (id) => async (dispatch, getState) =
   }
 };
 
+// Only collections open in full: one not mounted or still loading has none or some of its requests, and what it lacks
+// would look like a problem.
+const collectionsOpenInFull = (getState) => getState().collections.collections
+  .filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
+
+/** The local MCP server's `check_collections`: what each open collection has that will go wrong when it is sent. */
+export const answerAgentServerCheck = (id) => async (dispatch, getState) => {
+  try {
+    const { globalEnvironments } = getState().globalEnvironments;
+    const collections = collectionsOpenInFull(getState).map((collection) => ({
+      name: collection.name,
+      findings: findCollectionProblems(collection, globalEnvironments)
+    }));
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections } });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not check the collections.' });
+  }
+};
+
 // What the agent gets of a request: where it is, its id, its method and the path of its saved URL. The rest of
 // the URL (the host, which may be a written-out address, and the query, which may hold a key) stays in RestLab;
 // the main process cleans what is sent (`services/agent-drift`).
@@ -4205,9 +4225,8 @@ const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid
  */
 export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
   try {
-    // Only collections open in full: one not mounted or still loading has none or some of its requests, and every
-    // route would look new. The projects are read side by side, as the first read of a large one takes a while.
-    const open = getState().collections.collections.filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
+    const open = collectionsOpenInFull(getState);
+    // The projects are read side by side, as the first read of a large one takes a while.
     const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
     const answer = [];
     open.forEach((collection, index) => {

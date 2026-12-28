@@ -4,6 +4,7 @@ const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
 const { formatDrift } = require('../services/agent-drift');
+const { formatProblems } = require('../services/agent-collections');
 const { parseLocation } = require('../services/agent-report');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { createProjectLinksStore } = require('../services/project-routes/links');
@@ -171,6 +172,15 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         const commits = await withDeadline(findRouteCommits(collections), routeCommitsDeadlineMs).catch(() => ({}));
         return formatDrift({ collections }, commits);
       }
+    },
+    check_collections: {
+      title: 'Check the collections',
+      annotations: { readOnlyHint: true, openWorldHint: false },
+      description: 'Problems in the collections open in RestLab that will make a request fail, found without sending anything: '
+        + 'variables that nothing defines, variables that some environments lack, requests with no URL and names repeated in a '
+        + 'folder. It gives names and RestLab request ids, never the values of variables.',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      call: async () => formatProblems(await askRenderer('main:agent-server:check-collections'))
     },
     rerun_request: {
       title: 'Send a request again',
