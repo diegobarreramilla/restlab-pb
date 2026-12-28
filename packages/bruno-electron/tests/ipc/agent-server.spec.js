@@ -152,6 +152,28 @@ describe('propose_response_test', () => {
   });
 });
 
+describe('propose_missing_requests', () => {
+  it('says that nothing is created yet, or which collections to choose from', async () => {
+    const askRenderer = jest.fn(async () => ({ collectionName: 'shop', count: 2 }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    const text = await tools.propose_missing_requests.call();
+    expect(text).toContain('the overview of "shop", where the user can create the 2 missing requests. Nothing is created yet');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-missing-requests', { collectionName: undefined });
+
+    askRenderer.mockResolvedValueOnce({ options: ['shop', 'other'] });
+    expect(await tools.propose_missing_requests.call({})).toContain('Several open collections lack requests: "shop", "other".');
+  });
+
+  it('refuses a collection that is not a name without asking the window', async () => {
+    const askRenderer = jest.fn();
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    for (const args of [null, [], { collection: '' }, { collection: 3 }, { collection: null }]) {
+      await expect(tools.propose_missing_requests.call(args)).rejects.toThrow(/collection must be/);
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
 describe('route commits for get_drift', () => {
   it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
     const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));

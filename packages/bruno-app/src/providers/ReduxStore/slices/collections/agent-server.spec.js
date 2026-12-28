@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest } from './actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerMissingRequests, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -554,5 +554,48 @@ describe('answerAgentServerResponseTest', () => {
   it('refuses with autosave on and for an unknown request', async () => {
     expect((await run(sent(good), {}, true)).reply.error).toMatch(/autosave on/);
     expect((await run(sent(good), { requestId: 'nope' })).reply.error).toMatch(/no open HTTP or GraphQL request/);
+  });
+});
+
+describe('answerAgentServerMissingRequests', () => {
+  const spec = { openapi: '3.0.0', paths: { '/users': { get: {}, post: {} } } };
+  const shop = { uid: 'c1', name: 'shop', pathname: '/c/shop', mountStatus: 'mounted', items: [] };
+
+  const run = async (collections, params) => {
+    const invoke = jest.fn(async (channel) => (channel === 'renderer:project-routes:get' ? { projectPath: '/code/api', source: 'code', spec } : true));
+    window.ipcRenderer = { invoke };
+    toast.mockClear();
+    const actions = [];
+    await answerAgentServerMissingRequests('m1', params)((action) => actions.push(action), stateWith(collections));
+    expect(invoke.mock.calls.map(([channel]) => channel).filter((channel) => !['renderer:project-routes:get', 'renderer:agent-server:answer'].includes(channel))).toEqual([]);
+    return { actions, reply: invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1] };
+  };
+
+  it('takes the user to the overview of the collection and creates nothing', async () => {
+    const { actions, reply } = await run([shop]);
+    expect(actions).toEqual([
+      expect.objectContaining({ type: 'tabs/addTab', payload: expect.objectContaining({ uid: 'c1', type: 'collection-settings' }) }),
+      expect.objectContaining({ type: 'collections/updateSettingsSelectedTab', payload: { collectionUid: 'c1', tab: 'overview' } })
+    ]);
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('2 missing requests in «shop»'), { duration: 10000 });
+    expect(reply).toEqual({ id: 'm1', answer: { collectionName: 'shop', count: 2 } });
+  });
+
+  it('asks which one when several lack requests, and takes the one named', async () => {
+    const other = { ...shop, uid: 'c2', name: 'other', pathname: '/c/other' };
+    const asked = await run([shop, other]);
+    expect(asked.actions).toEqual([]);
+    expect(asked.reply.answer).toEqual({ options: ['shop', 'other'] });
+    expect((await run([shop, other], { collectionName: 'other' })).reply.answer).toEqual({ collectionName: 'other', count: 2 });
+  });
+
+  it.each([
+    ['File Mode', { ...shop, fileMode: true }, {}],
+    ['a collection still loading', { ...shop, isLoading: true }, {}],
+    ['another name', shop, { collectionName: 'nope' }]
+  ])('refuses with %s, without touching anything', async (_, collection, params) => {
+    const { actions, reply } = await run([collection], params);
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(/lacks a request/);
   });
 });

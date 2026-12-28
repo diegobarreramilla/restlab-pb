@@ -37,7 +37,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerMissingRequests, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -226,6 +226,10 @@ const useIpcEvents = () => {
 
     const removeAgentServerResponseTestListener = ipcRenderer.on('main:agent-server:propose-response-test', ({ id, requestId, checkValues }) => {
       dispatch(answerAgentServerResponseTest(id, { requestId, checkValues })).catch(() => {});
+    });
+
+    const removeAgentServerMissingRequestsListener = ipcRenderer.on('main:agent-server:propose-missing-requests', ({ id, collectionName }) => {
+      dispatch(answerAgentServerMissingRequests(id, { collectionName })).catch(() => {});
     });
 
     const removeAgentServerProposalListener = ipcRenderer.on('main:agent-server:propose-change', ({ id, requestId, summary, change }) => {
@@ -490,6 +494,7 @@ const useIpcEvents = () => {
       removeAgentServerJourneyListener();
       removeAgentServerRerunListener();
       removeAgentServerProposalListener();
+      removeAgentServerMissingRequestsListener();
       removeAgentServerResponseTestListener();
       removeDisplayErrorListener();
       removeScriptEnvUpdateListener();

@@ -4,7 +4,7 @@ const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
 const { formatDrift } = require('../services/agent-drift');
-const { formatProblems, formatJourney, formatResponseTest } = require('../services/agent-collections');
+const { formatProblems, formatJourney, formatResponseTest, formatMissingRequests } = require('../services/agent-collections');
 const { parseLocation } = require('../services/agent-report');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { createProjectLinksStore } = require('../services/project-routes/links');
@@ -81,7 +81,7 @@ const checkProposal = (args) => {
   };
   if (!isPlainObject(args)) fail('the arguments must be an object.');
   const { requestId, summary, method, url, setHeaders, removeHeaders, body, graphql } = args;
-  if (!isText(requestId, 200, { empty: false })) fail('requestId must be the id that get_last_failure or get_drift gave.');
+  if (!isText(requestId, 200, { empty: false })) fail('requestId must be the id that another RestLab tool gave.');
   if (!isText(summary, 500, { empty: false })) fail('summary must say in a sentence what the change does and why (500 characters at most).');
 
   const change = {};
@@ -215,14 +215,14 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
       inputSchema: {
         type: 'object',
         properties: {
-          requestId: { type: 'string', description: 'The RestLab request id that get_last_failure or get_drift gave.' }
+          requestId: { type: 'string', description: 'The RestLab request id that another tool gave.' }
         },
         additionalProperties: false
       },
       call: async (args = {}) => {
         const { requestId } = isPlainObject(args) ? args : { requestId: null };
         if (requestId !== undefined && (typeof requestId !== 'string' || !requestId || requestId.length > 200)) {
-          throw new Error('requestId must be the id that get_last_failure or get_drift gave.');
+          throw new Error('requestId must be the id that another RestLab tool gave.');
         }
         if (rerunning) throw new Error('RestLab is already sending a request for you. Ask again when it has finished.');
         rerunning = true;
@@ -235,6 +235,24 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         } finally {
           rerunning = false;
         }
+      }
+    },
+    propose_missing_requests: {
+      title: 'Propose creating the missing requests',
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      description: 'For a collection whose linked project has routes that no request calls (get_drift lists them): takes the user to '
+        + 'where RestLab creates those requests from the code, for them to choose which ones. Nothing is created or sent by this call.',
+      inputSchema: {
+        type: 'object',
+        properties: { collection: { type: 'string', description: 'The name of the collection, when several lack requests.' } },
+        additionalProperties: false
+      },
+      call: async (args = {}) => {
+        const collectionName = isPlainObject(args) ? args.collection : null;
+        if (collectionName !== undefined && !isText(collectionName, 300, { empty: false })) {
+          throw new Error('propose_missing_requests: collection must be the name of an open collection.');
+        }
+        return formatMissingRequests(await askRenderer('main:agent-server:propose-missing-requests', { collectionName }));
       }
     },
     propose_response_test: {
@@ -265,7 +283,7 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
       title: 'Propose a change to a request',
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description: 'Puts a change to a request in RestLab as unsaved changes, for the user to review and save or discard: '
-        + 'nothing is saved or sent. Give requestId (from get_last_failure or get_drift), a one-sentence summary for the user, and any of '
+        + 'nothing is saved or sent. Give requestId (from another RestLab tool), a one-sentence summary for the user, and any of '
         + 'method, url, setHeaders (headers to add or change, by name; the others stay), removeHeaders (names), body (HTTP: '
         + '{ mode: none | json | text | xml, content }) or graphql ({ query, variables } as strings). The report you read '
         + 'shows the request as sent, with variables filled in and secrets hidden: write {{variableName}} where a variable or '

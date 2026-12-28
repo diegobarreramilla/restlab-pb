@@ -4222,6 +4222,19 @@ export const answerAgentServerCheck = (id) => async (dispatch, getState) => {
 // the main process cleans what is sent (`services/agent-drift`).
 const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid, name, folders, method, path: splitTypedUrl(url).path || '/' });
 
+// Each open collection linked to a project whose routes RestLab could read, with what no longer agrees.
+const readDrifts = async (getState) => {
+  const open = collectionsOpenInFull(getState);
+  // The projects are read side by side, as the first read of a large one takes a while.
+  const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
+  return open.flatMap(({ uid }, index) => {
+    const project = projects[index];
+    const collection = findCollectionByUid(getState().collections.collections, uid);
+    if (!project?.projectPath || !project.spec || !collection) return [];
+    return [{ collection, project, findings: findCodeDrift(project, collection.items, collection.root) }];
+  });
+};
+
 /**
  * The local MCP server's `get_drift`: for each open collection linked to a project folder, where its saved
  * requests and the project's routes no longer agree. The routes come from the main process, which keeps what
@@ -4229,34 +4242,46 @@ const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid
  */
 export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
   try {
-    const open = collectionsOpenInFull(getState);
-    // The projects are read side by side, as the first read of a large one takes a while.
-    const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
-    const answer = [];
-    open.forEach((collection, index) => {
-      const project = projects[index];
-      if (!project?.projectPath || !project.spec) return;
-      const current = findCollectionByUid(getState().collections.collections, collection.uid);
-      if (!current) return;
-      const findings = findCodeDrift(project, current.items, current.root).map(({ request, ...finding }) => ({
-        ...finding,
-        ...(request && { request: driftRequestForAgent(request) })
-      }));
-      const projectFolder = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
-      answer.push({
-        // Only for the main process, to find the linked project; the agent is not told it.
-        collectionPath: collection.pathname,
-        name: collection.name,
-        projectFolder,
-        source: project.source,
-        ...(project.specFile && { specFile: project.specFile }),
-        ...(project.truncated && { truncated: true }),
-        findings
-      });
-    });
-    return await callIpc('renderer:agent-server:answer', { id, answer: { collections: answer } });
+    const collections = (await readDrifts(getState)).map(({ collection, project, findings }) => ({
+      // Only for the main process, to find the linked project; the agent is not told it.
+      collectionPath: collection.pathname,
+      name: collection.name,
+      projectFolder: project.projectPath.split(/[\\/]/).filter(Boolean).pop(),
+      source: project.source,
+      ...(project.specFile && { specFile: project.specFile }),
+      ...(project.truncated && { truncated: true }),
+      findings: findings.map(({ request, ...finding }) => ({ ...finding, ...(request && { request: driftRequestForAgent(request) }) }))
+    }));
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not compare the collections with their projects.' });
+  }
+};
+
+/**
+ * The local MCP server's `propose_missing_requests`: shows the collection's overview, where the user creates the requests
+ * its project has routes for. The dialog that creates them is not opened from here: it takes the focus and Enter confirms
+ * it, so a user who is typing would write files they have not looked at.
+ */
+export const answerAgentServerMissingRequests = (id, { collectionName } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    // In File Mode the overview does not offer to create requests.
+    const candidates = (await readDrifts(getState))
+      .map(({ collection, findings }) => ({ collection, count: findings.filter(({ kind }) => kind === 'new-route').length }))
+      .filter(({ collection, count }) => count > 0 && !collection.fileMode && (!collectionName || collection.name === collectionName));
+    if (!candidates.length) {
+      return await reply({ error: 'No open collection with that name, or none at all, lacks a request for a route of its linked project. get_drift lists the collections and their differences.' });
+    }
+    if (candidates.length > 1) return await reply({ answer: { options: candidates.map(({ collection }) => collection.name) } });
+
+    const [{ collection, count }] = candidates;
+    dispatch(addTab({ uid: collection.uid, collectionUid: collection.uid, type: 'collection-settings' }));
+    dispatch(updateSettingsSelectedTab({ collectionUid: collection.uid, tab: 'overview' }));
+    toast(i18n.t('AGENT_SERVER.REQUESTS_PROPOSED', { name: collection.name, count }), { duration: 10000 });
+    return await reply({ answer: { collectionName: collection.name, count } });
+  } catch (error) {
+    return reply({ error: 'RestLab could not compare the collections with their projects.' });
   }
 };
 

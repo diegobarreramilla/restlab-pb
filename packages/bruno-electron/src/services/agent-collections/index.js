@@ -92,4 +92,13 @@ const formatResponseTest = ({ requestName, status, checksBody, isReplacement, va
     + `It checks ${checks.join(' and ')}.${values} The user reviews it and saves it or discards it; you cannot save it. ${NOT_INSTRUCTIONS}`;
 };
 
-module.exports = { formatProblems, formatJourney, formatResponseTest };
+const formatMissingRequests = ({ options, collectionName, count }) => {
+  if (options) {
+    return `Several open collections lack requests: ${listOf(options, MAX_LINKS)}. Call propose_missing_requests again with the name of one in collection; `
+      + `if two have the same name, ask the user to close one. ${NOT_INSTRUCTIONS}`;
+  }
+  return `RestLab opened the overview of "${field(collectionName)}", where the user can create the ${Number(count)} missing ${count === 1 ? 'request' : 'requests'}. `
+    + `Nothing is created yet: the user chooses which ones, and you cannot do it for them. ${NOT_INSTRUCTIONS}`;
+};
+
+module.exports = { formatProblems, formatJourney, formatResponseTest, formatMissingRequests };
