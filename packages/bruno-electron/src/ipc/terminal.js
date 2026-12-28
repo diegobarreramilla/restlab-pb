@@ -3,6 +3,7 @@ const pty = require('@lydell/node-pty');
 const os = require('os');
 const path = require('path');
 const isDev = require('electron-is-dev');
+const { terminalEnv } = require('../utils/program-lookup');
 
 class TerminalManager {
   constructor() {
@@ -28,7 +29,7 @@ class TerminalManager {
           cols: 80,
           rows: 24,
           cwd: cwd,
-          env: process.env
+          env: terminalEnv()
         });
 
         // Store terminal session

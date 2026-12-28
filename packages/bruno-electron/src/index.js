@@ -7,9 +7,11 @@ const { APP_NAME } = require('./branding');
 const { applyInstalledUserDataPath } = require('./utils/user-data-path');
 
 const { disableSpellcheckInEverySession } = require('./utils/spellcheck');
+const { neverRunProgramsOfCurrentFolder } = require('./utils/program-lookup');
 const { restrictPermissionsInEverySession } = require('./utils/web-permissions');
 const { getAppUrl, isAppUrl, restrictIpcToAppFrames } = require('./utils/trusted-url');
 
+neverRunProgramsOfCurrentFolder();
 // Before any require below can create a store under userData
 applyInstalledUserDataPath(require('electron').app, APP_NAME);
 // Before the first session exists, so none of them downloads dictionaries
