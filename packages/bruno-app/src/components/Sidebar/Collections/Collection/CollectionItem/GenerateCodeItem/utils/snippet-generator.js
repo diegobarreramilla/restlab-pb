@@ -7,6 +7,7 @@ import { get } from 'lodash';
 import { interpolateUrl, interpolateUrlPathParams, prependDefaultScheme } from 'utils/url/index';
 import { parse } from 'url';
 import { stringify } from 'query-string';
+import { restorePlaceholders, secureHar, urlTextAt } from './snippet-safety';
 
 // Folds any `cookie`/`Cookie` header into a single header.
 const mergeCookieHeaders = (headers, capitalizeCookieHeaderName) => {
@@ -102,8 +103,9 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
     const isLibcurl = language.target === 'c' && language.client === 'libcurl';
 
     // Generate snippet using HTTPSnippet
-    const snippet = new HTTPSnippet({ ...har, headers: mergeCookieHeaders(har.headers, isCurl || isLibcurl) });
-    let result = snippet.convert(language.target, language.client);
+    const secured = secureHar({ ...har, headers: mergeCookieHeaders(har.headers, isCurl || isLibcurl) }, language);
+    const snippet = new HTTPSnippet(secured.har);
+    let result = secured.finish(snippet.convert(language.target, language.client));
 
     // curl --digest / --ntlm flags. Snippet-text manipulation, not HAR.
     if (isCurl) {
@@ -137,6 +139,9 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
       }
     }
 
+    // A raw HTTP message is not run by anything, so it keeps the user's bytes
+    const pathAt = (text, offset) => (language.target === 'http' ? desiredPath : urlTextAt(desiredPath, text, offset));
+
     if (httpSnippetPath !== desiredPath && httpSnippetPath?.length > 1) {
       if (desiredPath.startsWith('?')) {
         // The URL has a query but no path (`http://host?x=1`), so `stripOrigin` leaves a bare `?x=1`.
@@ -146,15 +151,15 @@ const generateSnippet = async ({ language, item, collection, shouldInterpolate =
         result = result.replaceAll(httpSnippetPath, (match, offset, text) => {
           const prev = text[offset - 1];
           const followsAuthority = prev !== undefined && !/[\s"'`(=,]/.test(prev);
-          return followsAuthority ? desiredPath : `/${desiredPath}`;
+          return followsAuthority ? pathAt(text, offset) : `/${pathAt(text, offset)}`;
         });
       } else {
-        result = result.replaceAll(httpSnippetPath, desiredPath);
+        result = result.replaceAll(httpSnippetPath, (match, offset, text) => pathAt(text, offset));
       }
     }
 
     // Restore `{{var}}` placeholders that buildHar hashed during processing.
-    return unhash(result);
+    return restorePlaceholders(result, unhash);
   } catch (error) {
     console.error('Error generating code snippet:', error);
     return i18n.t('MESSAGES.GENERATE_CODE_FAILED');
