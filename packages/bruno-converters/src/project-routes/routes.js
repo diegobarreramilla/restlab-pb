@@ -39,7 +39,7 @@ const serverOf = (spec) => {
     return server.replace(/\/$/, '');
   }
   const url = spec.servers?.[0]?.url;
-  return typeof url === 'string' ? url.replace(/\{([^}]+)\}/g, '{{$1}}').replace(/\/$/, '') : '';
+  return typeof url === 'string' && !/[\r\n]/.test(url) ? url.replace(/\{([^}]+)\}/g, '{{$1}}').replace(/\/$/, '') : '';
 };
 
 // The request the importer would create for one operation. Only that operation and what it uses are handed to the
@@ -78,7 +78,8 @@ export const buildRoutes = (spec, source = '') => {
   const baseUrl = serverOf(spec);
   const routes = [];
   for (const [rawPath, pathItem] of Object.entries(spec.paths)) {
-    if (!pathItem || typeof pathItem !== 'object') continue;
+    // No address has a line break, and in a request's file one would end the line it is written in.
+    if (!pathItem || typeof pathItem !== 'object' || /[\r\n]/.test(rawPath)) continue;
     const path = (rawPath.startsWith('/') ? rawPath : `/${rawPath}`).replace(/\{([^}/]+)\}/g, ':$1');
 
     for (const method of METHODS) {
@@ -91,10 +92,10 @@ export const buildRoutes = (spec, source = '') => {
       const route = indexed({
         method: method.toUpperCase(),
         path,
-        name: String(operation.summary || operation.operationId || operation['x-restlab-source'] || ''),
+        name: String(operation.summary || operation.operationId || operation['x-restlab-source'] || '').trim().replace(/\s+/g, ' '),
         baseUrl,
         source,
-        ...(typeof operation.tags?.[0] === 'string' ? { tag: operation.tags[0].trim() } : {}),
+        ...(typeof operation.tags?.[0] === 'string' ? { tag: operation.tags[0].trim().replace(/\s+/g, ' ') } : {}),
         ...(isPartial ? { isPartial } : {}),
         // Where the code declares it, for a description RestLab wrote from source code (`src/users.js:42`).
         ...(typeof operation['x-restlab-source'] === 'string' ? { location: operation['x-restlab-source'] } : {}),

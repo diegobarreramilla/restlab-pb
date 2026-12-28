@@ -1,5 +1,5 @@
 const _ = require('lodash');
-const { indentString, getValueString, getKeyString, getValueUrl, serializeVar, serializeAnnotations, buildAnnotationsFromKVItem } = require('./utils');
+const { indentString, getValueString, getKeyString, toSingleLine, getValueUrl, serializeVar, serializeAnnotations, buildAnnotationsFromKVItem } = require('./utils');
 const jsonToExampleBru = require('./example/jsonToBru');
 
 const enabled = (items = [], key = 'enabled') => items.filter((item) => item[key]);
@@ -24,13 +24,13 @@ const jsonToBru = (json) => {
     delete meta.tags;
 
     for (const key in meta) {
-      bru += `  ${key}: ${meta[key]}\n`;
+      bru += `  ${key}: ${toSingleLine(meta[key])}\n`;
     }
 
     if (tags && tags.length) {
       bru += `  tags: [\n`;
       for (const tag of tags) {
-        bru += `    ${tag}\n`;
+        bru += `    ${toSingleLine(tag)}\n`;
       }
       bru += `  ]\n`;
     }

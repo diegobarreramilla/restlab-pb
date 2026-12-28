@@ -139,9 +139,13 @@ const getValueString = (value) => {
   return `'''\n${indentString(value)}\n'''`;
 };
 
+// A name takes one line of its block: with a line break in it, what follows would be read as blocks of the file.
+const toSingleLine = (value) => (typeof value === 'string' ? value.trim().replace(/\s*[\r\n]+\s*/g, ' ') : value);
+
 const getKeyString = (key) => {
   const quotableChars = [':', '"', '{', '}', ' '];
-  return quotableChars.some((char) => key.includes(char)) ? ('"' + key.replaceAll('"', '\\"') + '"') : key;
+  const name = /[\r\n]/.test(key) ? toSingleLine(key) : key;
+  return quotableChars.some((char) => name.includes(char)) ? ('"' + name.replaceAll('"', '\\"') + '"') : name;
 };
 
 const getValueUrl = (url) => {
@@ -283,6 +287,7 @@ module.exports = {
   parseAnnotationMultilineTextBlock,
   getValueString,
   getKeyString,
+  toSingleLine,
   getValueUrl,
   serializeAnnotations,
   extractTypedAnnotations,
