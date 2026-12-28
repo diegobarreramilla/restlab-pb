@@ -1,5 +1,6 @@
-import { openApiToBruno } from '@usebruno/converters';
-import { withOnlyPaths } from './used-components';
+import { describe, it, expect, jest } from '@jest/globals';
+import openApiToBruno from '../../src/openapi/openapi-to-bruno';
+import { withOnlyPaths } from '../../src/project-routes/used-components';
 
 jest.mock('nanoid', () => {
   let counter = 0;

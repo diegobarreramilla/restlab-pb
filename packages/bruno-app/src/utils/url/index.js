@@ -1,6 +1,8 @@
 import { interpolate } from '@usebruno/common';
 import { DEFAULT_SCHEME, hasExplicitScheme } from '@usebruno/common/utils';
 
+export { parsePathParams, splitOnFirst } from '@usebruno/common/utils';
+
 const hasLength = (str) => {
   if (!str || !str.length) {
     return false;
@@ -27,78 +29,6 @@ const hasResolvablePathParamValue = (pathParam) => {
   }
 
   return true;
-};
-
-export const parsePathParams = (url) => {
-  let uri = url.slice();
-
-  if (!uri || !uri.length) {
-    return [];
-  }
-
-  if (!uri.startsWith('http://') && !uri.startsWith('https://')) {
-    uri = `http://${uri}`;
-  }
-
-  let paths;
-
-  try {
-    uri = new URL(uri);
-    paths = uri.pathname.split('/');
-  } catch (e) {
-    paths = uri.split('/');
-  }
-
-  // Enhanced: also match :param inside parentheses and/or quotes
-  const foundParams = new Set();
-  paths.forEach((segment) => {
-    // traditional path parameters
-    if (segment.startsWith(':')) {
-      const name = segment.slice(1);
-      if (name && !foundParams.has(name)) {
-        foundParams.add(name);
-      }
-      return;
-    }
-
-    // for OData-style parameters (parameters inside parentheses)
-    // Check if segment matches valid OData syntax:
-    // 1. EntitySet('key') or EntitySet(key)
-    // 2. EntitySet(Key1=value1,Key2=value2)
-    // 3. Function(param=value)
-    if (!/^[A-Za-z0-9_.-]+\([^)]*\)$/.test(segment)) {
-      return;
-    }
-
-    const paramRegex = /[:]([a-zA-Z_]\w*)/g;
-    let match;
-    while ((match = paramRegex.exec(segment))) {
-      if (!match[1]) continue;
-
-      let name = match[1].replace(/[')"`]+$/, '');
-      name = name.replace(/^[('"`]+/, '');
-      if (name && !foundParams.has(name)) {
-        foundParams.add(name);
-      }
-    }
-  });
-  return Array.from(foundParams).map((name) => ({ name, value: '' }));
-};
-
-export const splitOnFirst = (str, char) => {
-  if (!str || !str.length) {
-    return [str];
-  }
-
-  // Mask {{ }} template variables so their contents don't interfere with the search
-  const masked = str.replace(/\{\{.*?\}\}/g, (match) => '_'.repeat(match.length));
-  const index = masked.indexOf(char);
-
-  if (index === -1) {
-    return [str];
-  }
-
-  return [str.slice(0, index), str.slice(index + 1)];
 };
 
 export const isValidUrl = (url) => {

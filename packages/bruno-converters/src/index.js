@@ -10,3 +10,4 @@ export { default as postmanTranslation, translatePostmanScript } from './postman
 export { mergeScriptTranslationReports } from './postman/postman-script-report.js';
 export { openCollectionToBruno } from './opencollection/opencollection-to-bruno.js';
 export { brunoToOpenCollection } from './opencollection/bruno-to-opencollection.js';
+export * from './project-routes/index.js';

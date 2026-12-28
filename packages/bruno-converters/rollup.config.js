@@ -26,6 +26,7 @@ const externalDeps = [
   'lodash/map',
   'lodash/isPlainObject',
   'js-yaml',
+  'jsonc-parser',
   'jscodeshift',
   'markdown-it',
   'mime-types',
