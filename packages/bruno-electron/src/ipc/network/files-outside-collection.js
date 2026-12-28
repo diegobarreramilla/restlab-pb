@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const { dialog } = require('electron');
 const { t } = require('../../i18n');
@@ -10,9 +11,18 @@ const resolveFromCollection = (filePath, collectionPath) => {
   return path.isAbsolute(trimmed) ? path.resolve(trimmed) : path.resolve(collectionPath, trimmed);
 };
 
+// A link in the collection can lead anywhere, so what counts is the file it reaches.
+const relativeToFolder = (filePath, folder) => {
+  try {
+    return path.relative(fs.realpathSync(folder), fs.realpathSync(filePath));
+  } catch (error) {
+    return path.relative(path.resolve(folder), filePath);
+  }
+};
+
 const isInside = (filePath, folder) => {
-  const relative = path.relative(path.resolve(folder), filePath);
-  return relative === '' || (!relative.startsWith('..') && !path.isAbsolute(relative));
+  const relative = relativeToFolder(filePath, folder);
+  return relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
 };
 
 /**
@@ -46,6 +56,9 @@ const selectedBodyFilePath = (item) => {
 /**
  * Asks once per collection, until RestLab closes, before files outside its folder are uploaded. Resolves to
  * whether the request may go out.
+ *
+ * It has to be asked twice for each request. Before its pre-request script, which can read the body file and send
+ * it on its own. And after it, with the multipart fields the script left, their variables already replaced.
  */
 const confirmFilesOutsideCollection = async ({ mainWindow, item, requestData, collection }) => {
   const collectionPath = collection.pathname;
