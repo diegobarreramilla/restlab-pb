@@ -1,5 +1,9 @@
 const { describe, it, expect } = require('@jest/globals');
-const { orderByValues } = require('../../../src/utils/collection');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { stringifyRequest } = require('@usebruno/filestore');
+const { createCollectionJsonFromPathname, orderByValues } = require('../../../src/utils/collection');
 
 const request = (name, { url = '', gives = [], tests = '' } = {}) => ({
   name,
@@ -40,5 +44,26 @@ describe('orderByValues', () => {
 
   it('still sends twice a request that was asked for twice', () => {
     expect(names(orderByValues([list, login, list], { items: [list, login] }))).toEqual(['login', 'list', 'list']);
+  });
+
+  it.each([
+    ['bru', 'bruno.json', '{"version":"1","name":"shop","type":"collection"}'],
+    ['yml', 'opencollection.yml', 'opencollection: 1.0.0\ninfo:\n  name: shop\n']
+  ])('orders the requests read from .%s files', async (format, configFile, config) => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'order-by-values-'));
+    try {
+      fs.writeFileSync(path.join(folder, configFile), config);
+      [list, login].forEach((item, index) => {
+        const { request: { url, method, vars } } = item;
+        const saved = { name: item.name, type: item.type, seq: index + 1, request: { url: url || '/login', method, headers: [], params: [], body: { mode: 'none' }, auth: { mode: 'none' }, vars, script: {} } };
+        fs.writeFileSync(path.join(folder, `${item.name}.${format}`), stringifyRequest(saved, { format }));
+      });
+      const collection = await createCollectionJsonFromPathname(folder);
+
+      expect(collection.items.map(({ name }) => name)).toEqual(['list', 'login']);
+      expect(names(orderByValues(collection.items, collection))).toEqual(['login', 'list']);
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

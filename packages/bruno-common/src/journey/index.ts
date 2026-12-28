@@ -34,7 +34,8 @@ export interface OutOfOrder {
 }
 
 const REQUEST_TYPES = ['http-request', 'graphql-request', 'grpc-request', 'ws-request'];
-const isItemARequest = (item: any) => Boolean(item?.request) && REQUEST_TYPES.includes(item.type) && !item.items;
+// Told by its type: requests read from a .yml file also have `items`, always empty.
+const isItemARequest = (item: any) => Boolean(item?.request) && REQUEST_TYPES.includes(item.type);
 
 const USE = /\{\{\s*([^{}\s]+)\s*\}\}/g;
 const SCRIPT_USE = /\b(?:bru|rl)\.(?:getVar|getEnvVar|getGlobalEnvVar|getCollectionVar|getFolderVar|getRequestVar)\(\s*(['"`])([^'"`$]+)\1/g;

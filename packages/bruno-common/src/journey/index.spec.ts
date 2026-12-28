@@ -26,6 +26,12 @@ describe('the journey of a collection', () => {
     expect(runOrderOf(readJourney(collection), ['pay', 'create', 'login']).order).toEqual(['login', 'create', 'pay']);
   });
 
+  it('reads the requests of a .yml collection, which come with an empty list of items', () => {
+    const items = collection.items.map((item) => ({ ...item, items: [] }));
+
+    expect(runOrderOf(readJourney({ items }), ['pay', 'create', 'login']).order).toEqual(['login', 'create', 'pay']);
+  });
+
   it('gives an empty journey to an empty collection', () => {
     expect(readJourney(undefined).nodes.size).toBe(0);
   });
