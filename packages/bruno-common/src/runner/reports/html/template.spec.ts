@@ -69,15 +69,43 @@ describe('formatTotalRunDuration', () => {
 });
 
 describe('htmlTemplateString', () => {
-  it('renders skipped requests off the request status, naming bail as the reason', () => {
-    const template = htmlTemplateString('');
+  const template = htmlTemplateString('');
 
-    expect(template).toContain('result.response.status === \'skipped\'');
+  it('asks for nothing outside the file', () => {
+    expect(template).toContain('default-src \'none\'');
+    expect(template).not.toMatch(/https?:\/\/|<link|\bsrc=/);
+  });
+
+  it('is RestLab\'s own page', () => {
+    expect(template).toContain('<title>RestLab run report</title>');
+    expect(template).not.toMatch(/bruno/i);
+  });
+
+  it('never reads an answer as HTML outside a frame without scripts', () => {
+    expect(template).toContain('frame.setAttribute(\'sandbox\', \'\')');
+    expect(template).not.toMatch(/innerHTML|insertAdjacentHTML|document\.write/);
+  });
+
+  it('names bail as the reason of a skipped request', () => {
     expect(template).toContain('result.skipReason === \'bail\' ? \'Request skipped due to bail\'');
   });
 });
 
 describe('generateHtmlReport', () => {
+  it('keeps what a server answered out of the page\'s own HTML', () => {
+    const attack = '</script><script>alert(1)</script>';
+    const html = generateHtmlReport({
+      runnerResults: [{
+        iterationIndex: 0,
+        results: [{ path: attack, request: { url: attack }, response: { data: attack, headers: { 'content-type': 'text/html' } } }],
+        summary: {}
+      }] as any
+    });
+
+    expect(html).not.toContain('alert(1)');
+    expect(readEmbeddedReport(html).results[0].results[0].response).toMatchObject({ data: attack, isHtml: true });
+  });
+
   it('keeps the skip reason, method and url of bail-skipped requests', () => {
     const bailSkippedResult = {
       path: 'Create User.yml',

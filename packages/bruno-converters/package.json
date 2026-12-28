@@ -24,6 +24,7 @@
     "@usebruno/schema": "^0.7.0",
     "js-yaml": "4.3.2",
     "jscodeshift": "^17.3.0",
+    "jsonc-parser": "^3.2.1",
     "lodash": "4.18.1",
     "markdown-it": "^14.2.0",
     "mime-types": "^3.0.2",

@@ -84,6 +84,30 @@ From source code it knows methods and paths. From an OpenAPI description it also
 
 The exit code is 0 when there is nothing to review and 14 when there is, so a CI job fails on drift.
 
+## Creating Requests from a Project
+
+`restlab routes` reads the same projects as `check --drift` and shows the routes no request calls, and what each request lacks of what its route requires. By itself it writes nothing:
+
+```bash
+restlab routes ../shop-api
+```
+
+`--create` creates a request for each of those routes, in a folder per group, with the parameters, headers and body the description gives. It never writes over a file. `--complete` adds to one request the required parameters, headers and body fields it lacks, and keeps everything else:
+
+```bash
+restlab routes ../shop-api --create --server "{{baseUrl}}"
+restlab routes openapi.yml --complete orders/create.bru
+```
+
+| Option       | Details                                                                                  |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `--create`   | Create a request for each route that no request calls                                    |
+| `--server`   | What the new requests put before the path. By default, what the other requests use       |
+| `--complete` | The file of one request, to add what its route requires. Needs an OpenAPI description    |
+| `--format`   | `text` (default) or `json`                                                               |
+
+Nothing is sent. Routes whose full path could not be found in the code are listed and not created.
+
 ## Generating Documentation
 
 Write the documentation of the collection in the current folder as one HTML file that opens with no connection:
@@ -129,6 +153,12 @@ You can also export the collection as a JSON file:
 restlab import openapi --source api.yml --output-file ~/Desktop/my-collection.json --collection-name "My API"
 ```
 
+Import from Insomnia, either its YAML (version 5) or its JSON (version 4) export:
+
+```bash
+restlab import insomnia --source insomnia.yaml --output ~/Desktop/my-collections
+```
+
 Import a browser recording (HAR). Cookies, tokens and passwords are left out, and listed so you can fill them in:
 
 ```bash
@@ -164,6 +194,7 @@ Import Options:
 | --reporter-html [string]     | Path to generate an HTML report                                               |
 | --insecure                   | Allow insecure server connections                                             |
 | --tests-only                 | Only run requests that have tests                                             |
+| --sort-by-values             | Send first the requests whose answers give the variables that others use      |
 | --bail                       | Stop execution after a failure of a request, test, or assertion               |
 | --csv-file-path              | CSV file to run the collection with                                           |
 | --reporter--skip-all-headers | Skip all headers in the report                                                |

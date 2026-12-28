@@ -43,6 +43,19 @@ const StyledWrapper = styled.div`
     line-height: 1.45;
   }
 
+  .agent-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    margin: 0;
+    padding-left: 1.125rem;
+    list-style: disc;
+
+    code {
+      color: ${(props) => props.theme.text};
+    }
+  }
+
   .agent-error {
     color: ${(props) => props.theme.colors.text.danger};
   }

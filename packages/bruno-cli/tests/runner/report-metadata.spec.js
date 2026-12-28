@@ -34,20 +34,9 @@ describe('HTML Report Generation', () => {
     });
 
     // Verify the HTML contains expected metadata structure
-    expect(htmlString).toContain('Bruno run dashboard');
-    expect(htmlString).toContain('Date & Time');
-    expect(htmlString).toContain('Version');
-    expect(htmlString).toContain('Environment');
-    expect(htmlString).toContain('Total run duration');
-    expect(htmlString).toContain('Total data received');
-    expect(htmlString).toContain('Average response time');
-
-    expect(htmlString).toContain('{{ runCompletionTime }}');
-    expect(htmlString).toContain('{{ brunoVersion }}');
-    expect(htmlString).toContain('{{ environment }}');
-    expect(htmlString).toContain('{{ totalDuration }}');
-    expect(htmlString).toContain('{{ totalDataReceived }}');
-    expect(htmlString).toContain('{{ averageResponseTime }}');
+    ['RestLab run report', 'Finished', 'Environment', 'Duration', 'Average response', 'Data received'].forEach((text) => {
+      expect(htmlString).toContain(text);
+    });
   });
 
   it('should include skipped requests with parsing errors in the HTML report', async () => {
@@ -106,8 +95,8 @@ describe('HTML Report Generation', () => {
       runCompletionTime: '2024-01-15T14:30:45.123Z'
     });
 
-    expect(htmlString).toContain('Request Skipped');
-    expect(htmlString).toContain('summarySkippedRequests');
+    expect(htmlString).toContain('Request skipped');
+    expect(htmlString).toContain('skippedRequests');
     expect(htmlString).toContain('result.response.status === \'skipped\'');
   });
 });

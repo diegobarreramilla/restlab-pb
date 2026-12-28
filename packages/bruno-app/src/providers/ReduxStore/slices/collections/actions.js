@@ -45,6 +45,10 @@ import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
+import { findCollectionProblems } from 'utils/collection-check';
+import { threadOf } from 'utils/journey';
+import { checkCode, describeCheck, hasCheck, withCheck } from 'utils/response-check';
+import { secretValuesOf } from 'utils/response-check/secret-values';
 import { changesToConnect } from 'utils/journey/connections';
 import { listComparableSends } from 'utils/response-compare';
 import { splitTypedUrl } from 'utils/openapi-routes';
@@ -75,6 +79,7 @@ import {
   collectionClearOauth2CredentialsByUrlAndCredentialsId,
   initRunRequestEvent,
   agentChangeProposed,
+  updateRequestTests,
   driftFixApplied,
   connectionsApplied,
   updateRunnerConfiguration as _updateRunnerConfiguration,
@@ -110,7 +115,7 @@ import {
 } from './index';
 
 import { each } from 'lodash';
-import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, restoreTabs, setSidebarRevealRequest, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
+import { closeAllCollectionTabs, closeTabs as _closeTabs, focusTab, reopenLastClosedTab, restoreTabs, setSidebarRevealRequest, updateRequestPaneTab, updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
 import { clearOpenApiSyncTabState } from 'providers/ReduxStore/slices/openapi-sync';
 import { removeCollectionFromWorkspace } from 'providers/ReduxStore/slices/workspaces';
 import { resolveRequestFilename } from 'utils/common/platform';
@@ -4193,10 +4198,42 @@ export const answerAgentServerLastFailure = (id) => async (dispatch, getState) =
   }
 };
 
+// Only collections open in full: one not mounted or still loading has none or some of its requests, and what it lacks
+// would look like a problem.
+const collectionsOpenInFull = (getState) => getState().collections.collections
+  .filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
+
+/** The local MCP server's `check_collections`: what each open collection has that will go wrong when it is sent. */
+export const answerAgentServerCheck = (id) => async (dispatch, getState) => {
+  try {
+    const { globalEnvironments } = getState().globalEnvironments;
+    const collections = collectionsOpenInFull(getState).map((collection) => ({
+      name: collection.name,
+      findings: findCollectionProblems(collection, globalEnvironments)
+    }));
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections } });
+  } catch (error) {
+    return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not check the collections.' });
+  }
+};
+
 // What the agent gets of a request: where it is, its id, its method and the path of its saved URL. The rest of
 // the URL (the host, which may be a written-out address, and the query, which may hold a key) stays in RestLab;
 // the main process cleans what is sent (`services/agent-drift`).
 const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid, name, folders, method, path: splitTypedUrl(url).path || '/' });
+
+// Each open collection linked to a project whose routes RestLab could read, with what no longer agrees.
+const readDrifts = async (getState) => {
+  const open = collectionsOpenInFull(getState);
+  // The projects are read side by side, as the first read of a large one takes a while.
+  const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
+  return open.flatMap(({ uid }, index) => {
+    const project = projects[index];
+    const collection = findCollectionByUid(getState().collections.collections, uid);
+    if (!project?.projectPath || !project.spec || !collection) return [];
+    return [{ collection, project, findings: findCodeDrift(project, collection.items, collection.root) }];
+  });
+};
 
 /**
  * The local MCP server's `get_drift`: for each open collection linked to a project folder, where its saved
@@ -4205,35 +4242,76 @@ const driftRequestForAgent = ({ uid, name, folders, method, url }) => ({ id: uid
  */
 export const answerAgentServerDrift = (id) => async (dispatch, getState) => {
   try {
-    // Only collections open in full: one not mounted or still loading has none or some of its requests, and every
-    // route would look new. The projects are read side by side, as the first read of a large one takes a while.
-    const open = getState().collections.collections.filter((collection) => collection.pathname && collection.mountStatus === 'mounted' && !collection.isLoading);
-    const projects = await Promise.all(open.map((collection) => callIpc('renderer:project-routes:get', { collectionPath: collection.pathname })));
-    const answer = [];
-    open.forEach((collection, index) => {
-      const project = projects[index];
-      if (!project?.projectPath || !project.spec) return;
-      const current = findCollectionByUid(getState().collections.collections, collection.uid);
-      if (!current) return;
-      const findings = findCodeDrift(project, current.items, current.root).map(({ request, ...finding }) => ({
-        ...finding,
-        ...(request && { request: driftRequestForAgent(request) })
-      }));
-      const projectFolder = project.projectPath.split(/[\\/]/).filter(Boolean).pop();
-      answer.push({
-        // Only for the main process, to find the linked project; the agent is not told it.
-        collectionPath: collection.pathname,
-        name: collection.name,
-        projectFolder,
-        source: project.source,
-        ...(project.specFile && { specFile: project.specFile }),
-        ...(project.truncated && { truncated: true }),
-        findings
-      });
-    });
-    return await callIpc('renderer:agent-server:answer', { id, answer: { collections: answer } });
+    const collections = (await readDrifts(getState)).map(({ collection, project, findings }) => ({
+      // Only for the main process, to find the linked project; the agent is not told it.
+      collectionPath: collection.pathname,
+      name: collection.name,
+      projectFolder: project.projectPath.split(/[\\/]/).filter(Boolean).pop(),
+      source: project.source,
+      ...(project.specFile && { specFile: project.specFile }),
+      ...(project.truncated && { truncated: true }),
+      findings: findings.map(({ request, ...finding }) => ({ ...finding, ...(request && { request: driftRequestForAgent(request) }) }))
+    }));
+    return await callIpc('renderer:agent-server:answer', { id, answer: { collections } });
   } catch (error) {
     return callIpc('renderer:agent-server:answer', { id, error: 'RestLab could not compare the collections with their projects.' });
+  }
+};
+
+/**
+ * The local MCP server's `propose_missing_requests`: shows the collection's overview, where the user creates the requests
+ * its project has routes for. The dialog that creates them is not opened from here: it takes the focus and Enter confirms
+ * it, so a user who is typing would write files they have not looked at.
+ */
+export const answerAgentServerMissingRequests = (id, { collectionName } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    // In File Mode the overview does not offer to create requests.
+    const candidates = (await readDrifts(getState))
+      .map(({ collection, findings }) => ({ collection, count: findings.filter(({ kind }) => kind === 'new-route').length }))
+      .filter(({ collection, count }) => count > 0 && !collection.fileMode && (!collectionName || collection.name === collectionName));
+    if (!candidates.length) {
+      return await reply({ error: 'No open collection with that name, or none at all, lacks a request for a route of its linked project. get_drift lists the collections and their differences.' });
+    }
+    if (candidates.length > 1) return await reply({ answer: { options: candidates.map(({ collection }) => collection.name) } });
+
+    const [{ collection, count }] = candidates;
+    dispatch(addTab({ uid: collection.uid, collectionUid: collection.uid, type: 'collection-settings' }));
+    dispatch(updateSettingsSelectedTab({ collectionUid: collection.uid, tab: 'overview' }));
+    toast(i18n.t('AGENT_SERVER.REQUESTS_PROPOSED', { name: collection.name, count }), { duration: 10000 });
+    return await reply({ answer: { collectionName: collection.name, count } });
+  } catch (error) {
+    return reply({ error: 'RestLab could not compare the collections with their projects.' });
+  }
+};
+
+/**
+ * The local MCP server's `get_request_journey`: where each variable of a request comes from, what to send before it and
+ * who takes a value from its answer. Names only: whether a variable has a value is told, the value is not.
+ */
+export const answerAgentServerJourney = (id, { requestId } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    const found = findNamedOrOnScreen(getState(), requestId);
+    if (!found) return await reply({ error: requestId ? RERUN_ERRORS.notFound : NOT_ON_SCREEN });
+    const { collection, item: { uid: itemUid } } = found;
+    const requestOf = (uid) => {
+      const item = findItemInCollection(collection, uid);
+      const folders = getTreePathFromCollectionToItem(collection, item).filter(isItemAFolder).map(({ name }) => name);
+      const { method, url } = (item.draft || item).request;
+      return driftRequestForAgent({ uid, name: item.name, folders, method, url: url || '' });
+    };
+    const { origins, before, after } = threadOf(collection, itemUid);
+    return await reply({
+      answer: {
+        request: requestOf(itemUid),
+        uses: origins.map(({ name, from, giver, hasValue }) => ({ name, from, hasValue, ...(giver && { giver: requestOf(giver) }) })),
+        before: before.map(requestOf),
+        after: after.map(({ to, names }) => ({ request: requestOf(to), names }))
+      }
+    });
+  } catch (error) {
+    return reply({ error: 'RestLab could not work out where the request takes its values from.' });
   }
 };
 
@@ -4247,6 +4325,11 @@ const findItemNow = (getState, collectionUid, itemUid) => {
   const item = collection && findItemInCollection(collection, itemUid);
   return item ? { collection, item } : null;
 };
+
+// The request the agent names or, when it names none, the one the user has on screen.
+const findNamedOrOnScreen = ({ collections, tabs }, requestId) => findAgentRequest(collections.collections, requestId || tabs.activeTabUid);
+
+const NOT_ON_SCREEN = 'The user has no HTTP or GraphQL request on screen in RestLab. Ask them to open it, or give its requestId.';
 
 const RERUN_ERRORS = {
   notFound: 'RestLab has no open HTTP or GraphQL request with that id.',
@@ -4349,6 +4432,16 @@ export const answerAgentServerRerun = (id, { requestId } = {}) => async (dispatc
   }
 };
 
+// Why an agent's change cannot go in a request now, or null: each of these would mix it with something the user has
+// not looked at, or save it unseen.
+const proposalObstacle = ({ app }, item) => {
+  if (app.preferences?.autoSave?.enabled) {
+    return 'The user has autosave on in RestLab, which would save the change before they review it. Ask them to make it, or to turn autosave off.';
+  }
+  if (item.draft) return 'The user has unsaved changes in this request. Ask them to save or discard them first.';
+  return ['queued', 'sending'].includes(item.requestState) ? RERUN_ERRORS.inFlight : null;
+};
+
 /**
  * The local MCP server's `propose_request_change`: puts the agent's change in the request's unsaved changes,
  * opens the request and says so on screen. The user reviews it and saves it, or discards it; nothing is
@@ -4360,12 +4453,8 @@ export const answerAgentServerProposal = (id, { requestId, summary, change } = {
     const found = findAgentRequest(getState().collections.collections, requestId);
     if (!found) return await reply({ error: RERUN_ERRORS.notFound });
     const { collection, item } = found;
-    // Each of these would mix the agent's change with something the user has not looked at, or save it unseen.
-    if (getState().app.preferences?.autoSave?.enabled) {
-      return await reply({ error: 'The user has autosave on in RestLab, which would save the change before they review it. Ask them to make it, or to turn autosave off.' });
-    }
-    if (item.draft) return await reply({ error: 'The user has unsaved changes in this request. Ask them to save or discard them first.' });
-    if (['queued', 'sending'].includes(item.requestState)) return await reply({ error: RERUN_ERRORS.inFlight });
+    const obstacle = proposalObstacle(getState(), item);
+    if (obstacle) return await reply({ error: obstacle });
     const isGraphql = item.type === 'graphql-request';
     if (isGraphql && change.body) return await reply({ error: 'This is a GraphQL request: propose its query or variables with graphql, not body.' });
     if (!isGraphql && change.graphql) return await reply({ error: 'This is an HTTP request: propose its body with body, not graphql.' });
@@ -4377,6 +4466,56 @@ export const answerAgentServerProposal = (id, { requestId, summary, change } = {
     return await reply({ answer: { requestName: item.name } });
   } catch (error) {
     return reply({ error: 'RestLab could not put the change in the request.' });
+  }
+};
+
+/**
+ * The local MCP server's `propose_response_test`: «This is right» on the response the app already has. The test goes in
+ * the request's unsaved changes, for the user to review; nothing is sent or saved. With a single answer to look at,
+ * its values are only written when the agent asks for them, and never one that looks secret. The agent gets the names
+ * of the fields, not their values.
+ */
+export const answerAgentServerResponseTest = (id, { requestId, checkValues } = {}) => async (dispatch, getState) => {
+  const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
+  try {
+    const { globalEnvironments } = getState();
+    const found = findNamedOrOnScreen(getState(), requestId);
+    if (!found) return await reply({ error: requestId ? RERUN_ERRORS.notFound : NOT_ON_SCREEN });
+    const { collection, item } = found;
+    const obstacle = proposalObstacle(getState(), item);
+    if (obstacle) return await reply({ error: obstacle });
+    const { response } = item;
+    if (!response || !item.sentFingerprint) {
+      return await reply({ error: 'RestLab has no response of this request. Ask the user to send it, or use rerun_request.' });
+    }
+    if (isFailure(response) || typeof response.status !== 'number') {
+      return await reply({ error: 'The last response of this request is a failure, so it cannot be the one a test expects.' });
+    }
+    if (response.stream) return await reply({ error: 'The response is a stream, and RestLab cannot make a test of it.' });
+    if (item.sentFingerprint !== sendFingerprint(collection, item, getGlobalEnvironmentVariables(globalEnvironments))) {
+      return await reply({ error: 'The request, its settings or the environment changed since that response. Ask the user to send it again.' });
+    }
+
+    const check = describeCheck({ answers: [response], withValues: checkValues === true, secretValues: secretValuesOf({ collection, globalEnvironments }) });
+    const isReplacement = hasCheck(item.request.tests);
+    const tests = withCheck(item.request.tests, checkCode(check, i18n.t('RESPONSE_CHECK.TEST_NAME')));
+    dispatch(updateRequestTests({ tests, itemUid: item.uid, collectionUid: collection.uid }));
+    dispatch(addTab({ uid: item.uid, collectionUid: collection.uid, requestPaneTab: 'tests', preview: false }));
+    // addTab leaves a tab that is already open on the section it had.
+    dispatch(updateRequestPaneTab({ uid: item.uid, requestPaneTab: 'tests' }));
+    toast(i18n.t('AGENT_SERVER.TEST_PROPOSED', { name: item.name }), { duration: 10000 });
+    return await reply({
+      answer: {
+        requestId: item.uid,
+        requestName: item.name,
+        status: check.status,
+        checksBody: Boolean(check.schema) || check.text !== undefined,
+        isReplacement,
+        valueFields: checkValues === true ? check.values.filter(({ chosen }) => chosen).map(({ path }) => path) : []
+      }
+    });
+  } catch (error) {
+    return reply({ error: 'RestLab could not make a test of the response.' });
   }
 };
 

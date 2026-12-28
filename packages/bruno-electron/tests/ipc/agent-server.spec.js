@@ -107,6 +107,77 @@ describe('get_drift', () => {
   });
 });
 
+describe('check_collections', () => {
+  it('asks the window for the problems and writes them for the agent', async () => {
+    const askRenderer = jest.fn(async () => ({ collections: [{ name: 'shop', findings: [{ kind: 'empty-url', location: { type: 'request', uid: 'i1' }, path: ['new'] }] }] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    expect(await tools.check_collections.call({})).toContain('- No URL in request "new" (requestId i1).');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:check-collections');
+    expect(tools.check_collections.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+  });
+});
+
+describe('get_request_journey', () => {
+  it('asks the window about the request, and refuses anything that is not an id without asking', async () => {
+    const askRenderer = jest.fn(async () => ({ request: { id: 'i1', name: 'login', folders: [], method: 'POST', path: '/login' }, uses: [], before: [], after: [] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    expect(await tools.get_request_journey.call({ requestId: 'i1' })).toContain('request "login" (POST /login, requestId i1)');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-journey', { requestId: 'i1' });
+
+    // With none, the window takes the request on screen.
+    await tools.get_request_journey.call();
+    expect(askRenderer).toHaveBeenLastCalledWith('main:agent-server:collect-journey', { requestId: undefined });
+
+    askRenderer.mockClear();
+    for (const args of [null, [], { requestId: '' }, { requestId: 7 }, { requestId: 'x'.repeat(201) }]) {
+      await expect(tools.get_request_journey.call(args)).rejects.toThrow(/requestId must be/);
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
+describe('propose_response_test', () => {
+  it('asks the window for the test and tells the agent it is unsaved', async () => {
+    const askRenderer = jest.fn(async () => ({ requestId: 'i1', requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: ['name'] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    const text = await tools.propose_response_test.call({ requestId: 'i1', checkValues: true });
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-response-test', { requestId: 'i1', checkValues: true });
+    expect(text).toContain('in "user" (requestId i1) as an unsaved change');
+    expect(text).toContain('It checks the status 200 and the fields of the body and their types. It also expects the same value in these fields: "name".');
+    expect(tools.propose_response_test.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+  });
+
+  it('refuses arguments of another type without asking the window', async () => {
+    const askRenderer = jest.fn();
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    await expect(tools.propose_response_test.call({ requestId: 'i1', checkValues: 'yes' })).rejects.toThrow(/true or false/);
+    await expect(tools.propose_response_test.call({ requestId: 7 })).rejects.toThrow(/requestId must be/);
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
+describe('propose_missing_requests', () => {
+  it('says that nothing is created yet, or which collections to choose from', async () => {
+    const askRenderer = jest.fn(async () => ({ collectionName: 'shop', count: 2 }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    const text = await tools.propose_missing_requests.call();
+    expect(text).toContain('the overview of "shop", where the user can create the 2 missing requests. Nothing is created yet');
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-missing-requests', { collectionName: undefined });
+
+    askRenderer.mockResolvedValueOnce({ options: ['shop', 'other'] });
+    expect(await tools.propose_missing_requests.call({})).toContain('Several open collections lack requests: "shop", "other".');
+  });
+
+  it('refuses a collection that is not a name without asking the window', async () => {
+    const askRenderer = jest.fn();
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    for (const args of [null, [], { collection: '' }, { collection: 3 }, { collection: null }]) {
+      await expect(tools.propose_missing_requests.call(args)).rejects.toThrow(/collection must be/);
+    }
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
 describe('route commits for get_drift', () => {
   it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
     const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));

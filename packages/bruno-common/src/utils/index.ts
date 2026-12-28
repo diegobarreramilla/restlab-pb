@@ -4,6 +4,8 @@ export {
   hasExplicitScheme,
   encodeUrl,
   parseQueryParams,
+  parsePathParams,
+  splitOnFirst,
   buildQueryString,
   stripOrigin,
   safeDecodeURIComponent,

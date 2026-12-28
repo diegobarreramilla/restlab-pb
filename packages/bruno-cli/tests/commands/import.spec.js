@@ -327,3 +327,62 @@ describe('import har', () => {
     await expect(handler({ type: 'har', source: 'https://example.com/a.har', output: dir })).rejects.toThrow('process.exit(1)');
   });
 });
+
+describe('import insomnia', () => {
+  let dir;
+
+  beforeEach(() => {
+    dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'bruno-cli-insomnia-')));
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(process, 'exit').mockImplementation((code) => {
+      throw new Error(`process.exit(${code})`);
+    });
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  });
+
+  const fixture = (name) => path.resolve(__dirname, '../../../../tests/import/insomnia/fixtures', name);
+  const savedFiles = () => fs.readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(dir, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+
+  it.each([
+    ['insomnia-v4-with-envs.json', 'bru'],
+    ['insomnia-v5-with-envs.yaml', 'bru'],
+    ['insomnia-v5-with-envs.yaml', 'opencollection']
+  ])('writes %s as %s, with its environments', async (name, collectionFormat) => {
+    await handler({ type: 'insomnia', source: fixture(name), output: dir, collectionName: 'Shop', collectionFormat });
+
+    const extension = collectionFormat === 'bru' ? '.bru' : '.yml';
+    const files = savedFiles();
+    expect(files.every((file) => file.startsWith('Shop/'))).toBe(true);
+    expect(files.some((file) => file.startsWith('Shop/environments/') && file.endsWith(extension))).toBe(true);
+    expect(files.some((file) => !file.startsWith('Shop/environments/') && /\.(bru|yml)$/.test(file) && !/(collection|opencollection|folder)\./.test(file))).toBe(true);
+  });
+
+  it.each(['insomnia-v5-invalid-missing-collection.yaml', 'insomnia-malformed.json'])('refuses %s and writes nothing', async (name) => {
+    await expect(handler({ type: 'insomnia', source: fixture(name), output: dir })).rejects.toThrow('process.exit(1)');
+
+    expect(savedFiles()).toEqual([]);
+  });
+
+  it('says how to export when the file belongs to another tool', async () => {
+    const source = path.join(dir, 'postman.json');
+    fs.writeFileSync(source, JSON.stringify({ info: { name: 'Postman' }, item: [] }));
+
+    await expect(handler({ type: 'insomnia', source, output: dir })).rejects.toThrow('process.exit(1)');
+    expect(console.error.mock.calls.flat().join('\n')).toContain('Not an Insomnia collection');
+  });
+
+  it('keeps a date as the text that was written', async () => {
+    await handler({ type: 'insomnia', source: fixture('insomnia-v5-dates.yaml'), output: dir });
+
+    const saved = savedFiles().map((file) => fs.readFileSync(path.join(dir, file), 'utf8')).join('\n');
+    expect(saved).toMatch(/\d{4}-\d{2}-\d{2}/);
+    expect(saved).not.toMatch(/\[object |T00:00:00\.000Z|GMT/);
+  });
+});

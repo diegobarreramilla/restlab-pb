@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerDrift, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerMissingRequests, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -23,7 +23,8 @@ const failed = {
 
 const stateWith = (collections) => () => ({
   collections: { collections },
-  globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null }
+  globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null },
+  tabs: { activeTabUid: 'i2' }
 });
 
 describe('answerAgentServerLastFailure', () => {
@@ -59,6 +60,81 @@ describe('answerAgentServerLastFailure', () => {
     const collection = { uid: 'c1', name: 'shop', pathname: '/collections/shop', items: [unreadable], timeline: [{ type: 'request', itemUid: 'i1', requestUid: 'r1', timestamp: 5 }], environments: [] };
     await answerAgentServerLastFailure('q3')(jest.fn(), stateWith([collection]));
     expect(invoke).toHaveBeenLastCalledWith('renderer:agent-server:answer', { id: 'q3', error: 'RestLab could not collect the last failed request.' });
+  });
+});
+
+describe('answerAgentServerCheck', () => {
+  const request = (uid, name, url) => ({ uid, type: 'http-request', name, request: { method: 'GET', url, headers: [], params: [] } });
+  const answerOf = (invoke) => invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1];
+
+  it('answers with the problems of the collections open in full, and never the value of a variable', async () => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    const shop = {
+      uid: 'c1', name: 'shop', pathname: '/c/shop', mountStatus: 'mounted',
+      items: [request('i1', 'one', '{{host}}/users/{{lost}}?k={{shared}}')],
+      environments: [{ uid: 'e1', name: 'Local', variables: [{ name: 'host', value: 'http://hidden-value' }] }, { uid: 'e2', name: 'Test', variables: [] }]
+    };
+    const loading = { uid: 'c2', name: 'loading', pathname: '/c/loading', mountStatus: 'mounted', isLoading: true, items: [request('i2', 'two', '')] };
+    const closed = { uid: 'c3', name: 'closed', pathname: '/c/closed', mountStatus: 'unmounted', items: [] };
+    const state = {
+      ...stateWith([shop, loading, closed])(),
+      globalEnvironments: { globalEnvironments: [{ uid: 'g1', variables: [{ name: 'shared', value: 'other-hidden-value' }] }], activeGlobalEnvironmentUid: null }
+    };
+    await answerAgentServerCheck('k1')(jest.fn(), () => state);
+    const { id, answer } = answerOf(invoke);
+    expect(id).toBe('k1');
+    expect(answer.collections.map(({ name }) => name)).toEqual(['shop']);
+    expect(answer.collections[0].findings).toEqual([
+      expect.objectContaining({ kind: 'undefined-variable', name: 'lost', location: { type: 'request', uid: 'i1' } }),
+      expect.objectContaining({ kind: 'variable-missing-in-environments', name: 'host', environments: ['Test'] })
+    ]);
+    expect(JSON.stringify(answer)).not.toContain('hidden-value');
+  });
+});
+
+describe('answerAgentServerJourney', () => {
+  const login = {
+    uid: 'i1', type: 'http-request', name: 'login',
+    request: { method: 'POST', url: 'https://api.hidden-value.com/login?key=hidden-value', headers: [], vars: { req: [], res: [{ uid: 'v1', name: 'token', value: 'res.body.token', enabled: true }] } }
+  };
+  const list = { uid: 'i2', type: 'http-request', name: 'list', request: { method: 'GET', url: '{{host}}/users/{{lost}}', headers: [{ uid: 'h1', name: 'Authorization', value: 'Bearer {{token}}', enabled: true }] } };
+  const shop = {
+    uid: 'c1', name: 'shop', pathname: '/c/shop', items: [{ uid: 'f1', type: 'folder', name: 'auth', items: [login] }, list],
+    activeEnvironmentUid: 'e1', environments: [{ uid: 'e1', name: 'Local', variables: [{ uid: 'x', name: 'host', value: 'http://hidden-value', enabled: true }] }],
+    runtimeVariables: { token: 'hidden-value' }
+  };
+  const run = async (params) => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    const dispatch = jest.fn();
+    await answerAgentServerJourney('j1', params)(dispatch, stateWith([shop]));
+    expect(dispatch).not.toHaveBeenCalled();
+    return invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1];
+  };
+  const loginForAgent = { id: 'i1', name: 'login', folders: ['auth'], method: 'POST', path: '/login' };
+
+  it('tells where each variable comes from and what to send before, without a value, a host or a query', async () => {
+    const { answer } = await run({ requestId: 'i2' });
+    expect(answer.request).toEqual({ id: 'i2', name: 'list', folders: [], method: 'GET', path: '/users/{{lost}}' });
+    expect(answer.uses).toEqual(expect.arrayContaining([
+      { name: 'host', from: 'environment', hasValue: true },
+      { name: 'lost', from: 'missing', hasValue: false },
+      { name: 'token', from: 'answer', hasValue: true, giver: loginForAgent }
+    ]));
+    expect(answer.before).toEqual([loginForAgent]);
+    expect(answer.after).toEqual([]);
+    expect(JSON.stringify(answer)).not.toContain('hidden-value');
+  });
+
+  it('tells who takes a value from its answer, and refuses an unknown request', async () => {
+    const { answer } = await run({ requestId: 'i1' });
+    expect(answer.after).toEqual([{ request: expect.objectContaining({ id: 'i2' }), names: ['token'] }]);
+    expect((await run({ requestId: 'nope' })).error).toMatch(/no open HTTP or GraphQL request/);
+  });
+
+  it('takes the request on screen when the agent names none', async () => {
+    expect((await run({})).answer.request).toMatchObject({ id: 'i2', name: 'list' });
   });
 });
 
@@ -418,5 +494,120 @@ describe('answerAgentServerProposal', () => {
     expect(answerOf('p6').error).toMatch(/unsaved changes/);
     expect(await run('p7', { requestId: 'i1', summary: 's', change }, { ...failed, requestState: 'sending' })).toEqual([]);
     expect(answerOf('p7').error).toMatch(/being sent already/);
+  });
+});
+
+describe('answerAgentServerResponseTest', () => {
+  const globalEnvironments = { globalEnvironments: [], activeGlobalEnvironmentUid: null };
+  const good = {
+    uid: 'i1', type: 'http-request', name: 'user', request: { method: 'GET', url: '{{host}}/users/1', headers: [], tests: 'test("mine", () => {});' },
+    response: { status: 200, headers: { 'content-type': 'application/json' }, data: { name: 'Ann', token: 'abc', note: 'my-hidden-key' } }
+  };
+  const collectionWith = (item) => ({
+    uid: 'c1', name: 'shop', items: [item], activeEnvironmentUid: 'e1',
+    environments: [{ uid: 'e1', name: 'Local', variables: [{ uid: 'v', name: 'apiKey', value: 'my-hidden-key', secret: true, enabled: true }] }]
+  });
+  const sent = (item) => ({ ...item, sentFingerprint: sendFingerprint(collectionWith(item), item, {}) });
+
+  const run = async (item, params = {}, { autosave = false, activeTabUid = 'i1' } = {}) => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    toast.mockClear();
+    const actions = [];
+    const getState = () => ({ app: { preferences: { autoSave: { enabled: autosave } } }, collections: { collections: [collectionWith(item)] }, globalEnvironments, tabs: { activeTabUid } });
+    await answerAgentServerResponseTest('t1', { requestId: 'i1', ...params })((action) => actions.push(action), getState);
+    const [, reply] = invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer');
+    expect(invoke.mock.calls.every(([channel]) => channel === 'renderer:agent-server:answer')).toBe(true);
+    return { actions, reply };
+  };
+
+  it('puts the test after the user\'s own as an unsaved change, opens Tests, and sends nothing', async () => {
+    const { actions, reply } = await run(sent(good));
+    expect(actions.map(({ type }) => type)).toEqual(['collections/updateRequestTests', 'tabs/addTab', 'tabs/updateRequestPaneTab']);
+    const { tests } = actions[0].payload;
+    expect(tests.startsWith('test("mine", () => {});')).toBe(true);
+    expect(tests).toContain('expect(res.getStatus()).to.equal(200)');
+    expect(tests).not.toContain('Ann');
+    expect(reply.answer).toEqual({ requestId: 'i1', requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: [] });
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('«user»'), { duration: 10000 });
+  });
+
+  it('writes the values when asked, never a secret one, and tells the agent only the fields', async () => {
+    const { actions, reply } = await run(sent(good), { checkValues: true });
+    const { tests } = actions[0].payload;
+    expect(tests).toContain('Ann');
+    expect(tests).not.toContain('abc');
+    expect(tests).not.toContain('my-hidden-key');
+    expect(reply.answer.valueFields).toEqual(['name']);
+    expect(JSON.stringify(reply)).not.toContain('Ann');
+  });
+
+  it.each([
+    ['no response', { ...good, response: null }, /no response/],
+    ['a failed response', sent({ ...good, response: { status: 404, data: {} } }), /is a failure/],
+    ['a network error', sent({ ...good, response: { error: 'refused' } }), /is a failure/],
+    ['a stream', sent({ ...good, response: { ...good.response, stream: { running: false } } }), /stream/],
+    ['a request changed since', { ...good, sentFingerprint: 'another' }, /changed since/],
+    ['unsaved changes', { ...sent(good), draft: { request: good.request } }, /unsaved changes/],
+    ['a request being sent', { ...sent(good), requestState: 'sending' }, /being sent already/]
+  ])('refuses with %s, without touching anything', async (_, item, reason) => {
+    const { actions, reply } = await run(item);
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(reason);
+  });
+
+  it('takes the request on screen when the agent names none, and says so when there is none', async () => {
+    expect((await run(sent(good), { requestId: undefined })).reply.answer.requestId).toBe('i1');
+    const { actions, reply } = await run(sent(good), { requestId: undefined }, { activeTabUid: 'c1' });
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(/no HTTP or GraphQL request on screen/);
+  });
+
+  it('refuses with autosave on and for an unknown request', async () => {
+    expect((await run(sent(good), {}, { autosave: true })).reply.error).toMatch(/autosave on/);
+    expect((await run(sent(good), { requestId: 'nope' })).reply.error).toMatch(/no open HTTP or GraphQL request/);
+  });
+});
+
+describe('answerAgentServerMissingRequests', () => {
+  const spec = { openapi: '3.0.0', paths: { '/users': { get: {}, post: {} } } };
+  const shop = { uid: 'c1', name: 'shop', pathname: '/c/shop', mountStatus: 'mounted', items: [] };
+
+  const run = async (collections, params) => {
+    const invoke = jest.fn(async (channel) => (channel === 'renderer:project-routes:get' ? { projectPath: '/code/api', source: 'code', spec } : true));
+    window.ipcRenderer = { invoke };
+    toast.mockClear();
+    const actions = [];
+    await answerAgentServerMissingRequests('m1', params)((action) => actions.push(action), stateWith(collections));
+    expect(invoke.mock.calls.map(([channel]) => channel).filter((channel) => !['renderer:project-routes:get', 'renderer:agent-server:answer'].includes(channel))).toEqual([]);
+    return { actions, reply: invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer')[1] };
+  };
+
+  it('takes the user to the overview of the collection and creates nothing', async () => {
+    const { actions, reply } = await run([shop]);
+    expect(actions).toEqual([
+      expect.objectContaining({ type: 'tabs/addTab', payload: expect.objectContaining({ uid: 'c1', type: 'collection-settings' }) }),
+      expect.objectContaining({ type: 'collections/updateSettingsSelectedTab', payload: { collectionUid: 'c1', tab: 'overview' } })
+    ]);
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('2 missing requests in «shop»'), { duration: 10000 });
+    expect(reply).toEqual({ id: 'm1', answer: { collectionName: 'shop', count: 2 } });
+  });
+
+  it('asks which one when several lack requests, and takes the one named', async () => {
+    const other = { ...shop, uid: 'c2', name: 'other', pathname: '/c/other' };
+    const asked = await run([shop, other]);
+    expect(asked.actions).toEqual([]);
+    expect(asked.reply.answer).toEqual({ options: ['shop', 'other'] });
+    expect((await run([shop, other], { collectionName: 'other' })).reply.answer).toEqual({ collectionName: 'other', count: 2 });
+  });
+
+  it.each([
+    ['File Mode', { ...shop, fileMode: true }, {}],
+    ['a collection still loading', { ...shop, isLoading: true }, {}],
+    ['another name', shop, { collectionName: 'nope' }]
+  ])('refuses with %s, without touching anything', async (_, collection, params) => {
+    const { actions, reply } = await run([collection], params);
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(/lacks a request/);
   });
 });

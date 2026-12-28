@@ -14,7 +14,7 @@ export const getTotalRequestsDuration = async (page: Page, requestCount: number)
   for (let i = 0; i < requestCount; i += 1) {
     await runner.resultStatus().nth(i).click();
     // The pane shows 0ms until the stored response loads.
-    await runner.responseTime().filter({ hasNotText: '0ms' }).waitFor();
+    await runner.responseTime().filter({ hasNotText: /^\s*0ms\s*$/ }).waitFor();
     totalMs += displayedDurationMs(await runner.responseTime().innerText());
   }
 

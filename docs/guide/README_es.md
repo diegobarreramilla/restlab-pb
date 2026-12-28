@@ -56,6 +56,8 @@ La misma comparación funciona en una terminal o en CI, y sale con el código 14
 restlab check --drift ../mi-api
 ```
 
+`restlab routes ../mi-api` lista las peticiones que faltan. Añade `--create` para crearlas, o `--complete` con el archivo de una petición para añadirle lo que exige su ruta.
+
 ## Seguir un valor de una petición a la siguiente
 
 Una petición suele necesitar algo que respondió otra: el token del inicio de sesión, el id del pedido recién creado. RestLab lo lee en la propia colección, sin dibujar ni configurar nada: una petición **da** las variables que guarda tras su respuesta (en sus variables, o con `bru.setVar` y `bru.setEnvVar` en un script) y **usa** las que están escritas como `{{nombre}}`.
@@ -65,7 +67,7 @@ Una petición suele necesitar algo que respondió otra: el token del inicio de s
 - El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
 - El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
 - Para repetir un camino como prueba, elige ahí su última petición. **Abrir en Ejecuciones** prepara una ejecución solo con esos pasos, en orden. **Copiar comando** da lo mismo para la terminal o CI, con el entorno que tengas elegido. Añade pruebas o aserciones a los pasos: sin ellas, un paso se da por bueno siempre que el servidor responda, aunque sea con un código de error. El comando lee los archivos guardados, y los valores secretos no están en ellos: pásalos con `--env-var nombre=valor`.
-- En Ejecuciones, RestLab avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. Las peticiones que eliges y su orden se quedan en tu equipo para la próxima vez que abras la app; **Restablecer**, encima de la lista, vuelve a todas. No se escriben en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección.
+- En Ejecuciones, RestLab avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. Las peticiones que eliges y su orden se quedan en tu equipo para la próxima vez que abras la app; **Restablecer**, encima de la lista, vuelve a todas. No se escriben en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección. Añade `--sort-by-values` a `restlab run` para ordenarlas también ahí.
 - Si el servidor responde 401 y las credenciales las da otra petición, la respuesta ofrece **Enviar “Log in” y repetir**: envía esa petición y después la tuya con el token nuevo. Dice qué va a enviar, y no envía nada hasta que lo pulsas.
 - El módulo Recorrido también encuentra **conexiones posibles**: peticiones HTTP y GraphQL que envían un valor fijo que está en la respuesta de otra, recibida desde que abriste la app o guardada como ejemplo. Elige cuáles conectar y después guarda las peticiones. Las marcadas como dudosas coinciden solo por el nombre o por un valor muy común, así que empiezan sin elegir. No se miran los valores puestos en la colección o en una carpeta, ni los cuerpos XML o de texto.
 
@@ -111,7 +113,7 @@ El **Registro de peticiones** muestra cada llamada, la respuesta elegida y por q
 
 *Preferencias › Agente* enciende un servidor MCP local que puede usar Claude Code, Codex, Cursor u otro agente que ya tengas. Está apagado por defecto, solo escucha en `127.0.0.1` y pide un token; la misma pantalla da la orden o la configuración para copiar.
 
-El agente puede leer la última petición que falló (con las líneas de log del servidor y la ruta en tu código) y las diferencias entre tus peticiones y el proyecto, con los valores secretos ocultos. También puede volver a enviar una petición tal como la enviaste, y proponer un cambio en ella. Un POST, PUT o DELETE reenviado vuelve a cambiar datos en tu servidor. Un cambio propuesto queda sin guardar hasta que lo revisas.
+El agente puede leer la última petición que falló (con las líneas de log del servidor y la ruta en tu código) y las diferencias entre tus peticiones y el proyecto, con los valores secretos ocultos. También puede buscar problemas en las colecciones abiertas y ver de dónde toma sus valores una petición: recibe nombres, nunca los valores de las variables. Puede volver a enviar una petición tal como la enviaste, y proponer un cambio en ella o un test hecho con su última respuesta. Un POST, PUT o DELETE reenviado vuelve a cambiar datos en tu servidor. Lo que propone queda sin guardar hasta que lo revisas. Si hay rutas de tu proyecto sin petición, puede llevarte al resumen de la colección, donde eliges cuáles crear.
 
 ## Probar la autorización
 
