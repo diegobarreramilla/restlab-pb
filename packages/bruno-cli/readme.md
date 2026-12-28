@@ -170,6 +170,7 @@ Import Options:
 | --reporter-html [string]     | Path to generate an HTML report                                               |
 | --insecure                   | Allow insecure server connections                                             |
 | --tests-only                 | Only run requests that have tests                                             |
+| --sort-by-values             | Send first the requests whose answers give the variables that others use      |
 | --bail                       | Stop execution after a failure of a request, test, or assertion               |
 | --csv-file-path              | CSV file to run the collection with                                           |
 | --reporter--skip-all-headers | Skip all headers in the report                                                |

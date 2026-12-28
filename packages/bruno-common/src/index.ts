@@ -68,3 +68,6 @@ export { isCredentialHeaderName, isDataChangingMethod, looksLikeCredentialName }
 
 export { findDrift, findDescriptionDrift, compareWithDescription, proposeDriftFix } from './collection-drift';
 export type { ContractChange, ContractPlace, DriftFinding, DriftFix, DriftKind, DriftRoute, DriftRequestRef } from './collection-drift';
+
+export { readJourney, giverOf, linksInto, stepsBefore, stepsAfter, runOrderOf } from './journey';
+export type { JourneyIndex, JourneyLink, JourneyNode, OutOfOrder } from './journey';

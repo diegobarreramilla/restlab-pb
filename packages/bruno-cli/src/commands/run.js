@@ -13,7 +13,7 @@ const { getOptions } = require('../utils/bru');
 const { parseDotEnv } = require('@usebruno/filestore');
 const constants = require('../constants');
 const Table = require('cli-table3');
-const { findItemInCollection, createCollectionJsonFromPathname, getCallStack, getEffectiveTagsByPathname, FORMAT_CONFIG } = require('../utils/collection');
+const { findItemInCollection, createCollectionJsonFromPathname, getCallStack, getEffectiveTagsByPathname, orderByValues, FORMAT_CONFIG } = require('../utils/collection');
 const { hasExecutableTestInScript } = require('../utils/request');
 const { createSkippedFileResults } = require('../utils/run');
 const { sanitizeResultsForReporter } = require('../utils/sanitize-results');
@@ -195,6 +195,11 @@ const builder = async (yargs) => {
       type: 'boolean',
       description: 'Only run requests that have a test or active assertion'
     })
+    .option('sort-by-values', {
+      type: 'boolean',
+      default: false,
+      description: 'Send first the requests whose answers give the variables that others use'
+    })
     .option('bail', {
       type: 'boolean',
       description: 'Stop execution after a failure of a request, test, or assertion'
@@ -300,6 +305,7 @@ const builder = async (yargs) => {
       '$0 run request.bru --reporter-junit results.xml --reporter-html results.html',
       'Run a request and write the results to results.html in html format and results.xml in junit format in the current directory'
     )
+    .example('$0 run -r --sort-by-values', 'Run every request, each one after those that give it its variables')
     .example('$0 run request.bru --tests-only', 'Run all requests that have a test')
     .example(
       '$0 run request.bru --cacert myCustomCA.pem',
@@ -356,6 +362,7 @@ const handler = async function (argv) {
       cacheModules: cacheModulesFlag,
       experimentalCacheModules,
       testsOnly,
+      sortByValues,
       bail,
       reporterSkipAllHeaders,
       reporterSkipHeaders,
@@ -766,6 +773,15 @@ const handler = async function (argv) {
       const effectiveTagsByPathname = getEffectiveTagsByPathname(collection);
       requestItems = requestItems.filter((item) => {
         return isRequestTagsIncluded(effectiveTagsByPathname.get(item.pathname) || [], includeTags, excludeTags);
+      });
+    }
+
+    if (sortByValues) {
+      const { requestItems: ordered, fixed } = orderByValues(requestItems, collection);
+      requestItems = ordered;
+      fixed.forEach(({ item, giver, name }) => {
+        const nameOf = ({ pathname }) => path.relative(collectionPath, pathname);
+        console.log(chalk.dim(`${nameOf(item)} goes after ${nameOf(giver)}, which gives {{${name}}}`));
       });
     }
 

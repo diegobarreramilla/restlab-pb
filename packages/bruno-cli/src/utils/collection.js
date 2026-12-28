@@ -1,7 +1,7 @@
 const { get, each, find } = require('lodash');
 const fs = require('fs');
 const path = require('path');
-const { getEffectiveTags, getFolderTags, getOwnTags, normalizeLineEndings } = require('@usebruno/common');
+const { getEffectiveTags, getFolderTags, getOwnTags, normalizeLineEndings, readJourney, runOrderOf } = require('@usebruno/common');
 const { parseRequest, parseCollection, parseFolder } = require('@usebruno/filestore');
 const { sortByNameThenSequence } = require('@usebruno/common');
 const constants = require('../constants');
@@ -583,6 +583,27 @@ const getCallStack = (resolvedPaths = [], collection, { recursive }) => {
   return requestItems;
 };
 
+// The files of a collection have no uid: their path tells them apart
+const withPathnameAsUid = (items = []) =>
+  items.map((item) => ({ ...item, uid: item.pathname, ...(item.items ? { items: withPathnameAsUid(item.items) } : {}) }));
+
+/** The collection read as the journey of its data, with the path of each request as its uid. */
+const journeyOf = (collection) => readJourney({ ...collection, items: withPathnameAsUid(collection.items) });
+
+/**
+ * The requests of a run, each one after another that gives it the variables it uses, and what that puts right.
+ * Requests that need each other keep their places, and one that was asked for twice is still sent twice.
+ */
+const orderByValues = (requestItems, collection) => {
+  const byPathname = new Map();
+  requestItems.forEach((item) => byPathname.set(item.pathname, [...(byPathname.get(item.pathname) || []), item]));
+  const { order, fixed } = runOrderOf(journeyOf(collection), [...byPathname.keys()]);
+  return {
+    requestItems: order.flatMap((pathname) => byPathname.get(pathname)),
+    fixed: fixed.map(({ uid, giver, name }) => ({ item: byPathname.get(uid)[0], giver: byPathname.get(giver)[0], name }))
+  };
+};
+
 module.exports = {
   FORMAT_CONFIG,
   getCollectionFormat,
@@ -597,5 +618,7 @@ module.exports = {
   mergeAuth,
   getAllRequestsInFolder,
   getAllRequestsAtFolderRoot,
-  getCallStack
+  getCallStack,
+  journeyOf,
+  orderByValues
 };
