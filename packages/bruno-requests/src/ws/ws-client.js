@@ -130,7 +130,12 @@ class WsClient {
       const wsConnection = new ws.WebSocket(parsedUrl.fullUrl, protocols, wsOptions);
 
       // Set up event handlers
-      this.#setupWsEventHandlers(wsConnection, requestId, collectionUid, { keepAlive, keepAliveInterval });
+      this.#setupWsEventHandlers(wsConnection, requestId, collectionUid, {
+        keepAlive,
+        keepAliveInterval,
+        originalUrl: parsedUrl.fullUrl,
+        apiKeyHeaderName: request.apiKeyHeaderName
+      });
 
       // Store the connection
       this.#addConnection(requestId, collectionUid, wsConnection);
@@ -353,6 +358,12 @@ class WsClient {
     });
 
     ws.on('redirect', (url, req) => {
+      // Having this listener turns off what `ws` does itself, so the credentials of the first host stop here.
+      const from = new URL(options.originalUrl);
+      const to = new URL(url);
+      if (from.host !== to.host || (from.protocol === 'wss:' && to.protocol !== 'wss:')) {
+        ['authorization', 'cookie', options.apiKeyHeaderName].filter(Boolean).forEach((name) => req.removeHeader(name));
+      }
       const headerNames = req.getHeaderNames();
       const headers = Object.fromEntries(headerNames.map((d) => [d, req.getHeader(d)]));
       this.eventCallback('main:ws:redirect', requestId, collectionUid, {

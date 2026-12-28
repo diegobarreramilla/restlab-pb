@@ -45,6 +45,18 @@ const replaceTabsWithSpaces = (str, numSpaces = 2) => {
   return str.replaceAll('\t', ' '.repeat(numSpaces)).replaceAll('\n', '');
 };
 
+// The command is made of what the collection says and pasted into a terminal: a value must never become an order.
+const quoteForShell = (value) => {
+  const text = String(value ?? '');
+  return /^[\w@%+=:,./-]+$/.test(text) ? text : `'${text.replaceAll('\'', '\'\\\'\'')}'`;
+};
+
+const heredocDelimiter = (lines) => {
+  let delimiter = 'EOF';
+  while (lines.includes(delimiter)) delimiter += '_';
+  return delimiter;
+};
+
 const ensureBuffer = (data) => {
   if (Buffer.isBuffer(data)) {
     return data;
@@ -369,9 +381,8 @@ class GrpcClient {
 
       return ChannelCredentials.createSsl(rootCertBuffer, privateKeyBuffer, clientCertBuffer, sslOptions);
     } catch (error) {
-      console.error('Error creating channel credentials:', error);
-      // Default to insecure as fallback
-      return ChannelCredentials.createInsecure();
+      // Never without TLS instead: the metadata, with its credentials, would travel in the clear.
+      throw new Error(`Could not set up the secure connection: ${error.message}`, { cause: error });
     }
   }
 
@@ -1054,7 +1065,7 @@ class GrpcClient {
          * CN certificates seems to cause verification errors with grpcurl
          * https://github.com/fullstorydev/grpcurl/issues/320
          */
-        parts.push(`-cacert ${ca}`);
+        parts.push(`-cacert ${quoteForShell(ca)}`);
       }
       if (cert && key) {
         /**
@@ -1064,23 +1075,23 @@ class GrpcClient {
          * it will ask for passphrase, use the passphrase to decrypt the key
          * then use the decrypted key for making the request using grpcurl
          */
-        parts.push(`-cert ${cert}`);
-        parts.push(`-key ${key}`);
+        parts.push(`-cert ${quoteForShell(cert)}`);
+        parts.push(`-key ${quoteForShell(key)}`);
       }
     } else {
       parts.push('-plaintext');
     }
 
     for (const [key, value] of Object.entries(headers)) {
-      parts.push(`-H "${key}: ${value}"`);
+      parts.push(`-H ${quoteForShell(`${key}: ${value}`)}`);
     }
 
     if (!useReflection && protoPath) {
       const absoluteProtoPath = collectionPath ? nodePath.resolve(collectionPath, protoPath) : protoPath;
       const importPath = nodePath.dirname(absoluteProtoPath);
       const protoFileName = nodePath.basename(absoluteProtoPath);
-      parts.push(`-import-path ${importPath}`);
-      parts.push(`-proto ${protoFileName}`);
+      parts.push(`-import-path ${quoteForShell(importPath)}`);
+      parts.push(`-proto ${quoteForShell(protoFileName)}`);
     }
 
     const isClientStreaming = methodType === 'client-streaming' || methodType === 'bidi-streaming';
@@ -1090,7 +1101,7 @@ class GrpcClient {
         parts.push(`-d @`);
       } else {
         // For unary and server streaming, send as a single message
-        parts.push(`-d '${replaceTabsWithSpaces(body.grpc[0].content)}'`);
+        parts.push(`-d ${quoteForShell(replaceTabsWithSpaces(body.grpc[0].content))}`);
       }
     }
 
@@ -1101,17 +1112,17 @@ class GrpcClient {
       } else if (url.startsWith('unix:')) {
         socketPath = url.slice(5);
       }
-      parts.push(socketPath);
+      parts.push(quoteForShell(socketPath));
     } else {
-      parts.push(host);
+      parts.push(quoteForShell(host));
     }
 
-    parts.push(path.slice(1) + (path ? '/' : '') + (method.startsWith('/') ? method.slice(1) : method));
+    parts.push(quoteForShell(path.slice(1) + (path ? '/' : '') + (method.startsWith('/') ? method.slice(1) : method)));
 
     if (isClientStreaming) {
       const messages = body.grpc.map(({ content }) => replaceTabsWithSpaces(content));
-      const stdinData = messages.join('\n');
-      parts.push(`<< EOF\n${stdinData}\nEOF`);
+      const delimiter = heredocDelimiter(messages);
+      parts.push(`<< '${delimiter}'\n${messages.join('\n')}\n${delimiter}`);
     }
 
     return parts.join(' ');

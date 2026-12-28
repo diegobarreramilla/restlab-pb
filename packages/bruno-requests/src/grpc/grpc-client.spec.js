@@ -870,6 +870,51 @@ describe('GrpcClient', () => {
     });
   });
 
+  describe('a certificate that cannot be used', () => {
+    it('fails instead of sending the metadata without TLS', async () => {
+      const { ChannelCredentials } = require('@grpc/grpc-js');
+      ChannelCredentials.createSsl.mockImplementationOnce(() => {
+        throw new Error('bad certificate');
+      });
+
+      await expect(grpcClient.loadMethodsFromReflection({
+        request: { url: 'grpcs://myserver:443', headers: { authorization: 'Bearer secret' } },
+        collectionUid: 'c'
+      })).rejects.toThrow('bad certificate');
+      expect(ChannelCredentials.createInsecure).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('a grpcurl command made from a collection somebody else wrote', () => {
+    const { execFileSync } = require('child_process');
+    const isWindows = process.platform === 'win32';
+    const PAYLOADS = ['$(echo INJECTED >&2)', '`echo INJECTED >&2`', '\'; echo INJECTED >&2; \'', '"; echo INJECTED >&2; "'];
+
+    // Runs in a real shell, with a grpcurl that prints what it is given.
+    const paste = (command) => execFileSync('bash', ['-c', `grpcurl() { printf '%s\\n' "$@"; case "$*" in *'-d @'*) cat;; esac; }\n${command}`, 'bash'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+
+    (isWindows ? it.skip : it).each(PAYLOADS)('gives %s to grpcurl as it is and runs nothing', (payload) => {
+      const request = {
+        url: 'grpcs://myserver:443',
+        method: `/test.Service/${payload}`,
+        headers: { 'x-note': payload },
+        protoPath: `protos/${payload}/a.proto`,
+        body: { grpc: [{ content: payload }] }
+      };
+      const output = paste(grpcClient.generateGrpcurlCommand({ request, collectionPath: '/c' }) + ' 2>&1');
+      const streaming = paste(grpcClient.generateGrpcurlCommand({
+        request: { ...request, methodType: 'client-streaming', body: { grpc: [{ content: 'EOF' }, { content: payload }] } }
+      }));
+
+      expect(output.split('\n')).not.toContain('INJECTED');
+      expect(output.split('\n')).toEqual(expect.arrayContaining([`x-note: ${payload}`, payload, `test.Service/${payload}`]));
+      expect(streaming.endsWith(`EOF\n${payload}\n`)).toBe(true);
+    });
+  });
+
   describe('generateGrpcurlCommand', () => {
     const baseRequest = {
       url: 'grpcs://myserver:443',
@@ -982,8 +1027,8 @@ describe('GrpcClient', () => {
           request: { ...baseRequest, headers: { 'x-api-key': 'secret', 'authorization': 'Bearer token' } }
         });
 
-        expect(command).toContain('-H "x-api-key: secret"');
-        expect(command).toContain('-H "authorization: Bearer token"');
+        expect(command).toContain(`-H 'x-api-key: secret'`);
+        expect(command).toContain(`-H 'authorization: Bearer token'`);
       });
 
       test('should resolve the proto file against the collection path', () => {
@@ -1020,7 +1065,7 @@ describe('GrpcClient', () => {
         });
 
         expect(command).toContain('-d @');
-        expect(command).toContain('<< EOF\n{"greeting":"one"}\n{"greeting":"two"}\nEOF');
+        expect(command).toContain('<< \'EOF\'\n{"greeting":"one"}\n{"greeting":"two"}\nEOF');
       });
     });
   });
