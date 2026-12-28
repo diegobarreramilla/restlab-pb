@@ -37,7 +37,7 @@ import {
   streamDataReceived,
   setDotEnvVariables
 } from 'providers/ReduxStore/slices/collections';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest, collectionAddEnvFileEvent, openCollectionEvent, hydrateCollectionWithUiStateSnapshot, persistActiveEnvironment, collectionVariablesUpdateEvent } from 'providers/ReduxStore/slices/collections/actions';
 import {
   workspaceOpenedEvent,
   workspaceConfigUpdatedEvent,
@@ -222,6 +222,10 @@ const useIpcEvents = () => {
 
     const removeAgentServerRerunListener = ipcRenderer.on('main:agent-server:rerun-request', ({ id, requestId }) => {
       dispatch(answerAgentServerRerun(id, { requestId })).catch(() => {});
+    });
+
+    const removeAgentServerResponseTestListener = ipcRenderer.on('main:agent-server:propose-response-test', ({ id, requestId, checkValues }) => {
+      dispatch(answerAgentServerResponseTest(id, { requestId, checkValues })).catch(() => {});
     });
 
     const removeAgentServerProposalListener = ipcRenderer.on('main:agent-server:propose-change', ({ id, requestId, summary, change }) => {
@@ -486,6 +490,7 @@ const useIpcEvents = () => {
       removeAgentServerJourneyListener();
       removeAgentServerRerunListener();
       removeAgentServerProposalListener();
+      removeAgentServerResponseTestListener();
       removeDisplayErrorListener();
       removeScriptEnvUpdateListener();
       removeGlobalEnvironmentVariablesUpdateListener();

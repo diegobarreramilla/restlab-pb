@@ -1,7 +1,7 @@
 import toast from 'react-hot-toast';
 import { sendFingerprint } from 'utils/agent-server';
 import collectionsReducer, { agentChangeProposed } from './index';
-import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun } from './actions';
+import { answerAgentServerCheck, answerAgentServerDrift, answerAgentServerJourney, answerAgentServerLastFailure, answerAgentServerProposal, answerAgentServerRerun, answerAgentServerResponseTest } from './actions';
 
 let mockNextId = 0;
 jest.mock('nanoid', () => ({ nanoid: () => `n${mockNextId++}`, customAlphabet: () => () => `u${mockNextId++}` }));
@@ -489,5 +489,70 @@ describe('answerAgentServerProposal', () => {
     expect(answerOf('p6').error).toMatch(/unsaved changes/);
     expect(await run('p7', { requestId: 'i1', summary: 's', change }, { ...failed, requestState: 'sending' })).toEqual([]);
     expect(answerOf('p7').error).toMatch(/being sent already/);
+  });
+});
+
+describe('answerAgentServerResponseTest', () => {
+  const globalEnvironments = { globalEnvironments: [], activeGlobalEnvironmentUid: null };
+  const good = {
+    uid: 'i1', type: 'http-request', name: 'user', request: { method: 'GET', url: '{{host}}/users/1', headers: [], tests: 'test("mine", () => {});' },
+    response: { status: 200, headers: { 'content-type': 'application/json' }, data: { name: 'Ann', token: 'abc', note: 'my-hidden-key' } }
+  };
+  const collectionWith = (item) => ({
+    uid: 'c1', name: 'shop', items: [item], activeEnvironmentUid: 'e1',
+    environments: [{ uid: 'e1', name: 'Local', variables: [{ uid: 'v', name: 'apiKey', value: 'my-hidden-key', secret: true, enabled: true }] }]
+  });
+  const sent = (item) => ({ ...item, sentFingerprint: sendFingerprint(collectionWith(item), item, {}) });
+
+  const run = async (item, params = {}, autosave = false) => {
+    const invoke = jest.fn(async () => true);
+    window.ipcRenderer = { invoke };
+    toast.mockClear();
+    const actions = [];
+    const getState = () => ({ app: { preferences: { autoSave: { enabled: autosave } } }, collections: { collections: [collectionWith(item)] }, globalEnvironments });
+    await answerAgentServerResponseTest('t1', { requestId: 'i1', ...params })((action) => actions.push(action), getState);
+    const [, reply] = invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer');
+    expect(invoke.mock.calls.every(([channel]) => channel === 'renderer:agent-server:answer')).toBe(true);
+    return { actions, reply };
+  };
+
+  it('puts the test after the user\'s own as an unsaved change, opens Tests, and sends nothing', async () => {
+    const { actions, reply } = await run(sent(good));
+    expect(actions.map(({ type }) => type)).toEqual(['collections/updateRequestTests', 'tabs/addTab', 'tabs/updateRequestPaneTab']);
+    const { tests } = actions[0].payload;
+    expect(tests.startsWith('test("mine", () => {});')).toBe(true);
+    expect(tests).toContain('expect(res.getStatus()).to.equal(200)');
+    expect(tests).not.toContain('Ann');
+    expect(reply.answer).toEqual({ requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: [] });
+    expect(toast).toHaveBeenCalledWith(expect.stringContaining('«user»'), { duration: 10000 });
+  });
+
+  it('writes the values when asked, never a secret one, and tells the agent only the fields', async () => {
+    const { actions, reply } = await run(sent(good), { checkValues: true });
+    const { tests } = actions[0].payload;
+    expect(tests).toContain('Ann');
+    expect(tests).not.toContain('abc');
+    expect(tests).not.toContain('my-hidden-key');
+    expect(reply.answer.valueFields).toEqual(['name']);
+    expect(JSON.stringify(reply)).not.toContain('Ann');
+  });
+
+  it.each([
+    ['no response', { ...good, response: null }, /no response/],
+    ['a failed response', sent({ ...good, response: { status: 404, data: {} } }), /is a failure/],
+    ['a network error', sent({ ...good, response: { error: 'refused' } }), /is a failure/],
+    ['a stream', sent({ ...good, response: { ...good.response, stream: { running: false } } }), /stream/],
+    ['a request changed since', { ...good, sentFingerprint: 'another' }, /changed since/],
+    ['unsaved changes', { ...sent(good), draft: { request: good.request } }, /unsaved changes/],
+    ['a request being sent', { ...sent(good), requestState: 'sending' }, /being sent already/]
+  ])('refuses with %s, without touching anything', async (_, item, reason) => {
+    const { actions, reply } = await run(item);
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(reason);
+  });
+
+  it('refuses with autosave on and for an unknown request', async () => {
+    expect((await run(sent(good), {}, true)).reply.error).toMatch(/autosave on/);
+    expect((await run(sent(good), { requestId: 'nope' })).reply.error).toMatch(/no open HTTP or GraphQL request/);
   });
 });

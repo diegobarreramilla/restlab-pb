@@ -16,6 +16,7 @@
     "TOKEN_NOTE": "The token lets any program that has it read your last failed request have RestLab send your open requests again, with your secrets, and put changes in them for you to review. The commands put it in your shell history and in the agent's configuration file; keep that file to yourself. A new token stops the old one at once; add the server to your agent again afterwards.",
     "REGENERATE": "New token",
     "PROPOSAL_APPLIED": "Your agent proposed a change to «{{name}}»: {{summary}} It is in the request's unsaved changes: save it to keep it, or discard it.",
+    "TEST_PROPOSED": "Your agent proposed a test for «{{name}}», made from its last response. It is in Tests as an unsaved change: save it to keep it, or discard it.",
     "RERUN_DONE": "Your agent sent «{{name}}» again: {{before}} → {{after}}",
     "OUTCOME_ERROR": "network error",
     "OUTCOME_NONE": "no response",

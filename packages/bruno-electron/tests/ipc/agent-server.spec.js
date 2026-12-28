@@ -132,6 +132,26 @@ describe('get_request_journey', () => {
   });
 });
 
+describe('propose_response_test', () => {
+  it('asks the window for the test and tells the agent it is unsaved', async () => {
+    const askRenderer = jest.fn(async () => ({ requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: ['name'] }));
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    const text = await tools.propose_response_test.call({ requestId: 'i1', checkValues: true });
+    expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-response-test', { requestId: 'i1', checkValues: true });
+    expect(text).toContain('as an unsaved change');
+    expect(text).toContain('It checks the status 200 and the fields of the body and their types. It also expects the same value in these fields: "name".');
+    expect(tools.propose_response_test.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
+  });
+
+  it('refuses arguments of another type without asking the window', async () => {
+    const askRenderer = jest.fn();
+    const tools = createTools({ askRenderer, buildReport: jest.fn() });
+    await expect(tools.propose_response_test.call({ requestId: 'i1', checkValues: 'yes' })).rejects.toThrow(/true or false/);
+    await expect(tools.propose_response_test.call({})).rejects.toThrow(/requestId must be/);
+    expect(askRenderer).not.toHaveBeenCalled();
+  });
+});
+
 describe('route commits for get_drift', () => {
   it('reads the route files of each collection in the project linked to it, and skips collections without one', async () => {
     const findLastCommits = jest.fn(async (projectPath, files) => Object.fromEntries(files.map((file) => [file, { hash: `${projectPath}:${file}` }])));

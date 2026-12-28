@@ -4,7 +4,7 @@ const { startAgentServer, HOST, PATH } = require('../services/agent-server');
 const { createAgentServerStore } = require('../store/agent-server');
 const { createAgentReportHandlers } = require('./agent-report');
 const { formatDrift } = require('../services/agent-drift');
-const { formatProblems, formatJourney } = require('../services/agent-collections');
+const { formatProblems, formatJourney, formatResponseTest } = require('../services/agent-collections');
 const { parseLocation } = require('../services/agent-report');
 const { lastCommitsOf } = require('../services/project-routes/last-commit');
 const { createProjectLinksStore } = require('../services/project-routes/links');
@@ -235,6 +235,30 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         } finally {
           rerunning = false;
         }
+      }
+    },
+    propose_response_test: {
+      title: 'Propose a test from the last response',
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+      description: 'Turns the last good response of a request into a test of it, as an unsaved change for the user to review and '
+        + 'save or discard: nothing is sent or saved. The test fails when the status, a field or its type changes. With '
+        + 'checkValues it also expects the same values, except those that look secret, a date or an identifier: use it only when '
+        + 'the values do not change from one send to the next. RestLab refuses when the last response is a failure, when the '
+        + 'request changed since, while the user has unsaved changes in it, and when the user has autosave on.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          requestId: { type: 'string', description: 'The RestLab request id that another tool gave.' },
+          checkValues: { type: 'boolean', description: 'Also expect the same values. Off when left out.' }
+        },
+        required: ['requestId'],
+        additionalProperties: false
+      },
+      call: async (args) => {
+        const requestId = checkRequestId('propose_response_test', args);
+        const { checkValues = false } = args;
+        if (typeof checkValues !== 'boolean') throw new Error('propose_response_test: checkValues must be true or false.');
+        return formatResponseTest(await askRenderer('main:agent-server:propose-response-test', { requestId, checkValues }));
       }
     },
     propose_request_change: {

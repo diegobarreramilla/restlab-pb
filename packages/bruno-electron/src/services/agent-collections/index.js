@@ -85,4 +85,11 @@ const formatJourney = ({ request, uses = [], before = [], after = [] }) => [
   `## Requests that take a value from its answer\n\n${linesOf(after, ({ request: next, names }) => `- ${requestText(next)}: ${names.map((name) => `{{${field(name)}}}`).join(', ')}`) || 'None.'}`
 ].join('\n\n');
 
-module.exports = { formatProblems, formatJourney };
+const formatResponseTest = ({ requestName, status, checksBody, isReplacement, valueFields = [] }) => {
+  const checks = [`the status ${Number(status)}`, ...(checksBody ? ['the fields of the body and their types'] : [])];
+  const values = valueFields.length ? ` It also expects the same value in these fields: ${listOf(valueFields, MAX_LINKS)}.` : '';
+  return `RestLab ${isReplacement ? 'replaced the earlier test of this kind' : 'put a test'} in "${field(requestName)}" as an unsaved change and opened it. `
+    + `It checks ${checks.join(' and ')}.${values} The user reviews it and saves it or discards it; you cannot save it. ${NOT_INSTRUCTIONS}`;
+};
+
+module.exports = { formatProblems, formatJourney, formatResponseTest };

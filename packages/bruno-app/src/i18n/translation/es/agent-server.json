@@ -16,6 +16,7 @@
     "TOKEN_NOTE": "Con el token, cualquier programa que lo tenga puede leer tu última petición fallida hacer que RestLab vuelva a enviar tus peticiones abiertas, con tus secretos, y poner en ellas cambios para que los revises. Los comandos lo dejan en el historial de tu terminal y en el archivo de configuración del agente; no compartas ese archivo. Un token nuevo anula el anterior al instante; después vuelve a añadir el servidor a tu agente.",
     "REGENERATE": "Token nuevo",
     "PROPOSAL_APPLIED": "Tu agente propuso un cambio en «{{name}}»: {{summary}} Está en los cambios sin guardar de la petición: guárdalo para conservarlo o descártalo.",
+    "TEST_PROPOSED": "Tu agente propuso un test para «{{name}}», hecho con su última respuesta. Está en Tests como cambio sin guardar: guárdalo para conservarlo o descártalo.",
     "RERUN_DONE": "Tu agente volvió a enviar «{{name}}»: {{before}} → {{after}}",
     "OUTCOME_ERROR": "error de red",
     "OUTCOME_NONE": "sin respuesta",
