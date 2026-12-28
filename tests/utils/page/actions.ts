@@ -564,6 +564,8 @@ const createRequest = async (
 
     if (url) {
       await page.locator('#new-request-url .CodeMirror').click();
+      // A pointer resting on a `{{variable}}` opens its tooltip, which covers the Create button
+      await page.mouse.move(0, 0);
       await page.keyboard.type(url);
     }
 
