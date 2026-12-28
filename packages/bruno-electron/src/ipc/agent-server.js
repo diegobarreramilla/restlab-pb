@@ -125,10 +125,15 @@ const checkProposal = (args) => {
   return { requestId, summary, change };
 };
 
-// The requestId of a tool that takes nothing else; throws when it is not one.
+const REQUEST_ID_OR_ON_SCREEN = {
+  type: 'string',
+  description: 'The RestLab request id that another tool gave. Left out, it is the request the user has on screen.'
+};
+
+// The requestId of a tool that also takes none, for the request on screen; throws when it is something else.
 const checkRequestId = (tool, args) => {
   const requestId = isPlainObject(args) ? args.requestId : null;
-  if (!isText(requestId, 200, { empty: false })) throw new Error(`${tool}: requestId must be the id that another RestLab tool gave.`);
+  if (requestId !== undefined && !isText(requestId, 200, { empty: false })) throw new Error(`${tool}: requestId must be the id that another RestLab tool gave.`);
   return requestId;
 };
 
@@ -197,11 +202,10 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
         + 'the ones that take a value from its answer. Nothing is sent, and the values are not given.',
       inputSchema: {
         type: 'object',
-        properties: { requestId: { type: 'string', description: 'The RestLab request id that another tool gave.' } },
-        required: ['requestId'],
+        properties: { requestId: REQUEST_ID_OR_ON_SCREEN },
         additionalProperties: false
       },
-      call: async (args) => formatJourney(await askRenderer('main:agent-server:collect-journey', { requestId: checkRequestId('get_request_journey', args) }))
+      call: async (args = {}) => formatJourney(await askRenderer('main:agent-server:collect-journey', { requestId: checkRequestId('get_request_journey', args) }))
     },
     rerun_request: {
       title: 'Send a request again',
@@ -266,13 +270,12 @@ const createTools = ({ askRenderer, buildReport, findRouteCommits = async () => 
       inputSchema: {
         type: 'object',
         properties: {
-          requestId: { type: 'string', description: 'The RestLab request id that another tool gave.' },
+          requestId: REQUEST_ID_OR_ON_SCREEN,
           checkValues: { type: 'boolean', description: 'Also expect the same values. Off when left out.' }
         },
-        required: ['requestId'],
         additionalProperties: false
       },
-      call: async (args) => {
+      call: async (args = {}) => {
         const requestId = checkRequestId('propose_response_test', args);
         const { checkValues = false } = args;
         if (typeof checkValues !== 'boolean') throw new Error('propose_response_test: checkValues must be true or false.');

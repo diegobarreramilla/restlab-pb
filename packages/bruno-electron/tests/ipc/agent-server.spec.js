@@ -124,8 +124,12 @@ describe('get_request_journey', () => {
     expect(await tools.get_request_journey.call({ requestId: 'i1' })).toContain('request "login" (POST /login, requestId i1)');
     expect(askRenderer).toHaveBeenCalledWith('main:agent-server:collect-journey', { requestId: 'i1' });
 
+    // With none, the window takes the request on screen.
+    await tools.get_request_journey.call();
+    expect(askRenderer).toHaveBeenLastCalledWith('main:agent-server:collect-journey', { requestId: undefined });
+
     askRenderer.mockClear();
-    for (const args of [undefined, null, [], {}, { requestId: '' }, { requestId: 7 }, { requestId: 'x'.repeat(201) }]) {
+    for (const args of [null, [], { requestId: '' }, { requestId: 7 }, { requestId: 'x'.repeat(201) }]) {
       await expect(tools.get_request_journey.call(args)).rejects.toThrow(/requestId must be/);
     }
     expect(askRenderer).not.toHaveBeenCalled();
@@ -134,11 +138,11 @@ describe('get_request_journey', () => {
 
 describe('propose_response_test', () => {
   it('asks the window for the test and tells the agent it is unsaved', async () => {
-    const askRenderer = jest.fn(async () => ({ requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: ['name'] }));
+    const askRenderer = jest.fn(async () => ({ requestId: 'i1', requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: ['name'] }));
     const tools = createTools({ askRenderer, buildReport: jest.fn() });
     const text = await tools.propose_response_test.call({ requestId: 'i1', checkValues: true });
     expect(askRenderer).toHaveBeenCalledWith('main:agent-server:propose-response-test', { requestId: 'i1', checkValues: true });
-    expect(text).toContain('as an unsaved change');
+    expect(text).toContain('in "user" (requestId i1) as an unsaved change');
     expect(text).toContain('It checks the status 200 and the fields of the body and their types. It also expects the same value in these fields: "name".');
     expect(tools.propose_response_test.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false });
   });
@@ -147,7 +151,7 @@ describe('propose_response_test', () => {
     const askRenderer = jest.fn();
     const tools = createTools({ askRenderer, buildReport: jest.fn() });
     await expect(tools.propose_response_test.call({ requestId: 'i1', checkValues: 'yes' })).rejects.toThrow(/true or false/);
-    await expect(tools.propose_response_test.call({})).rejects.toThrow(/requestId must be/);
+    await expect(tools.propose_response_test.call({ requestId: 7 })).rejects.toThrow(/requestId must be/);
     expect(askRenderer).not.toHaveBeenCalled();
   });
 });

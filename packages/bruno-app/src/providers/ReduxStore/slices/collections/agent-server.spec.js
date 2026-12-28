@@ -23,7 +23,8 @@ const failed = {
 
 const stateWith = (collections) => () => ({
   collections: { collections },
-  globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null }
+  globalEnvironments: { globalEnvironments: [], activeGlobalEnvironmentUid: null },
+  tabs: { activeTabUid: 'i2' }
 });
 
 describe('answerAgentServerLastFailure', () => {
@@ -130,6 +131,10 @@ describe('answerAgentServerJourney', () => {
     const { answer } = await run({ requestId: 'i1' });
     expect(answer.after).toEqual([{ request: expect.objectContaining({ id: 'i2' }), names: ['token'] }]);
     expect((await run({ requestId: 'nope' })).error).toMatch(/no open HTTP or GraphQL request/);
+  });
+
+  it('takes the request on screen when the agent names none', async () => {
+    expect((await run({})).answer.request).toMatchObject({ id: 'i2', name: 'list' });
   });
 });
 
@@ -504,12 +509,12 @@ describe('answerAgentServerResponseTest', () => {
   });
   const sent = (item) => ({ ...item, sentFingerprint: sendFingerprint(collectionWith(item), item, {}) });
 
-  const run = async (item, params = {}, autosave = false) => {
+  const run = async (item, params = {}, { autosave = false, activeTabUid = 'i1' } = {}) => {
     const invoke = jest.fn(async () => true);
     window.ipcRenderer = { invoke };
     toast.mockClear();
     const actions = [];
-    const getState = () => ({ app: { preferences: { autoSave: { enabled: autosave } } }, collections: { collections: [collectionWith(item)] }, globalEnvironments });
+    const getState = () => ({ app: { preferences: { autoSave: { enabled: autosave } } }, collections: { collections: [collectionWith(item)] }, globalEnvironments, tabs: { activeTabUid } });
     await answerAgentServerResponseTest('t1', { requestId: 'i1', ...params })((action) => actions.push(action), getState);
     const [, reply] = invoke.mock.calls.find(([channel]) => channel === 'renderer:agent-server:answer');
     expect(invoke.mock.calls.every(([channel]) => channel === 'renderer:agent-server:answer')).toBe(true);
@@ -523,7 +528,7 @@ describe('answerAgentServerResponseTest', () => {
     expect(tests.startsWith('test("mine", () => {});')).toBe(true);
     expect(tests).toContain('expect(res.getStatus()).to.equal(200)');
     expect(tests).not.toContain('Ann');
-    expect(reply.answer).toEqual({ requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: [] });
+    expect(reply.answer).toEqual({ requestId: 'i1', requestName: 'user', status: 200, checksBody: true, isReplacement: false, valueFields: [] });
     expect(toast).toHaveBeenCalledWith(expect.stringContaining('«user»'), { duration: 10000 });
   });
 
@@ -551,8 +556,15 @@ describe('answerAgentServerResponseTest', () => {
     expect(reply.error).toMatch(reason);
   });
 
+  it('takes the request on screen when the agent names none, and says so when there is none', async () => {
+    expect((await run(sent(good), { requestId: undefined })).reply.answer.requestId).toBe('i1');
+    const { actions, reply } = await run(sent(good), { requestId: undefined }, { activeTabUid: 'c1' });
+    expect(actions).toEqual([]);
+    expect(reply.error).toMatch(/no HTTP or GraphQL request on screen/);
+  });
+
   it('refuses with autosave on and for an unknown request', async () => {
-    expect((await run(sent(good), {}, true)).reply.error).toMatch(/autosave on/);
+    expect((await run(sent(good), {}, { autosave: true })).reply.error).toMatch(/autosave on/);
     expect((await run(sent(good), { requestId: 'nope' })).reply.error).toMatch(/no open HTTP or GraphQL request/);
   });
 });

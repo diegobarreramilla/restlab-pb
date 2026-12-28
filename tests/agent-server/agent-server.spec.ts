@@ -12,6 +12,7 @@ import {
   openAgentServerPreferences,
   openCollectionSettings,
   openRequest,
+  saveRequest,
   sendRequestAndWaitForResponse,
   turnOffAgentServer
 } from '../utils/page';
@@ -84,6 +85,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect(token).toHaveLength(43);
         await expect(agentServer.claudeCode()).not.toContainText(token);
         await expect(agentServer.codex()).toContainText(`url = "http://127.0.0.1:${mcpPort}/mcp"`);
+        await expect(agentServer.tools()).toHaveCount(8);
         await page.screenshot({ path: test.info().outputPath('preferences-agent.png') });
         await closePreferences(page);
       });
@@ -102,7 +104,16 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect((await callMcp(mcpPort, token, { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
 
         const list = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
-        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual(['get_last_failure', 'get_drift', 'rerun_request', 'propose_request_change']);
+        expect(list.body.result.tools.map((tool: { name: string }) => tool.name)).toEqual([
+          'get_last_failure',
+          'get_drift',
+          'check_collections',
+          'get_request_journey',
+          'rerun_request',
+          'propose_missing_requests',
+          'propose_response_test',
+          'propose_request_change'
+        ]);
 
         const drift = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_drift', arguments: {} } });
         expect(drift.body.result.content[0].text).toContain('No open collection in RestLab is linked to a project folder');
@@ -215,6 +226,121 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
       await test.step('Turned off, nothing listens', async () => {
         await turnOffAgentServer(page);
         await expect(callMcp(mcpPort, token, { jsonrpc: '2.0', id: 8, method: 'ping' })).rejects.toThrow(/ECONNREFUSED/);
+      });
+    } finally {
+      await turnOffAgentServer(page).catch(() => {});
+      api.closeAllConnections();
+      await new Promise((resolve) => api.close(resolve));
+    }
+  });
+
+  test('it checks the collection for the agent and leaves tests and missing requests for the user to accept', async ({ page, electronApp, createTmpDir, installFakeClipboard }) => {
+    test.setTimeout(2 * 60 * 1000);
+    const collectionsDir = await createTmpDir('agent-server-review');
+    let sends = 0;
+    const api = http.createServer((req, res) => {
+      sends += 1;
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"name":"Ada","token":"supersecret123"}');
+    });
+    const apiPort = await listen(api);
+    const mcpPort = await freePort();
+    const { agentServer, toast, tabs, projectRoutes } = buildCommonLocators(page);
+    const clipboard = await installFakeClipboard(page);
+    const dir = path.join(collectionsDir, 'agentreview');
+    const filesOnDisk = () => fs.readdirSync(dir, { recursive: true }).map(String).sort();
+    const contentsOf = (name: string) => fs.readFileSync(path.join(dir, fs.readdirSync(dir).find((file) => file.startsWith(`${name}.`))!), 'utf8');
+    let token = '';
+    const callTool = async (name: string, args: object = {}) => {
+      const { body } = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } });
+      return { text: body.result.content[0].text as string, isError: Boolean(body.result.isError) };
+    };
+
+    try {
+      await test.step('The server is on and the collection has a good request and one with a variable nobody defines', async () => {
+        await openAgentServerPreferences(page);
+        await agentServer.enabled().click();
+        await agentServer.port().fill(String(mcpPort));
+        await agentServer.port().press('Enter');
+        await expect(agentServer.connection()).toContainText(`Listening on http://127.0.0.1:${mcpPort}/mcp`);
+        await agentServer.copyClaudeCode().click();
+        await expect.poll(() => clipboard.copiedText()).toMatch(/Bearer [A-Za-z0-9_-]{43}"$/);
+        token = /Bearer ([A-Za-z0-9_-]{43})"$/.exec(await clipboard.copiedText())?.[1] || '';
+        await closePreferences(page);
+
+        await createCollection(page, 'agentreview', collectionsDir);
+        await createRequest(page, 'lost', 'agentreview', { url: `http://127.0.0.1:${apiPort}/orders/{{orderNumber}}` });
+        await createRequest(page, 'user', 'agentreview', { url: `http://127.0.0.1:${apiPort}/users/7` });
+      });
+
+      let lostId = '';
+      await test.step('It gets the problems of the collection and where a request takes its values from', async () => {
+        const check = await callTool('check_collections');
+        expect(check.text).toContain('Variable {{orderNumber}} is used in request "lost"');
+        lostId = /request "lost" \(requestId (\S+)\)/.exec(check.text)?.[1] || '';
+        const journey = await callTool('get_request_journey', { requestId: lostId });
+        expect(journey.text).toContain('- {{orderNumber}}: nothing defines it.');
+        expect(sends).toBe(0);
+      });
+
+      await test.step('A project is linked, and the agent takes the user to the missing requests without creating any', async () => {
+        const projectDir = path.join(await createTmpDir('agent-review-project'), 'api');
+        fs.mkdirSync(projectDir, { recursive: true });
+        fs.writeFileSync(path.join(projectDir, 'openapi.json'), JSON.stringify({
+          openapi: '3.0.0', info: { title: 'api', version: '1' }, paths: { '/users/{id}': { get: {}, patch: {} }, '/orders/{id}': { get: {} }, '/invoices': { get: {} } }
+        }));
+        await electronApp.evaluate(({ dialog }, folder) => {
+          (dialog as any).originalShowOpenDialog = dialog.showOpenDialog;
+          dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
+        }, projectDir);
+        try {
+          await openCollectionSettings(page, 'agentreview');
+          await projectRoutes.link().click();
+          await expect(projectRoutes.driftToggle()).toBeVisible();
+        } finally {
+          await electronApp.evaluate(({ dialog }) => {
+            dialog.showOpenDialog = (dialog as any).originalShowOpenDialog;
+          });
+        }
+
+        await openRequest(page, 'agentreview', 'user', { persist: true });
+        const before = filesOnDisk();
+        const { text } = await callTool('propose_missing_requests');
+        expect(text).toContain('Nothing is created yet');
+        await expect(toast.byMessage('Your agent proposes creating 2 missing requests in «agentreview».')).toBeVisible();
+        await expect(page.getByTestId('code-drift-create')).toBeVisible();
+        await expect(page.getByTestId('create-requests-modal')).toHaveCount(0);
+        await page.screenshot({ path: test.info().outputPath('propose-missing-requests.png') });
+        expect(filesOnDisk()).toEqual(before);
+
+        await page.getByTestId('code-drift-create').click();
+        await page.getByTestId('create-requests-modal-submit-btn').click();
+        await expect.poll(() => filesOnDisk().length).toBeGreaterThan(before.length);
+        expect(sends).toBe(0);
+      });
+
+      await test.step('A test made from the good response waits, unsaved, in Tests', async () => {
+        await openRequest(page, 'agentreview', 'user', { persist: true });
+        await sendRequestAndWaitForResponse(page, 200, { timeout: 30000 });
+        const onDisk = contentsOf('user');
+        const { text, isError } = await callTool('propose_response_test', { checkValues: true });
+        expect(isError).toBe(false);
+        expect(text).toContain('It also expects the same value in these fields: "name".');
+        expect(text).not.toContain('Ada');
+        await expect(toast.byMessage('Your agent proposed a test for «user»')).toBeVisible();
+        await expect(tabs.draftIndicator()).toBeVisible();
+        await expect(page.locator('.CodeMirror').filter({ hasText: 'The answer is still right' })).toBeVisible();
+        await page.screenshot({ path: test.info().outputPath('propose-response-test.png') });
+        expect(contentsOf('user')).toBe(onDisk);
+        expect(sends).toBe(1);
+
+        // Only what the user saves reaches the disk, and never the secret of the response.
+        await saveRequest(page);
+        await expect.poll(() => contentsOf('user')).toContain('The answer is still right');
+        expect(contentsOf('user')).toContain('Ada');
+        expect(contentsOf('user')).not.toContain('supersecret123');
+        await sendRequestAndWaitForResponse(page, 200, { timeout: 30000 });
+        await expect(page.getByRole('tab', { name: /^Tests/ }).last()).toBeVisible();
       });
     } finally {
       await turnOffAgentServer(page).catch(() => {});

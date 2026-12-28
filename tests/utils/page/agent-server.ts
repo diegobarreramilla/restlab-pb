@@ -11,6 +11,7 @@ export const buildAgentServerLocators = (page: Page) => ({
   claudeCode: () => page.getByTestId('agent-server-claude-code'),
   copyClaudeCode: () => page.getByTestId('agent-server-claude-code-copy'),
   codex: () => page.getByTestId('agent-server-codex'),
+  tools: () => page.getByTestId('agent-server-tools').getByRole('listitem'),
   regenerate: () => page.getByTestId('agent-server-regenerate')
 });
 

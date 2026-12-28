@@ -8,6 +8,18 @@ import useAgentServerStatus from 'hooks/useAgentServerStatus';
 import { agentCommands, describeAgentServer, maskToken } from 'utils/agent-server';
 import StyledWrapper from './StyledWrapper';
 
+// The tools createTools gives in bruno-electron/src/ipc/agent-server.js.
+const TOOLS = [
+  { name: 'get_last_failure', labelKey: 'AGENT_SERVER.TOOL_GET_LAST_FAILURE' },
+  { name: 'get_drift', labelKey: 'AGENT_SERVER.TOOL_GET_DRIFT' },
+  { name: 'check_collections', labelKey: 'AGENT_SERVER.TOOL_CHECK_COLLECTIONS' },
+  { name: 'get_request_journey', labelKey: 'AGENT_SERVER.TOOL_GET_REQUEST_JOURNEY' },
+  { name: 'rerun_request', labelKey: 'AGENT_SERVER.TOOL_RERUN_REQUEST' },
+  { name: 'propose_request_change', labelKey: 'AGENT_SERVER.TOOL_PROPOSE_REQUEST_CHANGE' },
+  { name: 'propose_response_test', labelKey: 'AGENT_SERVER.TOOL_PROPOSE_RESPONSE_TEST' },
+  { name: 'propose_missing_requests', labelKey: 'AGENT_SERVER.TOOL_PROPOSE_MISSING_REQUESTS' }
+];
+
 // The local MCP server the user's own coding agent calls: off until turned on here.
 const AgentServer = () => {
   const { t } = useTranslation();
@@ -54,6 +66,16 @@ const AgentServer = () => {
         <div className="agent-item-body">
           <p className="agent-description">{t('AGENT_SERVER.DESCRIPTION')}</p>
           <p className="agent-description">{t('AGENT_SERVER.TOOLS')}</p>
+          <ul className="agent-description agent-tools" data-testid="agent-server-tools">
+            {TOOLS.map(({ name, labelKey }) => (
+              <li key={name}>
+                <code>{name}</code>
+                {' '}
+                {t(labelKey)}
+              </li>
+            ))}
+          </ul>
+          <p className="agent-description">{t('AGENT_SERVER.TOOLS_PERMISSION')}</p>
           {status.error ? (
             <p className="agent-error" data-testid="agent-server-error">
               {t(status.error === 'port-in-use' ? 'AGENT_SERVER.PORT_IN_USE' : 'AGENT_SERVER.START_FAILED', { port: status.port })}

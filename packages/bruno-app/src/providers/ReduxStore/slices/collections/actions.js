@@ -4292,19 +4292,19 @@ export const answerAgentServerMissingRequests = (id, { collectionName } = {}) =>
 export const answerAgentServerJourney = (id, { requestId } = {}) => async (dispatch, getState) => {
   const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
   try {
-    const found = findAgentRequest(getState().collections.collections, requestId);
-    if (!found) return await reply({ error: RERUN_ERRORS.notFound });
-    const { collection } = found;
+    const found = findNamedOrOnScreen(getState(), requestId);
+    if (!found) return await reply({ error: requestId ? RERUN_ERRORS.notFound : NOT_ON_SCREEN });
+    const { collection, item: { uid: itemUid } } = found;
     const requestOf = (uid) => {
       const item = findItemInCollection(collection, uid);
       const folders = getTreePathFromCollectionToItem(collection, item).filter(isItemAFolder).map(({ name }) => name);
       const { method, url } = (item.draft || item).request;
       return driftRequestForAgent({ uid, name: item.name, folders, method, url: url || '' });
     };
-    const { origins, before, after } = threadOf(collection, requestId);
+    const { origins, before, after } = threadOf(collection, itemUid);
     return await reply({
       answer: {
-        request: requestOf(requestId),
+        request: requestOf(itemUid),
         uses: origins.map(({ name, from, giver, hasValue }) => ({ name, from, hasValue, ...(giver && { giver: requestOf(giver) }) })),
         before: before.map(requestOf),
         after: after.map(({ to, names }) => ({ request: requestOf(to), names }))
@@ -4325,6 +4325,11 @@ const findItemNow = (getState, collectionUid, itemUid) => {
   const item = collection && findItemInCollection(collection, itemUid);
   return item ? { collection, item } : null;
 };
+
+// The request the agent names or, when it names none, the one the user has on screen.
+const findNamedOrOnScreen = ({ collections, tabs }, requestId) => findAgentRequest(collections.collections, requestId || tabs.activeTabUid);
+
+const NOT_ON_SCREEN = 'The user has no HTTP or GraphQL request on screen in RestLab. Ask them to open it, or give its requestId.';
 
 const RERUN_ERRORS = {
   notFound: 'RestLab has no open HTTP or GraphQL request with that id.',
@@ -4473,9 +4478,9 @@ export const answerAgentServerProposal = (id, { requestId, summary, change } = {
 export const answerAgentServerResponseTest = (id, { requestId, checkValues } = {}) => async (dispatch, getState) => {
   const reply = (payload) => callIpc('renderer:agent-server:answer', { id, ...payload });
   try {
-    const { collections, globalEnvironments } = getState();
-    const found = findAgentRequest(collections.collections, requestId);
-    if (!found) return await reply({ error: RERUN_ERRORS.notFound });
+    const { globalEnvironments } = getState();
+    const found = findNamedOrOnScreen(getState(), requestId);
+    if (!found) return await reply({ error: requestId ? RERUN_ERRORS.notFound : NOT_ON_SCREEN });
     const { collection, item } = found;
     const obstacle = proposalObstacle(getState(), item);
     if (obstacle) return await reply({ error: obstacle });
@@ -4501,6 +4506,7 @@ export const answerAgentServerResponseTest = (id, { requestId, checkValues } = {
     toast(i18n.t('AGENT_SERVER.TEST_PROPOSED', { name: item.name }), { duration: 10000 });
     return await reply({
       answer: {
+        requestId: item.uid,
         requestName: item.name,
         status: check.status,
         checksBody: Boolean(check.schema) || check.text !== undefined,
