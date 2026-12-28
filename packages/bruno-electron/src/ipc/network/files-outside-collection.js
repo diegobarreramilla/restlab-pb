@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { dialog } = require('electron');
 const { t } = require('../../i18n');
+const { oneLine } = require('../../utils/one-line');
 
 // Collections whose files outside their folder the user agreed to send, until RestLab closes.
 const approvedCollections = new Set();
@@ -76,9 +77,9 @@ const confirmFilesOutsideCollection = async ({ mainWindow, item, requestData, co
     cancelId: 1,
     message: t(files.length === 1 ? 'FILES_OUTSIDE_COLLECTION.MESSAGE_ONE_FILE' : 'FILES_OUTSIDE_COLLECTION.MESSAGE_SEVERAL_FILES', {
       count: files.length,
-      collection: collection.name || ''
+      collection: oneLine(collection.name)
     }),
-    detail: `${files.join('\n')}\n\n${t('FILES_OUTSIDE_COLLECTION.DETAIL')}`
+    detail: `${files.map(oneLine).join('\n')}\n\n${t('FILES_OUTSIDE_COLLECTION.DETAIL')}`
   });
   if (response !== 0) return false;
 

@@ -70,7 +70,13 @@ export const isSensitiveName = (name: string) => !NOT_A_CREDENTIAL_SUFFIX.test(n
 
 const VALUE_PATTERNS: { kind: SecretFindingKind; severity: SecretFindingSeverity; re: RegExp }[] = [
   { kind: 'private-key', severity: 'high', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
-  { kind: 'jwt', severity: 'high', re: /\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/ },
+  // The start of a long word is read whole. From inside it (`token-eyJ…`) only so far: a hostile text could otherwise
+  // make every one of its dashes a new start, each read to the end.
+  {
+    kind: 'jwt',
+    severity: 'high',
+    re: /(?:(?<![A-Za-z0-9_-])eyJ[A-Za-z0-9_-]{8,}|\beyJ[A-Za-z0-9_-]{8,1000})\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/
+  },
   {
     kind: 'provider-token',
     severity: 'high',
