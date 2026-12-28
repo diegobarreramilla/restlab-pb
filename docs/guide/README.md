@@ -54,6 +54,8 @@ The same comparison runs in a terminal or in CI, and exits with code 14 when the
 restlab check --drift ../my-api
 ```
 
+`restlab routes ../my-api` lists the requests that are missing. Add `--create` to create them, or `--complete` with the file of a request to add what its route requires.
+
 ## Following a value from one request to the next
 
 A request often needs something another one answered: the token of the login, the id of the order just created. RestLab reads that from the collection itself, with nothing to draw or set up: a request **gives** the variables it saves after its response (in its variables, or with `bru.setVar` and `bru.setEnvVar` in a script) and **uses** the ones written as `{{name}}`.
@@ -63,7 +65,7 @@ A request often needs something another one answered: the token of the login, th
 - The count of values opens a table with each one, what it is now and where it comes from. Secrets stay hidden.
 - The **Journey** module (Alt+8) shows the whole collection joined that way. Choose a request to see what it takes and gives, and to send everything up to it.
 - To repeat a path as a test, choose its last request there. **Open in Runs** prepares a run with only those steps, in order. **Copy command** gives the same for the terminal or CI, with the environment you have chosen. Add tests or assertions to the steps: without them, a step passes whenever the server answers, even with an error code. The command reads the saved files, and secret values are not in them: pass those with `--env-var name=value`.
-- In Runs, RestLab warns when a request goes before the one that gives it a value, and **Sort** puts them in order. The requests you choose and their order stay on your computer for the next time you open the app; **Reset**, above the list, goes back to all of them. They are not written to the files, so a run of the whole collection in the terminal follows the order of the collection.
+- In Runs, RestLab warns when a request goes before the one that gives it a value, and **Sort** puts them in order. The requests you choose and their order stay on your computer for the next time you open the app; **Reset**, above the list, goes back to all of them. They are not written to the files, so a run of the whole collection in the terminal follows the order of the collection. Add `--sort-by-values` to `restlab run` to put them in order there too.
 - When the server answers 401 and the credentials come from another request, the response offers **Send “Log in” and repeat**: it sends that request, and then yours with the new token. It names what it will send, and sends nothing until you press it.
 - The Journey module also finds **possible connections**: HTTP and GraphQL requests that send a fixed value found in the response of another one, received since you opened the app or saved as an example. Choose which ones to connect, and then save the requests. The ones marked as doubtful match only by name or by a very common value, so they start unchosen. Values set in the collection or a folder, and XML or text bodies, are not looked at.
 
@@ -109,7 +111,7 @@ The **Request Log** shows each call, the response that was chosen and why. Mock 
 
 *Preferences › Agent* turns on a local MCP server that Claude Code, Codex, Cursor or another agent you already use can call. It is off by default, listens only on `127.0.0.1` and asks for a token; the same screen gives the command or the configuration to copy.
 
-The agent can read the last failed request (with the server's log lines and the route in your code) and the differences between your requests and the project, with secret values hidden. It can also send a request again exactly as you last sent it, and propose a change to one. A sent POST, PUT or DELETE changes data on your server again. A proposed change stays unsaved until you review it.
+The agent can read the last failed request (with the server's log lines and the route in your code) and the differences between your requests and the project, with secret values hidden. It can also check the open collections for problems and see where a request takes its values from: it gets names, never the values of variables. It can send a request again exactly as you last sent it, and propose a change to one or a test made from its last response. A sent POST, PUT or DELETE changes data on your server again. What it proposes stays unsaved until you review it. When routes of your project have no request, it can take you to the collection's *Overview*, where you choose which to create.
 
 ## Testing authorization
 
