@@ -7,11 +7,14 @@ const { APP_NAME } = require('./branding');
 const { applyInstalledUserDataPath } = require('./utils/user-data-path');
 
 const { disableSpellcheckInEverySession } = require('./utils/spellcheck');
+const { restrictPermissionsInEverySession } = require('./utils/web-permissions');
+const { getAppUrl, isAppUrl, restrictIpcToAppFrames } = require('./utils/trusted-url');
 
 // Before any require below can create a store under userData
 applyInstalledUserDataPath(require('electron').app, APP_NAME);
 // Before the first session exists, so none of them downloads dictionaries
 disableSpellcheckInEverySession(require('electron').app);
+restrictPermissionsInEverySession(require('electron').app, (webContents) => isAppUrl(webContents.getURL()));
 const { initializeShellEnv, waitForShellEnv } = require('./store/shell-env-state');
 const { percentageToZoomLevel } = require('@usebruno/common');
 const { isBenchmarkEnabled } = require('./utils/benchmark');
@@ -26,7 +29,6 @@ if (isDev) {
 
 const { BrowserWindow, app, session, Menu, globalShortcut, ipcMain, nativeTheme, shell } = require('electron');
 const { setContentSecurityPolicy } = require('electron-util');
-const { getAppUrl, isAppUrl, restrictIpcToAppFrames } = require('./utils/trusted-url');
 
 // NOTE(security): Must run before any ipcMain.handle/on registration below.
 restrictIpcToAppFrames(ipcMain);
@@ -126,7 +128,7 @@ const contentSecurityPolicy = [
   'connect-src \'self\'',
   'font-src \'self\' https: data:;',
   'frame-src data:',
-  'script-src \'self\' data:',
+  'script-src \'self\'',
   // this has been commented out to make oauth2 work
   // "form-action 'none'",
   // Images of other servers can be shown in the documentation, but only the ones the user asks to load:
