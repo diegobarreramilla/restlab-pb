@@ -48,7 +48,7 @@ const readSpringRoutes = (files) => {
   const routes = [];
 
   for (const file of files) {
-    if (!/\.(java|kt)$/.test(file.path)) continue;
+    if (!/\.(java|kt)$/.test(file.path) || !/@(Rest)?Controller\b/.test(file.content)) continue;
     const content = withoutComments(file.content);
     if (!/@(Rest)?Controller\b/.test(content)) continue;
 

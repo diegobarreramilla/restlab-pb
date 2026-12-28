@@ -88,6 +88,7 @@ async function buildSymlinkFixture(format: Format, fileCacheEnabled: boolean): P
 
     const preferences = {
       lastOpenedCollections: [collectionPath],
+      fileCacheTurnedOn: true,
       preferences: {
         cache: {
           file: { enabled: fileCacheEnabled }

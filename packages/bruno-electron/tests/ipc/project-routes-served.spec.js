@@ -7,9 +7,12 @@ jest.mock('../../src/ipc/openapi-discovery', () => ({ discoverOpenApiSpec: jest.
 
 const { discoverOpenApiSpec } = require('../../src/ipc/openapi-discovery');
 const { readServedDescription } = require('../../src/ipc/project-routes');
+const { closeProjectReader } = require('../../src/services/project-routes/reader');
 const { createServedDescriptionsStore } = require('../../src/services/project-routes/served-descriptions');
 
 describe('renderer:project-routes:read-server', () => {
+  afterAll(closeProjectReader);
+
   let root;
   let project;
   let descriptions;

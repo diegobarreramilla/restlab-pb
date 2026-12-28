@@ -6,6 +6,7 @@
  */
 
 import React from 'react';
+import { setupCodeMirrorResizeRefresh } from 'utils/codemirror/resize';
 import StyledWrapper from './StyledWrapper';
 import yamlPlugin from './Plugins/Yaml/index';
 import i18n from 'src/i18n';
@@ -84,6 +85,8 @@ export default class CodeEditor extends React.Component {
       if (cmInput) {
         cmInput.classList.add('mousetrap');
       }
+
+      this.cleanupResizeRefresh = setupCodeMirrorResizeRefresh(editor, this._node);
     }
   }
 
@@ -99,12 +102,17 @@ export default class CodeEditor extends React.Component {
     if (this.props.theme !== prevProps.theme && this.editor) {
       this.editor.setOption('theme', this.props.theme === 'dark' ? 'monokai' : 'default');
     }
+    // Not on every update: a refresh can move the scroll.
+    if (this.props.font !== prevProps.font && this.editor) {
+      this.editor.refresh();
+    }
     this.ignoreChangeEvent = false;
   }
 
   componentWillUnmount() {
     if (this.editor) {
       this.editor.off('change', this._onEdit);
+      this.cleanupResizeRefresh();
       const editorElement = this.editor.getWrapperElement();
       if (editorElement && editorElement.parentNode) {
         editorElement.parentNode.removeChild(editorElement);
@@ -115,9 +123,6 @@ export default class CodeEditor extends React.Component {
   }
 
   render() {
-    if (this.editor) {
-      this.editor.refresh();
-    }
     return (
       <StyledWrapper
         className="h-full w-full graphiql-container"

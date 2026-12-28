@@ -90,6 +90,7 @@ const readExpressRoutes = (files) => {
   const found = [];
 
   for (const file of sources) {
+    if (!/express|Router/.test(file.content)) continue;
     const content = withoutComments(file.content);
     if (!/express|Router/.test(content)) continue;
     const receivers = receiversOf(content);

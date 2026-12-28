@@ -99,7 +99,7 @@ const defaultPreferences = {
       enabled: false
     },
     file: {
-      enabled: false
+      enabled: true
     }
   },
   ai: {
@@ -301,6 +301,18 @@ class PreferencesStore {
       name: 'preferences',
       clearInvalidConfig: true
     });
+    this.turnOnFileCacheOnce();
+  }
+
+  // Saving any preference writes them all, so a stored `false` may only be the default of an earlier version.
+  // The mark is kept outside `preferences`, which the interface overwrites, so turning the cache off afterwards lasts.
+  turnOnFileCacheOnce() {
+    if (this.store.get('fileCacheTurnedOn', false)) return;
+
+    if (get(this.store.get('preferences', {}), 'cache.file.enabled') === false) {
+      this.store.set('preferences.cache.file.enabled', true);
+    }
+    this.store.set('fileCacheTurnedOn', true);
   }
 
   getPreferences() {

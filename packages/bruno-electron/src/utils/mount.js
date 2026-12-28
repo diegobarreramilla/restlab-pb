@@ -4,11 +4,11 @@ const crypto = require('node:crypto');
 const { posixifyPath } = require('./filesystem');
 
 const DENY_DIRS = new Set(['node_modules', '.git', '.svn', '.hg', '.bruno']);
+// mock-server data, only at the collection root
+const MOCKS_DIR = 'mocks';
 const DEFAULT_DENYLIST = ['**/.DS_Store', '**/Thumbs.db'];
 
 const sha256 = (input) => crypto.createHash('sha256').update(input).digest('hex');
-const hashFile = (absPath) => sha256(fs.readFileSync(absPath));
-const hashFileAsync = async (absPath) => sha256(await fs.promises.readFile(absPath));
 const idForAbsolutePath = (absolutePath) => sha256(posixifyPath(absolutePath)).slice(0, 21);
 const uidForSeed = (seed) => sha256(seed).slice(0, 21);
 
@@ -39,8 +39,9 @@ const isDenied = (relativePathPosix, patterns) => {
   return false;
 };
 
-const walk = (root, denylist) => {
-  const out = [];
+const walk = (root, denylist, { skipUnreadable = false } = {}) => {
+  const files = [];
+  const directories = [];
   const visited = new Set();
   const visit = (absDir, relDir) => {
     let canonicalDir;
@@ -52,7 +53,15 @@ const walk = (root, denylist) => {
     if (visited.has(canonicalDir)) return;
     visited.add(canonicalDir);
 
-    const entries = fs.readdirSync(absDir, { withFileTypes: true });
+    let entries;
+    try {
+      entries = fs.readdirSync(absDir, { withFileTypes: true });
+    } catch (err) {
+      if (skipUnreadable) return;
+      throw err;
+    }
+    if (relDir) directories.push(relDir);
+
     for (const entry of entries) {
       const childAbs = path.join(absDir, entry.name);
       const childRel = relDir ? path.join(relDir, entry.name) : entry.name;
@@ -72,19 +81,20 @@ const walk = (root, denylist) => {
 
       if (isDir) {
         if (DENY_DIRS.has(entry.name)) continue;
+        if (!relDir && entry.name === MOCKS_DIR) continue;
         if (matchesPlainPrefix(posixifyPath(childRel), denylist)) continue;
         visit(childAbs, childRel);
       } else if (isFile) {
         if (isDenied(posixifyPath(childRel), denylist)) continue;
-        out.push({ relativePath: childRel, absolutePath: childAbs });
+        files.push({ relativePath: childRel, absolutePath: childAbs });
       }
     }
   };
   visit(root, '');
-  return out;
+  return { files, directories };
 };
 
-const COLLECTION_ROOT_BASENAMES = new Set(['collection.bru', 'collection.yml', 'opencollection.yml']);
+const COLLECTION_ROOT_BASENAMES = new Set(['collection.bru', 'opencollection.yml']);
 const FOLDER_ROOT_BASENAMES = new Set(['folder.bru', 'folder.yml']);
 const BRUNO_CONFIG_BASENAME = 'bruno.json';
 const ENVIRONMENTS_DIR = 'environments';
@@ -121,8 +131,7 @@ module.exports = {
   FOLDER_ROOT_BASENAMES,
   BRUNO_CONFIG_BASENAME,
   ENVIRONMENTS_DIR,
-  hashFile,
-  hashFileAsync,
+  sha256,
   posixifyPath,
   idForAbsolutePath,
   uidForSeed,

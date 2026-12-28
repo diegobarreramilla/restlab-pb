@@ -6,13 +6,16 @@ const JobType = Object.freeze({
   ParseFile: 'parse-file'
 });
 
+// Each worker spends about 200 ms loading the parsers, so past four of them starting up costs more than it saves.
+const MAX_WORKERS = 4;
+
 const WORKER_FILE = path.join(__dirname, 'worker.js');
 
 class Pool {
   #pool;
 
   constructor({ size } = {}) {
-    const workers = Math.max(1, size ?? os.availableParallelism());
+    const workers = Math.max(1, size ?? Math.min(MAX_WORKERS, os.availableParallelism()));
     this.#pool = workerpool.pool(WORKER_FILE, {
       maxWorkers: workers,
       workerType: 'thread',

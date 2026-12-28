@@ -138,7 +138,7 @@ get {
     });
   });
 
-  test('Should hide ignored folders when file cache is enabled', async ({
+  test('Should hide ignored folders when file cache is disabled', async ({
     launchElectronApp,
     createTmpDir,
     collectionFixturePath
@@ -149,6 +149,7 @@ get {
     fs.writeFileSync(
       path.join(userDataPath, 'preferences.json'),
       JSON.stringify({
+        fileCacheTurnedOn: true,
         preferences: {
           onboarding: {
             hasLaunchedBefore: true,
@@ -156,7 +157,7 @@ get {
           },
           cache: {
             file: {
-              enabled: true
+              enabled: false
             }
           }
         }

@@ -53,6 +53,22 @@ describe('readProjectRoutes', () => {
     expect(result.spec.info.title).toBe('Real');
   });
 
+  it('reads the code when the description only points at other files', async () => {
+    expressProject();
+    write(root, 'docs/openapi.json', '{"openapi":"3.0.0","paths":{"/users":{"$ref":"paths/users.json"}}}');
+
+    await expect(readProjectRoutes(root)).resolves.toMatchObject({ source: 'code', routeCount: 2 });
+  });
+
+  it('reads a project of thousands of files to the end', async () => {
+    expressProject();
+    fs.mkdirSync(path.join(root, 'src/a-lib'));
+    for (let index = 0; index < 7000; index += 1) fs.writeFileSync(path.join(root, 'src/a-lib', `part-${index}.js`), 'module.exports = 1;\n');
+    write(root, 'src/z/deep/admin.js', `const express = require('express');\nconst app = express();\napp.get('/admin', panel);\n`);
+
+    await expect(readProjectRoutes(root)).resolves.toMatchObject({ routeCount: 3, truncated: false });
+  });
+
   it('says how the framework can publish a complete description of its own', async () => {
     write(root, 'requirements.txt', 'fastapi==0.110\nuvicorn\n');
     write(root, 'main.py', 'from fastapi import FastAPI\napp = FastAPI()\n\n@app.get("/items/{item_id}")\ndef item(item_id: int): ...\n');

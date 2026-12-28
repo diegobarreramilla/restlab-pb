@@ -38,6 +38,30 @@ describe('last commits of route files', () => {
     expect(commits['src/users.js'].uncommitted).toBe(false);
   });
 
+  it('takes a name with brackets as that file, not as a pattern', async () => {
+    fs.writeFileSync(path.join(dir, 'src', '[id].js'), 'one\n');
+    run('add', '.');
+    run('commit', '-q', '-m', 'Add one user');
+    fs.writeFileSync(path.join(dir, 'src', 'd.js'), 'one\n');
+    run('add', '.');
+    run('commit', '-q', '-m', 'Another file');
+    fs.writeFileSync(path.join(dir, 'src', 'd.js'), 'edited\n');
+    const commits = await lastCommitsOf(dir, ['src/[id].js']);
+    expect(commits['src/[id].js']).toMatchObject({ message: 'Add one user', uncommitted: false });
+  });
+
+  it('reads names with spaces and accents, and a file renamed since its last commit', async () => {
+    fs.writeFileSync(path.join(dir, 'src', 'año nuevo.js'), 'one\n');
+    run('add', '.');
+    run('commit', '-q', '-m', 'New year');
+    run('mv', 'src/users.js', 'src/people.js');
+    fs.writeFileSync(path.join(dir, 'src', 'año nuevo.js'), 'two\n');
+    const commits = await lastCommitsOf(dir, ['src/año nuevo.js', 'src/users.js', 'src/people.js']);
+    expect(commits['src/año nuevo.js']).toMatchObject({ message: 'New year', uncommitted: true });
+    expect(commits['src/users.js'].uncommitted).toBe(true);
+    expect(commits['src/people.js']).toBe(null);
+  });
+
   it('reads nothing in a repository that runs commands from its own configuration until it is trusted', async () => {
     run('config', 'core.sshCommand', 'echo');
     expect(await lastCommitsOf(dir, ['src/users.js'])).toEqual({ 'src/users.js': null });

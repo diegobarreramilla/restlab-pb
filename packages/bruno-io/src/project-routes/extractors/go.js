@@ -21,15 +21,18 @@ const toOpenApiPath = (path) => path
 const folderOf = (path) => path.split('/').slice(0, -1).join('/');
 
 const readGoRoutes = (files) => {
-  const sources = files
-    .filter((file) => file.path.endsWith('.go') && !file.path.endsWith('_test.go'))
+  const goFiles = files.filter((file) => file.path.endsWith('.go') && !file.path.endsWith('_test.go'));
+  if (!goFiles.some((file) => LIBRARY.test(file.content))) return [];
+
+  const sources = goFiles
     .map((file) => ({
       path: file.path,
       folder: folderOf(file.path),
       // `r.With(auth).Get(...)` and `r.StrictSlash(true)` stay on the same router, with the same prefix.
       content: blankComments(file.content).replace(/\.(?:With|StrictSlash|UseEncodedPath|SkipClean)\((?:[^()\n]|\([^()\n]*\))*\)/g, (text) => ' '.repeat(text.length))
-    }));
-  if (!sources.some((file) => LIBRARY.test(file.content))) return [];
+    }))
+    .map((file) => ({ ...file, usesLibrary: LIBRARY.test(file.content) }));
+  if (!sources.some((file) => file.usesLibrary)) return [];
 
   // A node is a router value: `parents` says where its paths hang, each with the prefix it adds there.
   const newNode = (known = true) => ({ parents: [], known, unsure: false });
@@ -37,15 +40,32 @@ const readGoRoutes = (files) => {
     if (node && parent && node !== parent) node.parents.push({ parent, prefix, unknown });
   };
 
-  // Text constants, by package folder.
-  const constants = new Map();
+  const byFolder = new Map();
   for (const { folder, content } of sources) {
-    for (const match of content.matchAll(/^[ \t]*(?:(?:const|var)[ \t]+)?(\w+)(?:[ \t]+string)?[ \t]*=[ \t]*("[^"\n]*"|`[^`\n]*`)[ \t]*$/gm)) constants.set(`${folder}#${match[1]}`, plainString(match[2]));
+    if (!byFolder.has(folder)) byFolder.set(folder, []);
+    byFolder.get(folder).push(content);
   }
+  const constantsByFolder = new Map();
+  const constantsOf = (folder) => {
+    if (constantsByFolder.has(folder)) return constantsByFolder.get(folder);
+    const constants = new Map();
+    for (const content of byFolder.get(folder)) {
+      for (const match of content.matchAll(/^[ \t]*(?:(?:const|var)[ \t]+)?(\w+)(?:[ \t]+string)?[ \t]*=[ \t]*("[^"\n]*"|`[^`\n]*`)[ \t]*$/gm)) constants.set(match[1], plainString(match[2]));
+    }
+    constantsByFolder.set(folder, constants);
+    return constants;
+  };
+  // `routes.Users`: the constant `Users` of the package `routes`, wherever its folder is.
+  const constantOfPackage = (expression) => {
+    const [, packageName, name] = expression.match(/^(\w+)\.(\w+)$/) || [];
+    if (!packageName) return undefined;
+    const home = [...byFolder.keys()].find((folder) => folder.endsWith(`/${packageName}`) && constantsOf(folder).has(name));
+    return home && constantsOf(home).get(name);
+  };
   const textOf = (expression, folder) => {
     let text = '';
     for (const piece of String(expression ?? '').split(/\s*\+\s*(?=["`\w])/)) {
-      const value = plainString(piece) ?? constants.get(`${folder}#${piece.trim()}`) ?? [...constants].find(([key]) => /^\w+\.\w+$/.test(piece.trim()) && key.endsWith(`/${piece.trim().replace('.', '#')}`))?.[1];
+      const value = plainString(piece) ?? constantsOf(folder).get(piece.trim()) ?? constantOfPackage(piece.trim());
       if (value === undefined) return undefined;
       text += value;
     }
@@ -89,7 +109,10 @@ const readGoRoutes = (files) => {
   const calls = [];
 
   const functionsByName = new Map();
-  for (const fn of functions) functionsByName.set(fn.name, [...(functionsByName.get(fn.name) || []), fn]);
+  for (const fn of functions) {
+    if (!functionsByName.has(fn.name)) functionsByName.set(fn.name, []);
+    functionsByName.get(fn.name).push(fn);
+  }
 
   // The functions a call may reach. `sure` is false when the code does not say which of several it is.
   const reached = (expression, fn, wants) => {
@@ -277,8 +300,8 @@ const readGoRoutes = (files) => {
   };
 
   for (const { content, folder } of sources) {
-    for (const match of content.matchAll(/^(?:var[ \t]+|[ \t]+)?(\w+)[ \t]*(?:[^=\n]+)?=[ \t]*(?=(?:gin|echo|fiber|chi|mux|http)\.New|gin\.Default)/gm)) {
-      if (/^var/.test(match[0]) && NEW_ROUTER.test(content.slice(match.index + match[0].length))) packageScope.set(`${folder}#${match[1]}`, newNode());
+    for (const match of content.matchAll(/^var[ \t]+(\w+)[ \t]*(?:[^=\n]+)?=[ \t]*(?=(?:gin|echo|fiber|chi|mux|http)\.New|gin\.Default)/gm)) {
+      if (NEW_ROUTER.test(content.slice(match.index + match[0].length))) packageScope.set(`${folder}#${match[1]}`, newNode());
     }
     for (const match of content.matchAll(new RegExp(`^var[ \\t]+(\\w+)[ \\t]+${ROUTER_TYPE}[ \\t]*$`, 'gm'))) packageScope.set(`${folder}#${match[1]}`, newNode());
   }
@@ -287,7 +310,7 @@ const readGoRoutes = (files) => {
     for (const [, name] of fn.file.content.slice(fn.from, fn.end).matchAll(/\b(\w+)\(/g)) if (routerFunctions.has(name)) return true;
     return false;
   };
-  functions.filter((fn) => LIBRARY.test(fn.file.content) || fn.routers.size || fn.returnsRouter || callsRouterFunction(fn)).forEach(walk);
+  functions.filter((fn) => fn.file.usesLibrary || fn.routers.size || fn.returnsRouter || callsRouterFunction(fn)).forEach(walk);
   calls.forEach((run) => run());
 
   /** Every whole prefix a router ends up with; more than one when it is handed out more than once. */

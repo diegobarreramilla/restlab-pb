@@ -19,7 +19,7 @@ const Cache = () => {
   const dispatch = useDispatch();
   const { theme } = useTheme();
 
-  const fileCacheEnabled = get(preferences, 'cache.file.enabled', false);
+  const fileCacheEnabled = get(preferences, 'cache.file.enabled', true);
   const sslSessionEnabled = get(preferences, 'cache.sslSession.enabled', false);
 
   const { size: fileCacheSize, clear: clearFileCache } = useFileCache();
@@ -71,7 +71,6 @@ const Cache = () => {
         <div className="cache-item-header">
           <div className="cache-item-title-group">
             <span className="cache-item-title">{t('PREFERENCES.FILE_CACHE')}</span>
-            <span className="beta-badge">{t('COMMON.BETA')}</span>
           </div>
           <ToggleSwitch
             data-testid="cache.file.enabled"

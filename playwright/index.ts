@@ -18,6 +18,8 @@ const PREFERENCES_FILE = 'preferences.json';
  *   - Note: arrays are merged by index, not concatenated. (e.g. lastOpenedCollections, lastOpenedWorkspaces, etc.)
  */
 const defaultPreferences = {
+  // Without it the first launch would turn on the file cache of a spec that asks for it off.
+  fileCacheTurnedOn: true,
   preferences: {
     onboarding: {
       hasLaunchedBefore: true,

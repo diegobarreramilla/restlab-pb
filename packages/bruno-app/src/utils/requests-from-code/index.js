@@ -44,15 +44,18 @@ const howRequestsCall = (routes, items) => {
   const servers = [];
   const starts = [];
   const bases = [];
+  const routesByMethod = new Map();
+  routes.forEach((route) => {
+    if (!routesByMethod.has(route.method)) routesByMethod.set(route.method, []);
+    routesByMethod.get(route.method).push({ route, declared: segmentsOf(route.path) });
+  });
   for (const { request, isTransient } of flattenRequests(items)) {
     if (isTransient) continue;
     const { base, path } = splitTypedUrl(request.url);
     if (!base) continue;
     bases.push(base);
     const called = segmentsOf(path);
-    const [closest] = routes
-      .filter((route) => route.method === String(request.method || 'GET').toUpperCase())
-      .map((route) => ({ route, declared: segmentsOf(route.path) }))
+    const [closest] = (routesByMethod.get(String(request.method || 'GET').toUpperCase()) || [])
       .filter(({ declared }) => endsAlike(declared, called))
       .sort((a, b) => Math.abs(a.declared.length - called.length) - Math.abs(b.declared.length - called.length));
     if (!closest) continue;

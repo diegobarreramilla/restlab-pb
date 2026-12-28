@@ -7,7 +7,7 @@ const manager = new MountManager();
 const registerMountIpc = () => {
   ipcMain.handle(
     'renderer:mount-collection-v2',
-    async (event, { collectionUid, collectionPathname, brunoConfig }) => {
+    async (event, { collectionUid, collectionPathname, brunoConfig, workspacePathname }) => {
       const span = createSpan('mount-collection-v2', { collectionPathname });
       checkpoint('mount-collection-start', { collectionPathname });
 
@@ -22,7 +22,7 @@ const registerMountIpc = () => {
           loading: (isLoading) => send('main:collection-loading-state-updated-v2', { collectionUid, isLoading }),
           config: (brunoConfig) => send('main:bruno-config-update-v2', { collectionUid, brunoConfig })
         };
-        const result = await manager.mount({ win, collectionPath: collectionPathname, collectionUid, brunoConfig, emit });
+        const result = await manager.mount({ win, collectionPath: collectionPathname, collectionUid, brunoConfig, workspacePathname, emit });
 
         checkpoint('mount-collection-end', { collectionPathname });
         return result;

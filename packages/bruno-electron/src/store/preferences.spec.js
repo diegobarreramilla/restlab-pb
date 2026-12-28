@@ -21,13 +21,16 @@ const MUST_DEFAULT_TO_FALSE = [
   'ai.autocomplete.enabled',
   'ai.providers.*.enabled',
   'autoSave.enabled',
-  'cache.sslSession.enabled',
-  'cache.file.enabled'
+  'cache.sslSession.enabled'
 ];
 
 // Flags that are legitimately `true` by default. Each entry needs a reason: this is not a
 // "known failures" list, it is a decision that is safe for every user without asking.
 const ALLOWED_TRUE = new Map([
+  [
+    'cache.file.enabled',
+    'Performance: a local copy of the collections already on disk, checked against them each time one is opened. Nothing leaves the computer.'
+  ],
   [
     'request.keepDefaultCaCertificates.enabled',
     'Security: trusting the OS certificate store is the safe default; turning it off would make TLS fail, not protect anyone.'

@@ -3,7 +3,8 @@ const {
   posixifyPath,
   idForAbsolutePath,
   uidForSeed,
-  defaultClassify
+  defaultClassify,
+  ENVIRONMENTS_DIR
 } = require('../../utils/mount');
 const { sizeInMB } = require('../../utils/filesystem');
 
@@ -159,6 +160,7 @@ const buildTree = (collectionPath, parserResults, options = {}) => {
   const uidOverrides = options.uidOverrides;
   const uidFor = options.uidFor || idForAbsolutePath;
   const transientEntries = options.transientEntries || [];
+  const directories = options.directories || [];
 
   const tree = {
     pathname: collectionPath,
@@ -199,6 +201,11 @@ const buildTree = (collectionPath, parserResults, options = {}) => {
     } else {
       requests.push({ relativePath, entry });
     }
+  }
+
+  for (const directory of directories) {
+    if (directory === ENVIRONMENTS_DIR) continue;
+    ensureFolder(collectionPath, tree.items, directory.split(path.sep), uidFor);
   }
 
   for (const { relativePath, entry } of requests) {
