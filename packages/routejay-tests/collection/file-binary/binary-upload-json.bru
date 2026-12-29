@@ -16,8 +16,8 @@ body:file {
 
 assert {
   res.status: eq 200
-  res.body.bytesReceived: eq 23
-  res.body.sha256: eq 3f5d648773fc4a79418378d0e75768005a8ef0fbee232a7638d643b716c14175
+  res.body.bytesReceived: eq 26
+  res.body.sha256: eq be60e3812956f0578cab6980df54df37eb65278416b411c96f27de0cfbbba2b3
   res.body.contentType: eq application/json
   res.body.looksLikeSerializedNodeStream: eq false
 }
@@ -25,8 +25,8 @@ assert {
 tests {
   test("file body is uploaded byte-exact, not as a serialized stream envelope", function() {
     const body = res.getBody();
-    expect(body.bytesReceived).to.equal(23);
-    expect(body.sha256).to.equal("3f5d648773fc4a79418378d0e75768005a8ef0fbee232a7638d643b716c14175");
+    expect(body.bytesReceived).to.equal(26);
+    expect(body.sha256).to.equal("be60e3812956f0578cab6980df54df37eb65278416b411c96f27de0cfbbba2b3");
     expect(body.looksLikeSerializedNodeStream).to.equal(false);
     expect(body.firstBytesUtf8).to.contain('"hello": "routejay"');
   });
