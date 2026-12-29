@@ -235,6 +235,24 @@ describe('Git remote on workspace collections', () => {
     expect(gitignore).toContain('node_modules');
   });
 
+  test('reuses the block of a workspace made with Bruno', async () => {
+    ensureCollectionDir('collections/api');
+    ensureCollectionDir('collections/web');
+    writeYml([collection('API', 'collections/api', { remote: 'https://github.com/x/api' }), collection('Web', 'collections/web')]);
+    fs.writeFileSync(path.join(workspacePath, '.gitignore'), [
+      '# Bruno managed collection remotes',
+      'collections/api/',
+      '# End Bruno managed collection remotes',
+      ''
+    ].join('\n'));
+
+    await setCollectionGitRemote(workspacePath, absPath('collections/web'), 'https://github.com/x/web');
+
+    const gitignore = fs.readFileSync(path.join(workspacePath, '.gitignore'), 'utf8');
+    expect(gitignore).toContain('collections/web/');
+    expect(gitignore.match(/managed collection remotes/g)).toHaveLength(2);
+  });
+
   test('clearCollectionGitRemote preserves user-owned .gitignore entries', async () => {
     ensureCollectionDir('collections/api');
     writeYml([collection('API', 'collections/api')]);

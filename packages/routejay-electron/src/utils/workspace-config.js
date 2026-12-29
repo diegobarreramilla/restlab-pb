@@ -13,6 +13,9 @@ const WORKSPACE_TYPE = 'workspace';
 const OPENCOLLECTION_VERSION = '1.0.0';
 const GITIGNORE_MANAGED_BLOCK_START = '# Routejay managed collection remotes';
 const GITIGNORE_MANAGED_BLOCK_END = '# End Routejay managed collection remotes';
+// Workspaces made with Bruno carry its own markers; their block is reused instead of adding a second one
+const GITIGNORE_BLOCK_STARTS = [GITIGNORE_MANAGED_BLOCK_START, '# Bruno managed collection remotes'];
+const GITIGNORE_BLOCK_ENDS = [GITIGNORE_MANAGED_BLOCK_END, '# End Bruno managed collection remotes'];
 
 const YAML_NAMED_ESCAPES = {
   '\\': '\\\\',
@@ -395,10 +398,10 @@ const getCollectionGitignoreEntry = (workspacePath, collectionPath) => {
 };
 
 const findGitignoreManagedBlock = (lines) => {
-  const start = lines.findIndex((line) => line.trim() === GITIGNORE_MANAGED_BLOCK_START);
+  const start = lines.findIndex((line) => GITIGNORE_BLOCK_STARTS.includes(line.trim()));
   if (start === -1) return null;
 
-  const end = lines.findIndex((line, index) => index > start && line.trim() === GITIGNORE_MANAGED_BLOCK_END);
+  const end = lines.findIndex((line, index) => index > start && GITIGNORE_BLOCK_ENDS.includes(line.trim()));
   if (end === -1) return null;
 
   return { start, end };
