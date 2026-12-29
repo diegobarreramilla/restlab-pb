@@ -2,9 +2,9 @@
 /**
  * Builds the npm package of the Routejay CLI: `node scripts/pack-cli.js --name <npm-name> [--out <dir>]`.
  *
- * The CLI depends on the monorepo's own @routejay/* packages, which Routejay has changed. Published as it is,
- * npm would install Routejay's packages of the same name instead. So the internal packages it needs go inside
- * the tarball (bundleDependencies) and their own dependencies join the CLI's, where npm installs them.
+ * The CLI depends on the monorepo's own @routejay/* packages, which are not published on npm: installing it
+ * as it is would fail. So the internal packages it needs go inside the tarball (bundleDependencies) and their
+ * own dependencies join the CLI's, where npm installs them.
  *
  * Nothing is published: the result is a .tgz to check and then publish with `npm publish <file>`
  * (publishing.md). Build the shared packages first (`npm run setup` or `npm run build:<package>`).
