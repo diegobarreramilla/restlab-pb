@@ -11,7 +11,7 @@ test.describe('Import Routejay Testbench Collection', () => {
     const routejayFile = path.resolve(__dirname, 'fixtures', 'routejay-testbench.json');
 
     await importCollection(page, routejayFile, await createTmpDir('routejay-testbench-test'), {
-      expectedCollectionName: 'routejay-testbench'
+      expectedCollectionName: 'bruno-testbench'
     });
   });
 });

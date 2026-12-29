@@ -44,7 +44,7 @@ test.describe('Import Routejay Collection with Examples', () => {
 
     await test.step('Verify collection name appears in location modal', async () => {
       const locationModal = page.locator('[data-testid="import-collection-location-modal"]');
-      await expect(locationModal.getByText('routejay-with-examples')).toBeVisible();
+      await expect(locationModal.getByText('bruno-with-examples')).toBeVisible();
       await page.getByTestId('modal-close-button').click();
     });
   });

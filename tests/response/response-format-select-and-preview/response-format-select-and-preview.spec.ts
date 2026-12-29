@@ -82,7 +82,7 @@ test.describe.serial('Response Format Select and Preview', () => {
     await test.step('Switch to Editor, select Base64, verify editor and preview', async () => {
       await switchToEditorTab(page);
       await switchResponseFormat(page, 'Base64');
-      await expect(editorContainer).toContainText('ewogICJoZWxsbyI6ICJicnVubyIKfQ==');
+      await expect(editorContainer).toContainText('ewogICJoZWxsbyI6ICJyb3V0ZWpheSIKfQ==');
       await switchToPreviewTab(page);
       await expect(previewContainer).toContainText('{"hello":"routejay"}');
     });
