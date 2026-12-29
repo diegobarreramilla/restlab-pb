@@ -22,7 +22,7 @@ const {
 const { DEFAULT_MAX_REDIRECTS } = require('@routejay/common').utils;
 const { applyOmitHeaders, getRuntimeUserAgent } = require('@routejay/common');
 
-// Same entry as CLI (bru.js): OpenSSL advertise-without-share when supported; no-op on BoringSSL.
+// Same entry as CLI (routejay.js): OpenSSL advertise-without-share when supported; no-op on BoringSSL.
 configureHybridTlsDefaults();
 
 const LOCAL_IPV6 = '::1';
