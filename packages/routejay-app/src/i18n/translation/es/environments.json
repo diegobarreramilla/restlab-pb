@@ -44,7 +44,7 @@
     "NO_ENVIRONMENTS_MATCH_YOUR_FILTER": "Ningún entorno coincide con tu filtro",
     "DROP_YOUR_ENVIRONMENT_FILES_HERE": "Suelta aquí tus archivos de entorno",
     "IMPORT_YOUR_ENVIRONMENTS": "Importa tus entornos",
-    "DRAG_DROP_JSON_FILES_OR_CLICK": "Arrastra y suelta archivos JSON o haz clic para buscarlos. Admite los formatos de Routejay y Postman.",
+    "DRAG_DROP_JSON_FILES_OR_CLICK": "Arrastra y suelta archivos JSON o haz clic para buscarlos. Admite los formatos de Routejay, Bruno y Postman.",
     "NO_ENVIRONMENTS_SELECTED_TO_IMPORT": "No hay entornos seleccionados para importar",
     "NO_ENVIRONMENT": "Sin entorno",
     "INHERITS_FROM_2": "Hereda de:",

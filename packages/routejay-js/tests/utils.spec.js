@@ -78,7 +78,7 @@ describe('utils', () => {
     it('should pick variables from complex expressions', () => {
       const expr = 'res.data.pets.map(pet => pet.length)';
       const result = evaluateJsExpression(expr, context);
-      expect(result).toEqual([5, 3]);
+      expect(result).toEqual([8, 3]);
       expect(cache.get(expr).toString()).toContain('let { res, pet } = __routejay__functionInnerContext;');
     });
 

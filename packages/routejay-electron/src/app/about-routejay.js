@@ -43,7 +43,7 @@ module.exports = function aboutRoutejay({ version }) {
       </div>
       <h2 class="title">${APP_NAME} ${version}</h2>
       <footer class="footer">
-          <div>${t('ABOUT.BASED_ON_ROUTEJAY', { appName: APP_NAME })}</div>
+          <div>${t('ABOUT.BASED_ON_BRUNO', { appName: APP_NAME })}</div>
           <div>MIT License. Copyright &copy; 2022 Anoop M D, Anusree P S and Contributors.</div>
       </footer>
     </body>

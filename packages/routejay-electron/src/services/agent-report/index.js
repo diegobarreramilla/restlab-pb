@@ -7,7 +7,7 @@ const { REDACTED_VALUE, buildRedactionPolicy, redactUrl, redactJsonBodyString, r
  * as the AI features, always at its strictest: the user pastes it somewhere Routejay does not control.
  *
  * Only HTTP and GraphQL requests have one: the input is the shape of their last send (`requestSent` and
- * `response`). gRPC, WebSocket, runner results and `bru run` have none.
+ * `response`). gRPC, WebSocket, runner results and `routejay run` have none.
  */
 
 const REQUEST_BODY_MAX_CHARS = 4000;

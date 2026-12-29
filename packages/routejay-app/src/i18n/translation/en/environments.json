@@ -44,7 +44,7 @@
     "NO_ENVIRONMENTS_MATCH_YOUR_FILTER": "No environments match your filter",
     "DROP_YOUR_ENVIRONMENT_FILES_HERE": "Drop your environment files here",
     "IMPORT_YOUR_ENVIRONMENTS": "Import your environments",
-    "DRAG_DROP_JSON_FILES_OR_CLICK": "Drag & drop JSON files or click to browse. Supports both Routejay and Postman formats.",
+    "DRAG_DROP_JSON_FILES_OR_CLICK": "Drag & drop JSON files or click to browse. Supports Routejay, Bruno and Postman formats.",
     "NO_ENVIRONMENTS_SELECTED_TO_IMPORT": "No environments selected to import",
     "NO_ENVIRONMENT": "No Environment",
     "INHERITS_FROM_2": "Inherits from:",

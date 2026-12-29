@@ -37,7 +37,7 @@ const isDirectory = (candidate) => {
 
 // Installed builds keep their data in <appData>/<APP_NAME> (~/.config/Routejay on Linux), as
 // docs/guide says. Without this, Electron names the folder after package.json's `name`, which is
-// still `routejay`, and an installed Routejay would share its profile with an installed Bruno.
+// the one development uses.
 // A portable data folder next to the app wins over that; an explicit --user-data-dir wins over both.
 // Development keeps its current folder.
 // Must run before anything reads app.getPath('userData'), stores included.

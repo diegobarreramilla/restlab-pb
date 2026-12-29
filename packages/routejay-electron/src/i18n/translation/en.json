@@ -31,7 +31,7 @@
     "COPY_DIAGNOSTIC_INFORMATION": "Copy Diagnostic Information…"
   },
   "ABOUT": {
-    "BASED_ON_ROUTEJAY": "{{appName}} is based on Routejay."
+    "BASED_ON_BRUNO": "{{appName}} is based on Bruno."
   },
   "DIALOG": {
     "OPEN_WORKSPACE": "Open Workspace",

@@ -82,6 +82,6 @@ describe('AI preferences — local Ollama preset', () => {
 
     expect(await screen.findByText(/sent only to that provider/)).toBeInTheDocument();
     expect(screen.queryByText(/never leave your machine/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Routejay/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Bruno/)).not.toBeInTheDocument();
   });
 });

@@ -233,7 +233,7 @@
     "CHOOSE_THE_LOCATION_WHERE_YOU_WANT": "Elige dónde quieres guardar esta colección.",
     "DROP_FILE_S_TO_IMPORT_OR": "Suelta archivos para importarlos o",
     "CHOOSE_FILE_S": "elige archivos",
-    "SUPPORTS_ROUTEJAY_OPENCOLLECTION_POSTMAN_INSOMNIA_OPENAPI": "Admite los formatos Routejay, OpenCollection, Postman, Insomnia, OpenAPI 3.x / Swagger 2.0, WSDL, HAR (grabación del navegador) y ZIP",
+    "SUPPORTS_ROUTEJAY_OPENCOLLECTION_POSTMAN_INSOMNIA_OPENAPI": "Admite los formatos Routejay, Bruno, OpenCollection, Postman, Insomnia, OpenAPI 3.x / Swagger 2.0, WSDL, HAR (grabación del navegador) y ZIP",
     "THIS_MAY_TAKE_A_MOMENT_DEPENDING": "Puede tardar un poco según el tamaño de la colección",
     "ENTER_GIT_REPOSITORY_URL": "Escribe la URL del repositorio Git",
     "ENTER_URL_OPENAPI_SWAGGER_POSTMAN_OR": "Escribe la URL (especificación OpenAPI/Swagger, Postman o Insomnia)",

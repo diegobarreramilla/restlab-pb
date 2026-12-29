@@ -4,7 +4,7 @@ const isBenchmark = process.env.ROUTEJAY_BENCHMARK === 'true';
 const { APP_NAME, REPOSITORY_URL } = require('./src/branding');
 const { writeNotices } = require('../../scripts/third-party-notices');
 
-// Installers are named after Routejay; the workspace package keeps its historical name, `routejay`.
+// Names the installers, the system packages and the binary.
 const ARTIFACT_PREFIX = 'routejay';
 
 // Signing uses Routejay's own certificates, given through the environment. Without them macOS gets an ad-hoc
@@ -15,7 +15,7 @@ const windowsPublisherName = process.env.ROUTEJAY_WIN_PUBLISHER_NAME;
 const config = {
   appId: 'com.routejay.app',
   productName: isBenchmark ? `${APP_NAME} Benchmark` : APP_NAME,
-  // Names the Linux binary, its .desktop file and icon, and the Windows .exe (they would follow the package name, `routejay`).
+  // Names the Linux binary, its .desktop file and icon, and the Windows .exe.
   executableName: ARTIFACT_PREFIX,
   extraMetadata: {
     routejayBuild: {
@@ -117,8 +117,6 @@ const config = {
   },
   deb: {
     // Docs: https://www.electron.build/configuration/linux#debian-package-options
-    // The workspace package is still named `routejay`; the system package must not
-    // take Routejay's name, or installing one would replace the other.
     packageName: ARTIFACT_PREFIX,
     depends: [
       'libgtk-3-0',

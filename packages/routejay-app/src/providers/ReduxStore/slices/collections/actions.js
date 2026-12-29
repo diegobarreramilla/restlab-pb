@@ -642,7 +642,7 @@ export const sendRequestSilently = ({ item, collectionUid, cancelTokenUid }) => 
 
 // A mark taken just before sending lets the main process read only what the server logged for this request.
 // Without a log source for the collection there is no mark, and nothing more happens. Only HTTP and GraphQL
-// sends from a request tab take one: gRPC, WebSocket, the runner and `bru run` show no server lines.
+// sends from a request tab take one: gRPC, WebSocket, the runner and `routejay run` show no server lines.
 const markServerLogs = (collectionPath, requestId) => {
   if (!collectionPath) return Promise.resolve(null);
   return callIpc('renderer:server-logs:mark', { collectionPath, requestId }).catch(() => null);
