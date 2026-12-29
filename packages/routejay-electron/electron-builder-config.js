@@ -38,7 +38,8 @@ const config = {
       to: 'data/third-party-notices.txt'
     }
   ],
-  files: ['**/*', '!resources/data/third-party-notices.txt'],
+  // A test report holds the paths of the computer that ran the tests: it stays out of the installers
+  files: ['**/*', '!resources/data/third-party-notices.txt', '!**/node_modules/@routejay/*/coverage/**'],
   // Every installer carries the licences of what it ships; a package whose licence does not allow it stops the build
   beforePack: () => writeNotices(),
   afterSign: 'notarize.js',
