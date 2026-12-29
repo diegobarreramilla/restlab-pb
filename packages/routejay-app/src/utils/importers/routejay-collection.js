@@ -9,9 +9,14 @@ const stripExportMetadata = (collection) => {
   return collection;
 };
 
+// The settings travel as `brunoConfig` in an exported file, the name Bruno gives them, so that either app
+// can open what the other exports.
+const readExportedConfig = ({ brunoConfig, ...collection }) =>
+  brunoConfig === undefined ? collection : { ...collection, routejayConfig: brunoConfig };
+
 export const processRoutejayCollection = async (jsonData) => {
   try {
-    let collection = stripExportMetadata(jsonData);
+    let collection = readExportedConfig(stripExportMetadata(jsonData));
     collection = hydrateSeqInCollection(collection);
     collection = updateUidsInCollection(collection);
     collection = transformItemsInCollection(collection);

@@ -35,7 +35,7 @@
     }
   ],
   "environments": [],
-  "routejayConfig": {
+  "brunoConfig": {
     "version": "1",
     "name": "test_collection",
     "type": "collection",

@@ -107,6 +107,12 @@ export const prepareCollectionForExport = (collection, version) => {
   deleteSecretsInEnvs(collection.environments);
   transformItem(collection.items);
 
+  // Bruno's name for the settings: it is part of the file format, like `bruno.json`.
+  if (collection.routejayConfig) {
+    collection.brunoConfig = collection.routejayConfig;
+  }
+  delete collection.routejayConfig;
+
   collection.exportedAt = new Date().toISOString();
   collection.exportedUsing = version ? `${APP_NAME}/${version}` : APP_NAME;
 

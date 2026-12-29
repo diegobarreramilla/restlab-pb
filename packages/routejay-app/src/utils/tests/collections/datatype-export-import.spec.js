@@ -118,6 +118,22 @@ describe('Routejay JSON export/import — dataType preservation', () => {
     expect(secretEnv).toMatchObject({ secret: true, value: '', dataType: 'number' });
   });
 
+  it('writes the settings under the name Bruno gives them, and reads them back', async () => {
+    const config = { version: '1', name: 'typed', type: 'collection', proxy: { inherit: false } };
+    const exported = prepareCollectionForExport(
+      transformCollectionToSaveToExportAsFile({ ...buildCollection(), routejayConfig: config })
+    );
+    const json = JSON.parse(JSON.stringify(exported));
+
+    expect(json.brunoConfig).toEqual(config);
+    expect(json).not.toHaveProperty('routejayConfig');
+
+    const imported = await processRoutejayCollection(json);
+
+    expect(imported.routejayConfig).toEqual(config);
+    expect(imported).not.toHaveProperty('brunoConfig');
+  });
+
   it('imports Routejay JSON with root descriptions when collection and folder root UIDs are absent', async () => {
     const imported = await processRoutejayCollection({
       name: 'descriptions-imported-bru',
@@ -184,7 +200,7 @@ describe('Routejay JSON export/import — dataType preservation', () => {
           tests: null
         }
       },
-      routejayConfig: { version: '1', name: 'descriptions-imported-bru', type: 'collection' }
+      brunoConfig: { version: '1', name: 'descriptions-imported-bru', type: 'collection' }
     });
 
     expect(imported.root.request.headers[0].description).toBe('Collection header desc');
