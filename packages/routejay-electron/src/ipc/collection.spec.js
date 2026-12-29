@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const crypto = require('node:crypto');
 const jsyaml = require('js-yaml');
+const AdmZip = require('adm-zip');
 
 jest.mock('electron', () => {
   const handlers = {};
@@ -103,6 +104,34 @@ describe('IPC collection handlers', () => {
       });
 
       expect(callOrder).toEqual(['moveRequestUid', 'copyPathTo']);
+    });
+  });
+
+  describe('renderer:is-routejay-collection-zip', () => {
+    let directory;
+
+    beforeEach(() => {
+      directory = fs.mkdtempSync(path.join(os.tmpdir(), 'collection-zip-'));
+    });
+
+    afterEach(() => {
+      fs.rmSync(directory, { recursive: true, force: true });
+    });
+
+    it.each([
+      ['bruno.json', true],
+      ['My API/bruno.json', true],
+      ['opencollection.yml', true],
+      ['My API/opencollection.yml', true],
+      ['My API/nested/bruno.json', false],
+      ['readme.md', false]
+    ])('with %s inside answers %s', async (entryName, expected) => {
+      const zipPath = path.join(directory, 'collection.zip');
+      const zip = new AdmZip();
+      zip.addFile(entryName, Buffer.from('{}'));
+      zip.writeZip(zipPath);
+
+      expect(await ipcMain._getHandler('renderer:is-routejay-collection-zip')({}, zipPath)).toBe(expected);
     });
   });
 

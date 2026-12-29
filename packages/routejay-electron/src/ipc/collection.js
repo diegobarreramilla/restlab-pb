@@ -2679,7 +2679,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         (name) =>
           name === 'bruno.json'
           || name === 'opencollection.yml'
-          || /^[^/]+\/routejay\.json$/.test(name)
+          || /^[^/]+\/bruno\.json$/.test(name)
           || /^[^/]+\/opencollection\.yml$/.test(name)
       );
     } catch {
