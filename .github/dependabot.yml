@@ -11,9 +11,9 @@ updates:
     schedule:
       interval: weekly
     groups:
-      bruno-dependencies:
+      routejay-dependencies:
         patterns:
-          - "*usebruno*"
+          - "*routejay*"
       babel-dependencies:
         patterns:
           - "*babel*"

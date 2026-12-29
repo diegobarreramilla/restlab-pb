@@ -16,7 +16,7 @@
           "protocol": "https",
           "host": [
             "testbench-sanity",
-            "usebruno",
+            "routejay",
             "com"
           ],
           "path": [
@@ -35,7 +35,7 @@
               "protocol": "https",
               "host": [
                 "testbench-sanity",
-                "usebruno",
+                "routejay",
                 "com"
               ],
               "path": [
@@ -87,7 +87,7 @@
               "protocol": "https",
               "host": [
                 "testbench-sanity",
-                "usebruno",
+                "routejay",
                 "com"
               ],
               "path": [

@@ -1,18 +1,18 @@
 name: Bug Report
-description: Something in RestLab does not work as it should
+description: Something in Routejay does not work as it should
 labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting it. Please [search existing issues](https://github.com/diegobarreramilla/restlab-pb/issues?q=is%3Aissue) first.
+        Thanks for reporting it. Please [search existing issues](https://github.com/diegobarreramilla/routejay-pb/issues?q=is%3Aissue) first.
 
         Remove anything private before you submit: URLs, headers, tokens and response bodies can hold secrets.
 
   - type: input
     attributes:
-      label: RestLab version
-      description: Help › About RestLab.
+      label: Routejay version
+      description: Help › About Routejay.
       placeholder: 2.0.0
     validations:
       required: true

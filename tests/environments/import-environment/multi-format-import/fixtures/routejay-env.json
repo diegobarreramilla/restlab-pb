@@ -1,0 +1,6 @@
+{
+  "name": "Routejay Env",
+  "variables": [
+    { "name": "base_url", "value": "https://routejay.example.com", "enabled": true, "secret": false }
+  ]
+}

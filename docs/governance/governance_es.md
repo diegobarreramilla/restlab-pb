@@ -2,7 +2,7 @@
 
 [English](../../governance.md) | **Español**
 
-RestLab es un fork de Bruno que dirige quien lo mantiene. Este documento explica cómo se toman las decisiones y qué no cambia.
+Routejay es un fork de Bruno que dirige quien lo mantiene. Este documento explica cómo se toman las decisiones y qué no cambia.
 
 ### Lo que no cambia
 
@@ -11,7 +11,7 @@ Estas reglas van antes que cualquier función, y no se acepta un cambio que romp
 1. **Local primero.** Sin cuenta, sin telemetría y sin conexiones que el usuario no haya iniciado. Una conexión de salida nueva la inicia el usuario o queda tras una preferencia apagada por defecto, y figura en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).
 2. **La IA es opcional.** Apagada por defecto, invisible mientras está apagada, con la clave del usuario o un modelo local, los secretos redactados con vista previa y nunca en segundo plano.
 3. **Útil sin IA.** Nada que insista, interrumpa o anuncie versiones de pago.
-4. **Las colecciones siguen abriéndose.** Los archivos escritos por Bruno o por un RestLab anterior se abren y se guardan sin perder datos.
+4. **Las colecciones siguen abriéndose.** Los archivos escritos por Bruno o por un Routejay anterior se abren y se guardan sin perder datos.
 
 ### Cómo se decide
 

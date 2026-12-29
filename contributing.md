@@ -1,12 +1,12 @@
-## Contributing to RestLab
+## Contributing to Routejay
 
 **English** | [Español](docs/contributing/contributing_es.md)
 
-Thank you for looking to improve RestLab. Before changing behaviour, read the project rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md): RestLab is local-first, AI stays optional and off by default, and collections on disk must keep loading.
+Thank you for looking to improve Routejay. Before changing behaviour, read the project rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md): Routejay is local-first, AI stays optional and off by default, and collections on disk must keep loading.
 
 ### Technology Stack
 
-RestLab is built using React and Electron, on Bruno's code base.
+Routejay is built using React and Electron, on Bruno's code base.
 
 Libraries we use
 
@@ -25,32 +25,32 @@ Libraries we use
 
 ### Project Structure
 
-All packages live under `packages/`. They keep Bruno's names (`bruno-*`, `@usebruno/*`) so that collections and the CLI stay compatible:
+All packages live under `packages/`. They keep Bruno's names (`routejay-*`, `@routejay/*`) so that collections and the CLI stay compatible:
 
 | Package | Description |
 | --- | --- |
-| `bruno-app` | React frontend (renderer) |
-| `bruno-electron` | Electron desktop app (main process) |
-| `bruno-cli` | Command line interface to run collections |
-| `bruno-common` | Shared utilities |
-| `bruno-requests` | Request handling (auth, network, etc.) |
-| `bruno-converters` | Import/export converters (Postman, Insomnia, OpenAPI, etc.) |
-| `bruno-filestore` | File storage and parsing of collection files |
-| `bruno-io` | Writes a converted collection to disk |
-| `bruno-sqlite` | SQLite storage layer |
-| `bruno-lang` | `.bru` language parser |
-| `bruno-toml` | TOML parser |
-| `bruno-schema` / `bruno-schema-types` | Schema validation and shared types |
-| `bruno-js` | Script, test, vars and assert runtimes |
-| `bruno-query` | Query with deep navigation, filter and map support |
-| `bruno-graphql-docs` | GraphQL documentation explorer |
-| `bruno-tests` | Test collection and server used by CLI tests |
+| `routejay-app` | React frontend (renderer) |
+| `routejay-electron` | Electron desktop app (main process) |
+| `routejay-cli` | Command line interface to run collections |
+| `routejay-common` | Shared utilities |
+| `routejay-requests` | Request handling (auth, network, etc.) |
+| `routejay-converters` | Import/export converters (Postman, Insomnia, OpenAPI, etc.) |
+| `routejay-filestore` | File storage and parsing of collection files |
+| `routejay-io` | Writes a converted collection to disk |
+| `routejay-sqlite` | SQLite storage layer |
+| `routejay-lang` | `.bru` language parser |
+| `routejay-toml` | TOML parser |
+| `routejay-schema` / `routejay-schema-types` | Schema validation and shared types |
+| `routejay-js` | Script, test, vars and assert runtimes |
+| `routejay-query` | Query with deep navigation, filter and map support |
+| `routejay-graphql-docs` | GraphQL documentation explorer |
+| `routejay-tests` | Test collection and server used by CLI tests |
 
 End-to-end (Playwright) tests live in the top-level `tests/` directory.
 
 ## Development
 
-RestLab is a desktop app. Below are the instructions to run it.
+Routejay is a desktop app. Below are the instructions to run it.
 
 > Note: We use React for the frontend and rsbuild for build and dev server.
 
@@ -70,8 +70,8 @@ npm run setup
 
 - removes existing `node_modules` directories
 - installs dependencies (`npm i --legacy-peer-deps`) and platform-specific native modules
-- builds the shared packages: `graphql-docs`, `bruno-query`, `bruno-common`, `bruno-converters`, `bruno-requests`, `schema-types`, `bruno-filestore`, `bruno-io` and `bruno-sqlite`
-- bundles the JS sandbox libraries for `bruno-js`
+- builds the shared packages: `graphql-docs`, `routejay-query`, `routejay-common`, `routejay-converters`, `routejay-requests`, `schema-types`, `routejay-filestore`, `routejay-io` and `routejay-sqlite`
+- bundles the JS sandbox libraries for `routejay-js`
 
 #### 2. Run the app
 
@@ -95,14 +95,14 @@ npm run dev:electron
 
 #### Rebuilding shared packages
 
-`npm run dev` does **not** rebuild the shared packages. If you change one of them (e.g. `bruno-common`, `bruno-requests`, `bruno-filestore`, `bruno-sqlite`), rebuild it so the app picks up your changes:
+`npm run dev` does **not** rebuild the shared packages. If you change one of them (e.g. `routejay-common`, `routejay-requests`, `routejay-filestore`, `routejay-sqlite`), rebuild it so the app picks up your changes:
 
 ```bash
-npm run build:bruno-common
-npm run build:bruno-requests
-npm run build:bruno-filestore
-npm run build:bruno-io
-npm run build:bruno-sqlite
+npm run build:routejay-common
+npm run build:routejay-requests
+npm run build:routejay-filestore
+npm run build:routejay-io
+npm run build:routejay-sqlite
 
 # or run a watcher while developing
 npm run watch:common
@@ -117,10 +117,10 @@ If `ELECTRON_USER_DATA_PATH` env-variable is present and its development mode, t
 e.g.
 
 ```sh
-ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/restlab-test) npm run dev:electron
+ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/routejay-test) npm run dev:electron
 ```
 
-This will create a `restlab-test` folder on your Desktop and use it as the `userData` path.
+This will create a `routejay-test` folder on your Desktop and use it as the `userData` path.
 
 ### Troubleshooting
 
@@ -147,23 +147,23 @@ Please add tests along with your changes:
 
 ```bash
 # run tests for a single package
-npm run test --workspace=packages/bruno-app
-npm run test --workspace=packages/bruno-electron
-npm run test --workspace=packages/bruno-cli
-npm run test --workspace=packages/bruno-common
-npm run test --workspace=packages/bruno-requests
-npm run test --workspace=packages/bruno-converters
-npm run test --workspace=packages/bruno-filestore
-npm run test --workspace=packages/bruno-io
-npm run test --workspace=packages/bruno-sqlite
-npm run test --workspace=packages/bruno-js
-npm run test --workspace=packages/bruno-lang
-npm run test --workspace=packages/bruno-schema
-npm run test --workspace=packages/bruno-query
-npm run test --workspace=packages/bruno-toml
+npm run test --workspace=packages/routejay-app
+npm run test --workspace=packages/routejay-electron
+npm run test --workspace=packages/routejay-cli
+npm run test --workspace=packages/routejay-common
+npm run test --workspace=packages/routejay-requests
+npm run test --workspace=packages/routejay-converters
+npm run test --workspace=packages/routejay-filestore
+npm run test --workspace=packages/routejay-io
+npm run test --workspace=packages/routejay-sqlite
+npm run test --workspace=packages/routejay-js
+npm run test --workspace=packages/routejay-lang
+npm run test --workspace=packages/routejay-schema
+npm run test --workspace=packages/routejay-query
+npm run test --workspace=packages/routejay-toml
 
 # run a single test file
-npm run test --workspace=packages/bruno-app -- path/to/file.spec.js
+npm run test --workspace=packages/routejay-app -- path/to/file.spec.js
 
 # run tests over all workspaces
 npm test --workspaces --if-present

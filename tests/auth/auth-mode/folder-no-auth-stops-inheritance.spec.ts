@@ -16,7 +16,7 @@ import { AUTH_MODE_LABELS } from '../../utils/constants';
 
 const DEFAULT_SENT_HEADERS: Array<[string, string | RegExp]> = [
   ['Accept', 'application/json, text/plain, */*'],
-  ['User-Agent', /^restlab\/\S+$/],
+  ['User-Agent', /^routejay\/\S+$/],
   ['Accept-Encoding', 'gzip, compress, deflate, br'],
   ['Host', 'localhost:8081'],
   ['Connection', 'keep-alive']

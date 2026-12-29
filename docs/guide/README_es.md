@@ -1,8 +1,8 @@
-# Guía de RestLab
+# Guía de Routejay
 
 [English](README.md) | **Español**
 
-RestLab es un cliente de escritorio para explorar y probar APIs. Esta guía cuenta en qué se diferencia y lo poco que puede hacer falta configurar. *Help › Documentation*, en la app, abre esta página.
+Routejay es un cliente de escritorio para explorar y probar APIs. Esta guía cuenta en qué se diferencia y lo poco que puede hacer falta configurar. *Help › Documentation*, en la app, abre esta página.
 
 Algunos menús y opciones se citan todavía como aparecen con la app en inglés. Con la app en español salen traducidos: por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*.
 
@@ -23,15 +23,15 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 
 ## La promesa local-first
 
-- **Sin cuenta y sin telemetría.** RestLab no mide nada de ti.
-- **Ninguna llamada de red que no hayas iniciado, salvo la búsqueda de actualizaciones.** Las peticiones que envías van a los servidores que escribes. Una vez al día RestLab pide a GitHub la lista de sus versiones, sin enviar nada sobre ti: las correcciones de seguridad siempre se instalan al cerrar la app, y las demás versiones también salvo que desactives *Preferencias › Actualizaciones › Instalar actualizaciones automáticamente*. El modo estricto de red detiene la búsqueda. Aparte de eso, lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
+- **Sin cuenta y sin telemetría.** Routejay no mide nada de ti.
+- **Ninguna llamada de red que no hayas iniciado, salvo la búsqueda de actualizaciones.** Las peticiones que envías van a los servidores que escribes. Una vez al día Routejay pide a GitHub la lista de sus versiones, sin enviar nada sobre ti: las correcciones de seguridad siempre se instalan al cerrar la app, y las demás versiones también salvo que desactives *Preferencias › Actualizaciones › Instalar actualizaciones automáticamente*. El modo estricto de red detiene la búsqueda. Aparte de eso, lo único que se repite en segundo plano es la sincronización OpenAPI de una colección, y solo si le diste una URL. La IA y la búsqueda de rutas en un servidor están apagadas hasta que las usas.
 - **Tus colecciones son archivos normales** (`.bru` o `.yml`) en una carpeta que eliges tú, listos para Git. Las colecciones hechas con Bruno se abren y se guardan sin cambios.
 
 Para comprobarlo, abre *Preferences › General › Privacy*:
 
 - **Where your data lives** muestra la carpeta de datos de la app y la de cada colección abierta, con botones para copiar la ruta o abrirla.
 - **What can connect** muestra todo lo que puede salir a la red o leer tus peticiones, y si la IA y el servidor local del agente están encendidos.
-- **Strict network mode** impide que las ventanas de RestLab carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
+- **Strict network mode** impide que las ventanas de Routejay carguen nada de otra máquina (una imagen remota en la documentación, una página vista como HTML) y pausa la sincronización OpenAPI. Las peticiones que envías, las de tokens y Git siguen funcionando. Privacy cuenta lo bloqueado desde que arrancó la app; lo normal es cero.
 
 Todas las conexiones salientes, con el código del que salen, están en [`docs/privacy/network-inventory.md`](../privacy/network-inventory.md).
 
@@ -39,35 +39,35 @@ Todas las conexiones salientes, con el código del que salen, están en [`docs/p
 
 El *Resumen* de una colección empieza por **Tu proyecto**. Cada fila es opcional, y no se lee nada hasta que lo eliges.
 
-- **El código.** Elige la carpeta de tu API. RestLab lee sus rutas (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías. Si todas las peticiones añaden el mismo comienzo (`/api`) a las rutas del código, RestLab lo toma como puesto fuera de él, por ejemplo por un proxy; `restlab check --drift` lo dice. Mientras haya diferencias, la barra lateral dice cuántas junto a *Peticiones*. Pulsa el número para verlas.
-  - **Crea las peticiones que faltan.** De las rutas que ninguna petición llama, RestLab crea las que elijas, en carpetas y con el servidor que indiques. No envía ninguna.
+- **El código.** Elige la carpeta de tu API. Routejay lee sus rutas (Express, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, ASP.NET Core, Go, Laravel, Ruby on Rails o un archivo OpenAPI) para sugerirlas mientras escribes una dirección, y enumera las peticiones guardadas que ya no encajan. Con una descripción OpenAPI compara también parámetros de consulta, cabeceras y campos del cuerpo: lo que falta, lo que no está descrito y lo que va con otro tipo. Nunca muestra los valores que envías. Si todas las peticiones añaden el mismo comienzo (`/api`) a las rutas del código, Routejay lo toma como puesto fuera de él, por ejemplo por un proxy; `routejay check --drift` lo dice. Mientras haya diferencias, la barra lateral dice cuántas junto a *Peticiones*. Pulsa el número para verlas.
+  - **Crea las peticiones que faltan.** De las rutas que ninguna petición llama, Routejay crea las que elijas, en carpetas y con el servidor que indiques. No envía ninguna.
   - **Añade lo que le falta a una petición.** Con una descripción OpenAPI, *Proponer arreglo* añade los parámetros, las cabeceras y los campos del cuerpo obligatorios que una petición no envía, con los valores de ejemplo de la descripción. Ves el cambio antes, y queda sin guardar hasta que guardes la petición.
   - **Lee qué recibe cada ruta.** El código da métodos y rutas. Si tu API publica una descripción OpenAPI mientras está en marcha, abre la fila del proyecto y elige *Leer del servidor en marcha qué recibe cada ruta…*: los cuerpos, los parámetros y la autenticación salen de ahí, una vez, cuando lo pides. El código sigue diciendo qué rutas hay.
-  - **Preparar el entorno.** Si tus peticiones usan `{{baseUrl}}` u otra variable que nada define, elige *Preparar entorno…*. RestLab propone uno con la dirección en la que escucha tu proyecto, sacada de `launchSettings.json`, `application.yml`, `package.json`, tu código, `docker-compose.yml` o `.env.example`, y te enseña las variables que quedan por rellenar. Nunca abre tu `.env` real, y no crea nada hasta que lo confirmas.
-  - **Varios backends, o Docker.** Si la carpeta tiene más de un backend, RestLab pregunta a cuál llama esta colección. Y si un contenedor en marcha contesta en una dirección del proyecto, ofrece ver también sus logs, en el mismo paso. De tus contenedores solo se leen nombres y puertos, al elegir la carpeta.
+  - **Preparar el entorno.** Si tus peticiones usan `{{baseUrl}}` u otra variable que nada define, elige *Preparar entorno…*. Routejay propone uno con la dirección en la que escucha tu proyecto, sacada de `launchSettings.json`, `application.yml`, `package.json`, tu código, `docker-compose.yml` o `.env.example`, y te enseña las variables que quedan por rellenar. Nunca abre tu `.env` real, y no crea nada hasta que lo confirmas.
+  - **Varios backends, o Docker.** Si la carpeta tiene más de un backend, Routejay pregunta a cuál llama esta colección. Y si un contenedor en marcha contesta en una dirección del proyecto, ofrece ver también sus logs, en el mismo paso. De tus contenedores solo se leen nombres y puertos, al elegir la carpeta.
 - **Los logs del servidor.** Elige un contenedor Docker o un archivo de log. Tras cada respuesta, la pestaña *Servidor* muestra solo lo que se escribió mientras respondía.
 - **Tu agente.** Enciende el servidor MCP local para que tu propio agente de programación lea el último fallo y las diferencias con el código.
 
-Cuando una respuesta es un **500**, RestLab ofrece conectar los logs ahí mismo. Con ellos conectados, envía otra vez: muestra la causa probable y abre la línea de código.
+Cuando una respuesta es un **500**, Routejay ofrece conectar los logs ahí mismo. Con ellos conectados, envía otra vez: muestra la causa probable y abre la línea de código.
 
 La misma comparación funciona en una terminal o en CI, y sale con el código 14 cuando hay algo que revisar:
 
 ```bash
-restlab check --drift ../mi-api
+routejay check --drift ../mi-api
 ```
 
-`restlab routes ../mi-api` lista las peticiones que faltan. Añade `--create` para crearlas, o `--complete` con el archivo de una petición para añadirle lo que exige su ruta.
+`routejay routes ../mi-api` lista las peticiones que faltan. Añade `--create` para crearlas, o `--complete` con el archivo de una petición para añadirle lo que exige su ruta.
 
 ## Seguir un valor de una petición a la siguiente
 
-Una petición suele necesitar algo que respondió otra: el token del inicio de sesión, el id del pedido recién creado. RestLab lo lee en la propia colección, sin dibujar ni configurar nada: una petición **da** las variables que guarda tras su respuesta (en sus variables, o con `bru.setVar` y `bru.setEnvVar` en un script) y **usa** las que están escritas como `{{nombre}}`.
+Una petición suele necesitar algo que respondió otra: el token del inicio de sesión, el id del pedido recién creado. Routejay lo lee en la propia colección, sin dibujar ni configurar nada: una petición **da** las variables que guarda tras su respuesta (en sus variables, o con `bru.setVar` y `bru.setEnvVar` en un script) y **usa** las que están escritas como `{{nombre}}`.
 
 - Sobre cada petición, un hilo muestra el entorno del que parte, las peticiones que le dan valores y quién usa su respuesta. Una línea continua significa que el valor ya está; una discontinua, que todavía no.
 - **Enviar los pasos que necesita** envía, en orden, solo aquellos cuyo valor falta. Cuando no falta ninguno, los repite todos. Se detiene en el primero que falla y dice cuál es.
 - El número de valores abre una tabla con cada uno, cuánto vale ahora y de dónde viene. Los secretos siguen ocultos.
 - El módulo **Recorrido** (Alt+8) muestra así toda la colección. Elige una petición para ver qué recibe y qué entrega, y para enviar todo hasta ella.
 - Para repetir un camino como prueba, elige ahí su última petición. **Abrir en Ejecuciones** prepara una ejecución solo con esos pasos, en orden. **Copiar comando** da lo mismo para la terminal o CI, con el entorno que tengas elegido. Añade pruebas o aserciones a los pasos: sin ellas, un paso se da por bueno siempre que el servidor responda, aunque sea con un código de error. El comando lee los archivos guardados, y los valores secretos no están en ellos: pásalos con `--env-var nombre=valor`.
-- En Ejecuciones, RestLab avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. Las peticiones que eliges y su orden se quedan en tu equipo para la próxima vez que abras la app; **Restablecer**, encima de la lista, vuelve a todas. No se escriben en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección. Añade `--sort-by-values` a `restlab run` para ordenarlas también ahí.
+- En Ejecuciones, Routejay avisa cuando una petición va antes que la que le da un valor, y **Ordenar** las pone en orden. Las peticiones que eliges y su orden se quedan en tu equipo para la próxima vez que abras la app; **Restablecer**, encima de la lista, vuelve a todas. No se escriben en los archivos, así que ejecutar toda la colección en la terminal sigue el orden de la colección. Añade `--sort-by-values` a `routejay run` para ordenarlas también ahí.
 - Si el servidor responde 401 y las credenciales las da otra petición, la respuesta ofrece **Enviar “Log in” y repetir**: envía esa petición y después la tuya con el token nuevo. Dice qué va a enviar, y no envía nada hasta que lo pulsas.
 - El módulo Recorrido también encuentra **conexiones posibles**: peticiones HTTP y GraphQL que envían un valor fijo que está en la respuesta de otra, recibida desde que abriste la app o guardada como ejemplo. Elige cuáles conectar y después guarda las peticiones. Las marcadas como dudosas coinciden solo por el nombre o por un valor muy común, así que empiezan sin elegir. No se miran los valores puestos en la colección o en una carpeta, ni los cuerpos XML o de texto.
 
@@ -75,13 +75,13 @@ Enviar los pasos los envía de verdad: si uno crea un pedido, crea otro cada vez
 
 ## Convertir una respuesta buena en un test
 
-Cuando una respuesta está bien, elige *Así está bien* en su menú, o *Convertir esta respuesta en un test* en la pestaña Tests. RestLab escribe un test que falla cuando el estado, un campo o un valor deja de ser el mismo.
+Cuando una respuesta está bien, elige *Así está bien* en su menú, o *Convertir esta respuesta en un test* en la pestaña Tests. Routejay escribe un test que falla cuando el estado, un campo o un valor deja de ser el mismo.
 
 - **Lo que siempre cambia queda fuera.** Un `GET` se envía una vez más, y de lo que difiere entre las dos respuestas solo se comprueba el tipo. Los demás métodos no se envían otra vez: las fechas, los identificadores y los tokens se reconocen por su forma.
 - **Ves todo lo que escribe.** Los valores aparecen en una lista antes de aceptar, y puedes quitar cualquiera, o todos. Lo que parece una credencial o está en una variable secreta no se escribe nunca; una dirección de correo, solo si la marcas.
 - **Las listas** se comprueban por los campos de sus elementos, no por sus valores.
 
-Es código normal en los *Tests* de la petición: puedes editarlo, y `restlab run` también lo ejecuta. Si lo haces otra vez, reemplaza al anterior.
+Es código normal en los *Tests* de la petición: puedes editarlo, y `routejay run` también lo ejecuta. Si lo haces otra vez, reemplaza al anterior.
 
 ## Documentar tu API
 
@@ -91,9 +91,9 @@ Es código normal en los *Tests* de la petición: puedes editarlo, y `restlab ru
 
 La página tiene buscador, código en cuatro lenguajes y tus ejemplos guardados. Un token o una contraseña escritos a mano pasan a ser variables, pero revisa la página antes de publicarla: un secreto en un campo de nombre corriente puede pasar inadvertido. Para dejar algo fuera, ponle la etiqueta `no-docs`.
 
-Quien la lea puede pulsar **Descargar** para llevársela entera en PDF, en Markdown o como colección para abrir en RestLab.
+Quien la lea puede pulsar **Descargar** para llevársela entera en PDF, en Markdown o como colección para abrir en Routejay.
 
-En la terminal: `restlab docs generate`, o `restlab docs generate --format markdown`.
+En la terminal: `routejay docs generate`, o `routejay docs generate --format markdown`.
 
 ## Servidores simulados
 
@@ -101,7 +101,7 @@ Un servidor simulado responde en tu equipo en lugar del real, para que puedas co
 
 Créalo desde la sección **Servidores simulados** de la barra lateral, el menú de una colección o el menú de una especificación de API:
 
-- **Desde una colección.** Cada ejemplo guardado se convierte en una respuesta. Una petición sin ejemplos responde 200 con un JSON vacío hasta que la cambies, y RestLab dice cuántas hay.
+- **Desde una colección.** Cada ejemplo guardado se convierte en una respuesta. Una petición sin ejemplos responde 200 con un JSON vacío hasta que la cambies, y Routejay dice cuántas hay.
 - **Desde una especificación de API.** Cada código de estado que describe el archivo OpenAPI se convierte en una respuesta, con su ejemplo o con datos creados a partir de su esquema. Las rutas cuelgan de la dirección de `servers`: con `https://api.test/v1`, `/pets` responde en `/v1/pets`.
 - **Independiente.** Escribes tú las respuestas.
 
@@ -117,27 +117,27 @@ El agente puede leer la última petición que falló (con las líneas de log del
 
 ## Probar la autorización
 
-**Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, RestLab te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
+**Probar la autorización…**, en el menú de una petición, la envía otra vez sin credenciales, o con las de otro entorno (otro usuario). Solo muestra el estado y el tamaño de cada respuesta, no ejecuta scripts y no toca tus cookies. Funciona contra tu equipo; para cualquier otro servidor, Routejay te pide que confirmes que es tuyo. Puedes guardar la prueba en la colección, en la carpeta de seguridad.
 
 ## Importar lo que grabó el navegador
 
-Graba una web en las herramientas de desarrollo del navegador (*Red*), guarda la grabación como archivo HAR e impórtala como cualquier otra colección, o con `restlab import har --source grabacion.har --output .`
+Graba una web en las herramientas de desarrollo del navegador (*Red*), guarda la grabación como archivo HAR e impórtala como cualquier otra colección, o con `routejay import har --source grabacion.har --output .`
 
 - **Solo llegan las llamadas a la API**, una vez cada una. Las imágenes, los estilos, los scripts y las páginas se quedan fuera. Si hay varios servidores, cada uno tiene su carpeta.
-- **No se importa ninguna cookie, token ni contraseña.** Una grabación lleva dentro tu sesión, así que RestLab pone en su lugar una variable secreta, vacía, y te dice cuáles rellenar. Las reconoce por su nombre y por su forma: revisa las peticiones antes de compartir la colección.
+- **No se importa ninguna cookie, token ni contraseña.** Una grabación lleva dentro tu sesión, así que Routejay pone en su lugar una variable secreta, vacía, y te dice cuáles rellenar. Las reconoce por su nombre y por su forma: revisa las peticiones antes de compartir la colección.
 - **Los archivos que subiste** no están en la grabación. Elígelos otra vez.
 
 ### Pegar una petición
 
-Pega cualquiera de estos textos en la barra de la URL, o en *Nueva petición › De un texto copiado*, y RestLab rellena la petición: un comando cURL, una llamada `fetch` (del navegador o de tu código), una petición HTTP en crudo, una entrada de un HAR o una línea del log de un servidor. Un log solo trae la ruta, así que la petición conserva el servidor que tenía. El código se lee, nunca se ejecuta: un valor que no se conoce pasa a ser una variable, como `{{userId}}`. Cualquier otro texto se pega tal cual.
+Pega cualquiera de estos textos en la barra de la URL, o en *Nueva petición › De un texto copiado*, y Routejay rellena la petición: un comando cURL, una llamada `fetch` (del navegador o de tu código), una petición HTTP en crudo, una entrada de un HAR o una línea del log de un servidor. Un log solo trae la ruta, así que la petición conserva el servidor que tenía. El código se lee, nunca se ejecuta: un valor que no se conoce pasa a ser una variable, como `{{userId}}`. Cualquier otro texto se pega tal cual.
 
 ## Ejecutar una colección con datos
 
 En el ejecutor, *Datos › Elegir un archivo CSV o JSON* repite la ejecución una vez por fila. Cada columna es una variable: con una columna `user`, escribe `{{user}}` en la petición o `bru.getVar("user")` en un script. Desde la terminal:
 
 ```bash
-restlab run --csv-file-path usuarios.csv
-restlab run carpeta --json-file-path usuarios.json --iteration-count 5
+routejay run --csv-file-path usuarios.csv
+routejay run carpeta --json-file-path usuarios.json --iteration-count 5
 ```
 
 - **El archivo.** Un CSV lleva los nombres de las columnas en la primera línea, separados por comas, puntos y comas o tabuladores. Un JSON es una lista de objetos. La app y la terminal lo leen igual.
@@ -147,20 +147,20 @@ restlab run carpeta --json-file-path usuarios.json --iteration-count 5
 
 ## Marcar un entorno como producción
 
-En el editor de entornos, el escudo junto al nombre de un entorno lo marca como producción. Desde entonces se ve en rojo allí donde se elige, y RestLab pregunta antes de enviar con él algo que pueda cambiar datos:
+En el editor de entornos, el escudo junto al nombre de un entorno lo marca como producción. Desde entonces se ve en rojo allí donde se elige, y Routejay pregunta antes de enviar con él algo que pueda cambiar datos:
 
 - POST, PUT, PATCH, DELETE y las mutaciones de GraphQL, también cuando las envía un script con `bru.sendRequest`. Las lecturas salen sin preguntar.
 - Las llamadas gRPC y los WebSocket, siempre: nada en ellos dice si escriben.
 - Al ejecutar una carpeta o colección pregunta una vez, y la respuesta vale para toda la ejecución.
 - Tu agente de código solo puede leer en producción.
 
-Un entorno que hereda de otro marcado también cuenta. La marca es tuya: se guarda en la carpeta de datos de la app, así que tu equipo no la ve y el comando `restlab` no pregunta. No cubre un script en modo desarrollador que use su propia librería HTTP.
+Un entorno que hereda de otro marcado también cuenta. La marca es tuya: se guarda en la carpeta de datos de la app, así que tu equipo no la ve y el comando `routejay` no pregunta. No cubre un script en modo desarrollador que use su propia librería HTTP.
 
 ## Git
 
 El módulo **Git** muestra los cambios, el historial y las ramas de la colección que tienes delante, y hace commit, fetch, pull y push con el `git` instalado en tu equipo. Los cambios se ven como peticiones; también puedes ver el archivo como texto. En un conflicto, elige un lado o mezcla los dos parte por parte.
 
-Si la configuración del propio repositorio, o la de un submódulo, ejecuta órdenes (filtros, hooks, ayudantes), RestLab las enumera y no usa git ahí hasta que confías en el repositorio. Hazlo solo si sabes de dónde viene la carpeta.
+Si la configuración del propio repositorio, o la de un submódulo, ejecuta órdenes (filtros, hooks, ayudantes), Routejay las enumera y no usa git ahí hasta que confías en el repositorio. Hazlo solo si sabes de dónde viene la carpeta.
 
 ## Modo Vim
 
@@ -168,11 +168,11 @@ Si la configuración del propio repositorio, o la de un submódulo, ejecuta órd
 
 ## Respuestas grandes
 
-Desde 10 MB, RestLab muestra al momento el principio de la respuesta. *Mostrar todo* carga el resto, hasta 50 MB, y *Guardar en un archivo* sirve para cualquier tamaño. El filtro busca en la respuesta entera.
+Desde 10 MB, Routejay muestra al momento el principio de la respuesta. *Mostrar todo* carga el resto, hasta 50 MB, y *Guardar en un archivo* sirve para cualquier tamaño. El filtro busca en la respuesta entera.
 
 ## Activar la IA y ver lo que envía
 
-La IA está apagada por defecto y no se ve nada de ella hasta que la enciendes. RestLab no tiene un servicio de IA propio: pones la clave de un proveedor o un modelo que corre en tu máquina.
+La IA está apagada por defecto y no se ve nada de ella hasta que la enciendes. Routejay no tiene un servicio de IA propio: pones la clave de un proveedor o un modelo que corre en tu máquina.
 
 1. Abre *Preferences › AI* y enciende **AI Features**.
 2. Elige de dónde salen las respuestas:
@@ -185,18 +185,18 @@ El **autocompletado en línea** de los editores de scripts envía tu código mie
 
 ### Qué se envía
 
-Antes de que nada llegue a un proveedor, RestLab oculta lo que parece secreto: cabeceras y parámetros sensibles, contraseñas en URLs, valores con forma de credencial (tokens, claves de API, claves privadas) y los valores de las variables secretas. De una respuesta solo se envía su estructura (claves y tipos), no sus valores. En *Preferences › AI* puedes añadir nombres propios de cabeceras y variables que ocultar.
+Antes de que nada llegue a un proveedor, Routejay oculta lo que parece secreto: cabeceras y parámetros sensibles, contraseñas en URLs, valores con forma de credencial (tokens, claves de API, claves privadas) y los valores de las variables secretas. De una respuesta solo se envía su estructura (claves y tipos), no sus valores. En *Preferences › AI* puedes añadir nombres propios de cabeceras y variables que ocultar.
 
 Para verlo tú mismo:
 
 - **See exactly what will be sent**, en el AI Assistant, abre el texto que saldría, con cada valor oculto marcado y contado.
 - **Review before sending** (*Preferences › AI*) muestra esa misma vista previa cada vez y espera a que pulses *Send*.
 
-Los valores ocultos se sustituyen por marcadores como `<redacted:1>`, y RestLab vuelve a poner los valores reales en lo que escribe el asistente, así que aplicar una sugerencia nunca borra un valor real. Un secreto sin forma reconocible dentro de texto libre puede no detectarse; para eso está la vista previa.
+Los valores ocultos se sustituyen por marcadores como `<redacted:1>`, y Routejay vuelve a poner los valores reales en lo que escribe el asistente, así que aplicar una sugerencia nunca borra un valor real. Un secreto sin forma reconocible dentro de texto libre puede no detectarse; para eso está la vista previa.
 
 ## OAuth2: la dirección de retorno
 
-Con los tipos *Authorization Code* e *Implicit*, RestLab recibe la respuesta del proveedor en tu propia máquina. La dirección de retorno por defecto es:
+Con los tipos *Authorization Code* e *Implicit*, Routejay recibe la respuesta del proveedor en tu propia máquina. La dirección de retorno por defecto es:
 
 ```
 http://127.0.0.1:47831/oauth2/callback
@@ -206,7 +206,7 @@ http://127.0.0.1:47831/oauth2/callback
 2. En la pestaña *Auth* de la petición, elige OAuth 2.0 y deja *Callback URL* con su valor por defecto.
 3. Pulsa **Get Access Token** e inicia sesión.
 
-Por defecto el inicio de sesión ocurre en una ventana de RestLab. Para usar tu navegador habitual (útil si ya tienes la sesión abierta ahí, o para passkeys), activa *Use System Browser for OAuth2 Authorization* en *Preferences › General*. RestLab escucha entonces solo en `127.0.0.1`, hasta que llega la respuesta, cancelas o pasan cinco minutos.
+Por defecto el inicio de sesión ocurre en una ventana de Routejay. Para usar tu navegador habitual (útil si ya tienes la sesión abierta ahí, o para passkeys), activa *Use System Browser for OAuth2 Authorization* en *Preferences › General*. Routejay escucha entonces solo en `127.0.0.1`, hasta que llega la respuesta, cancelas o pasan cinco minutos.
 
 - **El puerto 47831 ya está en uso:** cambia el puerto en *Callback URL* y registra la nueva dirección en tu proveedor.
 - **Escribe `127.0.0.1`, no `localhost`:** solo la dirección numérica se trata como local.
@@ -222,23 +222,23 @@ Por defecto el inicio de sesión ocurre en una ventana de RestLab. Para usar tu 
 | Cambios sin guardar, que se conservan para recuperarlos tras un cierre inesperado | La carpeta de datos de la app |
 | La copia de los archivos `.bru` que se hace al migrar una colección a YAML | La carpeta de datos de la app, durante los días fijados en *Preferences › General* (30 por defecto) |
 
-La carpeta de datos de la app depende del sistema. *Preferences › General › Privacy › Where your data lives* muestra la ruta exacta. Con RestLab instalado suele ser:
+La carpeta de datos de la app depende del sistema. *Preferences › General › Privacy › Where your data lives* muestra la ruta exacta. Con Routejay instalado suele ser:
 
-- Linux: `~/.config/RestLab`
-- macOS: `~/Library/Application Support/RestLab`
-- Windows: `%APPDATA%\RestLab`
+- Linux: `~/.config/Routejay`
+- macOS: `~/Library/Application Support/Routejay`
+- Windows: `%APPDATA%\Routejay`
 
 ### Modo portátil
 
-Para llevar RestLab en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`restlab-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `RestLab.app` en macOS. Si RestLab encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés, y las colecciones nuevas van a `restlab-data/collections`. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
+Para llevar Routejay en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`routejay-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `Routejay.app` en macOS. Si Routejay encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés, y las colecciones nuevas van a `routejay-data/collections`. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.
 
 ## Reportar un problema
 
-Abre un issue en **[github.com/diegobarreramilla/restlab-pb/issues](https://github.com/diegobarreramilla/restlab-pb/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
+Abre un issue en **[github.com/diegobarreramilla/routejay-pb/issues](https://github.com/diegobarreramilla/routejay-pb/issues)**. *Preferences › Support › Report Issues* lleva al mismo sitio, y algunas pantallas lo abren con los datos ya puestos:
 
 - **La consola de desarrollo** (el botón *Dev Tools* de la barra inferior): el detalle de un error tiene un botón *Report Issue* que rellena el mensaje y la traza.
 - **El informe de importación** de Postman e Insomnia: *Report on GitHub* lista lo que no se pudo importar. Si marcas *Include failed request data*, añade también esas peticiones.
 
-Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Ayuda*) muestra tus versiones de RestLab, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
+Antes de enviarlo, lee lo que se rellenó y quita lo privado: un mensaje de error o una petición pueden llevar una URL, una cabecera o un token. Añade la información de diagnóstico: *Ayuda › Copiar información de diagnóstico…* (o *Preferencias › Ayuda*) muestra tus versiones de Routejay, Electron y del sistema y algunos ajustes, nunca direcciones, rutas, nombres ni claves, y copia ese texto después de que lo leas.
 
 Para reportar una vulnerabilidad de seguridad no abras un issue público: sigue [security.md](../security/security_es.md).

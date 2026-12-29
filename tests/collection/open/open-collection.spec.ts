@@ -22,7 +22,7 @@ test.describe('Open collection sanity testcases', () => {
     const collectionLocators = buildCollectionLocators(page);
     await createCollection(page, collectionName, collectionLocation);
 
-    await test.step('Open Bruno app and click on the collection menu (3 dots) on the right side of the collection', async () => {
+    await test.step('Open Routejay app and click on the collection menu (3 dots) on the right side of the collection', async () => {
       await openCollectionActionsMenu(page, collectionName);
       await expect(locators.dropdown.item('Remove')).toBeVisible();
     });

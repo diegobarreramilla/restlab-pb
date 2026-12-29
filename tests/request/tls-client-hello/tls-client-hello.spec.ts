@@ -7,7 +7,7 @@ const GROUP_X25519 = 0x001d;
 const GROUP_X25519_MLKEM768 = 0x11ec;
 
 // Reads the named groups the client sent key shares for from a raw TLS ClientHello record.
-// Same parser as packages/bruno-cli/tests/integration/tls-client-hello, which guards the CLI's pin
+// Same parser as packages/routejay-cli/tests/integration/tls-client-hello, which guards the CLI's pin
 // and also reads the supported_groups extension.
 const parseKeyShareGroups = (record: Buffer): number[] => {
   // record header (5) + handshake header (4) + legacy_version (2) + random (32)
@@ -38,7 +38,7 @@ const parseKeyShareGroups = (record: Buffer): number[] => {
 
 // Some older TLS servers reset the connection when the ClientHello carries a post-quantum
 // key share. Electron's BoringSSL sends none by default (unlike Node's OpenSSL, which
-// bruno-cli/bin/bru.js pins); this guards that default. It captures the handshake the app
+// routejay-cli/bin/bru.js pins); this guards that default. It captures the handshake the app
 // actually sends and closes the socket, so no certificate is involved.
 test.describe('TLS ClientHello', () => {
   let server: net.Server;

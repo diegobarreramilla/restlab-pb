@@ -13,5 +13,5 @@ http:
         "headers": {
           "content-type": "application/xml"
         },
-        "content": "<catalog><book id='b1'><title>Bruno</title></book>"
+        "content": "<catalog><book id='b1'><title>Routejay</title></book>"
       }

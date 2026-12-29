@@ -13,8 +13,8 @@ http:
       value: X-Test1
   auth:
     type: akamai-edgegrid
-    accessToken: akab-access-token-bruno-test
-    clientToken: akab-client-token-bruno-test
+    accessToken: akab-access-token-routejay-test
+    clientToken: akab-client-token-routejay-test
     clientSecret: dGVzdC1jbGllbnQtc2VjcmV0LWZvci1icnVuby1lZGdlZ3JpZA==
     headersToSign: X-Test1
 

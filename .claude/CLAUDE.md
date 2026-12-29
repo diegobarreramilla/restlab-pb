@@ -1,18 +1,18 @@
 # Project Guide
 
-**RestLab** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/restlab-pb`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `bruno` name; do not rename them unless a task says so.
+**Routejay** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/routejay-pb`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `routejay` name; do not rename them unless a task says so.
 
-## RestLab direction (read before changing behavior)
+## Routejay direction (read before changing behavior)
 
 The maintainer's plan and working notes are not in this repository; a local `CLAUDE.local.md` says where they are.
 
-- **Product promise:** local-first. No account, no telemetry, no network call the user did not start, with one stated exception: once a day the app reads the list of RestLab releases to find updates (nothing about the user sent; mandatory security updates are always looked for, optional ones follow `updates.automatic`; strict network mode stops it — `src/app/auto-update.js`, decided by the owner on 2026-12-22). Any other new outbound request must be user-initiated or behind an opt-in preference that defaults to **off**.
+- **Product promise:** local-first. No account, no telemetry, no network call the user did not start, with one stated exception: once a day the app reads the list of Routejay releases to find updates (nothing about the user sent; mandatory security updates are always looked for, optional ones follow `updates.automatic`; strict network mode stops it — `src/app/auto-update.js`, decided by the owner on 2026-12-22). Any other new outbound request must be user-initiated or behind an opt-in preference that defaults to **off**.
 - **AI is optional and on demand.** Off by default, no UI visible when off, bring-your-own-key, secrets redacted before sending, never runs in the background.
 - **The app must be worth using without AI.** Do not add features that nag, interrupt, or advertise paid tiers.
 - **Backward compatibility:** collections on disk must keep loading (see `.claude/rules/dsl-changes.md`).
 - **v1 scope** (M0 base, M1 local-first, M-P performance, M2 AI opt-in, M3 route autocomplete, M4 file attach, M5 UI, M6 polish). Out of scope for v1: public extension API, full AI agent, cloud collaboration. (Reading routes from a project's source code was out of scope and was brought in by the owner on 2026-11-14.)
 - **Upstream sync:** pull selected fixes from Bruno only, case by case, through the `upstream` remote. Do not merge upstream wholesale.
-- **Own places:** repository, issues and docs (`docs/guide/`) are set in `utils/branding` and `bruno-electron/src/branding.js`; never link to Bruno's site, docs, issues or community.
+- **Own places:** repository, issues and docs (`docs/guide/`) are set in `utils/branding` and `routejay-electron/src/branding.js`; never link to Bruno's site, docs, issues or community.
 
 Bruno is an API client — keep the rest of this guide's rules.
 
@@ -23,7 +23,7 @@ Bruno is an API **client**, not a server: it sends requests and handles response
 ```bash
 npm run dev              # Run electron + react concurrently
 npm run dev:watch        # Same, with hot-reload of the electron main process
-npm run storybook        # Component dev (bruno-app)
+npm run storybook        # Component dev (routejay-app)
 npm run lint:fix         # ESLint fix
 npm test --workspaces    # Unit tests (Jest) across all packages
 ```
@@ -34,8 +34,8 @@ Full script list: root `package.json`. Setup: `nvm use && npm i --legacy-peer-de
 
 ```bash
 # Single unit test (Jest) — scope to the workspace, pass a path/pattern after --
-npm test --workspace=packages/bruno-app -- path/to/file.spec.js
-npm test --workspace=packages/bruno-requests -- -t "test name pattern"
+npm test --workspace=packages/routejay-app -- path/to/file.spec.js
+npm test --workspace=packages/routejay-requests -- -t "test name pattern"
 
 # Single e2e test (Playwright) — a project flag is REQUIRED (config has no default)
 npx playwright test tests/collection/create-collection.spec.ts --project=default
@@ -46,25 +46,25 @@ Prefer the smallest scope — one workspace, one spec — over `--workspaces` or
 
 ### Building shared packages
 
-`npm run dev` does **not** rebuild the shared packages (bruno-common, bruno-requests,
-bruno-filestore, bruno-io, bruno-sqlite, bruno-converters, bruno-query, bruno-schema-types,
-bruno-graphql-docs).
+`npm run dev` does **not** rebuild the shared packages (routejay-common, routejay-requests,
+routejay-filestore, routejay-io, routejay-sqlite, routejay-converters, routejay-query, routejay-schema-types,
+routejay-graphql-docs).
 After editing one, rebuild it or run its watcher, or the app won't pick up changes:
 
 ```bash
-npm run build:bruno-common      # also :bruno-requests, :bruno-filestore, :bruno-io, :bruno-sqlite, etc.
+npm run build:routejay-common      # also :routejay-requests, :routejay-filestore, :routejay-io, :routejay-sqlite, etc.
 npm run watch:common            # also watch:requests, watch:converters
 ```
 
 ## Key Architecture
 
-- **Main process entry**: `packages/bruno-electron/src/index.js`
-- **Renderer + Redux store**: `packages/bruno-app/src/providers/ReduxStore/`
+- **Main process entry**: `packages/routejay-electron/src/index.js`
+- **Renderer + Redux store**: `packages/routejay-app/src/providers/ReduxStore/`
 - Packages live under `packages/`, with top-level `tests/` and `playwright/`.
 
 ## Testing
 
-- **Unit**: Jest, config per-package (`packages/*/jest.config.js`); bruno-app uses jsdom + `jest.setup.js`.
+- **Unit**: Jest, config per-package (`packages/*/jest.config.js`); routejay-app uses jsdom + `jest.setup.js`.
 - **E2E**: Playwright — fixtures, helpers, isolation rules, and pitfalls live in
   `.claude/rules/testing.md`; use the `write-e2e-test` skill when adding specs.
 
@@ -81,9 +81,9 @@ Non-obvious project rules worth holding:
 ## Detailed rules & references
 
 Path-scoped rules in `.claude/rules/` auto-attach when you touch matching files:
-`architecture.md` (`@usebruno/*` dependency boundaries, manifests), `bruno-app-layout.md` (bruno-app
+`architecture.md` (`@routejay/*` dependency boundaries, manifests), `routejay-app-layout.md` (routejay-app
 module layout), `electron-ipc.md` (IPC handlers + startup), `redux-store.md` (slices/middleware),
-`sqlite.md` (`@usebruno/sqlite` — migrations, statements, per-statement IPC), `testing.md` (e2e
+`sqlite.md` (`@routejay/sqlite` — migrations, statements, per-statement IPC), `testing.md` (e2e
 patterns & gotchas), `cross-platform.md` (Windows file/process/path pitfalls), `dsl-changes.md`
 (on-disk `.bru`/`.yml` format & backward compat), `feature-parity.md` (co-related features —
 app↔CLI twins, converter/shim/level/protocol pairs), `conventions.md` (readability, reuse,

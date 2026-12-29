@@ -2,7 +2,7 @@
 
 **English** | [Español](docs/governance/governance_es.md)
 
-RestLab is a maintainer-led fork of Bruno. This document says how decisions are made and what does not change.
+Routejay is a maintainer-led fork of Bruno. This document says how decisions are made and what does not change.
 
 ### What does not change
 
@@ -11,7 +11,7 @@ These rules come before any feature, and a change that breaks one is not accepte
 1. **Local-first.** No account, no telemetry, and no network call the user did not start. A new outbound connection must be started by the user or sit behind a preference that is off by default, and it is listed in [`docs/privacy/network-inventory.md`](docs/privacy/network-inventory.md).
 2. **AI is optional.** Off by default, invisible while off, with the user's own key or a local model, secrets redacted with a preview, and never running in the background.
 3. **Useful without AI.** Nothing that nags, interrupts or advertises paid tiers.
-4. **Collections keep loading.** Files written by Bruno or by an older RestLab open and save without losing data.
+4. **Collections keep loading.** Files written by Bruno or by an older Routejay open and save without losing data.
 
 ### How decisions are made
 

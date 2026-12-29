@@ -68,8 +68,8 @@ jobs:
         with:
           check_name: CLI Test Results (Windows)
           files: |
-            packages/bruno-tests/collection/junit*.xml
-            packages/bruno-tests/safe-mode/junit.xml
+            packages/routejay-tests/collection/junit*.xml
+            packages/routejay-tests/safe-mode/junit.xml
           comment_mode: off
           check_run: false
 

@@ -101,7 +101,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, modifier, 'KeyR');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename request/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename request/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name
@@ -122,7 +122,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, modifier, 'KeyR');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename folder/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename folder/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name
@@ -143,7 +143,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, modifier, 'KeyR');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename collection/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename collection/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name
@@ -172,7 +172,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, 'Alt', 'KeyX');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename request/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename request/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name
@@ -196,7 +196,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, 'Alt', 'KeyX');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename folder/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename folder/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name
@@ -219,7 +219,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
           await pressShortcut(page, 'Alt', 'KeyX');
 
           // Verify rename modal opens
-          const renameModal = page.locator('.bruno-modal-card').filter({ hasText: /rename collection/i });
+          const renameModal = page.locator('.routejay-modal-card').filter({ hasText: /rename collection/i });
           await expect(renameModal).toBeVisible();
 
           // Fill in the rename req name

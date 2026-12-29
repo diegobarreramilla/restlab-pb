@@ -100,7 +100,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
       await test.step('The agent connects, lists the tool and gets the failure, with the key hidden', async () => {
         const init = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'e2e', version: '1' } } });
         expect(init.status).toBe(200);
-        expect(init.body.result.serverInfo.name).toBe('restlab');
+        expect(init.body.result.serverInfo.name).toBe('routejay');
         expect((await callMcp(mcpPort, token, { jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202);
 
         const list = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 2, method: 'tools/list' });
@@ -116,7 +116,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         ]);
 
         const drift = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'get_drift', arguments: {} } });
-        expect(drift.body.result.content[0].text).toContain('No open collection in RestLab is linked to a project folder');
+        expect(drift.body.result.content[0].text).toContain('No open collection in Routejay is linked to a project folder');
 
         const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_last_failure', arguments: {} } });
         const text = call.body.result.content[0].text;
@@ -126,11 +126,11 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect(text).toContain('500 Internal Server Error');
         expect(text).toContain('user 7 not found');
         expect(text).not.toContain('supersecret123');
-        requestId = /RestLab request id: (\S+) \(/.exec(text)?.[1] || '';
+        requestId = /Routejay request id: (\S+) \(/.exec(text)?.[1] || '';
         expect(requestId).not.toBe('');
       });
 
-      await test.step('The agent has RestLab send it again, and sees and shows how the response changed', async () => {
+      await test.step('The agent has Routejay send it again, and sees and shows how the response changed', async () => {
         apiFixed = true;
         const call = await callMcp(mcpPort, token, { jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name: 'rerun_request', arguments: { requestId } } });
         const text = call.body.result.content[0].text;
@@ -148,7 +148,7 @@ test.describe('Local MCP server for the user\'s coding agent', () => {
         expect(unknown.body.result.content[0].text).toContain('no open HTTP or GraphQL request with that id');
       });
 
-      await test.step('An agent that edits the request on disk cannot have RestLab send it with the app\'s secrets', async () => {
+      await test.step('An agent that edits the request on disk cannot have Routejay send it with the app\'s secrets', async () => {
         const dir = path.join(collectionsDir, 'agentshop');
         const file = fs.readdirSync(dir).map((name) => path.join(dir, name)).find((candidate) => /^user\.(yml|bru)$/.test(path.basename(candidate)));
         expect(file).toBeTruthy();

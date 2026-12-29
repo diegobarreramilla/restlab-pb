@@ -59,8 +59,8 @@ jobs:
         with:
           check_name: CLI Test Results (Linux)
           files: |
-            packages/bruno-tests/collection/junit*.xml
-            packages/bruno-tests/safe-mode/junit.xml
+            packages/routejay-tests/collection/junit*.xml
+            packages/routejay-tests/safe-mode/junit.xml
           comment_mode: always
           check_run: false
 
@@ -95,7 +95,7 @@ jobs:
           fi
 
       - name: Install Test Collection Dependencies
-        run: npm ci --prefix packages/bruno-tests/collection
+        run: npm ci --prefix packages/routejay-tests/collection
 
       - name: Run the sanity tests
         run: xvfb-run dbus-run-session -- npm run test:e2e:sanity

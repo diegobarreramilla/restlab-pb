@@ -65,7 +65,7 @@ test.describe('GraphQL request — cURL pasted into the URL bar', () => {
     });
   });
 
-  test('unwraps string-encoded variables from an older Bruno export instead of encoding them again', async ({
+  test('unwraps string-encoded variables from an older Routejay export instead of encoding them again', async ({
     page,
     createTmpDir
   }) => {

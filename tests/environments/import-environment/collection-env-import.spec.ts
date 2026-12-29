@@ -21,7 +21,7 @@ test.describe('Collection Environment Import Tests', () => {
     await page.setInputFiles('input[type="file"]', openApiFile);
 
     const locationModal = page.locator('[data-testid="import-collection-location-modal"]');
-    await expect(locationModal.locator('.bruno-modal-header-title')).toContainText('Import Collection');
+    await expect(locationModal.locator('.routejay-modal-header-title')).toContainText('Import Collection');
     await expect(locationModal.getByText('Environment Test Collection')).toBeVisible();
 
     // Select a location and import

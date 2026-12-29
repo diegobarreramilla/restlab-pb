@@ -36,7 +36,7 @@ test.describe('Strict network mode', () => {
     try {
       await test.step('Turning it on reports that nothing has been blocked', async () => {
         await toggle.check();
-        await expect(status).toContainText('Nothing has been blocked since RestLab started.');
+        await expect(status).toContainText('Nothing has been blocked since Routejay started.');
       });
 
       await test.step('A load from another machine is cancelled and counted', async () => {

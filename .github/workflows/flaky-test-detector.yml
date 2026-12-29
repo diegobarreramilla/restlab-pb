@@ -48,7 +48,7 @@ jobs:
           fi
 
       - name: Install test collection dependencies
-        run: npm ci --prefix packages/bruno-tests/collection
+        run: npm ci --prefix packages/routejay-tests/collection
 
       # The report is only about the test files this pull request changes, and the whole suite already runs,
       # in four parts, in "Linux Tests". SSL, sign-in and benchmark tests need servers of their own.

@@ -4,7 +4,7 @@ import { buildGrpcCommonLocators } from '../../../../utils/page/locators';
 
 const COLLECTION = 'client-certs-disabled-yml';
 
-// The opencollection.yml cert entry carries `disabled: true`, so Bruno withholds it over
+// The opencollection.yml cert entry carries `disabled: true`, so Routejay withholds it over
 // gRPC TLS. The server rejects the connection at the handshake and the call fails with a
 // non-OK status.
 test.describe('grpc with collection client certificate (disabled, yml)', () => {

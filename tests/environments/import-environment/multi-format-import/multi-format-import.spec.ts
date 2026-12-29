@@ -29,11 +29,11 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await closeAllCollections(page);
     });
 
-    test('imports Postman and Bruno environment files selected together in one batch', async ({ page, createTmpDir }) => {
+    test('imports Postman and Routejay environment files selected together in one batch', async ({ page, createTmpDir }) => {
       const { environment } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-mixed', await createTmpDir('multi-format-mixed'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('routejay-env.json'));
 
       await test.step('Both land under New and, once confirmed, import using their own format', async () => {
         await expect(environment.importNewCount()).toHaveText('2');
@@ -41,13 +41,13 @@ test.describe('Import environment - mixed format and invalid file handling', () 
         await environment.importSubmitButton('collection').click();
         await expect(environment.importModal('collection')).toBeHidden();
         await expect(environment.sidebarListItemExact('collection', 'Postman Env')).toBeVisible();
-        await expect(environment.sidebarListItemExact('collection', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('collection', 'Routejay Env')).toBeVisible();
 
         await environment.sidebarListItemExact('collection', 'Postman Env').click();
         await expect(environment.varRowLine('base_url')).toHaveText('https://postman.example.com');
 
-        await environment.sidebarListItemExact('collection', 'Bruno Env').click();
-        await expect(environment.varRowLine('base_url')).toHaveText('https://bruno.example.com');
+        await environment.sidebarListItemExact('collection', 'Routejay Env').click();
+        await expect(environment.varRowLine('base_url')).toHaveText('https://routejay.example.com');
       });
     });
 
@@ -55,20 +55,20 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       const { environment } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-malformed', await createTmpDir('multi-format-malformed'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('malformed.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('malformed.json'), fixture('routejay-env.json'));
 
       await test.step('The malformed file is flagged as invalid; the valid one still lands under New', async () => {
         await expect(environment.importInvalidWarning()).toContainText('1 could not be read and will be skipped');
         await expect(environment.importInvalidCount()).toHaveText('1');
         await expect(environment.importInvalidItem('malformed.json')).toBeVisible();
         await expect(environment.importNewCount()).toHaveText('1');
-        await expect(environment.importReviewItem('Bruno Env')).toBeVisible();
+        await expect(environment.importReviewItem('Routejay Env')).toBeVisible();
       });
 
       await environment.importSubmitButton('collection').click();
 
       await test.step('Only the valid environment is actually imported', async () => {
-        await expect(environment.sidebarListItemExact('collection', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('collection', 'Routejay Env')).toBeVisible();
         await expect(environment.sidebarListItemExact('collection', 'malformed.json')).toBeHidden();
       });
     });
@@ -77,19 +77,19 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       const { environment } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-null-content', await createTmpDir('multi-format-null-content'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('null-content.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('null-content.json'), fixture('routejay-env.json'));
 
       await test.step('The null-content file is flagged as invalid; the valid one still lands under New', async () => {
         await expect(environment.importInvalidCount()).toHaveText('1');
         await expect(environment.importInvalidItem('null-content.json')).toBeVisible();
         await expect(environment.importNewCount()).toHaveText('1');
-        await expect(environment.importReviewItem('Bruno Env')).toBeVisible();
+        await expect(environment.importReviewItem('Routejay Env')).toBeVisible();
       });
 
       await environment.importSubmitButton('collection').click();
 
       await test.step('Only the valid environment is actually imported', async () => {
-        await expect(environment.sidebarListItemExact('collection', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('collection', 'Routejay Env')).toBeVisible();
         await expect(environment.sidebarListItemExact('collection', 'null-content.json')).toBeHidden();
       });
     });
@@ -125,7 +125,7 @@ test.describe('Import environment - mixed format and invalid file handling', () 
         'collection',
         fixture('malformed.json'),
         fixture('invalid-schema.json'),
-        fixture('bruno-env.json'),
+        fixture('routejay-env.json'),
         fixture('postman-env.json')
       );
 
@@ -141,7 +141,7 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await environment.importSubmitButton('collection').click();
 
       await test.step('Only the two valid environments are imported', async () => {
-        await expect(environment.sidebarListItemExact('collection', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('collection', 'Routejay Env')).toBeVisible();
         await expect(environment.sidebarListItemExact('collection', 'Postman Env')).toBeVisible();
       });
     });
@@ -195,19 +195,19 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await createCollection(page, 'multi-format-order', await createTmpDir('multi-format-order'));
 
       // Interleaved on purpose: grouping the batch by format used to pull both Postman files
-      // ahead of the Bruno one regardless of the order they were chosen in.
+      // ahead of the Routejay one regardless of the order they were chosen in.
       await openImportReviewFromEmpty(
         page,
         'collection',
         fixture('postman-env.json'),
-        fixture('bruno-env.json'),
+        fixture('routejay-env.json'),
         fixture('postman-env-2.json')
       );
 
       await test.step('Rows appear in pick order', async () => {
         await expect(environment.importReviewItemNames()).toHaveText([
           'Postman Env',
-          'Bruno Env',
+          'Routejay Env',
           'Postman Env Two'
         ]);
       });
@@ -219,11 +219,11 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       const { environment, modal } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-filter-empty', await createTmpDir('multi-format-filter-empty'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('routejay-env.json'));
 
       await test.step('No group exists for a status nothing in the batch has', async () => {
         await expect(environment.importDuplicatesGroup()).toHaveCount(0);
-        await page.getByTestId('env-search-input').fill('bruno');
+        await page.getByTestId('env-search-input').fill('routejay');
         await expect(environment.importDuplicatesGroup()).toHaveCount(0);
         await expect(environment.importNewCount()).toHaveText('1');
       });
@@ -242,16 +242,16 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       const { environment, modal } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-search-enter', await createTmpDir('multi-format-search-enter'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('routejay-env.json'));
 
       await test.step('Enter in the filter field leaves the review step open and nothing imported', async () => {
-        await environment.searchInput().fill('bruno');
+        await environment.searchInput().fill('routejay');
         await environment.searchInput().press('Enter');
 
         await expect(environment.importModal('collection')).toBeVisible();
-        await expect(environment.importReviewItem('Bruno Env')).toBeVisible();
+        await expect(environment.importReviewItem('Routejay Env')).toBeVisible();
         await expect(environment.importSelectedCount()).toContainText('2/2');
-        await expect(environment.sidebarListItem('collection', 'Bruno Env')).toHaveCount(0);
+        await expect(environment.sidebarListItem('collection', 'Routejay Env')).toHaveCount(0);
       });
 
       await modal.closeButton().click();
@@ -261,12 +261,12 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       const { environment, modal } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-filter-name-only', await createTmpDir('multi-format-filter-name-only'));
 
-      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('bruno-env.json'), fixture('malformed.json'));
+      await openImportReviewFromEmpty(page, 'collection', fixture('postman-env.json'), fixture('routejay-env.json'), fixture('malformed.json'));
 
       await test.step('Valid environment is matched by its name only', async () => {
         await environment.searchInput().fill('postman');
         await expect(environment.importReviewItem('Postman Env')).toBeVisible();
-        await expect(environment.importReviewItem('Bruno Env')).toHaveCount(0);
+        await expect(environment.importReviewItem('Routejay Env')).toHaveCount(0);
       });
 
       await test.step('Valid environment is not matched by its file name', async () => {
@@ -288,7 +288,7 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await openImportReviewFromEmpty(
         page,
         'collection',
-        fixture('bruno-env.json'),
+        fixture('routejay-env.json'),
         fixture('numeric-name-env.json'),
         fixture('object-name-env.json')
       );
@@ -296,7 +296,7 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await test.step('The review step opens with the numeric name read as text and the object name refused', async () => {
         await expect(environment.importTotalCount()).toHaveText('3');
         await expect(environment.importNewCount()).toHaveText('2');
-        await expect(environment.importReviewItem('Bruno Env')).toBeVisible();
+        await expect(environment.importReviewItem('Routejay Env')).toBeVisible();
         await expect(environment.importReviewItem('123')).toBeVisible();
 
         await expect(environment.importInvalidCount()).toHaveText('1');
@@ -308,7 +308,7 @@ test.describe('Import environment - mixed format and invalid file handling', () 
       await environment.importSubmitButton('collection').click();
 
       await test.step('Both usable environments land, the refused one does not', async () => {
-        await expect(environment.sidebarListItemExact('collection', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('collection', 'Routejay Env')).toBeVisible();
         await expect(environment.sidebarListItemExact('collection', '123')).toBeVisible();
         await expect(environment.sidebarListItemExact('collection', 'object-name-env.json')).toBeHidden();
       });
@@ -316,17 +316,17 @@ test.describe('Import environment - mixed format and invalid file handling', () 
   });
 
   test.describe('global scope', () => {
-    test('mixed Postman and Bruno files import correctly for global environments', async ({ newPage: page, createTmpDir }) => {
+    test('mixed Postman and Routejay files import correctly for global environments', async ({ newPage: page, createTmpDir }) => {
       const { environment } = buildCommonLocators(page);
       await createCollection(page, 'multi-format-global', await createTmpDir('multi-format-global'));
 
-      await openImportReviewFromEmpty(page, 'global', fixture('postman-env.json'), fixture('bruno-env.json'));
+      await openImportReviewFromEmpty(page, 'global', fixture('postman-env.json'), fixture('routejay-env.json'));
 
       await test.step('Both land under New and, once confirmed, import using their own format', async () => {
         await environment.importSubmitButton('global').click();
         await expect(environment.importModal('global')).toBeHidden();
         await expect(environment.sidebarListItemExact('global', 'Postman Env')).toBeVisible();
-        await expect(environment.sidebarListItemExact('global', 'Bruno Env')).toBeVisible();
+        await expect(environment.sidebarListItemExact('global', 'Routejay Env')).toBeVisible();
       });
 
       await closeAllCollections(page);

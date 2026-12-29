@@ -22,7 +22,7 @@
           "protocol": "https",
           "host": [
             "echo",
-            "usebruno",
+            "routejay",
             "com"
           ],
           "path": [
@@ -46,7 +46,7 @@
           "protocol": "https",
           "host": [
             "echo",
-            "usebruno",
+            "routejay",
             "com"
           ],
           "path": [

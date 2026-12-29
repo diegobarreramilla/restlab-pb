@@ -1,0 +1,550 @@
+const Yup = require('yup');
+const Store = require('electron-store');
+const { get, merge } = require('lodash');
+
+/**
+ * The preferences are stored in the electron store 'preferences.json'.
+ * The electron process uses this module to get the preferences.
+ *
+ */
+
+const defaultPreferences = {
+  request: {
+    sslVerification: true,
+    customCaCertificate: {
+      enabled: false,
+      filePath: null
+    },
+    keepDefaultCaCertificates: {
+      enabled: true
+    },
+    storeCookies: true,
+    sendCookies: true,
+    timeout: 0,
+    oauth2: {
+      useSystemBrowser: false
+    },
+    clientCertificates: {
+      certs: []
+    }
+  },
+  font: {
+    codeFont: 'default',
+    codeFontSize: 13
+  },
+  proxy: {
+    source: 'inherit',
+    pac: { source: '' },
+    config: {
+      protocol: 'http',
+      hostname: '',
+      port: null,
+      auth: {
+        username: '',
+        password: ''
+      },
+      bypassProxy: ''
+    }
+  },
+  layout: {
+    responsePaneOrientation: 'horizontal',
+    showTabBar: true
+  },
+  mockServer: {
+    mode: 'isolated',
+    instances: []
+  },
+  onboarding: {
+    hasLaunchedBefore: false,
+    hasSeenWelcomeModal: true,
+    lastSeenVersion: null,
+    // The home screen's "Coming from Postman, Insomnia or Routejay?" card, set aside after an import or when closed.
+    importCardDismissed: false
+  },
+  general: {
+    defaultLocation: '',
+    defaultWorkspacePath: '',
+    strictNetwork: false,
+    migrationBackupRetentionDays: 30
+  },
+  autoSave: {
+    enabled: false,
+    interval: 1000
+  },
+  // 'vim' turns on Vim key bindings in the code editors (Preferences › Keybindings).
+  editor: {
+    keyMap: 'default'
+  },
+  // Optional updates only; mandatory (security) updates are always looked for (app/auto-update.js).
+  updates: {
+    automatic: true
+  },
+  display: {
+    zoomPercentage: 100,
+    language: 'system'
+  },
+  // Keep in sync with APPEARANCE_DEFAULTS in routejay-app/src/themes/appearance.
+  appearance: {
+    interfaceFont: 'geist',
+    interfaceFontSize: 13,
+    density: 'comfortable',
+    radius: 10,
+    paneGap: 8,
+    mosaico: true,
+    transparentWindow: false,
+    windowOpacity: 90
+  },
+  cache: {
+    sslSession: {
+      enabled: false
+    },
+    file: {
+      enabled: true
+    }
+  },
+  ai: {
+    enabled: false,
+    providers: {
+      openai: { enabled: false },
+      anthropic: { enabled: false }
+    },
+    models: {},
+    defaultModel: '',
+    openaiCompatibleEndpoints: [],
+    autocomplete: {
+      enabled: false,
+      model: '',
+      triggerMode: 'debounced'
+    },
+    security: {
+      redactHeaders: true,
+      redactBody: true,
+      redactVariables: true,
+      redactResponse: true,
+      customRedactedHeaders: [],
+      customRedactedVariables: [],
+      reviewBeforeSend: false
+    }
+  }
+};
+
+const preferencesSchema = Yup.object().shape({
+  request: Yup.object().shape({
+    sslVerification: Yup.boolean(),
+    customCaCertificate: Yup.object({
+      enabled: Yup.boolean(),
+      filePath: Yup.string().nullable()
+    }),
+    keepDefaultCaCertificates: Yup.object({
+      enabled: Yup.boolean()
+    }),
+    storeCookies: Yup.boolean(),
+    sendCookies: Yup.boolean(),
+    timeout: Yup.number(),
+    oauth2: Yup.object({
+      useSystemBrowser: Yup.boolean()
+    }),
+    clientCertificates: Yup.object({
+      certs: Yup.array().of(
+        Yup.object({
+          domain: Yup.string().max(1024),
+          type: Yup.string().oneOf(['cert', 'pfx']),
+          certFilePath: Yup.string().nullable(),
+          keyFilePath: Yup.string().nullable(),
+          pfxFilePath: Yup.string().nullable(),
+          passphrase: Yup.string().nullable(),
+          disabled: Yup.boolean()
+        })
+      )
+    }).optional()
+  }),
+  font: Yup.object().shape({
+    codeFont: Yup.string().nullable(),
+    codeFontSize: Yup.number().min(1).max(32).nullable()
+  }),
+  proxy: Yup.object({
+    disabled: Yup.boolean().optional(),
+    source: Yup.string().oneOf(['manual', 'pac', 'inherit']).required(),
+    pac: Yup.object({
+      source: Yup.string().optional().max(2048).nullable()
+    }).optional(),
+    config: Yup.object({
+      protocol: Yup.string().oneOf(['http', 'https', 'socks4', 'socks5']),
+      hostname: Yup.string().max(1024),
+      port: Yup.number().min(1).max(65535).nullable(),
+      auth: Yup.object({
+        disabled: Yup.boolean().optional(),
+        username: Yup.string().max(1024),
+        password: Yup.string().max(1024)
+      }).optional(),
+      bypassProxy: Yup.string().optional().max(1024)
+    }).required()
+  }),
+  layout: Yup.object({
+    responsePaneOrientation: Yup.string().oneOf(['horizontal', 'vertical']),
+    showTabBar: Yup.boolean()
+  }),
+  mockServer: Yup.object({
+    instances: Yup.array().of(Yup.object({
+      uid: Yup.string().required(),
+      name: Yup.string().required(),
+      sourceType: Yup.string().oneOf(['collection', 'spec', 'manual']).required(),
+      collectionUid: Yup.string().nullable(),
+      specUid: Yup.string().nullable(),
+      specPath: Yup.string().nullable(),
+      specName: Yup.string().nullable(),
+      port: Yup.number().min(1).max(65535).required(),
+      globalDelay: Yup.number().min(0).required(),
+      workspaceUid: Yup.string().required()
+    })).optional()
+  }),
+  onboarding: Yup.object({
+    hasLaunchedBefore: Yup.boolean(),
+    hasSeenWelcomeModal: Yup.boolean(),
+    lastSeenVersion: Yup.string().nullable(),
+    importCardDismissed: Yup.boolean()
+  }),
+  general: Yup.object({
+    defaultLocation: Yup.string().max(1024).nullable(),
+    defaultWorkspacePath: Yup.string().max(1024).nullable(),
+    strictNetwork: Yup.boolean(),
+    // 1 to 365 days, as the field in routejay-app Preferences/General accepts.
+    migrationBackupRetentionDays: Yup.number().integer().min(1).max(365)
+  }),
+  autoSave: Yup.object({
+    enabled: Yup.boolean(),
+    interval: Yup.number().min(100)
+  }),
+  editor: Yup.object({
+    keyMap: Yup.string().oneOf(['default', 'vim'])
+  }).optional(),
+  updates: Yup.object({
+    automatic: Yup.boolean()
+  }).optional(),
+  display: Yup.object({
+    zoomPercentage: Yup.number().min(50).max(150),
+    // Same codes as SUPPORTED_LANGUAGES in routejay-app/src/i18n/index.js, plus 'system'; a new language goes in both.
+    language: Yup.string().oneOf(['system', 'en', 'es'])
+  }),
+  // Types only: a font, density or range a newer version adds must not make every save fail here. The
+  // renderer's normalizeAppearance (routejay-app/src/themes/appearance) falls back to defaults for what it does not know.
+  appearance: Yup.object({
+    interfaceFont: Yup.string(),
+    interfaceFontSize: Yup.number(),
+    density: Yup.string(),
+    radius: Yup.number(),
+    paneGap: Yup.number(),
+    mosaico: Yup.boolean(),
+    transparentWindow: Yup.boolean(),
+    windowOpacity: Yup.number()
+  }).optional(),
+  cache: Yup.object({
+    sslSession: Yup.object({
+      enabled: Yup.boolean()
+    }),
+    file: Yup.object({
+      enabled: Yup.boolean()
+    })
+  }).optional(),
+  ai: Yup.object({
+    enabled: Yup.boolean(),
+    providers: Yup.object().optional(),
+    models: Yup.object().optional(),
+    defaultModel: Yup.string().max(200).nullable(),
+    openaiCompatibleEndpoints: Yup.array().of(
+      Yup.object({
+        id: Yup.string().required(),
+        name: Yup.string().max(120).nullable(),
+        baseURL: Yup.string().max(2048).nullable(),
+        models: Yup.array().of(
+          Yup.object({
+            id: Yup.string().required(),
+            label: Yup.string().max(120).nullable(),
+            modelId: Yup.string().max(200).nullable()
+          })
+        )
+      })
+    ).optional(),
+    autocomplete: Yup.object({
+      enabled: Yup.boolean(),
+      model: Yup.string().max(200).nullable(),
+      triggerMode: Yup.string().oneOf(['aggressive', 'debounced', 'manual']).nullable()
+    }).optional(),
+    security: Yup.object({
+      redactHeaders: Yup.boolean(),
+      redactBody: Yup.boolean(),
+      redactVariables: Yup.boolean(),
+      redactResponse: Yup.boolean(),
+      customRedactedHeaders: Yup.array().of(Yup.string().max(200)).max(200),
+      customRedactedVariables: Yup.array().of(Yup.string().max(200)).max(200),
+      reviewBeforeSend: Yup.boolean()
+    }).optional()
+  }).optional()
+});
+
+// The look of an install whose preferences predate the appearance block: Inter, and panes edge to edge as in
+// CLASSIC_PRESET (routejay-app/src/themes/appearance).
+const EARLIER_APPEARANCE = {
+  interfaceFont: 'inter',
+  interfaceFontSize: 13,
+  density: 'comfortable',
+  radius: 6,
+  paneGap: 4,
+  mosaico: false,
+  transparentWindow: false,
+  windowOpacity: 90
+};
+
+class PreferencesStore {
+  constructor() {
+    this.store = new Store({
+      name: 'preferences',
+      clearInvalidConfig: true
+    });
+    this.turnOnFileCacheOnce();
+  }
+
+  // Saving any preference writes them all, so a stored `false` may only be the default of an earlier version.
+  // The mark is kept outside `preferences`, which the interface overwrites, so turning the cache off afterwards lasts.
+  turnOnFileCacheOnce() {
+    if (this.store.get('fileCacheTurnedOn', false)) return;
+
+    if (get(this.store.get('preferences', {}), 'cache.file.enabled') === false) {
+      this.store.set('preferences.cache.file.enabled', true);
+    }
+    this.store.set('fileCacheTurnedOn', true);
+  }
+
+  getPreferences() {
+    const preferences = this.store.get('preferences', {});
+
+    // Handle existing users without proxy settings
+    // They should get disabled proxy by default, not inherit from system
+    // New users (empty preferences) will get defaultPreferences.proxy via merge
+    if (Object.keys(preferences).length > 0 && !preferences.proxy) {
+      preferences.proxy = {
+        source: 'manual',
+        disabled: true,
+        config: {
+          protocol: 'http',
+          hostname: '',
+          port: null,
+          auth: {
+            username: '',
+            password: ''
+          },
+          bypassProxy: ''
+        }
+      };
+    }
+
+    if (preferences?.proxy) {
+      const proxy = preferences.proxy || {};
+
+      // Check if this is an old format that needs migration
+      const hasOldFormat = proxy.hasOwnProperty('enabled') || proxy.hasOwnProperty('mode');
+
+      if (hasOldFormat) {
+        const newProxy = {
+          source: 'inherit',
+          pac: { source: '' },
+          config: {
+            protocol: proxy.protocol || 'http',
+            hostname: proxy.hostname || '',
+            port: proxy.port || null,
+            auth: {
+              username: get(proxy, 'auth.username', ''),
+              password: get(proxy, 'auth.password', '')
+            },
+            bypassProxy: proxy.bypassProxy || ''
+          }
+        };
+
+        // Handle old format 1: enabled (boolean)
+        if (proxy.hasOwnProperty('enabled') && typeof proxy.enabled === 'boolean') {
+          newProxy.source = 'manual';
+          newProxy.disabled = !proxy.enabled;
+        } else if (proxy.hasOwnProperty('mode')) {
+          // Handle old format 2: mode ('off' | 'on' | 'system')
+          if (proxy.mode === 'off') {
+            newProxy.source = 'manual';
+            newProxy.disabled = true;
+          } else if (proxy.mode === 'on') {
+            newProxy.source = 'manual';
+          } else if (proxy.mode === 'system') {
+            newProxy.source = 'inherit';
+          }
+        }
+
+        // Migrate auth.enabled to auth.disabled
+        if (get(proxy, 'auth.enabled') === false) {
+          newProxy.config.auth.disabled = true;
+        }
+
+        // Omit disabled: false at top level (optional field)
+        if (newProxy.disabled === false) {
+          delete newProxy.disabled;
+        }
+        // Omit auth.disabled: false (optional field)
+        if (newProxy.config.auth.disabled === false) {
+          delete newProxy.config.auth.disabled;
+        }
+
+        preferences.proxy = newProxy;
+        this.store.set('preferences', preferences);
+      }
+
+      // Migrate intermediate format: inherit boolean → source string
+      if (!hasOldFormat && proxy.hasOwnProperty('inherit')) {
+        if (proxy.inherit === true) {
+          preferences.proxy.source = 'inherit';
+        } else if (!proxy.source) {
+          preferences.proxy.source = 'manual';
+        }
+        delete preferences.proxy.inherit;
+        this.store.set('preferences', preferences);
+      }
+    }
+
+    // Migrate font size from 14px to 13px for existing users
+    // Only migrate once if codeFont is 'default' (or not set) and codeFontSize is 14
+    // This ensures the migration only happens once and doesn't override user's explicit choices
+    // If user explicitly sets it to 14px after migration, it won't be migrated again
+    const fontSizeMigrated = get(preferences, '_migrations.codeFontSize14to13', false);
+    if (!fontSizeMigrated) {
+      const codeFont = get(preferences, 'font.codeFont', 'default');
+      const codeFontSize = get(preferences, 'font.codeFontSize');
+
+      // Only migrate if it's the old default combination (codeFont is default and size is 14)
+      if (codeFont === 'default' && codeFontSize === 14) {
+        preferences.font.codeFontSize = 13;
+        // Mark migration as complete
+        if (!preferences._migrations) {
+          preferences._migrations = {};
+        }
+        preferences._migrations.codeFontSize14to13 = true;
+        // Save the migrated preferences back to the store
+        this.store.set('preferences', preferences);
+      }
+    }
+
+    const hasExistingPreferences = Object.keys(preferences).length > 0;
+
+    // Geist and Mosaico are the default look for new installs. Whoever had preferences before the appearance
+    // block existed keeps the look they had.
+    if (hasExistingPreferences && !preferences.appearance) {
+      preferences.appearance = { ...EARLIER_APPEARANCE };
+      this.store.set('preferences', preferences);
+    }
+
+    // Migrate from defaultCollectionLocation to defaultLocation
+    if (preferences.general?.defaultCollectionLocation !== undefined
+      && preferences.general?.defaultLocation === undefined) {
+      preferences.general.defaultLocation = preferences.general.defaultCollectionLocation;
+      delete preferences.general.defaultCollectionLocation;
+      this.store.set('preferences', preferences);
+    }
+
+    return merge({}, defaultPreferences, preferences);
+  }
+
+  savePreferences(newPreferences) {
+    return this.store.set('preferences', newPreferences);
+  }
+}
+
+const preferencesStore = new PreferencesStore();
+
+const getPreferences = () => {
+  return preferencesStore.getPreferences();
+};
+
+const savePreferences = async (newPreferences) => {
+  return new Promise((resolve, reject) => {
+    preferencesSchema
+      .validate(newPreferences, { abortEarly: true })
+      .then((validatedPreferences) => {
+        preferencesStore.savePreferences(validatedPreferences);
+        resolve();
+      })
+      .catch((error) => {
+        reject(error);
+      });
+  });
+};
+
+const preferencesUtil = {
+  /** How many days the .bru copies kept after a BRU -> YML migration are kept before they are deleted. */
+  getMigrationBackupRetentionDays: () => {
+    const days = Number(get(getPreferences(), 'general.migrationBackupRetentionDays', defaultPreferences.general.migrationBackupRetentionDays));
+    return Number.isInteger(days) && days >= 1 && days <= 365 ? days : defaultPreferences.general.migrationBackupRetentionDays;
+  },
+  shouldVerifyTls: () => {
+    return get(getPreferences(), 'request.sslVerification', true);
+  },
+  shouldUseCustomCaCertificate: () => {
+    return get(getPreferences(), 'request.customCaCertificate.enabled', false);
+  },
+  shouldKeepDefaultCaCertificates: () => {
+    return get(getPreferences(), 'request.keepDefaultCaCertificates.enabled', true);
+  },
+  getCustomCaCertificateFilePath: () => {
+    return get(getPreferences(), 'request.customCaCertificate.filePath', null);
+  },
+  getRequestTimeout: () => {
+    return get(getPreferences(), 'request.timeout', 0);
+  },
+  getGlobalProxyConfig: () => {
+    return get(getPreferences(), 'proxy', defaultPreferences.proxy);
+  },
+  shouldStoreCookies: () => {
+    return get(getPreferences(), 'request.storeCookies', true);
+  },
+  shouldSendCookies: () => {
+    return get(getPreferences(), 'request.sendCookies', true);
+  },
+  shouldUseSystemBrowser: () => {
+    return get(getPreferences(), 'request.oauth2.useSystemBrowser', false);
+  },
+  getResponsePaneOrientation: () => {
+    return get(getPreferences(), 'layout.responsePaneOrientation', 'horizontal');
+  },
+  isStrictNetworkEnabled: () => {
+    return get(getPreferences(), 'general.strictNetwork', false);
+  },
+  getUpdateSettings: () => {
+    return { automatic: get(getPreferences(), 'updates.automatic', true) };
+  },
+  getZoomPercentage: () => {
+    return get(getPreferences(), 'display.zoomPercentage', 100);
+  },
+  isSslSessionCachingEnabled: () => {
+    return get(getPreferences(), 'cache.sslSession.enabled', false);
+  },
+  isFileCacheEnabled: () => {
+    return get(getPreferences(), 'cache.file.enabled', false);
+  },
+  hasLaunchedBefore: () => {
+    return get(getPreferences(), 'onboarding.hasLaunchedBefore', false);
+  },
+  getGlobalClientCertificates: () => {
+    return get(getPreferences(), 'request.clientCertificates.certs', []);
+  },
+  markAsLaunched: async () => {
+    const preferences = getPreferences();
+    preferences.onboarding.hasLaunchedBefore = true;
+
+    try {
+      await savePreferences(preferences);
+    } catch (err) {
+      console.error('Failed to save preferences in markAsLaunched:', err);
+    }
+  }
+};
+
+module.exports = {
+  defaultPreferences,
+  getPreferences,
+  savePreferences,
+  preferencesUtil
+};

@@ -18,7 +18,7 @@ function normalizeExportedContent(content: any) {
   if (content.info) {
     // Replace dynamic fields with fixed values for comparison
     content.info.exportedAt = '2024-01-01T00:00:00.000Z';
-    content.info.exportedUsing = 'Bruno/v1.0.0';
+    content.info.exportedUsing = 'Routejay/v1.0.0';
   }
   return content;
 }
@@ -49,7 +49,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
         await page.locator('button[title="Export environment"]').click();
 
         // Verify export modal opens
-        const exportModal = page.locator('.bruno-modal').filter({ hasText: 'Export Environments' });
+        const exportModal = page.locator('.routejay-modal').filter({ hasText: 'Export Environments' });
         await expect(exportModal).toBeVisible();
 
         // Deselect all environments first
@@ -76,7 +76,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
         // Verify file content matches expected fixture
         const exportedContent = await readExportedJson(exportedFile);
-        const expectedContent = loadExpectedFixture('bruno-collection-environments/local.json');
+        const expectedContent = loadExpectedFixture('routejay-collection-environments/local.json');
 
         expect(normalizeExportedContent(exportedContent)).toEqual(expectedContent);
       });
@@ -123,7 +123,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
       await test.step('Verify exported files and content', async () => {
         // Verify exported files exist
-        const exportPath = path.join(exportDir, 'bruno-collection-environments');
+        const exportPath = path.join(exportDir, 'routejay-collection-environments');
         expect(fs.existsSync(exportPath)).toBe(true);
 
         const expectedFiles = [
@@ -137,7 +137,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
           // Verify file content matches expected fixture
           const content = await readExportedJson(filePath);
-          const expectedContent = loadExpectedFixture(`bruno-collection-environments/${fileName}`);
+          const expectedContent = loadExpectedFixture(`routejay-collection-environments/${fileName}`);
           expect(normalizeExportedContent(content)).toEqual(expectedContent);
         }
       });
@@ -151,7 +151,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
       await test.step('Setup existing export directory to simulate conflict', async () => {
         // Create existing export directory and file to simulate conflict
-        const existingExportPath = path.join(exportDir, 'bruno-collection-environments');
+        const existingExportPath = path.join(exportDir, 'routejay-collection-environments');
         fs.mkdirSync(existingExportPath, { recursive: true });
         fs.writeFileSync(path.join(existingExportPath, 'local.json'), '{}');
       });
@@ -187,12 +187,12 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
       await test.step('Verify unique naming and file content', async () => {
         // Verify original folder still exists
-        const existingExportPath = path.join(exportDir, 'bruno-collection-environments');
+        const existingExportPath = path.join(exportDir, 'routejay-collection-environments');
         expect(fs.existsSync(existingExportPath)).toBe(true);
         expect(fs.existsSync(path.join(existingExportPath, 'local.json'))).toBe(true);
 
         // Verify new folder with unique name was created
-        const uniqueExportPath = path.join(exportDir, 'bruno-collection-environments copy');
+        const uniqueExportPath = path.join(exportDir, 'routejay-collection-environments copy');
         expect(fs.existsSync(uniqueExportPath)).toBe(true);
 
         // Verify the new file exists in the unique folder
@@ -201,7 +201,7 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
         // Verify file content matches expected fixture
         const exportedContent = await readExportedJson(newExportedFile);
-        const expectedContent = loadExpectedFixture('bruno-collection-environments/local.json');
+        const expectedContent = loadExpectedFixture('routejay-collection-environments/local.json');
         expect(normalizeExportedContent(exportedContent)).toEqual(expectedContent);
       });
     });
@@ -302,12 +302,12 @@ test.describe.serial('Collection Environment Export Tests', () => {
 
       await test.step('Verify exported file and content', async () => {
         // Verify exported file exists
-        const exportedFile = path.join(exportDir, 'bruno-collection-environments.json');
+        const exportedFile = path.join(exportDir, 'routejay-collection-environments.json');
         expect(fs.existsSync(exportedFile)).toBe(true);
 
         // Verify file content matches expected fixture
         const content = await readExportedJson(exportedFile);
-        const expectedContent = loadExpectedFixture('bruno-collection-environments.json');
+        const expectedContent = loadExpectedFixture('routejay-collection-environments.json');
         expect(normalizeExportedContent(content)).toEqual(expectedContent);
       });
     });
@@ -408,8 +408,8 @@ test.describe.serial('Collection Environment Export Tests', () => {
       await environment.exportModal.submit().click();
       await expect(environment.exportModal.root()).toBeHidden();
 
-      const exported = await readExportedJson(path.join(exportDir, 'bruno-collection-environments.json'));
-      const expected = loadExpectedFixture('bruno-collection-environments.json');
+      const exported = await readExportedJson(path.join(exportDir, 'routejay-collection-environments.json'));
+      const expected = loadExpectedFixture('routejay-collection-environments.json');
 
       expect(findEnvironmentByName(exported.environments, 'derived')).toEqual(
         findEnvironmentByName(expected.environments, 'derived')

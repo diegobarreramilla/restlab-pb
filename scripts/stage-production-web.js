@@ -1,5 +1,5 @@
 // Copies the production build of the renderer (`npm run build:web`) into
-// packages/bruno-electron/web and rewrites its paths for `file://`, the same way
+// packages/routejay-electron/web and rewrites its paths for `file://`, the same way
 // scripts/build-electron.js does, but without packaging the app. With it the benchmarks can
 // measure the production renderer:
 //
@@ -12,12 +12,12 @@ const fs = require('fs-extra');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
-const source = path.join(root, 'packages', 'bruno-app', 'dist');
-const destination = path.join(root, 'packages', 'bruno-electron', 'web');
+const source = path.join(root, 'packages', 'routejay-app', 'dist');
+const destination = path.join(root, 'packages', 'routejay-electron', 'web');
 
 async function main() {
   if (!(await fs.pathExists(source))) {
-    throw new Error('packages/bruno-app/dist does not exist. Run `npm run build:web` first.');
+    throw new Error('packages/routejay-app/dist does not exist. Run `npm run build:web` first.');
   }
 
   await fs.remove(destination);

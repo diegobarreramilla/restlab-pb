@@ -1,5 +1,5 @@
 name: 'Start Test Server - Windows'
-description: 'Start the bruno-tests mock server for OAuth1 CLI tests on Windows'
+description: 'Start the routejay-tests mock server for OAuth1 CLI tests on Windows'
 runs:
   using: 'composite'
   steps:
@@ -8,7 +8,7 @@ runs:
       run: |
         Set-StrictMode -Version Latest
 
-        Set-Location packages\bruno-tests
+        Set-Location packages\routejay-tests
 
         Write-Host "starting test server in background"
         Start-Process -FilePath "node" -ArgumentList "src\index.js" -PassThru -WindowStyle Hidden

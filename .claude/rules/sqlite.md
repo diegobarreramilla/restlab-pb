@@ -1,17 +1,17 @@
 ---
 paths:
-  - "packages/bruno-sqlite/**/*"
-  - "packages/bruno-electron/src/ipc/sqlite.js"
-  - "packages/bruno-electron/src/services/sqlite/**/*"
+  - "packages/routejay-sqlite/**/*"
+  - "packages/routejay-electron/src/ipc/sqlite.js"
+  - "packages/routejay-electron/src/services/sqlite/**/*"
 ---
 
-# SQLite SDK (`@usebruno/sqlite`)
+# SQLite SDK (`@routejay/sqlite`)
 
-Bruno's local database layer. You author **migrations** (`migrations/*.ts`) and **statements**
+Routejay's local database layer. You author **migrations** (`migrations/*.ts`) and **statements**
 (`statements/*.sql`); a codegen step compiles them into a typed data layer for the Electron main
 process, which owns the database and executes statements. The package has no renderer entry point:
 the renderer reaches a statement only through an IPC handler written by hand for that statement in
-`bruno-electron`.
+`routejay-electron`.
 
 **The renderer never sends SQL, and never picks the statement.** Each IPC channel is bound to exactly
 one statement in the main process; the renderer sends only that statement's params. Do not add an
@@ -19,7 +19,7 @@ IPC handler, statement, or option that accepts SQL text or a statement name from
 
 ## When to use it — and when not to
 
-Use it for state that is **derived, bulky, or secondary**: data Bruno can rebuild or lose without
+Use it for state that is **derived, bulky, or secondary**: data Routejay can rebuild or lose without
 corrupting anything the user authored, and that would bloat Redux or the IPC payloads if held in
 memory.
 
@@ -32,7 +32,7 @@ It is **not** the right home for:
   `src/store/` (see `.claude/rules/electron-ipc.md`).
 - **UI state** — Redux, or local `useState` (see `.claude/rules/redux-store.md`).
 
-The database file is `bruno.db` under `app.getPath('userData')`, and the file store spills large
+The database file is `routejay.db` under `app.getPath('userData')`, and the file store spills large
 payloads to `sqlite-files/` beside it. **Treat both as disposable**: the open path below deletes
 and rebuilds the database rather than failing (startup `collect()` then sweeps the spilled files no
 row names), so never let either hold the only copy of anything.
@@ -40,7 +40,7 @@ row names), so never let either hold the only copy of anything.
 ## Package layout
 
 ```
-packages/bruno-sqlite/
+packages/routejay-sqlite/
   migrations/<seq>_<name>.ts   authored — exports up()/down() returning SQL
   statements/*.sql             authored — sqlc-style annotated statements
   scripts/                     codegen (generate-artifacts), new-migration, verify-migrations,
@@ -52,8 +52,8 @@ packages/bruno-sqlite/
   tests/node
 ```
 
-**`@usebruno/sqlite` (= `/node`) is main-process only** (it imports `node:sqlite`, `node:fs`,
-`node:crypto`); never import it from the renderer. The package has zero internal `@usebruno/*`
+**`@routejay/sqlite` (= `/node`) is main-process only** (it imports `node:sqlite`, `node:fs`,
+`node:crypto`); never import it from the renderer. The package has zero internal `@routejay/*`
 dependencies and must stay that way.
 
 `src/generated/` is produced from the authored migration and `.sql` files by `npm run generate`
@@ -62,7 +62,7 @@ dependencies and must stay that way.
 ## Adding a migration
 
 ```bash
-npm run migration:new --workspace=packages/bruno-sqlite    # prompts for a name
+npm run migration:new --workspace=packages/routejay-sqlite    # prompts for a name
 ```
 
 This scaffolds `migrations/<7-digit sequence>_<name>.ts` exporting `up` and `down`, each returning
@@ -84,25 +84,25 @@ Migrations run at open time, in sequence order, each in its own transaction, and
   `does not match the migration already applied`, and `createDatabase` responds by **deleting the
   user's database and rebuilding it**. Add a new migration instead — always.
 - **`down` must genuinely revert `up`.** It is not decoration: when the tail migration disappears
-  from the code (a user downgrading Bruno, or you switching branches), the recorded `down` is
+  from the code (a user downgrading Routejay, or you switching branches), the recorded `down` is
   executed automatically against the existing database. An empty or wrong `down` corrupts that path.
 - Only the **tail** rolls back (recorded sequences above the highest local one). Deleting a
   migration from the middle silently leaves its schema in place — don't.
-- Design schema changes to tolerate an older Bruno opening the same file afterwards: prefer new
+- Design schema changes to tolerate an older Routejay opening the same file afterwards: prefer new
   tables and nullable columns over reshaping an existing one.
 
 Verify against a real database rather than an empty one — this replays every migration on a
 throwaway `VACUUM INTO` copy and then prepares every statement against the result:
 
 ```bash
-cp .env.example .env    # set DB_PATH to an absolute path to a real bruno.db
-npm run migration:verify --workspace=packages/bruno-sqlite
+cp .env.example .env    # set DB_PATH to an absolute path to a real routejay.db
+npm run migration:verify --workspace=packages/routejay-sqlite
 ```
 
 `SCHEMA.md` documents the resulting schema: a Mermaid ER diagram plus each table's columns, keys and
 indexes, produced by applying every migration to an empty in-memory database. The pre-commit hook
 regenerates and stages it whenever a file under `migrations/` is staged; run
-`npm run schema --workspace=packages/bruno-sqlite` to regenerate it by hand. Never edit it directly.
+`npm run schema --workspace=packages/routejay-sqlite` to regenerate it by hand. Never edit it directly.
 
 ## Adding statements
 
@@ -134,8 +134,8 @@ INSERT INTO users (name, email) VALUES (@name, @email);
 
 ## Main process
 
-`packages/bruno-electron/src/services/sqlite/index.js` owns the single database instance:
-`openDatabase()` calls `createDatabase` on `bruno.db` and starts a background `files.collect()`; the
+`packages/routejay-electron/src/services/sqlite/index.js` owns the single database instance:
+`openDatabase()` calls `createDatabase` on `routejay.db` and starts a background `files.collect()`; the
 service exposes `getStatements()`, `getFiles()` (the SDK's file store — see the package README),
 `transaction(callback)`, `reclaimDiskSpace()` and `shutdown()`. It never hands out the `DB` itself,
 and it knows nothing about IPC. `index.js`'s ready block opens it (`sqliteService.openDatabase()`),
@@ -164,7 +164,7 @@ returns a matching stub whose methods log and throw (or reject, for the async on
   and only that statement is discarded — the rest of the database stays usable), and for any SQL
   error. Wrap calls in try/catch and stay useful without the database — degrade, don't crash.
 
-`createDatabase` degrades rather than failing: file → (migration error) delete the `bruno.db*` files
+`createDatabase` degrades rather than failing: file → (migration error) delete the `routejay.db*` files
 and rebuild → in-memory → `undefined`. A real backup is still a `TODO` in `src/node/index.ts`; it
 deletes today.
 
@@ -175,7 +175,7 @@ tight loop.
 ## Exposing a statement to the renderer
 
 Only statements the renderer actually needs are exposed, each with its own hand-written
-`ipcMain.handle` in `packages/bruno-electron/src/ipc/sqlite.js`. `registerSqliteIpc()` is called in
+`ipcMain.handle` in `packages/routejay-electron/src/ipc/sqlite.js`. `registerSqliteIpc()` is called in
 `index.js` right after `openDatabase()`; each handler calls the service's `getStatements()` per
 invocation, so a call after shutdown hits the stub, not a closed database.
 
@@ -204,13 +204,13 @@ ipcMain.handle('datastore:runner_responses:get_runner_response', (_event, params
 ## Commands
 
 ```bash
-npm run build:bruno-sqlite                          # generate + rollup (from the repo root)
-npm run watch --workspace=packages/bruno-sqlite     # rebuild on change
-npm run test  --workspace=packages/bruno-sqlite     # jest; sets --experimental-sqlite for you
+npm run build:routejay-sqlite                          # generate + rollup (from the repo root)
+npm run watch --workspace=packages/routejay-sqlite     # rebuild on change
+npm run test  --workspace=packages/routejay-sqlite     # jest; sets --experimental-sqlite for you
 ```
 
-`npm run dev` does **not** rebuild this package, and bruno-electron consumes its `dist/` — after
-editing anything under `packages/bruno-sqlite`, rebuild or run the watcher or the app keeps the old
+`npm run dev` does **not** rebuild this package, and routejay-electron consumes its `dist/` — after
+editing anything under `packages/routejay-sqlite`, rebuild or run the watcher or the app keeps the old
 statements. Run the tests through the npm script: bare `jest` misses the
 `NODE_OPTIONS="--experimental-sqlite"` the repo's Node needs for `node:sqlite`.
 
@@ -219,10 +219,10 @@ statements. Run the tests through the npm script: bare `jest` misses the
 - [ ] New persistence genuinely belongs here — not `.bru`/`.yml`, electron-store, or Redux
 - [ ] No merged migration edited; new schema added as a new migration with a working `down`
 - [ ] `npm run generate` output shows the expected statements
-- [ ] `migration:verify` run against a real `bruno.db` copy
+- [ ] `migration:verify` run against a real `routejay.db` copy
 - [ ] Main-process callers try/catch `execute` / `transaction`, and still work when the database
       is unavailable
 - [ ] Each statement the renderer needs has its own `ipcMain.handle` on
       `datastore:<statement_file>:<statement_name>`; renderer access goes through a named hook
-- [ ] Package rebuilt (`npm run build:bruno-sqlite`) before testing in the app
-- [ ] `npm run test --workspace=packages/bruno-sqlite` plus the affected app/electron specs
+- [ ] Package rebuilt (`npm run build:routejay-sqlite`) before testing in the app
+- [ ] `npm run test --workspace=packages/routejay-sqlite` plus the affected app/electron specs

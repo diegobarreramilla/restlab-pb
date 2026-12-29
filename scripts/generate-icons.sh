@@ -7,7 +7,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 brand="$root/assets/brand"
-icons="$root/packages/bruno-electron/resources/icons"
+icons="$root/packages/routejay-electron/resources/icons"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -19,9 +19,9 @@ for size in 64 128 256 512 1024; do
 done
 
 cp "$work"/*.png "$icons/png/"
-cp "$work/256x256.png" "$root/packages/bruno-electron/src/about/256x256.png"
+cp "$work/256x256.png" "$root/packages/routejay-electron/src/about/256x256.png"
 
-python3 -I - "$work" "$icons" "$root/packages/bruno-app/public/favicon.ico" <<'EOF'
+python3 -I - "$work" "$icons" "$root/packages/routejay-app/public/favicon.ico" <<'EOF'
 import sys
 from PIL import Image
 

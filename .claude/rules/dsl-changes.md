@@ -1,51 +1,51 @@
 ---
 paths:
-  - "packages/bruno-app/**"
-  - "packages/bruno-electron/**"
-  - "packages/bruno-cli/**"
-  - "packages/bruno-lang/**"
-  - "packages/bruno-filestore/**"
-  - "packages/bruno-io/**"
-  - "packages/bruno-schema/**"
-  - "packages/bruno-schema-types/**"
-  - "packages/bruno-converters/**"
+  - "packages/routejay-app/**"
+  - "packages/routejay-electron/**"
+  - "packages/routejay-cli/**"
+  - "packages/routejay-lang/**"
+  - "packages/routejay-filestore/**"
+  - "packages/routejay-io/**"
+  - "packages/routejay-schema/**"
+  - "packages/routejay-schema-types/**"
+  - "packages/routejay-converters/**"
 ---
 
 # On-Disk DSL & Serialization Changes
 
-Bruno persists everything users create — collections, requests, environments, folders, and
+Routejay persists everything users create — collections, requests, environments, folders, and
 config — as plain-text files on the user's disk and in their Git repos. Two on-disk formats
 exist:
 
 - **`.bru`** — the Bru DSL. Read/write goes through the **v2 (ohm-js)** grammar in
-  `packages/bruno-lang/v2/src`, via `packages/bruno-filestore/src/formats/bru`
+  `packages/routejay-lang/v2/src`, via `packages/routejay-filestore/src/formats/bru`
   (`bruToJsonV2` / `jsonToBruV2`). Make all `.bru` changes in v2.
-- **`.yml`** — OpenCollection YAML, handled by `packages/bruno-filestore/src/formats/yml`. This is
-  the current `DEFAULT_COLLECTION_FORMAT` (canonical: `packages/bruno-filestore/src/constants.ts`,
-  duplicated for the renderer in `packages/bruno-app/src/utils/common/constants.js`), so new
+- **`.yml`** — OpenCollection YAML, handled by `packages/routejay-filestore/src/formats/yml`. This is
+  the current `DEFAULT_COLLECTION_FORMAT` (canonical: `packages/routejay-filestore/src/constants.ts`,
+  duplicated for the renderer in `packages/routejay-app/src/utils/common/constants.js`), so new
   collections are `.yml` unless the user chooses otherwise.
 - Plus `bruno.json` (per-collection config, passed through `stringifyCollection`) and `.env` files
   (`parseDotEnv` / `dotenvToJson`).
 
-(`packages/bruno-toml` exists but is **orphaned** — imported nowhere outside its own test and on no
+(`packages/routejay-toml` exists but is **orphaned** — imported nowhere outside its own test and on no
 serialization path; a DSL change never needs it. `preferences.json` is app-level electron-store
 state under `userData`, not part of a collection's on-disk contract, so it is out of scope here.)
 
-These files outlive the version that wrote them: an older Bruno reads files written by a
+These files outlive the version that wrote them: an older Routejay reads files written by a
 newer one, teammates on different versions share the same repo, and users hand-commit these
 files. **A change to the on-disk shape is a change to a public contract.** Get it wrong and
 you break parsing, corrupt collections, or silently drop user data — on collections you
 can't reach to fix.
 
 The in-memory objects that become these files are often assembled far from the serialization
-layer — in `bruno-electron` (IPC handlers) or `bruno-app` (Redux) — and handed to
-`bruno-filestore`, which can't tell that a field's shape changed upstream. So a DSL-affecting
+layer — in `routejay-electron` (IPC handlers) or `routejay-app` (Redux) — and handed to
+`routejay-filestore`, which can't tell that a field's shape changed upstream. So a DSL-affecting
 change can originate in *any* package on the data path, not just the format packages. Treat
 this rule as in scope for changes anywhere the collection/request/environment/config object
-is built, mutated, or serialized — the serialization packages plus `bruno-app`,
-`bruno-electron`, and `bruno-cli`, where these objects are assembled or read/written. Adding a
-persisted field in app/electron without wiring it through `bruno-filestore` (both formats) and
-`bruno-schema` silently drops or rejects data on save — the exact bug this rule guards against.
+is built, mutated, or serialized — the serialization packages plus `routejay-app`,
+`routejay-electron`, and `routejay-cli`, where these objects are assembled or read/written. Adding a
+persisted field in app/electron without wiring it through `routejay-filestore` (both formats) and
+`routejay-schema` silently drops or rejects data on save — the exact bug this rule guards against.
 
 ## Rules
 
@@ -69,7 +69,7 @@ re-introduced delimiter. Test `parse(read(serialize(x)))` on the actual bytes, a
 quote/backslash runs. Escape at single-character granularity: escaping a multi-character
 delimiter by splitting on the whole delimiter (`split("'''")`) leaves fragments that recombine
 on runs of length ≥ the delimiter; escape the backslash first, then every single delimiter char.
-Ref: `escapeMultilineDescription` in `bruno-lang/v2/src/utils.js`.
+Ref: `escapeMultilineDescription` in `routejay-lang/v2/src/utils.js`.
 
 **New syntax breaks older parsers — not just older fields.** The additive-and-optional rule
 protects field-level compat, but adding new `.bru` *syntax* (a new escape form, block delimiter,
@@ -105,25 +105,25 @@ one (or vice-versa). Pay attention to the *unset* case: a field that defaults or
 in `.bru` and another in `.yml` (e.g. one path returns `''`, the other `'1'`) is a divergence bug.
 The default app-data workspace and custom-filesystem workspaces are a second such twin — a value
 that persists in one but is silently dropped in the other is the same class of bug. Update every
-layer the field touches: `bruno-schema-types` (types), `bruno-schema` (Yup validation),
-`bruno-filestore` (both formats), `bruno-converters` (import/export), and the grammar in
-`bruno-lang` **v2** if `.bru` syntax itself changes.
+layer the field touches: `routejay-schema-types` (types), `routejay-schema` (Yup validation),
+`routejay-filestore` (both formats), `routejay-converters` (import/export), and the grammar in
+`routejay-lang` **v2** if `.bru` syntax itself changes.
 
-**`bruno-schema` (Yup) is not optional — it is the write-time allow-list.** The collection/request/
+**`routejay-schema` (Yup) is not optional — it is the write-time allow-list.** The collection/request/
 environment Yup schemas are declared `.noUnknown(true)` (not `.strict()`), and the save paths
 persist the schema's **cast output**, not the object passed in (e.g. `itemSchema.validate` /
-`environmentSchema.validate` in `bruno-app`'s `slices/collections/actions.js` and
+`environmentSchema.validate` in `routejay-app`'s `slices/collections/actions.js` and
 `SaveTransientRequest`, which write the resolved `validatedItem` / `validatedEnvironment`). The
-exception is `bruno-electron`'s `store/global-environments.js`, which uses `validateSync` only as
+exception is `routejay-electron`'s `store/global-environments.js`, which uses `validateSync` only as
 a pass/fail filter and keeps the original object. Two consequences:
 
 - A serialized field that round-trips through filestore but is **not** modelled in
-  `packages/bruno-schema` is **silently stripped on save** — no error, it is just gone from the
+  `packages/routejay-schema` is **silently stripped on save** — no error, it is just gone from the
   user's file. Nothing fails loudly, so verify the field survives a save.
-- A `.default()` in `bruno-schema` is **written to disk** whenever the field is unset (e.g. the ws
+- A `.default()` in `routejay-schema` is **written to disk** whenever the field is unset (e.g. the ws
   `settings.timeout` default of `30000`). Only add a default you want persisted into every saved file.
 
-`bruno-schema` (runtime Yup) and `bruno-schema-types` (TS types) are distinct and both must be updated.
+`routejay-schema` (runtime Yup) and `routejay-schema-types` (TS types) are distinct and both must be updated.
 
 **When a shape must change, migrate on read — never make users edit files.** Add a
 read-time compatibility shim that upgrades the old shape as it is parsed, following the
@@ -135,7 +135,7 @@ behind a major version bump and leave a dated `TODO(remove after vN)`.
 `meta`/section blocks (`meta.name`, `meta.seq`, `meta.type`, `meta.tags`, ...). Prefer
 structures that extend cleanly — a keyed list over a positional one, an object over a
 widening union — and match how neighbouring fields are already modelled. Note the on-disk
-`meta {}` block does **not** map 1:1 to the type: in `bruno-schema-types` those keys are flattened
+`meta {}` block does **not** map 1:1 to the type: in `routejay-schema-types` those keys are flattened
 onto `Item` (`seq`, `name`, `type`, `tags`, `description` directly on the item), and the v2 ohm
 grammar treats `meta` as an open dictionary — the four names above are the *modeled* ones, not a
 closed set.
@@ -150,29 +150,29 @@ first time. A property name deserves stricter scrutiny than an ordinary variable
 **Test the contract.** Add round-trip tests (parse → stringify → parse) for the new field in
 *both* formats, plus a golden fixture of the *old* format that must still parse unchanged. The
 paired `parseItem.spec.ts` / `stringifyItem.spec.ts` (and `parse*`/`stringify*` for collection,
-folder, environment) next to each serializer in `bruno-filestore/src/formats/yml` are the pattern;
+folder, environment) next to each serializer in `routejay-filestore/src/formats/yml` are the pattern;
 `common/variables.spec.ts` and `common/datatype.spec.ts` show field-level cases.
 
 ## A new persisted field — the files it usually touches
 
 Adding a single field tends to span several packages (a `.bru`-centric change lands mostly in
-`bruno-lang/v2`):
+`routejay-lang/v2`):
 
-- `bruno-lang/v2/src` — the `.bru` entry points: `bruToJson.js`, `collectionBruToJson.js`,
+- `routejay-lang/v2/src` — the `.bru` entry points: `bruToJson.js`, `collectionBruToJson.js`,
   `envToJson.js`, `jsonToBru.js`, `jsonToCollectionBru.js`, `jsonToEnv.js`, plus `utils.js` for
   shared helpers.
-- `bruno-filestore/src/formats/yml` — parse **and** stringify for the `.yml` side.
-- `bruno-schema/src/collections/index.js` — the Yup schema (skip this and the field is silently stripped on save).
-- `bruno-schema-types/src/collection/item.ts` — the TypeScript type.
-- `bruno-converters` — a **separate field list from `bruno-filestore`**, not the same code path:
+- `routejay-filestore/src/formats/yml` — parse **and** stringify for the `.yml` side.
+- `routejay-schema/src/collections/index.js` — the Yup schema (skip this and the field is silently stripped on save).
+- `routejay-schema-types/src/collection/item.ts` — the TypeScript type.
+- `routejay-converters` — a **separate field list from `routejay-filestore`**, not the same code path:
   `src/opencollection/items/{http,graphql,grpc,websocket}.ts` maps the field for the OpenCollection schema, might have typescript issues to be consulted with https://github.com/opencollection-dev/opencollection when needed
-  export *and* import, and `src/postman/bruno-to-postman.js` for Postman export. A field wired
+  export *and* import, and `src/postman/routejay-to-postman.js` for Postman export. A field wired
   through filestore but not here round-trips on disk and is silently lost on export.
-- `bruno-app/src/utils/collections/index.js` — `transformRequestToSaveToFilesystem` and siblings
+- `routejay-app/src/utils/collections/index.js` — `transformRequestToSaveToFilesystem` and siblings
   whitelist fields before save; a field missing here never reaches the serializer.
-- `bruno-electron/src/ipc/yml-migration.js` — BRU → YML migration (bru parse → yml stringify, plus
+- `routejay-electron/src/ipc/yml-migration.js` — BRU → YML migration (bru parse → yml stringify, plus
   `bruno.json` → `opencollection.yml` config transforms); verify the field survives migration.
-- the collection utils in `bruno-electron` / `bruno-app` that build the object.
+- the collection utils in `routejay-electron` / `routejay-app` that build the object.
 - Round-trip specs next to the serializers (`formats/yml/parseItem.spec.ts` + `stringifyItem.spec.ts`).
 
 Find a comparable field already in the code and follow how it's wired before adding yours.
@@ -182,9 +182,9 @@ Find a comparable field already in the code and follow how it's wired before add
 - [ ] Change is genuinely necessary (can't be solved in memory / UI)
 - [ ] New field is optional with a safe default; nothing renamed, removed, or retyped
 - [ ] Handled in both `bru` and `yml`, parse **and** stringify
-- [ ] Types (`bruno-schema-types`), Yup schema (`bruno-schema`), and converters updated —
-      "converters" means `bruno-converters/src/opencollection/items/*` in **both** directions,
-      which is a different field list from `bruno-filestore`
+- [ ] Types (`routejay-schema-types`), Yup schema (`routejay-schema`), and converters updated —
+      "converters" means `routejay-converters/src/opencollection/items/*` in **both** directions,
+      which is a different field list from `routejay-filestore`
 - [ ] Field survives the app save transform and BRU → YML migration (see `feature-parity.md` §2)
 - [ ] Old files still parse — read-time compat shim added if the shape changed
 - [ ] No new `.bru` syntax that older parsers can't read (or a forward-compat path decided)

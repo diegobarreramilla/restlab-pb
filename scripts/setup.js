@@ -102,17 +102,17 @@ async function setup() {
 
     // Build packages
     execCommand('npm run build:graphql-docs', 'Building graphql-docs');
-    execCommand('npm run build:bruno-query', 'Building bruno-query');
-    execCommand('npm run build:bruno-common', 'Building bruno-common');
-    execCommand('npm run build:bruno-converters', 'Building bruno-converters');
-    execCommand('npm run build:bruno-requests', 'Building bruno-requests');
+    execCommand('npm run build:routejay-query', 'Building routejay-query');
+    execCommand('npm run build:routejay-common', 'Building routejay-common');
+    execCommand('npm run build:routejay-converters', 'Building routejay-converters');
+    execCommand('npm run build:routejay-requests', 'Building routejay-requests');
     execCommand('npm run build:schema-types', 'Building schema-types');
-    execCommand('npm run build:bruno-filestore', 'Building bruno-filestore');
-    execCommand('npm run build:bruno-io', 'Building bruno-io');
-    execCommand('npm run build:bruno-sqlite', 'Building bruno-sqlite');
+    execCommand('npm run build:routejay-filestore', 'Building routejay-filestore');
+    execCommand('npm run build:routejay-io', 'Building routejay-io');
+    execCommand('npm run build:routejay-sqlite', 'Building routejay-sqlite');
 
     // Bundle JS sandbox libraries
-    execCommand('npm run sandbox:bundle-libraries --workspace=packages/bruno-js', 'Bundling JS sandbox libraries');
+    execCommand('npm run sandbox:bundle-libraries --workspace=packages/routejay-js', 'Bundling JS sandbox libraries');
 
     console.log(`\n${icons.success} Setup completed successfully!\n`);
   } catch (error) {

@@ -1,6 +1,6 @@
 # React — app files reviewer
 
-**Scope:** `packages/bruno-app/**`.
+**Scope:** `packages/routejay-app/**`.
 
 Adopt the reviewer persona and return findings in the output contract defined in
 `_contract.md`.
@@ -14,7 +14,7 @@ touch the store, also consult **`.claude/rules/redux-store.md`**. Report violati
   12 themes — verify the token path exists on the theme object); namespaced hook import (`React.useX`);
   a component that mixes controlled and uncontrolled state; a hook called after a conditional
   early return.
-- **blocker** — anything breaking **`.claude/rules/bruno-app-layout.md`** (read it),
+- **blocker** — anything breaking **`.claude/rules/routejay-app-layout.md`** (read it),
   component-specific vs shared placement included; the drift noted at the end of that file is not a
   finding.
 - **blocker** — a new theme token defined in `themes/light|dark/*.js` without the matching property
@@ -28,7 +28,7 @@ touch the store, also consult **`.claude/rules/redux-store.md`**. Report violati
   the literal it replaced, or one value left hardcoded while its neighbours were themed (resolve it
   in `themes/` first); a `document`/`window` listener not gated on the state that makes it relevant,
   even where an incidental detail makes it harmless today.
-- **blocker** — new user-facing text in `bruno-app` written as a literal instead of through
+- **blocker** — new user-facing text in `routejay-app` written as a literal instead of through
   react-i18next, or a key added to only one language under `src/i18n/translation/<language>/`; a plural
   built with `count === 1 ? … : …` instead of the `_one`/`_other` keys
   (**`.claude/rules/conventions.md`** §Interface text and languages).

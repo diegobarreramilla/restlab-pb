@@ -13,7 +13,7 @@ test.describe('Create collection', () => {
     await page.getByTestId('collections-header-add-menu').click();
     await page.locator('.tippy-box .dropdown-item').filter({ hasText: 'Create collection' }).click();
 
-    const createCollectionModal = page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' });
+    const createCollectionModal = page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' });
     await createCollectionModal.waitFor({ state: 'visible', timeout: 5000 });
 
     const submitButton = createCollectionModal.getByRole('button', { name: 'Create', exact: true });
@@ -32,7 +32,7 @@ test.describe('Create collection', () => {
     await page.getByTestId('collections-header-add-menu').click();
     await page.locator('.tippy-box .dropdown-item').filter({ hasText: 'Create collection' }).click();
 
-    const createCollectionModal = page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' });
+    const createCollectionModal = page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' });
     await createCollectionModal.waitFor({ state: 'visible', timeout: 5000 });
 
     const submitButton = createCollectionModal.getByRole('button', { name: 'Create', exact: true });

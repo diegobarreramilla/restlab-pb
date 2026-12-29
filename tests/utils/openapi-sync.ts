@@ -9,7 +9,7 @@ export const readOpenApiSyncConfig = (collectionDir: string) => {
   return collection.extensions.bruno.openapi;
 };
 
-export const readBrunoJsonSyncConfig = (collectionDir: string) => {
+export const readRoutejayJsonSyncConfig = (collectionDir: string) => {
   return JSON.parse(fs.readFileSync(path.join(collectionDir, 'bruno.json'), 'utf8')).openapi;
 };
 

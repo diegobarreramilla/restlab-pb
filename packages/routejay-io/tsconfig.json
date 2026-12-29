@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "moduleResolution": "node",
+    "declaration": true,
+    "declarationMap": true,
+    "allowJs": true,
+    "checkJs": false,
+    "types": ["node", "jest"],
+    "lib": ["ES2020"],
+    "typeRoots": ["../../node_modules/@types", "./node_modules/@types", "./src/types"],
+    "baseUrl": "../..",
+    "paths": {
+      "@routejay/schema-types": ["packages/routejay-schema-types/dist/index.d.ts"],
+      "@routejay/schema-types/*": ["packages/routejay-schema-types/dist/*"],
+      "@routejay/common": ["packages/routejay-common/dist/index.d.ts"],
+      "@routejay/common/utils": ["packages/routejay-common/dist/utils/index.d.ts"],
+      "@routejay/common/*": ["packages/routejay-common/dist/*"],
+      "@routejay/filestore": ["packages/routejay-filestore/dist/index.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js", "src/**/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
+}

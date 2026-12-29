@@ -6,7 +6,7 @@ import { expect, test } from '../../../playwright';
 import { buildRunnerLocators, closeAllCollections, openCollectionFromPath, openRunnerTab } from '../../utils/page';
 
 const DATA_FILE = path.join(__dirname, 'users.csv');
-const CLI = path.resolve(__dirname, '../../../packages/bruno-cli/bin/bru.js');
+const CLI = path.resolve(__dirname, '../../../packages/routejay-cli/bin/bru.js');
 
 // The second row breaks one of its three tests
 const EXPECTED = [

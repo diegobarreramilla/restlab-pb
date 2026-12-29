@@ -41,7 +41,7 @@ test.describe('What the server logged, next to the response', () => {
     test.setTimeout(3 * 60 * 1000);
     const collectionsDir = await createTmpDir('server-logs-collections');
     const logFile = path.join(await createTmpDir('server-logs-file'), 'api.log');
-    fs.writeFileSync(logFile, 'GET /old request=- (written before RestLab looked)\n');
+    fs.writeFileSync(logFile, 'GET /old request=- (written before Routejay looked)\n');
     const api = await startApi(logFile);
     const logs = buildServerLogsLocators(page);
     const locators = buildCommonLocators(page);
@@ -82,7 +82,7 @@ test.describe('What the server logged, next to the response', () => {
         await expect(lines.nth(0)).toContainText('GET /users/7 request=-');
         await expect(lines.nth(0)).not.toHaveClass(/is-error/);
         await expect(lines.nth(2)).toHaveClass(/is-error/);
-        await expect(logs.panel()).not.toContainText('written before RestLab looked');
+        await expect(logs.panel()).not.toContainText('written before Routejay looked');
         await expect(logs.location()).toHaveText('/app/src/users.js:42:7');
       });
 

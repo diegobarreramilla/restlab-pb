@@ -24,10 +24,10 @@ defect without resolving it are a **blocker**:
 - Beyond bug fixes, check ordinary correctness: off-by-one and boundary errors, unhandled
   promise rejections / missing `await`, swallowed errors, incorrect null/undefined handling,
   and edge cases the change introduces.
-- **Check the twin path.** Bruno keeps parallel implementations of the same behavior — `.bru`
+- **Check the twin path.** Routejay keeps parallel implementations of the same behavior — `.bru`
   vs `.yml` serializers, the default app-data workspace vs custom-filesystem workspaces, the
-  Electron request pipeline vs its `bruno-cli` copy, the scripting API vs its QuickJS shim,
-  `bruno-filestore` vs the `bruno-converters` export. A change that touches one path must be
+  Electron request pipeline vs its `routejay-cli` copy, the scripting API vs its QuickJS shim,
+  `routejay-filestore` vs the `routejay-converters` export. A change that touches one path must be
   verified against its twin; behavior that diverges between them (a value that persists or
   defaults in one but is dropped or defaulted differently in the other) is a bug, not two
   independent features. The full map of which surfaces pair up is

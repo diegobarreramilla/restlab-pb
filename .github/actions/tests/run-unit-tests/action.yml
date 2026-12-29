@@ -9,66 +9,66 @@ runs:
   using: 'composite'
   steps:
     # Every package runs even when an earlier one fails, so that one run shows every failure
-    - name: Test Package bruno-js
+    - name: Test Package routejay-js
       shell: ${{ inputs.shell }}
-      run: npm run test:ci --workspace=packages/bruno-js
+      run: npm run test:ci --workspace=packages/routejay-js
 
-    - name: Test Package bruno-cli
+    - name: Test Package routejay-cli
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test:ci --workspace=packages/bruno-cli
+      run: npm run test:ci --workspace=packages/routejay-cli
 
-    - name: Test Package bruno-query
+    - name: Test Package routejay-query
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-query
+      run: npm run test --workspace=packages/routejay-query
 
-    - name: Test Package bruno-lang
+    - name: Test Package routejay-lang
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-lang
+      run: npm run test --workspace=packages/routejay-lang
 
-    - name: Test Package bruno-schema
+    - name: Test Package routejay-schema
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-schema
+      run: npm run test --workspace=packages/routejay-schema
 
-    - name: Test Package bruno-app
+    - name: Test Package routejay-app
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-app
+      run: npm run test --workspace=packages/routejay-app
 
-    - name: Test Package bruno-common
+    - name: Test Package routejay-common
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-common
+      run: npm run test --workspace=packages/routejay-common
 
-    - name: Test Package bruno-converters
+    - name: Test Package routejay-converters
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test:ci --workspace=packages/bruno-converters
+      run: npm run test:ci --workspace=packages/routejay-converters
 
-    - name: Test Package bruno-electron
+    - name: Test Package routejay-electron
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test:ci --workspace=packages/bruno-electron
+      run: npm run test:ci --workspace=packages/routejay-electron
 
-    - name: Test Package bruno-requests
+    - name: Test Package routejay-requests
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-requests
+      run: npm run test --workspace=packages/routejay-requests
 
-    - name: Test Package bruno-filestore
+    - name: Test Package routejay-filestore
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-filestore
+      run: npm run test --workspace=packages/routejay-filestore
 
-    - name: Test Package bruno-io
+    - name: Test Package routejay-io
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-io
+      run: npm run test --workspace=packages/routejay-io
 
-    - name: Test Package bruno-sqlite
+    - name: Test Package routejay-sqlite
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
-      run: npm run test --workspace=packages/bruno-sqlite
+      run: npm run test --workspace=packages/routejay-sqlite

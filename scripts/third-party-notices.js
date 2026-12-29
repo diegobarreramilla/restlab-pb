@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Writes the licences of every package that ships inside the app (the main process's dependencies and those
- * bundled in the interface) to packages/bruno-electron/resources/data/third-party-notices.txt, which the app
+ * bundled in the interface) to packages/routejay-electron/resources/data/third-party-notices.txt, which the app
  * opens from Preferences > Support. electron-builder runs it before packaging (electron-builder-config.js).
  *
  *   node scripts/third-party-notices.js           write the file
@@ -11,8 +11,8 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const OUTPUT = path.join(ROOT, 'packages/bruno-electron/resources/data/third-party-notices.txt');
-const SHIPPED = ['packages/bruno-electron', 'packages/bruno-app'];
+const OUTPUT = path.join(ROOT, 'packages/routejay-electron/resources/data/third-party-notices.txt');
+const SHIPPED = ['packages/routejay-electron', 'packages/routejay-app'];
 const LICENSE_FILE = /^(licen[cs]e|copying|notice)([-.].*)?$/i;
 // Terms that ask for more than keeping a notice: a package under one of these needs a decision before it ships
 const NEEDS_REVIEW = /\b(A?GPL|SSPL|BUSL|CC-BY-NC|UNLICENSED|Commons Clause)/i;
@@ -89,9 +89,9 @@ const buildNotices = (packages) => {
   }
   const own = fs.readFileSync(path.join(ROOT, 'license.md'), 'utf8').trim();
   return [
-    'RestLab: licences',
+    'Routejay: licences',
     '',
-    'RestLab is based on Bruno and is distributed under the MIT licence:',
+    'Routejay is based on Bruno and is distributed under the MIT licence:',
     '',
     own,
     '',

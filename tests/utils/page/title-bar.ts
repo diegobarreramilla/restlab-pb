@@ -7,9 +7,9 @@ export const buildTitleBarLocators = (page: Page) => ({
   openWorkspaceOption: () => page.getByTestId('workspace-menu-open-workspace'),
   importWorkspaceOption: () => page.getByTestId('workspace-menu-import-workspace'),
   manageWorkspacesOption: () => page.getByTestId('workspace-menu-manage-workspaces'),
-  /** The «restlab» wordmark, which is also the Home button */
+  /** The «routejay» wordmark, which is also the Home button */
   wordmark: () => page.getByTestId('app-titlebar').getByRole('button', { name: 'Home' }),
-  /** The drawn «restlab» inside the Home button */
+  /** The drawn «routejay» inside the Home button */
   wordmarkDrawing: () => page.getByTestId('app-titlebar').getByRole('button', { name: 'Home' }).getByTestId('brand-wordmark'),
   goTo: () => page.getByTestId('titlebar-go-to'),
   appearance: () => page.getByTestId('titlebar-appearance'),

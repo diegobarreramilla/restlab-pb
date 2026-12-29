@@ -4,9 +4,9 @@ import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
 import { spawnSync, type ChildProcess } from 'child_process';
-import { version } from '../packages/bruno-app/package.json';
+import { version } from '../packages/routejay-app/package.json';
 
-const electronAppPath = path.join(__dirname, '../packages/bruno-electron');
+const electronAppPath = path.join(__dirname, '../packages/routejay-electron');
 
 const PREFERENCES_FILE = 'preferences.json';
 

@@ -7,7 +7,7 @@ paths:
 
 # Coding Conventions, Readability & Hygiene
 
-`CODING_STANDARDS.md` is the source of truth for Bruno's coding standards — read it. This file is
+`CODING_STANDARDS.md` is the source of truth for Routejay's coding standards — read it. This file is
 the judgment layer over those standards: the readability and code-hygiene calls a linter can't make.
 Code and comments must read as a natural, permanent part of the project — never as artifacts of the
 task or session that produced them.
@@ -63,8 +63,8 @@ can't mechanically repair still warrant attention.
 
 ## Interface text and languages
 
-RestLab ships in English and Spanish (`packages/bruno-app/src/i18n`). Any user-facing text added to
-`bruno-app` — labels, hints, notices, placeholders, `title`/`aria-label`, Yup messages shown in a form —
+Routejay ships in English and Spanish (`packages/routejay-app/src/i18n`). Any user-facing text added to
+`routejay-app` — labels, hints, notices, placeholders, `title`/`aria-label`, Yup messages shown in a form —
 goes through react-i18next (`useTranslation` in components, `i18n.t` from `src/i18n` in utilities and
 middleware), with the key added in **every** language: `src/i18n/translation/<language>/<section>.json`, one
 file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that language's `index.js`.
@@ -86,7 +86,7 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   A component with its own content (`<code>{'<string>'}</code>`) goes in self-closed: `<c0/>`.
   Never name one after an HTML void element (`link`, `img`, `br`, `input`, `meta`, `source`…): the
   parser closes it at once, so `<link>text</link>` renders an empty `<a>` followed by the bare text.
-- Engines in shared packages (`bruno-common`) return codes (`kind`), not sentences; the interface
+- Engines in shared packages (`routejay-common`) return codes (`kind`), not sentences; the interface
   translates them. A utility that builds a sentence translates through `i18n.t` so its English output,
   and the tests that assert it, stay the same.
 - `src/i18n/index.spec.js` fails when a key is missing in one language or the two disagree on
@@ -97,15 +97,15 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   can't call `t`: leave the prop undefined and fall back where it renders (`title ?? t('COMMON.ADVANCED')`).
 - `src/i18n/hardcoded-text.spec.js` runs `scripts/i18n-audit.js` and holds each file's count of text written
   straight into the source to `src/i18n/hardcoded-text-baseline.json`: it may only go down. After translating,
-  run `node packages/bruno-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every
+  run `node packages/routejay-app/scripts/i18n-audit.js --write-baseline`. Names that read the same in every
   language (protocols, formats, products) go in `src/i18n/untranslatable.json`, nothing a translator could reword.
 - Text the main process shows itself (application menu, native file dialogs, About window) uses `t` from
-  `bruno-electron/src/i18n`, with every key in `translation/en.json` and each other language (its spec checks
+  `routejay-electron/src/i18n`, with every key in `translation/en.json` and each other language (its spec checks
   keys and `{{variables}}`). The menu is rebuilt when preferences are saved, so it follows the language. Electron
   does not translate its role labels on Linux and Windows: give each `role` entry its own `label`.
 - Error messages are interface text too. In the main process, a message the user can see goes through `t` under
   `ERRORS.*`; machine codes the renderer maps to its own text (`STRICT_NETWORK`, `invalid-url`) and messages for
-  an external agent (the MCP server) stay as they are. In bruno-app, `new Error(...)` messages use `ERRORS.*`
+  an external agent (the MCP server) stay as they are. In routejay-app, `new Error(...)` messages use `ERRORS.*`
   (`errors.json`) and the audit flags a literal one; a message naming code (`useApp must be used within…`) is for
   developers and stays English.
 - Never tell errors apart by their text, which is translated. In the renderer, throw a class
@@ -113,7 +113,7 @@ file per section (`TITLE_BAR` lives in `title-bar.json`), listed in that languag
   throws `translatedError('AlreadyExists', key, values)`, and the renderer checks `isIpcErrorOfKind(err, 'AlreadyExists')`.
 - Adding a language: copy `translation/en/` to `translation/<code>/`, translate it, add it to
   `translation/index.js` and to `SUPPORTED_LANGUAGES`, and to the main process's list (`store/preferences.js`)
-  and translations (`bruno-electron/src/i18n/translation/<code>.json`, required in its `index.js`).
+  and translations (`routejay-electron/src/i18n/translation/<code>.json`, required in its `index.js`).
 
 ## Beyond comments
 

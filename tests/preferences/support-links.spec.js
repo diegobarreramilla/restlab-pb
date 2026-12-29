@@ -1,16 +1,16 @@
 import { test, expect } from '../../playwright';
 import { buildPreferencesLocators, openPreferences, selectPreferencesTab } from '../utils/page/preferences';
 
-const REPOSITORY_URL = 'https://github.com/diegobarreramilla/restlab-pb';
+const REPOSITORY_URL = 'https://github.com/diegobarreramilla/routejay-pb';
 
-// The Support tab links only to RestLab's own places, never to another project.
-test('Support tab links to RestLab documentation, issues and source code only', async ({ page }) => {
+// The Support tab links only to Routejay's own places, never to another project.
+test('Support tab links to Routejay documentation, issues and source code only', async ({ page }) => {
   const preferences = buildPreferencesLocators(page);
 
   await openPreferences(page);
   await selectPreferencesTab(page, 'Support');
 
-  await test.step('Each Support link leads to RestLab', async () => {
+  await test.step('Each Support link leads to Routejay', async () => {
     await expect(preferences.support.emptyNote()).toHaveCount(0);
     await expect(preferences.support.link('documentation')).toHaveAttribute('href', `${REPOSITORY_URL}/tree/main/docs/guide`);
     await expect(preferences.support.link('report-issues')).toHaveAttribute('href', `${REPOSITORY_URL}/issues`);

@@ -24,6 +24,6 @@ const buildGraphqlCurl = (variables: unknown) => `curl --request POST \\
 export const GRAPHQL_CURL = buildGraphqlCurl(VARIABLES);
 
 /**
- * GRAPHQL_CURL with `variables` as a JSON-encoded string, the shape Bruno v4.3.0 and earlier exported.
+ * GRAPHQL_CURL with `variables` as a JSON-encoded string, the shape Routejay v4.3.0 and earlier exported.
  */
 export const STRING_VARIABLES_GRAPHQL_CURL = buildGraphqlCurl(JSON.stringify(VARIABLES));

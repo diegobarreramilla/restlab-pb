@@ -42,7 +42,7 @@ test.describe('Copying an environment so the copy inherits from it', () => {
     const copyWith = async (newName: string, inherit: boolean) => {
       await openEnvironmentInSettings(page, BASE.name);
       await environment.copyAction().click();
-      const modal = page.locator('.bruno-modal').filter({ hasText: 'Copy Environment' });
+      const modal = page.locator('.routejay-modal').filter({ hasText: 'Copy Environment' });
       await expect(page.getByTestId('copy-environment-inherit-checkbox')).not.toBeChecked();
       if (inherit) {
         await page.getByTestId('copy-environment-inherit-checkbox').check();

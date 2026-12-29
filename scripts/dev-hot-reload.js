@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 /**
-# Bruno Development Script
+# Routejay Development Script
 #
-# This script sets up and runs the Bruno development environment with hot-reloading.
+# This script sets up and runs the Routejay development environment with hot-reloading.
 # It manages concurrent processes for various packages and provides cleanup on exit.
 #
 # Usage:
@@ -24,11 +24,11 @@ const CONFIG = {
   NODE_VERSION,
   ELECTRON_WATCH_PATHS: [
     'packages/**/dist/',
-    'packages/bruno-electron/src/',
-    'packages/bruno-lang/src/',
-    'packages/bruno-lang/v2/src/',
-    'packages/bruno-js/src/',
-    'packages/bruno-schema/src/'
+    'packages/routejay-electron/src/',
+    'packages/routejay-lang/src/',
+    'packages/routejay-lang/v2/src/',
+    'packages/routejay-js/src/',
+    'packages/routejay-schema/src/'
   ],
   ELECTRON_START_DELAY: 10, // seconds
   NODEMON_WATCH_DELAY: 1000 // milliseconds
@@ -71,7 +71,7 @@ function log(level, msg) {
 // Show help documentation
 function showHelp() {
   console.log(`
-  Development Environment Setup for Bruno
+  Development Environment Setup for Routejay
 
   Usage:
       From the root of the project, run:
@@ -146,37 +146,37 @@ function startDevelopment() {
   // concurrently command objects: { command, name, prefixColor, env, cwd, ipc }
   const commandObjects = [
     {
-      command: 'npm run watch --workspace=packages/bruno-common',
+      command: 'npm run watch --workspace=packages/routejay-common',
       name: 'common',
       prefixColor: 'magenta'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-converters',
+      command: 'npm run watch --workspace=packages/routejay-converters',
       name: 'converters',
       prefixColor: 'green'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-query',
+      command: 'npm run watch --workspace=packages/routejay-query',
       name: 'query',
       prefixColor: 'blue'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-graphql-docs',
+      command: 'npm run watch --workspace=packages/routejay-graphql-docs',
       name: 'graphql',
       prefixColor: 'white'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-requests',
+      command: 'npm run watch --workspace=packages/routejay-requests',
       name: 'requests',
       prefixColor: 'gray'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-filestore',
+      command: 'npm run watch --workspace=packages/routejay-filestore',
       name: 'filestore',
       prefixColor: '#FA8072'
     },
     {
-      command: 'npm run watch --workspace=packages/bruno-io',
+      command: 'npm run watch --workspace=packages/routejay-io',
       name: 'io',
       prefixColor: '#20B2AA'
     },
@@ -186,7 +186,7 @@ function startDevelopment() {
       prefixColor: 'cyan'
     },
     {
-      command: `sleep ${CONFIG.ELECTRON_START_DELAY} && nodemon ${watchPaths} --ext js,jsx,ts,tsx --delay ${CONFIG.NODEMON_WATCH_DELAY}ms --exec "npm run dev --workspace=packages/bruno-electron"`,
+      command: `sleep ${CONFIG.ELECTRON_START_DELAY} && nodemon ${watchPaths} --ext js,jsx,ts,tsx --delay ${CONFIG.NODEMON_WATCH_DELAY}ms --exec "npm run dev --workspace=packages/routejay-electron"`,
       name: 'electron',
       prefixColor: 'yellow',
       delay: CONFIG.ELECTRON_START_DELAY
@@ -228,7 +228,7 @@ function startDevelopment() {
     }
   }
 
-  log(LOG_LEVELS.INFO, 'Initializing Bruno development environment...');
+  log(LOG_LEVELS.INFO, 'Initializing Routejay development environment...');
 
   // Ensure required global packages and node version
   ensureNodeVersion(CONFIG.NODE_VERSION);

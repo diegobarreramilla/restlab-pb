@@ -10,7 +10,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const SSL_DIR = path.join(__dirname, '..');
-const CLI = path.join(SSL_DIR, '..', '..', 'packages', 'bruno-cli', 'bin', 'bru.js');
+const CLI = path.join(SSL_DIR, '..', '..', 'packages', 'routejay-cli', 'bin', 'bru.js');
 const RUN_TIMEOUT_MS = 60000;
 
 const CUSTOM_CA_DIR = path.join(SSL_DIR, 'custom-ca-certs', 'server', 'certs');

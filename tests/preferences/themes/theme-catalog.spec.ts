@@ -41,8 +41,8 @@ test.describe('Theme catalog and retired themes', () => {
     const app = await launchElectronApp({ userDataPath });
     const page = await waitForReadyPage(app);
     await page.evaluate(() => {
-      localStorage.setItem('bruno.theme', JSON.stringify('dark'));
-      localStorage.setItem('bruno.themeVariantDark', JSON.stringify('cyberdream-dark'));
+      localStorage.setItem('routejay.theme', JSON.stringify('dark'));
+      localStorage.setItem('routejay.themeVariantDark', JSON.stringify('cyberdream-dark'));
     });
     await closeElectronApp(app);
 

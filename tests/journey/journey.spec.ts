@@ -65,7 +65,7 @@ test.describe('Journey', () => {
       await page.getByTestId('journey-copy-command').click();
       await expect(page.getByText('Command copied. Run it in the folder of the collection.')).toBeVisible();
       const command = await page.evaluate(() => navigator.clipboard.readText());
-      expect(command.replace(/["']/g, '')).toBe('restlab run Log in.bru Create order.bru Get order.bru --env Local');
+      expect(command.replace(/["']/g, '')).toBe('routejay run Log in.bru Create order.bru Get order.bru --env Local');
     });
 
     await test.step('The runner opens with only those steps and runs them in order', async () => {

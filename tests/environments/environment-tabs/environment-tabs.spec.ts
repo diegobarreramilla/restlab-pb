@@ -7,7 +7,7 @@ import { buildCommonLocators } from '../../utils/page/locators';
 
 const envLocators = (page: Page) => buildCommonLocators(page).environment;
 
-// Mirrors ENVIRONMENTS.DUPLICATE_SECRET_NAMES (English) used by packages/bruno-app/src/utils/environments.js.
+// Mirrors ENVIRONMENTS.DUPLICATE_SECRET_NAMES (English) used by packages/routejay-app/src/utils/environments.js.
 const DUPLICATE_SECRET_TOAST = 'Duplicate secret names are not allowed';
 const toastByMessage = (page: Page, message: string) => buildCommonLocators(page).toast.byMessage(message);
 const varErrors = (page: Page) => envLocators(page).varErrors();
@@ -52,7 +52,7 @@ const deleteRow = async (page: Page, name: string) => {
   await varRow(page, name).locator('button:has(.icon-tabler-trash)').click();
 };
 
-const collectionFile = path.join(__dirname, '..', 'create-environment', 'fixtures', 'bruno-collection.json');
+const collectionFile = path.join(__dirname, '..', 'create-environment', 'fixtures', 'routejay-collection.json');
 
 test.describe('Environment Variables / Secrets tab separation', () => {
   test.afterEach(async ({ page }) => {

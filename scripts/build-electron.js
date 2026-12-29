@@ -70,30 +70,30 @@ async function execCommandWithOutput(command) {
 async function main() {
   try {
     // Remove out directory
-    await deleteFileIfExists('packages/bruno-electron/out');
+    await deleteFileIfExists('packages/routejay-electron/out');
 
     // Remove web directory
-    await deleteFileIfExists('packages/bruno-electron/web');
+    await deleteFileIfExists('packages/routejay-electron/web');
 
     // Create a new web directory
-    await fs.ensureDir('packages/bruno-electron/web');
+    await fs.ensureDir('packages/routejay-electron/web');
     console.log('The directory has been created successfully!');
 
     // Copy build
-    await copyFolderIfExists('packages/bruno-app/dist', 'packages/bruno-electron/web');
+    await copyFolderIfExists('packages/routejay-app/dist', 'packages/routejay-electron/web');
 
     // Update static paths
-    const files = await fs.readdir('packages/bruno-electron/web');
+    const files = await fs.readdir('packages/routejay-electron/web');
     for (const file of files) {
       if (file.endsWith('.html')) {
-        let content = await fs.readFile(`packages/bruno-electron/web/${file}`, 'utf8');
+        let content = await fs.readFile(`packages/routejay-electron/web/${file}`, 'utf8');
         content = content.replace(/(["'])\/static/g, '$1./static');
-        await fs.writeFile(`packages/bruno-electron/web/${file}`, content);
+        await fs.writeFile(`packages/routejay-electron/web/${file}`, content);
       }
     }
 
     // update font load paths
-    const cssDir = path.join('packages/bruno-electron/web/static/css');
+    const cssDir = path.join('packages/routejay-electron/web/static/css');
     try {
       const cssFiles = await fs.readdir(cssDir);
       for (const file of cssFiles) {
@@ -109,7 +109,7 @@ async function main() {
     }
 
     // Remove sourcemaps
-    await removeSourceMapFiles('packages/bruno-electron/web');
+    await removeSourceMapFiles('packages/routejay-electron/web');
 
     // Run npm dist command
     console.log('Building the Electron distribution');
@@ -126,7 +126,7 @@ async function main() {
 
     // Extra arguments go to electron-builder, e.g. `--publish never` in CI
     const builderArgs = process.argv.slice(2).join(' ');
-    await execCommandWithOutput(`npm run dist:${osArg} --workspace=packages/bruno-electron${builderArgs ? ` -- ${builderArgs}` : ''}`);
+    await execCommandWithOutput(`npm run dist:${osArg} --workspace=packages/routejay-electron${builderArgs ? ` -- ${builderArgs}` : ''}`);
   } catch (error) {
     console.error('An error occurred:', error);
     // A failed build must fail the command, or CI would publish nothing as success

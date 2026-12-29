@@ -24,7 +24,7 @@ const guestEval = (
     async ({ webContents }, params) => {
       const guests = webContents.getAllWebContents().filter((wc) => {
         try {
-          return wc.getType() === 'webview' && /^bruno-app:\/\//.test(wc.getURL() || '');
+          return wc.getType() === 'webview' && /^routejay-app:\/\//.test(wc.getURL() || '');
         } catch {
           return false;
         }
@@ -123,7 +123,7 @@ test.describe('Collection apps', () => {
       await expect(appEmptyState(page)).toBeVisible();
       await expect(activeAppPreviewSlot(page).getByTestId('collection-app-preview').locator('webview')).toHaveCount(0);
       await expect(appEmptyState(page).getByTestId('empty-app-add-code')).toBeVisible();
-      // RestLab has no documentation site yet, so the empty state links nowhere.
+      // Routejay has no documentation site yet, so the empty state links nowhere.
       await expect(appEmptyState(page).getByTestId('empty-app-learn-more')).toHaveCount(0);
     });
   });

@@ -27,7 +27,7 @@ runs:
           ~/.cache/electron
           ~/Library/Caches/electron
           ~/AppData/Local/electron/Cache
-        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/bruno-electron/package.json') }}
+        key: electron-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('packages/routejay-electron/package.json') }}
 
     - name: Install node dependencies
       shell: ${{ inputs.shell }}
@@ -40,42 +40,42 @@ runs:
       uses: actions/cache@v5
       with:
         path: |
-          packages/bruno-graphql-docs/dist
-          packages/bruno-query/dist
-          packages/bruno-common/dist
-          packages/bruno-converters/dist
-          packages/bruno-requests/dist
-          packages/bruno-schema-types/dist
-          packages/bruno-filestore/dist
-          packages/bruno-io/dist
-          packages/bruno-sqlite/dist
-          packages/bruno-js/src/sandbox/bundle-browser-rollup.js
+          packages/routejay-graphql-docs/dist
+          packages/routejay-query/dist
+          packages/routejay-common/dist
+          packages/routejay-converters/dist
+          packages/routejay-requests/dist
+          packages/routejay-schema-types/dist
+          packages/routejay-filestore/dist
+          packages/routejay-io/dist
+          packages/routejay-sqlite/dist
+          packages/routejay-js/src/sandbox/bundle-browser-rollup.js
         key: >-
           libraries-${{ runner.os }}-${{ hashFiles(
           '.nvmrc',
           'package-lock.json',
           '.github/actions/common/setup-node-deps/action.yml',
-          'packages/bruno-*/package.json',
-          'packages/bruno-*/tsconfig*.json',
-          'packages/bruno-*/rollup.config.*',
-          'packages/bruno-*/babel.config.*',
-          'packages/bruno-*/.babelrc*',
-          'packages/bruno-graphql-docs/src/**',
-          'packages/bruno-query/src/**',
-          'packages/bruno-common/src/**',
-          'packages/bruno-converters/src/**',
-          'packages/bruno-converters/types/**',
-          'packages/bruno-requests/src/**',
-          'packages/bruno-schema-types/src/**',
-          'packages/bruno-filestore/src/**',
-          'packages/bruno-io/src/**',
-          'packages/bruno-sqlite/src/**',
-          'packages/bruno-sqlite/migrations/**',
-          'packages/bruno-sqlite/statements/**',
-          'packages/bruno-sqlite/scripts/**',
-          'packages/bruno-lang/**/src/**',
-          'packages/bruno-schema/src/**',
-          'packages/bruno-js/src/sandbox/bundle-libraries.js') }}
+          'packages/routejay-*/package.json',
+          'packages/routejay-*/tsconfig*.json',
+          'packages/routejay-*/rollup.config.*',
+          'packages/routejay-*/babel.config.*',
+          'packages/routejay-*/.babelrc*',
+          'packages/routejay-graphql-docs/src/**',
+          'packages/routejay-query/src/**',
+          'packages/routejay-common/src/**',
+          'packages/routejay-converters/src/**',
+          'packages/routejay-converters/types/**',
+          'packages/routejay-requests/src/**',
+          'packages/routejay-schema-types/src/**',
+          'packages/routejay-filestore/src/**',
+          'packages/routejay-io/src/**',
+          'packages/routejay-sqlite/src/**',
+          'packages/routejay-sqlite/migrations/**',
+          'packages/routejay-sqlite/statements/**',
+          'packages/routejay-sqlite/scripts/**',
+          'packages/routejay-lang/**/src/**',
+          'packages/routejay-schema/src/**',
+          'packages/routejay-js/src/sandbox/bundle-libraries.js') }}
 
     # bash on every system: it stops at the first build that fails, which PowerShell does not
     - name: Build libraries
@@ -83,12 +83,12 @@ runs:
       shell: bash
       run: |
         npm run build:graphql-docs
-        npm run build:bruno-query
-        npm run build:bruno-common
-        npm run sandbox:bundle-libraries --workspace=packages/bruno-js
-        npm run build:bruno-converters
-        npm run build:bruno-requests
+        npm run build:routejay-query
+        npm run build:routejay-common
+        npm run sandbox:bundle-libraries --workspace=packages/routejay-js
+        npm run build:routejay-converters
+        npm run build:routejay-requests
         npm run build:schema-types
-        npm run build:bruno-filestore
-        npm run build:bruno-io
-        npm run build:bruno-sqlite
+        npm run build:routejay-filestore
+        npm run build:routejay-io
+        npm run build:routejay-sqlite

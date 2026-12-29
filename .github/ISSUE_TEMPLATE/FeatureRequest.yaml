@@ -1,11 +1,11 @@
 name: Feature Request
-description: Suggest an idea for RestLab
+description: Suggest an idea for Routejay
 labels: ['enhancement']
 body:
   - type: markdown
     attributes:
       value: |
-        Please [search existing issues](https://github.com/diegobarreramilla/restlab-pb/issues?q=is%3Aissue) first. RestLab stays local-first: no account, no telemetry and no network call the user did not start.
+        Please [search existing issues](https://github.com/diegobarreramilla/routejay-pb/issues?q=is%3Aissue) first. Routejay stays local-first: no account, no telemetry and no network call the user did not start.
 
   - type: textarea
     attributes:
