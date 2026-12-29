@@ -5,26 +5,19 @@ import { render, screen } from '@testing-library/react';
 import BrandLogo from './index';
 
 describe('BrandLogo', () => {
-  it('draws at the requested width, with the tile in the text color and the shadow in the brand color', () => {
+  it('draws the bird at the requested width, cut to the rounded tile', () => {
     const { container } = render(<BrandLogo width={48} />);
 
     expect(screen.getByTestId('brand-logo')).toHaveAttribute('width', '48');
-    expect(container.querySelector('rect[stroke="currentColor"]')).not.toBeNull();
-    expect(container.innerHTML).toContain('var(--t-brand)');
+    const clip = container.querySelector('clipPath');
+    expect(container.querySelector('g').getAttribute('clip-path')).toBe(`url(#${clip.id})`);
+    expect(container.querySelectorAll('path')).toHaveLength(9);
   });
 
-  it('hides the shadow behind the letter with a mask', () => {
-    const { container } = render(<BrandLogo width={48} />);
-
-    const mask = container.querySelector('mask');
-    expect(mask).not.toBeNull();
-    expect(container.querySelector('g[mask]').getAttribute('mask')).toBe(`url(#${mask.id})`);
-  });
-
-  it('gives each copy its own mask id, so two logos on one page do not share one', () => {
+  it('gives each copy its own clip id, so two logos on one page do not share one', () => {
     const { container } = render(<><BrandLogo width={18} /><BrandLogo width={18} /></>);
 
-    const ids = [...container.querySelectorAll('mask')].map((mask) => mask.id);
+    const ids = [...container.querySelectorAll('clipPath')].map((clip) => clip.id);
     expect(new Set(ids).size).toBe(2);
   });
 
@@ -34,10 +27,9 @@ describe('BrandLogo', () => {
     expect(screen.getByTestId('brand-logo')).toHaveAttribute('aria-hidden', 'true');
   });
 
-  it('is self-contained: no image file or fixed color to swap out', () => {
+  it('is self-contained: no image file', () => {
     const { container } = render(<BrandLogo width={18} />);
 
     expect(container.querySelector('image, img')).toBeNull();
-    expect(container.innerHTML).not.toMatch(/#[0-9a-f]{3,6}\b/i);
   });
 });

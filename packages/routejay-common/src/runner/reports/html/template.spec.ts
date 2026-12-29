@@ -78,7 +78,7 @@ describe('htmlTemplateString', () => {
 
   it('is Routejay\'s own page', () => {
     expect(template).toContain('<title>Routejay run report</title>');
-    expect(template).not.toMatch(/routejay/i);
+    expect(template).not.toMatch(/bruno/i);
   });
 
   it('never reads an answer as HTML outside a frame without scripts', () => {

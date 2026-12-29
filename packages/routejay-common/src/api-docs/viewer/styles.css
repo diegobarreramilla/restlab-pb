@@ -1,7 +1,7 @@
 :root {
   --bg: #ffffff; --ink: #111318; --soft: #50545e; --line: rgb(17 19 24 / .12); --hair: rgb(17 19 24 / .07); --tint: rgb(17 19 24 / .045); --veil: rgb(255 255 255 / .86);
-  --accent: #4f46e5; --shadow: 0 1px 2px rgb(17 19 24 / .06), 0 18px 48px rgb(17 19 24 / .14);
-  --get: #17683a; --post: #4f46e5; --put: #94500a; --patch: #7032b8; --delete: #b3261e; --other: #50545e;
+  --accent: #b45f06; --shadow: 0 1px 2px rgb(17 19 24 / .06), 0 18px 48px rgb(17 19 24 / .14);
+  --get: #17683a; --post: #b45f06; --put: #94500a; --patch: #7032b8; --delete: #b3261e; --other: #50545e;
   --code: #131417; --code-ink: #e4e6eb; --code-soft: #9a9fab; --code-line: rgb(255 255 255 / .1);
   --key: #b3afff; --string: #8fd6a8; --number: #edb97a; --variable: #f2a3c6;
   --ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -11,8 +11,8 @@
 }
 :root[data-theme="dark"] {
   --bg: #0e0f12; --ink: #f1f2f4; --soft: #a3a8b3; --line: rgb(255 255 255 / .14); --hair: rgb(255 255 255 / .08); --tint: rgb(255 255 255 / .06); --veil: rgb(14 15 18 / .86);
-  --accent: #a29dff; --shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 18px 48px rgb(0 0 0 / .6);
-  --get: #7fce9b; --post: #a29dff; --put: #e5b06f; --patch: #c9a2f5; --delete: #ff9089; --other: #a3a8b3;
+  --accent: #f59a2e; --shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 18px 48px rgb(0 0 0 / .6);
+  --get: #7fce9b; --post: #f59a2e; --put: #e5b06f; --patch: #c9a2f5; --delete: #ff9089; --other: #a3a8b3;
   --code: #16181c;
   color-scheme: dark;
 }
@@ -226,8 +226,8 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print {
   :root, :root[data-theme="dark"] {
-    --bg: #fff; --ink: #111318; --soft: #50545e; --line: rgb(17 19 24 / .25); --hair: rgb(17 19 24 / .12); --tint: #f3f3f5; --accent: #4f46e5;
-    --get: #17683a; --post: #4f46e5; --put: #94500a; --patch: #7032b8; --delete: #b3261e; --other: #50545e;
+    --bg: #fff; --ink: #111318; --soft: #50545e; --line: rgb(17 19 24 / .25); --hair: rgb(17 19 24 / .12); --tint: #f3f3f5; --accent: #b45f06;
+    --get: #17683a; --post: #b45f06; --put: #94500a; --patch: #7032b8; --delete: #b3261e; --other: #50545e;
     --code: #f5f5f7; --code-ink: #111318; --key: #4338ca; --string: #17683a; --number: #94500a; --variable: #9b2c68;
     color-scheme: light;
   }

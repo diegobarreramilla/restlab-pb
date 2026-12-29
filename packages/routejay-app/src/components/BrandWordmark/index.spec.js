@@ -5,13 +5,13 @@ import { render, screen } from '@testing-library/react';
 import BrandWordmark from './index';
 
 describe('BrandWordmark', () => {
-  it('draws «rest» in the text color and «lab» in the theme brand color', () => {
+  it('draws «route» in the text color and «jay» in the theme brand color', () => {
     const { container } = render(<BrandWordmark height={15} />);
 
     expect(screen.getByTestId('brand-wordmark')).toHaveAttribute('height', '15');
-    const [rest, lab] = container.querySelectorAll('path');
-    expect(rest).toHaveAttribute('stroke', 'currentColor');
-    expect(lab.getAttribute('style')).toContain('var(--t-brand)');
+    const [route, jay] = container.querySelectorAll('path');
+    expect(route).toHaveAttribute('stroke', 'currentColor');
+    expect(jay.getAttribute('style')).toContain('var(--t-brand)');
   });
 
   it('is decorative and holds no fixed color', () => {

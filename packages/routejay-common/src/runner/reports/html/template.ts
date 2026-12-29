@@ -30,26 +30,33 @@ export const formatTotalRunDuration = (runStartTime = '', runCompletionTime = ''
  */
 const POLICY = 'default-src \'none\'; style-src \'unsafe-inline\'; script-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'';
 
-const LETTER = 'M28.9 23H50.04Q55.26 23 59.22 25.05Q63.17 27.09 65.37 30.63Q67.57 34.18 67.57 38.75Q67.57 43.49 65.36 47Q63.15 50.52 59.16 52.48Q56.41 53.83 53.03 54.25L71.1 77H58.39L41.15 54.44H39.36V77H28.9V23ZM39.36 31.53V46.31H49.08Q52.92 46.31 55.03 44.34Q57.14 42.38 57.14 38.92Q57.14 35.75 55.06 33.64Q52.98 31.53 49.14 31.53H39.36Z';
-
-const LOGO = `<svg class="logo" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-        <mask id="letter"><rect width="100" height="100" fill="white" /><path transform="translate(-2 -2)" d="${LETTER}" fill="black" /></mask>
-        <rect x="1.5" y="1.5" width="97" height="97" rx="27" />
-        <g mask="url(#letter)"><path class="logo-shadow" transform="translate(4 4)" d="${LETTER}" /></g>
-        <path transform="translate(-2 -2)" d="${LETTER}" />
+const LOGO = `<svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <clipPath id="tile"><rect width="100" height="100" rx="23" /></clipPath>
+        <g clip-path="url(#tile)">
+          <rect width="100" height="100" fill="#0C0D10" />
+          <path fill="#DB7C18" d="M8.5 10.5 52 20.5 69 38.5 93 51 73 62.5 62 80 67.5 101H17L30.5 76 36.5 46Z" />
+          <path fill="#FFC46B" d="M8 10 52 20 45 32Z" />
+          <path fill="#E58A22" d="M8 10 45 32 36 46Z" />
+          <path fill="#F59A2E" d="M52 20 69 38 36 46Z" />
+          <path fill="#FFB14A" d="M69 38 94 51 58 56Z" />
+          <path fill="#DB7C18" d="M36 46 69 38 58 56 30 76Z" />
+          <path fill="#B9640F" d="M94 51 73 63 58 56Z" />
+          <path fill="#B9640F" d="M58 56 73 63 62 80 68 102 44 102Z" />
+          <path fill="#8A4508" d="M58 56 30 76 16 102 44 102Z" />
+        </g>
       </svg>`;
 
 const STYLES = `
       :root {
         --bg: #ffffff; --ink: #111318; --soft: #50545e; --line: rgb(17 19 24 / .13); --tint: rgb(17 19 24 / .04);
-        --accent: #4f46e5; --pass: #17683a; --fail: #b3261e; --skip: #94500a;
+        --accent: #b45f06; --pass: #17683a; --fail: #b3261e; --skip: #94500a;
         --ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
         --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
         color-scheme: light;
       }
       :root[data-theme="dark"] {
         --bg: #0e0f12; --ink: #f1f2f4; --soft: #a3a8b3; --line: rgb(255 255 255 / .15); --tint: rgb(255 255 255 / .05);
-        --accent: #a29dff; --pass: #7fce9b; --fail: #ff9089; --skip: #e5b06f;
+        --accent: #f59a2e; --pass: #7fce9b; --fail: #ff9089; --skip: #e5b06f;
         color-scheme: dark;
       }
       * { box-sizing: border-box; }
@@ -61,7 +68,6 @@ const STYLES = `
       .page { max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; }
       .top { display: flex; align-items: center; gap: 10px; padding: 20px 0; font-weight: 500; }
       .logo { width: 26px; height: 26px; }
-      .logo-shadow { stroke: var(--accent); }
       .theme { margin-left: auto; }
       .button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 6px; background: none; font-size: 14px; cursor: pointer; }
       .button:hover { border-color: var(--soft); }
