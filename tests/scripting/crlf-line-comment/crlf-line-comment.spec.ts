@@ -13,7 +13,7 @@ test.describe('request scripts with // comments run when the collection script h
     });
   });
 
-  test('bru run passes every request', async () => {
+  test('routejay run passes every request', async () => {
     const run = await runCLIAsync(COLLECTION, 'run . --noproxy');
 
     await test.step('both requests passed their tests', async () => {

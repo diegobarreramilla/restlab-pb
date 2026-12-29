@@ -1,5 +1,5 @@
 {
-  "name": "routejay",
+  "name": "routejay-monorepo",
   "private": true,
   "workspaces": [
     "packages/routejay-app",

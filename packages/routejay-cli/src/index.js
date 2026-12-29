@@ -19,7 +19,6 @@ const run = async () => {
     printBanner();
   }
 
-  // `bru` stays as an alias of `routejay`, so help always names the main command.
   const { argv } = yargs
     .scriptName('routejay')
     .strict()

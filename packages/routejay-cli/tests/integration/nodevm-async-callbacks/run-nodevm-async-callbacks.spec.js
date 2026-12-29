@@ -10,7 +10,7 @@ const FIXTURE_COLLECTION = path.join(__dirname, 'fixtures', 'collection');
 
 /**
  * Each fixture pairs a sync test() with an async one, so a missing checkmark for the
- * async one means its callback wasn't awaited before `bru run` printed results.
+ * async one means its callback wasn't awaited before `routejay run` printed results.
  */
 describe('CLI run --sandbox developer - async test() callbacks are awaited before results are read', () => {
   let server;

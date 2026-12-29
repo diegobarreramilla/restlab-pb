@@ -5,8 +5,7 @@
   "license": "MIT",
   "main": "src/index.js",
   "bin": {
-    "routejay": "./bin/bru.js",
-    "bru": "./bin/bru.js"
+    "routejay": "./bin/routejay.js"
   },
   "bugs": {
     "url": "https://github.com/diegobarreramilla/routejay-pb/issues"

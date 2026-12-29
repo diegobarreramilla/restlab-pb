@@ -2,7 +2,7 @@ import { exec, execFileSync } from 'child_process';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const BRU_BIN = path.resolve(__dirname, '../../packages/routejay-cli/bin/bru.js');
+const BRU_BIN = path.resolve(__dirname, '../../packages/routejay-cli/bin/routejay.js');
 
 // An in-process test server can only keep serving while the CLI runs if the event loop stays free.
 export const runCLIAsync = (cwd: string, args: string): Promise<{ code: number; stdout: string; stderr: string }> =>

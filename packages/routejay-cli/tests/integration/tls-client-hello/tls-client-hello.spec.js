@@ -54,7 +54,7 @@ const runtimeSupportsHybridGroup = (() => {
   }
 })();
 
-// Captures the ClientHello bru.js sends to a local listener (no real TLS or network).
+// Captures the ClientHello the CLI sends to a local listener (no real TLS or network).
 describe('CLI run — TLS ClientHello', () => {
   let server;
   let host;

@@ -40,8 +40,8 @@ tests {
   });
 
   test("btoa and atob", function() {
-    expect(btoa('hello routejay')).to.equal('aGVsbG8gYnJ1bm8=');
-    expect(atob('aGVsbG8gYnJ1bm8=')).to.equal('hello routejay');
+    expect(btoa('hello routejay')).to.equal('aGVsbG8gcm91dGVqYXk=');
+    expect(atob('aGVsbG8gcm91dGVqYXk=')).to.equal('hello routejay');
   });
 
   test("base64 roundtrip with binary data", function() {

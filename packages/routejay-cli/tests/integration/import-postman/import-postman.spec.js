@@ -14,7 +14,7 @@ const COLLECTION_FIXTURE = path.join(FIXTURES_DIR, 'runnable.postman_collection.
 const ENVIRONMENT_FIXTURE = path.join(FIXTURES_DIR, 'staging.postman_environment.json');
 const COLLECTION_NAME = 'Runnable';
 
-describe('CLI import postman — imported collections run with bru run', () => {
+describe('CLI import postman — imported collections run with routejay run', () => {
   let server;
   let baseUrl;
   let receivedRequests;

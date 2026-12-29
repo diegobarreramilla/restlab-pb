@@ -15,17 +15,9 @@
     "start": "node .",
     "start:grpc": "node ./src/grpc/index.js"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/usebruno/bruno-testbench.git"
-  },
   "keywords": [],
   "author": "",
   "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/usebruno/bruno-testbench/issues"
-  },
-  "homepage": "https://github.com/usebruno/bruno-testbench#readme",
   "dependencies": {
     "@grpc/grpc-js": "1.14.6",
     "@grpc/proto-loader": "^0.7.15",

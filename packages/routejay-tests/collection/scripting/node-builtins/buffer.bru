@@ -22,9 +22,9 @@ tests {
   test("Buffer.from and toString", function() {
     const buf = Buffer.from('hello routejay', 'utf8');
     expect(buf.toString()).to.equal('hello routejay');
-    expect(buf.toString('base64')).to.equal('aGVsbG8gYnJ1bm8=');
-    expect(buf.toString('hex')).to.equal('68656c6c6f206272756e6f');
-    expect(buf.length).to.equal(11);
+    expect(buf.toString('base64')).to.equal('aGVsbG8gcm91dGVqYXk=');
+    expect(buf.toString('hex')).to.equal('68656c6c6f20726f7574656a6179');
+    expect(buf.length).to.equal(14);
   });
 
   test("Buffer.from with base64 and hex", function() {

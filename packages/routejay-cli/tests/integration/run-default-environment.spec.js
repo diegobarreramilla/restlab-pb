@@ -5,7 +5,7 @@ const path = require('path');
 const http = require('http');
 const { spawn } = require('child_process');
 
-const CLI_BIN = path.resolve(__dirname, '..', '..', 'bin', 'bru.js');
+const CLI_BIN = path.resolve(__dirname, '..', '..', 'bin', 'routejay.js');
 
 const writeFixtureFile = (filePath, content) => {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });

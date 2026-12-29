@@ -2,7 +2,7 @@
 
 The Routejay CLI runs your collections from a terminal or a CI pipeline with the same engine as the app. Use it to test your APIs against different environments and to run the same checks on every push.
 
-The command is `routejay`. `bru` is kept as an alias, so scripts and pipelines written for it keep working.
+The command is `routejay`.
 
 Full guide: [Routejay documentation](https://github.com/diegobarreramilla/routejay-pb/tree/main/docs/guide).
 
@@ -12,7 +12,7 @@ The CLI is not published to npm yet. Run it from a clone of the repository:
 
 ```bash
 npm install --legacy-peer-deps
-npm link --workspace=packages/routejay-cli   # puts `routejay` and `bru` on your PATH
+npm link --workspace=packages/routejay-cli   # puts `routejay` on your PATH
 ```
 
 ## Getting started

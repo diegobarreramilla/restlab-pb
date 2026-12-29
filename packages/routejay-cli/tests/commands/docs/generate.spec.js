@@ -20,7 +20,7 @@ const mockExit = () => {
   });
 };
 
-describe('bru docs generate', () => {
+describe('routejay docs generate', () => {
   let originalCwd;
   let outDir;
 
@@ -46,7 +46,7 @@ describe('bru docs generate', () => {
     const html = fs.readFileSync(output, 'utf8');
     expect(html).toContain('<title>collection</title>');
     expect(collectionIn(html).info.name).toBe('collection');
-    expect(html).not.toMatch(/routejay|opencollection\.com|googleapis/);
+    expect(html).not.toMatch(/usebruno|opencollection\.com|googleapis/);
   });
 
   it('shows the collection version from the bru config (collectionVersion, not the schema marker)', async () => {
@@ -181,7 +181,7 @@ describe('bru docs generate', () => {
   });
 });
 
-describe('bru docs generate: environment selection', () => {
+describe('routejay docs generate: environment selection', () => {
   let originalCwd;
   let collDir;
   let outDir;
@@ -359,7 +359,7 @@ describe('bru docs generate: environment selection', () => {
   });
 });
 
-describe('bru docs generate: tag filtering', () => {
+describe('routejay docs generate: tag filtering', () => {
   let originalCwd;
   let collDir;
   let outDir;
@@ -404,7 +404,7 @@ describe('bru docs generate: tag filtering', () => {
     expect(html).not.toContain('PlainReq');
   });
 
-  it('excludes a request whose tag is in both include and exclude without erroring (exclude wins, matches bru run)', async () => {
+  it('excludes a request whose tag is in both include and exclude without erroring (exclude wins, matches routejay run)', async () => {
     const output = path.join(outDir, 'overlap.html');
     await generate.handler({ output, gitLink: false, tags: 'smoke', excludeTags: 'smoke' });
     const html = fs.readFileSync(output, 'utf8');
@@ -456,7 +456,7 @@ describe('bru docs generate: tag filtering', () => {
   });
 });
 
-describe('bru docs generate: tag filtering on a yml collection', () => {
+describe('routejay docs generate: tag filtering on a yml collection', () => {
   let originalCwd;
   let collDir;
   let outDir;
@@ -506,7 +506,7 @@ describe('bru docs generate: tag filtering on a yml collection', () => {
   });
 });
 
-describe('bru docs generate: git link', () => {
+describe('routejay docs generate: git link', () => {
   let originalCwd;
   let collDir;
   let outDir;
@@ -578,7 +578,7 @@ describe('bru docs generate: git link', () => {
   });
 });
 
-describe('bru docs generate: default output path', () => {
+describe('routejay docs generate: default output path', () => {
   let originalCwd;
   let collDir;
 
@@ -604,7 +604,7 @@ describe('bru docs generate: default output path', () => {
   });
 });
 
-describe('bru docs generate: yml (OpenCollection) collection', () => {
+describe('routejay docs generate: yml (OpenCollection) collection', () => {
   let originalCwd;
   let collDir;
   let outDir;

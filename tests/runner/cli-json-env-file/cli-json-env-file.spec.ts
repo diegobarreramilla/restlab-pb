@@ -6,9 +6,9 @@ import constants from '../../../packages/routejay-cli/src/constants.js';
 
 test.describe('CLI JSON Environment File Support', () => {
   const collectionPath = path.resolve(__dirname, 'collection');
-  const BRU = 'node ../../../../packages/routejay-cli/bin/bru.js';
+  const BRU = 'node ../../../../packages/routejay-cli/bin/routejay.js';
 
-  // Helper: emulate `bru run` from a given working directory and
+  // Helper: emulate `routejay run` from a given working directory and
   // return the process exit code (0 on success). We use execSync so
   // these tests behave like invoking the CLI directly in a shell.
   const runFrom = (cwd: string, args: string): number => {

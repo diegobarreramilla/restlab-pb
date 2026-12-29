@@ -25,12 +25,12 @@ runs:
         curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8081/ping
         status=0
         cd packages/routejay-tests/collection
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer || status=1
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit --sandbox developer || status=1
         echo "=== With --experimental-cache-modules ==="
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules || status=1
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules || status=1
         echo "=== Safe mode ==="
         cd ../safe-mode
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit.xml --format junit || status=1
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit || status=1
         exit $status
 
     - name: Run Local Testbench and CLI Tests - Windows
@@ -43,13 +43,13 @@ runs:
 
         $status = 0
         cd packages/routejay-tests/collection
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit --sandbox developer
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         Write-Host "=== With --experimental-cache-modules ==="
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         Write-Host "=== Safe mode ==="
         cd ../safe-mode
-        node ../../routejay-cli/bin/bru.js run --env Prod --output junit.xml --format junit
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         exit $status

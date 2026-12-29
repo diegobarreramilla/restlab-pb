@@ -2,7 +2,7 @@
   "name": "@routejay/schema-types",
   "version": "0.0.1",
   "description": "TypeScript types for Routejay schema",
-  "author": "Routejay Software Inc.",
+  "author": "Routejay contributors",
   "main": "dist/schema-types.js",
   "types": "dist/schema-types.d.ts",
   "files": [
