@@ -25,7 +25,7 @@ Bibliotecas que usa:
 
 ### Estructura
 
-Todos los paquetes están en `packages/`. Conservan los nombres de Bruno (`routejay-*`, `@routejay/*`) para que las colecciones y la CLI sigan siendo compatibles:
+Todos los paquetes están en `packages/`:
 
 | Paquete | Qué contiene |
 | --- | --- |

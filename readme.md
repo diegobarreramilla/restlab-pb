@@ -68,7 +68,7 @@ The full guide (project structure, tests, linting, pull requests) is in [contrib
 
 ### Command line
 
-The CLI in `packages/routejay-cli` runs collections from a terminal or CI with the same engine as the app. The command is `routejay`; `bru` still works as an alias:
+The CLI in `packages/routejay-cli` runs collections from a terminal or CI with the same engine as the app. The command is `routejay`:
 
 ```bash
 routejay run                      # every request in the collection
@@ -78,7 +78,7 @@ routejay check --drift ../api     # what no longer matches your project
 routejay import openapi --source spec.yaml --output ./collection
 ```
 
-Package names (`@routejay/*`), folders and the `.bru` and `.yml` formats keep Bruno's names so that collections stay compatible.
+The `.bru` and `.yml` formats, `bruno.json` and the `bru` object of the scripts keep Bruno's names so that collections stay compatible.
 
 ## Relationship with Bruno
 

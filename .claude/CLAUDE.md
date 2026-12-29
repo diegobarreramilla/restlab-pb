@@ -1,6 +1,6 @@
 # Project Guide
 
-**Routejay** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/routejay-pb`, not a GitHub fork; Bruno's history is kept). Package names, folders and `.bru`/`.yml` formats still use the `routejay` name; do not rename them unless a task says so.
+**Routejay** — an open-source API client (Electron + React + Redux) that started as a fork of Bruno (MIT) and is now its own project and repository (`github.com/diegobarreramilla/routejay-pb`, not a GitHub fork; Bruno's history is kept). The `.bru`/`.yml` formats, `bruno.json`, `extensions.bruno` and the `bru` script object keep Bruno's names so collections stay compatible; do not rename them.
 
 ## Routejay direction (read before changing behavior)
 
@@ -14,9 +14,9 @@ The maintainer's plan and working notes are not in this repository; a local `CLA
 - **Upstream sync:** pull selected fixes from Bruno only, case by case, through the `upstream` remote. Do not merge upstream wholesale.
 - **Own places:** repository, issues and docs (`docs/guide/`) are set in `utils/branding` and `routejay-electron/src/branding.js`; never link to Bruno's site, docs, issues or community.
 
-Bruno is an API client — keep the rest of this guide's rules.
+Routejay is an API client — keep the rest of this guide's rules.
 
-Bruno is an API **client**, not a server: it sends requests and handles responses (auth, params, headers, bodies, environments, cookies). Judge every behavior and edge case by "what should a *client* do here?" — surface malformed or hostile responses clearly and stay robust; don't enforce server-side correctness.
+Routejay is an API **client**, not a server: it sends requests and handles responses (auth, params, headers, bodies, environments, cookies). Judge every behavior and edge case by "what should a *client* do here?" — surface malformed or hostile responses clearly and stay robust; don't enforce server-side correctness.
 
 ## Quick Commands
 

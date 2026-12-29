@@ -79,7 +79,7 @@ reviews:
           `persist-variables.js`), `proxy-util.js`, `oauth2.js`, `awsv4auth-helper.js`,
           `form-data.js`, `filesystem.js`. If logic changes on one side and
           the twin holds the same logic untouched, flag it and name the twin path. A bug fixed in
-          the app is a bug still present in `bru run`.
+          the app is a bug still present in `routejay run`.
         - Prefer unifying over duplicating. Where the logic has no Electron- or CLI-only
           dependency, suggest moving it into `@routejay/requests` or `@routejay/common` rather
           than patching both copies — `utils/cookies.js` is the precedent (one line in each

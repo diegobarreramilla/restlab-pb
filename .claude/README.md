@@ -1,7 +1,7 @@
 # Claude Config
 
 The [Claude Code](https://docs.claude.com/en/docs/claude-code) configuration for
-[Routejay](https://github.com/usebruno/bruno) — the project context, architecture notes, coding
+Routejay — the project context, architecture notes, coding
 rules, and review/test skills the team has tuned while working on Routejay. Claude picks it up
 automatically when you launch from the project root.
 

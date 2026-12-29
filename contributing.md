@@ -25,7 +25,7 @@ Libraries we use
 
 ### Project Structure
 
-All packages live under `packages/`. They keep Bruno's names (`routejay-*`, `@routejay/*`) so that collections and the CLI stay compatible:
+All packages live under `packages/`:
 
 | Package | Description |
 | --- | --- |
@@ -191,7 +191,7 @@ Please also follow the [coding standards](CODING_STANDARDS.md).
 
 ### Bringing fixes from Bruno
 
-Fixes from Bruno are picked one by one, never merged wholesale. Each picked fix names its Bruno commit in the message.
+Fixes from Bruno are picked one by one, never merged wholesale. Each picked fix names its Bruno commit in the message. Bruno's packages are called `bruno-*` and `@usebruno/*`; here they are `routejay-*` and `@routejay/*`, so rename the paths and imports of a patch before applying it.
 
 ### Raising Pull Requests
 

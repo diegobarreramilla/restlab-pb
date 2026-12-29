@@ -19,7 +19,7 @@ Drafts are never listed, and prereleases only for someone already on one. A rele
 
 #### The CLI on npm
 
-The CLI (`routejay`, with `bru` as an alias) is ready to publish but not published: its npm name is still to be chosen. It uses Routejay's own versions of the monorepo packages, which share their names with Bruno's packages on npm, so it is not published from `packages/routejay-cli` directly. Instead:
+The CLI (`routejay`) is ready to publish but not published: its npm name is still to be chosen. It uses the monorepo's internal packages, which are not on npm, so it is not published from `packages/routejay-cli` directly. Instead:
 
 1. Build the shared packages (`npm run setup`).
 2. `npm run pack:cli -- --name <npm-name>` writes `packages/routejay-cli/out-npm/<npm-name>-<version>.tgz`, with the internal packages inside it and their dependencies added to the CLI's.

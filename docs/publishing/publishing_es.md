@@ -19,7 +19,7 @@ Los borradores nunca se muestran, y las prerreleases solo a quien ya tiene una. 
 
 #### La CLI en npm
 
-La CLI (`routejay`, con `bru` como alias) está lista para publicarse pero no se ha publicado: falta elegir su nombre en npm. Usa las versiones de Routejay de los paquetes del monorepo, que se llaman igual que los de Bruno en npm, así que no se publica directamente desde `packages/routejay-cli`. En su lugar:
+La CLI (`routejay`) está lista para publicarse pero no se ha publicado: falta elegir su nombre en npm. Usa los paquetes internos del monorepo, que no están en npm, así que no se publica directamente desde `packages/routejay-cli`. En su lugar:
 
 1. Construye los paquetes compartidos (`npm run setup`).
 2. `npm run pack:cli -- --name <nombre-npm>` escribe `packages/routejay-cli/out-npm/<nombre-npm>-<versión>.tgz`, con los paquetes internos dentro y sus dependencias añadidas a las de la CLI.

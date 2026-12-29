@@ -8,7 +8,7 @@ paths:
 Routejay implements the same behaviour more than once — app vs CLI, `.bru` vs `.yml`, filestore vs
 converters, implementation vs QuickJS shim. **A change to one side of a pair is not a finished
 change**: the other side silently keeps the old behaviour and ships. The symptom is never a broken
-build — it's a feature that works in the app but not in `bru run`, a field that survives save but
+build — it's a feature that works in the app but not in `routejay run`, a field that survives save but
 vanishes on export or migration, a `bru.*` method that is `undefined` in the default sandbox.
 
 This rule maps *which* surfaces pair up. `.claude/rules/dsl-changes.md` owns the on-disk contract
@@ -31,7 +31,7 @@ in depth.
 ## 1. App ↔ CLI — highest priority
 
 `routejay-cli` is how collections run in CI. Several pipeline modules are **copied, not shared**, and
-a bug fixed in the app is still present in `bru run` until its twin is fixed. Trace app-reported
+a bug fixed in the app is still present in `routejay run` until its twin is fixed. Trace app-reported
 bugs to the shared logic, not the reporting surface.
 
 | Concern | `routejay-electron/src/…` | `routejay-cli/src/…` |
@@ -46,8 +46,8 @@ bugs to the shared logic, not the reporting surface.
 | Proxy · OAuth 2.0 · form-data · filesystem | `utils/{proxy-util,oauth2,form-data,filesystem}.js` | `utils/{proxy-util,oauth2,form-data,filesystem}.js` |
 | AWS SigV4 | `ipc/network/awsv4auth-helper.js` | `runner/awsv4auth-helper.js` |
 
-- A new app runner option (tags, delay, bail) needs a `bru run` flag, or a stated reason.
-- Import: the app imports Postman, Insomnia, OpenAPI, WSDL and OpenCollection; `bru import`
+- A new app runner option (tags, delay, bail) needs a `routejay run` flag, or a stated reason.
+- Import: the app imports Postman, Insomnia, OpenAPI, WSDL and OpenCollection; `routejay import`
   (`commands/import.js`) OpenAPI, WSDL, Postman and Insomnia. Changes to a shared converter affect both.
 - **Known-divergent by design.** The CLI has no preferences store (so no `resolveInheritedSettings`),
   no Electron window, no system-browser OAuth, and no `@routejay/schema` validation. Its runner
@@ -118,7 +118,3 @@ A new auth mode or a setting that changes the wire request should change the gen
 - [ ] gRPC and WebSocket considered; any "HTTP only" scope stated
 - [ ] Code generation updated if the wire request changed
 - [ ] Tests on **both** sides of every pair touched
-
-Human-facing version of this map (for QA): Confluence *Related Feature Map — Change Impact &
-Parity Checklist*, https://routejay.atlassian.net/wiki/spaces/Routejay/pages/1376944136. Keep the two
-in step: add new pairings to both, and remove unified ones from both.

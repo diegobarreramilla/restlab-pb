@@ -22,7 +22,7 @@ is in the diff. Report with `file:line`, severity:
 - **suggestion** — identical logic patched in both runtimes that has no Electron- or CLI-only
   dependency and could move into `@routejay/requests` / `@routejay/common` (`utils/cookies.js` is
   the precedent); otherwise, a missing comment naming the pairing at both sites.
-- **suggestion** — a new app runner option with no `bru run` flag; a feature at one scope level
+- **suggestion** — a new app runner option with no `routejay run` flag; a feature at one scope level
   with no decision for the others or `inherit`; a wire-request change without a
   `snippet-generator.js` update; an HTTP-only change on a path gRPC/WebSocket also flow through;
   a Postman/Insomnia/OpenAPI converter not updated for a field its format can represent.

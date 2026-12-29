@@ -68,7 +68,7 @@ La guía completa (estructura, pruebas, lint, pull requests) está en [contribut
 
 ### Línea de comandos
 
-La CLI de `packages/routejay-cli` ejecuta colecciones desde una terminal o un CI con el mismo motor que la app. El comando es `routejay`; `bru` sigue funcionando como alias:
+La CLI de `packages/routejay-cli` ejecuta colecciones desde una terminal o un CI con el mismo motor que la app. El comando es `routejay`:
 
 ```bash
 routejay run                      # todas las peticiones de la colección
@@ -78,7 +78,7 @@ routejay check --drift ../api     # lo que ya no coincide con tu proyecto
 routejay import openapi --source spec.yaml --output ./collection
 ```
 
-Los nombres de los paquetes (`@routejay/*`), las carpetas y los formatos `.bru` y `.yml` conservan los nombres de Bruno para que las colecciones sigan siendo compatibles.
+Los formatos `.bru` y `.yml`, `bruno.json` y el objeto `bru` de los scripts conservan los nombres de Bruno para que las colecciones sigan siendo compatibles.
 
 ## Relación con Bruno
 
