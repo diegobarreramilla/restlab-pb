@@ -40,7 +40,7 @@ test.describe('«MCP» in the title bar', () => {
         await expect(agentConnect.trigger()).toHaveAttribute('data-state', 'off');
         await expect(agentConnect.trigger()).toHaveText('MCP');
         await agentConnect.trigger().click();
-        await expect(agentConnect.state()).toHaveText('Off: no program can call RestLab.');
+        await expect(agentConnect.state()).toHaveText('Off: no program can call Routejay.');
         await expect(agentConnect.panel()).toContainText('There is nothing to download');
         await expect(agentConnect.command()).toHaveCount(0);
         await page.screenshot({ path: test.info().outputPath('mcp-off.png') });
@@ -60,14 +60,14 @@ test.describe('«MCP» in the title bar', () => {
         await expect(agentConnect.detail()).toHaveText('waiting');
         await agentConnect.trigger().click();
         await expect(agentConnect.state()).toContainText(`Listening on http://127.0.0.1:${mcpPort}/mcp`);
-        await expect(agentConnect.command()).toContainText(`claude mcp add --transport http restlab http://127.0.0.1:${mcpPort}/mcp`);
+        await expect(agentConnect.command()).toContainText(`claude mcp add --transport http routejay http://127.0.0.1:${mcpPort}/mcp`);
         await agentConnect.copyCommand().click();
         await expect.poll(() => clipboard.copiedText()).toMatch(/Bearer [A-Za-z0-9_-]{43}"$/);
         token = /Bearer ([A-Za-z0-9_-]{43})"$/.exec(await clipboard.copiedText())?.[1] || '';
         await expect(agentConnect.command()).not.toContainText(token);
 
         await agentConnect.client('Codex').click();
-        await expect(agentConnect.command()).toContainText('[mcp_servers.restlab]');
+        await expect(agentConnect.command()).toContainText('[mcp_servers.routejay]');
         await agentConnect.client('Others').click();
         await expect(agentConnect.command()).toContainText('"mcpServers"');
         await page.screenshot({ path: test.info().outputPath('mcp-waiting-panel.png') });

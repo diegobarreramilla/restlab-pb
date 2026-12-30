@@ -11,7 +11,7 @@ test.describe('Interface language', () => {
     await preferences.display.language().selectOption('en');
   });
 
-  test('shows RestLab in Spanish when Spanish is chosen, and in English again after', async ({ page, electronApp }) => {
+  test('shows Routejay in Spanish when Spanish is chosen, and in English again after', async ({ page, electronApp }) => {
     const preferences = buildPreferencesLocators(page);
 
     await test.step('Choose Español in Display', async () => {

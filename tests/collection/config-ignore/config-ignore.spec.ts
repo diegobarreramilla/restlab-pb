@@ -188,7 +188,7 @@ get {
     const userDataPath = await createTmpDir('config-ignore-sticky-cache-userdata');
     const collectionDir = await createTmpDir('config-ignore-sticky-cache-collection');
     const collectionName = 'Config Ignore Sticky Cache Test';
-    const brunoConfigPath = path.join(collectionDir, 'bruno.json');
+    const routejayConfigPath = path.join(collectionDir, 'bruno.json');
 
     fs.writeFileSync(
       path.join(userDataPath, 'preferences.json'),
@@ -208,7 +208,7 @@ get {
     );
 
     fs.writeFileSync(
-      brunoConfigPath,
+      routejayConfigPath,
       JSON.stringify(
         {
           version: '1',
@@ -277,7 +277,7 @@ get {
       await test.step('Add ignore and remount against the warm cache', async () => {
         await removeCollection(page, collectionName);
         fs.writeFileSync(
-          brunoConfigPath,
+          routejayConfigPath,
           JSON.stringify(
             {
               version: '1',

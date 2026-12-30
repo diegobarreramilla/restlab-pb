@@ -15,16 +15,16 @@ export const buildApiSpecPanelLocators = (page: Page) => ({
   specTab: (tabLabel: string) => page.locator('.request-tab').filter({ hasText: tabLabel }),
   tabUnsavedMarker: (tabLabel: string) =>
     page.locator('.request-tab').filter({ hasText: tabLabel }).locator('.close-gradient'),
-  unsavedChangesDialog: () => page.locator('.bruno-modal').filter({ hasText: 'unsaved changes in the API spec' }),
+  unsavedChangesDialog: () => page.locator('.routejay-modal').filter({ hasText: 'unsaved changes in the API spec' }),
   saveAndCloseButton: () => page.getByTestId('api-spec-save'),
   sidebarRows: () => page.getByTestId('sidebar-api-spec-row'),
   sidebarRow: (name: string | RegExp) => page.getByTestId('sidebar-api-spec-row').filter({ hasText: name }),
   sidebarRowActions: (name: string | RegExp) => page.getByTestId('sidebar-api-spec-row').filter({ hasText: name }).getByTestId('api-spec-actions'),
   createApiSpecMenuItem: () => page.getByTestId('api-specs-header-add-menu-create-api-spec'),
-  createApiSpecModal: () => page.locator('.bruno-modal').filter({ hasText: 'Create API Spec' }),
+  createApiSpecModal: () => page.locator('.routejay-modal').filter({ hasText: 'Create API Spec' }),
   createApiSpecCollectionLocation: () => page.getByTestId('api-spec-collection-location'),
   createApiSpecName: () => page.getByTestId('api-spec-name-input'),
-  createApiSpecLocation: () => page.locator('.bruno-modal').filter({ hasText: 'Create API Spec' }).getByTestId('api-spec-location'),
+  createApiSpecLocation: () => page.locator('.routejay-modal').filter({ hasText: 'Create API Spec' }).getByTestId('api-spec-location'),
   swaggerOperation: (specPath: string) =>
     page.locator('.opblock').filter({ has: page.locator(`.opblock-summary-path[data-path="${specPath}"]`) }),
   swaggerOperationSummary: (operation: Locator) => operation.locator('.opblock-summary'),
@@ -141,7 +141,7 @@ export const createApiSpecFromCollection = async (
     await createApiSpecMenuItem().click();
 
     const modal = createApiSpecModal();
-    await modal.getByLabel('Bruno Collection').check();
+    await modal.getByLabel('Routejay Collection').check();
     await modal.getByTestId('api-spec-collection-source').getByRole('radio', { name: 'From filesystem', exact: true }).check();
 
     await stubOpenDirectoryDialog(electronApp, [collectionPath]);

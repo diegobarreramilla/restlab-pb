@@ -11,7 +11,7 @@ test.describe('Invalid OpenAPI - Malformed YAML', () => {
     // Wait for import collection modal to be ready
     const importModal = page.getByRole('dialog');
     await importModal.waitFor({ state: 'visible' });
-    await expect(importModal.locator('.bruno-modal-header-title')).toContainText('Import Collection');
+    await expect(importModal.locator('.routejay-modal-header-title')).toContainText('Import Collection');
 
     await page.setInputFiles('input[type="file"]', openApiFile);
 

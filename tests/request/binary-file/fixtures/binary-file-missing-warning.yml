@@ -38,4 +38,4 @@ extensions:
     ignore:
       - node_modules
       - .git
-    exportedUsing: Bruno
+    exportedUsing: Routejay

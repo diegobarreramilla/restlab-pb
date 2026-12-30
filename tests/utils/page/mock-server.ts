@@ -39,7 +39,7 @@ export const buildMockServerLocators = (page: Page) => ({
   syncExamplesSubmit: () => page.getByTestId('sync-mock-examples-modal-submit-btn'),
   syncSuccessToast: () => page.getByText('Mock responses synced with collection examples'),
 
-  createModal: () => page.locator('.bruno-modal-card'),
+  createModal: () => page.locator('.routejay-modal-card'),
   nameInput: () => page.getByTestId('mock-server-name-input'),
   advancedSettingsToggle: () => page.getByTestId('mock-server-advanced-settings-toggle'),
   portInput: () => page.getByTestId('mock-server-port-input'),
@@ -47,7 +47,7 @@ export const buildMockServerLocators = (page: Page) => ({
   collectionRequiredError: () => page.getByText('Collection is required'),
   collectionSelect: () => page.getByTestId('mock-server-collection-select'),
   modalSubmit: () => page.getByTestId('modal-submit-btn'),
-  modalCancel: () => page.locator('.bruno-modal-card').getByRole('button', { name: 'Cancel' }),
+  modalCancel: () => page.locator('.routejay-modal-card').getByRole('button', { name: 'Cancel' }),
   sidebarCreateBtn: () => page.getByTestId('mock-servers-create-btn'),
   sourceCollectionRadio: () => page.getByTestId('mock-server-source-collection'),
   sourceSpecRadio: () => page.getByTestId('mock-server-source-spec'),

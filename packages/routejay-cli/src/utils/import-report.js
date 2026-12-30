@@ -1,0 +1,70 @@
+const chalk = require('chalk');
+
+const countItems = (items = []) => {
+  return items.reduce((counts, item) => {
+    if (item.type === 'folder') {
+      const nested = countItems(item.items);
+      return { requests: counts.requests + nested.requests, folders: counts.folders + nested.folders + 1 };
+    }
+    return { ...counts, requests: counts.requests + 1 };
+  }, { requests: 0, folders: 0 });
+};
+
+// `report` is the converter's { totalItems, importedItems }: it counts the source items the
+// converter skipped, which the collection itself can no longer show. Mirrors the app's import toast.
+const formatImportSummary = (collection, report) => {
+  const { requests, folders } = countItems(collection.items);
+  const environmentCount = (collection.environments || []).length;
+  const environments = environmentCount ? `, ${environmentCount} environments` : '';
+  const imported = report ? ` (${report.importedItems} of ${report.totalItems} items imported)` : '';
+  return `Imported ${requests} requests in ${folders} folders${environments}${imported}`;
+};
+
+const hasImportErrors = (issues) => issues.some((issue) => issue.severity === 'error');
+
+/**
+ * Mirrors the app's import toast: `error` issues are items the converter skipped, `warning` issues
+ * were imported in a degraded form.
+ */
+const formatImportIssues = (issues) => {
+  if (!issues.length) {
+    return [];
+  }
+
+  const skipped = issues.filter((issue) => issue.severity === 'error').length;
+  const warnings = issues.length - skipped;
+  const lines = issues.map((issue) => {
+    return issue.severity === 'error'
+      ? chalk.red(`  error   [${issue.path}] ${issue.message}`)
+      : chalk.yellow(`  warning [${issue.path}] ${issue.message}`);
+  });
+
+  return [`${skipped} item(s) skipped, ${warnings} warning(s)`, ...lines];
+};
+
+const formatPackageReport = (packageReport) => {
+  if (!packageReport?.hasAny) {
+    return [];
+  }
+
+  const { needsInstall = [], unsupported = [], devMode = [] } = packageReport;
+  const lines = ['Packages referenced by scripts:'];
+  if (needsInstall.length) {
+    lines.push(`  needs install:        ${needsInstall.join(', ')}   (run inside the collection: npm install --save ${needsInstall.join(' ')})`);
+  }
+  if (unsupported.length) {
+    lines.push(`  unsupported:          ${unsupported.join(', ')}   (no Routejay equivalent; scripts using it will fail)`);
+  }
+  if (devMode.length) {
+    lines.push(`  developer mode only:  ${devMode.join(', ')}   (available only with the developer-mode sandbox)`);
+  }
+
+  return lines;
+};
+
+module.exports = {
+  formatImportSummary,
+  formatImportIssues,
+  formatPackageReport,
+  hasImportErrors
+};

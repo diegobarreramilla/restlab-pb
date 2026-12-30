@@ -10,7 +10,7 @@ test.describe('Import WSDL Collection', () => {
     await closeAllCollections(page);
   });
 
-  test('TC-815: imports a valid WSDL XML file as a Bruno collection', { tag: '@sanity' }, async ({ page, createTmpDir }) => {
+  test('TC-815: imports a valid WSDL XML file as a Routejay collection', { tag: '@sanity' }, async ({ page, createTmpDir }) => {
     const wsdlFile = path.join(testDataDir, 'wsdl.xml');
     const { plusMenu, import: importLocators, request, sidebar, tabs } = buildCommonLocators(page);
     const collectionName = 'TestWSDLServiceXML';
@@ -57,7 +57,7 @@ test.describe('Import WSDL Collection', () => {
     });
   });
 
-  test('Import WSDL JSON file as Bruno collection', async ({ page, createTmpDir }) => {
+  test('Import WSDL JSON file as Routejay collection', async ({ page, createTmpDir }) => {
     const wsdlFile = path.join(testDataDir, 'wsdl-bruno.json');
     const { plusMenu, import: importLocators, request, sidebar, tabs } = buildCommonLocators(page);
     const collectionName = 'TestWSDLServiceJSON';
@@ -76,7 +76,7 @@ test.describe('Import WSDL Collection', () => {
     });
 
     await test.step('Select the location for the collection and submit to import', async () => {
-      await expect(locationModal.locator('.bruno-modal-header-title')).toContainText('Import Collection');
+      await expect(locationModal.locator('.routejay-modal-header-title')).toContainText('Import Collection');
       await expect(locationModal.getByText(collectionName)).toBeVisible();
       await importLocators.locationInput().fill(collectionTempDir);
       await importLocators.importButton().click();

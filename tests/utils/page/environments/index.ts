@@ -96,7 +96,7 @@ const buildEnvSidebarActionsLocators = (page: Page, scope: EnvironmentScope = 'c
 };
 
 const environmentItemLocator = (page: Page, name: string) => page.locator('.environment-item').filter({ hasText: name });
-const exportModalRoot = (page: Page) => page.locator('.bruno-modal').filter({ hasText: 'Export Environments' });
+const exportModalRoot = (page: Page) => page.locator('.routejay-modal').filter({ hasText: 'Export Environments' });
 
 export const buildEnvironmentLocators = (page: Page) => ({
   sidebarActions: buildEnvSidebarActionsLocators(page),

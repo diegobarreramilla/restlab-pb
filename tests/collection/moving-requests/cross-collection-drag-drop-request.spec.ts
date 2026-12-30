@@ -136,7 +136,7 @@ test.describe('Cross-Collection Drag and Drop', () => {
     const destinationFolder = 'orders';
     const requestName = 'move-me-request';
     const requestMethod = 'POST';
-    const requestUrl = 'https://echo.usebruno.com/get?user=bruno';
+    const requestUrl = 'https://echo.usebruno.com/get?user=routejay';
 
     await test.step('Create Source Collection, Destination Collection, Source Request, and Destination Folder', async () => {
       await createCollection(page, sourceCollection, await createTmpDir('source-collection'));
@@ -186,7 +186,7 @@ test.describe('Cross-Collection Drag and Drop', () => {
 
       await selectRequestPaneTab(page, 'Params');
       await expect(request.queryParams.rowByName('user')).toBeVisible();
-      await expect(request.queryParams.valueByName('user')).toContainText('bruno');
+      await expect(request.queryParams.valueByName('user')).toContainText('routejay');
     });
   });
 });

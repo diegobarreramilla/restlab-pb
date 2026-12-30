@@ -1,0 +1,7 @@
+{
+  "STRICT_NETWORK": {
+    "NOTHING_BLOCKED": "Nothing has been blocked since Routejay started.",
+    "BLOCKED_one": "Blocked since Routejay started: {{count}} connection to {{hosts}}.",
+    "BLOCKED_other": "Blocked since Routejay started: {{count}} connections to {{hosts}}."
+  }
+}

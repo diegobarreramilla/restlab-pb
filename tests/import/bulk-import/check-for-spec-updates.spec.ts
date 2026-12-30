@@ -2,7 +2,7 @@ import { test, expect } from '../../../playwright';
 import * as path from 'path';
 import { closeAllCollections, openBulkImportModal } from '../../utils/page';
 import { buildCommonLocators } from '../../utils/page/locators';
-import { expectSyncedWithSpec, readBrunoJsonSyncConfig, readOpenApiSyncConfig } from '../../utils/openapi-sync';
+import { expectSyncedWithSpec, readRoutejayJsonSyncConfig, readOpenApiSyncConfig } from '../../utils/openapi-sync';
 
 test.describe('Bulk Import check for spec updates', () => {
   const testDataDir = path.join(__dirname, '../test-data');
@@ -89,7 +89,7 @@ test.describe('Bulk Import check for spec updates', () => {
     await test.step('Verify each bruno.json syncs with its own spec file', async () => {
       for (const [name, specFile] of Object.entries(syncedSpecFiles)) {
         const collectionDir = path.join(importDir, name);
-        expectSyncedWithSpec(collectionDir, readBrunoJsonSyncConfig(collectionDir), specFile);
+        expectSyncedWithSpec(collectionDir, readRoutejayJsonSyncConfig(collectionDir), specFile);
       }
     });
   });

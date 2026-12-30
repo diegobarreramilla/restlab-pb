@@ -5,7 +5,7 @@ import { test, expect } from '../../../playwright';
 import { buildCommonLocators } from '../../utils/page/locators';
 import { buildPreferencesLocators } from '../../utils/page/preferences';
 
-const TRANSLATIONS = path.join(__dirname, '../../../packages/bruno-app/src/i18n/translation');
+const TRANSLATIONS = path.join(__dirname, '../../../packages/routejay-app/src/i18n/translation');
 
 const readTexts = (language: string): Map<string, string> => {
   const texts = new Map<string, string>();
@@ -50,7 +50,7 @@ const expectNoEnglish = async (page: Page, screen: string) => {
     .toEqual([]);
 };
 
-test('RestLab started in Spanish shows no English text of its own', async ({ pageWithUserData: page }) => {
+test('Routejay started in Spanish shows no English text of its own', async ({ pageWithUserData: page }) => {
   test.slow();
   const { sidebar } = buildCommonLocators(page);
 
@@ -60,7 +60,7 @@ test('RestLab started in Spanish shows no English text of its own', async ({ pag
   });
 
   await test.step('What is new, shown after an update', async () => {
-    await expect(page.getByRole('heading', { name: 'Novedades de RestLab' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Novedades de Routejay' })).toBeVisible();
   });
 
   await test.step('A collection and one of its requests', async () => {

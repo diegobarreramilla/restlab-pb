@@ -108,8 +108,8 @@ test.describe('Draft values are used in requests', () => {
     await page.getByTestId('modal-close-button').click();
 
     // Wait for modal to fully close before continuing
-    await page.waitForSelector('.bruno-modal', { state: 'hidden', timeout: 10000 });
-    await page.waitForSelector('.bruno-modal-backdrop', { state: 'hidden', timeout: 10000 });
+    await page.waitForSelector('.routejay-modal', { state: 'hidden', timeout: 10000 });
+    await page.waitForSelector('.routejay-modal-backdrop', { state: 'hidden', timeout: 10000 });
   });
 
   test('Verify draft for proxy settings are used in HTTP requests', async ({ page, createTmpDir }) => {

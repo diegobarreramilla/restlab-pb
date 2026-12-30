@@ -2,11 +2,11 @@
 
 **English** | [Español](docs/security/security_es.md)
 
-RestLab handles API keys, tokens and private URLs, so security problems are treated as the most urgent kind of bug.
+Routejay handles API keys, tokens and private URLs, so security problems are treated as the most urgent kind of bug.
 
 ## Reporting a vulnerability
 
-Use GitHub's **private vulnerability reporting** on the repository: [Report a vulnerability](https://github.com/diegobarreramilla/restlab-pb/security/advisories/new) (*Security → Report a vulnerability*). Only the maintainer sees the report.
+Use GitHub's **private vulnerability reporting** on the repository: [Report a vulnerability](https://github.com/diegobarreramilla/routejay-pb/security/advisories/new) (*Security → Report a vulnerability*). Only the maintainer sees the report.
 
 **Please do not report security vulnerabilities in public issues or discussions.**
 
@@ -20,10 +20,10 @@ Include as much as you can:
 
 ## What is in scope
 
-Everything in this repository, and in particular the places where RestLab's promise could break:
+Everything in this repository, and in particular the places where Routejay's promise could break:
 
 - a network connection the user did not start (see [`docs/privacy/network-inventory.md`](docs/privacy/network-inventory.md));
 - secrets reaching an AI provider, a log or an export without the redaction and the preview;
-- the OAuth2 loopback receiver, the `restlab://` scheme and the viewers that open local files.
+- the OAuth2 loopback receiver, the `routejay://` scheme and the viewers that open local files.
 
 Vulnerabilities in Bruno itself should also be reported to the Bruno project, following its own security policy.

@@ -1,10 +1,10 @@
-# Blank issues stay enabled: RestLab's "Report Issue" and "Report on GitHub" buttons open
+# Blank issues stay enabled: Routejay's "Report Issue" and "Report on GitHub" buttons open
 # /issues/new with the title and body filled in, and GitHub drops those when it forces a template.
 blank_issues_enabled: true
 contact_links:
-  - name: RestLab guide
-    url: https://github.com/diegobarreramilla/restlab-pb/tree/main/docs/guide
+  - name: Routejay guide
+    url: https://github.com/diegobarreramilla/routejay-pb/tree/main/docs/guide
     about: Setting up AI, OAuth2, where your data lives and how to report a problem.
   - name: Security vulnerability
-    url: https://github.com/diegobarreramilla/restlab-pb/security/advisories/new
+    url: https://github.com/diegobarreramilla/routejay-pb/security/advisories/new
     about: Report it privately, never in a public issue.

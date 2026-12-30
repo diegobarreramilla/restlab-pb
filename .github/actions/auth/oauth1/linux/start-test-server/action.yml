@@ -1,5 +1,5 @@
 name: 'Start Test Server - Linux'
-description: 'Start the bruno-tests mock server for OAuth1 CLI tests on Linux'
+description: 'Start the routejay-tests mock server for OAuth1 CLI tests on Linux'
 runs:
   using: 'composite'
   steps:
@@ -8,7 +8,7 @@ runs:
       run: |
         set -euo pipefail
 
-        cd packages/bruno-tests
+        cd packages/routejay-tests
 
         echo "starting test server in background"
         node src/index.js &

@@ -1,6 +1,6 @@
 name: Build Installers
 
-# Builds RestLab's installers on Linux, macOS and Windows.
+# Builds Routejay's installers on Linux, macOS and Windows.
 # - Run by hand (workflow_dispatch): the installers are kept as workflow artifacts.
 # - Push a tag vX.Y.Z (or vX.Y.Z-beta.N, marked as a prerelease): the same, plus a DRAFT GitHub release with the installers
 #   and a SHA256SUMS file. A draft is visible only to maintainers until someone
@@ -41,9 +41,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash
         run: |
-          version=$(node -p "require('./packages/bruno-electron/package.json').version")
+          version=$(node -p "require('./packages/routejay-electron/package.json').version")
           if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match packages/bruno-electron version ${version}"
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match packages/routejay-electron version ${version}"
             exit 1
           fi
 
@@ -62,13 +62,13 @@ jobs:
       - name: Build installers
         shell: bash
         env:
-          RESTLAB_MAC_SIGNING_IDENTITY: ${{ secrets.RESTLAB_MAC_SIGNING_IDENTITY }}
-          CSC_LINK: ${{ secrets.RESTLAB_CSC_LINK }}
-          CSC_KEY_PASSWORD: ${{ secrets.RESTLAB_CSC_KEY_PASSWORD }}
+          ROUTEJAY_MAC_SIGNING_IDENTITY: ${{ secrets.ROUTEJAY_MAC_SIGNING_IDENTITY }}
+          CSC_LINK: ${{ secrets.ROUTEJAY_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.ROUTEJAY_CSC_KEY_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          RESTLAB_WIN_PUBLISHER_NAME: ${{ secrets.RESTLAB_WIN_PUBLISHER_NAME }}
+          ROUTEJAY_WIN_PUBLISHER_NAME: ${{ secrets.ROUTEJAY_WIN_PUBLISHER_NAME }}
         run: node scripts/build-electron.js --publish never
 
       # Each electron-builder run rewrites latest-linux.yml for the packages it built; the updater needs the
@@ -76,29 +76,29 @@ jobs:
       - name: Build deb and rpm
         if: matrix.name == 'linux'
         run: |
-          cp packages/bruno-electron/out/latest-linux.yml "${RUNNER_TEMP}/latest-linux.yml"
-          npm run dist:deb --workspace=packages/bruno-electron -- --publish never
-          npm run dist:rpm --workspace=packages/bruno-electron -- --publish never
-          cp "${RUNNER_TEMP}/latest-linux.yml" packages/bruno-electron/out/latest-linux.yml
+          cp packages/routejay-electron/out/latest-linux.yml "${RUNNER_TEMP}/latest-linux.yml"
+          npm run dist:deb --workspace=packages/routejay-electron -- --publish never
+          npm run dist:rpm --workspace=packages/routejay-electron -- --publish never
+          cp "${RUNNER_TEMP}/latest-linux.yml" packages/routejay-electron/out/latest-linux.yml
 
       - name: List installers
         shell: bash
-        run: ls -la packages/bruno-electron/out/restlab_*
+        run: ls -la packages/routejay-electron/out/routejay_*
 
       - uses: actions/upload-artifact@v4
         with:
           name: installers-${{ matrix.name }}
           path: |
-            packages/bruno-electron/out/restlab_*.AppImage
-            packages/bruno-electron/out/restlab_*.deb
-            packages/bruno-electron/out/restlab_*.rpm
-            packages/bruno-electron/out/restlab_*.dmg
-            packages/bruno-electron/out/restlab_*.pkg
-            packages/bruno-electron/out/restlab_*.zip
-            packages/bruno-electron/out/restlab_*.exe
-            packages/bruno-electron/out/restlab_*.blockmap
-            packages/bruno-electron/out/latest.yml
-            packages/bruno-electron/out/latest-linux.yml
+            packages/routejay-electron/out/routejay_*.AppImage
+            packages/routejay-electron/out/routejay_*.deb
+            packages/routejay-electron/out/routejay_*.rpm
+            packages/routejay-electron/out/routejay_*.dmg
+            packages/routejay-electron/out/routejay_*.pkg
+            packages/routejay-electron/out/routejay_*.zip
+            packages/routejay-electron/out/routejay_*.exe
+            packages/routejay-electron/out/routejay_*.blockmap
+            packages/routejay-electron/out/latest.yml
+            packages/routejay-electron/out/latest-linux.yml
           if-no-files-found: error
           retention-days: 14
 
@@ -124,11 +124,11 @@ jobs:
 
       # The list of components shipped in the app (CycloneDX), for anyone who wants to check what they install.
       - name: Software bill of materials
-        run: npx --yes @cyclonedx/cyclonedx-npm@7 --ignore-npm-errors --omit dev --workspace packages/bruno-electron --output-format JSON --output-file installers/restlab_${GITHUB_REF_NAME#v}_sbom.cdx.json
+        run: npx --yes @cyclonedx/cyclonedx-npm@7 --ignore-npm-errors --omit dev --workspace packages/routejay-electron --output-format JSON --output-file installers/routejay_${GITHUB_REF_NAME#v}_sbom.cdx.json
 
       - name: Checksums
         working-directory: installers
-        run: sha256sum restlab_* latest*.yml | tee SHA256SUMS
+        run: sha256sum routejay_* latest*.yml | tee SHA256SUMS
 
       - name: Create the draft release
         env:
@@ -141,5 +141,5 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --draft \
             "${prerelease[@]}" \
-            --title "RestLab ${GITHUB_REF_NAME}" \
-            --notes "Installers for RestLab ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS; the components inside are listed in the SBOM (CycloneDX)."
+            --title "Routejay ${GITHUB_REF_NAME}" \
+            --notes "Installers for Routejay ${GITHUB_REF_NAME}. Verify downloads against SHA256SUMS; the components inside are listed in the SBOM (CycloneDX)."

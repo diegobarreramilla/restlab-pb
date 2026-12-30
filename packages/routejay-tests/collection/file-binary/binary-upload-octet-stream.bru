@@ -1,0 +1,32 @@
+meta {
+  name: binary upload octet-stream
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{localhost}}/api/file-binary/binary-upload-octet-stream
+  body: file
+  auth: none
+}
+
+body:file {
+  file: @file(file.txt) @contentType(application/octet-stream)
+}
+
+assert {
+  res.status: eq 200
+  res.body.bytesReceived: eq 26
+  res.body.sha256: eq 70a4ee99a7329c307601457d6ff2008a4eb7f64d6d859d116b247b23ea95b8bd
+  res.body.contentType: eq application/octet-stream
+  res.body.looksLikeSerializedNodeStream: eq false
+}
+
+tests {
+  test("non-json file body is uploaded byte-exact", function() {
+    const body = res.getBody();
+    expect(body.bytesReceived).to.equal(26);
+    expect(body.sha256).to.equal("70a4ee99a7329c307601457d6ff2008a4eb7f64d6d859d116b247b23ea95b8bd");
+    expect(body.looksLikeSerializedNodeStream).to.equal(false);
+  });
+}

@@ -31,4 +31,4 @@ jobs:
           ESLINT_PLUGIN_DIFF_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.ref || 'main' }}
 
       - name: Script API Check
-        run: npm run generate:script-api --workspace=packages/bruno-js -- --check
+        run: npm run generate:script-api --workspace=packages/routejay-js -- --check

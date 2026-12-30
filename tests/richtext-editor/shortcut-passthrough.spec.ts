@@ -56,7 +56,7 @@ test.describe('Rich Text Editor - Keyboard Shortcut Interop with Global Hotkeys'
     await test.step('Cmd/Ctrl+Enter inserts a hard break (Tiptap\'s HardBreak binding)', async () => {
       await prosemirror.click();
       await page.keyboard.type('Line one');
-      // Mod-Enter is Tiptap's HardBreak binding and Bruno's global "Send Request" shortcut.
+      // Mod-Enter is Tiptap's HardBreak binding and Routejay's global "Send Request" shortcut.
       await pressShortcut(page, modifier, 'Enter');
       await page.keyboard.type('Line two');
 

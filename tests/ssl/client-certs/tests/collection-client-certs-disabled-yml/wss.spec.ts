@@ -4,7 +4,7 @@ import { buildCommonLocators } from '../../../../utils/page/locators';
 
 const COLLECTION = 'client-certs-disabled-yml';
 
-// The opencollection.yml cert entry carries `disabled: true`, so Bruno withholds it over
+// The opencollection.yml cert entry carries `disabled: true`, so Routejay withholds it over
 // WSS. The WebSocket upgrade fails the mTLS handshake — the connection never reaches
 // CONNECTED and an error entry appears in the message list.
 test.describe('wss with collection client certificate (disabled, yml)', () => {

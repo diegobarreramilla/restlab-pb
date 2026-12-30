@@ -18,7 +18,7 @@ test.describe('Welcome Modal', () => {
       await expect(welcomeModal).toBeVisible();
 
       // Verify welcome content is displayed
-      await expect(welcomeModal.getByText('Welcome to RestLab')).toBeVisible();
+      await expect(welcomeModal.getByText('Welcome to Routejay')).toBeVisible();
       await expect(welcomeModal.getByText('A fast, Git-friendly, and open-source API client.')).toBeVisible();
     } finally {
       if (app) {
@@ -78,7 +78,7 @@ test.describe('Welcome Modal', () => {
       const welcomeModal = page.getByTestId('welcome-modal');
 
       // Step 1: Welcome
-      await expect(welcomeModal.getByText('Welcome to RestLab')).toBeVisible();
+      await expect(welcomeModal.getByText('Welcome to Routejay')).toBeVisible();
       await welcomeModal.getByRole('button', { name: 'Get Started' }).click();
 
       // Step 2: Theme selection
@@ -90,7 +90,7 @@ test.describe('Welcome Modal', () => {
       await welcomeModal.getByRole('button', { name: 'Next' }).click();
 
       // Step 4: Updates, on by default
-      await expect(welcomeModal.getByText('Keep RestLab up to date?')).toBeVisible();
+      await expect(welcomeModal.getByText('Keep Routejay up to date?')).toBeVisible();
       await expect(welcomeModal.getByTestId('welcome-automatic-updates')).toBeChecked();
       await welcomeModal.getByRole('button', { name: 'Next' }).click();
 
@@ -125,7 +125,7 @@ test.describe('Welcome Modal', () => {
       await expect(welcomeModal).not.toBeVisible();
 
       // Create Collection modal should appear
-      await expect(page.locator('.bruno-modal').filter({ hasText: 'Create Collection' })).toBeVisible();
+      await expect(page.locator('.routejay-modal').filter({ hasText: 'Create Collection' })).toBeVisible();
     } finally {
       if (app) {
         await closeElectronApp(app);

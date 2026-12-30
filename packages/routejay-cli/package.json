@@ -1,0 +1,81 @@
+{
+  "name": "@routejay/cli",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "main": "src/index.js",
+  "bin": {
+    "routejay": "./bin/routejay.js"
+  },
+  "bugs": {
+    "url": "https://github.com/diegobarreramilla/routejay-pb/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/diegobarreramilla/routejay-pb.git"
+  },
+  "keywords": [
+    "API",
+    "testing",
+    "automation",
+    "cli",
+    "command-line",
+    "routejay",
+    "HTTP requests",
+    "rest-api",
+    "api-client",
+    "api-automation",
+    "request-handling",
+    "mock-api",
+    "http-client",
+    "async",
+    "promise",
+    "javascript",
+    "nodejs",
+    "automation-tool",
+    "postman-alternative",
+    "api-scripting"
+  ],
+  "jest": {
+    "testTimeout": 30000
+  },
+  "scripts": {
+    "test": "node --experimental-vm-modules $(npx which jest)",
+    "test:ci": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js"
+  },
+  "files": [
+    "src",
+    "bin",
+    "readme.md",
+    "changelog.md",
+    "package.json"
+  ],
+  "dependencies": {
+    "@aws-sdk/credential-providers": "3.1019.0",
+    "@routejay/common": "0.1.0",
+    "@routejay/converters": "^0.1.0",
+    "@routejay/filestore": "^0.1.0",
+    "@routejay/io": "^0.1.0",
+    "@routejay/js": "0.12.0",
+    "@routejay/lang": "0.12.0",
+    "@routejay/requests": "^0.1.0",
+    "aws4-axios": "^3.3.15",
+    "axios": "1.22.0",
+    "axios-ntlm": "^1.4.2",
+    "chai": "^4.3.7",
+    "chalk": "^3.0.0",
+    "cli-table3": "^0.6.5",
+    "decomment": "^0.9.5",
+    "form-data": "4.0.6",
+    "fs-extra": "^10.1.0",
+    "http-proxy-agent": "^7.0.0",
+    "https-proxy-agent": "^7.0.2",
+    "iconv-lite": "^0.6.3",
+    "js-yaml": "4.3.2",
+    "lodash": "4.18.1",
+    "qs": "6.16.1",
+    "socks-proxy-agent": "^8.0.2",
+    "xmlbuilder": "^15.1.1",
+    "yargs": "^17.6.2"
+  }
+}

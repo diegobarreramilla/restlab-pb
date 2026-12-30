@@ -165,22 +165,22 @@ export const buildCommonLocators = (page: Page) => ({
     chevron: (folderName: string) => page.locator('.collection-item-name').filter({ hasText: folderName }).getByTestId('folder-chevron')
   },
   modal: {
-    any: () => page.locator('.bruno-modal'),
+    any: () => page.locator('.routejay-modal'),
     formError: (text: string | RegExp) =>
-      page.locator('.bruno-modal [data-testid="form-error"]').getByText(text),
-    tabOptions: () => page.locator('.bruno-modal-header-tabs').locator('.bruno-modal-header-tab'),
-    title: (title: string) => page.locator('.bruno-modal-header-title').filter({ hasText: title }),
-    byTitle: (title: string) => page.locator('.bruno-modal').filter({ has: page.locator('.bruno-modal-header-title').filter({ hasText: title }) }),
-    itemNameInput: (root?: Locator) => (root ?? page.locator('.bruno-modal')).locator('#collection-item-name'),
-    button: (name: string) => page.locator('.bruno-modal').getByRole('button', { name: name, exact: true }),
-    closeButton: () => page.locator('.bruno-modal').getByTestId('modal-close-button'),
-    card: () => page.locator('.bruno-modal-card'),
-    footer: () => page.locator('.bruno-modal-footer'),
-    submitButton: () => page.locator('.bruno-modal-footer .submit'),
+      page.locator('.routejay-modal [data-testid="form-error"]').getByText(text),
+    tabOptions: () => page.locator('.routejay-modal-header-tabs').locator('.routejay-modal-header-tab'),
+    title: (title: string) => page.locator('.routejay-modal-header-title').filter({ hasText: title }),
+    byTitle: (title: string) => page.locator('.routejay-modal').filter({ has: page.locator('.routejay-modal-header-title').filter({ hasText: title }) }),
+    itemNameInput: (root?: Locator) => (root ?? page.locator('.routejay-modal')).locator('#collection-item-name'),
+    button: (name: string) => page.locator('.routejay-modal').getByRole('button', { name: name, exact: true }),
+    closeButton: () => page.locator('.routejay-modal').getByTestId('modal-close-button'),
+    card: () => page.locator('.routejay-modal-card'),
+    footer: () => page.locator('.routejay-modal-footer'),
+    submitButton: () => page.locator('.routejay-modal-footer .submit'),
     newRequestMethodOption: (id: string) => page.getByTestId(`method-selector-${id.toLowerCase()}`),
     newRequestVariableToken: (name: string) =>
       page.getByTestId('new-request-url').locator('.cm-variable-valid').filter({ hasText: name }).first(),
-    backdrop: () => page.locator('.bruno-modal-backdrop')
+    backdrop: () => page.locator('.routejay-modal-backdrop')
   },
   openCollectionPicker: {
     list: () => page.getByTestId('selection-list'),
@@ -268,41 +268,41 @@ export const buildCommonLocators = (page: Page) => ({
   },
   generateDocs: {
     menuItem: () => page.locator('.dropdown-item').filter({ hasText: 'Generate Docs' }),
-    modal: () => page.locator('.bruno-modal').filter({
-      has: page.locator('.bruno-modal-header-title').filter({ hasText: 'Generate Documentation' })
+    modal: () => page.locator('.routejay-modal').filter({
+      has: page.locator('.routejay-modal-header-title').filter({ hasText: 'Generate Documentation' })
     }),
-    heading: () => page.locator('.bruno-modal').getByText('Interactive API Documentation'),
-    generateButton: () => page.locator('.bruno-modal').getByRole('button', { name: 'Generate', exact: true }),
-    cancelButton: () => page.locator('.bruno-modal').getByRole('button', { name: 'Cancel', exact: true }),
+    heading: () => page.locator('.routejay-modal').getByText('Interactive API Documentation'),
+    generateButton: () => page.locator('.routejay-modal').getByRole('button', { name: 'Generate', exact: true }),
+    cancelButton: () => page.locator('.routejay-modal').getByRole('button', { name: 'Cancel', exact: true }),
     // Collection name + version (read-only) display
-    versionInfo: () => page.locator('.bruno-modal').getByTestId('version-info'),
-    collectionName: () => page.locator('.bruno-modal').getByTestId('collection-name'),
-    versionValue: () => page.locator('.bruno-modal').getByTestId('version-value'),
-    versionCounts: () => page.locator('.bruno-modal').getByTestId('version-summary'),
+    versionInfo: () => page.locator('.routejay-modal').getByTestId('version-info'),
+    collectionName: () => page.locator('.routejay-modal').getByTestId('collection-name'),
+    versionValue: () => page.locator('.routejay-modal').getByTestId('version-value'),
+    versionCounts: () => page.locator('.routejay-modal').getByTestId('version-summary'),
     // Environment selection list
-    environmentsTitle: () => page.locator('.bruno-modal').getByTestId('env-section-title'),
+    environmentsTitle: () => page.locator('.routejay-modal').getByTestId('env-section-title'),
     // Header controls: tri-state "select all" checkbox + "X/Y selected" count
-    selectAllCheckbox: () => page.locator('.bruno-modal').getByTestId('env-select-all'),
-    selectAllLabel: () => page.locator('.bruno-modal').getByTestId('env-select-all-label'),
-    selectedCount: () => page.locator('.bruno-modal').getByTestId('env-selected-count'),
-    environmentRows: () => page.locator('.bruno-modal').getByTestId('env-row'),
+    selectAllCheckbox: () => page.locator('.routejay-modal').getByTestId('env-select-all'),
+    selectAllLabel: () => page.locator('.routejay-modal').getByTestId('env-select-all-label'),
+    selectedCount: () => page.locator('.routejay-modal').getByTestId('env-selected-count'),
+    environmentRows: () => page.locator('.routejay-modal').getByTestId('env-row'),
     environmentRow: (name: string) =>
-      page.locator('.bruno-modal').getByTestId('env-row').filter({ has: page.getByText(name, { exact: true }) }),
+      page.locator('.routejay-modal').getByTestId('env-row').filter({ has: page.getByText(name, { exact: true }) }),
     // A row has exactly one checkbox; its data-testid is uid-keyed, so select it by role within the named row.
     environmentCheckbox: (name: string) =>
       page
-        .locator('.bruno-modal')
+        .locator('.routejay-modal')
         .getByTestId('env-row')
         .filter({ has: page.getByText(name, { exact: true }) })
         .getByRole('checkbox'),
-    advancedToggle: () => page.locator('.bruno-modal').getByTestId('docs-advanced-toggle'),
-    allRequestsRadio: () => page.locator('.bruno-modal').getByTestId('docs-requests-all'),
-    filterByTagsRadio: () => page.locator('.bruno-modal').getByTestId('docs-requests-filter'),
+    advancedToggle: () => page.locator('.routejay-modal').getByTestId('docs-advanced-toggle'),
+    allRequestsRadio: () => page.locator('.routejay-modal').getByTestId('docs-requests-all'),
+    filterByTagsRadio: () => page.locator('.routejay-modal').getByTestId('docs-requests-filter'),
     tooltip: (text: string) => page.locator('.react-tooltip').filter({ hasText: text }),
-    includeTagsInput: () => page.locator('.bruno-modal').getByLabel('Include Tags'),
-    excludeTagsInput: () => page.locator('.bruno-modal').getByLabel('Exclude Tags'),
-    tagChip: (name: string) => page.locator('.bruno-modal').getByTestId('tag-picker-item').filter({ hasText: name }),
-    gitLinkLabel: () => page.locator('.bruno-modal').getByTestId('docs-git-link')
+    includeTagsInput: () => page.locator('.routejay-modal').getByLabel('Include Tags'),
+    excludeTagsInput: () => page.locator('.routejay-modal').getByLabel('Exclude Tags'),
+    tagChip: (name: string) => page.locator('.routejay-modal').getByTestId('tag-picker-item').filter({ hasText: name }),
+    gitLinkLabel: () => page.locator('.routejay-modal').getByTestId('docs-git-link')
   },
   runnerResults: {
     itemPath: (name: string) => page.getByTestId('runner-result-item').filter({ hasText: name })
@@ -366,14 +366,14 @@ export const buildCommonLocators = (page: Page) => ({
     openCollection: () => page.getByTestId('collections-header-add-menu-open')
   },
   createCollectionModal: {
-    root: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }),
-    name: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Name'),
-    location: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Location'),
+    root: () => page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' }),
+    name: () => page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Name'),
+    location: () => page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' }).getByLabel('Location'),
     project: () => page.getByTestId('create-collection-project'),
     projectInput: () => page.getByTestId('create-collection-project-input'),
     projectBrowse: () => page.getByTestId('create-collection-project-browse'),
     projectBenefits: () => page.getByTestId('create-collection-project-benefits'),
-    createButton: () => page.locator('.bruno-modal-card').filter({ hasText: 'Create Collection' }).getByRole('button', { name: 'Create', exact: true })
+    createButton: () => page.locator('.routejay-modal-card').filter({ hasText: 'Create Collection' }).getByRole('button', { name: 'Create', exact: true })
   },
   import: {
     modal: () => page.locator('[data-testid="import-collection-modal"]'),

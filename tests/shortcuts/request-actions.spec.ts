@@ -55,8 +55,8 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
         // Focus the body code editor and type JSON
         const bodyEditor = page.getByTestId('request-body-editor').locator('.CodeMirror');
         await bodyEditor.click();
-        await page.keyboard.type('{"name": "Bruno", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
-        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Bruno"');
+        await page.keyboard.type('{"name": "Routejay", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
+        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Routejay"');
 
         // Cursor is still in the body CodeMirror - press Cmd/Ctrl+Enter to send
         await pressShortcut(page, modifier, 'Enter');
@@ -78,8 +78,8 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         const bodyEditor = page.getByTestId('request-body-editor').locator('.CodeMirror');
         await bodyEditor.click();
-        await page.keyboard.type('{"name": "Bruno", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
-        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Bruno"');
+        await page.keyboard.type('{"name": "Routejay", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
+        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Routejay"');
 
         // First send to populate response
         await pressShortcut(page, modifier, 'Enter');
@@ -154,8 +154,8 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         const bodyEditor = page.getByTestId('request-body-editor').locator('.CodeMirror');
         await bodyEditor.click();
-        await page.keyboard.type('{"name": "Bruno", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
-        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Bruno"');
+        await page.keyboard.type('{"name": "Routejay", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
+        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Routejay"');
 
         // Cursor is still in the body CodeMirror - press Shift+Enter (customized) to send
         await pressShortcut(page, 'Shift', 'Enter');
@@ -184,8 +184,8 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         const bodyEditor = page.getByTestId('request-body-editor').locator('.CodeMirror');
         await bodyEditor.click();
-        await page.keyboard.type('{"name": "Bruno", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
-        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Bruno"');
+        await page.keyboard.type('{"name": "Routejay", "version": 2, "tags": ["api", "client", "http"], "active": true, "meta": {"author": "user", "created": "2025-01-01", "updated": "2025-06-01"}, "counts": {"requests": 42, "collections": 7}}');
+        await expect(page.getByTestId('request-body-editor')).toContainText('"name": "Routejay"');
 
         // First send with Shift+Enter to populate response
         await pressShortcut(page, 'Shift', 'Enter');

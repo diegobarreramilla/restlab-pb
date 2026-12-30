@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Builds the npm package of the RestLab CLI: `node scripts/pack-cli.js --name <npm-name> [--out <dir>]`.
+ * Builds the npm package of the Routejay CLI: `node scripts/pack-cli.js --name <npm-name> [--out <dir>]`.
  *
- * The CLI depends on the monorepo's own @usebruno/* packages, which RestLab has changed. Published as it is,
- * npm would install Bruno's packages of the same name instead. So the internal packages it needs go inside
- * the tarball (bundleDependencies) and their own dependencies join the CLI's, where npm installs them.
+ * The CLI depends on the monorepo's own @routejay/* packages, which are not published on npm: installing it
+ * as it is would fail. So the internal packages it needs go inside the tarball (bundleDependencies) and their
+ * own dependencies join the CLI's, where npm installs them.
  *
  * Nothing is published: the result is a .tgz to check and then publish with `npm publish <file>`
  * (publishing.md). Build the shared packages first (`npm run setup` or `npm run build:<package>`).
@@ -17,8 +17,8 @@ const semver = require('semver');
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGES = path.join(ROOT, 'packages');
-const CLI_DIR = path.join(PACKAGES, 'bruno-cli');
-const INTERNAL_PREFIX = '@usebruno/';
+const CLI_DIR = path.join(PACKAGES, 'routejay-cli');
+const INTERNAL_PREFIX = '@routejay/';
 
 const readArgs = (argv) => {
   const args = {};
@@ -31,7 +31,7 @@ const readArgs = (argv) => {
 
 const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 
-/** Maps each @usebruno/* package name to its folder under packages/. */
+/** Maps each @routejay/* package name to its folder under packages/. */
 const workspacePackages = () => {
   const map = new Map();
   for (const folder of fs.readdirSync(PACKAGES)) {
@@ -112,7 +112,7 @@ const packCli = ({ name, out }) => {
   const cliManifest = readJson(path.join(CLI_DIR, 'package.json'));
   const internal = internalClosure(cliManifest, folders);
 
-  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'restlab-cli-pack-'));
+  const staging = fs.mkdtempSync(path.join(os.tmpdir(), 'routejay-cli-pack-'));
   copyPublishedFiles(CLI_DIR, staging, cliManifest);
 
   const dependencies = {};
@@ -136,8 +136,8 @@ const packCli = ({ name, out }) => {
   const manifest = {
     ...cliManifest,
     name,
-    description: 'Run RestLab collections from the command line and in CI',
-    homepage: 'https://github.com/diegobarreramilla/restlab-pb#readme',
+    description: 'Run Routejay collections from the command line and in CI',
+    homepage: 'https://github.com/diegobarreramilla/routejay-pb#readme',
     engines: { node: '>=20' },
     dependencies: { ...Object.fromEntries(Object.entries(dependencies).sort()), ...internalVersions },
     bundleDependencies: internal,

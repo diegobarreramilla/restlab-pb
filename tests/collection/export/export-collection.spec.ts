@@ -16,7 +16,7 @@ const collectionName = 'export-collection';
 const postmanCollectionName = 'export-postman';
 const singleYamlCollectionName = 'export-single-yaml';
 
-test.describe('Export Bruno collection', () => {
+test.describe('Export Routejay collection', () => {
   test.afterEach(async ({ page }) => {
     await closeAllCollections(page);
   });
@@ -51,7 +51,7 @@ test.describe('Export Bruno collection', () => {
     });
   });
 
-  test('TC:3047: Verify that the user is able to Export a Bruno collection', { tag: '@sanity' }, async ({ page, electronApp, createTmpDir }) => {
+  test('TC:3047: Verify that the user is able to Export a Routejay collection', { tag: '@sanity' }, async ({ page, electronApp, createTmpDir }) => {
     const collectionLocation = await createTmpDir('export-collection-source');
     const exportLocation = await createTmpDir('export-collection-output');
     const { sidebar, toast } = buildCommonLocators(page);
@@ -61,7 +61,7 @@ test.describe('Export Bruno collection', () => {
       await expect(sidebar.collection(collectionName)).toBeVisible();
     });
 
-    const zippedFiles = await test.step('Export the Bruno collection into a directory', async () => {
+    const zippedFiles = await test.step('Export the Routejay collection into a directory', async () => {
       return exportCollectionAsZip(page, electronApp, collectionName, exportLocation);
     });
 

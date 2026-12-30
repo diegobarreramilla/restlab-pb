@@ -1,11 +1,11 @@
 ---
 paths:
-  - "packages/bruno-electron/**/*"
+  - "packages/routejay-electron/**/*"
 ---
 
 # Electron Main Process Guide
 
-The main process (`packages/bruno-electron/src/index.js`) owns the filesystem, network, child
+The main process (`packages/routejay-electron/src/index.js`) owns the filesystem, network, child
 processes, and all electron-store data. The renderer reaches it **only** over IPC through the
 preload bridge — there is no direct Node access in the renderer despite `nodeIntegration: true`
 (see Security below). Before adding or changing any IPC, read this file plus the target
@@ -25,7 +25,7 @@ preload bridge — there is no direct Node access in the renderer despite `nodeI
 Also exposed: `window.isPlaywright` (`process.env.PLAYWRIGHT === 'true'`).
 
 Renderer code accesses this as `window.ipcRenderer` (e.g. `const { ipcRenderer } = window;` in
-`bruno-app/src/providers/App/useIpcEvents.js`). `invoke` and `send` only forward the channels
+`routejay-app/src/providers/App/useIpcEvents.js`). `invoke` and `send` only forward the channels
 `isRendererChannel` allows (`src/utils/ipc-channel-allowlist.js`): the `renderer:`, `grpc:`,
 `terminal:`, `datastore:` and `menu:` prefixes plus a short list of legacy and `main:*` handlers the
 renderer calls. A new renderer→main channel outside those prefixes must be added there, or the call
@@ -119,7 +119,7 @@ renderer mounts
 did-finish-load (independent, from Chromium):                     [index.js]
   -> wraps webContents.send with a safeStringify/safeParse JSON roundtrip
   -> send main:app-loaded
-     -> renderer sink sets data-app-state="loaded"        [pages/Bruno/index.js, NOT useIpcEvents.js]
+     -> renderer sink sets data-app-state="loaded"        [pages/Routejay/index.js, NOT useIpcEvents.js]
 ```
 
 ## IPC race-condition pattern

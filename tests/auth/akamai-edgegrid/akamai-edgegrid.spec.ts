@@ -17,9 +17,9 @@ import {
   sendRequestAndWaitForResponse
 } from '../../utils/page';
 
-// Shared test creds - the local simulator (packages/bruno-tests/src/auth/edgegrid.js) knows
+// Shared test creds - the local simulator (packages/routejay-tests/src/auth/edgegrid.js) knows
 // this secret, so signed requests validate (200) and the response echoes the effective values.
-const { TEST_EDGEGRID } = require('../../../packages/bruno-tests/src/auth/edgegrid');
+const { TEST_EDGEGRID } = require('../../../packages/routejay-tests/src/auth/edgegrid');
 const SIMULATOR_URL = 'http://localhost:8081/api/auth/edgegrid/resource';
 
 const label = (page, text: string) => page.locator('label').filter({ hasText: text });

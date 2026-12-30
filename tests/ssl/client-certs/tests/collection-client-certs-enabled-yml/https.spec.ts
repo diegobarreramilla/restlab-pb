@@ -5,8 +5,8 @@ import { buildCommonLocators } from '../../../../utils/page/locators';
 const COLLECTION = 'client-certs-enabled-yml';
 
 // The opencollection.yml declares a client certificate under `config.clientCertificates`
-// (type: pem), so Bruno attaches it. The mTLS handshake succeeds and the request's
-// assertions (clientCertPresented: true, subjectCN: bruno-client) all pass.
+// (type: pem), so Routejay attaches it. The mTLS handshake succeeds and the request's
+// assertions (clientCertPresented: true, subjectCN: routejay-client) all pass.
 test.describe('https with collection client certificate (enabled, yml)', () => {
   // App launch plus the mTLS handshake exceeds the default 30s under parallel load. The budget
   // belongs on the describe so it covers fixture setup too, which test.setTimeout cannot reach.

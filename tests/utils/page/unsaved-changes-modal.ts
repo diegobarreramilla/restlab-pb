@@ -2,7 +2,7 @@ import { Page } from '../../../playwright';
 
 /** The "Unsaved changes" prompt shown when tabs with unsaved work are closed together. */
 export const buildUnsavedChangesModalLocators = (page: Page) => {
-  const root = () => page.locator('.bruno-modal').filter({ has: page.locator('.bruno-modal-header-title').filter({ hasText: 'Unsaved changes' }) });
+  const root = () => page.locator('.routejay-modal').filter({ has: page.locator('.routejay-modal-header-title').filter({ hasText: 'Unsaved changes' }) });
 
   return {
     root,

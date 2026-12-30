@@ -5,7 +5,7 @@ import { buildGrpcCommonLocators } from '../../../../utils/page/locators';
 const COLLECTION = 'global-client-certs-enabled';
 
 // The collection has no client certificate of its own — the cert is configured globally
-// in Preferences. Bruno applies the global cert over gRPC TLS, the mTLS handshake
+// in Preferences. Routejay applies the global cert over gRPC TLS, the mTLS handshake
 // succeeds, and the unary SayHello call returns OK with the server's `(mTLS ok)` reply.
 test.describe('grpc with global client certificate (enabled)', () => {
   // App launch plus the mTLS handshake exceeds the default 30s under parallel load. The budget

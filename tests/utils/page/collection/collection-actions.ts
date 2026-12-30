@@ -2,7 +2,7 @@ import { Page, test } from '../../../../playwright';
 import { buildCommonLocators } from '../locators';
 
 export const buildCollectionLocators = (page: Page) => {
-  const removeModal = () => page.locator('.bruno-modal').filter({ hasText: 'Remove Collection' });
+  const removeModal = () => page.locator('.routejay-modal').filter({ hasText: 'Remove Collection' });
 
   return {
     removeModal,

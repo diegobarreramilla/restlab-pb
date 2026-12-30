@@ -16,22 +16,22 @@ const mainLintFiles = [
   './eslint.config.js',
   'tests/**/*.{ts,js}',
   'playwright/**/*.{js,ts}',
-  'packages/bruno-app/**/*.{js,jsx,ts}',
-  'packages/bruno-app/plugins/**/*.{js,cjs,mjs}',
-  'packages/bruno-app/src/test-utils/mocks/codemirror.js',
-  'packages/bruno-cli/**/*.js',
-  'packages/bruno-common/**/*.ts',
-  'packages/bruno-converters/**/*.js',
-  'packages/bruno-electron/**/*.js',
-  'packages/bruno-filestore/**/*.ts',
-  'packages/bruno-io/**/*.ts',
-  'packages/bruno-schema-types/**/*.ts',
-  'packages/bruno-js/**/*.js',
-  'packages/bruno-lang/**/*.js',
-  'packages/bruno-requests/**/*.ts',
-  'packages/bruno-requests/**/*.js',
-  'packages/bruno-tests/**/*.{js,ts}',
-  'packages/bruno-sqlite/**/*.{js,ts}'
+  'packages/routejay-app/**/*.{js,jsx,ts}',
+  'packages/routejay-app/plugins/**/*.{js,cjs,mjs}',
+  'packages/routejay-app/src/test-utils/mocks/codemirror.js',
+  'packages/routejay-cli/**/*.js',
+  'packages/routejay-common/**/*.ts',
+  'packages/routejay-converters/**/*.js',
+  'packages/routejay-electron/**/*.js',
+  'packages/routejay-filestore/**/*.ts',
+  'packages/routejay-io/**/*.ts',
+  'packages/routejay-schema-types/**/*.ts',
+  'packages/routejay-js/**/*.js',
+  'packages/routejay-lang/**/*.js',
+  'packages/routejay-requests/**/*.ts',
+  'packages/routejay-requests/**/*.js',
+  'packages/routejay-tests/**/*.{js,ts}',
+  'packages/routejay-sqlite/**/*.{js,ts}'
 ];
 
 module.exports = runESMImports().then(() => defineConfig([
@@ -41,11 +41,11 @@ module.exports = runESMImports().then(() => defineConfig([
       '**/node_modules/**/*',
       '**/dist/**/*',
       '**/*.bru',
-      'packages/bruno-js/src/sandbox/bundle-browser-rollup.js',
-      'packages/bruno-app/public/static/**/*',
-      'packages/bruno-app/public/api-docs/**/*',
-      'packages/bruno-app/.next/**/*',
-      'packages/bruno-electron/web/**/*'
+      'packages/routejay-js/src/sandbox/bundle-browser-rollup.js',
+      'packages/routejay-app/public/static/**/*',
+      'packages/routejay-app/public/api-docs/**/*',
+      'packages/routejay-app/.next/**/*',
+      'packages/routejay-electron/web/**/*'
     ]
   },
   {
@@ -100,8 +100,8 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-app/**/*.{js,jsx,ts}'],
-    ignores: ['**/*.config.js', '**/public/**/*', '**/plugins/**/*', 'packages/bruno-app/scripts/**/*'],
+    files: ['packages/routejay-app/**/*.{js,jsx,ts}'],
+    ignores: ['**/*.config.js', '**/public/**/*', '**/plugins/**/*', 'packages/routejay-app/scripts/**/*'],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -111,7 +111,7 @@ module.exports = runESMImports().then(() => defineConfig([
         Buffer: false,
         process: false,
         ipcRenderer: false,
-        __BRUNO_BENCHMARK__: false
+        __ROUTEJAY_BENCHMARK__: false
       },
       parserOptions: {
         ecmaFeatures: {
@@ -125,7 +125,7 @@ module.exports = runESMImports().then(() => defineConfig([
   },
   {
     // Rsbuild/rspack plugins and the package's scripts are Node tooling (CommonJS + ESM), not browser UI.
-    files: ['packages/bruno-app/plugins/**/*.{js,cjs,mjs}', 'packages/bruno-app/scripts/**/*.js'],
+    files: ['packages/routejay-app/plugins/**/*.{js,cjs,mjs}', 'packages/routejay-app/scripts/**/*.js'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -137,7 +137,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-app/**/*.{js,jsx,ts}'],
+    files: ['packages/routejay-app/**/*.{js,jsx,ts}'],
     ignores: ['**/*.config.js', '**/public/**/*', '**/plugins/**/*'],
     plugins: { 'react-hooks': require('eslint-plugin-react-hooks') },
     rules: {
@@ -147,7 +147,7 @@ module.exports = runESMImports().then(() => defineConfig([
   },
   {
     // It prevents lint errors when using CommonJS exports (module.exports) in Jest mocks.
-    files: ['packages/bruno-app/src/test-utils/mocks/codemirror.js'],
+    files: ['packages/routejay-app/src/test-utils/mocks/codemirror.js'],
     languageOptions: {
       globals: {
         ...globals.node,
@@ -160,7 +160,7 @@ module.exports = runESMImports().then(() => defineConfig([
   },
   {
     // Storybook config files use CommonJS with __dirname and module.exports
-    files: ['packages/bruno-app/storybook/**/*.js'],
+    files: ['packages/routejay-app/storybook/**/*.js'],
     languageOptions: {
       globals: {
         ...globals.node
@@ -171,7 +171,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-cli/**/*.js'],
+    files: ['packages/routejay-cli/**/*.js'],
     ignores: ['**/*.config.js'],
     languageOptions: {
       globals: {
@@ -187,7 +187,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-common/**/*.ts'],
+    files: ['packages/routejay-common/**/*.ts'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -198,7 +198,7 @@ module.exports = runESMImports().then(() => defineConfig([
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: './packages/bruno-common/tsconfig.json'
+        project: './packages/routejay-common/tsconfig.json'
       }
     },
     rules: {
@@ -207,11 +207,11 @@ module.exports = runESMImports().then(() => defineConfig([
   },
   {
     // The page of the generated documentation runs in the reader's browser
-    files: ['packages/bruno-common/src/api-docs/viewer/**/*.ts'],
+    files: ['packages/routejay-common/src/api-docs/viewer/**/*.ts'],
     languageOptions: { globals: { ...globals.browser, BodyInit: 'readonly', HTMLElementTagNameMap: 'readonly' } }
   },
   {
-    files: ['packages/bruno-converters/**/*.js'],
+    files: ['packages/routejay-converters/**/*.js'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -229,7 +229,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-electron/**/*.js'],
+    files: ['packages/routejay-electron/**/*.js'],
     ignores: ['**/*.config.js', '**/web/**/*'],
     languageOptions: {
       globals: {
@@ -242,7 +242,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-filestore/**/*.ts'],
+    files: ['packages/routejay-filestore/**/*.ts'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -253,7 +253,7 @@ module.exports = runESMImports().then(() => defineConfig([
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: './packages/bruno-filestore/tsconfig.json'
+        project: './packages/routejay-filestore/tsconfig.json'
       }
     },
     rules: {
@@ -261,7 +261,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-io/**/*.ts'],
+    files: ['packages/routejay-io/**/*.ts'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -272,7 +272,7 @@ module.exports = runESMImports().then(() => defineConfig([
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: './packages/bruno-io/tsconfig.json'
+        project: './packages/routejay-io/tsconfig.json'
       }
     },
     rules: {
@@ -280,7 +280,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-js/**/*.js'],
+    files: ['packages/routejay-js/**/*.js'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -301,7 +301,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-lang/**/*.js'],
+    files: ['packages/routejay-lang/**/*.js'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -318,7 +318,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-requests/**/*.ts'],
+    files: ['packages/routejay-requests/**/*.ts'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {
@@ -329,7 +329,7 @@ module.exports = runESMImports().then(() => defineConfig([
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
-        project: './packages/bruno-requests/tsconfig.json'
+        project: './packages/routejay-requests/tsconfig.json'
       }
     },
     rules: {
@@ -337,7 +337,7 @@ module.exports = runESMImports().then(() => defineConfig([
     }
   },
   {
-    files: ['packages/bruno-requests/**/*.js'],
+    files: ['packages/routejay-requests/**/*.js'],
     ignores: ['**/*.config.js', '**/dist/**/*'],
     languageOptions: {
       globals: {

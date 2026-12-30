@@ -10,46 +10,46 @@ runs:
   steps:
     - name: Install Test Collection Dependencies
       shell: ${{ inputs.shell }}
-      run: npm ci --prefix packages/bruno-tests/collection
+      run: npm ci --prefix packages/routejay-tests/collection
 
     - name: Install additional-context-root-lib Dependencies
       shell: ${{ inputs.shell }}
-      run: npm ci --prefix packages/bruno-tests/additional-context-root-lib
+      run: npm ci --prefix packages/routejay-tests/additional-context-root-lib
 
     # The three runs always happen, so that one job shows every failure
     - name: Run Local Testbench and CLI Tests
       if: inputs.shell != 'pwsh'
       shell: bash
       run: |
-        npm start --workspace=packages/bruno-tests &
+        npm start --workspace=packages/routejay-tests &
         curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8081/ping
         status=0
-        cd packages/bruno-tests/collection
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer || status=1
+        cd packages/routejay-tests/collection
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit --sandbox developer || status=1
         echo "=== With --experimental-cache-modules ==="
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules || status=1
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules || status=1
         echo "=== Safe mode ==="
         cd ../safe-mode
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit || status=1
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit || status=1
         exit $status
 
     - name: Run Local Testbench and CLI Tests - Windows
       if: inputs.shell == 'pwsh'
       shell: pwsh
       run: |
-        Start-Process "npm.cmd" -ArgumentList "start","--workspace=packages/bruno-tests" -NoNewWindow
+        Start-Process "npm.cmd" -ArgumentList "start","--workspace=packages/routejay-tests" -NoNewWindow
         curl.exe --silent --fail --output NUL --retry 60 --retry-delay 1 --retry-all-errors http://localhost:8081/ping
         if ($LASTEXITCODE -ne 0) { Write-Error "The testbench did not start"; exit 1 }
 
         $status = 0
-        cd packages/bruno-tests/collection
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit --sandbox developer
+        cd packages/routejay-tests/collection
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit --sandbox developer
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         Write-Host "=== With --experimental-cache-modules ==="
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit-cache-modules.xml --format junit --sandbox developer --experimental-cache-modules
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         Write-Host "=== Safe mode ==="
         cd ../safe-mode
-        node ../../bruno-cli/bin/bru.js run --env Prod --output junit.xml --format junit
+        node ../../routejay-cli/bin/routejay.js run --env Prod --output junit.xml --format junit
         if ($LASTEXITCODE -ne 0) { $status = 1 }
         exit $status

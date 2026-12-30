@@ -29,6 +29,6 @@ test.describe('Large payload endpoint', () => {
 
     const body = await response.body();
     expect(body.length).toBe(size);
-    expect(body.toString()).toBe('bruno large payload '.repeat(Math.ceil(size / 20)).slice(0, size));
+    expect(body.toString()).toBe('routejay large payload '.repeat(Math.ceil(size / 20)).slice(0, size));
   });
 });
