@@ -53,8 +53,8 @@ describe('renaming, moving and deleting collection files', () => {
     jest.spyOn(os, 'platform').mockReturnValue('win32');
     jest.spyOn(fsPromises, 'rename').mockRejectedValue(inUse());
     jest.spyOn(fsPromises, 'rm').mockImplementation(async (target, options) => {
-      if (target !== usersPath) return realRm(target, options);
-      await realRm(listPath);
+      if (target !== path.join(usersPath, 'data.csv')) return realRm(target, options);
+      await realRm(listPath, { force: true });
       throw inUse();
     });
   };

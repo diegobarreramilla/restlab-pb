@@ -26,9 +26,9 @@ describe('moving and deleting paths', () => {
     jest.spyOn(os, 'platform').mockReturnValue('win32');
     jest.spyOn(fsPromises, 'rename').mockRejectedValue(errorWithCode('EPERM'));
     jest.spyOn(fsPromises, 'rm').mockImplementation(async (target, options) => {
-      if (target !== source) return realRm(target, options);
+      if (target !== path.join(source, 'data.csv')) return realRm(target, options);
       for (const name of Object.keys(FILES).filter((name) => name !== 'data.csv')) {
-        await realRm(path.join(source, name));
+        await realRm(path.join(source, name), { force: true });
       }
       throw errorWithCode('EBUSY');
     });
@@ -189,8 +189,7 @@ describe('moving and deleting paths', () => {
     });
 
     it('explains why a single file could not be deleted', async () => {
-      jest.spyOn(os, 'platform').mockReturnValue('win32');
-      jest.spyOn(fsPromises, 'rm').mockRejectedValueOnce(errorWithCode('EBUSY'));
+      openDataFileElsewhere();
 
       await expect(deletePath(path.join(source, 'data.csv'))).rejects.toMatchObject({ name: 'PathInUseError' });
     });
@@ -214,7 +213,10 @@ describe('moving and deleting paths', () => {
 
     it('leaves only the old file when it cannot be deleted', async () => {
       jest.spyOn(os, 'platform').mockReturnValue('win32');
-      jest.spyOn(fsPromises, 'rm').mockRejectedValueOnce(errorWithCode('EBUSY'));
+      jest.spyOn(fsPromises, 'rm').mockImplementation(async (target, options) => {
+        if (target === oldPath) throw errorWithCode('EBUSY');
+        return realRm(target, options);
+      });
 
       await expect(replaceWithNewFile(oldPath, newPath, 'renamed')).rejects.toMatchObject({ name: 'PathInUseError' });
       expect(readTree(source)).toEqual(FILES);
@@ -229,21 +231,39 @@ describe('moving and deleting paths', () => {
   // Real locks: only Windows has them
   (process.platform === 'win32' ? describe : describe.skip)('with a file open for real', () => {
     const { spawn } = require('child_process');
-    let holder;
+    const holders = [];
 
-    beforeEach(async () => {
-      const script = `$f=[IO.File]::Open('${path.join(source, 'data.csv')}','Open','Read','Read'); 'open'; [Console]::In.ReadLine()`;
-      holder = spawn('powershell.exe', ['-NoProfile', '-Command', script]);
+    const openForReal = async (pathname) => {
+      const script = `$f=[IO.File]::Open('${pathname}','Open','Read','Read'); 'open'; [Console]::In.ReadLine()`;
+      const holder = spawn('powershell.exe', ['-NoProfile', '-Command', script]);
+      holders.push(holder);
       await new Promise((resolve) => holder.stdout.once('data', resolve));
-    });
+    };
 
     afterEach(async () => {
-      const closed = new Promise((resolve) => holder.once('close', resolve));
-      holder.stdin.end('\n');
-      await closed;
+      await Promise.all(holders.splice(0).map((holder) => {
+        const closed = new Promise((resolve) => holder.once('close', resolve));
+        holder.stdin.end('\n');
+        return closed;
+      }));
     });
 
+    it('says so in seconds however deep the file is', async () => {
+      const parent = path.join(workDir, 'one');
+      const deep = path.join(parent, 'two', 'three');
+      fs.copySync(source, path.join(deep, 'users'));
+      await openForReal(path.join(deep, 'users', 'data.csv'));
+
+      const start = Date.now();
+      await expect(movePath(parent, destination)).rejects.toMatchObject({ name: 'PathInUseError' });
+      expect(Date.now() - start).toBeLessThan(5000);
+      expect(readTree(path.join(deep, 'users'))).toEqual(FILES);
+      expect(fs.existsSync(destination)).toBe(false);
+    }, 20000);
+
     it('neither moves nor deletes anything', async () => {
+      await openForReal(path.join(source, 'data.csv'));
+
       await expect(movePath(source, destination)).rejects.toMatchObject({ name: 'PathInUseError' });
       await expect(deletePath(source)).rejects.toMatchObject({ name: 'PathInUseError' });
       expect(readTree(source)).toEqual(FILES);

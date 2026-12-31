@@ -551,7 +551,45 @@ function safeWriteFileSync(filePath, data) {
   fs.writeFileSync(safePath, data);
 }
 
-const removeWithRetry = (target) => fsPromises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+const REMOVE_RETRY_DELAYS_MS = [50, 100, 200, 400, 750];
+const BRIEF_REMOVE_ERRORS = ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EMFILE', 'ENFILE'];
+
+const readDirectoryToRemove = async (target) => {
+  try {
+    const stats = await fsPromises.lstat(target);
+    return stats.isDirectory() ? await fsPromises.readdir(target) : [];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+};
+
+/**
+ * Deletes a file or a folder, waiting for what is in use only for a moment. The waits are shared by the whole
+ * folder, and nothing else is deleted once it throws, so the caller can put back what is missing. A recursive
+ * `fs.rm` does neither: it repeats its retries at every folder level, and it throws while still deleting the rest.
+ */
+const removeWithRetry = async (target) => {
+  const delays = [...REMOVE_RETRY_DELAYS_MS];
+
+  const removeEmptied = async (pathname) => {
+    try {
+      await fsPromises.rm(pathname, { recursive: true, force: true });
+    } catch (error) {
+      if (!BRIEF_REMOVE_ERRORS.includes(error.code) || delays.length === 0) throw error;
+      const delay = delays.shift();
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      await removeEmptied(pathname);
+    }
+  };
+
+  const removeTree = async (pathname) => {
+    for (const name of await readDirectoryToRemove(pathname)) await removeTree(path.join(pathname, name));
+    await removeEmptied(pathname);
+  };
+
+  await removeTree(target);
+};
 
 const isGitMetadataName = (name) => name.toLowerCase() === '.git';
 
