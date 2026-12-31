@@ -3,11 +3,11 @@ import htmlTemplateString, { formatTotalRunDuration, getFilteredRequestResults }
 import vm from 'vm';
 
 const readEmbeddedReport = (html: string) => {
-  const base64 = html.match(/decodeBase64\('([^']*)'\)/)?.[1];
-  if (!base64) {
-    throw new Error('The report did not embed its results as a base64 payload');
+  const match = html.match(/const rawResults = ([\s\S]*?);\s*\n\s*show\(rawResults\)/);
+  if (!match) {
+    throw new Error('The report did not embed its results as a JSON payload');
   }
-  return JSON.parse(Buffer.from(base64, 'base64').toString());
+  return JSON.parse(match[1]);
 };
 
 const formatTotalRunDurationInVm = (runStartTime?: string, runCompletionTime?: string) => {
@@ -102,7 +102,8 @@ describe('generateHtmlReport', () => {
       }] as any
     });
 
-    expect(html).not.toContain('alert(1)');
+    expect(html).not.toContain('<script>alert(1)');
+    expect(html.match(/<\/script>/g)).toHaveLength(1);
     expect(readEmbeddedReport(html).results[0].results[0].response).toMatchObject({ data: attack, isHtml: true });
   });
 
