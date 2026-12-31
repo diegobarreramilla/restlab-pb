@@ -37,8 +37,8 @@ const parseKeyShareGroups = (record: Buffer): number[] => {
 };
 
 // Some older TLS servers reset the connection when the ClientHello carries a post-quantum
-// key share. Electron's BoringSSL sends none by default (unlike Node's OpenSSL, which
-// routejay-cli/bin/routejay.js pins); this guards that default. It captures the handshake the app
+// key share. Electron sends one by default since version 45, and the app pins the classical groups
+// (configureHybridTlsDefaults in routejay-requests); this guards that pin. It captures the handshake the app
 // actually sends and closes the socket, so no certificate is involved.
 test.describe('TLS ClientHello', () => {
   let server: net.Server;
