@@ -147,3 +147,5 @@ export {
 
 export { parseRunData, planIterations, isValidIterationCount, RunDataError } from './run-data';
 export type { RunData, RunDataRow, RunDataErrorCode } from './run-data';
+
+export { keepLineEndings } from './line-endings';

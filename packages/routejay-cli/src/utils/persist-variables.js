@@ -1,7 +1,7 @@
 const fs = require('fs');
 const { isEqual } = require('lodash');
 const { stringifyEnvironment, stringifyCollection, parseEnvironment } = require('@routejay/filestore');
-const { getDataTypeFromValue } = require('@routejay/common').utils;
+const { getDataTypeFromValue, keepLineEndings } = require('@routejay/common').utils;
 const { parseEnvironmentJson } = require('./environment');
 
 /**
@@ -308,7 +308,7 @@ const mergeScriptVarsIntoCollectionVarsList = (variables, scriptVars) => {
 };
 
 /**
- * Idempotency guard: skip the write when serialized output is byte-identical.
+ * Idempotency guard: skip the write when serialized output is byte-identical. The file keeps its line endings.
  *
  * @param {string} filePath - Absolute path to write.
  * @param {string} content - Serialized new content.
@@ -320,8 +320,9 @@ const mergeScriptVarsIntoCollectionVarsList = (variables, scriptVars) => {
  * writeIfChanged('Prod.bru', 'vars { x: 2 }', 'vars { x: 1 }'); // → true  (file updated)
  */
 const writeIfChanged = (filePath, content, existing) => {
-  if (content === existing) return false;
-  fs.writeFileSync(filePath, content);
+  const newContent = keepLineEndings(content, existing);
+  if (newContent === existing) return false;
+  fs.writeFileSync(filePath, newContent);
   return true;
 };
 

@@ -7,7 +7,7 @@ const os = require('os');
 const { t } = require('../i18n');
 // Single shared implementation lives in @routejay/common; re-exported below so
 // `require('../utils/filesystem')` consumers keep working unchanged.
-const { sanitizeName, validateName, generateUniqueName } = require('@routejay/common').utils;
+const { sanitizeName, validateName, generateUniqueName, keepLineEndings } = require('@routejay/common').utils;
 
 const DEFAULT_GITIGNORE = [
   '# Secrets',
@@ -92,9 +92,22 @@ function normalizeWSLPath(pathname) {
   return pathname.replace(/^\/wsl.localhost/, '\\\\wsl.localhost').replace(/\//g, '\\');
 }
 
+// Only the text of a request, folder, collection or environment file: a response saved with one of those names
+// arrives as a Buffer and is written as it came.
+const withLineEndingsOnDisk = async (pathname, content) => {
+  if (typeof content !== 'string' || !hasRequestExtension(pathname)) return content;
+
+  try {
+    return keepLineEndings(content, await fsPromises.readFile(getSafePathToWrite(pathname), 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return content;
+    throw err;
+  }
+};
+
 const writeFile = async (pathname, content, isBinary = false) => {
   try {
-    await safeWriteFile(pathname, content, {
+    await safeWriteFile(pathname, await withLineEndingsOnDisk(pathname, content), {
       encoding: !isBinary ? 'utf-8' : null
     });
   } catch (err) {

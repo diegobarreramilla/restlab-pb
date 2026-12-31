@@ -23,10 +23,17 @@ jest.mock('../utils/constants', () => ({
   REQUEST_TYPES: ['http-request', 'graphql-request', 'grpc-request', 'ws-request']
 }));
 
+// The real one leaves a worker thread running after the tests
+jest.mock('@routejay/filestore', () => {
+  const actual = jest.requireActual('@routejay/filestore');
+  return { ...actual, stringifyRequestViaWorker: async (request, options) => actual.stringifyRequest(request, options) };
+});
+
 const mockWatched = [];
 jest.mock('../app/collection-watcher', () => ({ getAllWatcherPaths: () => mockWatched }));
 
 const { ipcMain } = require('electron');
+const { parseRequest } = require('@routejay/filestore');
 const registerCollectionsIpc = require('./collection');
 const { getRequestUid } = require('../cache/requestUids');
 
@@ -153,5 +160,44 @@ describe('renaming, moving and deleting collection files', () => {
 
     await invoke('renderer:delete-item', usersPath, 'folder', collectionPath);
     expect(fs.existsSync(usersPath)).toBe(false);
+  });
+
+  describe('line endings of the files', () => {
+    const toCrlf = (text) => text.replace(/\n/g, '\r\n');
+    const readList = (name = 'a-list.bru') => fs.readFileSync(path.join(usersPath, name), 'utf8');
+    const saveListAs = (name) => {
+      const request = parseRequest(readList(), { format: 'bru' });
+      return invoke('renderer:save-request', listPath, { ...request, name }, 'bru');
+    };
+
+    beforeEach(async () => {
+      // What the app itself writes, so that saving changes only the line of the name
+      await saveListAs('a-list');
+    });
+
+    it('saving a CRLF request changes only the edited line', async () => {
+      const original = toCrlf(readList());
+      fs.writeFileSync(listPath, original);
+
+      await saveListAs('edited');
+
+      expect(readList()).toBe(original.replace('name: a-list', 'name: edited'));
+    });
+
+    it('saving an LF request keeps it in LF', async () => {
+      await saveListAs('edited');
+
+      expect(readList()).toContain('name: edited');
+      expect(readList()).not.toContain('\r');
+    });
+
+    it('renaming a CRLF request keeps its line endings', async () => {
+      const original = toCrlf(readList());
+      fs.writeFileSync(listPath, original);
+
+      await renameList('renamed');
+
+      expect(readList('renamed.bru')).toBe(original.replace('name: a-list', 'name: renamed'));
+    });
   });
 });

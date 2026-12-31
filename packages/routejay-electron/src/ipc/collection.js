@@ -21,6 +21,7 @@ const {
   DEFAULT_COLLECTION_FORMAT
 } = require('@routejay/filestore');
 const { utils } = require('@routejay/common');
+const { keepLineEndings } = utils;
 const { resolveEnvironmentInheritance } = require('@routejay/common/utils');
 const routejayConverters = require('@routejay/converters');
 const { postmanToRoutejay } = routejayConverters;
@@ -1223,7 +1224,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       const data = await fs.promises.readFile(oldPath, 'utf8'); // Use async read
       const jsonData = parseRequest(data, { format });
       jsonData.name = newName;
-      const content = stringifyRequest(jsonData, { format });
+      const content = keepLineEndings(stringifyRequest(jsonData, { format }), data);
 
       await withMovedUids([[oldPath, newPath]], async () => {
         // The same file when the filename does not change, or only its casing does on Windows and macOS
@@ -1799,7 +1800,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
         const sourceContent = await fs.promises.readFile(sourcePathname, 'utf8');
         const parsedRequest = parseRequest(sourceContent, { format: sourceFormat });
-        const finalContent = stringifyRequest(parsedRequest, { format: targetFormat });
+        const finalContent = keepLineEndings(stringifyRequest(parsedRequest, { format: targetFormat }), sourceContent);
 
         // Resolve collisions silently with a numeric suffix instead of erroring.
         const desiredTargetPathname = path.join(targetDirname, `${filenameWithoutExt}.${targetExt}`);
