@@ -32,7 +32,7 @@ Descarga Routejay solo de [sus versiones en GitHub](https://github.com/diegobarr
 
 Después, si las sumas coinciden:
 
-- **macOS.** Abre el archivo y cierra el aviso de que Apple no ha podido comprobarlo. Ve a *Ajustes del Sistema › Privacidad y seguridad*, baja hasta el mensaje sobre Routejay y elige **Abrir igualmente**. El botón está ahí durante una hora, más o menos, después del intento. macOS puede pedirlo una vez para el instalador y otra para la app.
+- **macOS (beta).** La versión de macOS pasa pruebas automáticas, pero falta probarla a fondo en Macs reales: si algo falla, [cuéntanoslo](https://github.com/diegobarreramilla/routejay-pb/issues). Abre el archivo y cierra el aviso de que Apple no ha podido comprobarlo. Ve a *Ajustes del Sistema › Privacidad y seguridad*, baja hasta el mensaje sobre Routejay y elige **Abrir igualmente**. El botón está ahí durante una hora, más o menos, después del intento. macOS puede pedirlo una vez para el instalador y otra para la app.
 - **Windows.** Si aparece *Windows protegió su PC*, elige **Más información** y después **Ejecutar de todas formas**.
 - **Linux.** Da permiso de ejecución al AppImage antes de abrirlo: `chmod +x routejay_*.AppImage`. Los paquetes `.deb` y `.rpm` se instalan con el gestor de paquetes del sistema.
 

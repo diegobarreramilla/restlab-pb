@@ -7,7 +7,7 @@
 
 A desktop API client that reads your project: when a request fails, it shows what your server logged and the line of code behind it.
 
-**[Download for Windows, macOS and Linux](https://github.com/diegobarreramilla/routejay-pb/releases)** · [Guide](docs/guide/README.md) · [Command line](#command-line)
+**[Download for Windows, Linux and macOS (beta)](https://github.com/diegobarreramilla/routejay-pb/releases)** · [Guide](docs/guide/README.md) · [Command line](#command-line)
 
 > The first public release is not out yet. Until then, build Routejay from source (see [Development](#development)).
 

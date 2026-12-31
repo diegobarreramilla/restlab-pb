@@ -30,7 +30,7 @@ Download Routejay only from [its releases on GitHub](https://github.com/diegobar
 
 Then, if the sums match:
 
-- **macOS.** Open the file, and close the warning that says Apple could not check it. Go to *System Settings › Privacy & Security*, scroll down to the message about Routejay and choose **Open Anyway**. The button is there for about an hour after the attempt. macOS may ask once for the installer and once more for the app.
+- **macOS (beta).** The macOS version goes through automated tests but still needs thorough testing on real Macs: if something fails, [tell us](https://github.com/diegobarreramilla/routejay-pb/issues). Open the file, and close the warning that says Apple could not check it. Go to *System Settings › Privacy & Security*, scroll down to the message about Routejay and choose **Open Anyway**. The button is there for about an hour after the attempt. macOS may ask once for the installer and once more for the app.
 - **Windows.** If *Windows protected your PC* appears, choose **More info** and then **Run anyway**.
 - **Linux.** Make the AppImage executable before opening it: `chmod +x routejay_*.AppImage`. The `.deb` and `.rpm` packages install with your system's package manager.
 
