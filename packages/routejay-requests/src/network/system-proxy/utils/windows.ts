@@ -1,6 +1,11 @@
 import { ExecFileOptions } from 'node:child_process';
+import path from 'node:path';
 import { ProxyConfiguration, ProxyResolver } from '../types';
 import { normalizeProxyUrl, normalizeNoProxy, safeExec } from './common';
+
+/** Full path of a program that comes with Windows. */
+const systemProgram = (name: string): string =>
+  path.win32.join(process.env.SystemRoot || 'C:\\Windows', 'System32', name);
 
 export class WindowsProxyResolver implements ProxyResolver {
   async detect(opts?: { timeoutMs?: number }): Promise<ProxyConfiguration> {
@@ -39,7 +44,7 @@ export class WindowsProxyResolver implements ProxyResolver {
   }
 
   private async getInternetOptions(execOpts: ExecFileOptions): Promise<ProxyConfiguration | null> {
-    const stdout = await safeExec('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'], execOpts);
+    const stdout = await safeExec(systemProgram('reg.exe'), ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'], execOpts);
     if (!stdout) return null;
 
     const lines = stdout.split('\n');
@@ -92,7 +97,7 @@ export class WindowsProxyResolver implements ProxyResolver {
   }
 
   private async getWinHttpProxy(execOpts: ExecFileOptions): Promise<ProxyConfiguration | null> {
-    const stdout = await safeExec('netsh', ['winhttp', 'show', 'proxy'], execOpts);
+    const stdout = await safeExec(systemProgram('netsh.exe'), ['winhttp', 'show', 'proxy'], execOpts);
     if (!stdout) return null;
 
     if (stdout.includes('Direct access (no proxy server)')) {
@@ -114,7 +119,7 @@ export class WindowsProxyResolver implements ProxyResolver {
 
   private async getSystemProxyEnvironment(execOpts: ExecFileOptions): Promise<ProxyConfiguration | null> {
     // Check for system-wide proxy environment variables
-    const stdout = await safeExec('reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment'], execOpts);
+    const stdout = await safeExec(systemProgram('reg.exe'), ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment'], execOpts);
     if (!stdout) return null;
 
     const lines = stdout.split('\n');
@@ -155,7 +160,7 @@ export class WindowsProxyResolver implements ProxyResolver {
 
   private async getUserEnvironmentProxy(execOpts: ExecFileOptions): Promise<ProxyConfiguration | null> {
     // Check for user-specific proxy environment variables in HKCU\Environment
-    const stdout = await safeExec('reg', ['query', 'HKCU\\Environment'], execOpts);
+    const stdout = await safeExec(systemProgram('reg.exe'), ['query', 'HKCU\\Environment'], execOpts);
     if (!stdout) return null;
 
     const lines = stdout.split('\n');
