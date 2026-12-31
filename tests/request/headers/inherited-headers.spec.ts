@@ -179,12 +179,13 @@ test('pins the headers pane to the top when inherited headers are shown or hidde
 
     await headers.toggleInherited().click();
     await expect(headers.inheritedSectionRow()).not.toBeVisible();
-    await expect.poll(async () => headers.paneScroller().evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(1);
+    // Below 2, not 1: with the screen scaled, a one-pixel offset reads as a fraction above 1
+    await expect.poll(async () => headers.paneScroller().evaluate((el) => el.scrollTop)).toBeLessThan(2);
 
     await headers.toggleInherited().click();
     await expect(headers.inheritedSectionRow()).toBeVisible();
     await expect(headers.inheritedSectionRow()).toBeInViewport();
-    await expect.poll(async () => headers.paneScroller().evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(1);
+    await expect.poll(async () => headers.paneScroller().evaluate((el) => el.scrollTop)).toBeLessThan(2);
   });
 });
 
