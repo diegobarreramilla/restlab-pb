@@ -7,4 +7,5 @@ declare module '@routejay/lang' {
   export function jsonToCollectionBru(jsonData: any): string;
   export function dotenvToJson(envContent: string): Record<string, string>;
   export function outdentString(str: string, spaces?: number): string;
+  export function withoutFileCarriageReturns(input: string): string;
 }

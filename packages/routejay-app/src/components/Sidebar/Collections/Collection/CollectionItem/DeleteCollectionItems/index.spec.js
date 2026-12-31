@@ -54,6 +54,18 @@ describe('DeleteCollectionItems', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('says why an item was not deleted, without the technical prefix', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    deleteItem.mockReturnValue(() => Promise.reject(new Error('Error invoking remote method \'renderer:delete-item\': PathInUseError: "Folder 1" is open in another program.')));
+    const entry = { uid: 'f1', collectionUid: 'coll-1', item: buildFolderItem({ uid: 'f1', name: 'Folder 1' }) };
+    render(<DeleteCollectionItems entries={[entry]} onClose={jest.fn()} />);
+
+    fireEvent.click(screen.getByText('Delete'));
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('"Folder 1" is open in another program.'));
+    console.error.mockRestore();
+  });
+
   it('titles and describes a single-entry selection by its own name', () => {
     const entry = { uid: 'r1', collectionUid: 'coll-1', item: buildRequestItem({ uid: 'r1', name: 'Get Users' }) };
     render(<DeleteCollectionItems entries={[entry]} onClose={jest.fn()} />);

@@ -5,6 +5,7 @@ import Modal from 'components/Modal';
 import { deleteItem, closeTabs, saveRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { clearSidebarSelection, deleteResponseExample } from 'providers/ReduxStore/slices/collections';
 import { recursivelyGetAllItemUids, isItemAFolder, isItemARequest } from 'utils/collections/index';
+import { formatIpcError } from 'utils/common/error';
 import { useTranslation } from 'react-i18next';
 import Trans from 'src/i18n/Trans';
 
@@ -69,7 +70,7 @@ const DeleteCollectionItems = ({ entries, onClose }) => {
         dispatch(closeTabs({ tabUids }));
       } catch (error) {
         console.error(`Error deleting item ${entry.uid}`, error);
-        toast.error(error?.message || t('SIDEBAR.ERROR_DELETING_ITEM', { name: entry.item?.name || t('SIDEBAR.ITEM') }));
+        toast.error(formatIpcError(error) || t('SIDEBAR.ERROR_DELETING_ITEM', { name: entry.item?.name || t('SIDEBAR.ITEM') }));
       }
     }
 

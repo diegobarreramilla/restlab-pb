@@ -21,13 +21,14 @@ const {
   DEFAULT_COLLECTION_FORMAT
 } = require('@routejay/filestore');
 const { utils } = require('@routejay/common');
+const { keepLineEndings } = utils;
 const { resolveEnvironmentInheritance } = require('@routejay/common/utils');
 const routejayConverters = require('@routejay/converters');
 const { postmanToRoutejay } = routejayConverters;
 const { cookiesStore } = require('../store/cookies');
 const { parseLargeRequestWithRedaction } = require('../utils/parse');
 const { getWsClient } = require('../ipc/network/ws-event-handlers');
-const { hasSubDirectories } = require('../utils/filesystem');
+const { movePath, deletePath, replaceWithNewFile } = require('../utils/move-path');
 const { readCollectionForApiSpec } = require('../utils/collection-reader');
 const { transformProxyConfig } = require('@routejay/requests');
 const { t, translatedError } = require('../i18n');
@@ -39,16 +40,13 @@ const {
   mkdirUnique,
   getUniqueRenamePath,
   getUniqueTargetPath,
-  copyPathTo,
   canonicalPath,
   withDirLock,
   hasBruExtension,
   isDirectory,
   createDirectory,
   sanitizeName,
-  isWSLPath,
   safeToRename,
-  isWindowsOS,
   hasRequestExtension,
   getCollectionFormat,
   searchForRequestFiles,
@@ -56,8 +54,6 @@ const {
   getCollectionStats,
   sizeInMB,
   safeWriteFileSync,
-  removePath,
-  moveCollectionDirectory,
   getPaths,
   generateUniqueName,
   isValidDotEnvFilename,
@@ -177,6 +173,17 @@ const validatePathIsInsideCollection = (filePath) => {
 
   if (!collectionPath) {
     throw new Error(t('ERRORS.PATH_SHOULD_BE_INSIDE_A_COLLECTION', { filePath }));
+  }
+};
+
+// The uids move before the files, so that the watcher finds them at the new paths, and go back if `move` fails
+const withMovedUids = async (movedPaths, move) => {
+  movedPaths.forEach(([oldPath, newPath]) => moveRequestUid(oldPath, newPath));
+  try {
+    await move();
+  } catch (error) {
+    movedPaths.forEach(([oldPath, newPath]) => moveRequestUid(newPath, oldPath));
+    throw error;
   }
 };
 
@@ -376,7 +383,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
       // move the collection directory into the workspace
       try {
-        await moveCollectionDirectory(collectionPath, newPath);
+        await movePath(collectionPath, newPath);
       } catch (error) {
         // reopen the collection at the original path
         if (watcher && mainWindow && fs.existsSync(collectionPath)) {
@@ -412,7 +419,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       } catch (error) {
         console.error('Failed to register collection in workspace.yml:', error);
         try {
-          await moveCollectionDirectory(newPath, collectionPath);
+          await movePath(newPath, collectionPath);
           const restoredRequestFiles = searchForRequestFiles(collectionPath);
           for (const restoredFilePath of restoredRequestFiles) {
             const movedFilePath = restoredFilePath.replace(collectionPath, newPath);
@@ -1152,8 +1159,6 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
   // rename item
   ipcMain.handle('renderer:rename-item-filename', async (event, { oldPath, newPath, newName, newFilename, collectionPathname }) => {
-    const tempDir = path.join(os.tmpdir(), `temp-folder-${Date.now()}`);
-    const isWindowsOSAndNotWSLPathAndItemHasSubDirectories = isDirectory(oldPath) && isWindowsOS() && !isWSLPath(oldPath) && hasSubDirectories(oldPath);
     try {
       validatePathIsInsideCollection(oldPath);
       validatePathIsInsideCollection(newPath);
@@ -1174,8 +1179,9 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
       if (isDirectory(oldPath)) {
         const folderFilePath = path.join(oldPath, `folder.${format}`);
         let folderFileJsonContent;
+        let oldFolderFileContent = null;
         if (fs.existsSync(folderFilePath)) {
-          const oldFolderFileContent = await fs.promises.readFile(folderFilePath, 'utf8');
+          oldFolderFileContent = await fs.promises.readFile(folderFilePath, 'utf8');
           folderFileJsonContent = await parseFolder(oldFolderFileContent, { format });
           folderFileJsonContent.meta.name = newName;
         } else {
@@ -1191,32 +1197,21 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
         const requestFilesAtSource = await searchForRequestFiles(oldPath, collectionPathname);
 
-        for (const requestFile of requestFilesAtSource) {
-          const newRequestFilePath = requestFile.replace(oldPath, newPath);
-          moveRequestUid(requestFile, newRequestFilePath);
-        }
-        // Preserve the folder's uid across the rename. Otherwise, the watcher's
+        // The folder's own uid is kept too. Otherwise, the watcher's
         // addDir event creates a new uid for the renamed path, resulting in a
         // duplicate folder in the sidebar. This is especially relevant for
         // case-only renames on case-insensitive filesystems.
-        moveRequestUid(oldPath, newPath);
+        const movedPaths = [...requestFilesAtSource, oldPath].map((pathname) => [pathname, pathname.replace(oldPath, newPath)]);
 
-        /**
-         * If it is windows OS
-         * And it is not a WSL path (meaning it is not running in WSL (linux pathtype))
-         * And it has sub directories
-         * Only then we need to use the temp dir approach to rename the folder
-         *
-         * Windows OS would sometimes throw error when renaming a folder with sub directories
-         * This is an alternative approach to avoid that error
-         */
-        if (isWindowsOSAndNotWSLPathAndItemHasSubDirectories) {
-          await fsExtra.copy(oldPath, tempDir);
-          await fsExtra.remove(oldPath);
-          await fsExtra.move(tempDir, newPath, { overwrite: true });
-          await fsExtra.remove(tempDir);
-        } else {
-          await fs.renameSync(oldPath, newPath);
+        try {
+          await withMovedUids(movedPaths, () => movePath(oldPath, newPath));
+        } catch (error) {
+          if (oldFolderFileContent === null) {
+            await deletePath(folderFilePath);
+          } else {
+            await writeFile(folderFilePath, oldFolderFileContent);
+          }
+          throw error;
         }
 
         return newPath;
@@ -1226,31 +1221,23 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         throw new Error(t('ERRORS.PATH_IS_NOT_A_VALID_REQUEST_FILE', { itemPath: oldPath }));
       }
 
-      // update name in file and save new copy, then delete old copy
       const data = await fs.promises.readFile(oldPath, 'utf8'); // Use async read
       const jsonData = parseRequest(data, { format });
       jsonData.name = newName;
-      moveRequestUid(oldPath, newPath);
+      const content = keepLineEndings(stringifyRequest(jsonData, { format }), data);
 
-      const content = stringifyRequest(jsonData, { format });
-      await fs.promises.unlink(oldPath);
-      await writeFile(newPath, content);
+      await withMovedUids([[oldPath, newPath]], async () => {
+        // The same file when the filename does not change, or only its casing does on Windows and macOS
+        if (canonicalPath(oldPath) === canonicalPath(newPath)) {
+          await movePath(oldPath, newPath);
+          await writeFile(newPath, content);
+        } else {
+          await replaceWithNewFile(oldPath, newPath, content);
+        }
+      });
 
       return newPath;
     } catch (error) {
-      // in case the rename file operations fails, and we see that the temp dir exists
-      // and the old path does not exist, we need to restore the data from the temp dir to the old path
-      if (isWindowsOSAndNotWSLPathAndItemHasSubDirectories) {
-        if (fsExtra.pathExistsSync(tempDir) && !fsExtra.pathExistsSync(oldPath)) {
-          try {
-            await fsExtra.copy(tempDir, oldPath);
-            await fsExtra.remove(tempDir);
-          } catch (err) {
-            console.error('Failed to restore data to the old path:', err);
-          }
-        }
-      }
-
       return Promise.reject(error);
     }
   });
@@ -1287,28 +1274,27 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
           return Promise.reject(new Error(t('ERRORS.THE_DIRECTORY_DOES_NOT_EXIST')));
         }
 
-        // delete the request uid mappings
         const requestFilesAtSource = await searchForRequestFiles(pathname, collectionPathname);
+        await deletePath(pathname);
+
+        // delete the request uid mappings
         for (const requestFile of requestFilesAtSource) {
           deleteRequestUid(requestFile);
         }
-
-        fs.rmSync(pathname, { recursive: true, force: true });
       } else if (['http-request', 'graphql-request', 'grpc-request', 'ws-request'].includes(type)) {
         if (!fs.existsSync(pathname)) {
           return Promise.reject(new Error(t('ERRORS.THE_FILE_DOES_NOT_EXIST')));
         }
 
+        await deletePath(pathname);
         deleteRequestUid(pathname);
-
-        fs.unlinkSync(pathname);
       } else if (type === 'app') {
         // Standalone app items are single files with no per-line uid mapping.
         if (!fs.existsSync(pathname)) {
           return Promise.reject(new Error(t('ERRORS.THE_FILE_DOES_NOT_EXIST')));
         }
 
-        fs.unlinkSync(pathname);
+        await deletePath(pathname);
       } else {
         return Promise.reject(new Error(t('ERRORS.UNSUPPORTED_ITEM_TYPE_FOR_DELETE', { type })));
       }
@@ -1764,7 +1750,7 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
     validatePathIsInsideCollection(sourcePathname);
     validatePathIsInsideCollection(targetDirname);
 
-    // Serialize per destination dir: move is copy-then-delete (multi-step).
+    // Serialize per destination dir: the free name is resolved before moving (multi-step).
     return withDirLock(targetDirname, async () => {
       try {
         if (!fs.existsSync(targetDirname)) {
@@ -1783,22 +1769,9 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
         const pathnamesBefore = await getPaths(sourcePathname);
         // Remap by the source→target prefix so the (possibly suffixed) basename
         // is reflected in every nested path.
-        const pathnamesAfter = pathnamesBefore?.map((p) => p?.replace(sourcePathname, targetPathname));
+        const movedPaths = pathnamesBefore.map((pathname) => [pathname, pathname.replace(sourcePathname, targetPathname)]);
 
-        // move the request uids of the previous file/folders to the new file/folder items
-        pathnamesAfter?.forEach((_, index) => {
-          moveRequestUid(pathnamesBefore[index], pathnamesAfter[index]);
-        });
-
-        try {
-          await copyPathTo(sourcePathname, targetPathname);
-          await removePath(sourcePathname);
-        } catch (error) {
-          pathnamesAfter?.forEach((_, index) => {
-            moveRequestUid(pathnamesAfter[index], pathnamesBefore[index]);
-          });
-          throw error;
-        }
+        await withMovedUids(movedPaths, () => movePath(sourcePathname, targetPathname));
 
         return { newPathname: targetPathname };
       } catch (error) {
@@ -1827,21 +1800,14 @@ const registerRendererEventHandlers = (mainWindow, watcher) => {
 
         const sourceContent = await fs.promises.readFile(sourcePathname, 'utf8');
         const parsedRequest = parseRequest(sourceContent, { format: sourceFormat });
-        const finalContent = stringifyRequest(parsedRequest, { format: targetFormat });
+        const finalContent = keepLineEndings(stringifyRequest(parsedRequest, { format: targetFormat }), sourceContent);
 
         // Resolve collisions silently with a numeric suffix instead of erroring.
         const desiredTargetPathname = path.join(targetDirname, `${filenameWithoutExt}.${targetExt}`);
         const targetPathname = getUniqueRenamePath(sourcePathname, desiredTargetPathname);
 
-        moveRequestUid(sourcePathname, targetPathname);
-
-        try {
-          await fs.promises.writeFile(targetPathname, finalContent, { flag: 'wx' });
-          await removePath(sourcePathname);
-        } catch (error) {
-          moveRequestUid(targetPathname, sourcePathname);
-          throw error;
-        }
+        await withMovedUids([[sourcePathname, targetPathname]], () =>
+          replaceWithNewFile(sourcePathname, targetPathname, finalContent));
 
         return { newPathname: targetPathname };
       } catch (error) {

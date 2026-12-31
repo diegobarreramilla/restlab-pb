@@ -993,10 +993,10 @@ headers {
         annotations: [
           {
             name: 'description',
-            value: 'Line one\r\nLine two'
+            value: 'Line one\nLine two'
           }
         ],
-        description: 'Line one\r\nLine two'
+        description: 'Line one\nLine two'
       });
     });
 
@@ -1010,10 +1010,10 @@ headers {
         annotations: [
           {
             name: 'description',
-            value: 'Line one\r\nLine two\r\nLine three'
+            value: 'Line one\nLine two\nLine three'
           }
         ],
-        description: 'Line one\r\nLine two\r\nLine three'
+        description: 'Line one\nLine two\nLine three'
       });
     });
 

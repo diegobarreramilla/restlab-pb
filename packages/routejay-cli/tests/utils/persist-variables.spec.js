@@ -207,6 +207,17 @@ describe('persistVariableUpdates — env file', () => {
     }
   });
 
+  it('keeps the line endings of a CRLF file', () => {
+    const filePath = writeFile('dev.bru', 'vars {\r\n  host: old\r\n}\r\n');
+
+    persistVariableUpdates(
+      { envVariables: { host: 'new' } },
+      { envFile: { path: filePath, format: 'bru' } }
+    );
+
+    expect(fs.readFileSync(filePath, 'utf8')).toBe('vars {\r\n  host: new\r\n}\r\n');
+  });
+
   it('is a no-op when the env file does not exist', () => {
     const filePath = path.join(tmpBase, 'missing.yml');
     persistVariableUpdates(

@@ -5,6 +5,8 @@ const path = require('path');
 // environments, secrets, history) instead of the system profile, so the app can travel on a USB drive.
 const PORTABLE_DATA_FOLDER = 'routejay-data';
 
+const DEVELOPMENT_DATA_FOLDER = 'routejay-dev';
+
 let portableDataPath = null;
 
 /**
@@ -36,14 +38,19 @@ const isDirectory = (candidate) => {
 };
 
 // Installed builds keep their data in <appData>/<APP_NAME> (~/.config/Routejay on Linux), as
-// docs/guide says. Without this, Electron names the folder after package.json's `name`, which is
-// the one development uses.
+// docs/guide says. Without this, Electron names the folder after package.json's `name`.
 // A portable data folder next to the app wins over that; an explicit --user-data-dir wins over both.
-// Development keeps its current folder.
+// Development has a folder of its own: `routejay` and `Routejay` are the same folder on Windows and macOS, and
+// the single-instance lock lives in it, so a development app sharing it would close when the installed one is open.
 // Must run before anything reads app.getPath('userData'), stores included.
-const applyInstalledUserDataPath = (app, appName) => {
-  if (!app.isPackaged || app.commandLine.hasSwitch('user-data-dir')) {
+const applyUserDataPath = (app, appName) => {
+  if (app.commandLine.hasSwitch('user-data-dir')) {
     return null;
+  }
+  if (!app.isPackaged) {
+    const developmentPath = path.join(app.getPath('appData'), DEVELOPMENT_DATA_FOLDER);
+    app.setPath('userData', developmentPath);
+    return developmentPath;
   }
   portableDataPath = findPortableDataPath({ platform: process.platform, env: process.env, execPath: process.execPath, isDirectory });
   const userDataPath = portableDataPath || path.join(app.getPath('appData'), appName);
@@ -59,4 +66,4 @@ const applyInstalledUserDataPath = (app, appName) => {
 
 const isPortable = () => Boolean(portableDataPath);
 
-module.exports = { applyInstalledUserDataPath, findPortableDataPath, isPortable, PORTABLE_DATA_FOLDER };
+module.exports = { applyUserDataPath, findPortableDataPath, isPortable, PORTABLE_DATA_FOLDER };

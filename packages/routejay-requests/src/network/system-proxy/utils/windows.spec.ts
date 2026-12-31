@@ -21,6 +21,34 @@ describe('WindowsProxyResolver', () => {
     jest.clearAllMocks();
   });
 
+  describe('programs it runs', () => {
+    const originalSystemRoot = process.env.SystemRoot;
+
+    afterEach(() => {
+      if (originalSystemRoot === undefined) delete process.env.SystemRoot;
+      else process.env.SystemRoot = originalSystemRoot;
+    });
+
+    it.each([
+      ['D:\\WinNT', 'D:\\WinNT\\System32'],
+      [undefined, 'C:\\Windows\\System32']
+    ])('asks for them by full path when SystemRoot is %s', async (systemRoot, system32) => {
+      if (systemRoot === undefined) delete process.env.SystemRoot;
+      else process.env.SystemRoot = systemRoot;
+      mockExecFile.mockRejectedValue(new Error('not found'));
+
+      await expect(detector.detect()).rejects.toThrow();
+
+      expect(mockExecFile.mock.calls.map(([program]: [string]) => program)).toEqual([
+        `${system32}\\reg.exe`,
+        `${system32}\\netsh.exe`,
+        `${system32}\\reg.exe`,
+        `${system32}\\reg.exe`
+      ]);
+      mockExecFile.mockReset();
+    });
+  });
+
   describe('Internet Options Registry Detection', () => {
     it('should detect single proxy configuration', async () => {
       const regOutput = `

@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+// Same Windows setting as the desktop app.
+if (process.platform === 'win32') process.env.NoDefaultCurrentDirectoryInExePath = '1';
+
 // TLS compatibility: keep working with older servers while advertising X25519MLKEM768.
 //
 // OpenSSL can advertise the group without a key share; BoringSSL cannot and retries instead.

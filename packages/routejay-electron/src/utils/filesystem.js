@@ -7,7 +7,7 @@ const os = require('os');
 const { t } = require('../i18n');
 // Single shared implementation lives in @routejay/common; re-exported below so
 // `require('../utils/filesystem')` consumers keep working unchanged.
-const { sanitizeName, validateName, generateUniqueName } = require('@routejay/common').utils;
+const { sanitizeName, validateName, generateUniqueName, keepLineEndings } = require('@routejay/common').utils;
 
 const DEFAULT_GITIGNORE = [
   '# Secrets',
@@ -63,11 +63,6 @@ const isValidCollectionDirectory = (dirPath) => {
   return fs.existsSync(routejayJsonPath) || fs.existsSync(opencollectionYmlPath);
 };
 
-const hasSubDirectories = (dir) => {
-  const files = fs.readdirSync(dir);
-  return files.some((file) => fs.statSync(path.join(dir, file)).isDirectory());
-};
-
 const normalizeAndResolvePath = (pathname) => {
   if (isWSLPath(pathname)) {
     return normalizeWSLPath(pathname);
@@ -97,9 +92,22 @@ function normalizeWSLPath(pathname) {
   return pathname.replace(/^\/wsl.localhost/, '\\\\wsl.localhost').replace(/\//g, '\\');
 }
 
+// Only the text of a request, folder, collection or environment file: a response saved with one of those names
+// arrives as a Buffer and is written as it came.
+const withLineEndingsOnDisk = async (pathname, content) => {
+  if (typeof content !== 'string' || !hasRequestExtension(pathname)) return content;
+
+  try {
+    return keepLineEndings(content, await fsPromises.readFile(getSafePathToWrite(pathname), 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return content;
+    throw err;
+  }
+};
+
 const writeFile = async (pathname, content, isBinary = false) => {
   try {
-    await safeWriteFile(pathname, content, {
+    await safeWriteFile(pathname, await withLineEndingsOnDisk(pathname, content), {
       encoding: !isBinary ? 'utf-8' : null
     });
   } catch (err) {
@@ -444,47 +452,6 @@ const getUniqueTargetPath = (sourcePathname, targetDirname) => {
 };
 
 /**
- * Recursively copies `source` to `targetPath`.
- */
-const copyPathTo = async (source, targetPath) => {
-  const resolvedSource = canonicalPath(source);
-  const resolvedTarget = path.join(canonicalPath(path.dirname(targetPath)), path.basename(targetPath));
-
-  // Prevent copying a path into itself or one of its descendants.
-  if (resolvedTarget === resolvedSource || resolvedTarget.startsWith(resolvedSource + path.sep)) {
-    throw new Error(t('ERRORS.CANNOT_COPY_A_PATH_INTO_ITSELF_OR_A'));
-  }
-
-  const copyTree = async (src, dest) => {
-    const lst = await fsPromises.lstat(src);
-
-    if (lst.isSymbolicLink()) {
-      // Dereference the link (copy what it points at) rather than recreating it.
-      const real = await fsPromises.stat(src).catch(() => null); // follows the link
-      if (!real) return; // dangling link(target doesn't exist). skip
-      if (real.isFile()) {
-        await fsPromises.copyFile(src, dest); // copyFile follows the link → real file
-      }
-
-      return;
-    }
-
-    if (lst.isDirectory()) {
-      await fsPromises.mkdir(dest, { recursive: true });
-
-      const entries = await fsPromises.readdir(src);
-      for (const entry of entries) {
-        await copyTree(path.join(src, entry), path.join(dest, entry));
-      }
-    } else {
-      await fsPromises.copyFile(src, dest);
-    }
-  };
-
-  await copyTree(source, targetPath);
-};
-
-/**
  * Serializes moves targeting the same directory.
  * Different directories can still be processed concurrently.
  */
@@ -584,22 +551,45 @@ function safeWriteFileSync(filePath, data) {
   fs.writeFileSync(safePath, data);
 }
 
-// Recursively removes a source <file/directory>.
-const removePath = async (source) => {
-  const stat = await fsPromises.lstat(source);
-  if (stat.isDirectory()) {
-    const entries = await fsPromises.readdir(source);
-    for (const entry of entries) {
-      const entryPath = path.join(source, entry);
-      await removePath(entryPath);
-    }
-    await fsPromises.rmdir(source);
-  } else {
-    await fsPromises.unlink(source);
+const REMOVE_RETRY_DELAYS_MS = [50, 100, 200, 400, 750];
+const BRIEF_REMOVE_ERRORS = ['EBUSY', 'EPERM', 'ENOTEMPTY', 'EMFILE', 'ENFILE'];
+
+const readDirectoryToRemove = async (target) => {
+  try {
+    const stats = await fsPromises.lstat(target);
+    return stats.isDirectory() ? await fsPromises.readdir(target) : [];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
   }
 };
 
-const removeWithRetry = (target) => fsPromises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+/**
+ * Deletes a file or a folder, waiting for what is in use only for a moment. The waits are shared by the whole
+ * folder, and nothing else is deleted once it throws, so the caller can put back what is missing. A recursive
+ * `fs.rm` does neither: it repeats its retries at every folder level, and it throws while still deleting the rest.
+ */
+const removeWithRetry = async (target) => {
+  const delays = [...REMOVE_RETRY_DELAYS_MS];
+
+  const removeEmptied = async (pathname) => {
+    try {
+      await fsPromises.rm(pathname, { recursive: true, force: true });
+    } catch (error) {
+      if (!BRIEF_REMOVE_ERRORS.includes(error.code) || delays.length === 0) throw error;
+      const delay = delays.shift();
+      await new Promise((resolve) => setTimeout(resolve, delay));
+      await removeEmptied(pathname);
+    }
+  };
+
+  const removeTree = async (pathname) => {
+    for (const name of await readDirectoryToRemove(pathname)) await removeTree(path.join(pathname, name));
+    await removeEmptied(pathname);
+  };
+
+  await removeTree(target);
+};
 
 const isGitMetadataName = (name) => name.toLowerCase() === '.git';
 
@@ -620,37 +610,6 @@ const removeGitMetadata = async (dir) => {
     } else if (child.isDirectory()) {
       await removeGitMetadata(childPath);
     }
-  }
-};
-
-/**
- * Move a collection directory from source to destination.
- * Uses fs-extra's move for cross-device compatibility.
- */
-const moveCollectionDirectory = async (source, destination) => {
-  const needsWindowsSafeMove = isWindowsOS() && !isWSLPath(source) && hasSubDirectories(source);
-  if (!needsWindowsSafeMove) {
-    await fs.move(source, destination, { overwrite: false });
-    return;
-  }
-
-  const tempDir = path.join(os.tmpdir(), `temp-collection-${Date.now()}`);
-  try {
-    await fs.copy(source, tempDir);
-    await fs.remove(source);
-    await fs.move(tempDir, destination, { overwrite: false });
-    await fs.remove(tempDir);
-  } catch (error) {
-    // restore the source if the windows safe move left files in the temp dir
-    if (fs.pathExistsSync(tempDir) && !fs.pathExistsSync(source)) {
-      try {
-        await fs.copy(tempDir, source);
-        await fs.remove(tempDir);
-      } catch (err) {
-        console.error('Failed to restore collection directory to its original path:', err);
-      }
-    }
-    throw error;
   }
 };
 
@@ -754,6 +713,7 @@ const scanForRoutejayFiles = async (dir) => {
 const posixifyPath = (p) => (p ? p.replace(/\\/g, '/') : p);
 
 module.exports = {
+  removeWithRetry,
   DEFAULT_GITIGNORE,
   posixifyPath,
   isValidPathname,
@@ -772,7 +732,6 @@ module.exports = {
   mkdirUnique,
   getUniqueRenamePath,
   getUniqueTargetPath,
-  copyPathTo,
   canonicalPath,
   withDirLock,
   hasJsonExtension,
@@ -790,15 +749,12 @@ module.exports = {
   isWindowsOS,
   safeToRename,
   validateName,
-  hasSubDirectories,
   getCollectionStats,
   sizeInMB,
   safeWriteFile,
   safeWriteFileSync,
-  removePath,
   removeGitMetadata,
   importedFolderName,
-  moveCollectionDirectory,
   getPaths,
   isLargeFile,
   generateUniqueName,

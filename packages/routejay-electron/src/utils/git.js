@@ -5,6 +5,7 @@ const path = require('path');
 const { exec } = require('child_process');
 const { parseRequest } = require('@routejay/filestore');
 const { t } = require('../i18n');
+const { runGitWithoutWindows } = require('./run-git-without-windows');
 
 let collectionPathToGitRootPathMap = new Map();
 
@@ -776,12 +777,10 @@ const parseRemoteBranches = (lsRemoteOutput) => {
 const listBranchesForRemoteUrl = async ({ url }) => {
   assertRemoteUrl(url);
   try {
-    const output = await simpleGit({
-      baseDir: os.tmpdir(),
-      timeout: { block: REMOTE_BRANCH_LISTING_TIMEOUT_MS, stdOut: false, stdErr: false }
-    }).listRemote(['--symref', url, 'HEAD', 'refs/heads/*']);
-
-    return parseRemoteBranches(output);
+    return parseRemoteBranches(await runGitWithoutWindows(['ls-remote', '--symref', url, 'HEAD', 'refs/heads/*'], {
+      cwd: os.tmpdir(),
+      timeoutMs: REMOTE_BRANCH_LISTING_TIMEOUT_MS
+    }));
   } catch (error) {
     console.error('Error listing remote branches:', error);
     throw error;
