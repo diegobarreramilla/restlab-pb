@@ -29,11 +29,14 @@ jest.mock('electron', () => {
 
 jest.mock('../utils/filesystem', () => ({
   ...jest.requireActual('../utils/filesystem'),
-  copyPathTo: jest.fn(),
-  removePath: jest.fn(),
   getPaths: jest.fn(async (src) => [src]),
   withDirLock: jest.fn((dir, cb) => cb()),
   getUniqueRenamePath: jest.fn((p) => p)
+}));
+
+jest.mock('../utils/move-path', () => ({
+  movePath: jest.fn(),
+  replaceWithNewFile: jest.fn()
 }));
 
 jest.mock('../cache/requestUids', () => ({
@@ -70,7 +73,8 @@ jest.spyOn(fsPromises, 'readFile').mockImplementation(async () => 'mock-content'
 // Load collection.js to register IPC handlers
 const registerCollectionsIpc = require('./collection');
 
-const { copyPathTo, posixifyPath } = require('../utils/filesystem');
+const { posixifyPath } = require('../utils/filesystem');
+const { movePath, replaceWithNewFile } = require('../utils/move-path');
 const { moveRequestUid } = require('../cache/requestUids');
 
 describe('IPC collection handlers', () => {
@@ -91,19 +95,19 @@ describe('IPC collection handlers', () => {
       fs.existsSync.mockRestore();
     });
 
-    it('calls moveRequestUid before copyPathTo to prevent observed uid mismatches', async () => {
+    it('calls moveRequestUid before movePath to prevent observed uid mismatches', async () => {
       const moveItemHandler = ipcMain._getHandler('renderer:move-item');
 
       let callOrder = [];
       moveRequestUid.mockImplementation(() => callOrder.push('moveRequestUid'));
-      copyPathTo.mockImplementation(async () => callOrder.push('copyPathTo'));
+      movePath.mockImplementation(async () => callOrder.push('movePath'));
 
       await moveItemHandler({}, {
         targetDirname: path.join(os.tmpdir(), 'fake', 'target'),
         sourcePathname: path.join(os.tmpdir(), 'fake', 'source', 'request.bru')
       });
 
-      expect(callOrder).toEqual(['moveRequestUid', 'copyPathTo']);
+      expect(callOrder).toEqual(['moveRequestUid', 'movePath']);
     });
   });
 
@@ -149,7 +153,7 @@ describe('IPC collection handlers', () => {
 
       let callOrder = [];
       moveRequestUid.mockImplementation(() => callOrder.push('moveRequestUid'));
-      fsPromises.writeFile.mockImplementation(async () => callOrder.push('writeFile'));
+      replaceWithNewFile.mockImplementation(async () => callOrder.push('replaceWithNewFile'));
 
       await moveItemCrossFormatHandler({}, {
         targetDirname: path.join(os.tmpdir(), 'fake', 'target'),
@@ -158,7 +162,7 @@ describe('IPC collection handlers', () => {
         targetFormat: 'yml'
       });
 
-      expect(callOrder).toEqual(['moveRequestUid', 'writeFile']);
+      expect(callOrder).toEqual(['moveRequestUid', 'replaceWithNewFile']);
     });
   });
 

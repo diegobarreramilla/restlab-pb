@@ -1,12 +1,13 @@
 const path = require('path');
 const fs = require('fs/promises');
 const os = require('os');
-const { copyPathTo, removePath, getUniqueTargetPath, mkdirUnique, writeFileUnique } = require('../../filesystem');
+const { getUniqueTargetPath, mkdirUnique, writeFileUnique } = require('../../filesystem');
+const { movePath } = require('../../move-path');
 const { initialCollectionStructure, finalCollectionStructure } = require('../fixtures/filesystem/copypath-removepath');
 
 const moveInto = async (sourcePath, destDir) => {
   const targetPath = path.join(destDir, path.basename(sourcePath));
-  await copyPathTo(sourcePath, targetPath);
+  await movePath(sourcePath, targetPath);
 };
 
 describe('File System Operations', () => {
@@ -27,34 +28,30 @@ describe('File System Operations', () => {
     expect(await fs.access(tempDir).then(() => true).catch(() => false)).toBe(false);
   });
 
-  describe('copyPathTo and removePath', () => {
+  describe('movePath', () => {
     it('should move files and folder items multiple times', async () => {
       {
         const sourcePath = path.join(tempDir, 'folder_1', 'file_2.bru');
         const destDir = path.join(tempDir, 'folder_1', 'folder_1_1');
         await moveInto(sourcePath, destDir);
-        await removePath(sourcePath);
       }
 
       {
         const sourcePath = path.join(tempDir, 'folder_2');
         const destDir = path.join(tempDir, 'folder_1', 'folder_1_1');
         await moveInto(sourcePath, destDir);
-        await removePath(sourcePath);
       }
 
       {
         const sourcePath = path.join(tempDir, 'folder_1', 'folder_1_1', 'folder_2', 'file_2_2.bru');
         const destDir = path.join(tempDir, 'folder_1');
         await moveInto(sourcePath, destDir);
-        await removePath(sourcePath);
       }
 
       {
         const sourcePath = path.join(tempDir, 'folder_1', 'folder_1_1', 'folder_2', 'folder_2_1');
         const destDir = path.join(tempDir);
         await moveInto(sourcePath, destDir);
-        await removePath(sourcePath);
       }
 
       const result = await verifyFilesAndFolders(tempDir, finalCollectionStructure);
@@ -83,22 +80,6 @@ describe('File System Operations', () => {
       // Directories have no extension: "v1.2" must suffix to "v1.2 1", not "v1 2.2".
       const targetPath = getUniqueTargetPath(path.join(srcDir, 'v1.2'), destDir);
       expect(path.basename(targetPath)).toBe('v1.2 1');
-    });
-  });
-
-  describe('copyPathTo self-copy guard', () => {
-    const GUARD_ERR = /Cannot copy a path into itself/;
-
-    it('rejects copying a path into itself', async () => {
-      const dir = path.join(tempDir, 'guard_self');
-      await fs.mkdir(dir, { recursive: true });
-      await expect(copyPathTo(dir, dir)).rejects.toThrow(GUARD_ERR);
-    });
-
-    it('rejects copying a path into its own descendant', async () => {
-      const dir = path.join(tempDir, 'guard_desc');
-      await fs.mkdir(dir, { recursive: true });
-      await expect(copyPathTo(dir, path.join(dir, 'sub'))).rejects.toThrow(GUARD_ERR);
     });
   });
 

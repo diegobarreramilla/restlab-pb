@@ -63,11 +63,6 @@ const isValidCollectionDirectory = (dirPath) => {
   return fs.existsSync(routejayJsonPath) || fs.existsSync(opencollectionYmlPath);
 };
 
-const hasSubDirectories = (dir) => {
-  const files = fs.readdirSync(dir);
-  return files.some((file) => fs.statSync(path.join(dir, file)).isDirectory());
-};
-
 const normalizeAndResolvePath = (pathname) => {
   if (isWSLPath(pathname)) {
     return normalizeWSLPath(pathname);
@@ -444,47 +439,6 @@ const getUniqueTargetPath = (sourcePathname, targetDirname) => {
 };
 
 /**
- * Recursively copies `source` to `targetPath`.
- */
-const copyPathTo = async (source, targetPath) => {
-  const resolvedSource = canonicalPath(source);
-  const resolvedTarget = path.join(canonicalPath(path.dirname(targetPath)), path.basename(targetPath));
-
-  // Prevent copying a path into itself or one of its descendants.
-  if (resolvedTarget === resolvedSource || resolvedTarget.startsWith(resolvedSource + path.sep)) {
-    throw new Error(t('ERRORS.CANNOT_COPY_A_PATH_INTO_ITSELF_OR_A'));
-  }
-
-  const copyTree = async (src, dest) => {
-    const lst = await fsPromises.lstat(src);
-
-    if (lst.isSymbolicLink()) {
-      // Dereference the link (copy what it points at) rather than recreating it.
-      const real = await fsPromises.stat(src).catch(() => null); // follows the link
-      if (!real) return; // dangling link(target doesn't exist). skip
-      if (real.isFile()) {
-        await fsPromises.copyFile(src, dest); // copyFile follows the link → real file
-      }
-
-      return;
-    }
-
-    if (lst.isDirectory()) {
-      await fsPromises.mkdir(dest, { recursive: true });
-
-      const entries = await fsPromises.readdir(src);
-      for (const entry of entries) {
-        await copyTree(path.join(src, entry), path.join(dest, entry));
-      }
-    } else {
-      await fsPromises.copyFile(src, dest);
-    }
-  };
-
-  await copyTree(source, targetPath);
-};
-
-/**
  * Serializes moves targeting the same directory.
  * Different directories can still be processed concurrently.
  */
@@ -584,21 +538,6 @@ function safeWriteFileSync(filePath, data) {
   fs.writeFileSync(safePath, data);
 }
 
-// Recursively removes a source <file/directory>.
-const removePath = async (source) => {
-  const stat = await fsPromises.lstat(source);
-  if (stat.isDirectory()) {
-    const entries = await fsPromises.readdir(source);
-    for (const entry of entries) {
-      const entryPath = path.join(source, entry);
-      await removePath(entryPath);
-    }
-    await fsPromises.rmdir(source);
-  } else {
-    await fsPromises.unlink(source);
-  }
-};
-
 const removeWithRetry = (target) => fsPromises.rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 
 const isGitMetadataName = (name) => name.toLowerCase() === '.git';
@@ -620,37 +559,6 @@ const removeGitMetadata = async (dir) => {
     } else if (child.isDirectory()) {
       await removeGitMetadata(childPath);
     }
-  }
-};
-
-/**
- * Move a collection directory from source to destination.
- * Uses fs-extra's move for cross-device compatibility.
- */
-const moveCollectionDirectory = async (source, destination) => {
-  const needsWindowsSafeMove = isWindowsOS() && !isWSLPath(source) && hasSubDirectories(source);
-  if (!needsWindowsSafeMove) {
-    await fs.move(source, destination, { overwrite: false });
-    return;
-  }
-
-  const tempDir = path.join(os.tmpdir(), `temp-collection-${Date.now()}`);
-  try {
-    await fs.copy(source, tempDir);
-    await fs.remove(source);
-    await fs.move(tempDir, destination, { overwrite: false });
-    await fs.remove(tempDir);
-  } catch (error) {
-    // restore the source if the windows safe move left files in the temp dir
-    if (fs.pathExistsSync(tempDir) && !fs.pathExistsSync(source)) {
-      try {
-        await fs.copy(tempDir, source);
-        await fs.remove(tempDir);
-      } catch (err) {
-        console.error('Failed to restore collection directory to its original path:', err);
-      }
-    }
-    throw error;
   }
 };
 
@@ -754,6 +662,7 @@ const scanForRoutejayFiles = async (dir) => {
 const posixifyPath = (p) => (p ? p.replace(/\\/g, '/') : p);
 
 module.exports = {
+  removeWithRetry,
   DEFAULT_GITIGNORE,
   posixifyPath,
   isValidPathname,
@@ -772,7 +681,6 @@ module.exports = {
   mkdirUnique,
   getUniqueRenamePath,
   getUniqueTargetPath,
-  copyPathTo,
   canonicalPath,
   withDirLock,
   hasJsonExtension,
@@ -790,15 +698,12 @@ module.exports = {
   isWindowsOS,
   safeToRename,
   validateName,
-  hasSubDirectories,
   getCollectionStats,
   sizeInMB,
   safeWriteFile,
   safeWriteFileSync,
-  removePath,
   removeGitMetadata,
   importedFolderName,
-  moveCollectionDirectory,
   getPaths,
   isLargeFile,
   generateUniqueName,
