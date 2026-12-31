@@ -40,12 +40,13 @@ describe('runGitWithoutWindows', () => {
 
   it('turns off the windows that ask for a user, for that command only', async () => {
     process.env.GIT_ASKPASS = 'ksshaskpass';
+    const originalInteractive = process.env.GCM_INTERACTIVE;
 
     const output = await runScript('console.log(JSON.stringify([process.env.GCM_INTERACTIVE, process.env.GIT_ASKPASS]))', 10000);
 
     expect(JSON.parse(output)).toEqual(['never', '']);
     expect(process.env.GIT_ASKPASS).toBe('ksshaskpass');
-    expect(process.env.GCM_INTERACTIVE).toBeUndefined();
+    expect(process.env.GCM_INTERACTIVE).toBe(originalInteractive);
   });
 
   it('ends the programs git started when the time is up', async () => {
