@@ -72,3 +72,8 @@ runs:
       if: ${{ !cancelled() }}
       shell: ${{ inputs.shell }}
       run: npm run test --workspace=packages/routejay-sqlite
+
+    - name: Test the development script
+      if: ${{ !cancelled() }}
+      shell: ${{ inputs.shell }}
+      run: npm run test:dev-watch

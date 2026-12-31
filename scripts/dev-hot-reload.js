@@ -4,7 +4,8 @@
 # Routejay Development Script
 #
 # This script sets up and runs the Routejay development environment with hot-reloading.
-# It manages concurrent processes for various packages and provides cleanup on exit.
+# It builds the packages, serves the interface and runs the app. The app restarts only when what it runs has
+# changed and every build it depends on has finished well (see ./dev-watch).
 #
 # Usage:
 #   From the root of the project, run:
@@ -13,25 +14,42 @@
 #       npm run dev:watch -- [options]
 */
 
-const { execSync } = require('child_process');
-const { readFileSync } = require('fs');
+const { execSync, spawn } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const readline = require('readline');
+const { stripVTControlCharacters } = require('util');
+
+const ROOT = path.join(__dirname, '..');
+const APP_DIR = path.join(ROOT, 'packages/routejay-app');
+const ELECTRON_DIR = path.join(ROOT, 'packages/routejay-electron');
 
 // Get major version from .nvmrc (e.g. v22.1.0  -> v22)
-const NODE_VERSION = readFileSync('.nvmrc', 'utf8').trim().split('.')[0];
+const NODE_VERSION = fs.readFileSync(path.join(ROOT, '.nvmrc'), 'utf8').trim().split('.')[0];
 
 // Configuration
 const CONFIG = {
-  NODE_VERSION,
-  ELECTRON_WATCH_PATHS: [
-    'packages/**/dist/',
-    'packages/routejay-electron/src/',
-    'packages/routejay-lang/src/',
-    'packages/routejay-lang/v2/src/',
-    'packages/routejay-js/src/',
-    'packages/routejay-schema/src/'
+  // Built here, and loaded by the app from their `dist`
+  BUILT_PACKAGES: [
+    'routejay-common',
+    'routejay-converters',
+    'routejay-query',
+    'routejay-requests',
+    'routejay-filestore',
+    'routejay-io'
   ],
-  ELECTRON_START_DELAY: 10, // seconds
-  NODEMON_WATCH_DELAY: 1000 // milliseconds
+  // Built here, and used only by the interface, which reloads by itself
+  WEB_PACKAGES: ['routejay-graphql-docs'],
+  // Loaded by the app, but built by `npm run setup` or by hand
+  FIXED_OUTPUTS: { 'routejay-sqlite': ['dist/node/cjs/index.js'] },
+  // Run by the app as they are
+  SOURCE_FOLDERS: [
+    'packages/routejay-electron/src',
+    'packages/routejay-lang/src',
+    'packages/routejay-lang/v2/src',
+    'packages/routejay-js/src',
+    'packages/routejay-schema/src'
+  ]
 };
 
 const COLORS = {
@@ -95,23 +113,6 @@ function showHelp() {
 `);
 }
 
-function commandExists(command) {
-  try {
-    execSync(`command -v ${command}`, { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Install global NPM package if not present
-function ensureGlobalPackage(packageName) {
-  if (!commandExists(packageName)) {
-    log(LOG_LEVELS.INFO, `Installing ${packageName} globally...`);
-    execSync(`npm install -g ${packageName}`, { stdio: 'inherit' });
-  }
-}
-
 // Ensure correct node version
 function ensureNodeVersion(requiredVersion) {
   const currentVersion = process.version;
@@ -136,77 +137,93 @@ function reinstallDependencies() {
   log(LOG_LEVELS.SUCCESS, 'Dependencies re-installation completed');
 }
 
+// Print what a process writes, each line after the name of the process
+function printOutput(name, child, onLine = () => {}) {
+  for (const stream of [child.stdout, child.stderr]) {
+    readline.createInterface({ input: stream }).on('line', (line) => {
+      console.log(`${COLORS.blue}[${name}]${COLORS.nc} ${line}`);
+      onLine(stripVTControlCharacters(line));
+    });
+  }
+}
+
+// The web server is run without npm, so that stopping it does not leave anything behind
+function startWebServer() {
+  const manifest = require.resolve('@rsbuild/core/package.json', { paths: [APP_DIR] });
+  const bin = path.join(path.dirname(manifest), require(manifest).bin.rsbuild);
+  return spawn(process.execPath, [bin, 'dev'], {
+    cwd: APP_DIR,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, ...(process.stdout.isTTY && { FORCE_COLOR: '1' }) }
+  });
+}
+
+// Read every time: `npm install` may replace Electron while this is running
+function findElectron() {
+  try {
+    const directory = path.dirname(require.resolve('electron/package.json', { paths: [ELECTRON_DIR] }));
+    const binary = path.join(directory, 'dist', fs.readFileSync(path.join(directory, 'path.txt'), 'utf8').trim());
+    return fs.existsSync(binary) ? binary : null;
+  } catch {
+    return null;
+  }
+}
+
 // Setup development environment
 function startDevelopment() {
+  // Loaded here because it needs the dependencies, which `--setup` installs
+  const { createDevWatch } = require('./dev-watch');
+
   log(LOG_LEVELS.INFO, 'Starting development servers...');
 
-  const concurrently = require('concurrently');
-  const watchPaths = CONFIG.ELECTRON_WATCH_PATHS.map(path => `--watch "${path}"`).join(' ');
+  let port = null;
+  let stopping = false;
 
-  // concurrently command objects: { command, name, prefixColor, env, cwd, ipc }
-  const commandObjects = [
-    {
-      command: 'npm run watch --workspace=packages/routejay-common',
-      name: 'common',
-      prefixColor: 'magenta'
+  const web = startWebServer();
+
+  const devWatch = createDevWatch({
+    root: ROOT,
+    builtPackages: CONFIG.BUILT_PACKAGES,
+    otherPackages: CONFIG.WEB_PACKAGES,
+    fixedOutputs: CONFIG.FIXED_OUTPUTS,
+    sourceFolders: CONFIG.SOURCE_FOLDERS,
+    log: (message) => log(LOG_LEVELS.INFO, message),
+    onWorker: (name, worker) => printOutput(name.replace('routejay-', ''), worker),
+    onWorkerExit: (name) => stop(1, `The build process of ${name} ended`),
+    blockedBy: () => {
+      if (!port) return 'the web server is starting';
+      if (!findElectron()) return 'Electron is not installed. If no `npm install` is running, run it';
+      return null;
     },
-    {
-      command: 'npm run watch --workspace=packages/routejay-converters',
-      name: 'converters',
-      prefixColor: 'green'
-    },
-    {
-      command: 'npm run watch --workspace=packages/routejay-query',
-      name: 'query',
-      prefixColor: 'blue'
-    },
-    {
-      command: 'npm run watch --workspace=packages/routejay-graphql-docs',
-      name: 'graphql',
-      prefixColor: 'white'
-    },
-    {
-      command: 'npm run watch --workspace=packages/routejay-requests',
-      name: 'requests',
-      prefixColor: 'gray'
-    },
-    {
-      command: 'npm run watch --workspace=packages/routejay-filestore',
-      name: 'filestore',
-      prefixColor: '#FA8072'
-    },
-    {
-      command: 'npm run watch --workspace=packages/routejay-io',
-      name: 'io',
-      prefixColor: '#20B2AA'
-    },
-    {
-      command: 'npm run dev:web',
-      name: 'react',
-      prefixColor: 'cyan'
-    },
-    {
-      command: `sleep ${CONFIG.ELECTRON_START_DELAY} && nodemon ${watchPaths} --ext js,jsx,ts,tsx --delay ${CONFIG.NODEMON_WATCH_DELAY}ms --exec "npm run dev --workspace=packages/routejay-electron"`,
-      name: 'electron',
-      prefixColor: 'yellow',
-      delay: CONFIG.ELECTRON_START_DELAY
+    spawnApp: () => {
+      const app = spawn(findElectron(), ['.'], {
+        cwd: ELECTRON_DIR,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, ROUTEJAY_DEV_PORT: port }
+      });
+      printOutput('electron', app);
+      return app;
     }
-  ];
-
-  const { result } = concurrently(commandObjects, {
-    prefix: '[{name}: {pid}]',
-    killOthers: ['failure', 'success'],
-    restartTries: 3,
-    restartDelay: 1000
   });
 
-  result
-    .then(() => log(LOG_LEVELS.SUCCESS, 'All processes completed successfully'))
-    .catch(err => {
-      log(LOG_LEVELS.ERROR, 'Development environment failed to start');
-      console.error(err);
-      process.exit(1);
-    });
+  async function stop(code, reason) {
+    if (stopping) return;
+    stopping = true;
+    if (reason) log(LOG_LEVELS.ERROR, reason);
+    web.kill();
+    await devWatch.close();
+    process.exit(code);
+  }
+
+  printOutput('react', web, (line) => {
+    const match = !port && line.match(/Local:\s+http:\/\/localhost:(\d+)/);
+    if (!match) return;
+    port = match[1];
+    devWatch.changed();
+  });
+  web.on('exit', () => stop(1, 'The web server ended'));
+
+  ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach((signal) => process.on(signal, () => stop(0)));
 }
 
 // Main function
@@ -230,10 +247,7 @@ function startDevelopment() {
 
   log(LOG_LEVELS.INFO, 'Initializing Routejay development environment...');
 
-  // Ensure required global packages and node version
-  ensureNodeVersion(CONFIG.NODE_VERSION);
-  ensureGlobalPackage('nodemon');
-  ensureGlobalPackage('concurrently');
+  ensureNodeVersion(NODE_VERSION);
 
   // Run setup if requested
   if (runSetup) {
