@@ -1,5 +1,5 @@
 const path = require('path');
-const { applyInstalledUserDataPath, findPortableDataPath } = require('./user-data-path');
+const { applyUserDataPath, findPortableDataPath } = require('./user-data-path');
 
 const makeApp = ({ isPackaged, userDataDirSwitch = false }) => ({
   isPackaged,
@@ -8,23 +8,24 @@ const makeApp = ({ isPackaged, userDataDirSwitch = false }) => ({
   setPath: jest.fn()
 });
 
-describe('applyInstalledUserDataPath', () => {
+describe('applyUserDataPath', () => {
   it('puts an installed app\'s data in <appData>/<app name>, not in the package name\'s folder', () => {
     const app = makeApp({ isPackaged: true });
-    const result = applyInstalledUserDataPath(app, 'Routejay');
+    const result = applyUserDataPath(app, 'Routejay');
     expect(app.setPath).toHaveBeenCalledWith('userData', path.join('/home/me/.config', 'Routejay'));
     expect(result).toBe(path.join('/home/me/.config', 'Routejay'));
   });
 
-  it('leaves development alone', () => {
+  it('gives development a folder of its own, that is not the installed one in any letter case', () => {
     const app = makeApp({ isPackaged: false });
-    expect(applyInstalledUserDataPath(app, 'Routejay')).toBeNull();
-    expect(app.setPath).not.toHaveBeenCalled();
+    const result = applyUserDataPath(app, 'Routejay');
+    expect(result).toBe(path.join('/home/me/.config', 'routejay-dev'));
+    expect(app.setPath).toHaveBeenCalledWith('userData', result);
   });
 
-  it('lets an explicit --user-data-dir win in an installed app', () => {
-    const app = makeApp({ isPackaged: true, userDataDirSwitch: true });
-    expect(applyInstalledUserDataPath(app, 'Routejay')).toBeNull();
+  it.each([['an installed app', true], ['development', false]])('lets an explicit --user-data-dir win in %s', (_name, isPackaged) => {
+    const app = makeApp({ isPackaged, userDataDirSwitch: true });
+    expect(applyUserDataPath(app, 'Routejay')).toBeNull();
     expect(app.setPath).not.toHaveBeenCalled();
   });
 });

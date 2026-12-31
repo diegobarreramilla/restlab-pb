@@ -106,7 +106,9 @@ npm run watch:converters
 
 ### Cambiar la carpeta `userData` de Electron
 
-En modo de desarrollo, si existe la variable `ELECTRON_USER_DATA_PATH`, se usa como carpeta `userData`:
+En modo de desarrollo la app guarda sus datos en una carpeta `routejay-dev` (`~/.config/routejay-dev` en Linux, `%APPDATA%\routejay-dev` en Windows, `~/Library/Application Support/routejay-dev` en macOS), aparte de un Routejay instalado, así que los dos pueden estar abiertos a la vez.
+
+Si existe la variable `ELECTRON_USER_DATA_PATH`, se usa como carpeta `userData`:
 
 ```sh
 ELECTRON_USER_DATA_PATH=$(realpath ~/Desktop/routejay-test) npm run dev:electron

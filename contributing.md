@@ -112,6 +112,8 @@ npm run watch:converters
 
 #### Customize Electron `userData` path
 
+In development the app keeps its data in a `routejay-dev` folder (`~/.config/routejay-dev` on Linux, `%APPDATA%\routejay-dev` on Windows, `~/Library/Application Support/routejay-dev` on macOS), apart from an installed Routejay, so both can be open at once.
+
 If `ELECTRON_USER_DATA_PATH` env-variable is present and its development mode, then `userData` path is modified accordingly.
 
 e.g.

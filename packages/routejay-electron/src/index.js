@@ -4,7 +4,7 @@ const { execSync } = require('node:child_process');
 const isDev = require('electron-is-dev');
 const os = require('os');
 const { APP_NAME } = require('./branding');
-const { applyInstalledUserDataPath } = require('./utils/user-data-path');
+const { applyUserDataPath } = require('./utils/user-data-path');
 
 const { disableSpellcheckInEverySession } = require('./utils/spellcheck');
 const { neverRunProgramsOfCurrentFolder } = require('./utils/program-lookup');
@@ -13,7 +13,7 @@ const { getAppUrl, isAppUrl, restrictIpcToAppFrames } = require('./utils/trusted
 
 neverRunProgramsOfCurrentFolder();
 // Before any require below can create a store under userData
-applyInstalledUserDataPath(require('electron').app, APP_NAME);
+applyUserDataPath(require('electron').app, APP_NAME);
 // Before the first session exists, so none of them downloads dictionaries
 disableSpellcheckInEverySession(require('electron').app);
 restrictPermissionsInEverySession(require('electron').app, (webContents) => isAppUrl(webContents.getURL()));
