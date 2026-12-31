@@ -62,6 +62,7 @@ const createFileHandler = (win, options) => (pathname) => {
         [uidKey]: uid,
         filename,
         variables,
+        content,
         exists: true,
         processEnvVariables: { ...jsonData }
       };
