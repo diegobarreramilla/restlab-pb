@@ -13,7 +13,7 @@ runs:
   using: 'composite'
   steps:
     - name: Setup Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
         node-version-file: '.nvmrc'
         cache: 'npm'
@@ -21,7 +21,7 @@ runs:
 
     # `npm ci` downloads Electron outside npm's own cache
     - name: Cache the Electron download
-      uses: actions/cache@v5
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: |
           ~/.cache/electron
@@ -37,7 +37,7 @@ runs:
     - name: Cache the built libraries
       id: libraries
       if: inputs.skip-build != 'true'
-      uses: actions/cache@v5
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
       with:
         path: |
           packages/routejay-graphql-docs/dist
