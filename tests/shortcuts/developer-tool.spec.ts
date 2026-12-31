@@ -16,6 +16,9 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
   });
 
   test.afterEach(async ({ pageWithUserData: page }) => {
+    // In a small window the open console leaves the collections list no room to be clicked.
+    const closeConsole = page.getByTitle('Close console');
+    if (await closeConsole.isVisible()) await closeConsole.click();
     await resetKeybindings(page);
     await closeAllCollections(page);
   });
@@ -76,6 +79,7 @@ test.describe('Shortcut Keys - BOUND_ACTIONS', () => {
 
         const collectionSession = collectionTerminalSession;
         await expect(collectionSession).toContainText('kb-collection');
+        await page.getByTitle('Close console').click();
 
         // Open folder settings
         await page.locator('.collection-item-name').filter({ has: page.getByText('kb-terminal-folder', { exact: true }) }).dblclick();
