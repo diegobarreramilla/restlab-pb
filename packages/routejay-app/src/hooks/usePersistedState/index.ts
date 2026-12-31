@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { setLocalStorageValue } from 'utils/common/localStorage';
 import { usePersistenceScope } from './PersistedScopeProvider';
 
 type Options<T> = {
@@ -48,13 +49,13 @@ export function usePersistedState<T>(options: Options<T>): [T, Dispatch<SetState
       if (typeof value === 'function') {
         setState((prev) => {
           _next = (value as (prev: T) => T)(prev);
-          localStorage.setItem(storageKey, JSON.stringify(_next));
+          setLocalStorageValue(storageKey, JSON.stringify(_next));
           return _next;
         });
       } else {
         _next = value;
         setState(_next);
-        localStorage.setItem(storageKey, JSON.stringify(_next));
+        setLocalStorageValue(storageKey, JSON.stringify(_next));
       }
     },
     [storageKey]

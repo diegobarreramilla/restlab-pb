@@ -620,6 +620,7 @@ const EnvironmentList = ({
         >
           <DotEnvFileEditor
             variables={selectedDotEnvData?.variables || []}
+            rawContent={selectedDotEnvData?.content}
             onSave={handleSaveDotEnv}
             onSaveRaw={handleSaveDotEnvRaw}
             isModified={isDotEnvModified}

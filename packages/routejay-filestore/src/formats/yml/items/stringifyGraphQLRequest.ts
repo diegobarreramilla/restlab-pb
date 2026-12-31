@@ -8,7 +8,7 @@ import type { Assertion } from '@opencollection/types/common/assertions';
 import type { Action } from '@opencollection/types/common/actions';
 import type { HttpRequestParam, HttpRequestHeader } from '@opencollection/types/requests/http';
 import { stringifyYml } from '../utils';
-import { isNonEmptyString } from '../../../utils';
+import { isNonEmptyString, isString } from '../../../utils';
 import { toOpenCollectionAuth } from '../common/auth';
 import { toOpenCollectionHttpHeaders } from '../common/headers';
 import { toOpenCollectionParams } from '../common/params';
@@ -63,7 +63,7 @@ const stringifyGraphQLRequest = (item: RoutejayItem): string => {
       const graphqlBody: GraphQLBody = {};
       let hasBody = false;
 
-      if (isNonEmptyString(routejayRequest.body.graphql.query)) {
+      if (isString(routejayRequest.body.graphql.query) && routejayRequest.body.graphql.query.length) {
         graphqlBody.query = routejayRequest.body.graphql.query;
         hasBody = true;
       }

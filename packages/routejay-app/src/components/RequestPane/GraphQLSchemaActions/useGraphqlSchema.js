@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { buildClientSchema, buildSchema, validateSchema } from 'graphql';
 import { fetchGqlSchema } from 'utils/network';
 import { simpleHash, safeParseJSON } from 'utils/common';
+import { setLocalStorageValue } from 'utils/common/localStorage';
 import { useTranslation } from 'react-i18next';
 
 const buildAndValidateSchema = (data) => {
@@ -93,7 +94,7 @@ const useGraphqlSchema = (endpoint, environment, request, collection) => {
       if (data) {
         const { schema, validationErrors } = buildAndValidateSchema(data);
         setSchema(schema);
-        localStorage.setItem(localStorageKey, JSON.stringify(data));
+        setLocalStorageValue(localStorageKey, JSON.stringify(data));
 
         if (validationErrors.length > 0) {
           const errorMessages = validationErrors.map((e) => e.message).join('; ');

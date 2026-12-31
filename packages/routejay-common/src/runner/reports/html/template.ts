@@ -234,8 +234,6 @@ const SCRIPT = `
         return row;
       };
 
-      const decodeBase64 = (base64) => new TextDecoder().decode(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)));
-
       const show = (report) => {
         const iterations = (report.results || []).map(withAllTests);
         const rows = [];
@@ -334,7 +332,8 @@ export const htmlTemplateString = (resutsJsonString: string) => `<!DOCTYPE html>
       </main>
     </div>
     <script>${SCRIPT}
-      show(JSON.parse(decodeBase64('${resutsJsonString}')));
+      const rawResults = ${resutsJsonString.replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')};
+      show(rawResults);
     </script>
   </body>
 </html>

@@ -18,6 +18,7 @@ const {
 } = require('@routejay/filestore');
 
 const { uuid } = require('../utils/common');
+const { isPathIgnored } = require('@routejay/common');
 const { parseValueByDataType } = require('@routejay/common/utils');
 const { getRequestUid } = require('../cache/requestUids');
 const { decryptStringSafe } = require('../utils/encryption');
@@ -856,17 +857,8 @@ class CollectionWatcher {
           return true;
         }
 
-        const userIgnores = getRoutejayConfig(collectionUid)?.ignore || [];
-        const ignores = [...new Set([...defaultIgnores, ...userIgnores])];
-        const normalizedRelativePath = relativePath.split(path.sep).join('/');
-
-        return ignores.some((ignorePattern) => {
-          const normalizedIgnorePattern = ignorePattern.replace(/\\/g, '/');
-          if (!normalizedIgnorePattern) {
-            return false;
-          }
-          return normalizedRelativePath === normalizedIgnorePattern || normalizedRelativePath.startsWith(`${normalizedIgnorePattern}/`);
-        });
+        // node_modules / .git are already covered by the path-segment check above
+        return isPathIgnored(pathSegments.join('/'), getRoutejayConfig(collectionUid)?.ignore);
       },
       persistent: true,
       ignorePermissionErrors: true,
