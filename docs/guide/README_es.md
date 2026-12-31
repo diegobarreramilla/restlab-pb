@@ -6,6 +6,7 @@ Routejay es un cliente de escritorio para explorar y probar APIs. Esta guía cue
 
 Algunos menús y opciones se citan todavía como aparecen con la app en inglés. Con la app en español salen traducidos: por ejemplo, *Privacy* es *Privacidad* y *Strict network mode* es *Modo estricto de red*.
 
+- [Abrirlo por primera vez](#abrirlo-por-primera-vez)
 - [La promesa local-first](#la-promesa-local-first)
 - [Tu proyecto junto a tus peticiones](#tu-proyecto-junto-a-tus-peticiones)
 - [Tu agente de código](#tu-agente-de-código)
@@ -20,6 +21,22 @@ Algunos menús y opciones se citan todavía como aparecen con la app en inglés.
 - [OAuth2: la dirección de retorno](#oauth2-la-dirección-de-retorno)
 - [Dónde está cada cosa en el disco](#dónde-está-cada-cosa-en-el-disco)
 - [Reportar un problema](#reportar-un-problema)
+
+## Abrirlo por primera vez
+
+Descarga Routejay solo de [sus versiones en GitHub](https://github.com/diegobarreramilla/routejay-pb/releases). Los instaladores no están firmados con un certificado de Apple ni de Microsoft, así que el sistema avisa la primera vez. Cada versión trae un archivo `SHA256SUMS`. Para comprobar que tu descarga es el archivo publicado, compara su línea con el resultado de:
+
+- **Linux:** `sha256sum <archivo>`
+- **macOS:** `shasum -a 256 <archivo>`
+- **Windows (PowerShell):** `Get-FileHash <archivo>`
+
+Después, si las sumas coinciden:
+
+- **macOS.** Abre el archivo y cierra el aviso de que Apple no ha podido comprobarlo. Ve a *Ajustes del Sistema › Privacidad y seguridad*, baja hasta el mensaje sobre Routejay y elige **Abrir igualmente**. El botón está ahí durante una hora, más o menos, después del intento. macOS puede pedirlo una vez para el instalador y otra para la app.
+- **Windows.** Si aparece *Windows protegió su PC*, elige **Más información** y después **Ejecutar de todas formas**.
+- **Linux.** Da permiso de ejecución al AppImage antes de abrirlo: `chmod +x routejay_*.AppImage`. Los paquetes `.deb` y `.rpm` se instalan con el gestor de paquetes del sistema.
+
+No desactives Gatekeeper ni SmartScreen por Routejay: estos pasos permiten esta app y nada más.
 
 ## La promesa local-first
 

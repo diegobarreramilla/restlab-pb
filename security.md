@@ -18,6 +18,13 @@ Include as much as you can:
 - **Steps to reproduce** and, if you have one, a proof of concept.
 - **Impact:** what an attacker could do with it.
 
+## What to expect
+
+- **Supported versions:** the latest published release. Fixes come out in a new release, not as patches for older ones.
+- **First answer:** within 7 days, saying whether the problem was reproduced.
+- **Fix:** a confirmed problem goes ahead of any other work. If it needs more than 90 days, the report is updated with the reason.
+- **Disclosure:** once the fixed release is out, an advisory is published, with credit to you if you want it. Please keep the details private until then.
+
 ## What is in scope
 
 Everything in this repository, and in particular the places where Routejay's promise could break:

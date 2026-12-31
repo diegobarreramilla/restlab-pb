@@ -2,9 +2,9 @@
 
 **English** | [Español](docs/publishing/publishing_es.md)
 
-Routejay has no public release and is not on any package manager yet. The first installers (Linux first) are planned in roadmap §8.2, with checksums and an SBOM for each download.
+The only official channel is [the releases of this repository](https://github.com/diegobarreramilla/routejay-pb/releases): installers for Windows, macOS and Linux, with a `SHA256SUMS` file and an SBOM for each version. The first release is not out yet.
 
-Until then, please do not publish builds of Routejay to package managers or app stores. When releases exist, this file will list the official channels.
+Routejay is not on any package manager or app store. Please do not publish builds of it there: nobody could tell them from an official one. A new channel will be listed here first.
 
 #### Release notes that Routejay reads
 
