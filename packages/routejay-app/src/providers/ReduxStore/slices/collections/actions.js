@@ -39,6 +39,7 @@ import { readSourceValue, writeSourceValue, splitSchemePrefix, suggestSecretVari
 import { addRequestIdHeader } from 'utils/server-logs';
 import { SECURITY_FOLDER_NAME, buildSecurityProbeRequest, findSecurityFolder } from 'utils/security-probes';
 import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
+import { formatIpcError, isIpcErrorOfKind } from 'utils/common/error';
 import { callIpc } from 'utils/common/ipc';
 import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
 import i18n from 'src/i18n';
@@ -960,7 +961,9 @@ export const renameItem
             .invoke('renderer:rename-item-filename', { oldPath: item.pathname, newPath, newName, newFilename, collectionPathname: collection.pathname })
             .catch((err) => {
               console.error(err);
-              throw new Error(i18n.t('ERRORS.FAILED_TO_RENAME_THE_ITEM'));
+              // These say what the user can do about it: close the other program, or where their files are
+              const isExplained = isIpcErrorOfKind(err, 'PathInUse') || isIpcErrorOfKind(err, 'PathNotRestored');
+              throw new Error(isExplained ? formatIpcError(err) : i18n.t('ERRORS.FAILED_TO_RENAME_THE_ITEM'));
             });
         };
 
@@ -1428,7 +1431,7 @@ export const handleMultipleCollectionItemsDrop
           resolve();
         } catch (error) {
           console.error(error);
-          toast.error(error?.message);
+          toast.error(formatIpcError(error));
           reject(error);
         }
       });
