@@ -135,7 +135,7 @@ Several are pinned to majors below the latest — do **not** assume the newest A
 - Frontend (`routejay-app`): **react 19**, **@reduxjs/toolkit ^1.8 (v1, NOT v2)**,
   **react-redux ^7 (v7)**, **styled-components ^5 (NOT v6)**, **tailwindcss ^3**,
   **@rsbuild/core ^1.1**, **codemirror 5.65.2 (CodeMirror 5, NOT the scoped `@codemirror/*`)**.
-- Desktop (`routejay-electron`): **electron ~43.8**, **electron-builder ^26.18**, **chokidar ^3.5**,
+- Desktop (`routejay-electron`): **electron ~45.8**, **electron-builder ^26.18**, **chokidar ^3.5**,
   **@grpc/grpc-js ^1.13**, **js-yaml ^4.1**, **electron-store ^8.1**. (`ws` is a dep of
   routejay-requests/routejay-tests, **not** routejay-electron.)
 - Storage (`routejay-sqlite`): no runtime dependencies — the driver is Node's built-in **`node:sqlite`**

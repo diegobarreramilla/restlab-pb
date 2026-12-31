@@ -525,7 +525,10 @@ app.on('ready', async () => {
           webPreferences: {
             preload: '',
             nodeIntegration: false,
-            contextIsolation: true
+            contextIsolation: true,
+            // The main window draws the chat in here. A window with another sandbox setting gets its own process
+            // and window.open() gives back null. It has no Node and no preload either way.
+            sandbox: false
           }
         }
       };

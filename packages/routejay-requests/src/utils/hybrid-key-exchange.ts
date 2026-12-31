@@ -8,6 +8,9 @@ const HYBRID_ECDH_CURVE = 'X25519:X25519MLKEM768:P-256:P-384';
 const ADVERTISE_HYBRID_WITHOUT_SHARE = 'DEFAULT:-X25519MLKEM768:?X25519MLKEM768';
 const CLASSICAL_ECDH_CURVE
   = 'X25519:P-256:X448:P-521:P-384:ffdhe2048:ffdhe3072:ffdhe4096:ffdhe6144:ffdhe8192';
+// The groups Electron offered up to version 43. Since 45 its default also carries a hybrid key share, which some
+// older servers answer with a reset. BoringSSL has no X448 or ffdhe groups, so the list above fails there.
+const BORINGSSL_CLASSICAL_ECDH_CURVE = 'X25519:P-256:P-384';
 
 // advertise = OpenSSL 3.5+; retry = BoringSSL+PQ; none = OpenSSL < 3.5 (do not arm hybrid retry).
 type HybridTlsCapability = 'advertise' | 'retry' | 'none';
@@ -36,7 +39,9 @@ let hybridTlsCapability = probeHybridTlsCapability();
 function configureHybridTlsDefaults(): void {
   if (hybridTlsCapability === 'advertise') {
     tls.DEFAULT_ECDH_CURVE = ADVERTISE_HYBRID_WITHOUT_SHARE;
-  } else if (hybridTlsCapability === 'none') {
+  } else if (hybridTlsCapability === 'retry') {
+    tls.DEFAULT_ECDH_CURVE = BORINGSSL_CLASSICAL_ECDH_CURVE;
+  } else {
     tls.DEFAULT_ECDH_CURVE = CLASSICAL_ECDH_CURVE;
   }
 }

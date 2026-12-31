@@ -1,12 +1,13 @@
 import { EventEmitter } from 'node:events';
 import net from 'node:net';
-import { TLSSocket } from 'node:tls';
+import tls, { TLSSocket } from 'node:tls';
 import {
   HYBRID_ECDH_CURVE,
   MAX_HYBRID_KEY_EXCHANGE_ENDPOINTS,
   connectWithKeyExchangeFallback,
   withHybridKeyExchangeFallback,
   clearHybridKeyExchangeEndpoints,
+  configureHybridTlsDefaults,
   setHybridTlsCapabilityForTests
 } from './hybrid-key-exchange';
 import { clearAgentCache } from './agent-cache';
@@ -245,6 +246,23 @@ describe('connectWithKeyExchangeFallback', () => {
     await expect(new Promise((resolve) => request.once('timeout', () => resolve('timeout')))).resolves.toBe('timeout');
     await expect(pending).rejects.toMatchObject({ code: 'ECONNRESET' });
     expect(createdSockets[0].destroyed).toBe(true);
+  });
+});
+
+describe('configureHybridTlsDefaults', () => {
+  const originalCurve = tls.DEFAULT_ECDH_CURVE;
+
+  afterEach(() => {
+    tls.DEFAULT_ECDH_CURVE = originalCurve;
+    setHybridTlsCapabilityForTests(null);
+  });
+
+  it('starts with groups BoringSSL knows and no hybrid one when the retry is what offers it', () => {
+    setHybridTlsCapabilityForTests('retry');
+
+    configureHybridTlsDefaults();
+
+    expect(tls.DEFAULT_ECDH_CURVE).toBe('X25519:P-256:P-384');
   });
 });
 
