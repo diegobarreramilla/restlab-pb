@@ -228,6 +228,8 @@ La carpeta de datos de la app depende del sistema. *Preferences › General › 
 - macOS: `~/Library/Application Support/Routejay`
 - Windows: `%APPDATA%\Routejay`
 
+Desinstalar Routejay no borra esta carpeta ni tus colecciones: si lo vuelves a instalar, tus datos siguen ahí. Para quitarlo todo, borra la carpeta a mano.
+
 ### Modo portátil
 
 Para llevar Routejay en una memoria USB, o usarlo en un equipo sin dejar rastro, crea una carpeta llamada **`routejay-data`** junto a la app: junto al `.exe` en Windows (la descarga `…_win_portable.exe` funciona sin instalar), junto al archivo `.AppImage` en Linux o junto a `Routejay.app` en macOS. Si Routejay encuentra esa carpeta al arrancar, guarda todo ahí en lugar de en las carpetas de arriba: preferencias, entornos, secretos, historial y cachés, y las colecciones nuevas van a `routejay-data/collections`. Los secretos siguen cifrados con el llavero del sistema, así que solo se abren en el equipo que los guardó. Una copia portátil no se actualiza sola; avisa cuando hay una versión nueva.

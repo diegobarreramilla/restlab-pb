@@ -226,6 +226,8 @@ The app data folder depends on your system. *Preferences › General › Privacy
 - macOS: `~/Library/Application Support/Routejay`
 - Windows: `%APPDATA%\Routejay`
 
+Uninstalling Routejay does not delete this folder, nor your collections: your data is still there if you install it again. To remove everything, delete the folder yourself.
+
 ### Portable mode
 
 To carry Routejay on a USB drive, or use it on a computer without leaving anything behind, create a folder named **`routejay-data`** next to the app: beside the `.exe` on Windows (the `…_win_portable.exe` download runs without installing), beside the `.AppImage` file on Linux, or beside `Routejay.app` on macOS. When Routejay starts and finds that folder, it keeps everything there instead of the folders above: preferences, environments, secrets, history and caches, and new collections go to `routejay-data/collections`. Secrets stay encrypted with the system's keychain, so they only open on the computer that saved them. A portable copy does not install updates by itself; it tells you when there is one.
