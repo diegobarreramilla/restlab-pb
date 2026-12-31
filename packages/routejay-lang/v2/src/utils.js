@@ -276,7 +276,13 @@ const validatedEnvironmentExtendsFrom = (environmentExtendsReference) => {
   return names.every((name) => name !== undefined) ? names : undefined;
 };
 
+// The \r of a file written in CRLF belongs to the file and not to its values: a header or form field of several lines
+// would send it. In a file with any LF line the \r may be part of a value, so everything stays as it is.
+const withoutFileCarriageReturns = (input) =>
+  /(^|[^\r])\n/.test(input) ? input : input.replace(/\r\n/g, '\n');
+
 module.exports = {
+  withoutFileCarriageReturns,
   safeParseJson,
   indentString,
   outdentString,

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { outdentString } from '@routejay/lang';
+import { outdentString, withoutFileCarriageReturns } from '@routejay/lang';
 
 export interface RedactedBlock {
   token: string;
@@ -87,7 +87,7 @@ const redactAppCode = (source: string, blocks: RedactedBlock[]): string => {
 };
 
 export const redactLargeBruTextBlocks = (content: string): RedactionResult => {
-  const source = content || '';
+  const source = withoutFileCarriageReturns(content || '');
   const skeleton: string[] = [];
   const blocks: RedactedBlock[] = [];
 

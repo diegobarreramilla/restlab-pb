@@ -1,6 +1,7 @@
 const ohm = require('ohm-js');
 const _ = require('lodash');
 const {
+  withoutFileCarriageReturns,
   safeParseJson,
   outdentString,
   unescapeAnnotationDoubleQuotedArg,
@@ -1305,7 +1306,7 @@ const sem = grammar.createSemantics().addAttribute('ast', {
 });
 
 const parser = (input) => {
-  const match = grammar.match(input);
+  const match = grammar.match(withoutFileCarriageReturns(input));
 
   if (match.succeeded()) {
     const ast = sem(match).ast;
