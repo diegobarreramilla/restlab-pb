@@ -20,6 +20,7 @@ import { sortCollections } from 'providers/ReduxStore/slices/collections/index';
 import { savePreferences, setIsOpeningCollection, toggleSidebarSearch } from 'providers/ReduxStore/slices/app';
 import { createScratchRequest } from 'providers/ReduxStore/slices/workspaces/actions';
 import { getWorkspaceCollections } from 'utils/collections';
+import { formatIpcError } from 'utils/common/error';
 import { selectCollections, selectCollectionSortOrder, selectActiveWorkspace } from 'src/selectors/collections';
 
 import MenuDropdown from 'ui/MenuDropdown';
@@ -119,6 +120,10 @@ const CollectionsSection = () => {
         setImportCollectionLocationModalOpen(false);
         setImportData(null);
         handleImportResolved(convertedCollection, importedItem);
+      })
+      .catch((err) => {
+        console.error(err);
+        toast.error(formatIpcError(err) || t('MESSAGES.IMPORT_COLLECTION_FAILED'));
       });
   };
 

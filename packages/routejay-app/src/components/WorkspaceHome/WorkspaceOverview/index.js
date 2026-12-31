@@ -12,6 +12,7 @@ import CloneGitRepository from 'components/Sidebar/CloneGitRespository';
 import PostmanPackageReport from 'components/Sidebar/PostmanPackageReport';
 import usePostmanPackagePrompt from 'hooks/usePostmanPackagePrompt';
 import Button from 'ui/Button';
+import { formatIpcError } from 'utils/common/error';
 import { getWorkspaceDisplayName } from 'utils/workspaces';
 import CollectionsList from './CollectionsList';
 import ComingFromCard, { dismissComingFromCard } from './ComingFromCard';
@@ -88,6 +89,10 @@ const WorkspaceOverview = ({ workspace }) => {
         setImportData(null);
         handleImportResolved(convertedCollection, importedItem);
         dispatch(dismissComingFromCard()).catch(() => {});
+      })
+      .catch((err) => {
+        console.error(err);
+        toast.error(formatIpcError(err) || t('MESSAGES.IMPORT_COLLECTION_FAILED'));
       });
   };
 
