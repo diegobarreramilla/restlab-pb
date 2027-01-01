@@ -11,6 +11,9 @@ import ServerErrorDetails from './index';
 jest.mock('utils/common/ipc', () => ({ callIpc: jest.fn() }));
 jest.mock('providers/ReduxStore/slices/collections/actions', () => ({ sendRequest: jest.fn(() => () => Promise.resolve()) }));
 
+// No linked project, so what goes with one does not show.
+window.ipcRenderer = { invoke: async () => ({ projectPath: null }), on: jest.fn(), send: jest.fn() };
+
 let nextPath = 0;
 
 const renderDetails = (item, { source = null } = {}) => {
@@ -26,7 +29,7 @@ const renderDetails = (item, { source = null } = {}) => {
   nextPath += 1;
   const collection = { uid: 'col-1', pathname: `/collections/${nextPath}` };
   const dispatched = [];
-  const store = configureStore({ reducer: (state = {}, action) => {
+  const store = configureStore({ reducer: (state = { codeTrace: { ports: {}, sends: {} } }, action) => {
     dispatched.push(action); return state;
   } });
   const view = (current) => (

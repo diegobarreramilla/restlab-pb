@@ -3,6 +3,7 @@ import { useDispatch } from 'react-redux';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ServerLogSourcePicker from 'components/ServerLogSourcePicker';
+import useDiagnosis from 'hooks/useDiagnosis';
 import useServerLogSource, { describeServerLogSource, openServerLogLocation } from 'hooks/useServerLogSource';
 import { sendRequest } from 'providers/ReduxStore/slices/collections/actions';
 import { updateResponsePaneTab } from 'providers/ReduxStore/slices/tabs';
@@ -45,6 +46,7 @@ const ServerErrorDetails = ({ item, collection }) => {
   const dispatch = useDispatch();
   const [isChoosing, setIsChoosing] = useState(false);
   const source = useServerLogSource(collection);
+  const { isAvailable: hasDiagnosis } = useDiagnosis({ item, collection });
   const { response, serverLogs } = item;
   const body = response?.data;
 
@@ -60,6 +62,7 @@ const ServerErrorDetails = ({ item, collection }) => {
 
   const sendAgain = () => dispatch(sendRequest(item, collection.uid)).catch(() => null);
   const seeLines = () => dispatch(updateResponsePaneTab({ uid: item.uid, responsePaneTab: 'server' }));
+  const seeCode = () => dispatch(updateResponsePaneTab({ uid: item.uid, responsePaneTab: 'diagnosis' }));
 
   const logsRow = () => {
     if (!source) {
@@ -114,6 +117,9 @@ const ServerErrorDetails = ({ item, collection }) => {
           dockerTestId="server-error-choose-docker"
           fileTestId="server-error-choose-file"
         />
+      )}
+      {hasDiagnosis && (
+        <button type="button" className="detail-action" onClick={seeCode} data-testid="server-error-see-code">{t('DIAGNOSIS.SEE_CODE')}</button>
       )}
       {requestId && <RequestId value={requestId.value} />}
     </StyledWrapper>

@@ -45,6 +45,7 @@ import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFing
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
+import { withCodeTrace } from 'utils/code-trace';
 import { findCodeDrift, requestWithFix } from 'utils/code-drift';
 import { findCollectionProblems } from 'utils/collection-check';
 import { threadOf } from 'utils/journey';
@@ -733,7 +734,7 @@ export const sendRequest = (item, collectionUid, { byAgent = false } = {}) => (d
           .then((result) => dispatch(serverLogsCollected({ collectionUid, itemUid, requestUid, result })));
       };
 
-      sendNetworkRequest(itemCopy, collectionCopy, environment, collectionCopy.runtimeVariables)
+      withCodeTrace({ collection, itemUid, requestUid, dispatch, getState }, () => sendNetworkRequest(itemCopy, collectionCopy, environment, collectionCopy.runtimeVariables))
         .finally(collectServerLogs)
         .then((response) => {
           const { requestSent, ...responseData } = response;
