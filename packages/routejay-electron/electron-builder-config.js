@@ -12,6 +12,13 @@ const ARTIFACT_PREFIX = 'routejay';
 const macSigningIdentity = process.env.ROUTEJAY_MAC_SIGNING_IDENTITY || '-';
 const windowsPublisherName = process.env.ROUTEJAY_WIN_PUBLISHER_NAME;
 
+// GitHub gives a missing secret as an empty string, and electron-builder would read that as the path of a certificate
+for (const name of ['CSC_LINK', 'CSC_KEY_PASSWORD']) {
+  if (!process.env[name]) {
+    delete process.env[name];
+  }
+}
+
 const config = {
   appId: 'com.routejay.app',
   productName: isBenchmark ? `${APP_NAME} Benchmark` : APP_NAME,

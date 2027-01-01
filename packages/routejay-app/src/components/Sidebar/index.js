@@ -117,7 +117,7 @@ const Sidebar = () => {
           <div className="flex flex-row h-full w-full">
             <div className="flex flex-col w-full" style={{ width: displayWidth }}>
               {activeCollection && !sidebarCollapsed && <ModuleList collection={activeCollection} />}
-              <div className="flex flex-col flex-grow sidebar-sections-container" style={{ minHeight: 0, overflow: 'hidden' }}>
+              <div className="sidebar-sections-container">
                 <div className="sidebar-sections flex flex-col flex-1">
                   <SidebarContent
                     sections={SIDEBAR_SECTIONS}

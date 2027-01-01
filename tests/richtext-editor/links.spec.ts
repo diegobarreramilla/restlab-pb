@@ -188,6 +188,11 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
 
     const link = prosemirror.locator('a[href="https://example.com"]');
     const hoverPopover = locators.docs.linkHoverPopover();
+    // In a small window the open popover covers the middle of the editor, where hover() would aim.
+    const moveMouseToEditorCorner = async () => {
+      const box = await page.locator('.rich-text-editor-content').filter({ has: prosemirror }).boundingBox();
+      await page.mouse.move(box!.x + box!.width - 30, box!.y + box!.height - 10);
+    };
 
     await test.step('Scroll tracking', async () => {
       await link.hover();
@@ -202,7 +207,7 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
       expect(initialBox).toBeTruthy();
 
       // Move mouse over the editor so the wheel event targets the scrollable container
-      await prosemirror.hover();
+      await moveMouseToEditorCorner();
 
       // Scroll down natively
       await page.mouse.wheel(0, 100);
@@ -214,7 +219,7 @@ test.describe('Rich Text Editor Edge Cases - Links', () => {
 
     await test.step('Scroll hide', async () => {
       // Ensure mouse is still over the editor
-      await prosemirror.hover();
+      await moveMouseToEditorCorner();
 
       // Scroll down drastically so the link leaves the viewport
       await page.mouse.wheel(0, 1000);

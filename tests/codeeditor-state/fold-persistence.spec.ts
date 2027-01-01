@@ -101,6 +101,16 @@ const foldLine = async (cm: Locator, line: number) =>
     editor.foldCode({ line: l, ch: lineText.length }, null, 'fold');
   }, line);
 
+// CodeMirror only draws the lines near the visible ones, so in a small window a fold further down
+// is not in the DOM until its line is scrolled to.
+const expectFoldAt = async (cm: Locator, line: number, label: string) => {
+  await cm.evaluate((el, l) => (el as any).CodeMirror.scrollIntoView({ line: l, ch: 0 }, 40), line);
+  await expect(cm.getByText(label)).toHaveCount(1);
+};
+
+const foldCount = (cm: Locator) =>
+  cm.evaluate((el) => (el as any).CodeMirror.getAllMarks().filter((mark: any) => mark.__isFold).length);
+
 // --- Tests ----------------------------------------------------------------
 
 test.describe('CodeEditor — fold state persists across tab switches', () => {
@@ -849,8 +859,8 @@ test.describe('CodeEditor — response folds survive Timeline and Headers tab sw
     await foldLine(responseCm, 1); // user → ↤4↦
     await foldLine(responseCm, 34); // tags → ↤6↦
 
-    await expect(responseCm.getByText('↤4↦')).toHaveCount(1);
-    await expect(responseCm.getByText('↤6↦')).toHaveCount(1);
+    await expectFoldAt(responseCm, 1, '↤4↦');
+    await expectFoldAt(responseCm, 34, '↤6↦');
 
     // Cycle through Timeline → Headers → Response. The editor remounts on each
     // return, so this catches any cumulative state-loss bug.
@@ -859,8 +869,8 @@ test.describe('CodeEditor — response folds survive Timeline and Headers tab sw
     await selectResponsePaneTab(page, 'Response');
 
     const restored = cmFor(page, page.locator('[data-testid="response-pane"]'));
-    await expect(restored.locator('.CodeMirror-foldmarker')).toHaveCount(2);
-    await expect(restored.getByText('↤4↦')).toHaveCount(1);
-    await expect(restored.getByText('↤6↦')).toHaveCount(1);
+    await expect.poll(() => foldCount(restored)).toBe(2);
+    await expectFoldAt(restored, 1, '↤4↦');
+    await expectFoldAt(restored, 34, '↤6↦');
   });
 });

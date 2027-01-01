@@ -18,6 +18,13 @@ Incluye todo lo que puedas:
 - **Pasos para reproducirlo** y, si la tienes, una prueba de concepto.
 - **Impacto:** qué podría hacer un atacante.
 
+## Qué puedes esperar
+
+- **Versiones con soporte:** la última publicada. Las correcciones salen en una versión nueva, no como parches de las anteriores.
+- **Primera respuesta:** en 7 días como máximo, con si se ha podido reproducir el problema.
+- **Corrección:** un problema confirmado pasa por delante de cualquier otro trabajo. Si necesita más de 90 días, se explica el motivo en el reporte.
+- **Divulgación:** cuando sale la versión corregida se publica un aviso, con tu nombre si quieres. Hasta entonces, no difundas los detalles.
+
 ## Qué cubre
 
 Todo este repositorio, y en especial los puntos donde la promesa de Routejay podría romperse:

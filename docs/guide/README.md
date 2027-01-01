@@ -4,6 +4,7 @@
 
 Routejay is a desktop client for exploring and testing APIs. This guide covers what makes it different and the few things you may need to set up. *Help › Documentation* in the app opens this page.
 
+- [Opening it for the first time](#opening-it-for-the-first-time)
 - [The local-first promise](#the-local-first-promise)
 - [Your project next to your requests](#your-project-next-to-your-requests)
 - [Your coding agent](#your-coding-agent)
@@ -18,6 +19,22 @@ Routejay is a desktop client for exploring and testing APIs. This guide covers w
 - [OAuth2: the callback address](#oauth2-the-callback-address)
 - [Where everything lives on disk](#where-everything-lives-on-disk)
 - [Reporting a problem](#reporting-a-problem)
+
+## Opening it for the first time
+
+Download Routejay only from [its releases on GitHub](https://github.com/diegobarreramilla/routejay-pb/releases). The installers are not signed with an Apple or Microsoft certificate, so the system warns you the first time. Each release has a `SHA256SUMS` file. To check that your download is the published file, compare its line there with the result of:
+
+- **Linux:** `sha256sum <file>`
+- **macOS:** `shasum -a 256 <file>`
+- **Windows (PowerShell):** `Get-FileHash <file>`
+
+Then, if the sums match:
+
+- **macOS (beta).** The macOS version goes through automated tests but still needs thorough testing on real Macs: if something fails, [tell us](https://github.com/diegobarreramilla/routejay-pb/issues). Open the file, and close the warning that says Apple could not check it. Go to *System Settings › Privacy & Security*, scroll down to the message about Routejay and choose **Open Anyway**. The button is there for about an hour after the attempt. macOS may ask once for the installer and once more for the app.
+- **Windows.** If *Windows protected your PC* appears, choose **More info** and then **Run anyway**.
+- **Linux.** Make the AppImage executable before opening it: `chmod +x routejay_*.AppImage`. The `.deb` and `.rpm` packages install with your system's package manager.
+
+Do not turn Gatekeeper or SmartScreen off for Routejay: these steps allow this app and nothing else.
 
 ## The local-first promise
 

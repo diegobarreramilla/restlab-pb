@@ -33,7 +33,7 @@
     "graphql-yoga": "6.0.1",
     "http-proxy": "^1.18.1",
     "js-md4": "^0.3.2",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "jsonwebtoken": "^9.0.3",
     "lodash": "4.18.1",
     "multer": "2.5.0",

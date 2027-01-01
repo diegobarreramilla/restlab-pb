@@ -31,7 +31,7 @@
     "@routejay/schema-types": "0.0.1",
     "babel-jest": "^29.7.0",
     "jest": "^29.2.0",
-    "js-yaml": "4.3.2",
+    "js-yaml": "4.3.3",
     "rimraf": "^3.0.2",
     "rollup": "3.30.0",
     "rollup-plugin-peer-deps-external": "^2.2.4",

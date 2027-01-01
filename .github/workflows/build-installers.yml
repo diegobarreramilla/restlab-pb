@@ -35,7 +35,7 @@ jobs:
             os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Check the tag matches the app version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -53,9 +53,9 @@ jobs:
       - name: Build the web app
         run: npm run build:web
 
-      - name: Install rpm tooling
+      - name: Install rpm tooling and a virtual screen
         if: matrix.name == 'linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm
+        run: sudo apt-get update && sudo apt-get install -y rpm xvfb dbus-x11
 
       # build-electron.js copies the web build into the electron package and runs
       # the platform's default target (AppImage, dmg/zip or nsis).
@@ -81,11 +81,24 @@ jobs:
           npm run dist:rpm --workspace=packages/routejay-electron -- --publish never
           cp "${RUNNER_TEMP}/latest-linux.yml" packages/routejay-electron/out/latest-linux.yml
 
+      # A package can build and still not start. The Electron sandbox needs its helper owned by root on Ubuntu.
+      - name: Open the packaged app (Linux)
+        if: matrix.name == 'linux'
+        run: |
+          sandbox=packages/routejay-electron/out/linux-unpacked/chrome-sandbox
+          sudo chown root:root "$sandbox"
+          sudo chmod 4755 "$sandbox"
+          xvfb-run dbus-run-session -- node scripts/check-packaged-app.js
+
+      - name: Open the packaged app
+        if: matrix.name != 'linux'
+        run: node scripts/check-packaged-app.js
+
       - name: List installers
         shell: bash
         run: ls -la packages/routejay-electron/out/routejay_*
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: installers-${{ matrix.name }}
           path: |
@@ -111,12 +124,12 @@ jobs:
       contents: write
     steps:
       # Checkout first: it cleans the workspace, which would delete the downloaded installers.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Setup Node Dependencies
         uses: ./.github/actions/common/setup-node-deps
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: installers-*
           path: installers
@@ -124,7 +137,7 @@ jobs:
 
       # The list of components shipped in the app (CycloneDX), for anyone who wants to check what they install.
       - name: Software bill of materials
-        run: npx --yes @cyclonedx/cyclonedx-npm@7 --ignore-npm-errors --omit dev --workspace packages/routejay-electron --output-format JSON --output-file installers/routejay_${GITHUB_REF_NAME#v}_sbom.cdx.json
+        run: npx --no-install cyclonedx-npm --ignore-npm-errors --omit dev --workspace packages/routejay-electron --output-format JSON --output-file installers/routejay_${GITHUB_REF_NAME#v}_sbom.cdx.json
 
       - name: Checksums
         working-directory: installers

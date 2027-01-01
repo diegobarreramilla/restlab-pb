@@ -29,7 +29,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
       - name: Install System Dependencies (Ubuntu)
         if: matrix.os-name == 'ubuntu'
@@ -58,7 +58,7 @@ jobs:
           update-baseline: ${{ github.event.inputs.update-baseline || 'false' }}
 
       - name: Upload Benchmark Results
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: ${{ !cancelled() }}
         with:
           name: benchmark-results-${{ matrix.os-name }}
@@ -78,7 +78,7 @@ jobs:
       - name: Comment Benchmark Results on PR
         if: github.event_name == 'pull_request' && !cancelled()
         continue-on-error: true
-        uses: actions/github-script@v7
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.1.0
         with:
           script: |
             const run = require('./tests/benchmarks/utils/pr-comment.js');

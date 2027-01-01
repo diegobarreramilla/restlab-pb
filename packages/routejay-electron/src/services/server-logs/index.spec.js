@@ -8,7 +8,8 @@ const { createServerLogCollector, MAX_LINES, REQUEST_ID_HEADER } = require('./in
 const { locateInProject, canOpenWithDefaultProgram } = require('./locate');
 const { createServerLogHandlers } = require('../../ipc/server-logs');
 
-const makeTempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'server-logs-'));
+// macOS hands out /var/…, a link to /private/var/…, and the app answers with the real path
+const makeTempDir = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'server-logs-')));
 const removeDir = (dir) => fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
 
 describe('server log sources', () => {

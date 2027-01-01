@@ -79,6 +79,8 @@ test.describe('Appearance', () => {
     const app = await launchElectronApp({ userDataPath });
     const page = await waitForReadyPage(app);
     const { appearance } = buildPreferencesLocators(page);
+    // The app keeps the window opaque when the system asks for less transparency, as GitHub's Macs do.
+    test.skip(await app.evaluate(({ nativeTheme }) => nativeTheme.prefersReducedTransparency), 'the system reduces transparency');
     const windowTranslucent = (windowPage) => windowPage.evaluate(() => window.ipcRenderer.invoke('renderer:get-window-translucency'));
 
     await test.step('the setting is saved but the open window stays opaque', async () => {

@@ -2,9 +2,9 @@
 
 [English](../../publishing.md) | **Español**
 
-Routejay no tiene todavía una versión publicada ni está en ningún gestor de paquetes. Los primeros instaladores (Linux primero) están previstos en el roadmap §8.2, con sumas de comprobación y un SBOM para cada descarga.
+El único canal oficial son [las versiones de este repositorio](https://github.com/diegobarreramilla/routejay-pb/releases): instaladores para Windows, macOS y Linux, con un archivo `SHA256SUMS` y un SBOM para cada versión. La primera aún no ha salido.
 
-Hasta entonces, no publiques compilaciones de Routejay en gestores de paquetes ni tiendas de aplicaciones. Cuando haya versiones, este archivo indicará los canales oficiales.
+Routejay no está en ningún gestor de paquetes ni tienda de aplicaciones. No publiques ahí compilaciones suyas: nadie podría distinguirlas de una oficial. Un canal nuevo se anunciará antes aquí.
 
 #### Notas de versión que lee Routejay
 
