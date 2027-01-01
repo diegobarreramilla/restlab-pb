@@ -3,11 +3,14 @@ import styled from 'styled-components';
 const StyledWrapper = styled.nav`
   display: flex;
   flex-direction: column;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   padding: 6px 8px 14px;
 
   .module-row {
     position: relative;
+    flex-shrink: 0;
   }
 
   .module {
@@ -53,6 +56,8 @@ const StyledWrapper = styled.nav`
   }
 
   &.inline {
+    flex: 0 0 auto;
+    overflow: visible;
     flex-direction: row;
     align-items: center;
     padding: 0;

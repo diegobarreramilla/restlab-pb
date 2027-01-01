@@ -51,9 +51,13 @@ const Wrapper = styled.div`
     background-color: ${(props) => props.theme.sidebar.bg};
     overflow: hidden;
 
+    /* In a short window, as with the console open, the modules above scroll so that these keep some rows. */
     .sidebar-sections-container {
       display: flex;
       flex-direction: column;
+      flex: 1 1 0%;
+      min-height: min(190px, 65%);
+      overflow: hidden;
     }
 
     .sidebar-sections {
