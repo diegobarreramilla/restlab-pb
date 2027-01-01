@@ -50,7 +50,9 @@ const ResponsiveTabs = ({
 
     const containerWidth = container.offsetWidth;
     // The right content may be squeezed below its natural width (it never covers the tabs); measure what it needs.
-    const rightContentWidth = rightContentRef?.current?.scrollWidth + 20 || 0;
+    const shortenedWidth = Array.from(rightContentRef?.current?.querySelectorAll('[data-shortens]') || [])
+      .reduce((total, element) => total + element.scrollWidth - element.clientWidth, 0);
+    const rightContentWidth = rightContentRef?.current?.scrollWidth + shortenedWidth + 20 || 0;
     const availableWidth = containerWidth - rightContentWidth - DROPDOWN_WIDTH;
 
     const visible = [];
