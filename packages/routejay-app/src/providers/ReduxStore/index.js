@@ -12,6 +12,7 @@ import apiSpecReducer from './slices/apiSpec';
 import openapiSyncReducer from './slices/openapi-sync';
 import mockServerReducer from './slices/mock-server/index';
 import chatReducer from './slices/chat';
+import codeTraceReducer from './slices/code-trace';
 import collectionMigrationReducer from './slices/collection-migration';
 import { draftDetectMiddleware } from './middlewares/draft/middleware';
 import { autosaveMiddleware } from './middlewares/autosave/middleware';
@@ -41,6 +42,7 @@ export const store = configureStore({
     openapiSync: openapiSyncReducer,
     mockServer: mockServerReducer,
     chat: chatReducer,
+    codeTrace: codeTraceReducer,
     collectionMigration: collectionMigrationReducer
   },
   middleware: (getDefaultMiddleware) =>
