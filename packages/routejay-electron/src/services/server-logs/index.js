@@ -12,6 +12,8 @@ const REQUEST_ID_HEADER = 'X-Request-Id';
 const MARK_TTL_MS = 10 * 60 * 1000;
 const MAX_MARKS = 500;
 
+const READERS = { docker: readDockerLogs };
+
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // A stack trace names the request only on its first line, so an indented line goes with the line before it.
@@ -39,7 +41,7 @@ const limitLines = (lines) => {
  * Nothing is watched in between: a container's logs are asked for by time and a file is read from the size
  * it had at the mark.
  */
-const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_MS, readDocker = readDockerLogs } = {}) => {
+const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_MS, readers = READERS } = {}) => {
   const marks = new Map();
 
   const forgetOldMarks = () => {
@@ -63,6 +65,10 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     return { markId: id, requestIdHeader: source.requestIdHeader ? REQUEST_ID_HEADER : null };
   };
 
+  const read = ({ source, startedAt, fileOffset }) => (source.type === 'file'
+    ? readFileSince(source.path, fileOffset)
+    : readers[source.type]({ source, since: startedAt - CLOCK_SLACK_MS, until: now() + CLOCK_SLACK_MS }));
+
   // `requestIdSent: false` when the request went out with the user's own id header instead of ours.
   const collect = async (markId, { requestIdSent = true } = {}) => {
     const entry = marks.get(markId);
@@ -70,11 +76,8 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     marks.delete(markId);
 
     await wait(settleMs);
-    const { source, startedAt, fileOffset } = entry;
     const requestId = requestIdSent ? entry.requestId : null;
-    const result = source.type === 'docker'
-      ? await readDocker({ container: source.container, since: startedAt - CLOCK_SLACK_MS, until: now() + CLOCK_SLACK_MS })
-      : readFileSince(source.path, fileOffset);
+    const result = await read(entry);
 
     const marked = requestId ? markRequestLines(result.lines, requestId) : result.lines;
     const { lines, truncated } = limitLines(marked);

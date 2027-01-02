@@ -1,36 +1,9 @@
-const { execFile } = require('child_process');
+const { runTool, splitTimestamp, LOCAL_TIMEOUT_MS } = require('./tool');
 const { CONTAINER_NAME } = require('./sources');
-const { waitForShellEnv } = require('../../store/shell-env-state');
 
-const DOCKER_TIMEOUT_MS = 5000;
-const DOCKER_MAX_BUFFER = 8 * 1024 * 1024;
-
-// An app opened from the macOS Finder starts without the PATH of the user's shell, where `docker` lives.
-const runDocker = async (args) => {
-  await waitForShellEnv();
-  return execDocker(args);
-};
-
-const execDocker = (args) => new Promise((resolve, reject) => {
-  execFile('docker', args, { timeout: DOCKER_TIMEOUT_MS, maxBuffer: DOCKER_MAX_BUFFER, windowsHide: true }, (error, stdout, stderr) => {
-    // Past the buffer docker's output is cut; what arrived is still the start of the window.
-    if (error && error.code === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER') {
-      resolve({ stdout, stderr, truncated: true });
-      return;
-    }
-    if (error) {
-      error.stderr = stderr;
-      reject(error);
-      return;
-    }
-    resolve({ stdout, stderr });
-  });
-});
+const runDocker = (args) => runTool('docker', args, { timeout: LOCAL_TIMEOUT_MS });
 
 const toDockerTime = (ms) => (ms / 1000).toFixed(3);
-
-// `docker logs --timestamps` prefixes every line with an RFC 3339 time with nanoseconds.
-const TIMESTAMPED_LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2}) ?(.*)$/;
 
 // A line without a timestamp takes the time of the line before it, so sorting keeps it where it was written.
 const parseDockerLines = (output, stream) => {
@@ -38,15 +11,10 @@ const parseDockerLines = (output, stream) => {
   let previousTime = null;
   for (const raw of output.split(/\r\n|\r|\n/)) {
     if (!raw) continue;
-    const match = TIMESTAMPED_LINE.exec(raw);
-    if (!match) {
-      lines.push({ time: previousTime, stream, text: raw });
-      continue;
-    }
-    const [, seconds, fraction = '', zone, text] = match;
-    const time = Date.parse(`${seconds}.${(fraction + '000').slice(0, 3)}${zone}`);
-    previousTime = Number.isNaN(time) ? previousTime : time;
-    lines.push({ time: previousTime, stream, text });
+    // `docker logs --timestamps` starts every line with its time.
+    const stamped = splitTimestamp(raw);
+    previousTime = stamped?.time ?? previousTime;
+    lines.push({ time: previousTime, stream, text: stamped ? stamped.text : raw });
   }
   return lines;
 };
@@ -65,7 +33,7 @@ const describeDockerError = (error) => {
  * The lines a container wrote between two moments. stdout and stderr come back on separate pipes, so they
  * are merged again by their timestamps.
  */
-const readDockerLogs = async ({ container, since, until }, run = runDocker) => {
+const readDockerLogs = async ({ source: { container }, since, until }, run = runDocker) => {
   if (!CONTAINER_NAME.test(container)) {
     return { lines: [], error: 'invalid-source' };
   }

@@ -48,10 +48,13 @@ export const chooseServerLogFile = async (collectionPath, requestIdHeader) =>
 /** The containers Docker is running now, or the reason it could not say. */
 export const listDockerContainers = () => callIpc('renderer:server-logs:list-containers');
 
+const DESCRIPTIONS = {
+  docker: ({ container }, t) => t('SERVER_LOGS.SOURCE_DOCKER', { container }),
+  file: ({ path }, t) => t('SERVER_LOGS.SOURCE_FILE', { file: path.split(/[\\/]/).filter(Boolean).pop() })
+};
+
 /** "container api" or "file api.log", in the interface language. */
-export const describeServerLogSource = (source, t) => (source.type === 'docker'
-  ? t('SERVER_LOGS.SOURCE_DOCKER', { container: source.container })
-  : t('SERVER_LOGS.SOURCE_FILE', { file: source.path.split(/[\\/]/).filter(Boolean).pop() }));
+export const describeServerLogSource = (source, t) => DESCRIPTIONS[source.type](source, t);
 
 /**
  * Opens a code location the server reported, inside the project linked to the collection, in the system's
