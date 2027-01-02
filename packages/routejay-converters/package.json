@@ -19,7 +19,7 @@
     "prepack": "npm run test && npm run build"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.9",
+    "@babel/parser": "^8.1.9",
     "@routejay/common": "^0.1.0",
     "@routejay/schema": "^0.7.0",
     "js-yaml": "4.3.3",
