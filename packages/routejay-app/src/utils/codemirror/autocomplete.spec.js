@@ -1,4 +1,4 @@
-const { describe, it, expect, jest, beforeEach, afterEach } = require('@jest/globals');
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 let _changeGeneration = 0;
 
@@ -17,9 +17,7 @@ const _mockedCodemirror = {
   state: {}
 };
 
-jest.mock('codemirror', () => {
-  return _mockedCodemirror;
-});
+jest.doMock('codemirror', () => _mockedCodemirror);
 
 // Import the functions to test
 import {

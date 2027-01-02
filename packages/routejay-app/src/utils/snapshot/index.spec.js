@@ -1,4 +1,4 @@
-const { describe, it, expect, jest } = require('@jest/globals');
+import { describe, it, expect, jest } from '@jest/globals';
 
 jest.mock('nanoid', () => {
   let counter = 0;
@@ -1005,7 +1005,6 @@ describe('active tab matching', () => {
 
 describe('getActiveTabFromSnapshot', () => {
   beforeEach(() => {
-    global.window = global.window || {};
     global.window.ipcRenderer = {
       invoke: jest.fn()
     };
@@ -1064,15 +1063,13 @@ describe('getActiveTabFromSnapshot', () => {
 
 describe('hydrateCollectionTabs', () => {
   beforeEach(() => {
-    global.window = {
-      ipcRenderer: {
-        invoke: jest.fn().mockResolvedValue(null)
-      }
+    window.ipcRenderer = {
+      invoke: jest.fn().mockResolvedValue(null)
     };
   });
 
   afterEach(() => {
-    delete global.window;
+    delete window.ipcRenderer;
   });
 
   it('does not restore tabs when snapshot has no tab state', async () => {
@@ -1274,15 +1271,13 @@ describe('hydrateCollectionTabs', () => {
 
 describe('getActiveTabFromSnapshot', () => {
   beforeEach(() => {
-    global.window = {
-      ipcRenderer: {
-        invoke: jest.fn().mockResolvedValue(null)
-      }
+    window.ipcRenderer = {
+      invoke: jest.fn().mockResolvedValue(null)
     };
   });
 
   afterEach(() => {
-    delete global.window;
+    delete window.ipcRenderer;
   });
 
   it('ignores a legacy v4 migration active tab snapshot', async () => {

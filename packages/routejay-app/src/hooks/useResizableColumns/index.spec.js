@@ -1,4 +1,4 @@
-const { describe, it, expect, jest, beforeEach } = require('@jest/globals');
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { render, act } from '@testing-library/react';
 import React from 'react';
 import { useResizableColumns, COLUMN_RESIZE_CURSOR_CLASS } from './index';

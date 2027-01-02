@@ -1,4 +1,4 @@
-const { describe, it, expect, beforeEach, afterEach, jest } = require('@jest/globals');
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { renderHook, act } from '@testing-library/react';
 import { useRef } from 'react';
 import { useDragResize } from './index';

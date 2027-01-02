@@ -1,8 +1,8 @@
-const { describe, it, expect, jest, beforeEach } = require('@jest/globals');
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 const measureReduxDispatch = jest.fn((_actionType, run) => run());
 
-jest.mock('utils/benchmark', () => ({
+jest.doMock('utils/benchmark', () => ({
   measureReduxDispatch: (...args) => measureReduxDispatch(...args)
 }));
 
