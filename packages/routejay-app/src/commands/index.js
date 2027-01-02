@@ -4,25 +4,18 @@ import { v4 as uuid } from 'uuid';
 import {
   findCollectionByUid,
   findItemInCollection,
-  flattenItems,
-  isItemARequest,
-  hasRequestChanges,
-  findEnvironmentInCollection
+  flattenItems
 } from 'utils/collections';
 import { addTab, focusTab, reorderTabs, splitWorkArea, focusOtherPane, closeSplit } from 'providers/ReduxStore/slices/tabs';
 import { selectSplit } from 'src/selectors/tab';
 import { updateSettingsSelectedTab, toggleCollectionFileMode } from 'providers/ReduxStore/slices/collections';
 import {
-  saveMultipleRequests,
-  saveMultipleCollections,
-  saveMultipleFolders,
-  saveEnvironment,
+  saveCollectionChanges,
   reopenClosedTab
 } from 'providers/ReduxStore/slices/collections/actions';
 import { toggleSidebarCollapse, savePreferences } from 'providers/ReduxStore/slices/app';
 import { setLocalStorageValue, SIDEBAR_COLLAPSED_KEY } from 'utils/common/localStorage';
 import { openDevtoolsAndSwitchToTerminal } from 'utils/terminal';
-import { isEnvironmentValidationError } from 'utils/environments';
 import { resolveMockServerInstance, openMockServerDashboard } from 'utils/mock-server/mock-server-instances';
 import i18n from 'src/i18n';
 
@@ -136,35 +129,7 @@ const openCollectionTab = (type, tabUid = () => uuid()) => ({ getState, dispatch
 
 const saveAllTabs = ({ getState, dispatch }) => {
   const collection = getActiveCollection(getState());
-  if (!collection) return;
-  const collectionUid = collection.uid;
-
-  if (collection.environmentsDraft) {
-    const { environmentUid, variables } = collection.environmentsDraft;
-    if (findEnvironmentInCollection(collection, environmentUid) && variables) {
-      dispatch(saveEnvironment(variables, environmentUid, collectionUid)).catch((err) =>
-        toast.error(isEnvironmentValidationError(err) ? err.message : i18n.t('COMMANDS.FAILED_TO_SAVE_ENVIRONMENT'))
-      );
-    }
-  }
-
-  const items = flattenItems(collection.items);
-  const requestDrafts = items
-    .filter((item) => isItemARequest(item) && hasRequestChanges(item))
-    .map((item) => ({ ...item, collectionUid }));
-  const folderDrafts = items
-    .filter((item) => item.type === 'folder' && item.draft)
-    .map((folder) => ({ folderUid: folder.uid, collectionUid }));
-
-  if (collection.draft) {
-    dispatch(saveMultipleCollections([{ collectionUid }]));
-  }
-  if (folderDrafts.length) {
-    dispatch(saveMultipleFolders(folderDrafts));
-  }
-  if (requestDrafts.length) {
-    dispatch(saveMultipleRequests(requestDrafts));
-  }
+  if (collection) dispatch(saveCollectionChanges(collection.uid));
 };
 
 // focusedSidebarPath: null when the sidebar has no focus, '' when a request has it, a path for a folder or collection.

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import useServerLogSource, { setServerLogSource, chooseServerLogFile, listDockerContainers } from 'hooks/useServerLogSource';
-import { serverLogErrorKey } from 'utils/server-logs';
+import useServerLogSource, { setServerLogSource, chooseServerLogFile } from 'hooks/useServerLogSource';
+import DockerSources from './DockerSources';
 import StyledWrapper from './StyledWrapper';
 
 /**
@@ -13,12 +13,13 @@ import StyledWrapper from './StyledWrapper';
 const ServerLogSourcePicker = ({ collection, localPort = null, onChosen, dockerTestId, fileTestId, children }) => {
   const { t } = useTranslation();
   const source = useServerLogSource(collection);
-  const [containers, setContainers] = useState(null);
+  // How many times the containers were asked for since the last choice; each one lists them again.
+  const [timesAsked, setTimesAsked] = useState(0);
 
   const saveWith = async (saveSource) => {
     try {
       const saved = await saveSource();
-      setContainers(null);
+      setTimesAsked(0);
       if (saved) onChosen?.(saved);
     } catch (error) {
       toast.error(t('SERVER_LOGS.SAVE_FAILED'));
@@ -31,40 +32,16 @@ const ServerLogSourcePicker = ({ collection, localPort = null, onChosen, dockerT
     const saved = await chooseServerLogFile(collection.pathname, requestIdHeader);
     return saved?.type === 'file' && saved.path !== source?.path ? saved : null;
   });
-  const chooseContainer = (container) => saveWith(() => setServerLogSource(collection.pathname, { type: 'docker', container, requestIdHeader }));
-
-  const showContainers = async () => {
-    setContainers({ loading: true });
-    setContainers(await listDockerContainers().catch(() => ({ containers: [], error: 'docker-failed' })));
-  };
-
-  const answersHere = (container) => localPort !== null && container.ports.includes(localPort);
-  const listed = containers?.containers ? [...containers.containers].sort((a, b) => Number(answersHere(b)) - Number(answersHere(a))) : [];
+  const add = (chosen) => saveWith(() => setServerLogSource(collection.pathname, { ...chosen, requestIdHeader }));
 
   return (
     <StyledWrapper>
       <div className="picker-actions">
-        <button type="button" onClick={showContainers} data-testid={dockerTestId}>{t('SERVER_LOGS.CHOOSE_DOCKER')}</button>
+        <button type="button" onClick={() => setTimesAsked(timesAsked + 1)} data-testid={dockerTestId}>{t('SERVER_LOGS.CHOOSE_DOCKER')}</button>
         <button type="button" onClick={chooseFile} data-testid={fileTestId}>{t('SERVER_LOGS.CHOOSE_FILE')}</button>
         {children}
       </div>
-      {containers && (
-        <div className="picker-containers" data-testid="server-logs-containers">
-          {containers.loading && t('SERVER_LOGS.CONTAINERS_LOADING')}
-          {containers.error && t(serverLogErrorKey(containers.error), { defaultValue: t('SERVER_LOGS.ERROR_DOCKER_FAILED') })}
-          {!containers.loading && !containers.error && listed.length === 0 && t('SERVER_LOGS.CONTAINERS_NONE')}
-          {listed.length > 0 && (
-            <div className="picker-list">
-              {listed.map((container) => (
-                <button key={container.name} type="button" onClick={() => chooseContainer(container.name)} data-testid="server-logs-container">
-                  {container.name}
-                  {answersHere(container) && <span className="picker-hint"> · {t('SERVER_LOGS.CONTAINER_FOR_PORT', { port: localPort })}</span>}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      {timesAsked > 0 && <DockerSources key={timesAsked} localPort={localPort} onChoose={add} />}
     </StyledWrapper>
   );
 };

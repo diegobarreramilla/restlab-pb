@@ -23,27 +23,6 @@ const StyledWrapper = styled.div`
     flex-shrink: 0;
   }
 
-  .mixer-sides {
-    display: flex;
-    border: 1px solid ${(props) => props.theme.input.border};
-    border-radius: 6px;
-    overflow: hidden;
-  }
-
-  .mixer-side {
-    padding: 2px 10px;
-    border: none;
-    background: transparent;
-    color: ${(props) => props.theme.colors.text.muted};
-    font-size: var(--t-font-size-sm);
-    cursor: pointer;
-
-    &.chosen {
-      background: ${(props) => props.theme.colors.accent};
-      color: ${(props) => props.theme.colors.text.white};
-    }
-  }
-
   .mixer-why {
     font-size: var(--t-font-size-sm);
     color: ${(props) => props.theme.colors.text.muted};

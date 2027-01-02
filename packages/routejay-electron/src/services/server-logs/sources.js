@@ -11,17 +11,19 @@ const FILE_NAME = 'server-log-sources.json';
 // Docker's own rule for container names, which also keeps a value starting with "-" from reading as a flag.
 const CONTAINER_NAME = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,254}$/;
 
-// `requestIdHeader`: each request also carries an X-Request-Id, so the lines that mention it can be told apart.
+const SOURCE_TYPES = {
+  docker: ({ container }) => typeof container === 'string' && CONTAINER_NAME.test(container) && { container },
+  file: ({ path: filePath }) => typeof filePath === 'string' && path.isAbsolute(filePath) && { path: filePath }
+};
+
+/**
+ * A source with only the settings of its type, or null when one of them is not valid. `requestIdHeader`: each
+ * request also carries an X-Request-Id, so the lines that mention it can be told apart.
+ */
 const normalizeSource = (source) => {
-  if (!source || typeof source !== 'object') return null;
-  const requestIdHeader = source.requestIdHeader === true;
-  if (source.type === 'docker' && typeof source.container === 'string' && CONTAINER_NAME.test(source.container)) {
-    return { type: 'docker', container: source.container, requestIdHeader };
-  }
-  if (source.type === 'file' && typeof source.path === 'string' && path.isAbsolute(source.path)) {
-    return { type: 'file', path: source.path, requestIdHeader };
-  }
-  return null;
+  if (!source || typeof source !== 'object' || !Object.hasOwn(SOURCE_TYPES, source.type)) return null;
+  const settings = SOURCE_TYPES[source.type](source);
+  return settings ? { type: source.type, ...settings, requestIdHeader: source.requestIdHeader === true } : null;
 };
 
 // Windows refuses to replace a file that an indexer or antivirus holds open for a moment.

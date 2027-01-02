@@ -461,24 +461,23 @@ export const compareWithDescription = (spec: Loose, items: Loose[], root?: Loose
     }
   }
 
-  const routes = [...operations.keys()];
-  if (spec['x-routejay-generated'] === true) {
-    const asWritten = compareRoutes(routes, items);
-    // Looking for a start is worth it only when most routes are left without a request
-    const outsideStart = asWritten.matches.length * 4 <= routes.length ? findOutsideStart(routes, items) : '';
-    if (!outsideStart) return { findings: asWritten.findings, outsideStart };
-    return { findings: findDrift(routes.map((route) => ({ ...route, path: `${outsideStart}${route.path === '/' ? '' : route.path}` })), items), outsideStart };
-  }
-
-  const { findings, matches } = compareRoutes(routes, items);
-
-  for (const { ref, request, settings, route } of matches) {
+  const isGenerated = spec['x-routejay-generated'] === true;
+  const contractFindings = (matches: DriftMatch[]): DriftFinding[] => matches.flatMap(({ ref, request, settings, route }) => {
     const { pathItem, operation } = operations.get(route)!;
-    if (operation['x-routejay-generated'] === true) continue;
+    const isFromCode = isGenerated || operation['x-routejay-generated'] === true;
+    if (isFromCode) return [];
     const changes = compareWithOperation(spec, pathItem, operation, request, [root?.request, ...settings]);
-    if (changes.length) findings.push({ kind: 'contract', request: ref, route, changes });
-  }
-  return { findings, outsideStart: '' };
+    return changes.length ? [{ kind: 'contract' as const, request: ref, route, changes }] : [];
+  });
+
+  const routes = [...operations.keys()];
+  const asWritten = compareRoutes(routes, items);
+  // Looking for a start is worth it only when most routes are left without a request
+  const outsideStart = isGenerated && asWritten.matches.length * 4 <= routes.length ? findOutsideStart(routes, items) : '';
+  if (!outsideStart) return { findings: [...asWritten.findings, ...contractFindings(asWritten.matches)], outsideStart };
+
+  const withStart = routes.map((route) => ({ ...route, path: `${outsideStart}${route.path === '/' ? '' : route.path}` }));
+  return { findings: findDrift(withStart, items), outsideStart };
 };
 
 export interface DriftFix {

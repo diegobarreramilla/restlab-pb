@@ -55,7 +55,7 @@ describe('server log sources', () => {
 describe('docker logs', () => {
   it('keeps what arrived when docker wrote more than the buffer holds', async () => {
     const run = jest.fn().mockResolvedValue({ stdout: '2026-12-17T10:00:00.100000000Z first\n', stderr: '', truncated: true });
-    const result = await readDockerLogs({ container: 'api', since: 0, until: 1 }, run);
+    const result = await readDockerLogs({ source: { container: 'api' }, since: 0, until: 1 }, run);
     expect(result).toMatchObject({ truncated: true, error: null });
     expect(result.lines.map((line) => line.text)).toEqual(['first']);
   });
@@ -68,7 +68,7 @@ describe('docker logs', () => {
     const since = Date.parse('2026-12-17T10:00:00.000Z');
     const until = Date.parse('2026-12-17T10:00:01.000Z');
 
-    const { lines, error } = await readDockerLogs({ container: 'api', since, until }, run);
+    const { lines, error } = await readDockerLogs({ source: { container: 'api' }, since, until }, run);
 
     expect(run).toHaveBeenCalledWith(['logs', '--timestamps', '--since', (since / 1000).toFixed(3), '--until', (until / 1000).toFixed(3), 'api']);
     expect(error).toBeNull();
@@ -78,7 +78,7 @@ describe('docker logs', () => {
 
   it('never runs docker for a container name that is not one', async () => {
     const run = jest.fn();
-    expect(await readDockerLogs({ container: '-f', since: 0, until: 1 }, run)).toEqual({ lines: [], error: 'invalid-source' });
+    expect(await readDockerLogs({ source: { container: '-f' }, since: 0, until: 1 }, run)).toEqual({ lines: [], error: 'invalid-source' });
     expect(run).not.toHaveBeenCalled();
   });
 
@@ -91,7 +91,7 @@ describe('docker logs', () => {
     [{ stderr: 'something else' }, 'docker-failed']
   ])('names the failure %#', async (failure, expected) => {
     const run = jest.fn().mockRejectedValue(Object.assign(new Error('failed'), failure));
-    expect((await readDockerLogs({ container: 'api', since: 0, until: 1 }, run)).error).toBe(expected);
+    expect((await readDockerLogs({ source: { container: 'api' }, since: 0, until: 1 }, run)).error).toBe(expected);
   });
 
   it('lists running containers with the ports of this computer they answer on', async () => {
@@ -202,13 +202,13 @@ describe('server log collector', () => {
   it('asks docker for the window from just before the mark to the answer', async () => {
     let clock = 10_000;
     const readDocker = jest.fn().mockResolvedValue({ lines: [{ time: 10_100, stream: 'stdout', text: 'GET /' }], error: null });
-    const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, now: () => clock, readDocker });
+    const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, now: () => clock, readers: { docker: readDocker } });
 
     const { markId } = collector.mark('/c');
     clock = 10_400;
     const result = await collector.collect(markId);
 
-    expect(readDocker).toHaveBeenCalledWith({ container: 'api', since: 9_750, until: 10_650 });
+    expect(readDocker).toHaveBeenCalledWith({ source: { type: 'docker', container: 'api', requestIdHeader: false }, since: 9_750, until: 10_650 });
     expect(result.lines).toHaveLength(1);
   });
 
@@ -216,7 +216,7 @@ describe('server log collector', () => {
     const many = Array.from({ length: MAX_LINES + 5 }, (_, index) => ({ time: index, stream: 'stdout', text: String(index) }));
     many[many.length - 1].text = 'y'.repeat(5000);
     const readDocker = jest.fn().mockResolvedValue({ lines: many, error: null });
-    const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, readDocker });
+    const collector = createServerLogCollector({ sources: storeWith('/c', { type: 'docker', container: 'api' }), settleMs: 0, readers: { docker: readDocker } });
 
     const result = await collector.collect(collector.mark('/c').markId);
     expect(result.truncated).toBe(true);

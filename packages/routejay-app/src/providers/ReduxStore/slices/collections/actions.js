@@ -24,6 +24,8 @@ import {
   isItemAFolder,
   refreshUidsInItem,
   isItemARequest,
+  flattenItems,
+  hasRequestChanges,
   getAllVariables,
   transformRequestToSaveToFilesystem,
   transformCollectionRootToSave,
@@ -42,6 +44,7 @@ import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, s
 import { formatIpcError, isIpcErrorOfKind } from 'utils/common/error';
 import { callIpc } from 'utils/common/ipc';
 import { findAgentRequest, findLastFailure, isFailure, responseOutcome, sendFingerprint, sendProgress } from 'utils/agent-server';
+import { isEnvironmentValidationError } from 'utils/environments';
 import i18n from 'src/i18n';
 import { collectAgentReportRequest } from 'utils/agent-report';
 import { withServerLogs } from 'utils/agent-report/with-server-logs';
@@ -4330,6 +4333,35 @@ const findItemNow = (getState, collectionUid, itemUid) => {
   return item ? { collection, item } : null;
 };
 
+/** Saves everything of a collection that is changed and not on disk: its settings, folders, requests and environment. */
+export const saveCollectionChanges = (collectionUid) => async (dispatch, getState) => {
+  const collection = findCollectionByUid(getState().collections.collections, collectionUid);
+  if (!collection) return;
+  const saves = [];
+
+  if (collection.environmentsDraft) {
+    const { environmentUid, variables } = collection.environmentsDraft;
+    if (findEnvironmentInCollection(collection, environmentUid) && variables) {
+      saves.push(dispatch(saveEnvironment(variables, environmentUid, collectionUid)).catch((err) =>
+        toast.error(isEnvironmentValidationError(err) ? err.message : i18n.t('COMMANDS.FAILED_TO_SAVE_ENVIRONMENT'))
+      ));
+    }
+  }
+
+  const items = flattenItems(collection.items);
+  const requestDrafts = items
+    .filter((item) => isItemARequest(item) && hasRequestChanges(item))
+    .map((item) => ({ ...item, collectionUid }));
+  const folderDrafts = items
+    .filter((item) => item.type === 'folder' && item.draft)
+    .map((folder) => ({ folderUid: folder.uid, collectionUid }));
+
+  if (collection.draft) saves.push(dispatch(saveMultipleCollections([{ collectionUid }])));
+  if (folderDrafts.length) saves.push(dispatch(saveMultipleFolders(folderDrafts)));
+  if (requestDrafts.length) saves.push(dispatch(saveMultipleRequests(requestDrafts)));
+  await Promise.allSettled(saves);
+};
+
 // The request the agent names or, when it names none, the one the user has on screen.
 const findNamedOrOnScreen = ({ collections, tabs }, requestId) => findAgentRequest(collections.collections, requestId || tabs.activeTabUid);
 
@@ -4351,16 +4383,20 @@ const RERUN_ERRORS = {
   slow: 'The request did not finish in time.'
 };
 
-const writesInProduction = ({ app, globalEnvironments }, collection, item) => {
+/** Whether what is sent from a collection now goes to an environment marked as production, its own or a global one. */
+const isSendingToProduction = ({ app, globalEnvironments }, collection) => {
   const marks = app.productionMarks;
-  const isProduction = hasProductionGlobal(marks, getGlobalEnvironmentUids(globalEnvironments)) || isProductionEnvironment({
+  return hasProductionGlobal(marks, getGlobalEnvironmentUids(globalEnvironments)) || isProductionEnvironment({
     marks,
     folder: collection.pathname,
     environments: collection.environments,
     environment: findEnvironmentInCollection(collection, collection.activeEnvironmentUid)
   });
+};
+
+const writesInProduction = (state, collection, item) => {
   const { method, body } = (item.draft || item).request;
-  return isProduction && mayChangeData({ method, isGraphql: item.type === 'graphql-request', data: body?.graphql });
+  return isSendingToProduction(state, collection) && mayChangeData({ method, isGraphql: item.type === 'graphql-request', data: body?.graphql });
 };
 
 /**

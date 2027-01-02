@@ -34,7 +34,7 @@ const StyledWrapper = styled.div`
     }
   }
 
-  .picker-containers {
+  .picker-panel {
     margin-top: 0.375rem;
     overflow-wrap: anywhere;
   }
