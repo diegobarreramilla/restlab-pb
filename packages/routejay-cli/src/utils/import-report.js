@@ -1,4 +1,4 @@
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 
 const countItems = (items = []) => {
   return items.reduce((counts, item) => {

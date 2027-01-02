@@ -1,5 +1,5 @@
 const qs = require('qs');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const fs = require('fs');
 const { forOwn, each, extend, get, compact } = require('lodash');
 const prepareRequest = require('./prepare-request');

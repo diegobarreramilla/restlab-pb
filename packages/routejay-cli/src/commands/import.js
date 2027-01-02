@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL, fileURLToPath } = require('url');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const jsyaml = require('js-yaml');
 const axios = require('axios');
 const { openApiToRoutejayWithReport, wsdlToRoutejay, harToRoutejayWithReport, insomniaToRoutejayWithReport, postmanToRoutejay, postmanToRoutejayEnvironment } = require('@routejay/converters');

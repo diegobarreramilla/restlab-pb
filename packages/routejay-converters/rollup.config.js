@@ -56,6 +56,8 @@ module.exports = [
       typescript({
         tsconfig: './tsconfig.json',
         sourceMap: true,
+        declaration: false,
+        declarationMap: false,
         outDir: path.dirname(packageJson.main)
       }),
       terser({
@@ -86,6 +88,8 @@ module.exports = [
       typescript({
         tsconfig: './tsconfig.json',
         sourceMap: true,
+        declaration: false,
+        declarationMap: false,
         outDir: path.dirname(packageJson.module)
       }),
       terser({

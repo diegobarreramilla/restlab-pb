@@ -1,5 +1,5 @@
 const path = require('path');
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 
 // Repositories whose own configuration the user agreed to run. Kept by folder, on this machine only.
 let store = null;

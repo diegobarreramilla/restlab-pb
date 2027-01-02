@@ -1,5 +1,5 @@
 const _ = require('lodash');
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 const { valueToString } = require('@routejay/common/utils');
 const { encryptStringSafe } = require('../utils/encryption');
 

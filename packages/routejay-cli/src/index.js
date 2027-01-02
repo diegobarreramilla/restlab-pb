@@ -1,5 +1,5 @@
 const yargs = require('yargs');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const { initializeShellEnv } = require('@routejay/requests');
 
 const { CLI_EPILOGUE, CLI_VERSION } = require('./constants');

@@ -29,14 +29,14 @@ module.exports = [
         extensions: ['.css']
       }),
       commonjs(),
-      typescript({ tsconfig: "./tsconfig.json" }),
+      typescript({ tsconfig: "./tsconfig.json", declaration: false }),
       terser({
         maxWorkers: Math.max(1, os.availableParallelism())
       })
     ]
   },
   {
-    input: "dist/esm/index.d.ts",
+    input: "src/index.ts",
     output: [{ file: "dist/index.d.ts", format: "esm" }],
     plugins: [dts.default()],
   }

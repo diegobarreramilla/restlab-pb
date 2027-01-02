@@ -1,4 +1,4 @@
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 const { newToken } = require('../services/agent-server');
 const { encryptString, decryptString } = require('../utils/encryption');
 

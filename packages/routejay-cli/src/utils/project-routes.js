@@ -1,5 +1,5 @@
 const fs = require('fs');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const { readProjectRoutes, readDescriptionFile } = require('@routejay/io');
 const { EXIT_STATUS } = require('../constants');
 

@@ -5,10 +5,10 @@
 // A failure here is not a test to relax: it means a default changed and someone has to decide
 // whether that is what we want to ship.
 jest.mock('electron-store', () =>
-  jest.fn(() => ({
+  ({ default: jest.fn(() => ({
     get: jest.fn(),
     set: jest.fn()
-  }))
+  })) })
 );
 
 const { defaultPreferences } = require('./preferences');

@@ -1,4 +1,4 @@
-import { Variable, VariableTypedValue } from '@opencollection/types/common/variables';
+import type { Variable, VariableTypedValue } from '@opencollection/types/common/variables';
 import { FolderRequest as RoutejayFolderRequest } from '@routejay/schema-types/collection/folder';
 import { Variable as RoutejayVariable, Variables as RoutejayVariables } from '@routejay/schema-types/common/variables';
 import { uuid, ensureString } from '../../../utils';

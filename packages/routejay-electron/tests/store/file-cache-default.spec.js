@@ -1,10 +1,10 @@
 const mockFile = { content: {} };
 jest.mock('electron-store', () => {
   const { get, set } = require('lodash');
-  return jest.fn(() => ({
+  return { default: jest.fn(() => ({
     get: (key, fallback) => get(mockFile.content, key, fallback),
     set: (key, value) => set(mockFile.content, key, value)
-  }));
+  })) };
 });
 
 const startApp = (content = mockFile.content) => {

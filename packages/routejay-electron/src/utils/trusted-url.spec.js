@@ -2,7 +2,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const { isAppUrl, isTrustedSender, restrictIpcToAppFrames } = require('./trusted-url');
 
-jest.mock('electron-is-dev', () => false);
+jest.mock('electron-is-dev', () => ({ default: false }));
 
 const FILE_APP = pathToFileURL(path.resolve('/routejay/web/index.html')).href;
 const FILE_OTHER = pathToFileURL(path.resolve('/routejay/web/other.html')).href;

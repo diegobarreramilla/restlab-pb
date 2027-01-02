@@ -1,5 +1,5 @@
 const path = require('path');
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 
 /**
  * The hosts outside this machine that the user declared their own, per collection, so security probes may

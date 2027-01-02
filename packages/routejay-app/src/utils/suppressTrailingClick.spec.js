@@ -1,4 +1,4 @@
-const { describe, it, expect, jest } = require('@jest/globals');
+import { describe, it, expect, jest } from '@jest/globals';
 import { suppressTrailingClickOnce } from './suppressTrailingClick';
 
 const nextTick = () => new Promise((resolve) => setTimeout(resolve, 0));

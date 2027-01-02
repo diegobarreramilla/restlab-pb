@@ -1,4 +1,4 @@
-const { describe, it, expect, jest, beforeEach, afterEach } = require('@jest/globals');
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 describe('measureReduxDispatch', () => {
   let originalMemoryDescriptor;

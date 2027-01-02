@@ -1,6 +1,6 @@
 const path = require('path');
 const { format, fileURLToPath } = require('url');
-const isDev = require('electron-is-dev');
+const { default: isDev } = require('electron-is-dev');
 
 const getAppUrl = () => {
   const devPort = process.env.ROUTEJAY_DEV_PORT || 3000;

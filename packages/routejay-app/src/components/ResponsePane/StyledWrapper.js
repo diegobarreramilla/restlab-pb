@@ -19,6 +19,11 @@ const StyledWrapper = styled.div`
       min-width: 0;
       max-width: 100%;
       flex-shrink: 0;
+
+      /* However narrow the pane is, the tabs leave room for the actions menu and the gap before it. */
+      &:not(:last-child) {
+        max-width: calc(100% - 3.25rem);
+      }
     }
 
     div.tab {

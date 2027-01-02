@@ -17,15 +17,10 @@ jest.mock('utils/common/platform', () => ({
 // Mock requestAnimationFrame
 global.requestAnimationFrame = jest.fn((cb) => cb());
 
-// Mock window.ipcRenderer
-global.window = {
-  ...global.window,
-  ipcRenderer: {
-    openExternal: jest.fn()
-  },
-  addEventListener: jest.fn(),
-  removeEventListener: jest.fn()
-};
+// jsdom's window cannot be replaced, so only the parts under test are mocked
+window.ipcRenderer = { openExternal: jest.fn() };
+jest.spyOn(window, 'addEventListener').mockImplementation(() => {});
+jest.spyOn(window, 'removeEventListener').mockImplementation(() => {});
 
 describe('setupLinkAware', () => {
   let mockEditor;

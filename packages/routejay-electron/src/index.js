@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('node:child_process');
-const isDev = require('electron-is-dev');
+const { default: isDev } = require('electron-is-dev');
 const os = require('os');
 const { APP_NAME } = require('./branding');
 const { applyUserDataPath } = require('./utils/user-data-path');
@@ -30,7 +30,7 @@ if (isDev) {
 }
 
 const { BrowserWindow, app, session, Menu, globalShortcut, ipcMain, nativeTheme, shell } = require('electron');
-const { setContentSecurityPolicy } = require('electron-util');
+const { setContentSecurityPolicy } = require('electron-util/main');
 
 // NOTE(security): Must run before any ipcMain.handle/on registration below.
 restrictIpcToAppFrames(ipcMain);

@@ -11,10 +11,10 @@ jest.mock('electron', () => ({
 }));
 
 jest.mock('electron-store', () =>
-  jest.fn().mockImplementation(() => ({
+  ({ default: jest.fn().mockImplementation(() => ({
     get: (key, defaultValue) => defaultValue,
     set: jest.fn()
-  }))
+  })) })
 );
 
 jest.mock('../global-environments', () => ({

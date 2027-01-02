@@ -1,4 +1,4 @@
-const { describe, it, expect, jest } = require('@jest/globals');
+import { describe, it, expect, jest } from '@jest/globals';
 import { renderHook, act } from '@testing-library/react';
 import { useResizablePanel } from './index';
 

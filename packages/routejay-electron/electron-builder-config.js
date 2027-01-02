@@ -30,7 +30,8 @@ const config = {
       builtAt: new Date().toISOString()
     }
   },
-  electronVersion: '45.8.2',
+  // The one the tests run with, so that the installers never carry another
+  electronVersion: require('electron/package.json').version,
   // The native modules (@lydell/node-pty, native-reg) come with Node-API binaries for each system and processor,
   // which work in any Electron version. Rebuilding them would ask for Python and a C++ compiler.
   npmRebuild: false,
