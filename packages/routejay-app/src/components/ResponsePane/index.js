@@ -19,6 +19,7 @@ import { listComparableSends } from 'utils/response-compare';
 import ResponseErrorsIcon from './ResponseErrorsIcon';
 import StyledWrapper from './StyledWrapper';
 import ResponsePaneActions from './ResponsePaneActions';
+import useDiagnosis from 'hooks/useDiagnosis';
 import QueryResultTypeSelector from './QueryResult/QueryResultTypeSelector/index';
 import { useInitialResponseFormat, useResponsePreviewFormatOptions } from './QueryResult/index';
 import SkippedRequest from './SkippedRequest';
@@ -37,6 +38,7 @@ import { useTranslation } from 'react-i18next';
 
 const ResponseCompare = lazyScreen(() => import('./ResponseCompare'));
 const ServerLogs = lazyScreen(() => import('./ServerLogs'));
+const Diagnosis = lazyScreen(() => import('./Diagnosis'));
 
 // Width threshold for expanded right-side action buttons
 const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
@@ -87,6 +89,8 @@ const ResponsePane = ({ item, collection }) => {
       dispatch(updateResponseViewTab({ uid: item.uid, responseViewTab: initialTab }));
     }
   }, [contentType, initialFormat, initialTab, persistedFormat, persistedViewTab, focusedTab, item.uid, dispatch]);
+
+  const { isAvailable: hasDiagnosis } = useDiagnosis({ item, collection });
 
   const handleFormatChange = useCallback((newFormat) => {
     dispatch(updateResponseFormat({ uid: item.uid, responseFormat: newFormat }));
@@ -147,6 +151,7 @@ const ResponsePane = ({ item, collection }) => {
       },
       // Next to the response, so a narrow pane does not hide it in the overflow menu.
       ...(hasServerLogs ? [{ key: 'server', label: t('SERVER_LOGS.TAB'), indicator: serverLogErrors > 0 ? <sup className="ml-1 font-medium">{serverLogErrors}</sup> : null }] : []),
+      ...(hasDiagnosis ? [{ key: 'diagnosis', label: t('DIAGNOSIS.TAB'), indicator: null }] : []),
       {
         key: 'headers',
         label: t('COMMON.HEADERS'),
@@ -171,7 +176,7 @@ const ResponsePane = ({ item, collection }) => {
       },
       ...(canCompare ? [{ key: 'compare', label: t('RESPONSE_PANE.COMPARE'), indicator: null }] : [])
     ];
-  }, [canCompare, hasServerLogs, serverLogErrors, t, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
+  }, [canCompare, hasDiagnosis, hasServerLogs, serverLogErrors, t, responseHeadersCount, item.testResults, item.assertionResults, item.preRequestTestResults, item.postResponseTestResults]);
 
   const getTabPanel = (tab) => {
     switch (tab) {
@@ -213,6 +218,10 @@ const ResponsePane = ({ item, collection }) => {
       case 'server': {
         // The source can be removed while this tab is open; the response is what is left to show.
         return hasServerLogs ? <ServerLogs collection={collection} item={item} /> : getTabPanel('response');
+      }
+      case 'diagnosis': {
+        // The project can be unlinked while this tab is open.
+        return hasDiagnosis ? <Diagnosis item={item} collection={collection} /> : getTabPanel('response');
       }
       case 'tests': {
         return (
