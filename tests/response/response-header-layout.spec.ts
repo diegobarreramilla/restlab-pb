@@ -8,6 +8,8 @@ const COLLECTION = 'response-header-layout';
 const WINDOW_WIDTHS = [1400, 1120, 1000, 900];
 /** Narrower than this, the size and then the time give up their place to the status and the actions. */
 const WHOLE_FROM = 1120;
+/** The narrowest window that the app allows. */
+const NARROWEST = 700;
 
 /** What the header shows cut, covered or missing; an empty list means that everything can be read. */
 const headerProblems = (page: Page, whole: boolean) => page.getByTestId('response-pane-status').evaluate((status, whole) => {
@@ -65,6 +67,13 @@ test.describe('Response header', () => {
           await expect.poll(() => headerProblems(page, width >= WHOLE_FROM)).toEqual([]);
         });
       }
+
+      await test.step('The actions menu still opens in the narrowest window', async () => {
+        await setWindowContentSize(electronApp, page, { width: NARROWEST, height: 800 });
+        await page.getByTestId('response-actions-menu').click({ timeout: 5000 });
+        await expect(page.getByRole('menu')).toBeVisible();
+        await page.keyboard.press('Escape');
+      });
     } finally {
       await setWindowContentSize(electronApp, page, original);
       server.close();
