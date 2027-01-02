@@ -1,5 +1,5 @@
 const path = require('path');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const { compareWithDescription } = require('@routejay/common');
 const { proposeContractFix, proposeRequests, requestWithFix } = require('@routejay/converters');
 const { createCollectionJsonFromPathname, withPathnameAsUid } = require('../utils/collection');

@@ -1,7 +1,7 @@
 let mockStoreData = {};
 
 jest.mock('electron-store', () => {
-  return jest.fn().mockImplementation((opts = {}) => {
+  return { default: jest.fn().mockImplementation((opts = {}) => {
     mockStoreData = { ...(opts.defaults || {}) };
     return {
       get store() {
@@ -18,7 +18,7 @@ jest.mock('electron-store', () => {
         delete mockStoreData[key];
       }
     };
-  });
+  }) };
 });
 
 const snapshotManager = require('../../src/services/snapshot');

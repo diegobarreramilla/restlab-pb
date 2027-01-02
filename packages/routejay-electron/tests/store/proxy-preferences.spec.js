@@ -1,14 +1,14 @@
 let mockStoreData = {};
 
 jest.mock('electron-store', () => {
-  return jest.fn().mockImplementation((opts = {}) => {
+  return { default: jest.fn().mockImplementation((opts = {}) => {
     return {
       get: (key, fallback) => (key in mockStoreData ? mockStoreData[key] : fallback),
       set: (key, value) => {
         mockStoreData[key] = value;
       }
     };
-  });
+  }) };
 });
 
 const { getPreferences, savePreferences } = require('../../src/store/preferences');

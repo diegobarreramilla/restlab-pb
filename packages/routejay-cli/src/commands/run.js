@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { setTimeout } = require('node:timers/promises');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const path = require('path');
 const { forOwn, cloneDeep } = require('lodash');
 const { getRunnerSummary } = require('@routejay/common/runner');

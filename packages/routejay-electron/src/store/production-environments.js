@@ -1,4 +1,4 @@
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 const { utils: { productionFolderKey } } = require('@routejay/common');
 
 /**

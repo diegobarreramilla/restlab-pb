@@ -1,13 +1,13 @@
 let mockStoreData = {};
 
-jest.mock('electron-store', () => jest.fn().mockImplementation(() => ({
+jest.mock('electron-store', () => ({ default: jest.fn().mockImplementation(() => ({
   get store() {
     return mockStoreData;
   },
   set store(value) {
     mockStoreData = value;
   }
-})));
+})) }));
 
 const snapshotManager = require('../../src/services/snapshot');
 

@@ -15,7 +15,7 @@ jest.mock('electron', () => ({
 }));
 
 jest.mock('electron-store', () => {
-  return jest.fn().mockImplementation((opts = {}) => {
+  return { default: jest.fn().mockImplementation((opts = {}) => {
     const data = { ...(opts.defaults || {}) };
     return {
       get: (key, fallback) => (key in data ? data[key] : fallback),
@@ -23,7 +23,7 @@ jest.mock('electron-store', () => {
         data[key] = value;
       }
     };
-  });
+  }) };
 });
 
 const registerNetworkIpc = require('../../src/ipc/network/index');

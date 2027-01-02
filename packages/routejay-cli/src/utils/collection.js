@@ -5,7 +5,7 @@ const { getEffectiveTags, getFolderTags, getOwnTags, isPathIgnored, normalizeLin
 const { parseRequest, parseCollection, parseFolder } = require('@routejay/filestore');
 const { sortByNameThenSequence } = require('@routejay/common');
 const constants = require('../constants');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 
 const FORMAT_CONFIG = {
   yml: { ext: '.yml', collectionFile: 'opencollection.yml', folderFile: 'folder.yml' },

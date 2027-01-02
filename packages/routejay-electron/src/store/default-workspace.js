@@ -291,7 +291,7 @@ class DefaultWorkspaceManager {
   }
 
   async migrateFromPreferences(workspacePath, workspaceConfig) {
-    const Store = require('electron-store');
+    const { default: Store } = require('electron-store');
     const preferencesStore = new Store({ name: 'preferences' });
 
     try {
@@ -402,7 +402,7 @@ class DefaultWorkspaceManager {
       return false;
     }
 
-    const Store = require('electron-store');
+    const { default: Store } = require('electron-store');
     const preferencesStore = new Store({ name: 'preferences' });
     const lastOpenedCollections = preferencesStore.get('lastOpenedCollections', []);
     const globalEnvironments = globalEnvironmentsStore.getGlobalEnvironments();

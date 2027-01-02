@@ -2,12 +2,12 @@
 const mockSaved = {};
 
 jest.mock('electron-store', () =>
-  jest.fn(() => ({
+  ({ default: jest.fn(() => ({
     get: jest.fn((key, fallback) => (key in mockSaved ? JSON.parse(JSON.stringify(mockSaved[key])) : fallback)),
     set: jest.fn((key, value) => {
       mockSaved[key] = JSON.parse(JSON.stringify(value));
     })
-  }))
+  })) })
 );
 
 const { getPreferences } = require('./preferences');

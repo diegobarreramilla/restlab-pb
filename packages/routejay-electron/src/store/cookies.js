@@ -1,4 +1,4 @@
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 const { cookies: cookiesModule } = require('@routejay/requests');
 const { cookieJar } = cookiesModule;
 const { Cookie } = require('tough-cookie');

@@ -1,5 +1,5 @@
 const { app, ipcMain } = require('electron');
-const Store = require('electron-store');
+const { default: Store } = require('electron-store');
 const { preferencesUtil } = require('../store/preferences');
 const { checkForUpdates, getReleaseSource } = require('../ipc/updates');
 const { isPortable } = require('../utils/user-data-path');

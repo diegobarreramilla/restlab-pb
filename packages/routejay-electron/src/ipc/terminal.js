@@ -2,7 +2,7 @@ const { ipcMain } = require('electron');
 const pty = require('@lydell/node-pty');
 const os = require('os');
 const path = require('path');
-const isDev = require('electron-is-dev');
+const { default: isDev } = require('electron-is-dev');
 const { terminalEnv } = require('../utils/program-lookup');
 
 class TerminalManager {

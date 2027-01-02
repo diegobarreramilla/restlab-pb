@@ -1,5 +1,5 @@
 jest.mock('electron', () => ({ app: {}, ipcMain: { handle: jest.fn() } }));
-jest.mock('electron-store', () => jest.fn());
+jest.mock('electron-store', () => ({ default: jest.fn() }));
 jest.mock('../store/preferences', () => ({ getPreferences: jest.fn() }));
 
 const { buildDiagnostics, redactReportText } = require('./diagnostics');

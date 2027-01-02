@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const { routejayToOpenCollection } = require('@routejay/converters');
 const { generateApiDocs, getApiDocsFileName, resolveCollectionVersion, utils } = require('@routejay/common');
 const viewer = require('@routejay/common/api-docs-viewer');

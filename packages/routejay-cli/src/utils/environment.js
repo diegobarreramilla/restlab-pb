@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const chalk = require('chalk');
+const { default: chalk } = require('chalk');
 const { parseEnvironment } = require('@routejay/filestore');
 const { getEnvVars } = require('../utils/bru');
 const { resolveEnvironmentInheritance: resolveEnvironmentInheritanceCommon } = require('@routejay/common').utils;
