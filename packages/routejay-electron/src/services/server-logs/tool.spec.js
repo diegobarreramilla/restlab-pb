@@ -28,8 +28,10 @@ describe('runTool', () => {
 
 describe('splitTimestamp', () => {
   it('separates the time of a line from its text', () => {
-    expect(splitTimestamp('2026-12-17T10:00:00.123456789Z GET /')).toEqual({ time: Date.parse('2026-12-17T10:00:00.123Z'), text: 'GET /' });
-    expect(splitTimestamp('2026-12-17T10:00:00+02:00 GET /')).toEqual({ time: Date.parse('2026-12-17T08:00:00Z'), text: 'GET /' });
+    const time = Date.parse('2026-12-17T10:00:00.123Z');
+    expect(splitTimestamp('2026-12-17T10:00:00.123456789Z GET /')).toEqual({ time, exact: time + 0.456789, text: 'GET /' });
+    const whole = Date.parse('2026-12-17T08:00:00Z');
+    expect(splitTimestamp('2026-12-17T10:00:00+02:00 GET /')).toEqual({ time: whole, exact: whole, text: 'GET /' });
   });
 
   it('gives nothing for a line without a time', () => {

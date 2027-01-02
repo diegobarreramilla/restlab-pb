@@ -158,15 +158,15 @@ const Info = ({ collection }) => {
             </div>
           </div>
 
-          <div className="flex items-start group cursor-pointer" onClick={handleToggleShowShareCollectionModal(true)}>
+          <div className="flex items-start">
             <div className="icon-box share flex-shrink-0 p-3 rounded-lg">
               <IconShare className="w-5 h-5" stroke={1.5} />
             </div>
             <div className="ml-4 h-full flex flex-col justify-start">
               <div className="font-medium h-fit my-auto">{t('COMMON.SHARE')}</div>
-              <div className="group-hover:underline text-link">
+              <button type="button" className="hover:underline text-link text-left bg-transparent" onClick={handleToggleShowShareCollectionModal(true)}>
                 {t('COLLECTION_SETTINGS.SHARE_COLLECTION')}
-              </div>
+              </button>
             </div>
           </div>
           {showShareCollectionModal && <ShareCollection collectionUid={collection.uid} onClose={handleToggleShowShareCollectionModal(false)} />}
