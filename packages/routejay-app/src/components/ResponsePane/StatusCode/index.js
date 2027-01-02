@@ -8,9 +8,11 @@ const SIGNAL_CLASS_NAMES = { ok: 'text-ok', error: 'text-error' };
 
 const StatusCode = ({ status, statusText, isStreaming }) => {
   const { t } = useTranslation();
+  const phrase = statusText || statusCodePhraseMap[status];
+
   return (
-    <StyledWrapper className={`response-status-code ${SIGNAL_CLASS_NAMES[statusSignal(status)] || ''}`} data-testid="response-status-code">
-      {status} {statusText || statusCodePhraseMap[status]} {isStreaming ? t('RESPONSE_PANE.STREAMING') : null}
+    <StyledWrapper className={`response-status-code ${SIGNAL_CLASS_NAMES[statusSignal(status)] || ''}`} title={`${status} ${phrase || ''}`.trim()} data-testid="response-status-code" data-shortens>
+      {status} {phrase} {isStreaming ? t('RESPONSE_PANE.STREAMING') : null}
     </StyledWrapper>
   );
 };
