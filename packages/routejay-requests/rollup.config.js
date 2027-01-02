@@ -37,7 +37,7 @@ module.exports = [
       commonjs({
         transformMixedEsModules: true
       }),
-      typescript({ tsconfig: './tsconfig.json' }),
+      typescript({ tsconfig: './tsconfig.json', declaration: false }),
       terser({
         maxWorkers: Math.max(1, os.availableParallelism())
       })
@@ -46,5 +46,10 @@ module.exports = [
       isBuiltin(id)
       || id.startsWith('@routejay/')
       || ['axios', 'qs', 'ws', 'debug', 'shell-env', 'pac-resolver', 'quickjs-emscripten'].includes(id)
+  },
+  {
+    input: 'src/index.ts',
+    output: [{ file: 'dist/index.d.ts', format: 'esm' }],
+    plugins: [dts.default()]
   }
 ];

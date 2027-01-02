@@ -23,13 +23,14 @@ const makeLargeResponse = () =>
     responseTime: 12
   });
 
+// Keeps large buffers alive until the memory limit is reached. Doubling a string
+// does not reach it: the engine joins strings without copying them.
 const OOM_SCRIPT = `
   const body = res.getBody();
-  let blob = body;
-  for (let i = 0; i < 8; i++) {
-    blob = blob + blob;
+  const kept = [];
+  for (;;) {
+    kept.push(new ArrayBuffer(8 * 1024 * 1024));
   }
-  bru.setVar('len', blob.length);
 `;
 
 const makeBru = () =>
