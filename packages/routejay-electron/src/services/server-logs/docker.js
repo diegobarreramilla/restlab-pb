@@ -8,13 +8,13 @@ const toDockerTime = (ms) => (ms / 1000).toFixed(3);
 // A line without a timestamp takes the time of the line before it, so sorting keeps it where it was written.
 const parseDockerLines = (output, stream) => {
   const lines = [];
-  let previousTime = null;
+  let previous = { time: null, exact: null };
   for (const raw of output.split(/\r\n|\r|\n/)) {
     if (!raw) continue;
     // `docker logs --timestamps` starts every line with its time.
     const stamped = splitTimestamp(raw);
-    previousTime = stamped?.time ?? previousTime;
-    lines.push({ time: previousTime, stream, text: stamped ? stamped.text : raw });
+    if (stamped?.time) previous = stamped;
+    lines.push({ time: previous.time, exact: previous.exact, stream, text: stamped ? stamped.text : raw });
   }
   return lines;
 };
@@ -24,7 +24,7 @@ const describeDockerError = (error) => {
   if (error.killed) return 'docker-timeout';
   const stderr = String(error.stderr || '');
   if (/no such container/i.test(stderr)) return 'container-not-found';
-  if (/cannot connect to the docker daemon|is the docker daemon running|error during connect/i.test(stderr)) return 'docker-not-running';
+  if (/cannot connect to the docker daemon|is the docker daemon running|error during connect|failed to connect to the docker api/i.test(stderr)) return 'docker-not-running';
   if (/permission denied/i.test(stderr)) return 'docker-permission-denied';
   return 'docker-failed';
 };
@@ -41,7 +41,7 @@ const readDockerLogs = async ({ source: { container }, since, until }, run = run
   try {
     const { stdout, stderr, truncated = false } = await run(args);
     const lines = [...parseDockerLines(stdout, 'stdout'), ...parseDockerLines(stderr, 'stderr')];
-    lines.sort((a, b) => (a.time ?? Number.MIN_SAFE_INTEGER) - (b.time ?? Number.MIN_SAFE_INTEGER));
+    lines.sort((a, b) => (a.exact ?? 0) - (b.exact ?? 0));
     return { lines, truncated, error: null };
   } catch (error) {
     return { lines: [], error: describeDockerError(error) };

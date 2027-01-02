@@ -82,7 +82,7 @@ const createServerLogCollector = ({ sources, now = Date.now, settleMs = SETTLE_M
     const marked = requestId ? markRequestLines(result.lines, requestId) : result.lines;
     const { lines, truncated } = limitLines(marked);
     return {
-      lines,
+      lines: lines.map(({ exact, ...line }) => line),
       truncated: truncated || Boolean(result.truncated),
       error: result.error,
       matchedCount: requestId ? lines.filter((line) => line.matched).length : 0

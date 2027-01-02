@@ -29,13 +29,15 @@ const runTool = async (command, args, { timeout = LOCAL_TIMEOUT_MS } = {}) => {
 
 const RFC3339_LINE = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2}) ?(.*)$/;
 
-/** Splits "2026-12-17T10:00:00.123456789Z text" into its time in milliseconds and its text; null without a time. */
+/** Splits "2026-12-17T10:00:00.123456789Z text" into its time in milliseconds and its text; null
+ * without a time. `exact` keeps the part of a millisecond that tells which of two close lines came first. */
 const splitTimestamp = (raw) => {
   const match = RFC3339_LINE.exec(raw);
   if (!match) return null;
   const [, seconds, fraction = '', zone, text] = match;
   const time = Date.parse(`${seconds}.${(fraction + '000').slice(0, 3)}${zone}`);
-  return { time: Number.isNaN(time) ? null : time, text };
+  if (Number.isNaN(time)) return { time: null, exact: null, text };
+  return { time, exact: time + Number(`0.${fraction.slice(3) || 0}`), text };
 };
 
 module.exports = { runTool, splitTimestamp, LOCAL_TIMEOUT_MS };

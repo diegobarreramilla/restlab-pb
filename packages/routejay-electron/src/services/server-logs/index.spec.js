@@ -76,6 +76,15 @@ describe('docker logs', () => {
     expect(lines.find((line) => line.text === 'Error: boom')).toMatchObject({ stream: 'stderr', time: Date.parse('2026-12-17T10:00:00.200Z') });
   });
 
+  it('keeps the order of lines of both outputs written within the same millisecond', async () => {
+    const run = jest.fn().mockResolvedValue({
+      stdout: '2026-12-17T10:00:00.100300000Z second\n2026-12-17T10:00:00.100900000Z fourth\n',
+      stderr: '2026-12-17T10:00:00.100100000Z first\n2026-12-17T10:00:00.100600000Z third\n'
+    });
+    const { lines } = await readDockerLogs({ source: { container: 'api' }, since: 0, until: 1 }, run);
+    expect(lines.map((line) => line.text)).toEqual(['first', 'second', 'third', 'fourth']);
+  });
+
   it('never runs docker for a container name that is not one', async () => {
     const run = jest.fn();
     expect(await readDockerLogs({ source: { container: '-f' }, since: 0, until: 1 }, run)).toEqual({ lines: [], error: 'invalid-source' });
@@ -86,6 +95,7 @@ describe('docker logs', () => {
     [{ code: 'ENOENT' }, 'docker-not-found'],
     [{ stderr: 'Error response from daemon: No such container: api' }, 'container-not-found'],
     [{ stderr: 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock. Is the docker daemon running?' }, 'docker-not-running'],
+    [{ stderr: 'failed to connect to the docker API at unix:///var/run/docker.sock; check if the path is correct and if the daemon is running: dial unix /var/run/docker.sock: connect: no such file or directory' }, 'docker-not-running'],
     [{ stderr: 'permission denied while trying to connect to the Docker daemon socket' }, 'docker-permission-denied'],
     [{ killed: true }, 'docker-timeout'],
     [{ stderr: 'something else' }, 'docker-failed']
@@ -106,10 +116,11 @@ describe('docker logs', () => {
   });
 
   it('keeps a line without a timestamp, at the time of the line before it', () => {
+    const time = Date.parse('2026-12-17T10:00:00.000Z');
     expect(parseDockerLines('plain line\r\n2026-12-17T10:00:00Z first\r\ncontinued\r\n', 'stdout')).toEqual([
-      { time: null, stream: 'stdout', text: 'plain line' },
-      { time: Date.parse('2026-12-17T10:00:00.000Z'), stream: 'stdout', text: 'first' },
-      { time: Date.parse('2026-12-17T10:00:00.000Z'), stream: 'stdout', text: 'continued' }
+      { time: null, exact: null, stream: 'stdout', text: 'plain line' },
+      { time, exact: time, stream: 'stdout', text: 'first' },
+      { time, exact: time, stream: 'stdout', text: 'continued' }
     ]);
   });
 });
