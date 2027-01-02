@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import classnames from 'classnames';
 import Button from 'ui/Button';
+import SideChoice from 'components/Git/SideChoice';
 import useGitQuery from 'hooks/useGitQuery';
 import { describeConflictPart, suggestConflictChoices } from 'utils/git-collection';
 import StyledWrapper from './StyledWrapper';
@@ -11,11 +12,6 @@ const REASONS = {
   theirs: 'GIT.MIX_REASON_THEIRS',
   both: 'GIT.MIX_REASON_BOTH'
 };
-
-const SIDES = [
-  { id: 'ours', label: 'GIT.MIX_MINE' },
-  { id: 'theirs', label: 'GIT.MIX_THEIRS' }
-];
 
 /**
  * Settles a conflicted request part by part: the URL from one side, the headers from the other. Parts only
@@ -42,21 +38,7 @@ const ConflictMixer = ({ git, filePath }) => {
       {data.parts.map((part) => (
         <div key={part.key} className="mixer-part" data-testid="git-mixer-part">
           <span className="mixer-name">{describeConflictPart(part.key)}</span>
-          <span className="mixer-sides" role="radiogroup" aria-label={describeConflictPart(part.key)}>
-            {SIDES.map((side) => (
-              <button
-                key={side.id}
-                type="button"
-                role="radio"
-                aria-checked={choices[part.key] === side.id}
-                className={classnames('mixer-side', { chosen: choices[part.key] === side.id })}
-                onClick={() => choose(part.key, side.id)}
-                data-testid={`git-mixer-${side.id}`}
-              >
-                {t(side.label)}
-              </button>
-            ))}
-          </span>
+          <SideChoice label={describeConflictPart(part.key)} value={choices[part.key]} onChange={(side) => choose(part.key, side)} testIdPrefix="git-mixer" />
           <span className={classnames('mixer-why', { undecided: !choices[part.key] })}>
             {choices[part.key] ? t(REASONS[part.changedBy]) : t('GIT.MIX_CHOOSE_ONE', { reason: t(REASONS[part.changedBy]) })}
           </span>
