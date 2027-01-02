@@ -20,6 +20,7 @@ import common from './common.json';
 import compare from './compare.json';
 import cookies from './cookies.json';
 import devtools from './devtools.json';
+import diagnosis from './diagnosis.json';
 import drafts from './drafts.json';
 import environments from './environments.json';
 import errors from './errors.json';
@@ -93,6 +94,7 @@ export default {
   ...compare,
   ...cookies,
   ...devtools,
+  ...diagnosis,
   ...drafts,
   ...environments,
   ...errors,

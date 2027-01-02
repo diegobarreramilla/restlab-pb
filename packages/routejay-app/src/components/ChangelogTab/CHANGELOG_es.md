@@ -13,6 +13,7 @@ Routejay es un cliente de API local-first. Tus colecciones son archivos normales
 ### Una petición que falla señala la causa
 
 * **Un 500 ofrece una salida.** Conecta los logs de tu servidor desde la propia respuesta. Envía otra vez y Routejay muestra la causa probable y abre la línea de código.
+* **Ve la línea que respondió.** Con tu servidor de Node.js conectado, la pestaña Diagnóstico de una respuesta muestra la línea que respondió, rechazó la petición o falló, y las funciones por las que pasó. Está apagado hasta que lo conectas, y solo se conecta a tu propio equipo.
 * **Una sesión caducada se arregla con un clic.** Cuando el servidor rechaza el token y otra petición de la colección lo da, la respuesta ofrece enviar esa y repetir la tuya.
 * **Tus peticiones se conectan solas.** El módulo Recorrido encuentra los valores fijos que tiene la respuesta de otra petición, como un token o un número de pedido, y cambia los que aceptes por variables, todos a la vez.
 * **Un camino se convierte en prueba.** En el módulo Recorrido, lleva una petición y todos los pasos que necesita a Ejecuciones, en orden, o copia el comando que los ejecuta en la terminal o en CI.

@@ -13,6 +13,7 @@ Routejay is a local-first API client. Your collections stay in plain files on yo
 ### A failed request points at the cause
 
 * **A 500 offers a way forward.** Connect your server's logs from the response itself. Send again and Routejay shows the likely cause and opens the line of code.
+* **See the line that answered.** With your Node.js server connected, the Diagnosis tab of an answer shows the line that answered, turned the request down or failed, and the functions it went through. It is off until you connect it, and only ever connects to your own computer.
 * **An expired session is one click.** When the server rejects the token and another request of the collection gives it, the response offers to send that one and repeat yours.
 * **Your requests connect themselves.** The Journey module finds the fixed values that another response has, such as a token or an order number, and replaces the ones you accept with variables, all at once.
 * **A path becomes a test.** In the Journey module, take a request and all the steps it needs to Runs, in order, or copy the command that runs them in the terminal or in CI.

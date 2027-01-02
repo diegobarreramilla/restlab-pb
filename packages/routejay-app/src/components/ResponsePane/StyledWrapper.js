@@ -18,6 +18,7 @@ const StyledWrapper = styled.div`
       overflow: hidden;
       min-width: 0;
       max-width: 100%;
+      flex-shrink: 0;
     }
 
     div.tab {
@@ -71,16 +72,31 @@ const StyledWrapper = styled.div`
     flex-grow: 1;
   }
 
+  /*
+   * In a narrow pane the status text gives way first, down to its number. What still does not fit, the size and
+   * then the time, wraps to a second line that is not shown, so nothing is ever drawn over something else.
+   */
   .response-pane-status {
-    min-width: 0;
+    min-width: 5ch;
     flex-shrink: 1;
     flex-grow: 0;
+    flex-wrap: wrap;
+    height: 1.5rem;
+    line-height: 1.5rem;
+    overflow: hidden;
+    white-space: nowrap;
+
+    > .response-status-code {
+      flex: 1 1 5ch;
+      min-width: 5ch;
+      max-width: max-content;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   .response-pane-actions {
-    min-width: 0;
-    flex-shrink: 1;
-    flex-grow: 0;
+    flex-shrink: 0;
   }
 
   .some-tests-failed {
